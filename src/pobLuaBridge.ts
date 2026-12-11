@@ -434,7 +434,7 @@ export class PoBLuaApiClient {
   }
 
   private notFoundMessage(cmd: string): string {
-    const which = cmd === "luajit" ? "" : ` (POB_CMD=${cmd})`;
+    const which = !this.env.POB_CMD || cmd === "luajit" ? "" : ` (POB_CMD=${cmd})`;
     if (process.platform === "win32") return `luajit not found${which}. Build it with \`pnpm run setup:windows\` (see README).`;
     return (
       `luajit not found on PATH${which}. Launch the server via \`mise exec\` (see README), ` +

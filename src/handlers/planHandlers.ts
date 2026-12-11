@@ -720,13 +720,13 @@ export async function resolveRunFolder(
   if (given.includes('\0')) throw refused('contains a NUL byte');
   if (given.split(/[\\/]/).includes('..')) throw refused('has a ".." segment: it must stay inside the guides root');
   let rel = given;
-  if (path.posix.isAbsolute(given)) {
+  if (path.isAbsolute(given)) {
     const realRoot = await realPathInGuides(guidesDirectory);
     const real = await realPathInGuides(given);
     if (!isInside(realRoot, real)) throw refused(`resolves to ${real}, outside the guides root's real path ${realRoot}`);
     rel = path.relative(realRoot, real).split(path.sep).join('/');
     if (rel === '') throw refused('is the guides root itself, not a run folder: give <slug>/<YYYY-MM-DD>-<n>');
-  } else if (path.win32.isAbsolute(given)) {
+  } else if (path.posix.isAbsolute(given) || path.win32.isAbsolute(given)) {
     throw refused("is a Windows path: give the run folder's path on this machine, absolute or relative to the guides root");
   }
   const real = await resolveInGuidesRoot(guidesDirectory, rel, argName);
