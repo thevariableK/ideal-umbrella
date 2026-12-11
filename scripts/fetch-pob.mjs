@@ -25,8 +25,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PIN = JSON.parse(fs.readFileSync(path.join(ROOT, 'pob-pin.json'), 'utf8'));
 const WINDOWS = process.platform === 'win32';
 const LUA_UTF8 = 'runtime/lua-utf8.dll';
-/** PoB's bytes as committed, whatever the user's core.autocrlf: the pin check hashes them. */
-const RAW = ['-c', 'core.autocrlf=false', '-c', 'advice.detachedHead=false'];
+/** PoB's files as on Linux, whatever the platform's or the user's line endings: we hash and parse them. */
+const RAW = ['-c', 'core.autocrlf=false', '-c', 'core.eol=lf', '-c', 'advice.detachedHead=false'];
 
 function git(args) {
   return spawnSync('git', args, {
@@ -47,6 +47,7 @@ function gitOk(args) {
 function cloneTag(tag, commit, dir, tagIsCommit) {
   gitOk([...RAW, 'clone', '--quiet', '--filter=blob:none', '--no-checkout', '--depth', '1', '--branch', tag, PIN.repo, dir]);
   gitOk(['-C', dir, 'config', 'core.autocrlf', 'false']);
+  gitOk(['-C', dir, 'config', 'core.eol', 'lf']);
   // A partial clone fetches any other commit on demand, so the checkout alone would succeed on a commit that isn't the tag's.
   const head = gitOk(['-C', dir, 'rev-parse', 'HEAD']);
   if (tagIsCommit && head !== commit) throw new Error(`${tag} is at ${head}, not ${commit}`);
@@ -69,6 +70,8 @@ function pinnedAndClean(dir) {
   if (head.status !== 0 || head.stdout.trim() !== PIN.commit) return false;
   const st = git(['-C', dir, 'status', '--porcelain', '--untracked-files=no', '--no-renames']);
   if (st.status !== 0 || st.stdout.trim() !== '') return false;
+  // A Windows checkout made without core.eol=lf has CRLF files, which git status calls clean.
+  if (WINDOWS && git(['-C', dir, 'config', '--local', 'core.eol']).stdout.trim() !== 'lf') return false;
   if (WINDOWS && !fs.existsSync(path.join(dir, ...LUA_UTF8.split('/')))) {
     if (git(['-C', dir, 'ls-tree', '--name-only', 'HEAD', LUA_UTF8]).stdout.trim() !== '') return false;
   }
