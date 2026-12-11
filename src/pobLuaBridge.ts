@@ -16,6 +16,7 @@ import path from "path";
 import os from "os";
 import type { ZodIssue } from "zod";
 import { checkPin, PIN_HINT, type PobPin } from "./engine/pinCheck.js";
+import { resolveLuajit } from "./engine/pobPath.js";
 import {
   replySchemas,
   type ActionName,
@@ -357,7 +358,7 @@ export class PoBLuaApiClient {
   }
 
   private command(): { cmd: string; args: string[] } {
-    const cmd = this.env.POB_CMD || "luajit";
+    const cmd = resolveLuajit(this.env);
     const args = this.env.POB_ARGS ? [this.env.POB_ARGS] : [path.join(this.pobApiDir, "bootstrap.lua")];
     return { cmd, args };
   }
@@ -434,6 +435,7 @@ export class PoBLuaApiClient {
 
   private notFoundMessage(cmd: string): string {
     const which = cmd === "luajit" ? "" : ` (POB_CMD=${cmd})`;
+    if (process.platform === "win32") return `luajit not found${which}. Build it with \`pnpm run setup:windows\` (see README).`;
     return (
       `luajit not found on PATH${which}. Launch the server via \`mise exec\` (see README), ` +
       `or run tests with \`mise run test\`.`

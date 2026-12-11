@@ -57,13 +57,14 @@ function isInside(base: string, target: string): boolean {
 export interface GuidesFs {
   realpath(p: string): Promise<string>;
   readlink(p: string): Promise<string>;
-  stat(p: string): Promise<{ dev: number; ino: number }>;
+  stat(p: string): Promise<{ dev: number | bigint; ino: number | bigint }>;
 }
 
 const nodeGuidesFs: GuidesFs = {
   realpath: (p) => fs.realpath(p),
   readlink: (p) => fs.readlink(p),
-  stat: (p) => fs.stat(p),
+  // bigint: an NTFS file id does not fit a double, and rounding makes neighbouring folders look like one.
+  stat: (p) => fs.stat(p, { bigint: true }),
 };
 
 /** The symlink's target, or null when `p` isn't a symlink (or doesn't exist). */
@@ -155,9 +156,9 @@ async function insideByIdentity(outer: string, inner: string, fsi: GuidesFs): Pr
   }
 }
 
-/** A path under `/mnt/` (a Windows drive, case-insensitive) in lower case; any other path as it is. */
+/** A Windows path, or one under `/mnt/` (a Windows drive), in lower case: both are case-insensitive. Any other path as it is. */
 function foldDrive(p: string): string {
-  return p.startsWith("/mnt/") ? p.toLowerCase() : p;
+  return process.platform === "win32" || p.startsWith("/mnt/") ? p.toLowerCase() : p;
 }
 
 /**

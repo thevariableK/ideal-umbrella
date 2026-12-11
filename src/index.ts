@@ -6,7 +6,7 @@
  */
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { spawn } from "child_process";
+import { spawn, spawnSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -19,7 +19,8 @@ import { packageRoot } from "./utils/packageRoot.js";
 
 /**
  * The entry's path defaults (C-7, D-16, C-16, C-34):
- * - `pobDirectory` = `POB_DIRECTORY`, else `~/Documents/Path of Building (PoE2)/Builds`;
+ * - `pobDirectory` = `POB_DIRECTORY`, else `Path of Building (PoE2)/Builds` in `documentsDir` (`~/Documents`,
+ *   or on Windows wherever the Documents folder is, which OneDrive can move);
  * - `stateDir` = `$XDG_STATE_HOME/pob2-mcp`, else `~/.local/state/pob2-mcp`;
  * - `guidesDirectory` = `POB_GUIDES_DIRECTORY`, else `Guides` beside the builds folder (D-154).
  * An empty value counts as unset. Nothing is created here.
@@ -27,15 +28,35 @@ import { packageRoot } from "./utils/packageRoot.js";
 export function entryDefaults(
   env: Readonly<Record<string, string | undefined>>,
   homeDir: string = os.homedir(),
+  documentsDir: string = path.join(homeDir, "Documents"),
 ): { pobDirectory: string; stateDir: string; guidesDirectory: string } {
   const pobDirectory = env.POB_DIRECTORY
     ? env.POB_DIRECTORY
-    : path.join(homeDir, "Documents", "Path of Building (PoE2)", "Builds");
+    : path.join(documentsDir, "Path of Building (PoE2)", "Builds");
   const stateHome = env.XDG_STATE_HOME ? env.XDG_STATE_HOME : path.join(homeDir, ".local", "state");
   const guidesDirectory = env.POB_GUIDES_DIRECTORY
     ? env.POB_GUIDES_DIRECTORY
     : defaultGuidesDirectory(pobDirectory);
   return { pobDirectory, stateDir: path.join(stateHome, "pob2-mcp"), guidesDirectory };
+}
+
+/**
+ * The Windows Documents folder, or undefined elsewhere or when it can't be read. PoB2 saves there, and OneDrive
+ * backup or the user can move it, so `~/Documents` may be the wrong folder.
+ */
+export function windowsDocuments(env: Readonly<Record<string, string | undefined>>): string | undefined {
+  if (process.platform !== "win32") return undefined;
+  const key = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders";
+  const reg = path.join(env.SystemRoot ?? "C:\\Windows", "System32", "reg.exe");
+  const r = spawnSync(reg, ["query", key, "/v", "Personal"], { encoding: "utf8", windowsHide: true, timeout: 5000 });
+  const raw = /^\s*Personal\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/m.exec(r.stdout ?? "")?.[1];
+  // reg.exe prints in the console's code page: a name it garbled is no use.
+  if (!raw || raw.includes("\uFFFD")) return undefined;
+  const dir = raw.replace(/%([^%]+)%/g, (whole, name: string) => {
+    const found = Object.keys(env).find((k) => k.toLowerCase() === name.toLowerCase());
+    return (found && env[found]) || whole;
+  });
+  return path.isAbsolute(dir) && !dir.includes("%") && fs.existsSync(dir) ? dir : undefined;
 }
 
 /**
@@ -56,7 +77,11 @@ export function packageVersion(root: string = packageRoot()): string {
 
 async function main(): Promise<void> {
   const env: Record<string, string | undefined> = { ...process.env };
-  const { pobDirectory, stateDir, guidesDirectory } = entryDefaults(env);
+  const { pobDirectory, stateDir, guidesDirectory } = entryDefaults(
+    env,
+    os.homedir(),
+    env.POB_DIRECTORY ? undefined : windowsDocuments(env),
+  );
 
   const deps: ServerDeps = {
     version: packageVersion(),

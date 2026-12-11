@@ -153,7 +153,8 @@ function onPath(name, env = process.env) {
 let luajitPath = null;
 function luajit() {
   if (luajitPath) return luajitPath;
-  luajitPath = onPath('luajit');
+  const built = path.join(REPO, 'tools', 'luajit', 'luajit.exe');
+  luajitPath = process.platform === 'win32' && fs.existsSync(built) ? built : onPath('luajit');
   if (!luajitPath) {
     const r = runOk('mise', ['which', 'luajit']);
     luajitPath = r.stdout.trim();
@@ -666,7 +667,7 @@ export async function pinUpgrade(tag) {
       if (!commit) throw new Error(`${tag} isn't a tag of ${pin.repo} (a branch or another ref isn't taken: tagged releases only)`);
       fs.rmSync(stage, { recursive: true, force: true });
       fs.mkdirSync(stage, { recursive: true });
-      runOk('bash', [path.join(REPO, 'scripts', 'fetch-pob.sh'), tag, commit, ctx.pob], { env: baseEnv({ GIT_TERMINAL_PROMPT: '0' }) });
+      runOk(process.execPath, [path.join(REPO, 'scripts', 'fetch-pob.mjs'), tag, commit, ctx.pob], { env: baseEnv({ GIT_TERMINAL_PROMPT: '0' }) });
       const manifest = parseManifest(fs.readFileSync(path.join(ctx.pob, 'manifest.xml'), 'utf8'));
       if (!manifest.version) throw new Error(`${tag}'s manifest.xml has no <Version number>`);
       const wrapperSha1 = manifestSha1(fs.readFileSync(path.join(ctx.pob, 'src', 'HeadlessWrapper.lua')));

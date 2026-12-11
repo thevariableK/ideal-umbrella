@@ -591,13 +591,16 @@ function dumpPinned() {
     const outPath = path.join(tmp, 'dump.json');
     fs.writeFileSync(driver, DRIVER);
     const runtime = path.join(POB_SRC, '..', 'runtime');
+    const ext = process.platform === 'win32' ? 'dll' : 'so';
+    const built = path.join(POB_API, '..', 'tools', 'luajit', 'luajit.exe');
+    const luajit = process.env.POB_CMD || (process.platform === 'win32' && fs.existsSync(built) ? built : 'luajit');
     const env = {
       ...process.env,
       LUA_PATH: `${POB_API}/?.lua;${POB_API}/?/init.lua;${runtime}/lua/?.lua;${runtime}/lua/?/init.lua;;`,
-      LUA_CPATH: `${runtime}/?.so;${path.join(os.homedir(), '.luarocks', 'lib', 'lua', '5.1')}/?.so;;`,
+      LUA_CPATH: `${runtime}/?.${ext};${path.join(os.homedir(), '.luarocks', 'lib', 'lua', '5.1')}/?.${ext};;`,
     };
     for (const k of ['POESESSID', 'POE_SESSION_ID']) delete env[k];
-    const r = spawnSync('luajit', [driver, POB_API, outPath, RULE_PHRASES.join('|')], {
+    const r = spawnSync(luajit, [driver, POB_API, outPath, RULE_PHRASES.join('|')], {
       cwd: POB_SRC, env, encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024, input: '',
     });
     if (r.error) throw new Error(r.error.code === 'ENOENT' ? 'luajit not found: run under `mise exec --`' : r.error.message);
