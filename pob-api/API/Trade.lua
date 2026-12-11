@@ -86,11 +86,23 @@ local SUPPORTED_SLOTS_TEXT = 'Weapon 1, Weapon 1 Swap, Weapon 2, Weapon 2 Swap, 
 local nowMs
 do
   local ok_ffi, ffi = pcall(require, 'ffi')
-  local ok_def = ok_ffi and pcall(ffi.cdef, [[
+  local windows = ok_ffi and ffi.os == 'Windows'
+  local ok_def = ok_ffi and pcall(ffi.cdef, windows and [[
+    int pob2mcp_trade_qpc(int64_t *) asm("QueryPerformanceCounter");
+    int pob2mcp_trade_qpf(int64_t *) asm("QueryPerformanceFrequency");
+  ]] or [[
     typedef struct { long tv_sec; long tv_nsec; } pob2mcp_trade_timespec;
     int pob2mcp_trade_clock_gettime(int, pob2mcp_trade_timespec *) asm("clock_gettime");
   ]])
-  if ok_def then
+  if ok_def and windows then
+    local ticks = ffi.new('int64_t[1]')
+    ffi.C.pob2mcp_trade_qpf(ticks)
+    local perMs = tonumber(ticks[0]) / 1000
+    nowMs = function()
+      ffi.C.pob2mcp_trade_qpc(ticks)
+      return tonumber(ticks[0]) / perMs
+    end
+  elseif ok_def then
     local ts = ffi.new('pob2mcp_trade_timespec')
     nowMs = function()
       ffi.C.pob2mcp_trade_clock_gettime(1, ts) -- CLOCK_MONOTONIC
