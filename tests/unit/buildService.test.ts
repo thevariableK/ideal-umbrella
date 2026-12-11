@@ -64,7 +64,7 @@ describe('BuildService', () => {
       const builds = await buildService.listBuilds();
       expect(builds).toHaveLength(2);
       expect(builds).toContain('standard.xml');
-      expect(builds).toContain(path.join('league', 'league-starter.xml'));
+      expect(builds).toContain('league/league-starter.xml');
     });
 
     it('should ignore non-XML files', async () => {

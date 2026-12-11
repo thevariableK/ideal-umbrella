@@ -344,7 +344,7 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(lines('Data/Uniques/body.lua', 747)).toContain(line);
     // The only source in the pinned data: one unique carries the line.
     const carriers = luaFiles(path.join(PIN_SRC, 'Data', 'Uniques')).flatMap((f) =>
-      read(f).split(/\r?\n/).flatMap((l, i) => (l.includes(line) ? [`${path.relative(PIN_SRC, f)}:${i + 1}`] : [])));
+      read(f).split(/\r?\n/).flatMap((l, i) => (l.includes(line) ? [`${path.relative(PIN_SRC, f).split(path.sep).join('/')}:${i + 1}`] : [])));
     expect(carriers).toEqual(['Data/Uniques/body.lua:747']);
   });
 });

@@ -37,7 +37,8 @@ function probe(n: number): Probe {
   }
   const runtime = path.join(TREE, 'runtime');
   env.LUA_PATH = `${runtime}/lua/?.lua;${runtime}/lua/?/init.lua;;`;
-  env.LUA_CPATH = `${runtime}/?.so;${path.join(os.homedir(), '.luarocks', 'lib', 'lua', '5.1')}/?.so;;`;
+  const ext = process.platform === 'win32' ? 'dll' : 'so';
+  env.LUA_CPATH = `${runtime}/?.${ext};${path.join(os.homedir(), '.luarocks', 'lib', 'lua', '5.1')}/?.${ext};;`;
   const out = path.join(dir, 'out.json');
   const list = JSON.parse(fs.readFileSync(LIST, 'utf8')) as { build: string };
   const r = spawnSync('luajit', [path.join(REPO, 'scripts', 'pob-internals.lua'), LIST, out, path.join(REPO, list.build)], {

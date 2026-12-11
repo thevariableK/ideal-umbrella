@@ -217,7 +217,7 @@ describe('AC-W82 (WU-103): pob-gaps.md closes PG-72 and adds PG-73 (§24.1, D-42
       for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, d.name);
         if (d.isDirectory()) walk(p);
-        else if (d.name.endsWith('.lua') && /map_unique_monster_num_additional_modifiers|additional Rare Modifier/.test(read(p))) named.push(path.relative(PIN_SRC, p));
+        else if (d.name.endsWith('.lua') && /map_unique_monster_num_additional_modifiers|additional Rare Modifier/.test(read(p))) named.push(path.relative(PIN_SRC, p).split(path.sep).join('/'));
       }
     };
     walk(PIN_SRC);

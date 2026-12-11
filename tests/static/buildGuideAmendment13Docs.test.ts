@@ -45,7 +45,7 @@ const luaFiles = (dir: string): string[] =>
   });
 /** Every Lua file of the pin, read once: its path under `src/` and its text. */
 let PIN_LUA: { f: string; text: string }[] | null = null;
-const pinLua = () => (PIN_LUA ??= luaFiles(PIN_SRC).map((f) => ({ f: path.relative(PIN_SRC, f), text: read(f) })));
+const pinLua = () => (PIN_LUA ??= luaFiles(PIN_SRC).map((f) => ({ f: path.relative(PIN_SRC, f).split(path.sep).join('/'), text: read(f) })));
 /** Every `file:line` or `file:from-to` (hyphen or en dash) in a text, a bare `:line` taking the last file named. */
 const citesIn = (text: string, re: RegExp) => {
   const out: { cite: string; file: string; from: number; to: number }[] = [];

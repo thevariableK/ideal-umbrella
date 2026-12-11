@@ -210,7 +210,7 @@ describe('scripts/fetch-pob.sh (local origin, no network)', () => {
     it('takes no arguments or three', () => {
       const r = runMode('v2', commit2);
       expect(r.status).toBe(2);
-      expect(r.stderr).toContain('usage: bash scripts/fetch-pob.sh [<tag> <commit> <dest>]');
+      expect(r.stderr).toContain('usage: node scripts/fetch-pob.mjs [<tag> <commit> <dest>]');
       expect(fs.existsSync(path.join(root, 'vendor'))).toBe(false);
     });
   });

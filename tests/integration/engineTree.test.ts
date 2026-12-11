@@ -189,7 +189,7 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
             fs.readFileSync(p, 'utf8')
               .split('\n')
               .forEach((line, i) => {
-                if (line.includes('masteryEffects')) hits.push(`${path.relative(REPO, p)}:${i + 1}:${line.trim()}`);
+                if (line.includes('masteryEffects')) hits.push(`${path.relative(REPO, p).split(path.sep).join('/')}:${i + 1}:${line.trim()}`);
               });
         }
       };

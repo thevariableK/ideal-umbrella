@@ -54,7 +54,8 @@ export function luaEnv(testActions: boolean, apiDir: string = resolvePobApiDir()
   merged.LUA_PATH = [
     `${apiDir}/?.lua`, `${apiDir}/?/init.lua`, `${runtimeLua}/?.lua`, `${runtimeLua}/?/init.lua`, '',
   ].join(';') + ';';
-  merged.LUA_CPATH = [`${runtimeDir}/?.so`, `${luaRocks}/?.so`, ''].join(';') + ';';
+  const ext = process.platform === 'win32' ? 'dll' : 'so';
+  merged.LUA_CPATH = [`${runtimeDir}/?.${ext}`, `${luaRocks}/?.${ext}`, ''].join(';') + ';';
   if (testActions) merged.POB_API_TEST_ACTIONS = '1';
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(merged)) if (v !== undefined) env[k] = v;

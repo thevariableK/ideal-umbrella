@@ -11,7 +11,7 @@ const BASE = '/builds';
 
 /** A case-insensitive tree: directory path (lower-cased) → entries in on-disk casing. */
 function caseInsensitiveFs(tree: Record<string, string[]>): CanonicalFs & { stat(p: string): Promise<{ isFile(): boolean }> } {
-  const dirs = new Map(Object.entries(tree).map(([dir, entries]) => [dir.toLowerCase(), entries]));
+  const dirs = new Map(Object.entries(tree).map(([dir, entries]) => [path.resolve(dir).toLowerCase(), entries]));
   return {
     async readdir(dir: string) {
       const entries = dirs.get(path.resolve(dir).toLowerCase());
@@ -20,7 +20,7 @@ function caseInsensitiveFs(tree: Record<string, string[]>): CanonicalFs & { stat
     },
     // Like drvfs: any casing stats to the one file.
     async stat(p: string) {
-      const dir = path.dirname(p).toLowerCase();
+      const dir = path.resolve(path.dirname(p)).toLowerCase();
       const name = path.basename(p).toLowerCase();
       const entries = dirs.get(dir);
       if (!entries?.some((e) => e.toLowerCase() === name)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
