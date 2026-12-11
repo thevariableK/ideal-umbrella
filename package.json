@@ -14,6 +14,10 @@
     "test:unit": "jest tests/unit",
     "test:integration": "jest tests/integration",
     "test:ci": "jest --ci --coverage --maxWorkers=2",
+    "pob:fetch": "node scripts/fetch-pob.mjs",
+    "luajit:build": "node scripts/build-luajit.mjs",
+    "setup:windows": "pnpm install --frozen-lockfile && pnpm run luajit:build && pnpm run pob:fetch && pnpm build",
+    "smoke": "node scripts/smoke.mjs",
     "docs:tools": "node scripts/gen-tool-table.mjs"
   },
   "dependencies": {

@@ -16,7 +16,7 @@ node = { version = "24", postinstall = "corepack enable" }
 # Tasks contain no pipes: the mise task shell is `sh -c -o errexit`, without pipefail.
 [tasks."pob:fetch"]
 description = "Fetch the pinned PathOfBuilding-PoE2 checkout into vendor/"
-run = "bash scripts/fetch-pob.sh"
+run = "node scripts/fetch-pob.mjs"
 
 [tasks.build]
 run = "pnpm build"
