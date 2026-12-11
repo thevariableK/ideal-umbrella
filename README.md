@@ -44,6 +44,31 @@ mise run setup
 The server refuses to start the engine on any other PoB2 version. If it reports a pin mismatch, run
 `mise run pob:fetch` again.
 
+### Windows, without WSL
+
+Requirements: `git`, Node 24 with corepack (pnpm), and the Visual Studio C++ build tools ("Desktop development
+with C++", or Build Tools for Visual Studio). No mise, bash or WSL.
+
+```powershell
+git clone <this repository's URL> <path to this repo>
+cd <path to this repo>
+corepack enable
+pnpm run setup:windows
+pnpm run smoke
+```
+
+- `setup:windows` installs the dependencies from the lockfile, builds the LuaJIT commit `mise.toml` pins into
+  `tools\luajit\` (`pnpm run luajit:build`), fetches the pinned PoB2 checkout with LF line endings
+  (`pnpm run pob:fetch`) and builds the server. The engine loads PoB2's own `runtime\lua-utf8.dll`.
+- `smoke` starts the server on temp folders and checks the Grenadator test build's Life, DPS and chaos resistance.
+- With `POB_DIRECTORY` unset, the builds folder is `Path of Building (PoE2)\Builds` in your Documents folder, found
+  where Windows keeps it, OneDrive included.
+- Register it with Node's full path, since MCP hosts may not have your `PATH`:
+
+```powershell
+claude mcp add pob2 -s user -- "<path to node.exe>" "<path to this repo>\build\index.js"
+```
+
 ## Register with Claude Code
 
 ```bash
