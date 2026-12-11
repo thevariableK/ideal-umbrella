@@ -24,6 +24,7 @@ import {
   EngineTimeoutError,
 } from '../../src/pobLuaBridge.js';
 import { baseReply, replySchemas } from '../../src/engine/schemas.js';
+import { resolveLuajit } from '../../src/engine/pobPath.js';
 import { PIN_HINT } from '../../src/engine/pinCheck.js';
 
 type Env = Record<string, string | undefined>;
@@ -367,7 +368,7 @@ describe('start() (C-4)', () => {
     const err = await client.start().catch((e) => e);
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toContain('luajit not found');
-    expect(err.message).toContain('mise');
+    expect(err.message).toContain(process.platform === 'win32' ? 'setup:windows' : 'mise');
   });
 
   it('an engine that exits before the banner rejects with its exit code and stderr tail', async () => {
@@ -433,7 +434,7 @@ describe('start() (C-4)', () => {
   it('spawns POB_CMD/POB_ARGS when set, else luajit with the vendored bootstrap, in the PoB src dir', async () => {
     await startedClient();
     expect(mockSpawn).toHaveBeenLastCalledWith(
-      'luajit',
+      resolveLuajit({}),
       [expect.stringMatching(/pob-api[\\/]bootstrap\.lua$/)],
       expect.objectContaining({
         cwd: checkout.pobSrc,

@@ -20,6 +20,13 @@ function osErr(code: string, op: string, p: string): NodeJS.ErrnoException {
   return Object.assign(new Error(`${code}: operation failed, ${op} '${p}'`), { code });
 }
 
+/**
+ * The fake is a POSIX tree. On Windows the writer resolves `/builds` to `E:\\builds`: drop the drive and use `/`.
+ */
+function posixOf(p: string): string {
+  return p.replace(/^[A-Za-z]:/, '').replace(/\\/g, '/');
+}
+
 /** An in-memory fs; with `caseInsensitive`, every lookup ignores case and keeps the on-disk casing. */
 class MemFs implements WriterFs {
   private files = new Map<string, { real: string; data: Buffer; mtimeMs: number }>();
@@ -48,6 +55,7 @@ class MemFs implements WriterFs {
 
   /** Test setup: put a file (creating its folders), with a fresh mtime. */
   put(p: string, data: string | Buffer): void {
+    p = posixOf(p);
     let dir = path.posix.dirname(p);
     const chain: string[] = [];
     while (!this.dirs.has(this.key(dir))) {
@@ -60,6 +68,7 @@ class MemFs implements WriterFs {
     this.files.set(this.key(p), { real: existing?.real ?? p, data: Buffer.from(data), mtimeMs: this.clock });
   }
   get(p: string): Buffer | undefined {
+    p = posixOf(p);
     return this.files.get(this.key(p))?.data;
   }
   /** Every file path, in on-disk casing. */
@@ -68,6 +77,7 @@ class MemFs implements WriterFs {
   }
 
   async readdir(dir: string): Promise<string[]> {
+    dir = posixOf(dir);
     this.maybeFail('readdir', dir);
     const k = this.key(dir);
     if (!this.dirs.has(k)) throw osErr('ENOENT', 'scandir', dir);
@@ -75,18 +85,21 @@ class MemFs implements WriterFs {
     return real.filter((r) => r !== '/' && this.key(path.posix.dirname(r)) === k).map((r) => path.posix.basename(r));
   }
   async stat(p: string) {
+    p = posixOf(p);
     this.maybeFail('stat', p);
     const f = this.files.get(this.key(p));
     if (!f) throw osErr('ENOENT', 'stat', p);
     return { size: f.data.length, mtimeMs: f.mtimeMs };
   }
   async readFile(p: string): Promise<Buffer> {
+    p = posixOf(p);
     this.maybeFail('readFile', p);
     const f = this.files.get(this.key(p));
     if (!f) throw osErr('ENOENT', 'open', p);
     return Buffer.from(f.data);
   }
   async mkdir(p: string): Promise<void> {
+    p = posixOf(p);
     this.maybeFail('mkdir', p);
     let dir = path.posix.normalize(p);
     const chain: string[] = [];
@@ -97,6 +110,8 @@ class MemFs implements WriterFs {
     for (const d of chain.reverse()) this.addDir(d);
   }
   async copyFileExclusive(src: string, dest: string): Promise<void> {
+    src = posixOf(src);
+    dest = posixOf(dest);
     this.maybeFail('copyFileExclusive', dest);
     const f = this.files.get(this.key(src));
     if (!f) throw osErr('ENOENT', 'copyfile', src);
@@ -106,6 +121,7 @@ class MemFs implements WriterFs {
     this.files.set(this.key(dest), { real: dest, data: Buffer.from(f.data), mtimeMs: this.clock });
   }
   async writeFile(p: string, data: Buffer): Promise<void> {
+    p = posixOf(p);
     this.maybeFail('writeFile', p);
     this.requireParent(p, 'open');
     const existing = this.files.get(this.key(p));
@@ -113,6 +129,8 @@ class MemFs implements WriterFs {
     this.files.set(this.key(p), { real: existing?.real ?? p, data: Buffer.from(data), mtimeMs: this.clock });
   }
   async rename(from: string, to: string): Promise<void> {
+    from = posixOf(from);
+    to = posixOf(to);
     this.maybeFail('rename', to);
     const f = this.files.get(this.key(from));
     if (!f) throw osErr('ENOENT', 'rename', from);
@@ -122,6 +140,7 @@ class MemFs implements WriterFs {
     this.files.set(this.key(to), { real: existing?.real ?? to, data: f.data, mtimeMs: f.mtimeMs });
   }
   async unlink(p: string): Promise<void> {
+    p = posixOf(p);
     this.maybeFail('unlink', p);
     if (!this.files.delete(this.key(p))) throw osErr('ENOENT', 'unlink', p);
   }
@@ -236,7 +255,7 @@ describe('AC-E61 (WU-22, C-17 failure paths): failing fs', () => {
     expect(message).toContain(`${BASE}/x.xml`);
     const [backup] = backups(t.fs);
     expect(backup).toBe(`${STATE}/backups/x.xml/2026-10-04T12-34-56-789Z_backup.xml`);
-    expect(message).toContain(backup);
+    expect(message.replace(/\\/g, '/')).toContain(backup);
     expect(tempFiles(t.fs)).toEqual([]);
     expect(t.fs.get(`${BASE}/x.xml`)?.toString()).toBe(ON_DISK_XML);
     expect(t.saved).toEqual([]);
@@ -281,7 +300,7 @@ describe('C-17 writer rules (WU-22)', () => {
     t.fs.put(`${BASE}/a.xml`, ON_DISK_XML);
     const restored = await t.writer.writeBuildFile({ name: 'a.xml', bytes: ENGINE_XML, kind: 'restore' });
     expect(restored.replaced).toBe(true);
-    expect(restored.backupPath).toBe(`${STATE}/backups/a.xml/2026-10-04T12-34-56-789Z_before-restore.xml`);
+    expect(posixOf(restored.backupPath ?? '')).toBe(`${STATE}/backups/a.xml/2026-10-04T12-34-56-789Z_before-restore.xml`);
     expect(restored.message).toContain('If this build is open in PoB2, re-open it there to see the changes.');
     const edited = await t.writer.writeBuildFile({ name: 'a', bytes: ON_DISK_XML, kind: 'text' });
     expect(edited.replaced).toBe(true);

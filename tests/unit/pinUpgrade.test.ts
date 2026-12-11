@@ -283,7 +283,7 @@ const fs = require('fs'), { spawnSync } = require('child_process');
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ tool: 'mise', args, cwd: process.cwd(), xdg: process.env.XDG_STATE_HOME ?? null }) + '\\n');
 let r;
-if (args[0] === 'run' && args[1] === 'pob:fetch') r = spawnSync('bash', ['scripts/fetch-pob.sh'], { stdio: 'inherit' });
+if (args[0] === 'run' && args[1] === 'pob:fetch') r = spawnSync('node', ['scripts/fetch-pob.mjs'], { stdio: 'inherit' });
 else if (args[0] === 'exec' && args[1] === '--') r = spawnSync(args[2], args.slice(3), { stdio: 'inherit' });
 else { process.stderr.write('fake mise: ' + args.join(' ') + '\\n'); process.exit(3); }
 process.exit(r.status ?? 1);
@@ -855,7 +855,7 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       expect(git(VENDOR, 'rev-parse', 'HEAD')).toBe(PINS['v0.0.2'].commit);
       // Following the restore (the fake mise's pob:fetch is the copied fetch-pob.sh).
       git(REPO, 'checkout', 'HEAD', '--', ...paths);
-      const fetch = spawnSync('bash', [path.join(REPO, 'scripts', 'fetch-pob.sh')], { cwd: TMP, env: { ...GIT_ENV, PATH: [path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter) }, encoding: 'utf8' });
+      const fetch = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'fetch-pob.mjs')], { cwd: TMP, env: { ...GIT_ENV, PATH: [path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter) }, encoding: 'utf8' });
       expect(fetch.status).toBe(0);
       expect(git(VENDOR, 'rev-parse', 'HEAD')).toBe(PINS['v0.0.3'].commit);
       expect(git(REPO, 'status', '--porcelain')).toBe('');

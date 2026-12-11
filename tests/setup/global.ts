@@ -44,11 +44,11 @@ function allowTsSpecifiers(): () => void {
 
 /** Is `cmd` an executable on PATH (or an existing path)? */
 function onPath(cmd: string, envPath: string | undefined): boolean {
-  if (cmd.includes('/')) return fs.existsSync(cmd);
+  if (cmd.includes('/') || path.isAbsolute(cmd)) return fs.existsSync(cmd);
   for (const dir of (envPath ?? '').split(path.delimiter)) {
     if (!dir) continue;
     try {
-      fs.accessSync(path.join(dir, cmd), fs.constants.X_OK);
+      fs.accessSync(path.join(dir, process.platform === 'win32' ? `${cmd}.exe` : cmd), fs.constants.X_OK);
       return true;
     } catch {
       // keep looking
@@ -117,6 +117,11 @@ async function probeEngine(): Promise<string> {
 export default async function globalSetup(): Promise<void> {
   delete process.env.POESESSID;
   delete process.env.POE_SESSION_ID;
+
+  // Windows: the LuaJIT scripts/build-luajit.mjs builds isn't on PATH.
+  if (process.platform === 'win32') {
+    process.env.PATH = path.join(REPO, 'tools', 'luajit') + path.delimiter + (process.env.PATH ?? '');
+  }
 
   const builds = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-test-builds-'));
   fs.copyFileSync(GOLDEN, path.join(builds, 'grenadator.xml'));

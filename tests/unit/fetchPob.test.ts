@@ -16,9 +16,10 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 const REPO = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(REPO, 'scripts', 'fetch-pob.sh');
+const SCRIPT = path.join(REPO, 'scripts', 'fetch-pob.mjs');
 
 // Isolate git from the user's global/system config (signing, hooks, identity).
 const GIT_ENV: NodeJS.ProcessEnv = {
@@ -48,7 +49,7 @@ describe('scripts/fetch-pob.sh (local origin, no network)', () => {
   let commit: string;
 
   const run = () =>
-    spawnSync('bash', [path.join(root, 'scripts', 'fetch-pob.sh')], {
+    spawnSync(process.execPath, [path.join(root, 'scripts', 'fetch-pob.mjs')], {
       cwd: tmp,
       env: GIT_ENV,
       encoding: 'utf8',
@@ -88,10 +89,10 @@ describe('scripts/fetch-pob.sh (local origin, no network)', () => {
     commit = git(origin, 'rev-parse', 'HEAD');
 
     fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
-    fs.copyFileSync(SCRIPT, path.join(root, 'scripts', 'fetch-pob.sh'));
+    fs.copyFileSync(SCRIPT, path.join(root, 'scripts', 'fetch-pob.mjs'));
     fs.writeFileSync(
       path.join(root, 'pob-pin.json'),
-      JSON.stringify({ repo: `file://${origin}`, tag: 'v1', commit, version: '9.9.9' }),
+      JSON.stringify({ repo: pathToFileURL(origin).href, tag: 'v1', commit, version: '9.9.9' }),
     );
   });
 
@@ -135,7 +136,7 @@ describe('scripts/fetch-pob.sh (local origin, no network)', () => {
   it('repairs an interrupted fetch: HEAD already at the pin but nothing checked out', () => {
     // The state a fetch interrupted after `clone --no-checkout` leaves behind.
     fs.mkdirSync(path.join(root, 'vendor'), { recursive: true });
-    git(root, 'clone', '--quiet', '--no-checkout', '--depth', '1', '--branch', 'v1', `file://${origin}`, dest);
+    git(root, 'clone', '--quiet', '--no-checkout', '--depth', '1', '--branch', 'v1', pathToFileURL(origin).href, dest);
     expect(git(dest, 'rev-parse', 'HEAD')).toBe(commit);
     expect(fs.readdirSync(dest)).toEqual(['.git']);
 
@@ -163,7 +164,7 @@ describe('scripts/fetch-pob.sh (local origin, no network)', () => {
   // The tag-and-destination mode (D-508, amendment 16 §4 step 1): the pin upgrade's staging tree.
   describe('fetch-pob.sh <tag> <commit> <dest>', () => {
     const runMode = (...args: string[]) =>
-      spawnSync('bash', [path.join(root, 'scripts', 'fetch-pob.sh'), ...args], { cwd: tmp, env: GIT_ENV, encoding: 'utf8', timeout: 60_000 });
+      spawnSync(process.execPath, [path.join(root, 'scripts', 'fetch-pob.mjs'), ...args], { cwd: tmp, env: GIT_ENV, encoding: 'utf8', timeout: 60_000 });
     let commit2: string;
     let stageDir: string;
 
