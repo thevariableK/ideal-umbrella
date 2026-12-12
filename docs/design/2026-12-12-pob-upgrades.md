@@ -3,7 +3,7 @@
 **Status: ACCEPTED in direction, revision 1, 2026-12-12.**
 - **Revision 0.** The user took §8's recommendations ("go with your recommendations, run the review"): A, B, C and E to
   I. D, the tool cut, had no recommendation and stays open, so all 86 tools stay.
-- **Revision 1** folds the independent review (§10): three lenses, 62 findings, one skeptical verifier, 32 confirmed, 7
+- **Revision 1** folds the independent review (§10): three lenses, 61 findings, one skeptical verifier, 32 confirmed, 7
   partly confirmed, none refuted. The review changed the design's structure:
   - the data and checks come first;
   - the adapter becomes conditional, decided on evidence held out from its design;
@@ -38,7 +38,7 @@ them.
 ## 1. The problem
 
 PoB2 releases in bursts around each league launch:
-- 0.16 to 0.23.1: 11 releases between 2026-05-29 and 07-28;
+- 0.16 to 0.23.1: 11 releases between 2026-05-30 and 07-28;
 - then nothing until 0.24.0 (12-08) and 0.25.0 (12-11).
 
 The release that changes the most lands as the league starts. We have never upgraded cheaply.
@@ -115,7 +115,8 @@ What follows from it:
 - An adapter plus a data exporter would have confined about 40% of the failures and 67% of the code root causes.
 - The tree-version policy covers up to 36% (168 tests). That is an upper bound, since some of those also meet the
   re-keyed bases.
-- The proposed adapter is `pob-api/Engine/`: about 95 operations, 2,500 to 3,200 lines, mostly moved from today's code.
+- The proposed adapter is `pob-api/Engine/`: about 95 operations, about 2,400 to 3,550 lines (S3 sized 85 operations at 2,500 to 3,200), mostly moved from
+  today's code.
 
 **[S4, re-scored by V] Where the saving comes from.** Against this upgrade's 148.5 h:
 - **The exporter, the anchors and the script fix avoid about 18.5 h.**
@@ -398,7 +399,7 @@ Estimates in the harness's subagent token counts. The spikes cost about 1M, the 
 | Phase | Work | Tokens |
 |---|---|---|
 | 0 | the corpus, the baseline, the records | 0.5M to 1M |
-| 1a | exporter, policy, anchors (~640 maintained citations plus the slice specs), checks, dialect, procedure | 3M to 5M |
+| 1a | exporter, policy, anchors (~750 maintained citations, the slice specs included), checks, dialect, procedure | 3M to 5M |
 | 2 | two upgrades, the weapon-set model change (~16 h) included | 4M to 7M |
 | Decision point | the replay | about 0.5M |
 | 1b, if yes | the adapter's slices | 4M to 6M |
@@ -436,8 +437,12 @@ Marked: **[changed]** since revision 0, or **[new]**.
       `monsterPower` means);
     - the 1.0 sidecar's poe2db pages;
     - its C (weapon sets), D (custom modifiers), E (what PoB fixed), G (naming the engine data), J (trade extras) and
-      L (campaign data).
+      L (campaign data);
+    - its M: whether to wait for a PoB release that carries 1.0's gems (its R-131). Phase 2's last step ports to
+      the newest release at that time, under its own HG-11 decision, if one has come out.
   - Its numbering of decisions and units is dropped; the new amendment takes the ids from D-526.
+  - The spine's fold rule gains status-line forms for an amendment built in more than two milestones, one per phase
+    (`tests/static/specSpine.test.ts` with it).
 - **I. Review:** done (§10).
 - **J [new]. The canary (§5.8):** yes, weekly, local, as its own entry point amending D-508. Recommended. The
   alternative is no canary, keeping only the checks at release.
@@ -473,7 +478,7 @@ executable as the fallback.
 Three lenses read revision 0:
 - **L1, claims against the code:** 2 high, 7 medium, 13 low.
 - **L2, soundness:** 5 high, 14 medium, 3 low.
-- **L3, intent and rules:** 3 high, 8 medium, 7 low.
+- **L3, intent and rules:** 3 high, 8 medium, 6 low (its header said 7).
 
 A skeptical verifier checked every high and medium finding against the repository, both PoB trees and the spikes' raw
 outputs: 32 confirmed, 7 partly confirmed, none refuted. It found 12 clusters and 6 contradictions, and raised 3 lows to
@@ -506,8 +511,13 @@ medium. Cost: about 0.74M subagent tokens.
 
 ## 11. Sources
 
-- The surveys [A–E], spikes [S1–S4] and review [L1–L3, V], in the coordinator's session folder (`scratchpad/surveys/`,
-  `scratchpad/spikes/`, `scratchpad/review/`), with their probe scripts and raw outputs. Every claim above is cited there
-  by file and line, or by measurement. Choice L commits condensed records.
+- The condensed records (choice L), in `docs/stabilization/spikes/`, each with its probe scripts in a `-probes/` folder
+  beside it. The bracketed names above are this note's own, not the older spikes S-1 to S-4:
+  - [A–E], the five surveys of the v0.25.0 pin: `S-5-pin-v0.25.0-surveys.md`;
+  - [S1] compiling by file and [S3] the coupling map: `S-6-engine-layer.md`;
+  - [S2] the tool cut and [S4] PoB's churn by surface: `S-7-churn-and-tools.md`;
+  - [L1–L3, V], the review and its verifier: `S-8-upgrades-design-review.md`.
+- The full survey, spike and review outputs, with their raw data, stayed in the coordinator's session folder; the records
+  keep every number this note cites and say where they condensed.
 - Amendment 17's draft (`fc0f29f`) and its judgment list, `vendor/.pin-upgrade/v0.25.0/pin-upgrade-report.json` (not
   committed).
