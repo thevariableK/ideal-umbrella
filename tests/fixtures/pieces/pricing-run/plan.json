@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 11,
+  "roll": {
+    "className": "Warrior",
+    "ascendancy": "Titan",
+    "skill": "Blood Hunt"
+  },
+  "versions": {
+    "pobTag": "v0.23.1",
+    "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+    "treeVersion": "0_5",
+    "enginePatch": "0.5.4",
+    "externalPatch": "0.5.5"
+  },
+  "league": null,
+  "stages": [
+    {
+      "id": "b",
+      "loadoutName": "Endgame (L90) {b}",
+      "level": 90,
+      "progress": "endgame",
+      "variant": "budget",
+      "ascendancyPoints": 0,
+      "variantBasis": {
+        "level": {
+          "kind": "judgment",
+          "ref": "the character's own level, from its file",
+          "confidence": "H"
+        },
+        "gemLevels": {
+          "kind": "judgment",
+          "ref": "the character's own gem levels, from its file",
+          "confidence": "H"
+        },
+        "ascendancyPoints": {
+          "kind": "judgment",
+          "ref": "the character's own ascendancy points, from its file",
+          "confidence": "H"
+        }
+      },
+      "source": {
+        "kind": "builds-folder",
+        "name": "Fixture Titan",
+        "sha1": "dd346b1b547364b85a8a16b04272addf74cd123a",
+        "loadout": "Endgame"
+      },
+      "tree": {
+        "nodes": [
+          3936,
+          46325,
+          13397
+        ],
+        "ascendancyNodes": [],
+        "weaponSetNodes": {
+          "set1": [],
+          "set2": []
+        },
+        "attributeChoices": []
+      },
+      "items": {
+        "slots": [
+          {
+            "slot": "Helmet",
+            "text": "Rarity: Rare\nGrim Crown\nIron Cap\n+60 to maximum Life\n+35% to Cold Resistance",
+            "owned": true
+          }
+        ],
+        "treeJewels": [],
+        "toggles": [],
+        "useSecondWeaponSet": false
+      },
+      "skills": {
+        "groups": [
+          {
+            "enabled": true,
+            "role": "single_target",
+            "owned": true,
+            "gems": [
+              {
+                "name": "Blood Hunt",
+                "level": 20,
+                "quality": 0,
+                "enabled": true
+              },
+              {
+                "name": "Bloodlust",
+                "level": 20,
+                "quality": 0,
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "enabled": true,
+            "role": "utility",
+            "owned": true,
+            "gems": [
+              {
+                "name": "Rolling Slam",
+                "level": 20,
+                "quality": 0,
+                "enabled": true
+              }
+            ]
+          }
+        ],
+        "main": {
+          "group": 1,
+          "activeSkill": 1,
+          "statSet": 1
+        },
+        "rolledGroup": 1
+      },
+      "config": {
+        "file": {
+          "enemyIsBoss": "Pinnacle"
+        },
+        "earned": [],
+        "scenario": [
+          {
+            "option": "enemyIsBoss",
+            "value": "Pinnacle",
+            "source": {
+              "file": "source.xml",
+              "key": "enemyIsBoss"
+            },
+            "tag": {
+              "kind": "judgment",
+              "ref": "the file's own setting, kept as set",
+              "confidence": "M"
+            }
+          }
+        ]
+      },
+      "claims": []
+    }
+  ],
+  "ledger": [],
+  "prices": [
+    {
+      "id": "f-helmet",
+      "item": "Iron Cap: life, cold resistance",
+      "query": {
+        "slot": "Helmet",
+        "item_type": "Iron Cap",
+        "mods": [
+          {
+            "stat_id": "explicit.stat_3299347043",
+            "min": 60
+          },
+          {
+            "stat_id": "explicit.stat_4220027924",
+            "min": 31
+          }
+        ],
+        "corrupted": false,
+        "limit": 10
+      },
+      "amount": null,
+      "currency": null,
+      "date": "2026-12-01",
+      "league": null,
+      "status": "unavailable",
+      "note": "offline run",
+      "spec": {
+        "base": "Iron Cap",
+        "weights": [
+          {
+            "stat": "FullDPS",
+            "weight": 1
+          },
+          {
+            "stat": "TotalEHP",
+            "weight": 0.5
+          }
+        ],
+        "ranking": null,
+        "mustHaves": [
+          {
+            "affix": "# to maximum Life",
+            "tradeId": "explicit.stat_3299347043",
+            "tier": 6,
+            "min": 60
+          },
+          {
+            "affix": "#% to Cold Resistance",
+            "tradeId": "explicit.stat_4220027924",
+            "tier": 3,
+            "min": 31
+          }
+        ],
+        "leftOut": [],
+        "searches": 0
+      }
+    },
+    {
+      "id": "f-gem-1-1",
+      "item": "Blood Hunt: Uncut Skill Gem (Level 20)",
+      "query": {
+        "group": 1,
+        "gem": 1
+      },
+      "amount": null,
+      "currency": null,
+      "date": "2026-12-01",
+      "league": null,
+      "status": "unavailable",
+      "note": "offline run"
+    },
+    {
+      "id": "f-gem-1-2",
+      "item": "Bloodlust: an Uncut Support Gem at its tier",
+      "query": {
+        "group": 1,
+        "gem": 2
+      },
+      "amount": null,
+      "currency": null,
+      "date": "2026-12-01",
+      "league": null,
+      "status": "unavailable",
+      "note": "offline run"
+    },
+    {
+      "id": "f-gem-2-1",
+      "item": "Rolling Slam: Uncut Skill Gem (Level 20)",
+      "query": {
+        "group": 2,
+        "gem": 1
+      },
+      "amount": null,
+      "currency": null,
+      "date": "2026-12-01",
+      "league": null,
+      "status": "unavailable",
+      "note": "offline run"
+    }
+  ]
+}

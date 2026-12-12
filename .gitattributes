@@ -1,0 +1,6 @@
+# Same bytes on Windows and Linux: pin hashes, patch fingerprints, shell scripts and fixtures depend on them.
+* text=auto eol=lf
+*.dll binary
+*.exe binary
+# Two builds are committed with CRLF; keep their bytes.
+tests/fixtures/builds/*.xml -text

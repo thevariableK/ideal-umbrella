@@ -1,0 +1,6 @@
+{
+  "name": "ideal-umbrella",
+  "owner": { "name": "TheVariableK" },
+  "description": "The ideal-umbrella plugin: Path of Exile 2 build tools over a headless Path of Building 2",
+  "plugins": [{ "name": "ideal-umbrella", "source": "./" }]
+}
