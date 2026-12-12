@@ -1,0 +1,1401 @@
+{
+  "schemaVersion": 1,
+  "league": "Conquerors of Wraeclast",
+  "fetched": "2026-12-11",
+  "socketables": [
+    {
+      "name": "Legacy of Ervig's Cane",
+      "type": "Rune",
+      "rank": [
+        65
+      ],
+      "socketBound": true,
+      "slots": [
+        {
+          "label": "Staves",
+          "keys": [
+            "staff"
+          ],
+          "lines": [
+            "Enemies you Heavy Stun are permanently Crushed",
+            "Bonded: Cannot be Light Stunned while Channeling"
+          ],
+          "statOrder": [
+            639194,
+            152088
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legacy of Gatecrasher",
+      "type": "Rune",
+      "rank": [
+        65
+      ],
+      "socketBound": true,
+      "slots": [
+        {
+          "label": "Crossbows",
+          "keys": [
+            "crossbow"
+          ],
+          "lines": [
+            "Physical Damage from Hits also Contributes to Shock Chance",
+            "Bonded: Loads an additional bolt"
+          ],
+          "statOrder": [
+            538649,
+            251979
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soul Core of Vizoma",
+      "type": "SoulCore",
+      "rank": [
+        0
+      ],
+      "socketBound": false,
+      "slots": [
+        {
+          "label": "Martial Weapon",
+          "keys": [
+            "weapon"
+          ],
+          "lines": [
+            "+150 to Accuracy Rating"
+          ],
+          "statOrder": [
+            835
+          ]
+        },
+        {
+          "label": "Wand or Staff",
+          "keys": [
+            "wand",
+            "staff"
+          ],
+          "lines": [
+            "20% increased Critical Hit Chance for Spells"
+          ],
+          "statOrder": [
+            978
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legacy of Horns of Brynden",
+      "type": "Rune",
+      "rank": [
+        65
+      ],
+      "socketBound": true,
+      "slots": [
+        {
+          "label": "Helmets",
+          "keys": [
+            "helmet"
+          ],
+          "lines": [
+            "Every Rage also grants 1% increased Armour",
+            "Gain 1 Rage on Melee Hit",
+            "Bonded: +3 to Maximum Rage"
+          ],
+          "statOrder": [
+            10644,
+            6873,
+            9609
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legacy of Aegis Aurora",
+      "type": "Rune",
+      "rank": [
+        65
+      ],
+      "socketBound": true,
+      "slots": [
+        {
+          "label": "Shields",
+          "keys": [
+            "shield"
+          ],
+          "lines": [
+            "+5% Chance to Block",
+            "Bonded: 20% increased Energy Shield Recharge Rate"
+          ],
+          "statOrder": [
+            20280,
+            1032
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legacy of The Fallen Formation",
+      "type": "Rune",
+      "rank": [
+        65
+      ],
+      "socketBound": true,
+      "slots": [
+        {
+          "label": "Body Armours",
+          "keys": [
+            "body armour"
+          ],
+          "lines": [
+            "Allies in your Presence Regenerate Life equal to 2% of your maximum Life per second",
+            "Allies in your Presence Regenerate Mana equal to 2% of your maximum Mana per second",
+            "Bonded: Banner Skills have 12% increased Aura Magnitudes"
+          ],
+          "statOrder": [
+            323078,
+            743516,
+            3066
+          ]
+        }
+      ]
+    }
+  ],
+  "uniques": [
+    {
+      "name": "Abyssus",
+      "base": "Goliath Greathelm",
+      "level": 58,
+      "implicits": [],
+      "explicits": [
+        "Helmets",
+        "(200-300)% increased Armour",
+        "(30-40)% increased Critical Hit Chance",
+        "+(10-20) to all Attributes",
+        "Every Rage also grants 1 to 3 Added Physical Damage to Melee Attacks",
+        "Every Rage also grants 1% increased physical Damage Taken",
+        "Every Rage also grants 1 Life gained per enemy killed",
+        "Extra gore"
+      ]
+    },
+    {
+      "name": "Ako's Answer",
+      "base": "Barrier Quarterstaff",
+      "level": 37,
+      "implicits": [
+        "+(12-18)% to Block chance"
+      ],
+      "explicits": [
+        "Quarterstaves",
+        "(130-180)% increased Physical Damage",
+        "50% increased Stun Buildup",
+        "+(1-3) to Level of all Melee Skills",
+        "Strike skills which create Bells are Ancestrally Boosted",
+        "Skills which create Bells have +2 to Limit",
+        "Bells you create are Immune to Elemental Ailments",
+        "Hits with this weapon do not count towards the number of Hits Bells take to destroy"
+      ]
+    },
+    {
+      "name": "Benevolence",
+      "base": "Commander Sword",
+      "level": 54,
+      "implicits": [
+        "Grants Skill: Level 13 Tear Through Reality",
+        "Rallies for (10-12)% of Weapon Damage"
+      ],
+      "explicits": [
+        "One Hand Swords",
+        "(200-300)% increased Magnitude of Ignite inflicted with this weapon",
+        "Chaos Incarnate",
+        "(untranslated stat: play makoto chaos slash effects on strikes [1])",
+        "+10.74% to [Critical",
+        "Adds 144 to 295 Chaos damage"
+      ]
+    },
+    {
+      "name": "Bonemeld",
+      "base": "Gold Amulet",
+      "level": 45,
+      "implicits": [
+        "(12-20)% increased Rarity of Items found"
+      ],
+      "explicits": [
+        "Amulets",
+        "+(1-2) to Level of all Minion Skills",
+        "+(10-15) to all Attributes",
+        "+1% Chance to Block per Undead Minion",
+        "Minions Revive (30-50)% slower",
+        "+50 to Armour per Undead Minion"
+      ]
+    },
+    {
+      "name": "Caged Mammoth",
+      "base": "Titan Mitts",
+      "level": 54,
+      "implicits": [],
+      "explicits": [
+        "Gloves",
+        "(80-110)% increased Armour",
+        "Adds 10 to 15 Physical Damage to Attacks",
+        "Aftershocks of Slam skills have (10-20)% chance to create Jagged Ground",
+        "(20-30)% increased Glory generation",
+        "Melee Skills have (25-75)% reduced Detonation Time",
+        "10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+      ]
+    },
+    {
+      "name": "Daresso's Defiance",
+      "base": "Gladiator Armour",
+      "level": 58,
+      "implicits": [
+        "Generate 1 Glory when Hit by an Enemy"
+      ],
+      "explicits": [
+        "Body Armours",
+        "(120-160)% increased Armour and Evasion",
+        "+(10-20) to Strength and Dexterity",
+        "Gain 1 Daresso's Dance whenever you Consume a Frenzy Charge",
+        "Lose 1 Daresso's Dance when you take damage from a Hit",
+        "+5% of Armour also applies to Elemental Damage per 5% Chance to Deflect that Hit"
+      ]
+    },
+    {
+      "name": "Death's Hand",
+      "base": "Clasped Sceptre",
+      "level": 52,
+      "implicits": [
+        "Grants Skill: Heart of Ice",
+        "Grants Skill: Level 13 Heart of Ice"
+      ],
+      "explicits": [
+        "Sceptres",
+        "(30-50)% increased Spirit",
+        "Minions have (15-30)% reduced maximum Life",
+        "Grants Skill: Heart of Ice",
+        "Gain Unholy Might for 10 seconds when your Minions Revive",
+        "Your Minions Gain Unholy Might for 10 seconds when they Revive",
+        "Minions Revive (15-25)% faster",
+        "All Damage dealt by Minions Contributes to Freeze Buildup"
+      ]
+    },
+    {
+      "name": "Dreadroar",
+      "base": "Bloodstone Amulet",
+      "level": 42,
+      "implicits": [
+        "Grants Skill: Level 11 Maul",
+        "+(30-40) to maximum Life"
+      ],
+      "explicits": [
+        "Amulets",
+        "Adds (8-13) to (17-22) Physical Damage to Attacks",
+        "(30-40)% increased Armour",
+        "+(60-80) to maximum Life",
+        "(30-40)% increased Stun Buildup",
+        "Lose all Rage when you use a Warcry to empower 1 additional Attack per 15 Rage Lost",
+        "Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage",
+        "Feral"
+      ]
+    },
+    {
+      "name": "Dreamer's Benediction",
+      "base": "Spiral Wraps",
+      "level": 55,
+      "implicits": [
+        "Grants Skill: Level 13 Chayula's Grasp"
+      ],
+      "explicits": [
+        "Gloves",
+        "+(40-70) to Evasion Rating",
+        "+(60-100) to maximum Energy Shield",
+        "100% increased Attribute Requirements",
+        "(10-15)% increased Cast Speed",
+        "(40-60)% increased Mana Cost Efficiency of Curses",
+        "Curse Skills have (30-50)% increased Skill Effect Duration"
+      ]
+    },
+    {
+      "name": "Duskblight",
+      "base": "Bold Sabatons",
+      "level": 61,
+      "implicits": [
+        "Grants Skill: Level 14 Impurity"
+      ],
+      "explicits": [
+        "Boots",
+        "(20-25)% increased Movement Speed",
+        "(120-150)% increased Armour and Evasion",
+        "(20-30)% increased Light Radius",
+        "+(40-50)% of Armour also applies to Chaos Damage",
+        "(40-50)% of Evasion Rating also grants Chaos Damage reduction",
+        "Grants Skill: Impurity"
+      ]
+    },
+    {
+      "name": "Elysium",
+      "base": "Sickle Sword",
+      "level": 27,
+      "implicits": [
+        "Grants Skill: Level 8 Siege of Sands",
+        "25% increased Melee Strike Range with this weapon"
+      ],
+      "explicits": [
+        "One Hand Swords",
+        "Adds (26-32) to (40-48) Physical Damage",
+        "+(200-300) to Accuracy Rating",
+        "(10-15)% increased Attack Speed",
+        "(20-30)% increased Area of Effect",
+        "Gain Sand-Ingrained after using a Skill from Ready Stance",
+        "Breaks (100-150) Armour on Hit"
+      ]
+    },
+    {
+      "name": "Fellflight",
+      "base": "Stellar Amulet",
+      "level": 42,
+      "implicits": [
+        "Grants Skill: Level 11 Rend",
+        "+(5-7) to all Attributes"
+      ],
+      "explicits": [
+        "Amulets",
+        "Adds (5-8) to (11-15) Fire damage to Attacks",
+        "Adds 1 to (17-21) Lightning damage to Attacks",
+        "(30-40)% increased Flammability Magnitude",
+        "(20-30)% increased chance to Shock",
+        "Gain a Power Charge every 3 seconds while Sprinting",
+        "Gain 2 Rage per second while Sprinting",
+        "Feral"
+      ]
+    },
+    {
+      "name": "Fidelio",
+      "base": "Shaded Mask",
+      "level": 54,
+      "implicits": [
+        "Grants Skill: Level 13 Curtain Call"
+      ],
+      "explicits": [
+        "Helmets",
+        "Chance to Deflect Hits is Lucky if Stealth has broken Recently",
+        "Surprise enemies in your Presence when you break Stealth",
+        "Trigger Curtain Call when your Marks Activate",
+        "(untranslated stat: spotlight marked targets and self while not in stealth [1])",
+        "116% increased Evasion and Energy Shield",
+        "+17 to Dexterity and Intelligence"
+      ]
+    },
+    {
+      "name": "Grasp of Undeath",
+      "base": "Galvanic Wand",
+      "level": 25,
+      "implicits": [
+        "Grants Skill: Galvanic Field",
+        "Grants Skill: Level 7 Raise Husk"
+      ],
+      "explicits": [
+        "Wands",
+        "+2 to Level of all Spell Skills",
+        "15% increased Cast Speed",
+        "Minions have 50% reduced maximum Life",
+        "Spells you cast remove 100% of your maximum Life from a nearby",
+        "Minion to deal (40-60)% more Damage",
+        "Trigger Raise Husk if a Minion is killed this way"
+      ]
+    },
+    {
+      "name": "Hand of Weeping Black",
+      "base": "Rattling Sceptre",
+      "level": 26,
+      "implicits": [
+        "Grants Skill: Skeletal Warrior"
+      ],
+      "explicits": [
+        "Sceptres",
+        "Has No Spirit",
+        "Allies in your Presence deal (6-10) to (12-17) added Attack Physical Damage",
+        "Raise Zombie does not Consume a Corpse or Power Charge",
+        "Take Physical Damage equal to 20% of your maximum Life plus maximum Energy Shield when you Raise a Zombie",
+        "Raised Zombies are always empowered",
+        "Raised Zombies have infinite Duration"
+      ]
+    },
+    {
+      "name": "Horns of Brynden",
+      "base": "Rusted Greathelm",
+      "level": 50,
+      "implicits": [],
+      "explicits": [
+        "Helmets",
+        "+20 to Armour",
+        "(5-15)% increased Rarity of Items found",
+        "+(20-30) to Strength",
+        "Every Rage also grants 1% increased Armour",
+        "Gain 1 Rage on Melee Hit"
+      ]
+    },
+    {
+      "name": "Kaom's Roots",
+      "base": "Monument Greaves",
+      "level": 54,
+      "implicits": [
+        "Grants Skill: Level 13 Mountain's Wake"
+      ],
+      "explicits": [
+        "Boots",
+        "+(200-350) to maximum Life",
+        "Cannot be Knocked Back",
+        "Cannot be Light Stunned",
+        "Your speed is unaffected by Slows",
+        "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
+        "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.2 seconds while moving"
+      ]
+    },
+    {
+      "name": "Nightwalker",
+      "base": "Frayed Shoes",
+      "level": 5,
+      "implicits": [
+        "Grants Skill: Level 2 Shadowstep"
+      ],
+      "explicits": [
+        "Boots",
+        "10% increased Movement Speed",
+        "+(20-30) to Evasion Rating",
+        "+(15-25) to maximum Energy Shield",
+        "(20-30)% increased Damage with Ambushing Skills",
+        "10% increased Movement Speed while in Stealth",
+        "(untranslated stat: unique shadowstep [1])",
+        "+23 to Evasion Rating"
+      ]
+    },
+    {
+      "name": "Riptide",
+      "base": "Seaglass Spear",
+      "level": 65,
+      "implicits": [
+        "Grants Skill: Spear Throw",
+        "Grants Skill: Level 15 Tasalio's Charge",
+        "Strikes are Ancestrally Boosted, no more than once every 6 seconds"
+      ],
+      "explicits": [
+        "Spears",
+        "Adds (118-138) to (212-242) Cold Damage",
+        "Gain (15-25)% of Damage as Extra Cold Damage against Frozen targets",
+        "+(5-7)% to Critical Hit Chance",
+        "+(20-30) to Dexterity",
+        "(200-300)% increased Freeze Buildup inflicted on Parried targets"
+      ]
+    },
+    {
+      "name": "Screamcatcher",
+      "base": "Roaring Staff",
+      "level": 49,
+      "implicits": [
+        "Grants Skill: Unleash",
+        "Grants Skill: Level 12 Eternal Screams"
+      ],
+      "explicits": [
+        "Staves",
+        "(83-97)% more Spell Damage",
+        "+30 to Intelligence",
+        "+3 to Level of all Physical Spell Skills",
+        "Debuffs you inflict have (20-30)% increased Slow Magnitude",
+        "Deal no Elemental Damage",
+        "Enemies Pinned by you are Pacified",
+        "50% increased Pin Buildup",
+        "Trigger Eternal Screams when you Pin a target"
+      ]
+    },
+    {
+      "name": "Seske's Spoon",
+      "base": "Crone Knife",
+      "level": 5,
+      "implicits": [
+        "(untranslated stat: local weapon implicit hidden % base damage is cold [25])"
+      ],
+      "explicits": [
+        "Daggers",
+        "Adds (6-9) to (11-16) Physical Damage",
+        "+8% to Critical Hit Chance",
+        "100% increased Critical Hit chance with Ambushing Skills",
+        "Hits Daze enemies that are on full life",
+        "Recover (22-33) Mana when you Kill an Enemy with a Critical Hit"
+      ]
+    },
+    {
+      "name": "Shattered Moon",
+      "base": "Frigid Wand",
+      "level": 45,
+      "implicits": [
+        "Grants Skill: Shard of Winter",
+        "Grants Skill: Level 11 Bloodmoon Crystals"
+      ],
+      "explicits": [
+        "Wands",
+        "Trigger Blood Moon Crystals on Hitting a Bleeding and Frozen target",
+        "(51-63)% more Spell Cold Damage",
+        "(25-50)% chance to inflict Bleeding on Critical Hit with Spells",
+        "Cold Damage also Contributes to Bleeding Magnitude",
+        "Aggravate Bleeding on targets you Freeze"
+      ]
+    },
+    {
+      "name": "Siegebreaker",
+      "base": "Ornate Belt",
+      "level": 50,
+      "implicits": [
+        "Grants Skill: Level 12 Bunkerbuster",
+        "Has (1-3) Charm Slots",
+        "(10-15)% reduced Charm Charges used"
+      ],
+      "explicits": [
+        "Belts",
+        "+(60-100) to maximum Life",
+        "+(20-30) to Strength",
+        "Minions have (20-30)% increased maximum Life",
+        "Minions Regenerate (1-2)% of maximum Life per second",
+        "-1.5 seconds to Minion Revival timer when you cast Bunkerbuster"
+      ]
+    },
+    {
+      "name": "Solerai's Radiance",
+      "base": "Plate Belt",
+      "level": 45,
+      "implicits": [
+        "Grants Skill: Level 11 Blazing Glare",
+        "Has (1-3) Charm Slots",
+        "+(140-180) to Armour"
+      ],
+      "explicits": [
+        "Belts",
+        "+(30-50)% to Fire Resistance",
+        "(10-20)% increased Light Radius",
+        "Ignites you inflict on Blinded targets deal Damage (80-100)% faster",
+        "Targets Blinded by you cannot inflict Damaging Ailments"
+      ]
+    },
+    {
+      "name": "Sorrowshroud",
+      "base": "Ascetic Garb",
+      "level": 0,
+      "implicits": [],
+      "explicits": [
+        "(180-240)% increased Evasion and Energy Shield",
+        "+(20-30) to Dexterity",
+        "(30-50)% increased Critical Hit chance with Ambushing Skills",
+        "Shades cannot be damaged by enemies while you have no Equipped Helmet",
+        "Shade duration is infinite"
+      ]
+    },
+    {
+      "name": "Stalwart Ode",
+      "base": "Laminate Buckler",
+      "level": 45,
+      "implicits": [],
+      "explicits": [
+        "Bucklers",
+        "+(80-120) to maximum Energy Shield",
+        "(80-120)% increased Evasion Rating",
+        "+(10-15)% to all Elemental Resistances",
+        "Prevent +(5-10)% of Damage from Deflected Hits while you have a Magic Barrier",
+        "Gain 1 Magic Barrier when you inflict Parried"
+      ]
+    },
+    {
+      "name": "The Flame of Hope",
+      "base": "Tribal Bow",
+      "level": 50,
+      "implicits": [
+        "Grants Skill: Level 12 Blazing Vortex",
+        "Targets can be affected by +1 of your Poisons at the same time"
+      ],
+      "explicits": [
+        "Bows",
+        "Adds (152-195) to (449-517) Fire Damage",
+        "(13-18)% increased Attack Speed",
+        "Ignites inflicted with this Weapon Spread to other",
+        "Enemies that stay within 2 metres for 0.5 seconds",
+        "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
+        "Ignites you inflict deal Damage (50-100)% faster",
+        "Avatar of Fire",
+        "(untranslated stat: visual flaming arrows [1])"
+      ]
+    },
+    {
+      "name": "The Leviathan",
+      "base": "Chieftain Cuirass",
+      "level": 50,
+      "implicits": [],
+      "explicits": [
+        "Body Armours",
+        "230% increased Armour",
+        "+30 to Spirit",
+        "+43% to Fire and Cold Resistances",
+        "Gain 1 Leviathan Scale every 4 seconds",
+        "Gain 3 Leviathan Scales for each Endurance Charge you consume",
+        "You have no Lightning Resistance"
+      ]
+    },
+    {
+      "name": "The Wanderer",
+      "base": "Leather Vest",
+      "level": 1,
+      "implicits": [],
+      "explicits": [
+        "Body Armours",
+        "+125 to Ailment Threshold",
+        "20% increased Experience gain",
+        "1% reduced Experience gained per 5 Player levels",
+        "Ignore all Movement Penalties from Armour",
+        "You cannot increase the Rarity of Items found",
+        "Wayfarer"
+      ]
+    },
+    {
+      "name": "Torchoak Step",
+      "base": "Reefsteel Greaves",
+      "level": 45,
+      "implicits": [],
+      "explicits": [
+        "Boots",
+        "(15-20)% increased Movement Speed",
+        "(60-80)% increased Armour",
+        "+(15-25)% to Fire Resistance",
+        "(20-30)% increased Totem Placement speed",
+        "Totems gain Fire Thorns damage equal to (80-100)% of their maximum Life",
+        "Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to (160-200)% of their maximum Life"
+      ]
+    },
+    {
+      "name": "Viper's Pledge",
+      "base": "Bloodletting Dagger",
+      "level": 39,
+      "implicits": [
+        "Grants Skill: Level 10 Blood Sacrifice",
+        "Ambushing Hits with this Weapon inflict Corrupted Blood on",
+        "Hit equal to (21-37)% of Damage dealt"
+      ],
+      "explicits": [
+        "Daggers",
+        "(120-140)% increased Physical Damage",
+        "(30-60)% increased Presence Area of Effect",
+        "+(3-6)% to Critical Hit Chance",
+        "Regenerate 0.33 Life per second per 10 Corrupted Blood removed by your Hits Recently",
+        "50% chance to inflict Bleeding on Hit",
+        "Projectiles from Dagger Skills can Chain from any number of Bleeding targets"
+      ]
+    },
+    {
+      "name": "Vow of Naoma",
+      "base": "Wayfarer Jacket",
+      "level": 28,
+      "implicits": [
+        "Grants Skill: Level 8 Dancing Mirages"
+      ],
+      "explicits": [
+        "Body Armours",
+        "(150-200)% increased Evasion and Energy Shield",
+        "+(20-30)% to Lightning Resistance",
+        "20% less Damage taken if you have not been Hit Recently",
+        "100% increased Evasion Rating if you have been Hit Recently"
+      ]
+    },
+    {
+      "name": "Windripper",
+      "base": "Double Limb Bow",
+      "level": 54,
+      "implicits": [
+        "Grants Skill: Level 13 Perfect Squall",
+        "Repeatable Attacks have (20-25)% chance to Repeat an additional time"
+      ],
+      "explicits": [
+        "Bows",
+        "Hits with this weapon Penetrate infinite Lightning Resistance of Shocked monsters",
+        "Hits with this weapon Penetrate infinite Cold Resistance of Chilled monsters",
+        "(30-50)% increased Magnitude of Non-Damaging Ailments you inflict",
+        "Gain 30% of Damage as Extra Lightning Damag]",
+        "Gain 30% of Damage as Extra Cold Damag]",
+        "100% increased Physical Damage",
+        "12% increased Attack Speed"
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "name": "Soul Extraction",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Viper Strike",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Earthrend",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Blade Plunge",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Searing Flame III",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Molten Forge",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Arcane Parry",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Combustion",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Wasting Hex",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Shadow Assault",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Armour Implosion",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "From the Icy Brink",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Fire Inhibitor",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Cold Inhibitor",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Lightning Inhibitor",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Infusion Inhibitor",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Grounding Rod",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Meginord's Pride",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Bloodied Blade",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sand Scour",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Gladiator's Prowess",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Cyclone",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Engage",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Perforate",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Charged Slash",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Haemorrhage",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Rending Dash",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Echoing Strikes",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Worldcutter",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Slicing Winds",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Eviscerate",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Rain of Steel",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Intimidate",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Seething Metal",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Overpowering Fury",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Blade Conduit",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Elemental Penetration",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sharpened Blades",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Blood Reave",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Shattering Parry",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Open Wound",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Open Wound II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Eroding Sands",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Vampirism",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sandstorm",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Wind Blades",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Blade Eruption",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Overchannel",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Ancestral Advantage",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Defensive Stance",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Abundant Remnants I",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Abundant Remnants II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Imminent Doom",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Impaling Blade I",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Atmospheric Mana",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Spectral Twinshot",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Spectral Staggershot",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Durability II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Decay",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Hyrri's Draw",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Amplification",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Pinned",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Glorious Carnage",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Bloodthirst",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Cleaving Stance",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Reprieve",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Gouge",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Dismember I",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Dismember II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Growing Storm",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Puppet Master I",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Puppet Master II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Unstable Ground",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Escalating Totems",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Ngamahu's Fire",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Ancestral Inferno",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sevira's Devotion",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Breaking Pin",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sitting Duck",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Font of Anger",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Viridi's Lead",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Infernal Empowerment",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Quench",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Galvanising Blades I",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Galvanising Blades II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Shroud",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Poison Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Fire Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Concussive Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Freezing Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Electrocution Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Blood Rage",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Detonate",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Lundara's Gale",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Impaling Blade II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Impaling Blade III",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Splintering Ice",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Prolonged Electrocution",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Lunar Bombardment",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Ethereal Knives",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Pestilent Volley",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Blade of Night",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Shadow Extraction",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Whirling Blades",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Null Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Cluster Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Whispers of the Damned",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Contingency Plan",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Planned Fuse",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Blade Vortex",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Viper's Bite",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Cobra Lash",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Scrap Collector",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Grim Bargain",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Cloak of Darkness",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Eclipse",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Jagged Edge",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Volatile Shades",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Beguiling Shades",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Resilient Shades I",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Resilient Shades II",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Nightmare",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Conceal",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sevira's Malice",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Duplicity",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Darktongue's Reproach",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Explosive Retreat",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Greatwolf's Bane",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Excision",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Solerai's Spite",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Stunforged",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Multitrap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Calculated Traps",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Silas' Hunger",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Skewer",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Shock and Awe",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sandblast",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Inner Rage",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Dark Torture",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Chain Reaction",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Cloud Of Vipers",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Weaver's Trap",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Skitterbots",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Spirits of Solerai",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Sand and Death",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Deatheater",
+      "reason": "a gem: only a PoB release adds gems"
+    },
+    {
+      "name": "Agnar",
+      "reason": "its base Vampiric Longsword isn't in the pin"
+    },
+    {
+      "name": "Ashcaller",
+      "reason": "its base Searing Wand isn't in the pin"
+    },
+    {
+      "name": "Belmund's Bane",
+      "reason": "its base Winged Dagger isn't in the pin"
+    },
+    {
+      "name": "Edge of Confluence",
+      "reason": "its base Arced Blade isn't in the pin"
+    },
+    {
+      "name": "Ervig's Cane",
+      "reason": "its base Druidic Staff isn't in the pin"
+    },
+    {
+      "name": "Greentusk",
+      "reason": "its base Sanctuary Sword isn't in the pin"
+    },
+    {
+      "name": "Hiltless",
+      "reason": "its base Arced Blade isn't in the pin"
+    },
+    {
+      "name": "Oro's Sacrifice",
+      "reason": "its base Twilight Longsword isn't in the pin"
+    },
+    {
+      "name": "Shiversting",
+      "reason": "its base Bastard Sword isn't in the pin"
+    },
+    {
+      "name": "The Watcher in the Dark",
+      "reason": "its base Rotwood Oar isn't in the pin"
+    },
+    {
+      "name": "Legacy of Seske's Spoon",
+      "reason": "label 'Daggers' has no PoB key"
+    },
+    {
+      "name": "Legacy of Winter's Bite",
+      "reason": "label 'Daggers' has no PoB key"
+    },
+    {
+      "name": "Legacy of Shiversting",
+      "reason": "label 'Two Hand Swords' has no PoB key"
+    },
+    {
+      "name": "Legacy of Greentusk",
+      "reason": "label 'One Hand Swords' has no PoB key"
+    },
+    {
+      "name": "Legacy of Bluetongue",
+      "reason": "label 'One Hand Swords' has no PoB key"
+    },
+    {
+      "name": "Legacy of Redbeak",
+      "reason": "label 'One Hand Swords' has no PoB key"
+    },
+    {
+      "name": "Duelist",
+      "reason": "an ascendancy: only a PoB release adds ascendancies"
+    },
+    {
+      "name": "Master at Arms",
+      "reason": "an ascendancy: only a PoB release adds ascendancies"
+    },
+    {
+      "name": "Knight",
+      "reason": "an ascendancy: only a PoB release adds ascendancies"
+    },
+    {
+      "name": "Shadow",
+      "reason": "an ascendancy: only a PoB release adds ascendancies"
+    },
+    {
+      "name": "Assassin",
+      "reason": "an ascendancy: only a PoB release adds ascendancies"
+    },
+    {
+      "name": "Infiltrator",
+      "reason": "an ascendancy: only a PoB release adds ascendancies"
+    }
+  ]
+}

@@ -590,6 +590,42 @@ describe("AC-W131 (WU-151, D-507): the digest script's league dates, from the ho
   });
 });
 
+describe("the gem list in 1.0's pages (2026-12-11): tags as KeywordPopups spans, and a tier before the description", () => {
+  /** A gem column in 1.0's structure; every name and line invented. */
+  const column = (href: string, name: string, tags: string[], tier: string, description: string) =>
+    `<div class="col"><div class="d-flex"><div class="flex-shrink-0"><a href="/us/${href}"><img alt="x"></a></div>` +
+    `<div class="flex-grow-1 ms-2"><div><a class="gem_blue" href="/us/${href}">${name}</a></div>` +
+    `<div class="default">${tags.map((t) => `<span class="KeywordPopups" data-hover="?s=x">${t}</span>`).join(', ')}</div>` +
+    `<div>${tier}</div>${description}</div></div></div>`;
+  const page =
+    '<html><body><div class="card mb-2"><h5 class="card-header">Embers of Tarn Gem /2 </h5>' +
+    '<div class="row row-cols-1 row-cols-lg-2 g-2" id="g">' +
+    column('Ember_Lash', 'Ember Lash', ['Attack', 'Fire'], 'Tier: 7', 'Lash forward with <span class="KeywordPopups">Fire</span>. It burns.') +
+    column('Tarn_Echo_II', 'Tarn Echo II', ['Support'], 'Tier: 3 (Item Level 30)', 'Supports Skills that Hit.<br>Echoes once.') +
+    '</div></div></body></html>';
+
+  it('reads the span tags, keeps the description first, and puts the tier last as a property line of its own', () => {
+    const code =
+      `import { parseGems } from ${JSON.stringify(pathToFileURL(SCRIPT).href)};` +
+      `process.stdout.write(JSON.stringify(parseGems(${JSON.stringify(page)}, 'https://poe2db.tw/us/')));`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' });
+    expect(r.stderr).toBe('');
+    const gems = JSON.parse(r.stdout) as Array<{ name: string; tags: string[]; variants: Array<Array<{ type: string; text: string; wrapped?: boolean }>> }>;
+    expect(gems.map((g) => ({ name: g.name, tags: g.tags, lines: g.variants[0] }))).toEqual([
+      { name: 'Ember Lash', tags: ['Attack', 'Fire'], lines: [{ type: 'mod', text: 'Lash forward with Fire. It burns.' }, { type: 'property', text: 'Tier: 7' }] },
+      {
+        name: 'Tarn Echo II',
+        tags: ['Support'],
+        lines: [
+          { type: 'mod', text: 'Supports Skills that Hit.' },
+          { type: 'mod', text: 'Echoes once.', wrapped: true },
+          { type: 'property', text: 'Tier: 3 (Item Level 30)' },
+        ],
+      },
+    ]);
+  });
+});
+
 /**
  * The committed digest's form, which holds through a re-fetch at a patch and a `--reflag` at a pin upgrade: these
  * check its shape, not its counts or dates.

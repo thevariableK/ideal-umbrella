@@ -457,9 +457,16 @@ export function parseGems(html, base) {
     const a = need(nameDiv && find(nameDiv, (el) => el.tag === 'a' && el.attrs.href), 'a gem with no name link');
     const name = need(textOf(a), 'a gem with no name');
     const tagsDiv = elementsOf(body).find((el) => hasClass(el, 'default'));
-    const tags = tagsDiv ? findAll(tagsDiv, (el) => el.tag === 'a' && hasClass(el, 'GemTags')).map(textOf).filter(Boolean) : [];
-    const after = tagsDiv ? body.children.slice(body.children.indexOf(tagsDiv) + 1) : body.children.slice(body.children.indexOf(nameDiv) + 1);
+    // A tag is an `<a class="GemTags">`, or since 1.0's pages (2026-12-11) a `<span class="KeywordPopups">`.
+    const isTag = (el) => (el.tag === 'a' && hasClass(el, 'GemTags')) || (el.tag === 'span' && hasClass(el, 'KeywordPopups'));
+    const tags = tagsDiv ? findAll(tagsDiv, isTag).map(textOf).filter(Boolean) : [];
+    let after = tagsDiv ? body.children.slice(body.children.indexOf(tagsDiv) + 1) : body.children.slice(body.children.indexOf(nameDiv) + 1);
+    // Since 1.0's pages, a `<div>Tier: <n></div>` comes before the description: it goes after it, as a property line
+    // of its own, so the head's first clause is the description's.
+    const tierDiv = after.find((n) => n.tag === 'div' && /^Tier: \d+(?: \(Item Level \d+\))?$/.test(textOf(n)));
+    if (tierDiv) after = after.filter((n) => n !== tierDiv);
     const description = linesIn(after).map((text, i) => (i > 0 ? { type: 'mod', text, wrapped: true } : { type: 'mod', text }));
+    if (tierDiv) description.push({ type: 'property', text: textOf(tierDiv) });
     return { kind: 'gem', name, tags, url: absolute(a.attrs.href, base), variants: [description] };
   });
 }

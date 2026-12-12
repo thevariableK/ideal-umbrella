@@ -112,7 +112,7 @@
       "source": "poe2db-league-cards",
       "patch": "1.0",
       "confidence": "M",
-      "note": "start is the day the league starts, from poe2db.tw's homepage league cards (2026-12-11 20:00 UTC); the name is its poe2db section's, which the trade site's may differ from until launch; no end recorded, so a market past day 60 reads as late"
+      "note": "start is the day the league starts, from poe2db.tw's homepage league cards (accessed 2026-12-11: it started at 2026-12-11 19:00 UTC); the name is its poe2db section's, which the trade site's may differ from until launch; no end recorded, so a market past day 60 reads as late"
     }
   }
 }
