@@ -91,7 +91,7 @@ describe('AC-W132 (WU-151, D-507): the readers name running leagues, never the n
     expect(search).not.toContain('(`data/league/`)');
   });
 
-  it('the runner prints line 3 of each running digest, as pob2-run-log printed them, or the none line', () => {
+  it('the runner prints line 3 of each running digest, as ideal-umbrella-run-log printed them, or the none line', () => {
     const skill = folded(read('skills', 'build-guide', 'SKILL.md'));
     const start = skill.slice(skill.indexOf('## 1. Start'), skill.indexOf('## 2. Brainstorm'));
     expect(start).toContain("its last step prints the staleness line: line 3 of each running league's digest, which `init` or `resume` printed");
@@ -100,7 +100,7 @@ describe('AC-W132 (WU-151, D-507): the readers name running leagues, never the n
     const none = /With none: "([^"]+)"/.exec(folded(section('**The runner\'s staleness line**', '**The task header**')))![1];
     expect(none).toBe("No running league has a league digest: what is new in it isn't in the committed data.");
     expect(ref).toContain(`or \`${none}\``);
-    expect(ref).toContain("`pob2-run-log` applies that rule, never you. Keep its `digests:` line, the running digests' paths: every R1a and researcher Q header copies it as `digests`");
+    expect(ref).toContain("`ideal-umbrella-run-log` applies that rule, never you. Keep its `digests:` line, the running digests' paths: every R1a and researcher Q header copies it as `digests`");
     expect(ref).toContain("5. **The league digests' staleness line**, as step 5 above, from the lines `resume` printed.");
     // The undated digest's line, §3's words.
     const undated = /its reader names it once \("([^"]+)"\)/.exec(folded(section('**The readers, one rule.**', '- **The run log**')))![1];
@@ -125,7 +125,7 @@ describe('AC-W132 (WU-151, D-507): the readers name running leagues, never the n
     const header = read('skills', 'build-guide', 'references', 'task-header.md');
     const row = header.split('\n').find((l) => l.startsWith('| `digests` |'));
     expect(row).toBeDefined();
-    expect(folded(row!)).toMatch(/the running league digests' paths, newest first .* root-relative \(`data\/league\/<name>\.md`; a user-side digest's absolute\), copied verbatim from the `digests:` line `pob2-run-log`'s `init` or `resume` printed, `\[\]` when no running league has one/);
+    expect(folded(row!)).toMatch(/the running league digests' paths, newest first .* root-relative \(`data\/league\/<name>\.md`; a user-side digest's absolute\), copied verbatim from the `digests:` line `ideal-umbrella-run-log`'s `init` or `resume` printed, `\[\]` when no running league has one/);
     // §3's command line, in the Bash list.
     const command = /As a command \(`([^`]+)`, in\s+`runner-rules\.md`'s Bash list\)/.exec(SPEC)![1];
     expect(command).toBe('node <root>/skills/game-knowledge/scripts/leagues.mjs [--at <instant>]');

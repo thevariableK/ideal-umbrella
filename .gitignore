@@ -9,3 +9,6 @@ coverage/
 /vendor/
 
 /tools/
+
+# This machine's PoB2 builds and guides folders (the registered server's POB_DIRECTORY and POB_GUIDES_DIRECTORY)
+/.userdata/

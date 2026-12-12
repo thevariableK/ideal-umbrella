@@ -1,10 +1,10 @@
 /**
- * Amendment 16's M-30, WU-163 (D-520, C-64; §12's piece rules, §16): `/pob2:pricing`'s files.
+ * Amendment 16's M-30, WU-163 (D-520, C-64; §12's piece rules, §16): `/ideal-umbrella:pricing`'s files.
  *
  * AC-W155 (its static parts):
  * - `skills/pricing/SKILL.md` exists with fewer than 150 lines, frontmatter `name` and `description` only, the
  *   description at most 1,536 characters, a plain YAML scalar, quoting at least two requests in a player's own words and
- *   naming when to use it and the other pob2 commands for the rest (§12, choice F, §16's "When not"); its runner reads
+ *   naming when to use it and the other ideal-umbrella commands for the rest (§12, choice F, §16's "When not"); its runner reads
  *   `runner-rules.md` whole first and after a compaction (D-501); it never writes the player's file and has no price tool.
  * - `skills/pricing/references/stages/price.md` exists, a coordinator stage; it asks for the rung without trade (offline,
  *   a stop) or under `--no-ninja` and for a league trade doesn't list, Standard, hardcore or SSF, before any search; it
@@ -39,7 +39,7 @@ const DESCRIPTION = FIELDS.get('description') ?? '';
 const PRICE = folded(read('skills', 'pricing', 'references', 'stages', 'price.md'));
 const PRICE_RAW = read('skills', 'pricing', 'references', 'stages', 'price.md');
 
-describe("AC-W155 (WU-163, D-520): /pob2:pricing's SKILL.md", () => {
+describe("AC-W155 (WU-163, D-520): /ideal-umbrella:pricing's SKILL.md", () => {
   it('has fewer than 150 lines (D-505)', () => {
     const lines = RAW.split('\n');
     if (lines[lines.length - 1] === '') lines.pop();
@@ -63,14 +63,14 @@ describe("AC-W155 (WU-163, D-520): /pob2:pricing's SKILL.md", () => {
     expect(quoted).toEqual(expect.arrayContaining(['what is my gear worth', 'which rung is my character on', 'what should I buy for 50 divines']));
     // A build the player names, as §12 words it ("my build MyCharacter123").
     expect(quoted.some((q) => /my build MyCharacter123/.test(q))).toBe(true);
-    expect(DESCRIPTION).toContain('/pob2:pricing <build name or import code>');
-    expect(DESCRIPTION).toContain('/pob2:pricing --resume <run folder>');
+    expect(DESCRIPTION).toContain('/ideal-umbrella:pricing <build name or import code>');
+    expect(DESCRIPTION).toContain('/ideal-umbrella:pricing --resume <run folder>');
   });
 
-  it("its description sends a guide, measuring or improving, and a game question to the other pob2 commands (§16's When not)", () => {
-    expect(DESCRIPTION).toContain('Not for a build guide, from a brief or from the player\'s own build (use /pob2:build-guide).');
-    expect(DESCRIPTION).toContain('Not for measuring the character or making it better (use /pob2:compile).');
-    expect(DESCRIPTION).toContain('Not for a game question (use /pob2:game-knowledge).');
+  it("its description sends a guide, measuring or improving, and a game question to the other ideal-umbrella commands (§16's When not)", () => {
+    expect(DESCRIPTION).toContain('Not for a build guide, from a brief or from the player\'s own build (use /ideal-umbrella:build-guide).');
+    expect(DESCRIPTION).toContain('Not for measuring the character or making it better (use /ideal-umbrella:compile).');
+    expect(DESCRIPTION).toContain('Not for a game question (use /ideal-umbrella:game-knowledge).');
     expect(DESCRIPTION).toContain('never writes the player\'s file');
   });
 
@@ -83,11 +83,11 @@ describe("AC-W155 (WU-163, D-520): /pob2:pricing's SKILL.md", () => {
     expect(BODY).toContain('Search with `grep` through Bash, as the runner rules allow');
   });
 
-  it("calls the price step as a pob2: coordinator with price.md, never prices itself, and never writes the player's file", () => {
-    expect(BODY).toContain('`pob2:build-guide-coordinator`, fresh');
+  it("calls the price step as an ideal-umbrella: coordinator with price.md, never prices itself, and never writes the player's file", () => {
+    expect(BODY).toContain('`ideal-umbrella:build-guide-coordinator`, fresh');
     expect(BODY).toContain('Read <root>/skills/pricing/references/stages/price.md and do that step.');
-    expect(BODY).toMatch(/Your pob2 tools are `mcp__pob2__list_builds`, `mcp__pob2__guide_run` \(`\{new_run: "pricing"\}`, `\{resume: <run folder>\}`, and one `\{view: \{plan, stage\}\}` for the notice's count\) and `mcp__pob2__plan_from_build`/);
-    for (const tool of ['get_item_price', 'search_trade_items', 'find_upgrades', 'get_currency_rates', 'get_leagues', 'compile_plan']) expect({ tool, named: BODY.includes(`mcp__pob2__${tool}`) }).toEqual({ tool, named: false });
+    expect(BODY).toMatch(/Your ideal-umbrella tools are `mcp__ideal-umbrella__list_builds`, `mcp__ideal-umbrella__guide_run` \(`\{new_run: "pricing"\}`, `\{resume: <run folder>\}`, and one `\{view: \{plan, stage\}\}` for the notice's count\) and `mcp__ideal-umbrella__plan_from_build`/);
+    for (const tool of ['get_item_price', 'search_trade_items', 'find_upgrades', 'get_currency_rates', 'get_leagues', 'compile_plan']) expect({ tool, named: BODY.includes(`mcp__ideal-umbrella__${tool}`) }).toEqual({ tool, named: false });
     expect(BODY).toContain("**Write the player's file.**");
     // §12: a build the player names is matched against list_builds, never guessed; one the request doesn't name is asked for.
     expect(BODY).toMatch(/a file whose name equals the name the player gave, ignoring case and `\.xml`, is the build\. Otherwise list the closest names and ask; never guess/);
@@ -101,14 +101,14 @@ describe("AC-W155 (WU-163, D-520): /pob2:pricing's SKILL.md", () => {
     expect(BODY).toMatch(/that they go at least 45 s apart .*, and that their browser shares the trade site's limit/);
     // §12: a stop wins over a place question, so the run ends stopped.
     expect(BODY).toMatch(/Route on its return, a stop first: - \*\*A pricing stop\*\* .* wins over every other line: .* the run ends `stopped` \(D-516, §12, the runner rules\)\. Ask for the rung first when the return names none \(its `place: ask`\)/);
-    expect(BODY).toMatch(/`\/pob2:pricing --resume <run folder>`, after the lockout ends, is the retry \(D-516\)/);
+    expect(BODY).toMatch(/`\/ideal-umbrella:pricing --resume <run folder>`, after the lockout ends, is the retry \(D-516\)/);
     // The resume takes the budget and the league the run recorded, asking only for what's missing.
     expect(BODY).toMatch(/The budget is `upgrades\.json`'s, and the league `prices\.md`'s `League:` line; ask only for what's missing/);
     expect(BODY).toMatch(/the placed stage is measured as its own rung/);
   });
 
   it("states the notice's bound by kind, over 30 the yes first, passes it as maxSearches and routes the step's cap (§16 step 3, the fix round)", () => {
-    expect(BODY).toMatch(/\*\*The bound\*\* is counted from one view of the read stage, `mcp__pob2__guide_run \{view: \{plan: "<runFolderRel>\/plan\.json", stage: "<its id>"\}\}`, its items: 2 a rare item or rare tree jewel \(its depth check and the thin retry\), 1 a unique or a magic or normal item \(flasks and charms aside\), 1 a rune, soul core or idol in a socket \(the exchange may not list it\), and with a budget 2 a gear slot/);
+    expect(BODY).toMatch(/\*\*The bound\*\* is counted from one view of the read stage, `mcp__ideal-umbrella__guide_run \{view: \{plan: "<runFolderRel>\/plan\.json", stage: "<its id>"\}\}`, its items: 2 a rare item or rare tree jewel \(its depth check and the thin retry\), 1 a unique or a magic or normal item \(flasks and charms aside\), 1 a rune, soul core or idol in a socket \(the exchange may not list it\), and with a budget 2 a gear slot/);
     expect(BODY).toMatch(/Over 30, wait for the player's yes first \(30 without asking\)\. The bound goes in the header as `maxSearches`: the step never makes more/);
     expect(BODY).toContain('"maxSearches": 26');
     expect(BODY).toMatch(/`searches: cap <made> of <bound>`: the step reached the notice's bound .* count the bound again for what's left \(step 3; over 30, the yes first\) and run the step again with it/);
@@ -130,7 +130,7 @@ describe("AC-W155 (WU-163, D-520): price.md, the pricing piece's stage reference
   });
 
   it('asks for the league when trade doesn\'t list the file\'s, or it is Standard, hardcore or SSF, before any search', () => {
-    expect(PRICE).toMatch(/`read\.json`'s `importLeague` when `mcp__pob2__get_leagues` lists it and it isn't Standard, a hardcore league \(Hardcore, `HC …`\) or a Solo Self-Found one \(`SSF …`\)/);
+    expect(PRICE).toMatch(/`read\.json`'s `importLeague` when `mcp__ideal-umbrella__get_leagues` lists it and it isn't Standard, a hardcore league \(Hardcore, `HC …`\) or a Solo Self-Found one \(`SSF …`\)/);
     expect(PRICE).toMatch(/Otherwise, before any search, return `league: ask \(<the listed leagues>\)`: the runner asks the player/);
   });
 
@@ -138,10 +138,10 @@ describe("AC-W155 (WU-163, D-520): price.md, the pricing piece's stage reference
     expect(PRICE).toMatch(/Every filled slot of the read stage but its flasks and charms \(unpriced: D-472, and charms deferred\), and every tree jewel/);
     expect(PRICE).toMatch(/\*\*A rare\*\* \(gear or a tree jewel\): its spec from the owned rare \(below\), priced at the spec loop's depth price/);
     expect(PRICE).toMatch(/the 5th cheapest of at least 10 found/);
-    expect(PRICE).toMatch(/\*\*A unique\*\*: by name with `mcp__pob2__get_item_price`/);
+    expect(PRICE).toMatch(/\*\*A unique\*\*: by name with `mcp__ideal-umbrella__get_item_price`/);
     expect(PRICE).toMatch(/a cheap one uncorrupted, a dear one's corrupted extra socket as that corrupted copy/);
     expect(PRICE).toMatch(/\*\*What its sockets hold\*\*: each rune, soul core or idol .* from poe\.ninja's exchange/);
-    expect(PRICE).toMatch(/`query\.slot` the slot as `mcp__pob2__find_upgrades` names it/);
+    expect(PRICE).toMatch(/`query\.slot` the slot as `mcp__ideal-umbrella__find_upgrades` names it/);
   });
 
   it("holds the owned rare's spec: its 3 or 4 highest-ranked lines at their tiers' lowest rolls, fractured as plain, crafted and desecrated by text, corrupted implicits out, item level its own at most 82", () => {
@@ -162,20 +162,20 @@ describe("AC-W155 (WU-163, D-520): price.md, the pricing piece's stage reference
   });
 
   it('searches upgrades only within the budget, one capped find_upgrades a gear slot, links alone without a cookie, none with no budget', () => {
-    expect(PRICE).toMatch(/one `mcp__pob2__find_upgrades \{slot, max_price: <budget>, currency: "divine"/);
-    expect(PRICE).toMatch(/\*\*Without a cookie\*\* \(`\[trade:no_session\]` or `\[trade:session_rejected\]`\): that slot gets the reply's link alone, and every other slot `mcp__pob2__find_upgrades \{slot, link_only: true, league\}`'s link, no search/);
+    expect(PRICE).toMatch(/one `mcp__ideal-umbrella__find_upgrades \{slot, max_price: <budget>, currency: "divine"/);
+    expect(PRICE).toMatch(/\*\*Without a cookie\*\* \(`\[trade:no_session\]` or `\[trade:session_rejected\]`\): that slot gets the reply's link alone, and every other slot `mcp__ideal-umbrella__find_upgrades \{slot, link_only: true, league\}`'s link, no search/);
     expect(PRICE).toMatch(/With no budget, no upgrade search runs and no `upgrades\.json` is written/);
     // A.10's shape, with the link-only slot.
     expect(PRICE).toMatch(/Appendix A\.10's shape: `\{"budget": \{"divines": <n>\}, "league", "checked": .*"slots": \[\{"slot", "listings": \[\{"price": \{"amount", "currency"\}, "gain": \{"fullDps", "ehp", "maxHit": \{"type", "change"\}\}, "link"\}\]\}\], "chosen": \[\], "spent": 0\}`/);
   });
 
   it('compiles with measure_as only while the stage is unplaced; a placed stage, on a resume, as its own rung', () => {
-    expect(PRICE).toMatch(/While the read stage is unplaced \(id `f`, no `variant`\), `mcp__pob2__compile_plan \{plan_path: "<plan>", measure_only: true, measure_as: "non-budget"\}`; once placed \(a resume, or a run again\), the stage is measured as its own rung, `\{plan_path: "<plan>", measure_only: true\}` with no `measure_as`, which a placed stage refuses/);
+    expect(PRICE).toMatch(/While the read stage is unplaced \(id `f`, no `variant`\), `mcp__ideal-umbrella__compile_plan \{plan_path: "<plan>", measure_only: true, measure_as: "non-budget"\}`; once placed \(a resume, or a run again\), the stage is measured as its own rung, `\{plan_path: "<plan>", measure_only: true\}` with no `measure_as`, which a placed stage refuses/);
   });
 
   it('never makes more trade searches than the notice announced: it counts each and stops at the bound', () => {
     expect(PRICE).toMatch(/2\. \*\*The cap\*\* \(D-461, §16 step 3\)\. Never make more trade searches than the header's `maxSearches`, the notice's bound/);
-    expect(PRICE).toMatch(/a `mcp__pob2__find_upgrades` call its reply's `Searches <n>`/);
+    expect(PRICE).toMatch(/a `mcp__ideal-umbrella__find_upgrades` call its reply's `Searches <n>`/);
     expect(PRICE).toMatch(/a rare's depth check needs 2 \(its thin retry\), a `find_upgrades` call 2, any other call that may search 1\. With too few left, stop searching: every item still to price is `unavailable`, `note` `search cap`/);
     expect(PRICE).toMatch(/return `searches: cap <made> of <maxSearches>`/);
     expect(PRICE).toContain('Searches: <made> of at most <maxSearches>.');
@@ -184,7 +184,7 @@ describe("AC-W155 (WU-163, D-520): price.md, the pricing piece's stage reference
   it("prices the gems, as §16 lists them: uncut gems from the exchange at their levels, a support at its tier, a lineage support by name; the place counts them", () => {
     expect(PRICE).toMatch(/\*\*The gems\*\* \(§16: uncut gems from poe\.ninja's exchange\): each gem of the read stage's groups but a skill an item or a passive grants/);
     expect(PRICE).toMatch(/a skill gem as `Uncut Skill Gem \(Level <its level>\)`, a Spirit gem .* as `Uncut Spirit Gem \(Level <its level>\)`, a gem corrupted \+1 at its level less 1/);
-    expect(PRICE).toMatch(/a support gem as `Uncut Support Gem \(Level <its tier>\)`, its `Tier:` from `mcp__pob2__lookup_game_data \{mode: "gem", query: <its name>\}`; a lineage support by its own name/);
+    expect(PRICE).toMatch(/a support gem as `Uncut Support Gem \(Level <its tier>\)`, its `Tier:` from `mcp__ideal-umbrella__lookup_game_data \{mode: "gem", query: <its name>\}`; a lineage support by its own name/);
     expect(PRICE).toMatch(/The place counts them/);
     expect(PRICE).not.toMatch(/gems aren't part of it/);
   });
@@ -209,7 +209,12 @@ describe('AC-W155 (WU-163, D-520): pricing.md moved to the pricing piece', () =>
   });
 
   it('its text is unchanged but for paths: the sha1 at the base, 99c8905, once each path to it is put back', () => {
-    const text = read('skills', 'pricing', 'references', 'pricing.md').split('skills/pricing/references/pricing.md').join(OLD.join('/'));
+    // The project's rename from pob2 to ideal-umbrella changed names only (and "a" to "an" before one): put them back.
+    const text = read('skills', 'pricing', 'references', 'pricing.md')
+      .split('skills/pricing/references/pricing.md')
+      .join(OLD.join('/'))
+      .replace(/\b([aA])n ideal-umbrella/g, '$1 pob2')
+      .replace(/ideal-umbrella/g, 'pob2');
     expect(crypto.createHash('sha1').update(text).digest('hex')).toBe('9f5970876659c79f446fb7bfc2b41c0fa3f68e66');
   });
 
@@ -232,7 +237,7 @@ describe('AC-W155 (WU-163, D-520): pricing.md moved to the pricing piece', () =>
     expect(pieces).toMatch(/^\| `price` \|/m);
     expect(/^description: .*\(price, and its placement scope, place\)/m.test(coordinator)).toBe(true);
     const compile = folded(read('skills', 'compile', 'SKILL.md'));
-    expect(compile).toMatch(/With trade, pricing's placement scope places it: a fresh `pob2:build-guide-coordinator`, `stage: "place"`, its reference `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/pricing\/references\/stages\/price\.md`, `writes: \["plan\.json"\]`/);
+    expect(compile).toMatch(/With trade, pricing's placement scope places it: a fresh `ideal-umbrella:build-guide-coordinator`, `stage: "place"`, its reference `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/pricing\/references\/stages\/price\.md`, `writes: \["plan\.json"\]`/);
   });
 
   it('every reader names the new path: the coordinator, the runner rules and the pipeline\'s pricing steps', () => {

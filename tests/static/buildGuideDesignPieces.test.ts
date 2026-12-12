@@ -7,7 +7,7 @@
  *   the return's `pieces:` line; a custom modifier's node a need (D-418).
  * - `skills/build-guide/references/stages/D1-finish.md`: a `reason` claim for each scheduled piece and each composite piece left out.
  * - `skills/build-guide/references/stages/D1-gate.md`: the design field's `pieces {in, scheduled, out, scheduledNames, outNames}`, read
- *   from `pieces.md`, which `pob2-run-log display design` prints: the field is put through the real display. Amendment
+ *   from `pieces.md`, which `ideal-umbrella-run-log display design` prints: the field is put through the real display. Amendment
  *   11 (WU-115, D-442, Appendix A) drops `outNames`: the design gate counts the out pieces without naming them.
  * - `skills/build-guide/references/stages/RV.md` (removed by amendment 11, D-443): its block went with it.
  * - `skills/game-knowledge/references/patterns.md`: questions 16–19 and the two amended entries, read from the amendment's §6, under the
@@ -140,7 +140,7 @@ const field = (body: string, name: string) => {
   return m ? folded(m[1]).trim() : '';
 };
 
-/** pob2-run-log, spawned with an explicit env, on a copy of a fixture run. */
+/** ideal-umbrella-run-log, spawned with an explicit env, on a copy of a fixture run. */
 function display(dir: string, ...args: string[]): string[] {
   const r = spawnSync(process.execPath, [RUN_LOG, dir, 'display', ...args], { cwd: TMP, env: { PATH: '/usr/bin:/bin', LANG: 'C' }, encoding: 'utf8', timeout: 30000 });
   expect({ code: r.status, stderr: r.stderr }).toEqual({ code: 0, stderr: '' });
@@ -243,7 +243,7 @@ describe('AC-W86: D1-build keeps synthesizing (D-434)', () => {
     expect(writes).toMatch(/No round copy takes it, and the checker's `--changed` doesn't list it: only D1-build writes it/);
     expect(writes).toMatch(/\*\*Title:\*\* `# Pieces: <build name>`/);
     expect(writes).toMatch(/\*\*`## Searched`:\*\* one line per question asked again, `- Q<n> after <the change>: searched <what>; found <result>`/);
-    // The example: Appendix A's title, the card's Pieces columns (pob2-run-log's too), and `## Searched` lines.
+    // The example: Appendix A's title, the card's Pieces columns (ideal-umbrella-run-log's too), and `## Searched` lines.
     const lines = PIECES_EXAMPLE.split('\n');
     expect(lines[0]).toMatch(/^# Pieces: \S/);
     expect(lines).toContain(PIECES_HEADER);
@@ -297,7 +297,7 @@ describe('AC-W86: D1-finish writes the pieces\' claims (D-434)', () => {
   });
 });
 
-describe('AC-W86: D1-gate writes the design field\'s pieces (D-434), in the shape pob2-run-log displays', () => {
+describe('AC-W86: D1-gate writes the design field\'s pieces (D-434), in the shape ideal-umbrella-run-log displays', () => {
   const gateRaw = rawStage('D1-gate');
   const gate = folded(gateRaw);
   const example = JSON.parse(blockAfter(gateRaw, '## Writes'));
@@ -310,7 +310,7 @@ describe('AC-W86: D1-gate writes the design field\'s pieces (D-434), in the shap
     expect(gate).not.toContain('outNames');
     expect(gate).toMatch(/Leave `pieces` out when the build's folder has no `pieces\.md`/);
     expect(gate).toMatch(/and `<buildFolder>\/pieces\.md`'s table \(D-434\), when the build has one, for step 6/);
-    // pob2-run-log reads the same names.
+    // ideal-umbrella-run-log reads the same names.
     expect(read(RUN_LOG)).toContain(`\`pieces {${SPEC_FIELDS.join(', ')}}\``);
   });
 

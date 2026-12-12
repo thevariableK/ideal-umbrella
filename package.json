@@ -1,5 +1,5 @@
 {
-  "name": "pob2-mcp-server",
+  "name": "ideal-umbrella",
   "version": "0.2.2",
   "description": "MCP server for Path of Building - PoE2 integration",
   "main": "build/index.js",

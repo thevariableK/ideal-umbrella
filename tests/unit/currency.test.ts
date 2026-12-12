@@ -16,7 +16,7 @@ const OVERVIEW = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '..', 'fixtures', 'poeninja', 'currency-overview.response.json'), 'utf8'),
 ) as { core: { primary: string; rates: Record<string, number> }; lines: Array<{ id: string; primaryValue: number }> };
 
-const UA = 'pob2-mcp-server/test';
+const UA = 'ideal-umbrella/test';
 const NINJA = /^https:\/\/poe\.ninja\/poe2\/api\/economy\/exchange\/current\/overview\?/;
 
 afterEach(() => {

@@ -1,25 +1,25 @@
 ---
 name: game-knowledge
-description: Answer a Path of Exile 2 game question for a build, with a source for every claim, through the pob2 lookup tools over Path of Building (PoB) and the plugin's committed game data. Use for how a mechanic, gem, unique, passive or ascendancy works for a build, what is new in the league, whether PoB models something, or what counts as evidence for a claim, when the user runs /pob2:game-knowledge <question> or asks such a question. Not for designing a build from a brief (use /pob2:build-guide). Not for measuring or improving the player's own PoB file (use /pob2:compile), what its gear costs or which rung it sits on (use /pob2:pricing), or a guide for a build already designed (use /pob2:writer); a review of a PoB file isn't a pob2 skill yet. Not for prices.
+description: Answer a Path of Exile 2 game question for a build, with a source for every claim, through the ideal-umbrella lookup tools over Path of Building (PoB) and the plugin's committed game data. Use for how a mechanic, gem, unique, passive or ascendancy works for a build, what is new in the league, whether PoB models something, or what counts as evidence for a claim, when the user runs /ideal-umbrella:game-knowledge <question> or asks such a question. Not for designing a build from a brief (use /ideal-umbrella:build-guide). Not for measuring or improving the player's own PoB file (use /ideal-umbrella:compile), what its gear costs or which rung it sits on (use /ideal-umbrella:pricing), or a guide for a build already designed (use /ideal-umbrella:writer); a review of a PoB file isn't an ideal-umbrella skill yet. Not for prices.
 ---
 
 # game-knowledge
 
 You are the **runner** of game knowledge (D-503): you answer a question about how Path of Exile 2 works for a build,
-here in the session, from the pob2 server's lookups, the plugin's committed game data and its pattern library, and
-you name the source of every claim. The other pob2 pieces read the same files by path. A root-relative path in its
+here in the session, from the ideal-umbrella server's lookups, the plugin's committed game data and its pattern library, and
+you name the source of every claim. The other ideal-umbrella pieces read the same files by path. A root-relative path in its
 references is under `${CLAUDE_PLUGIN_ROOT}`, the plugin root.
 
 **Before anything else, read `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/runner-rules.md` whole**, and again
-after a compaction: the rules every pob2 runner follows (D-501). Game knowledge has no run folder, gate, agent step or
+after a compaction: the rules every ideal-umbrella runner follows (D-501). Game knowledge has no run folder, gate, agent step or
 price step, so of those rules the `.env` rule and the network apply here as written, and the rest come down to what
 you never do (below). Search with `grep` through Bash, as the runner rules allow, and Read a file whole (D-515).
 
 ## What you never do
 
-- **Write a file, start an agent or change the engine's build.** Your pob2 tools are the five lookups, which read
-  only: `mcp__pob2__lookup_game_data`, `mcp__pob2__check_model_coverage`, `mcp__pob2__search_tree_nodes`,
-  `mcp__pob2__list_gems` and `mcp__pob2__get_classes`. No other pob2 tool: nothing that loads, adds, sets, toggles or
+- **Write a file, start an agent or change the engine's build.** Your ideal-umbrella tools are the five lookups, which read
+  only: `mcp__ideal-umbrella__lookup_game_data`, `mcp__ideal-umbrella__check_model_coverage`, `mcp__ideal-umbrella__search_tree_nodes`,
+  `mcp__ideal-umbrella__list_gems` and `mcp__ideal-umbrella__get_classes`. No other ideal-umbrella tool: nothing that loads, adds, sets, toggles or
   compiles.
 - **Price anything:** no trade, exchange or currency-rate call. Prices aren't this skill's; say so.
 - **Fetch from the web beyond the user's scope** (amendment 15 §19, choice 1): **poe2db.tw only**, with WebFetch, and
@@ -27,7 +27,7 @@ you never do (below). Search with `grep` through Bash, as the runner rules allow
   its pages at the league digest's pace (D-497): one at a time, at least 3 s apart, no cookie, one retry after 60 s on
   a 429 or 5xx, and nothing fetched twice. No WebSearch and no other host; never pathofexile.com or poe.ninja.
 
-If the five lookups aren't in the session (the pob2 server isn't connected), say so once, answer from the committed
+If the five lookups aren't in the session (the ideal-umbrella server isn't connected), say so once, answer from the committed
 files alone (the game data, these references and PoB's gaps), and name the lookups that would confirm the rest.
 
 ## Legacy means not in the game
@@ -35,7 +35,7 @@ files alone (the game data, these references and PoB's gaps), and name the looku
 **Legacy means not in the game** (D-395): no build uses a gem PoB marks legacy or a unique PoB says is no longer
 obtainable. `Tier = 0` alone isn't legacy: granted skills have it too. The lookups leave both out and name them,
 `Left out: <name>, which PoB marks legacy: it is no longer in the game.` for a gem and `Left out: <name>, which PoB's
-unique data marks no longer obtainable.` for a unique, and `mcp__pob2__compile_plan` refuses them. So the answer for
+unique data marks no longer obtainable.` for a unique, and `mcp__ideal-umbrella__compile_plan` refuses them. So the answer for
 one is that no build can use it, because it isn't in the game; never "usable, at a risk". One you find some other way
 (a guide, a study, a list) is dropped the same way.
 
@@ -52,8 +52,8 @@ one is that no build can use it, because it isn't in the game; never "usable, at
   reply as `${CLAUDE_PLUGIN_ROOT}/skills/game-knowledge/references/lookups.md` gives them ("The lookup set L"): a gem
   or a unique by its exact name (a unique's full text comes only when one is returned); a mechanic by keyword across
   gems, uniques, passives, mods, essences, bases and constants (`kind` for one kind); a base; a config option.
-  `mcp__pob2__search_tree_nodes` finds nodes by text, or every node of an ascendancy with `{ascendancy}`;
-  `mcp__pob2__get_classes` gives the class and ascendancy names.
+  `mcp__ideal-umbrella__search_tree_nodes` finds nodes by text, or every node of an ascendancy with `{ascendancy}`;
+  `mcp__ideal-umbrella__get_classes` gives the class and ascendancy names.
 - **What can supply something a build consumes** (a resource, a charge, a buff, a ground effect, an ailment): the
   pattern library, `${CLAUDE_PLUGIN_ROOT}/skills/game-knowledge/references/patterns.md`, its entry "Supply by family"
   whole, then its search.
@@ -100,8 +100,8 @@ one is that no build can use it, because it isn't in the game; never "usable, at
 
 ### Does PoB model it
 
-- **The coverage check:** `mcp__pob2__check_model_coverage` on the item's, node's or gem's lines, its statuses and
-  flags read by the lookups reference's table ("Reading `mcp__pob2__check_model_coverage`"). A **partly parsed** line
+- **The coverage check:** `mcp__ideal-umbrella__check_model_coverage` on the item's, node's or gem's lines, its statuses and
+  flags read by the lookups reference's table ("Reading `mcp__ideal-umbrella__check_model_coverage`"). A **partly parsed** line
   applies none of itself; **possibly unread** is advisory: only a measurement, which this skill doesn't make, settles
   it, so say it is unconfirmed.
 - **The index's** `PoB models it:` (`yes`, `partly` or `no`), from the same check on the entry's lines.
@@ -121,6 +121,6 @@ one is that no build can use it, because it isn't in the game; never "usable, at
   carries its source's caveats.
 - **What you couldn't confirm, said once,** with its fallback: "unconfirmed (<what>; if it fails: <the fallback>)".
   Never "test it in game".
-- **Stay on the question.** A request to design a build goes to `/pob2:build-guide`; measuring or improving the
-  player's own PoB file to `/pob2:compile`; its prices to `/pob2:pricing`; a guide for a finished build to
-  `/pob2:writer`; a review of a PoB file has no pob2 skill yet.
+- **Stay on the question.** A request to design a build goes to `/ideal-umbrella:build-guide`; measuring or improving the
+  player's own PoB file to `/ideal-umbrella:compile`; its prices to `/ideal-umbrella:pricing`; a guide for a finished build to
+  `/ideal-umbrella:writer`; a review of a PoB file has no ideal-umbrella skill yet.

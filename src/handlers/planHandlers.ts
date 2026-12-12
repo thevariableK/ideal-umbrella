@@ -748,7 +748,7 @@ export async function resolveRunFolder(
     throw refused(
       argName === 'resume'
         ? `names ${relPath}, which holds no ${RUN_LOG_FILE}: only a run the build-guide skill started can be resumed; a new run starts with new_run`
-        : `names ${relPath}, which holds no ${RUN_LOG_FILE}: the file reader reads into a run folder that guide_run {new_run} made and pob2-run-log init started`,
+        : `names ${relPath}, which holds no ${RUN_LOG_FILE}: the file reader reads into a run folder that guide_run {new_run} made and ideal-umbrella-run-log init started`,
     );
   }
   return { absPath: path.join(path.resolve(guidesDirectory), ...segments), relPath };
@@ -793,7 +793,7 @@ export async function handleGuideRun(context: PlanContext, args: Record<string, 
     return wrapHandler('create the run folder', async () => {
       await checkGuidesRoot(context.guidesDirectory, context.pobDirectory);
       const run = await createRunFolder(context.guidesDirectory, request.slug, (context.wallClock ?? (() => new Date()))());
-      // D-523: the league folder exists once named, so pob2-league-digest --running (which writes only an existing one) can.
+      // D-523: the league folder exists once named, so ideal-umbrella-league-digest --running (which writes only an existing one) can.
       await fs.mkdir(leagueFolderOf(context.stateDir), { recursive: true });
       // D-210: read without the lock, as C-50 says; the skill asks the user before the first compile.
       const unsaved = context.isDirty();
@@ -801,7 +801,7 @@ export async function handleGuideRun(context: PlanContext, args: Record<string, 
         `Created run folder ${run.absPath}`,
         `plan_path for this run: ${run.relPath}/plan.json`,
         `loadedBuildUnsaved: ${unsaved}`,
-        // D-523 (C-50, C-66): the server's league folder, which the runner passes to pob2-league-digest and pob2-run-log.
+        // D-523 (C-50, C-66): the server's league folder, which the runner passes to ideal-umbrella-league-digest and ideal-umbrella-run-log.
         `${LEAGUE_FOLDER_LINE}: ${leagueFolderOf(context.stateDir)}`,
       ];
       if (unsaved) lines.push(unsavedLine(context));

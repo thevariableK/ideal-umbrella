@@ -1,4 +1,4 @@
-# Slice 05: Compile, `/pob2:compile`, and the file reader
+# Slice 05: Compile, `/ideal-umbrella:compile`, and the file reader
 
 **Status: written current 2026-11-09 (WU-167, D-525), as built at M-30.** Part of the project spine,
 [`docs/spec/README.md`](../../spec/README.md) ("spine"), which wins any disagreement; fold fixes back into it. It
@@ -32,12 +32,12 @@ In scope:
 - its real cases (§6).
 
 Out of scope, each with its home:
-- a guide, from a brief or from the player's file: `/pob2:build-guide` (slice 03; its file run, D-522, runs compile's
-  read and measure first); the guide for a better round already accepted: `/pob2:writer` (slice 07);
-- what the gear costs, which rung the character sits on, upgrades within a budget: `/pob2:pricing` (slice 06), whose
+- a guide, from a brief or from the player's file: `/ideal-umbrella:build-guide` (slice 03; its file run, D-522, runs compile's
+  read and measure first); the guide for a better round already accepted: `/ideal-umbrella:writer` (slice 07);
+- what the gear costs, which rung the character sits on, upgrades within a budget: `/ideal-umbrella:pricing` (slice 06), whose
   placement scope the better round's `place` step runs;
-- a game question: `/pob2:game-knowledge` (slice 04);
-- a review of a PoB file: no pob2 skill yet (amendment 17, D-506), whose findings will point to the better round;
+- a game question: `/ideal-umbrella:game-knowledge` (slice 04);
+- a review of a PoB file: no ideal-umbrella skill yet (amendment 17, D-506), whose findings will point to the better round;
 - the pipeline's design stage references (D1-build, D1-tree, D1-finish, D1-gate, F1) and the guide templates: they stay
   in `skills/build-guide/` (slice 03), and compile reads them by path (a16 §21); each D1 step has a `scope: "better"`
   section for it.
@@ -107,11 +107,11 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
 
 ### 2.3 The rules it follows
 
-- **The steps** (`skills/compile/SKILL.md`): start (`guide_run {new_run: "compile"}`; online, `pob2-league-digest
-  --running --out <leagueFolder>`, D-523; then `pob2-run-log <runFolder> init` with `piece: "compile"` and `source`);
+- **The steps** (`skills/compile/SKILL.md`): start (`guide_run {new_run: "compile"}`; online, `ideal-umbrella-league-digest
+  --running --out <leagueFolder>`, D-523; then `ideal-umbrella-run-log <runFolder> init` with `piece: "compile"` and `source`);
   `read` (the reader's two calls, its questions asked as an interview, one at a time: the main skill, a stand-in for an
-  unknown base, the loadout, an older tree); `measure` (a fresh `pob2:build-guide-coordinator`); the display; the
-  better round on request; the end (`pob2-check-run`, status `completed`). Every agent step is the coordinator's, one
+  unknown base, the loadout, an older tree); `measure` (a fresh `ideal-umbrella:build-guide-coordinator`); the display; the
+  better round on request; the end (`ideal-umbrella-check-run`, status `completed`). Every agent step is the coordinator's, one
   at a time.
 - **The tree version** (a16 §13): a `treeVersion` the pin lacks is refused, naming it; an older one the pin holds is a
   question. As built, no `plan.json` is written until the answer is `tree: "newest"`, and `stop` removes one written
@@ -199,7 +199,7 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
   - **Before it:** the budget, asked in the user's words; `place`, pricing's placement scope (`stage: "place"`, `writes:
     ["plan.json"]`), or without trade the user names the rung, never assumed. Below the endgame there is no rung, and
     the round aims at `m`'s targets.
-  - **D1-build, D1-tree, D1-finish and the D1 gate** with `scope: "better"`, routed as `/pob2:build-guide` routes them,
+  - **D1-build, D1-tree, D1-finish and the D1 gate** with `scope: "better"`, routed as `/ideal-umbrella:build-guide` routes them,
     but with no `build` entry, no skeleton and no verification gate: an `infeasible` round ends the run `stopped`.
   - **What it may change:** the passive tree's points, supports and gem levels, any slot's gear within the budget, the
     anoint, a buff switched as needed. **What it keeps:** the class, the ascendancy and its nodes, the main skill and
@@ -212,15 +212,15 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
     display, the verdict, `trades.json` and its lookups. An escalation takes accept, retry or stop; stop ends a compile
     run `stopped`, with no scaling question and no `verification` choice (the coordinator's calls). A resume runs the
     stopped step again; a piece run cut before its first D1 gate is held to its log's revision (`pieceHeld`).
-- **The design gate** (D-367's display, the interview): `pob2-run-log <runFolder> display design` names the draft
+- **The design gate** (D-367's display, the interview): `ideal-umbrella-run-log <runFolder> display design` names the draft
   first, then the pitch, the headline changes, each with what it gains and costs; accept runs F1, revise runs D1 again,
   stop ends the run. F1 writes the final file by `first_free` under its own name, never the source's. The checker's flow
   rule (`checkFlow4`) holds a compile run with a better round to the D1 loop's order, D1-build to F1.
 - **Pricing:** only in `place` and the round's D1-finish and D1 gate, announced first, as the shared rules say. A pricing
-  stop ends the run `stopped`, and `/pob2:compile --resume <run folder>` after the lockout is the retry (C-61). The
+  stop ends the run `stopped`, and `/ideal-umbrella:compile --resume <run folder>` after the lockout is the retry (C-61). The
   checker holds a compile run that logged `place` or a D1 step to pricing's rules too (WL:7570–7571).
-- **The routing** (choice F): its description quotes players' requests and names `/pob2:build-guide` for a guide,
-  `/pob2:pricing` for prices and the rung, `/pob2:game-knowledge` for a game question and `/pob2:writer` for the guide of
+- **The routing** (choice F): its description quotes players' requests and names `/ideal-umbrella:build-guide` for a guide,
+  `/ideal-umbrella:pricing` for prices and the rung, `/ideal-umbrella:game-knowledge` for a game question and `/ideal-umbrella:writer` for the guide of
   an accepted round (WL:8092–8093). As built, "what's wrong with my build" isn't quoted, since a16 §15 and §17 don't
   count it as compile's (WL:7895–7896).
 
@@ -228,10 +228,10 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
 
 1. **One folder** (D-519; a16 §21): `skills/compile/` holds `SKILL.md` and `references/stages/measure.md`; the design
    stage references stay build-guide's, read by path.
-2. **The command** is `/pob2:compile <build name or import code> [--offline] [--no-ninja]`, or `/pob2:compile
+2. **The command** is `/ideal-umbrella:compile <build name or import code> [--offline] [--no-ninja]`, or `/ideal-umbrella:compile
    --resume <run folder>`; a player's own words start it too.
 3. **Its `SKILL.md`** has fewer than 150 lines (134 at M-30's last unit), frontmatter `name` and `description` only, at
-   most 1,536 characters, quoting at least two requests in a player's words and naming the other pob2 commands for the
+   most 1,536 characters, quoting at least two requests in a player's words and naming the other ideal-umbrella commands for the
    rest; its runner reads `runner-rules.md` whole first and after a compaction (D-501, D-505).
 4. **It never writes the user's file,** and writes only its run folder and, through `buildFileWriter`, the better
    round's draft and final file under their own names.
@@ -279,9 +279,9 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
   recount; the record's `switches` holds its set with its `off` groups off, measured on set 2 on a stage using set 2; V1
   reports `switched-spirit` for a switch that leaves Spirit below 0 and nothing for one that fits; a stage without
   `switch` compiles to its old record. Engine and unit tests: the same two files' AC-W152 blocks. **Holds** (WU-161).
-- **AC-W153 (`/pob2:compile`; WU-162).** `skills/compile/SKILL.md` exists with fewer than 150 lines, frontmatter `name`
+- **AC-W153 (`/ideal-umbrella:compile`; WU-162).** `skills/compile/SKILL.md` exists with fewer than 150 lines, frontmatter `name`
   and `description` only, at most 1,536 characters, naming when to use it with at least two requests in a player's
-  words in quotes, and `/pob2:build-guide`, `/pob2:pricing` and `/pob2:game-knowledge` for the rest; it reads
+  words in quotes, and `/ideal-umbrella:build-guide`, `/ideal-umbrella:pricing` and `/ideal-umbrella:game-knowledge` for the rest; it reads
   `runner-rules.md` first; `measure.md` holds a16 §15's parts; the coordinator's step table names `measure`; game
   knowledge's description names the three new commands; every root-folder path resolves. Static test:
   `tests/static/compileSkill.test.ts` ("AC-W153 (WU-162, D-519): skills/compile/SKILL.md"; "… the measure step's
@@ -295,7 +295,7 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
   `tests/fixtures/pieces/compile-better-run`, rebuilt on the real path at the fix round (`plan_from_build` on the
   importer fixture, the engine's measure and F1; WL:7885–7888, checked real at WL:7902–7906). **Holds** (WU-162).
 - **AC-W160 (the pieces' real cases; WU-168, after M-30), compile's part.** The work-log records, for each compile run
-  of §6: the request in a player's words and the command it started, the `pob2:` types started and their tool calls,
+  of §6: the request in a player's words and the command it started, the `ideal-umbrella:` types started and their tool calls,
   the run folder, what it measured against §6's expected results, and the source's sha1 in `read.json` equal to its
   copy's. Recorded. **Open** until WU-168.
 
@@ -360,7 +360,7 @@ the coordinator remaps them to the signed commits at HG-8. The units' order is t
   (PG-116, `docs/build-guide/pob-gaps.md`). **AC-W162's list:** `compilePlan.test.ts` AC-P38, `compile_plan`'s
   properties gaining `measure_as` (D-519).
 
-### WU-162: `/pob2:compile`
+### WU-162: `/ideal-umbrella:compile`
 - kind: build
 - status: built (four commits on `99c8905`, one a fix round; merged at `fda5b5d`)
 - depends-on: [WU-159, WU-161]
@@ -371,7 +371,7 @@ the coordinator remaps them to the signed commits at HG-8. The units' order is t
   description), `scripts/words-loaded.baseline.json` (the `measure` entry), `docs/build-guide/run-settings.example.json`
   (`list_builds`), the fixtures `tests/fixtures/pieces/compile-run` and `compile-better-run`,
   `tests/static/compileSkill.test.ts` and `tests/unit/compileBetterRound.test.ts` (new)]
-- produces: [C-63; `/pob2:compile`]
+- produces: [C-63; `/ideal-umbrella:compile`]
 - acceptance: [AC-W153, AC-W154]
 - milestone: M-30
 - summary: The piece and its better round (a16 §15, §17). As built (WL:7789–7804, :7823–7854, :7885–7912): see §2.3's
@@ -390,12 +390,12 @@ the coordinator remaps them to the signed commits at HG-8. The units' order is t
 - touches: [the work-log]
 - acceptance: [AC-W160 (compile's part); AC-W140 if WU-157 hasn't run]
 - milestone: M-30
-- summary: §6's runs, each from a request in a player's words, every step asked of a `pob2:` type.
+- summary: §6's runs, each from a request in a player's words, every step asked of a `ideal-umbrella:` type.
 
 Compile's other text came with other units: WU-159 (piece runs: `init`'s compile fields, the steps `read`, `measure`
 and `place`, the id `file`, the scope `better`, the compile run's layout; slice 03), WU-163 (its `price` row and the
 placement line in `SKILL.md`'s step 5; slice 06), WU-164 (`measure.md`'s dossier row for a file run; slice 03), WU-165
-(the description's routing sentence to `/pob2:writer`; slice 07) and WU-166 (the fetch line in its start; slices 01
+(the description's routing sentence to `/ideal-umbrella:writer`; slice 07) and WU-166 (the fetch line in its start; slices 01
 and 04).
 
 ## 6. Real cases
@@ -403,7 +403,7 @@ and 04).
 **How they're run** (a16 §20, D-524; choice G, HG-38, HG-39): after M-30 merges, in a session the user starts with
 `claude --plugin-dir` on the main checkout (or after `/reload-plugins`), with the server rebuilt and reconnected
 (`/mcp`). The coordinator starts each run from a request in a player's words, never the command (choice F): a request
-that starts another command, or none, is a description to fix before the run goes on. Every step is asked of a `pob2:`
+that starts another command, or none, is a description to fix before the run goes on. Every step is asked of a `ideal-umbrella:`
 agent type. The characters are read from the builds folder by the names the user gives at HG-39, each checked
 unchanged against its copy in `~/pob2-real-cases/` by sha1 (`read.json`'s sha1 equal to the copy's). Choice G's grant,
 for these runs only (HG-6): their own folders in the guides folder, and the better round's draft and final PoB files
@@ -417,7 +417,7 @@ every buff on as the file has them; the engagement the measure sets changes only
 against.
 
 1. **ResurrectForbidden** (`ResurrectForbidden.xml`; an unmodified poe.ninja export, a level 100 Forbidden Rites
-   character). A request such as "measure my build ResurrectForbidden" starts `/pob2:compile`.
+   character). A request such as "measure my build ResurrectForbidden" starts `/ideal-umbrella:compile`.
    - **The read:** Spear Throw's copy with Frost Nexus kept, on both weapon sets; Virtuous Barrier's level 20 copy kept
      beside the tree's level 1 group; Righteous Descent's copy dropped (level 19, as PoB's); Purity of Ice's supported
      copy kept on set 2, at quality 0 in the plan; `useSecondWeaponSet` true; no `importLeague`; the main skill asked,
@@ -431,9 +431,9 @@ against.
    - **The better round, offline:** the user names the rung, never assumed; the round designs at the floor tiers, its
      prices `unavailable`, said once; the design gate's display names the draft, "ResurrectForbidden better (draft)",
      first; on accept F1 writes the final file, "ResurrectForbidden better" by `first_free` (the run's date added when
-     that name is taken), never over the user's file; `pob2-check-run` passes.
+     that name is taken), never over the user's file; `ideal-umbrella-check-run` passes.
 2. **CullTheConquerer** (`CullTheConquerer-oauth-import.xml`; imported with PoB2's own OAuth importer, unchanged, a
-   level 70 Lich). A request such as "what does my character CullTheConquerer do" starts `/pob2:compile`.
+   level 70 Lich). A request such as "what does my character CullTheConquerer do" starts `/ideal-umbrella:compile`.
    - **The read:** Mana Drain's copy dropped (level 18, as PoB's from the wand); Sigil of Power's supported copy kept on
      set 2, its staff in `Weapon 1 Swap`; `useSecondWeaponSet` false; `importLeague` Forbidden Rites; the main skill
      asked, the file's group 3 (Essence Drain) as plan group 2, marked as PoB's guess; the Blasphemy group's two skills

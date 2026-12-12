@@ -1,7 +1,7 @@
 ---
 name: build-guide-researcher
-description: Build-guide research agent (stage R1a, and Q for a gate question). Brainstorms one focus of a build-guide brief with the pob2 lookup tools only, reading the pattern library first, and writes one research file, its Ideas (every piece it confirmed, the pool the coordinator's R1a-synthesize step composes builds from) and 3 candidate cards in the run folder, each named for its main skill and ascendancy. Started only by a pob2 skill's runner with the Agent tool; never for other tasks.
-tools: Read, Glob, Grep, Write, WebSearch, WebFetch, mcp__pob2__lookup_game_data, mcp__pob2__check_model_coverage, mcp__pob2__search_tree_nodes, mcp__pob2__list_gems, mcp__pob2__get_classes
+description: Build-guide research agent (stage R1a, and Q for a gate question). Brainstorms one focus of a build-guide brief with the ideal-umbrella lookup tools only, reading the pattern library first, and writes one research file, its Ideas (every piece it confirmed, the pool the coordinator's R1a-synthesize step composes builds from) and 3 candidate cards in the run folder, each named for its main skill and ascendancy. Started only by an ideal-umbrella skill's runner with the Agent tool; never for other tasks.
+tools: Read, Glob, Grep, Write, WebSearch, WebFetch, mcp__ideal-umbrella__lookup_game_data, mcp__ideal-umbrella__check_model_coverage, mcp__ideal-umbrella__search_tree_nodes, mcp__ideal-umbrella__list_gems, mcp__ideal-umbrella__get_classes
 ---
 
 # build-guide researcher (R1a, Q)
@@ -26,16 +26,16 @@ rest of the prompt gives the brief, your focus and your letter, or the question.
 
 ## Standing rules
 
-- **Lookups only.** Your `pob2` tools are the lookup tools (`mcp__pob2__lookup_game_data`,
-  `mcp__pob2__check_model_coverage`, `mcp__pob2__search_tree_nodes`, `mcp__pob2__list_gems`,
-  `mcp__pob2__get_classes`; `${CLAUDE_PLUGIN_ROOT}/skills/game-knowledge/references/lookups.md`), called by those full names.
+- **Lookups only.** Your `ideal-umbrella` tools are the lookup tools (`mcp__ideal-umbrella__lookup_game_data`,
+  `mcp__ideal-umbrella__check_model_coverage`, `mcp__ideal-umbrella__search_tree_nodes`, `mcp__ideal-umbrella__list_gems`,
+  `mcp__ideal-umbrella__get_classes`; `${CLAUDE_PLUGIN_ROOT}/skills/game-knowledge/references/lookups.md`), called by those full names.
   They never change the engine's build. You never compile, price, load, change or save a build, and you
   never create a run folder: those belong to the coordinator and the runner (D-130, D-178). When a point
   needs a measurement (a `possibly unread` line, a number only PoB can compute), say so in your files
   for the coordinator; don't guess the number.
 - **Data through the lookups; PoB's source for how only** (D-425). A data question (a gem's cost or Spirit by
   level, a base, a config option, a constant, a node's distance from the class start) goes through the lookup
-  tools (`mode: "gem"`, `"base"`, `"config"`, `kind: "constant"`, `mcp__pob2__search_tree_nodes`' `from`), never
+  tools (`mode: "gem"`, `"base"`, `"config"`, `kind: "constant"`, `mcp__ideal-umbrella__search_tree_nodes`' `from`), never
   PoB's data files. You may Grep PoB's `${CLAUDE_PLUGIN_ROOT}/vendor/PathOfBuilding-PoE2/src/Modules/` for how the engine computes
   something, and cite it by file and line. No scratch builds: the server holds one loaded build (FR-W3).
 - **Batch independent calls** (D-356). When reads, Greps or lookups don't depend on each other's results, make

@@ -25,25 +25,25 @@ slices 05, 06 and 07 ([`05-compile.md`](05-compile.md), [`06-pricing.md`](06-pri
 
 Game knowledge is how to reason about Path of Exile 2 builds: the pattern library, how to look things up, what
 counts as evidence for a claim, what PoB gets wrong, and the legacy rule (a15 §8). It is one of the seven pieces of
-`/pob2:build-guide` that the skill-split design names (`docs/design/2026-10-18-skill-split.md` §2), and the first to
-stand alone: a player or an agent asks it a game question with `/pob2:game-knowledge <question>`, and the other pieces
+`/ideal-umbrella:build-guide` that the skill-split design names (`docs/design/2026-10-18-skill-split.md` §2), and the first to
+stand alone: a player or an agent asks it a game question with `/ideal-umbrella:game-knowledge <question>`, and the other pieces
 read its files by path.
 
 In scope:
 - the piece's `SKILL.md`, its three references, its three data builders and, since M-29, the league rule's module and
   command `leagues.mjs` (C-59), in `skills/game-knowledge/`; since M-30 also the overlay's module `overlay.mjs` and the
-  digest script's `--running` mode, which the `bin/` command `pob2-league-digest` runs (D-523, §2.3);
+  digest script's `--running` mode, which the `bin/` command `ideal-umbrella-league-digest` runs (D-523, §2.3);
 - the questions it answers: how a mechanic, gem, unique, passive or ascendancy works for a build; what is new in the
   running leagues; whether PoB models something; what counts as evidence for a claim;
 - its real cases (§6), the piece's own test set.
 
 Out of scope, each with its home:
-- designing a build from a brief, or a guide from the player's own PoB file: `/pob2:build-guide` (slice 03);
-- measuring or improving the player's own PoB file: `/pob2:compile` since M-30 (slice 05); a review of a PoB file: no
-  pob2 skill yet, review comes with amendment 17 (D-506). Until M-30 neither had a pob2 skill, and `/pob2:build-guide`
+- designing a build from a brief, or a guide from the player's own PoB file: `/ideal-umbrella:build-guide` (slice 03);
+- measuring or improving the player's own PoB file: `/ideal-umbrella:compile` since M-30 (slice 05); a review of a PoB file: no
+  ideal-umbrella skill yet, review comes with amendment 17 (D-506). Until M-30 neither had an ideal-umbrella skill, and `/ideal-umbrella:build-guide`
   started from a brief only;
-- prices: `/pob2:pricing` since M-30 (slice 06); until then pricing was inside `/pob2:build-guide`;
-- a guide for a build already designed: `/pob2:writer` since M-30 (slice 07);
+- prices: `/ideal-umbrella:pricing` since M-30 (slice 06); until then pricing was inside `/ideal-umbrella:build-guide`;
+- a guide for a build already designed: `/ideal-umbrella:writer` since M-30 (slice 07);
 - the committed game data itself (`data/`, C-35) and PoB's gaps list (`docs/build-guide/pob-gaps.md`): they stay
   where they are, and the piece reads them (a15 §8);
 - the checks on its files (`check-run.mjs`'s source tags, offline tag, markers and claim kinds): they stay in the one
@@ -81,13 +81,13 @@ C-58 in the spine is the binding summary; this section gives its detail as built
 - **PoB's source,** under `vendor/PathOfBuilding-PoE2/src/Modules/`, by `grep`, when the checkout holds it, for how
   PoB computes something.
 - **The five lookup tools,** which read only: `lookup_game_data`, `check_model_coverage`, `search_tree_nodes`,
-  `list_gems` and `get_classes` (as `mcp__pob2__…`, the user's own server registration until amendment 18, C-57).
+  `list_gems` and `get_classes` (as `mcp__ideal-umbrella__…`, the user's own server registration until amendment 18, C-57).
 - **The web:** poe2db.tw only, with WebFetch, for what the lookups and the committed data don't hold (such as an entry
   newer than the digest), at the league digest's pace (D-497): one request at a time, at least 3 s apart, no cookie,
   one retry after 60 s on a 429 or 5xx, nothing fetched twice. No WebSearch and no other host (the user's choice 1,
   a15 §19).
 
-The other pieces read the same files by path. Today that is `/pob2:build-guide`: `patterns.md` from `SKILL.md`,
+The other pieces read the same files by path. Today that is `/ideal-umbrella:build-guide`: `patterns.md` from `SKILL.md`,
 R1a, R1a-synthesize, R1a-assemble, R1b, D1-build, `start.md`, the card template and the researcher's definition;
 `lookups.md` from `SKILL.md`, Q, `runner-rules.md`, `skills/build-guide/references/stages/README.md` and the
 researcher's and coordinator's definitions; `source-markers.md` from `SKILL.md`, R1a, V4, `run-folder.md`,
@@ -99,7 +99,7 @@ header's `digests` or the command's list where they used to read "the newest" di
 
 ### 2.2 What it writes
 
-Nothing. It writes no file, starts no agent, changes no engine build (no pob2 tool beyond the five lookups: nothing
+Nothing. It writes no file, starts no agent, changes no engine build (no ideal-umbrella tool beyond the five lookups: nothing
 that loads, adds, sets, toggles or compiles), and prices nothing (no trade, exchange or currency-rate call). Its answer
 is the session's reply.
 
@@ -134,7 +134,7 @@ names Bash (R-4, D-515).
   folder (a16 §3); `--reflag` keeps it.
 - **A digest made on the user's side** (D-523, C-66; as built at M-30, WU-166): a running league can also have a
   digest in the server's league folder, `<stateDir>/league/`, which `guide_run {new_run}`'s reply names. At a pipeline
-  or piece run's start, online and not under `--test`, the runner runs `pob2-league-digest --running --out <league
+  or piece run's start, online and not under `--test`, the runner runs `ideal-umbrella-league-digest --running --out <league
   folder>`, the fifth `bin/` command, which runs `league-digest.mjs`'s `--running` mode alone and refuses the
   maintainer's modes (a security review's finding, WL:7612–7618). When no running digest exists, or the newest records
   no end, it reads poe2db's homepage cards at most once a UTC day, kept in the league folder, and makes the digest of
@@ -155,11 +155,11 @@ names Bash (R-4, D-515).
 - **The answer:** plain words first, each name before its id; a source tag on every claim, in the research
   footnote's form without the marker (`[pob-data | lookup_game_data gem "<name>"]`, `[data | rules/nodes.md#<id>]`,
   `[external | <poe2db.tw URL> | accessed: … | confidence: …]` and the rest); the three claim rules; what it couldn't
-  confirm said once, with its fallback, never "test it in game"; a design request sent to `/pob2:build-guide`.
+  confirm said once, with its fallback, never "test it in game"; a design request sent to `/ideal-umbrella:build-guide`.
 - **Legacy means not in the game** (D-395): no build uses a gem PoB marks legacy or a unique PoB says is no longer
   obtainable. The lookups leave both out and name them; `compile_plan` refuses them. Its home moved here from
   build-guide's hard rules (WU-147), and `runner-rules.md` points to `lookups.md` for it.
-- **Without the lookups** (the pob2 server not connected): it says so once, answers from the committed files alone
+- **Without the lookups** (the ideal-umbrella server not connected): it says so once, answers from the committed files alone
   (the game data, its references and PoB's gaps), and names the lookups that would confirm the rest. (As built,
   WL:6665–6666, :6722–6723; a15 §8 doesn't state it.)
 - **Paths:** a root-relative path in its references is under `${CLAUDE_PLUGIN_ROOT}`, which Claude Code replaces in
@@ -176,16 +176,16 @@ names Bash (R-4, D-515).
    command is exempted from amendment 15's check that every run command is a `bin/` command (AC-W115,
    `tests/static/amendment15Paths.test.ts`:112–117), a departure from amendment 15's rule, forced because a16 §3 and
    C-59 give the command that form (the coordinator's call). Since M-30 `scripts/` also holds `overlay.mjs` (D-523), and
-   one data builder has a `bin/` command: `pob2-league-digest` runs `league-digest.mjs --running --out <league
+   one data builder has a `bin/` command: `ideal-umbrella-league-digest` runs `league-digest.mjs --running --out <league
    folder>` alone, for a run's runner (C-57's fifth command, amending D-499's "no command for the data builders" for
    this one, a16 §19); every other mode stays a maintainer's `node` command.
-2. **The command** is `/pob2:game-knowledge`, the plugin `pob2`'s (C-57); the bare `/game-knowledge` works once the
+2. **The command** is `/ideal-umbrella:game-knowledge`, the plugin `ideal-umbrella`'s (C-57); the bare `/game-knowledge` works once the
    plugin is installed.
 3. **Its `SKILL.md`** has fewer than 150 lines (D-505); its frontmatter holds `name` and `description` only. The
    description says when to use it (the four kinds of question, §1) and when not: designing a build from a brief
-   (`/pob2:build-guide`); measuring or improving the player's own PoB file (`/pob2:compile`), what its gear costs or
-   which rung it sits on (`/pob2:pricing`), a guide for a build already designed (`/pob2:writer`); a review of a PoB
-   file isn't a pob2 skill yet; prices. Each later piece's amendment adds its own command to that list (a15 §8): since
+   (`/ideal-umbrella:build-guide`); measuring or improving the player's own PoB file (`/ideal-umbrella:compile`), what its gear costs or
+   which rung it sits on (`/ideal-umbrella:pricing`), a guide for a build already designed (`/ideal-umbrella:writer`); a review of a PoB
+   file isn't an ideal-umbrella skill yet; prices. Each later piece's amendment adds its own command to that list (a15 §8): since
    M-30 (WU-162, D-519) the three new commands are named, the description 760 characters, `SKILL.md` 126 lines.
 4. **It reads the shared rules first** and after a compaction (D-501).
 5. **It reads only** (§2.1) **and writes nothing** (§2.2).
@@ -213,11 +213,11 @@ names Bash (R-4, D-515).
   `tests/unit/rulesIndex.test.ts`, `leagueDigest.test.ts` and `monsterMods.test.ts`. **Holds** (WU-145, merged at
   `1fee40a`).
 - **AC-W124 (its `SKILL.md`; WU-147).** `skills/game-knowledge/SKILL.md` exists with fewer than 150 lines; its
-  description names `/pob2:build-guide` for designing a build from a brief and says no pob2 skill yet checks or
+  description names `/ideal-umbrella:build-guide` for designing a build from a brief and says no ideal-umbrella skill yet checks or
   improves a player's PoB file; it tells its runner to read `runner-rules.md` first; it carries the legacy rule; it says
   root-relative paths are under `${CLAUDE_PLUGIN_ROOT}`; its web scope is the one the user picked (choice 1). Static
   test: `tests/static/amendment15GameKnowledge.test.ts`. **Holds** (WU-147, merged at `176366f`; 121 lines). Since
-  M-30 the description names `/pob2:compile` for the player's own file and `/pob2:pricing` and `/pob2:writer` for the
+  M-30 the description names `/ideal-umbrella:compile` for the player's own file and `/ideal-umbrella:pricing` and `/ideal-umbrella:writer` for the
   rest, so the test's description check follows (WU-162's AC-W162 list: D-519, C-58 amended; WL:7797).
 - **AC-W125 (its real cases; WU-147).** Each of §6's three cases, asked as §6 says, gets the expected answer with a
   source tag, and the agent's recorded tool calls are only Read, Grep, Glob and the five lookup tools; the questions,
@@ -232,8 +232,8 @@ names Bash (R-4, D-515).
   `tests/static/amendment15Docs.test.ts` and `specSpine.test.ts`. **Holds** (WU-149).
 - **AC-W129 (the user's install; WU-150, after M-28).** The work-log records HG-37: the permission mode, and whether
   reads outside the working directories were already allowed; the plugin installed from the main checkout lists
-  `/pob2:build-guide`, `/pob2:game-knowledge` and the four agent types; and, in a session started from an empty
-  folder, `/pob2:game-knowledge` answers §6's case 3, and whether an approval was asked for a plugin file. A prompt
+  `/ideal-umbrella:build-guide`, `/ideal-umbrella:game-knowledge` and the four agent types; and, in a session started from an empty
+  folder, `/ideal-umbrella:game-knowledge` answers §6's case 3, and whether an approval was asked for a plugin file. A prompt
   goes to amendment 18 (R-114) and doesn't fail HG-37. Human. **Holds** (HG-37 passed 2026-11-07; WL:6827–6872).
 
 Amendment 16's M-29 criteria for this piece (a16 §25):
@@ -244,7 +244,7 @@ Amendment 16's M-29 criteria for this piece (a16 §25):
   leagues.mjs, reads an ended league's only when asked, and keeps its poe2db fallback", with the readers' phrase
   check). **Holds** (WU-151, merged at `b62158f`). The rule itself, `runningDigests` at set instants, is AC-W130's
   (`tests/unit/runningLeagues.test.ts`), and the digest script's dates AC-W131's (`tests/unit/leagueDigest.test.ts`).
-- **AC-W140 (the agent types' search; WU-157).** For each of the four `pob2:` types, the work-log records one Grep and
+- **AC-W140 (the agent types' search; WU-157).** For each of the four `ideal-umbrella:` types, the work-log records one Grep and
   one Glob call that returned results, in a `--plugin-dir` session (HG-38). Recorded. **Open:** not run; WU-168
   records it at the latest.
 - **AC-W142 (the Bash line; WU-156).** `skills/game-knowledge/SKILL.md` no longer says "You need no Bash", tells its
@@ -259,7 +259,7 @@ Amendment 16's M-29 criteria for this piece (a16 §25):
   the gate verifier's.
 
 Amendment 16's M-30 criteria for this piece (a16 §25):
-- **AC-W153 (`/pob2:compile`; WU-162), game knowledge's part.** Game knowledge's description names the three new
+- **AC-W153 (`/ideal-umbrella:compile`; WU-162), game knowledge's part.** Game knowledge's description names the three new
   commands. Static test: `tests/static/compileSkill.test.ts`, with `tests/static/amendment15GameKnowledge.test.ts`'s
   AC-W124 description check, which follows it. **Holds** (WU-162, merged at `fda5b5d`).
 - **AC-W159 (the overlay; WU-166), game knowledge's part.** From fixture pages the digest script writes a16 Appendix
@@ -311,7 +311,7 @@ the signed commits at HG-8). The units' order is the spine's M-28, M-29 and M-30
 - touches: [`skills/game-knowledge/SKILL.md` (new), `skills/build-guide/SKILL.md` (the legacy bullet dropped from
   its hard rules), `tests/static/amendment15GameKnowledge.test.ts` (new), `buildGuidePipeline.test.ts` (the legacy
   pin moved); the real cases' rows in the work-log (the coordinator's)]
-- produces: [`/pob2:game-knowledge`]
+- produces: [`/ideal-umbrella:game-knowledge`]
 - acceptance: [AC-W124, AC-W125]
 - milestone: M-28
 - summary: Write the skill to §2 and §3 (121 lines, 1,524 words at the doer's commit). As built (WL:6659–6666,
@@ -340,7 +340,7 @@ the signed commits at HG-8). The units' order is the spine's M-28, M-29 and M-30
 - acceptance: [AC-W129]
 - milestone: M-28
 - summary: From the main checkout, the user adds the marketplace and installs the plugin, then asks
-  `/pob2:game-knowledge` §6's case 3 in a session started from an empty folder (HG-37). Its result goes to amendment
+  `/ideal-umbrella:game-knowledge` §6's case 3 in a session started from an empty folder (HG-37). Its result goes to amendment
   18 (R-114).
 
 ### WU-151: running leagues (game knowledge's part)
@@ -382,7 +382,7 @@ the signed commits at HG-8). The units' order is the spine's M-28, M-29 and M-30
 - acceptance: [AC-W140]
 - milestone: M-29 (outside its gate)
 - summary: In a session the user starts with `claude --plugin-dir` on the main checkout, the coordinator starts each
-  of the four `pob2:` types with one task, a Grep for a fixed line of a committed file and a Glob for a committed
+  of the four `ideal-umbrella:` types with one task, a Grep for a fixed line of a committed file and a Glob for a committed
   folder, and records the calls (a16 §11).
 
 ### WU-158: M-29's documents
@@ -398,7 +398,7 @@ the signed commits at HG-8). The units' order is the spine's M-28, M-29 and M-30
   league rule; the spine's M-29 rows as built, its status line "Folded through amendment 16 (approved; as built
   through 15 and amendment 16's M-29)" (a16 §21).
 
-### WU-162: `/pob2:compile` (game knowledge's part)
+### WU-162: `/ideal-umbrella:compile` (game knowledge's part)
 - kind: build
 - status: built (four commits on `99c8905`, one a fix round; merged at `fda5b5d`)
 - depends-on: [WU-159, WU-161]
@@ -406,8 +406,8 @@ the signed commits at HG-8). The units' order is the spine's M-28, M-29 and M-30
   question" bullet), `tests/static/amendment15GameKnowledge.test.ts` (the AC-W124 description check)]
 - acceptance: [AC-W153's game-knowledge part; the rest of WU-162 is slice 05's]
 - milestone: M-30
-- summary: The description routes the player's own file to `/pob2:compile`, its prices to `/pob2:pricing` and a
-  finished build's guide to `/pob2:writer`, and says a review of a PoB file isn't a pob2 skill yet (a16 §12, §15; C-58
+- summary: The description routes the player's own file to `/ideal-umbrella:compile`, its prices to `/ideal-umbrella:pricing` and a
+  finished build's guide to `/ideal-umbrella:writer`, and says a review of a PoB file isn't an ideal-umbrella skill yet (a16 §12, §15; C-58
   amended). `SKILL.md` 126 lines.
 
 ### WU-166: the overlay (game knowledge's part)
@@ -415,7 +415,7 @@ the signed commits at HG-8). The units' order is the spine's M-28, M-29 and M-30
 - status: built (four commits on `9331522`: phase 1, two fix rounds and phase 2; merged at `857f34a`)
 - depends-on: [WU-159; merged after WU-165]
 - touches (this piece's part): [`skills/game-knowledge/scripts/league-digest.mjs` (the sidecar, `--running`,
-  `--command`), `overlay.mjs` (new), `leagues.mjs` (`--league`), `data/league/rune-slots.json` (new), `bin/pob2-league-digest`
+  `--command`), `overlay.mjs` (new), `leagues.mjs` (`--league`), `data/league/rune-slots.json` (new), `bin/ideal-umbrella-league-digest`
   (new), `tests/fixtures/poe2db/overlay/` (new), `tests/unit/leagueDigest.test.ts`, `tests/unit/leagueOverlay.test.ts`
   and `tests/static/leagueOverlay.test.ts` (new)]
 - acceptance: [AC-W159's game-knowledge part; the server's part is slice 01's note and C-66's]
@@ -450,7 +450,7 @@ each of a fresh general-purpose agent, giving it the piece's `SKILL.md` text wit
 the tree's absolute path, and telling it to use only Read, Grep, Glob and the five lookup tools, with no web; the
 gate's verifier checks its recorded tool calls. A wrong answer is asked once more of another fresh agent; a second miss
 is fixed in the piece's files and the case asked again (R-117). **Amended by D-515 (M-29):** a piece's real cases are
-asked of a `pob2:` agent type, never of a general-purpose agent, which has Bash and so no Grep in this Claude Code
+asked of a `ideal-umbrella:` agent type, never of a general-purpose agent, which has Bash and so no Grep in this Claude Code
 (a16 §11); the M-28 runs below were asked the old way.
 
 1. **"A cold spell build wants Infusions. What can supply them?"** Expected: the search covers the whole Infusion

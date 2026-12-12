@@ -102,9 +102,9 @@ for the format.
 - **Paraphrase.** The repository is public: never copy a passage; a short phrase (under 15 words) in quotes, at
   most a few times. Names of skills, items and passives are fine.
 - **No network.** No browser, WebFetch or WebSearch; don't open the guide's page again.
-- **Lookups.** Up to 10 calls to `mcp__pob2__lookup_game_data`, `mcp__pob2__search_tree_nodes`,
-  `mcp__pob2__list_gems` or `mcp__pob2__check_model_coverage`, to check a load-bearing name or what PoB models
-  at the pin. No other pob2 tool.
+- **Lookups.** Up to 10 calls to `mcp__ideal-umbrella__lookup_game_data`, `mcp__ideal-umbrella__search_tree_nodes`,
+  `mcp__ideal-umbrella__list_gems` or `mcp__ideal-umbrella__check_model_coverage`, to check a load-bearing name or what PoB models
+  at the pin. No other ideal-umbrella tool.
 - **Write only the study file.** No other edits, no commits, no tests, no builds.
 - Ignore the comments; never name a commenter.
 - 1,200–2,500 words.

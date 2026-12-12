@@ -554,7 +554,7 @@ describe("AC-W139 (WU-156, D-513): another stage's reference, the pieces' stages
     const ROOT = path.join(TMP, 'piece-stages');
     write(ROOT, COORD, `# coordinator\n\n| measure | \`\${CLAUDE_PLUGIN_ROOT}/${stage('measure', 'compile')}\` |\n`);
     write(ROOT, stage('S1'), '# S1: a step (`build-guide-coordinator`)\n');
-    write(ROOT, stage('measure', 'compile'), '# measure: read and measure (`pob2:build-guide-coordinator`)\n\nThe card: `references/m.md`.\n');
+    write(ROOT, stage('measure', 'compile'), '# measure: read and measure (`ideal-umbrella:build-guide-coordinator`)\n\nThe card: `references/m.md`.\n');
     write(ROOT, 'skills/compile/SKILL.md', 'the compile runner\n');
     write(ROOT, 'skills/compile/references/m.md', 'the file card\n');
     // The build-guide skill's own `references/m.md` isn't the one a compile stage names.

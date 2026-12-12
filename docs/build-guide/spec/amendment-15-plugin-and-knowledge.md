@@ -33,16 +33,16 @@ don't change.
 **Names.**
 - A **piece** is one of the design's seven parts of `/build-guide` that a player or an agent can use alone: game
   knowledge, discovery, research, review, compile, writer and pricing [design §2].
-- The **plugin** is this repository as a Claude Code plugin named `pob2`; the **plugin root** is the repository root
+- The **plugin** is this repository as a Claude Code plugin named `ideal-umbrella`; the **plugin root** is the repository root
   here, and the folder Claude Code installs it to elsewhere, `${CLAUDE_PLUGIN_ROOT}` in a skill's text [docs].
 - A **root folder** is a folder at the plugin root (`skills/`, `agents/`, `data/`, `docs/`, `scripts/`, `src/`,
   `build/`, `vendor/`, `pob-api/` and the rest); a **root-relative path** starts with one:
   `skills/game-knowledge/SKILL.md`, `data/rules/nodes.md`.
-- The **runner** is the session following a skill's `SKILL.md`: `/pob2:build-guide`'s as today, or a piece's.
+- The **runner** is the session following a skill's `SKILL.md`: `/ideal-umbrella:build-guide`'s as today, or a piece's.
 - A **piece run** is a piece started by its own command on what the user brings, writing in its own folder (from
   amendment 16, D-506).
 - The **shared rules** are the rules every runner follows, in one file every piece points to (§6).
-- The **load check** is `claude plugin validate` and `claude --plugin-dir <tree> plugin details pob2` on a tree (§4).
+- The **load check** is `claude plugin validate` and `claude --plugin-dir <tree> plugin details ideal-umbrella` on a tree (§4).
 - A step's **words loaded** are defined in §10.
 
 ## 1. The user's direction
@@ -62,7 +62,7 @@ don't change.
   have to consider running natively in windows and mac, but that can be deferred as long as it's taken into
   consideration and on the roadmap. For this iteration it just needs to work on this environment."
 - 2026-11-06, on which pieces answer "how can I make this build better": "Yes" to two changes (game knowledge's
-  description stops sending a PoB-file check to `/pob2:build-guide`, §8; review claims that question and names each
+  description stops sending a PoB-file check to `/ideal-umbrella:build-guide`, §8; review claims that question and names each
   finding's next step, §11). Then: "I imagine the most common use case will be users importing their game character to
   PoB, then pointing the skill at that file." (§11, amendments 16 and 17.)
 - Then, on the review cases taken from Navira's PoB: "it's not common to cap resistances in the early campaign, since
@@ -136,7 +136,7 @@ From [recon] and the review (§20), at `a8d735c`:
 - **No way in for a PoB file the pipeline didn't make:** `compile_plan`'s `read_back` and `adopt` take only a file the
   server wrote for that plan (`src/plan/compiler.ts`:1889–1893). Users 3 and 6 of the design (a player improving an
   exported character; a player with only a PoB file) have no entry; amendment 16 adds it.
-- **The server is registered for the user's whole account** (`README.md`:47, `claude mcp add pob2 -s user …`), so its
+- **The server is registered for the user's whole account** (`README.md`:47, `claude mcp add ideal-umbrella -s user …`), so its
   tools are there in any project; it reads `data/` from its own package root (`src/plan/referenceData.ts`:178).
 
 ## 3. What Claude Code allows
@@ -147,7 +147,7 @@ The facts this layout rests on, from the documentation [docs] and the experiment
   (plugins/publish). `claude plugin validate .` is the authoritative check of both manifests and the component files; it
   warns on a missing `version`, a missing marketplace `description`, a root `CLAUDE.md` ("not loaded as project
   context") and an unquoted `${CLAUDE_PLUGIN_ROOT}` in a shell-form hook (plugins-reference, plugins/publish). `claude
-  --plugin-dir <tree> plugin details pob2` prints the plugin's skills, agents and hooks without installing it
+  --plugin-dir <tree> plugin details ideal-umbrella` prints the plugin's skills, agents and hooks without installing it
   (plugins/cli-reference).
 - **Installing copies committed files.** A plugin from a GitHub or git marketplace is copied to
   `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`; files above the plugin root aren't copied
@@ -162,8 +162,8 @@ The facts this layout rests on, from the documentation [docs] and the experiment
   documented. A plugin's agents load recursively, and each subfolder becomes part of the agent's name
   (`agents/review/security.md` is `my-plugin:review:security`, plugins/components). [experiment]: no stray component
   folder sits at this repository's root.
-- **Names gain the plugin's prefix.** A skill named `build-guide` is `/pob2:build-guide`; the bare `/build-guide` also
-  invokes it unless another command has that name (skills). Agent types are `pob2:<name>`, and "Claude sees `reviewer`
+- **Names gain the plugin's prefix.** A skill named `build-guide` is `/ideal-umbrella:build-guide`; the bare `/build-guide` also
+  invokes it unless another command has that name (skills). Agent types are `ideal-umbrella:<name>`, and "Claude sees `reviewer`
   and `my-plugin:reviewer` as two subagents" (plugins/create).
 - **`${CLAUDE_PLUGIN_ROOT}`** is replaced in a skill's, command's or agent's Markdown body, in hook commands and in
   `.mcp.json`; it is not in the environment of a command Claude runs through Bash (plugins-reference). A file an agent
@@ -184,12 +184,12 @@ The facts this layout rests on, from the documentation [docs] and the experiment
 
 ## 4. D-499: the repository is the plugin
 
-The repository root becomes the plugin root of a plugin named `pob2`, which the repository also lists as its own
+The repository root becomes the plugin root of a plugin named `ideal-umbrella`, which the repository also lists as its own
 marketplace:
-- **Manifests** (Appendix A). `.claude-plugin/plugin.json`: `name` `pob2`, a one-line `description`, `author`; no
+- **Manifests** (Appendix A). `.claude-plugin/plugin.json`: `name` `ideal-umbrella`, a one-line `description`, `author`; no
   `version` until amendment 18, so an install from git follows the commit (plugins/loading).
-  `.claude-plugin/marketplace.json`: `name` `pob2-mcp`, `owner`, a one-line `description`, and one plugin, `{"name":
-  "pob2", "source": "./"}`.
+  `.claude-plugin/marketplace.json`: `name` `ideal-umbrella`, `owner`, a one-line `description`, and one plugin, `{"name":
+  "ideal-umbrella", "source": "./"}`.
 - **Components, in the default folders at the root:**
   - `skills/build-guide/`: today's `.claude/skills/build-guide/`, moved, less game knowledge's six files;
   - `skills/game-knowledge/`: `references/patterns.md`, `references/lookups.md`, `references/source-markers.md` and the
@@ -202,36 +202,36 @@ marketplace:
 - **Not components:** everything else stays where it is: `src/`, `tests/`, `docs/`, `data/`, `pob-api/`, the root's
   `scripts/`, `vendor/`. `data/` and `docs/` are inside the plugin root, so an installed copy holds them. The
   project-level `.claude/agents/agent-os/` and `.claude/commands/agent-os/` stay outside the plugin.
-- **Commands.** `/pob2:build-guide` and `/pob2:game-knowledge`. Text that tells the user what to type uses the prefixed
-  form (`/pob2:build-guide --resume <run folder>` and so on); the bare forms work too once the plugin is installed
+- **Commands.** `/ideal-umbrella:build-guide` and `/ideal-umbrella:game-knowledge`. Text that tells the user what to type uses the prefixed
+  form (`/ideal-umbrella:build-guide --resume <run folder>` and so on); the bare forms work too once the plugin is installed
   [docs].
-- **Agent types.** `pob2:build-guide-coordinator`, `pob2:build-guide-researcher`, `pob2:build-guide-verifier` and
-  `pob2:build-guide-writer`, in every place the runner reads a type to start an agent: the step table
+- **Agent types.** `ideal-umbrella:build-guide-coordinator`, `ideal-umbrella:build-guide-researcher`, `ideal-umbrella:build-guide-verifier` and
+  `ideal-umbrella:build-guide-writer`, in every place the runner reads a type to start an agent: the step table
   (`SKILL.md`:126–149), the gate question's routing (`references/checkpoints.md`:35–36), the agent-type rule and its
   example (`SKILL.md`:50, :94). Text the agents write into a run folder keeps the bare name (`stages/Q.md`:41's `-
-  Agent:` line), so the checker and old runs are unchanged; `scripts/run-usage.mjs` strips an optional `pob2:` prefix.
-- **The MCP server** stays the user's own registration, `pob2`, so its tools keep their names (`mcp__pob2__…`) until
+  Agent:` line), so the checker and old runs are unchanged; `scripts/run-usage.mjs` strips an optional `ideal-umbrella:` prefix.
+- **The MCP server** stays the user's own registration, `ideal-umbrella`, so its tools keep their names (`mcp__ideal-umbrella__…`) until
   amendment 18.
-- **`bin/`** holds four POSIX shell commands, `pob2-check-run`, `pob2-run-log`, `pob2-render-audit` and
-  `pob2-render-notes`, each running its script with Node from the plugin root, resolved through symbolic links (Appendix
+- **`bin/`** holds four POSIX shell commands, `ideal-umbrella-check-run`, `ideal-umbrella-run-log`, `ideal-umbrella-render-audit` and
+  `ideal-umbrella-render-notes`, each running its script with Node from the plugin root, resolved through symbolic links (Appendix
   A; a script's main-module guard compares its own path with the path it was started by, so an unresolved link would
   make it do nothing and exit 0, [experiment]). They need `node` on `PATH`. The runner's Bash list names them bare (§6).
   `docs/build-guide/run-settings.example.json` replaces its three `node .claude/skills/…` rules with the four `bin/`
-  rules, `Bash(pob2-check-run:*)` and the others; render-notes is new there, though `SKILL.md`'s Bash list has run it
+  rules, `Bash(ideal-umbrella-check-run:*)` and the others; render-notes is new there, though `SKILL.md`'s Bash list has run it
   since D-487. The data builders are maintenance commands, run with `node skills/game-knowledge/scripts/<x>.mjs` from
   the repository, with no `bin/` command.
 - **The compaction reminder** (D-420) moves from the run settings' hook to `hooks/hooks.json`: a `SessionStart` hook
   with the `compact` matcher runs the root's `scripts/compact-reminder.sh`, its path quoted (Appendix A). The run
   settings example drops its hook, which would otherwise run beside the plugin's. WU-145 rewrites the reminder's
-  numbered lines to match `SKILL.md`'s new forms (`${CLAUDE_PLUGIN_ROOT}/skills/build-guide/SKILL.md`, `pob2-run-log
+  numbered lines to match `SKILL.md`'s new forms (`${CLAUDE_PLUGIN_ROOT}/skills/build-guide/SKILL.md`, `ideal-umbrella-run-log
   <runFolder> display …`) and updates their pin (`buildGuidePipeline.test.ts`:3904–3917); WU-146 makes it print the
-  absolute root and adds `runner-rules.md` and `/pob2:build-guide` (§6). Installed for the user's account, the plugin's
+  absolute root and adds `runner-rules.md` and `/ideal-umbrella:build-guide` (§6). Installed for the user's account, the plugin's
   agents and this hook are in every project's sessions; the reminder's text already says to ignore it when no run is in
   progress.
 - **Removed:** `.claude/skills/build-guide/` and `.claude/agents/build-guide/`, so nothing loads twice.
 - **The load check.** WU-145's agent runs it before deleting the old folders, and the gate's verifier runs it at
   WU-145's gate and at the milestone gate: `claude plugin validate <tree>`, which must exit 0 with no error and only the
-  expected warnings (no `version`; the root `CLAUDE.md`), and `claude --plugin-dir <tree> plugin details pob2`, which
+  expected warnings (no `version`; the root `CLAUDE.md`), and `claude --plugin-dir <tree> plugin details ideal-umbrella`, which
   must list `build-guide`, the four agent types and the `SessionStart` hook (and `game-knowledge` at the milestone
   gate). Until WU-147 writes its `SKILL.md`, `skills/game-knowledge/` holds only `references/` and `scripts/`; a warning
   about that folder is expected at WU-145's and WU-146's gates. The verifier records the output in the work-log; they
@@ -239,11 +239,11 @@ marketplace:
   asks the user (§19, choice 2).
 - **The README** gives the two commands that install the plugin from a local checkout, says the plugin needs a set-up
   checkout (`mise run setup`) until amendment 18, and says how to turn it off in a project (`"enabledPlugins":
-  {"pob2@pob2-mcp": false}` in its settings), and tells the user to drop the compaction hook from any launcher copy of
+  {"ideal-umbrella@ideal-umbrella": false}` in its settings), and tells the user to drop the compaction hook from any launcher copy of
   the run settings, since the plugin now carries it.
 
 Amends D-152 (the skill's location), D-267 (the runner follows `skills/build-guide/SKILL.md`; the agent types gain the
-`pob2:` prefix), D-420 (the hook in the plugin's `hooks/hooks.json`, as D-420 foresaw), D-136, D-185 and HG-15 (the
+`ideal-umbrella:` prefix), D-420 (the hook in the plugin's `hooks/hooks.json`, as D-420 foresaw), D-136, D-185 and HG-15 (the
 plugin's layout and marketplace now; the server's packaging in amendment 18), the runner's Bash list (`SKILL.md`:68–87:
 the `bin/` commands), and `CLAUDE.md`'s "Upgrading the PoB2 pin" step 7 (the data builders' path).
 
@@ -266,7 +266,7 @@ the `bin/` commands), and `CLAUDE.md`'s "Upgrading the PoB2 pin" step 7 (the dat
   (`Modules/CalcOffence.lua`) and plans' data-relative citations (`campaign/progress.json#…`, by the plan schema) are
   unchanged.
 - **Command lines.** Every command a runner runs from a skill file, a reference or a template is a `bin/` command:
-  `pob2-run-log <runFolder> …`, never `node …/scripts/<x>.mjs` or a bare `<x>.mjs <runFolder>`.
+  `ideal-umbrella-run-log <runFolder> …`, never `node …/scripts/<x>.mjs` or a bare `<x>.mjs <runFolder>`.
 - **Scripts** find the plugin root from their own location, at the new depth; the checker and the audit render find the
   server's `build/` under the root, `BUILD_GUIDE_SERVER_BUILD` still overriding it. The data builders' output headers
   name their new paths; `data/rules/pairs.md` is regenerated (`rules-index.mjs join --write`, offline), and the digest's
@@ -293,12 +293,12 @@ prompt (`SKILL.md`:97–98, :116–123).
 - **The stray-file check** (D-474, `SKILL.md`:82) runs `git status --porcelain` in the session's working directory when
   that is a git work tree, and is otherwise skipped, said once at the start. Here that is this repository, as today.
 - **Each piece's `SKILL.md`** tells its runner to read `runner-rules.md` whole before anything else, and again after a
-  compaction. `/pob2:build-guide`'s `SKILL.md` keeps its pipeline rules (the gate display first, the interview, read
-  only what routes the run, its own pob2 tools) and the compaction rule in its first 40 lines (D-420).
+  compaction. `/ideal-umbrella:build-guide`'s `SKILL.md` keeps its pipeline rules (the gate display first, the interview, read
+  only what routes the run, its own ideal-umbrella tools) and the compaction rule in its first 40 lines (D-420).
 - **The reminder** (`scripts/compact-reminder.sh`) keeps `${CLAUDE_PLUGIN_ROOT}` in its source text, so its numbered
   lines still equal `SKILL.md`'s, and replaces it when printing with `CLAUDE_PLUGIN_ROOT`'s value or, when that is
-  unset, the plugin root found from the script's own location. Its text names `/pob2:build-guide`, `runner-rules.md` and
-  `pob2-run-log`.
+  unset, the plugin root found from the script's own location. Its text names `/ideal-umbrella:build-guide`, `runner-rules.md` and
+  `ideal-umbrella-run-log`.
 - **Stage references keep their excerpts** (D-356): an agent reads its step's rules there, never the shared file. The
   design's "keep the rules in one place and have each piece point to it" [design §5] is met for the runners, whose rules
   were the ones in `SKILL.md` [design §3].
@@ -309,7 +309,7 @@ Bash list.
 ## 7. D-502: the agent types serve every piece
 
 - **The four types stay** [design §3], in `agents/`, their names (prefixed, §4) and standing rules unchanged. Each
-  description's last sentence becomes "Started only by a pob2 skill's runner with the Agent tool; never for other
+  description's last sentence becomes "Started only by an ideal-umbrella skill's runner with the Agent tool; never for other
   tasks." (the coordinator's keeps "one step at a time"). Their tools don't change.
 - **The runners' step tables stay the guard** that an agent runs only its steps: Claude Code offers no way to tie a
   subagent to one skill [docs].
@@ -337,8 +337,8 @@ what PoB gets wrong, and the legacy rule [design §2]. Other pieces read its fil
 **Its `SKILL.md`.**
 - **Description:** when to use it (how a mechanic, gem, unique, passive or ascendancy works for a build; what is new in
   the league; whether PoB models something; what counts as evidence for a claim) and when not (designing a build from
-  a brief: `/pob2:build-guide`; checking or improving a PoB file the player has: not yet a pob2 skill, as review comes
-  with amendment 17, and never `/pob2:build-guide`, which starts from a brief; prices). Each later piece's amendment
+  a brief: `/ideal-umbrella:build-guide`; checking or improving a PoB file the player has: not yet an ideal-umbrella skill, as review comes
+  with amendment 17, and never `/ideal-umbrella:build-guide`, which starts from a brief; prices). Each later piece's amendment
   adds its command to this list (the user, 2026-11-06, §1).
 - **How it answers:** in the session, with the lookup tools (`lookup_game_data`, `check_model_coverage`,
   `search_tree_nodes`, `list_gems`, `get_classes`), the committed data (the league digest, the rule-changer index, the
@@ -370,7 +370,7 @@ Amends D-395 (the legacy rule's home), D-400, D-401 and D-402 (the scripts' path
   cases; each later piece gets its own. The spine's §4.1 lists it, folded through this amendment.
 - **The pipeline slice** (`03-pipeline.md`, folded through amendment 7) gains a note at the two sections the piece now
   holds, §7.3 "Source markers in markdown" (:1151) and §7.6 "The pattern library" (:1336), pointing to the new slice; 03
-  shrinks to `/pob2:build-guide`'s order of calls as the pieces leave, by the split's end (§19, answer 3).
+  shrinks to `/ideal-umbrella:build-guide`'s order of calls as the pieces leave, by the split's end (§19, answer 3).
 - **The spine** gains C-57 (the plugin's layout and paths, D-499, D-500) and C-58 (game knowledge's contract), and this
   amendment's rows under the fold rule (§13). Its §4.3 gains one line mapping the old skill and agent paths to the new
   ones, so a reader of the history can follow them.
@@ -378,7 +378,7 @@ Amends D-395 (the legacy rule's home), D-400, D-401 and D-402 (the scripts' path
 
 ## 10. D-505: limits, and the words each step loads
 
-- **`SKILL.md`'s size:** `/pob2:build-guide`'s is no longer than today's 349 lines at M-28, and under the user's 325
+- **`SKILL.md`'s size:** `/ideal-umbrella:build-guide`'s is no longer than today's 349 lines at M-28, and under the user's 325
   (amendment 11) by the split's end; each piece's is fewer than 150 lines.
 - **Words loaded.** For each stage reference under `skills/build-guide/references/stages/` (not its `README.md`), the
   words of: the agent definition that runs it (both for Q, which runs as researcher or coordinator), the stage
@@ -460,7 +460,7 @@ Amends D-395 (the legacy rule's home), D-400, D-401 and D-402 (the scripts' path
   can't see `CLAUDE_PLUGIN_ROOT` or `CLAUDE_PLUGIN_DATA` in Bash, so a server build kept under `${CLAUDE_PLUGIN_DATA}`
   has to be passed to them (`BUILD_GUIDE_SERVER_BUILD` or an argument the runner fills from its replaced text); a
   plugin's server tools are named `mcp__plugin_pob2_<server>__<tool>`, so about 460 lines in 59 tracked files that name
-  `mcp__pob2__` change; the server's config must not double as this repository's own `.mcp.json`; the checker needs the
+  `mcp__ideal-umbrella__` change; the server's config must not double as this repository's own `.mcp.json`; the checker needs the
   PoB checkout (§2); a user can't register two marketplaces of the same name, so the live test removes the local one
   first. Its live test is a real install from GitHub in another project directory, covering M-27's (WU-144, AC-W113) and
   each piece run alone.
@@ -487,7 +487,7 @@ build" section (§19, proceed-on).
 
 | Unit | Kind | What | Depends on | Decisions | Criteria |
 |---|---|---|---|---|---|
-| WU-145 | build | The move and every path: manifests; `skills/build-guide/`, game knowledge's six files and `agents/` moved; `bin/`; the hook and the reminder's numbered lines; §5's path and command rewrites in every skill file, the task header's `root` and `reference`, the verifier's prompt; the `pob2:` prefix where the runner reads a type, `run-usage.mjs`; the scripts' root; the data headers and `pairs.md`; `src/plan/monsterMods.ts`:5; `CLAUDE.md` (pointers, step 7); the README; the run settings example; the tests' paths, pins and temp layouts, and the old-path guard; the load check | — | D-499, D-500, D-503 (its file moves) | AC-W114…AC-W120, AC-W127 |
+| WU-145 | build | The move and every path: manifests; `skills/build-guide/`, game knowledge's six files and `agents/` moved; `bin/`; the hook and the reminder's numbered lines; §5's path and command rewrites in every skill file, the task header's `root` and `reference`, the verifier's prompt; the `ideal-umbrella:` prefix where the runner reads a type, `run-usage.mjs`; the scripts' root; the data headers and `pairs.md`; `src/plan/monsterMods.ts`:5; `CLAUDE.md` (pointers, step 7); the README; the run settings example; the tests' paths, pins and temp layouts, and the old-path guard; the load check | — | D-499, D-500, D-503 (its file moves) | AC-W114…AC-W120, AC-W127 |
 | WU-146 | build | The shared rules, the stray-file check, the reminder's printing and its other text, the agent types' wording | WU-145 | D-501, D-502 | AC-W121…AC-W123 |
 | WU-147 | build | Game knowledge's `SKILL.md`, the legacy rule's move, its real cases | WU-146 | D-503 | AC-W124, AC-W125 |
 | WU-148 | build | `scripts/words-loaded.mjs`, its committed baseline and test | WU-145 | D-505 | AC-W126 |
@@ -506,7 +506,7 @@ AC-W129 is recorded later, against M-28, at HG-37; until then the spine marks M-
 ## 14. Acceptance criteria (M-28)
 
 - **AC-W114 (the layout; WU-145).** `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` exist with
-  Appendix A's fields, the marketplace listing one plugin, `pob2`, with `"source": "./"`; `skills/build-guide/SKILL.md`
+  Appendix A's fields, the marketplace listing one plugin, `ideal-umbrella`, with `"source": "./"`; `skills/build-guide/SKILL.md`
   exists; `agents/` holds exactly the four definitions; `.claude/skills/build-guide/` and `.claude/agents/build-guide/`
   don't exist; `bin/` holds exactly the four commands, each executable; `hooks/hooks.json` holds one `SessionStart` hook
   with the `compact` matcher that runs `scripts/compact-reminder.sh` under `${CLAUDE_PLUGIN_ROOT}`, quoted. Static test.
@@ -524,22 +524,22 @@ AC-W129 is recorded later, against M-28, at HG-37; until then the spine marks M-
 - **AC-W116 (the pipeline unchanged; WU-145, held at every gate).** Every pipeline fixture gives the checker's result it
   gave at `a8d735c`; `mise run test` passes; the milestone's diff under `tests/` changes no assertion except in these
   classes, which the gate's verifier checks by reading the diff and records in the work-log: path strings and path
-  constants; the location pins of §2; the `pob2:` prefix in agent-type names; `/build-guide` to `/pob2:build-guide`; the
+  constants; the location pins of §2; the `ideal-umbrella:` prefix in agent-type names; `/build-guide` to `/ideal-umbrella:build-guide`; the
   `bin/` command strings; the run settings' rule set, its dropped hook and its `#!/bin/sh` pin; pins moved with the
   rules' text to `runner-rules.md`; the reminder's sentences; link-resolution bases; the temporary repository layouts;
   the counts this amendment states (349, fewer than 150, four commands, four rules, four types).
 - **AC-W117 (the commands; WU-145).** Run from a temporary folder outside the repository, with `bin/` and the folder of
   the Node running the test first on `PATH`, each of the four commands gives the same output and exit code as `node` on
-  its script from the repository root: `pob2-check-run` on a passing and a failing fixture, `pob2-run-log <copy> display
-  <gate>`, `pob2-render-audit <copy> --build <id>`, `pob2-render-notes <copy> --build <id>`; and `pob2-check-run`
+  its script from the repository root: `ideal-umbrella-check-run` on a passing and a failing fixture, `ideal-umbrella-run-log <copy> display
+  <gate>`, `ideal-umbrella-render-audit <copy> --build <id>`, `ideal-umbrella-render-notes <copy> --build <id>`; and `ideal-umbrella-check-run`
   through a symbolic link to the `bin/` folder gives the same result. Unit test, spawning the commands.
 - **AC-W118 (old runs resume; WU-145).** A copy of a pipeline fixture run (schema 4, `skillRevision` 14) resumes with
-  `pob2-run-log <copy> resume '{"noNinja": true}'` and then passes the checker; the log's `skillRevision` stays 14. Unit
+  `ideal-umbrella-run-log <copy> resume '{"noNinja": true}'` and then passes the checker; the log's `skillRevision` stays 14. Unit
   test.
 - **AC-W119 (agent types; WU-145).** Every agent type the runner reads to start an agent (the step table,
-  `checkpoints.md`'s gate-question routing, `SKILL.md`'s agent-type rule and its example) is a `pob2:` type;
+  `checkpoints.md`'s gate-question routing, `SKILL.md`'s agent-type rule and its example) is a `ideal-umbrella:` type;
   `stages/Q.md`'s `- Agent:` line names the bare type; the checker's gate-question check is unchanged; `run-usage.mjs`
-  names a step the same for `pob2:build-guide-coordinator` as for `build-guide-coordinator`. Static and unit tests.
+  names a step the same for `ideal-umbrella:build-guide-coordinator` as for `build-guide-coordinator`. Static and unit tests.
 - **AC-W120 (game knowledge's files; WU-145).** `patterns.md`, `lookups.md` and `source-markers.md` are under
   `skills/game-knowledge/references/` and differ from their `a8d735c` text only in paths (a test normalizes the paths
   and compares); the three data builders are under `skills/game-knowledge/scripts/` and their tests pass; their output
@@ -553,14 +553,14 @@ AC-W129 is recorded later, against M-28, at HG-37; until then the spine marks M-
   for the legacy rule. `skills/build-guide/SKILL.md` tells the runner to read the file before anything else and after a
   compaction, and keeps the compaction rule in its first 40 lines; the stray-file check reads as §6 says. Static test.
 - **AC-W122 (the reminder; WU-146).** Run with `CLAUDE_PLUGIN_ROOT=/x`, `scripts/compact-reminder.sh` prints
-  `/x/skills/build-guide/SKILL.md` and `/x/skills/build-guide/references/runner-rules.md`, names `/pob2:build-guide` and
-  `pob2-run-log`, and prints no literal `${CLAUDE_PLUGIN_ROOT}`; run with it unset, it prints the repository's absolute
+  `/x/skills/build-guide/SKILL.md` and `/x/skills/build-guide/references/runner-rules.md`, names `/ideal-umbrella:build-guide` and
+  `ideal-umbrella-run-log`, and prints no literal `${CLAUDE_PLUGIN_ROOT}`; run with it unset, it prints the repository's absolute
   root instead; its numbered source lines appear verbatim in `skills/build-guide/SKILL.md`'s first 40 lines. Unit and
   static tests.
 - **AC-W123 (the agent types' wording; WU-146).** Each definition's description ends with §7's sentence; each type's
   tools equal `a8d735c`'s. Static test.
 - **AC-W124 (game knowledge's `SKILL.md`; WU-147).** `skills/game-knowledge/SKILL.md` exists with fewer than 150 lines;
-  its description names `/pob2:build-guide` for designing a build from a brief and says no pob2 skill yet checks or
+  its description names `/ideal-umbrella:build-guide` for designing a build from a brief and says no ideal-umbrella skill yet checks or
   improves a player's PoB file; it tells its runner to read `runner-rules.md` first;
   it carries the legacy rule; it says root-relative paths are under `${CLAUDE_PLUGIN_ROOT}`; its web scope is the one
   the user picked (§19, choice 1). Static test.
@@ -580,15 +580,15 @@ AC-W129 is recorded later, against M-28, at HG-37; until then the spine marks M-
   and its status line reads "Folded through amendment 15"; `tests/static/specSpine.test.ts` passes. Static tests.
 - **AC-W129 (the user's install; WU-150, after M-28).** The work-log records HG-37: the permission mode, and whether
   reads outside the working directories were already allowed; the plugin installed from the main checkout lists
-  `/pob2:build-guide`, `/pob2:game-knowledge` and the four agent types; and, in a session started from an empty folder,
-  `/pob2:game-knowledge` answers §8's case 3, and whether an approval was asked for a plugin file. A prompt goes to
+  `/ideal-umbrella:build-guide`, `/ideal-umbrella:game-knowledge` and the four agent types; and, in a session started from an empty folder,
+  `/ideal-umbrella:game-knowledge` answers §8's case 3, and whether an approval was asked for a plugin file. A prompt goes to
   amendment 18 (R-114) and doesn't fail HG-37.
 
 ## 15. Migration and compatibility
 
 - **Runs:** old run folders resume unchanged (§5, AC-W118). The user runs nothing until the split ends (§1).
 - **The user's step** (HG-37): add the marketplace and install the plugin, once, after M-28 merges. Until then neither
-  `/pob2:build-guide` nor `/build-guide` is available here; after it both are, and the text uses the prefixed form.
+  `/ideal-umbrella:build-guide` nor `/build-guide` is available here; after it both are, and the text uses the prefixed form.
 - **History keeps its paths.** The amendments, the work-log, the studies, the old spines and the handoff's sections of
   earlier milestones keep the paths they were written with; the spine's §4.3 maps the old paths to the new (§9).
 - **The run settings example** replaces its three script rules with the four `bin/` rules and drops its hook (§4). A
@@ -601,7 +601,7 @@ AC-W129 is recorded later, against M-28, at HG-37; until then the spine marks M-
 |---|---|---|---|
 | R-113 | Updating the tests' paths hides a weakened assertion, or misses a path a test reads as empty | medium | AC-W116's classes, read by the gate's verifier; AC-W115's old-path guard over `tests/` |
 | R-114 | Reading a plugin file from another project asks for approval | low | the documented `~/.claude/` exemption; HG-37's check; amendment 18's live test and setup |
-| R-115 | The pob2 skills and agents, now in every project, crowd the description budgets, so the wrong one loads | low | short descriptions naming what each isn't for (§8); the README's per-project switch; amendment 18's live test watches for it |
+| R-115 | The ideal-umbrella skills and agents, now in every project, crowd the description budgets, so the wrong one loads | low | short descriptions naming what each isn't for (§8); the README's per-project switch; amendment 18's live test watches for it |
 | R-116 | A moved path in prose no test pins breaks a step | medium | AC-W115 resolves every root-folder path and bans the other forms |
 | R-117 | Game knowledge's real cases pass or fail by chance | low | one retry with a fresh agent; a second miss is fixed and re-asked (AC-W125) |
 
@@ -663,11 +663,11 @@ recommendations, 2026-11-06):
 2. **If the load check fails.** Recommended: the build stops and asks. The alternative is answer 2's flat
    `.claude/skills/pob2-<piece>/` fallback, which works here but isn't a plugin.
 3. **The `claude` binary at the gates.** Recommended: yes, the gate's verifier runs `claude plugin validate <tree>` and
-   `claude --plugin-dir <tree> plugin details pob2` (§4). Neither starts a headless session (`claude -p`) or changes the
+   `claude --plugin-dir <tree> plugin details ideal-umbrella` (§4). Neither starts a headless session (`claude -p`) or changes the
    user's settings. The alternative is the user running them at each gate.
 
 **The drafter's proceed-on assumptions** (each open to the user's change at approval):
-- the plugin's name `pob2` and the marketplace's `pob2-mcp`; the default component folders at the root; skills and
+- the plugin's name `ideal-umbrella` and the marketplace's `ideal-umbrella`; the default component folders at the root; skills and
   agents flat; the agent types keep their names, prefixed; no plugin `version` before amendment 18;
 - the four `bin/` command names, in POSIX shell, resolved through symbolic links; the run settings allow all four; no
   command for the data builders;
@@ -713,7 +713,7 @@ refuted. The coordinator checked each low finding against its source. Folded in 
   lines equal to `SKILL.md`'s (§6, AC-W122); the hook's path is quoted.
 - **Game knowledge's real cases** (K7): how they're asked, a second correct answer to case 2 made the expected answer,
   the end condition (§8, AC-W125).
-- **The run settings' four rules** (K8), **where the `pob2:` prefix goes** (K9), **the data headers** (K10), **the
+- **The run settings' four rules** (K8), **where the `ideal-umbrella:` prefix goes** (K9), **the data headers** (K10), **the
   shared rules' new poe2db line and the stray-file check** (K11, with choice 1 for the user), **the words-loaded
   method** (K12), **criteria tagged by unit and the merge order** (K13), **amendment 18's constraints** (K14), and **the
   task header's `reference` and the verifier's prompt** (K15).
@@ -738,9 +738,9 @@ Cost of the review: lenses about 1.09M tokens, verifiers about 0.49M, the consis
 
 ```json
 {
-  "name": "pob2",
+  "name": "ideal-umbrella",
   "description": "Path of Exile 2 build tools over a headless Path of Building 2: build guides and game knowledge",
-  "author": { "name": "Parker" }
+  "author": { "name": "TheVariableK" }
 }
 ```
 
@@ -748,10 +748,10 @@ Cost of the review: lenses about 1.09M tokens, verifiers about 0.49M, the consis
 
 ```json
 {
-  "name": "pob2-mcp",
-  "owner": { "name": "Parker" },
-  "description": "The pob2 plugin: Path of Exile 2 build tools over a headless Path of Building 2",
-  "plugins": [{ "name": "pob2", "source": "./" }]
+  "name": "ideal-umbrella",
+  "owner": { "name": "TheVariableK" },
+  "description": "The ideal-umbrella plugin: Path of Exile 2 build tools over a headless Path of Building 2",
+  "plugins": [{ "name": "ideal-umbrella", "source": "./" }]
 }
 ```
 
@@ -767,7 +767,7 @@ Cost of the review: lenses about 1.09M tokens, verifiers about 0.49M, the consis
 }
 ```
 
-### A `bin/` command (`bin/pob2-check-run`)
+### A `bin/` command (`bin/ideal-umbrella-check-run`)
 
 ```sh
 #!/bin/sh

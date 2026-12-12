@@ -1,7 +1,7 @@
 # Ronarray's Storm Wave + Flicker Invoker (Mobalytics)
 
 A study for the pattern library (brief: `briefs/2026-10-18-mobalytics-review.md`), written 2026-10-18 from the page
-text saved that day, paraphrased. Cited as `[mob-invoker]`. "Checked" means a pob2 lookup or a grep of the pinned
+text saved that day, paraphrased. Cited as `[mob-invoker]`. "Checked" means an ideal-umbrella lookup or a grep of the pinned
 data (`vendor/PathOfBuilding-PoE2/src/`, pin 0.5.4) confirmed the line; the rest is the guide's claim.
 
 ## 1. Header

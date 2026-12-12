@@ -54,7 +54,7 @@ engineDescribe('AC-F13: tool failures are isError results', () => {
   let tmp: string;
 
   beforeAll(async () => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-ac-f13-'));
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-ac-f13-'));
     const builds = path.join(tmp, 'builds');
     fs.mkdirSync(builds);
     fs.copyFileSync(path.join(process.env.POB_DIRECTORY!, 'grenadator.xml'), path.join(builds, 'grenadator.xml'));

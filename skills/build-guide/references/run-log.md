@@ -4,7 +4,7 @@ The runner writes `run-log.json` in the run folder as soon as the folder exists,
 step, gate and question, so an interrupted run still leaves one (FR-W2). Only the runner writes it, and only
 through `skills/build-guide/scripts/run-log.mjs` (D-356, "Writing it" below), never with Write or Edit. It records the run's control flow; the artifacts record the rest, and the run checker reads both
 (`skills/build-guide/references/run-folder.md`). This page is **schema version 4** (D-412), the run log of the three phases and their gates
-with one build per finalized card (D-411); `pob2-run-log <runFolder> migrate` rewrites a schema-3 log as schema 4
+with one build per finalized card (D-411); `ideal-umbrella-run-log <runFolder> migrate` rewrites a schema-3 log as schema 4
 (D-415), and the run checker also reads schemas 3 and 2, so runs recorded before amendments 9 and 3 still check
 (D-326, the last section). A log carries the skill revision its run is held to, `skillRevision: 16` (amendment 16's
 M-30, §24: piece runs, the file run, the id `file` and the scopes `better` and `ladder`, "Piece runs" below; `15`, M-29's
@@ -23,15 +23,15 @@ last D1 gate, a card to those of the round that dealt it ("Runs before amendment
 | `schemaVersion` | `4` |
 | `skillRevision` | `16`: the run is held to revision 16's rules (amendment 16's M-30: piece runs, the file run, the id `file`, the scopes `better` and `ladder`, D-516), revision 15's (M-29: the running leagues' `digest`, D-507), and amendment 14's, 13's, 12's and 11's. `init` writes it; `resume` stamps it on a log below it or without it. A log written under amendment 14's rules has `14`, one under 13's `13`, one under 12's `12`, one under 11's `11` |
 | `skillRevisionFrom` | only on a log a resume stamped: one boundary per revision it stamped, `{"11": {stages, checkpoints, escalations, displays}, "12": {…}, "13": {…}, "14": {…}, "15": {…}}`, each the four lists' lengths at the stamp, equal to that resume's `lengths`; the entries from a revision's boundary on are held to its rules, the ones before it to their own. A revision `init` wrote has no boundary and holds from the start. A log at `11` keeps amendment 11's flat form, `{stages, checkpoints, escalations, displays}`, read as `{"11": …}` |
-| `runFolder` | the absolute path `mcp__pob2__guide_run {new_run}` returned |
+| `runFolder` | the absolute path `mcp__ideal-umbrella__guide_run {new_run}` returned |
 | `slug` | the run's slug, from the brief (`skills/build-guide/references/run-folder.md`, D-285) |
 | `brief` | the parsed brief (below, C-51); `{}` for an empty brief, "surprise me" |
 | `status` | the run's: `running`, then `completed`, `not-accepted`, `stopped` or `escalated` (D-411: `completed` when any build ended `completed` or `file-only`, else the last build's end, or `stopped` when no card was finalized); a resume sets it `running` again |
 | `mode` | `offline` or `online` |
 | `testConfig` | `none`, `accepted` (a `--test` file with `--offline`) or `refused` (a `--test` file without `--offline`, or one that isn't the documented shape) |
 | `noNinja` | `true` or `false`: whether the **current session** prices without poe.ninja's currency rates (`--no-ninja`, D-333): `init` records the first session's flag, and each `resume` replaces it with its session's (its `resumes[]` entry keeps that session's record). Every pricing step is told from here, never from memory (D-412, D-420); `null` in a migrated run until its first resume |
-| `pinCommit` | the PoB pin's commit when `init` ran, which `pob2-run-log` reads from `pob-pin.json` (the runner runs no `git`); `null` in a migrated run |
-| `digest` | the running leagues' digests when `init` ran (D-507): their file names in `data/league/` and the league folder (a committed digest winning, D-523), the latest start first, possibly empty, as `pob2-run-log` reads them by each digest's `League:` sentence (`skills/game-knowledge/scripts/leagues.mjs`); in a log `init` wrote below revision 15, the one file name it recorded then (D-412), or `null` |
+| `pinCommit` | the PoB pin's commit when `init` ran, which `ideal-umbrella-run-log` reads from `pob-pin.json` (the runner runs no `git`); `null` in a migrated run |
+| `digest` | the running leagues' digests when `init` ran (D-507): their file names in `data/league/` and the league folder (a committed digest winning, D-523), the latest start first, possibly empty, as `ideal-umbrella-run-log` reads them by each digest's `League:` sentence (`skills/game-knowledge/scripts/leagues.mjs`); in a log `init` wrote below revision 15, the one file name it recorded then (D-412), or `null` |
 | `leagueFolder` | the server's league folder, as `init` was given it from `guide_run {new_run}`'s reply (D-523): its user-side digests join `digest` at `init` and at each `resume`. Absent when `init` had none |
 | `dossier` | `null` until R1b-assemble writes the dossier; then its path in the run folder, `dossier.md`, run-wide |
 | `builds[]` | one per finalized card, in finalize order: `{id, roll, status, folder, guide, pobFile}` (below, D-412), with `name` after `roll` once a `build` entry gave one (D-435), and `draftFile` after `pobFile` in a log at 13 (D-466) |
@@ -39,7 +39,7 @@ last D1 gate, a card to those of the round that dealt it ("Runs before amendment
 | `checkpoints[]` | `{checkpoint, concept?, visit, answer, answeredBy, rule?, questions?, changes?, newCards?, note?}`; `concept`, the build's card id, on a design or final checkpoint only |
 | `checkpoints[]`, amendment 14 | in a log at 14 also the `ask` checkpoint, `{checkpoint: "ask", kind, build, visit, answer, answeredBy, rule?, at}`, and a design `accept` or `accept:file`'s `scaling: true \| false` ("Amendment 14's entries", below) |
 | `answerChanges[]` | amendment 14 only, once one is written (D-480): `{checkpoint: "design", concept, visit, from: "accept", to: "accept:file", note, at}`, a design accept changed to the PoB file only after F1, `at` the `stages[]` length when written |
-| `withdrawals[]` | amendment 14 only, once one is written (D-480): `{build, files, at}`, the files `pob2-render-audit --withdraw` removed |
+| `withdrawals[]` | amendment 14 only, once one is written (D-480): `{build, files, at}`, the files `ideal-umbrella-render-audit --withdraw` removed |
 | `displays[]` | `{checkpoint, visit}`, one per gate visit whose display `display <gate>` printed (D-367, "Writing it" below); in a log at 13 a brainstorm visit's is `{checkpoint, visit, numbers}`, `numbers` the number-to-id map of the cards it numbered, `{"1": "<card id>", …}` (D-475), from which the runner maps the user's numbers to the `pick:` it logs |
 | `escalations[]` | gate escalations only: `{stage, concept, verdict, choice, guidance?}` |
 | `faults[]` | offline test mode only: `{id, target, applied, observed}`; empty otherwise |
@@ -52,13 +52,13 @@ holds the import code, whose one home is the record (D-260).
 ### Builds (D-411, D-412)
 
 `builds[]` holds one entry per card the verification gate finalized, in finalize order, written only with
-`pob2-run-log build` (below):
+`ideal-umbrella-run-log build` (below):
 
 | Field | Content |
 |---|---|
 | `id` | the card id (`r1-a-2`); a card with a build is never finalized again (D-411) |
 | `roll` | the card's identity `{className, ascendancy, skill}`, `skill` its named damage source, the names exactly as the tools gave them (D-286) |
-| `name` | only once a `build` entry gave it: the build's name, the card's or the one its finalize revision gave the build (D-435). `pob2-render-audit` titles the build's `audit.md` with it, else with its card's H1, so F1's render and the run checker's re-render agree; the card keeps its own name |
+| `name` | only once a `build` entry gave it: the build's name, the card's or the one its finalize revision gave the build (D-435). `ideal-umbrella-render-audit` titles the build's `audit.md` with it, else with its card's H1, so F1's render and the run checker's re-render agree; the card keeps its own name |
 | `status` | `queued` at the finalize; `designing` from its D1-build; `writing` once its final compile passed, and while its campaign runs; then its end: `completed` (the final gate's `accept`, `accept:verification` or `campaign`), `file-only` (F1 after the design gate's `accept:file`; in a build held to revision 13, once its claims pass, `V4-claims`, passed, or the re-check of its round ran, D-477), `not-accepted` (`decline:<note>`), `dropped` (back to the verification gate), `stopped` or `escalated` |
 | `folder` | `builds/<id>`, the build's folder; `.` for a migrated run's build, whose files stayed at the root |
 | `guide` | `null`, `endgame` or `full`: the template its plan decides (D-414: no campaign stage, the endgame guide), set once W1 wrote it |
@@ -104,7 +104,7 @@ brief's `ascendancy` or `skill` can't exist: R1a-assemble deals no such card.
   claims pass (D-477); and amendment 10's `R1a-synthesize` (D-429),
   the brainstorm round's coordinator step that composes 1 to 4 builds, the composites, from every card and the research
   files' Ideas, in place of R1a-assemble's deal. A run whose first brainstorm round used `R1a-assemble` keeps it for
-  every later round, and one that composed keeps `R1a-synthesize`: `pob2-run-log` refuses the other step, and the run
+  every later round, and one that composed keeps `R1a-synthesize`: `ideal-umbrella-run-log` refuses the other step, and the run
   checker fails a run that mixes them. Each V4 entry is one report, its build's
   `reports/V4-<n>.md`. `concept` is the card id (`r<round>-<letter>-<n>`, D-319; the letter `s` a composite's, `r<k>-s-<n>`, D-429), set
   for every step but R1a, R1a-assemble, R1a-synthesize, R1b-assemble and Q: a build's steps name their build.
@@ -127,7 +127,7 @@ brief's `ascendancy` or `skill` can't exist: R1a-assemble deals no such card.
     after a recompiled D1, are `done` whatever they return: their gate follows. The run checker
     tells it from a redesign: the final record stays current, the plan may differ from the record's
     `planSha1` only in its claims, source tags and ledger (its build projection's sha1 equals the record's
-    `buildSha1`, D-266, D-352), and the re-check covers what `pob2-check-run --changed <n>` lists;
+    `buildSha1`, D-266, D-352), and the re-check covers what `ideal-umbrella-check-run --changed <n>` lists;
   - `escalated` for the gate attempt that escalated;
   - `missing` for an agent that returned without its file;
   - `refused` for any step the permission system refused a tool call in (D-421): its return's `refused: <tool>`
@@ -167,12 +167,12 @@ brief's `ascendancy` or `skill` can't exist: R1a-assemble deals no such card.
   the stop `pace: missing` or `pace: off`. Never in an offline run. NFR-22 reads it: no `rate_limited` and no
   `locked_out`.
 - **Pricing stops** (D-444). A `stage` entry whose `priceOutcomes` counts a `rate_limited` or `locked_out` call, or
-  amendment 13's `pace` (D-474), stops trade-site pricing: `pob2-run-log` records `pricing.stops[] {at, step, outcome}`
+  amendment 13's `pace` (D-474), stops trade-site pricing: `ideal-umbrella-run-log` records `pricing.stops[] {at, step, outcome}`
   with it (`at` that entry's index in `stages[]`, `outcome` `locked_out` when it counts one, else `rate_limited`, else
   `pace`). After a `pace` stop the runner asks the user to reconnect the server with `/mcp` before the retry. From then on no step makes a trade-site
   request (poe.ninja's exchange stays allowed, counted as `exchange`) until the user approves a retry at the next
   gate, or a resume clears the stop. That gate asks before its other questions ("Pricing stopped at <step> after
-  <outcome>: retry?"), once its display printed, and the runner logs the answer with `pob2-run-log pricing`:
+  <outcome>: retry?"), once its display printed, and the runner logs the answer with `ideal-umbrella-run-log pricing`:
   `pricing.retries[] {checkpoint, answer, at}`, `answer` `retry-pricing` or `no-retry`, `at` the `stages[]` length
   then. A step logged at index `i` is under an open stop when the last stop before `i` has no `retry-pricing` and no
   resume (`resumes[].lengths.stages`) after it and up to `i`; every pricing step reads that, and the run checker fails
@@ -212,7 +212,7 @@ brief's `ascendancy` or `skill` can't exist: R1a-assemble deals no such card.
   its interview notes hold as many (D-389). `changes`,
   `newCards` and `note` carry a pick's revisions, the cards made at the gate and a `more` answer's note
   (D-391, `skills/build-guide/references/checkpoints.md`). A new card's `from` names cards and composites by id, or pieces by key (D-432): a
-  `### Pieces` row's key on a card of the run, or an Ideas line's id in its research files; `pob2-run-log` refuses one
+  `### Pieces` row's key on a card of the run, or an Ideas line's id in its research files; `ideal-umbrella-run-log` refuses one
   that names none of these. A card made from pieces is a composite, with its Pieces tables.
 - **`escalations[]`**: `stage` is `D1-gate`, `D2-gate` or `F1` (D-413); `verdict` is the escalated attempt's verdict file,
   `reports/gates/<stage>-<card>-a<attempt>.json`, so the log copies no findings; `choice` is `accept`, `retry`,
@@ -280,36 +280,36 @@ last answer didn't ask for the verification gate.
 
 One call per write, the entry as JSON on stdin (`-` in place of the JSON argument) through a quoted heredoc, so
 an apostrophe in a brief's notes, a `revise:` text, a retry's guidance or a final-gate note needs no escaping;
-its fields exactly as above, `<runFolder>` the absolute path `mcp__pob2__guide_run {new_run}` (or `{resume}`)
+its fields exactly as above, `<runFolder>` the absolute path `mcp__ideal-umbrella__guide_run {new_run}` (or `{resume}`)
 returned:
 
 ```
-pob2-run-log <runFolder> init - <<'JSON'
+ideal-umbrella-run-log <runFolder> init - <<'JSON'
 {"slug": "titan-blood-hunt", "brief": {"ascendancy": "Titan", "skill": "Blood Hunt"}, "mode": "offline", "testConfig": "accepted", "noNinja": false}
 JSON
-pob2-run-log <runFolder> build - <<'JSON'
+ideal-umbrella-run-log <runFolder> build - <<'JSON'
 {"id": "r1-a-2", "roll": {"className": "Warrior", "ascendancy": "Titan", "skill": "Blood Hunt"}, "status": "queued"}
 JSON
-pob2-run-log <runFolder> stage - <<'JSON'
+ideal-umbrella-run-log <runFolder> stage - <<'JSON'
 {"stage": "D1-finish", "concept": "r1-a-2", "attempt": 1, "outcome": "done", "priceOutcomes": {"ok": 12}}
 JSON
-pob2-run-log <runFolder> display design --build r1-a-2
-pob2-run-log <runFolder> checkpoint - <<'JSON'
+ideal-umbrella-run-log <runFolder> display design --build r1-a-2
+ideal-umbrella-run-log <runFolder> checkpoint - <<'JSON'
 {"checkpoint": "design", "concept": "r1-a-2", "visit": 1, "answer": "revise:the build's helmet costs too much", "answeredBy": "user", "questions": 0}
 JSON
-pob2-run-log <runFolder> escalation - <<'JSON'
+ideal-umbrella-run-log <runFolder> escalation - <<'JSON'
 {"stage": "F1", "concept": "r1-a-2", "verdict": "reports/gates/F1-r1-a-2-a2.json", "choice": "stop"}
 JSON
-pob2-run-log <runFolder> build - <<'JSON'
+ideal-umbrella-run-log <runFolder> build - <<'JSON'
 {"id": "r1-a-2", "status": "escalated"}
 JSON
-pob2-run-log <runFolder> set - <<'JSON'
+ideal-umbrella-run-log <runFolder> set - <<'JSON'
 {"status": "escalated", "dossier": "dossier.md"}
 JSON
-pob2-run-log <runFolder> resume - <<'JSON'
+ideal-umbrella-run-log <runFolder> resume - <<'JSON'
 {"noNinja": false}
 JSON
-pob2-run-log <runFolder> migrate
+ideal-umbrella-run-log <runFolder> migrate
 ```
 
 - `init` writes the first log (below): `skillRevision` 15, `runFolder` the folder given, `noNinja` the run's
@@ -331,7 +331,7 @@ pob2-run-log <runFolder> migrate
   entry:
 
   ```
-  pob2-run-log <runFolder> pricing - <<'JSON'
+  ideal-umbrella-run-log <runFolder> pricing - <<'JSON'
   {"checkpoint": "design", "answer": "retry-pricing"}
   JSON
   ```
@@ -342,7 +342,7 @@ pob2-run-log <runFolder> migrate
   D1 gate pass that leads to the design gate and on an escalation's `accept`, and `null` once F1 removed the draft:
 
   ```
-  pob2-run-log <runFolder> build - <<'JSON'
+  ideal-umbrella-run-log <runFolder> build - <<'JSON'
   {"id": "r1-a-2", "draftFile": "Royal Fury Rake Titan (draft).xml"}
   JSON
   ```
@@ -446,28 +446,28 @@ pob2-run-log <runFolder> migrate
   `answer-change` changes a design accept to the PoB file only after F1, and `stage` and `checkpoint` take the new fields:
 
   ```
-  pob2-run-log <runFolder> stage - <<'JSON'
+  ideal-umbrella-run-log <runFolder> stage - <<'JSON'
   {"stage": "R1b", "concept": "r1-s-2", "attempt": 1, "outcome": "pass", "probes": 2, "skeletonFile": "Rupture Relay Arc Lich skeleton (draft).xml"}
   JSON
-  pob2-run-log <runFolder> skeleton - <<'JSON'
+  ideal-umbrella-run-log <runFolder> skeleton - <<'JSON'
   {"concept": "r1-s-2"}
   JSON
-  pob2-run-log <runFolder> stage - <<'JSON'
+  ideal-umbrella-run-log <runFolder> stage - <<'JSON'
   {"stage": "D1-finish", "concept": "r1-s-2", "attempt": 2, "outcome": "done", "scope": "swap", "requests": [{"id": "u1", "words": "use the 5 divine staff", "result": "made"}]}
   JSON
-  pob2-run-log <runFolder> checkpoint - <<'JSON'
+  ideal-umbrella-run-log <runFolder> checkpoint - <<'JSON'
   {"checkpoint": "ask", "kind": "departs", "build": "r1-s-2", "visit": 1, "answer": "keep the crit suffix after all", "answeredBy": "user"}
   JSON
-  pob2-run-log <runFolder> checkpoint - <<'JSON'
+  ideal-umbrella-run-log <runFolder> checkpoint - <<'JSON'
   {"checkpoint": "design", "concept": "r1-s-2", "visit": 2, "answer": "accept", "answeredBy": "user", "questions": 0, "scaling": true}
   JSON
-  pob2-run-log <runFolder> answer-change - <<'JSON'
+  ideal-umbrella-run-log <runFolder> answer-change - <<'JSON'
   {"checkpoint": "design", "visit": 2, "from": "accept", "to": "accept:file", "note": "Wait, I didn't say I wanted a guide"}
   JSON
-  pob2-run-log <runFolder> stage - <<'JSON'
+  ideal-umbrella-run-log <runFolder> stage - <<'JSON'
   {"stage": "W1", "concept": "r1-s-2", "attempt": 1, "outcome": "cancelled"}
   JSON
-  pob2-run-log <runFolder> checkpoint - <<'JSON'
+  ideal-umbrella-run-log <runFolder> checkpoint - <<'JSON'
   {"checkpoint": "ask", "kind": "open-finding", "build": "r1-s-2", "visit": 2, "answer": "round", "answeredBy": "user"}
   JSON
   ```
@@ -491,7 +491,7 @@ it did):
   `answer-change '{"checkpoint": "design", "visit", "from": "accept", "to": "accept:file", "note"}'`, the user's words in
   `note`; kept in `answerChanges[]` with the build (`concept`) and `at`. A W1 already running is stopped and logged with
   the outcome `cancelled`, W1's only and only after an answer change for its build. The build then takes the file-only
-  route: `V4-claims`, its fix round and re-check, then its notes. `pob2-render-audit <runFolder> --withdraw <id>` removes
+  route: `V4-claims`, its fix round and re-check, then its notes. `ideal-umbrella-render-audit <runFolder> --withdraw <id>` removes
   the build's `audit.md` and a partial `guide.md` and logs `withdrawals[] {build, files, at}` itself.
 - **A step's `scope`** (D-481, D-486, D-487): `D1-finish`'s `swap` (a one-item swap: right after the design or final
   gate's `revise:`, then the D1 gate; each swap recorded in the plan's `itemSwaps[]`) or `scaling` (the late endgame
@@ -506,7 +506,7 @@ it did):
   "kind": "departs", "build", "visit", "answer", "answeredBy"}`, the answer the user's words. After a re-check that leaves
   a finding needing a gear change open, it asks at once and logs `"kind": "open-finding"`, answered `round` (one more fix
   round and one more `V4-recheck`, at most once a build) or `ship` (the issue goes in the PoB notes). `visit` counts the
-  ask checkpoints from 1; `pob2-run-log` adds `at`, the `stages[]` length when written. No display goes with an ask.
+  ask checkpoints from 1; `ideal-umbrella-run-log` adds `at`, the `stages[]` length when written. No display goes with an ask.
 - **The scaling answer** (D-486): a design `accept` or `accept:file` carries `scaling: true` or `false`, the answer to
   "late endgame scaling, yes or no?"; a test config's design answer may carry it as an object, `{"answer": "accept",
   "scaling": true}` (default `false`).
@@ -518,7 +518,7 @@ it did):
 ## A first write
 
 The log before any agent runs (`skills/build-guide/SKILL.md` §1, step 3), as `init` writes it: the brief as parsed, no build yet, and
-the pin's commit and the running leagues' digests as `pob2-run-log` reads them from the repository.
+the pin's commit and the running leagues' digests as `ideal-umbrella-run-log` reads them from the repository.
 
 ```json
 {
@@ -594,9 +594,9 @@ list in its own `resumes[]` entry, and the run checker accepts each form where i
 
 ## Piece runs (revision 16)
 
-A piece run is a piece started by its own command on what the user brings, `/pob2:compile`, `/pob2:pricing` or
-`/pob2:writer`, in its own folder, `Guides/<piece>/<date>-<n>/` (`mcp__pob2__guide_run {new_run: "<piece>"}`, D-516,
-C-61). Its first write is `pob2-run-log <runFolder> init` with `piece`, `mode`, `testConfig`, `noNinja`, `status`
+A piece run is a piece started by its own command on what the user brings, `/ideal-umbrella:compile`, `/ideal-umbrella:pricing` or
+`/ideal-umbrella:writer`, in its own folder, `Guides/<piece>/<date>-<n>/` (`mcp__ideal-umbrella__guide_run {new_run: "<piece>"}`, D-516,
+C-61). Its first write is `ideal-umbrella-run-log <runFolder> init` with `piece`, `mode`, `testConfig`, `noNinja`, `status`
 (optional) and `source`, and no `slug` or `brief` (`init` refuses either, and a piece outside the three). The log:
 
 ```json
@@ -617,7 +617,7 @@ C-61). Its first write is `pob2-run-log <runFolder> init` with `piece`, `mode`, 
 - **Its steps** (Appendix A.6): compile `read`, `measure` and, with the better round, `place`, `D1-build`, `D1-tree`,
   `D1-finish`, `D1-gate` and `F1`; pricing `read` and `price`; the writer `W1`. `read` is `done` or `fail` (the reader
   refused the file), `measure` `done` or `fail`, `place` and `price` `done`; the four carry no `concept`, and `place` and
-  `price` carry `priceOutcomes`. A file run (`/pob2:build-guide` from a PoB file, slug `file`) logs `read`, `measure` and
+  `price` carry `priceOutcomes`. A file run (`/ideal-umbrella:build-guide` from a PoB file, slug `file`) logs `read`, `measure` and
   `place` too. Any other step is refused.
 - **The id `file`**: a compile run's and a file run's one build is `file` wherever a pipeline run names a card (a step's,
   a design checkpoint's and an escalation's `concept`, a file run's `builds[]` id, the gate verdicts
@@ -630,7 +630,7 @@ C-61). Its first write is `pob2-run-log <runFolder> init` with `piece`, `mode`, 
   `trades.json`, `trade-links.json`, `reports/gates/`, `interviews/`, and F1's `final-build.xml` and `readback.json` in
   a better round (which Appendix A.6 leaves out); pricing's `source.xml`, `plan.json`,
   `read.json`, `compile-record.json`, `compiled-build.xml`, `prices.md` and `upgrades.json`; the writer's `guide.md`,
-  `audit.md` and `notes.txt`. `pob2-render-audit <runFolder>` and `pob2-render-notes <runFolder>` take that root build
+  `audit.md` and `notes.txt`. `ideal-umbrella-render-audit <runFolder>` and `ideal-umbrella-render-notes <runFolder>` take that root build
   with no `--build`. No `build` entry is written.
 - **Gates**: only a compile run's better round has them, its design gate (`display design`, or `display design --build
   file`) and its escalation question, and an `ask` after a departure (D-482), each naming `file`; any other display or
@@ -639,7 +639,7 @@ C-61). Its first write is `pob2-run-log <runFolder> init` with `piece`, `mode`, 
   (D-521, a departure from Appendix A.6).
 - **A pricing stop ends the run.** A piece run has no gate that asks to retry: a step whose `priceOutcomes` counts
   `rate_limited`, `locked_out` or `pace` records `pricing.stops[]` as above, and the runner asks for the rung first when
-  none is placed, sets the status `stopped`, tells the user when the lockout ends, and stops. `/pob2:<piece> --resume
+  none is placed, sets the status `stopped`, tells the user when the lockout ends, and stops. `/ideal-umbrella:<piece> --resume
   <run folder>` after the lockout is the retry: `resume` clears the stop, and the step runs again. `pricing` is refused in
   a piece run.
 - **The run checker** holds a piece run to the run's rules as they apply (its layout, its log), game knowledge's and its
@@ -659,7 +659,7 @@ A log at `skillRevision` 15 (or older) has none of revision 16's piece fields, s
 
 ## Schema 3: runs recorded before amendment 9
 
-The run checker reads a `schemaVersion: 3` log, and `pob2-run-log` appends to one in its own form until `migrate`
+The run checker reads a `schemaVersion: 3` log, and `ideal-umbrella-run-log` appends to one in its own form until `migrate`
 rewrites it (D-415). Never start one. It differs from schema 4 in these fields: a run-level `roll` (the one
 finalized card's identity, `null` until the verification gate's `pick:<id>`, one card) and `outputs` (`{plan,
 record, dossier, guide, pobFile}`) in place of `builds[]` and `dossier`; no `noNinja`, `pinCommit`, `digest` or

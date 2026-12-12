@@ -13,7 +13,7 @@ import { spawnServer, type SpawnedServer } from '../helpers/spawnServer';
 
 engineDescribe('stdio e2e: PoB checkout resolved from the package root (C-6)', () => {
   let server: SpawnedServer | null = null;
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-e2e-cwd-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-e2e-cwd-'));
 
   afterAll(async () => {
     if (server) await server.close();

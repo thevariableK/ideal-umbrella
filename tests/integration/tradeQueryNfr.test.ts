@@ -31,7 +31,7 @@ engineDescribe('AC-T22 (NFR-5): trade-query generation time', () => {
   let engine: PoBLuaApiClient;
 
   beforeAll(async () => {
-    buildsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-trade-nfr-builds-'));
+    buildsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-trade-nfr-builds-'));
     fs.writeFileSync(path.join(buildsDir, 'grenadator.xml'), GOLDEN);
     engine = new PoBLuaApiClient({
       env: { ...process.env, POB_DIRECTORY: buildsDir, POB_API_TEST_ACTIONS: '1' },

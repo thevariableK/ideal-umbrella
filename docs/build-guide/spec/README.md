@@ -202,7 +202,7 @@ redefined; §3 tags every contract this epic relies on or changes.
   jewels), `<Overrides><AttributeOverride strNodes dexNodes intNodes>` (attribute choices). Per skill set:
   gems with a per-gem stat-set choice. Per item set: `useSecondWeaponSet`, `<Slot name itemId active>`.
   Per config set: only non-default `<Input>`s are saved (pin `Classes/ConfigTab.lua:739`).
-- **State dir** (C-16): `$XDG_STATE_HOME/pob2-mcp/` with `snapshots/`, `backups/`, `exports/`,
+- **State dir** (C-16): `$XDG_STATE_HOME/ideal-umbrella/` with `snapshots/`, `backups/`, `exports/`,
   `presets/`; the recovery snapshot lives in memory (D-44). This epic adds one file there: the write
   ledger `guide-writes.json` (D-211).
 - **Count sites** asserting 77 tools (76 without poe.ninja) at the recon, and 84 (83) since WU-41:
@@ -1056,7 +1056,7 @@ for lifted rows is in the source row or the amendment.
 | D-270 | **The run log, schema version 2** (amendment 1 S4, Q5): `schemaVersion`, `runFolder`, `slug`, `roll`, `status`, `mode`, `testConfig`, `stages[]` (`{stage, concept?, attempt, outcome, priceOutcomes?}`), `checkpoints[]` (`{checkpoint, visit, answer, answeredBy, rule?}`), `escalations[]` (`{stage, concept, verdict, choice, guidance?}`), `faults[]`, `outputs`. No timestamps, caps, agent counts, or pricing calls and totals. NFR-22 reads each pricing step's `priceOutcomes`; NFR-23 is read from `stages[]` and the session transcript | settled (user, 2026-10-08: S4); Q5 settled by the coordinator; built; **replaces D-158**; supersedes D-261; amends D-161, D-218, D-235; amended by D-264 (outcome `claims-edited`) and D-289 (built, WU-58); **amended by D-356 (v1.5)**: `scripts/run-log.mjs` appends it; and by D-362: checkpoint `design` |
 | D-271 | **The run checker checks artifacts, not self-reports** (amendment 1 S5, Q3). No `--partial`: it checks what the folder holds. The layout, the guide's structure and markers, the offline rules, the guide's import code against the record's, the plan against the record's `planSha1`, the PoB file against the import code with one loadout per stage, the ledger re-evaluated with the server's compiled evaluator, every open finding listed as a known issue, and the D1 gate recomputed from the record. It may load the server's compiled `build/plan/` modules | settled (user, 2026-10-08: S5); Q3 settled by the coordinator; built; supersedes D-255, D-262; amended by D-264, D-265, D-266, D-326 (restated by D-341), and D-283, D-289 (built); amended by D-352, D-355, D-362 (v1.5): `--changed`, the rendered audit, the design gate |
 | D-272 | **Retries in full** (amendment 1 S6, Q2). The R1b compile, the D1 gate and the D2 gate allow 2 counted retries each. Uncounted: an attempt failed by a fault directive that applies to attempt 1 only (a persistent directive's failed attempts count), a guided retry, the fix round, a revision, and one re-run after a missing return; a second miss ends the run `stopped` | settled (user, 2026-10-08: S6); the S6 refinement and Q2 settled by the coordinator; built; **amends D-127** |
-| D-273 | **Four kept fixes** (amendment 1 S7). (1) D1 sets `skills.main.statSet`; on each stage with a `rolledGroup`, `main.group` is that group, and the rolled figure is the main skill's stat set (`g<main.group>s<main.activeSkill>p<main.statSet>`, directly or in every breakdown field its ledger formula reads). (2) `compile_plan` prints every V1/V2 finding, up to 200 over all stages, then one line pointing to the record. (3) Stage references name tools `mcp__pob2__…`. (4) Three claim rules: a claim is supported in every part, cites each fact it rests on, and carries its source's caveats | settled (user, 2026-10-08); built; amends D-217 (`main.group` is `rolledGroup`); (2) as built (the amendment said "every finding"); amended by D-279 (rule 3) and D-294 (the headline), built; (2) **amended by D-356 (v1.5)**: a key-figure line per stage |
+| D-273 | **Four kept fixes** (amendment 1 S7). (1) D1 sets `skills.main.statSet`; on each stage with a `rolledGroup`, `main.group` is that group, and the rolled figure is the main skill's stat set (`g<main.group>s<main.activeSkill>p<main.statSet>`, directly or in every breakdown field its ledger formula reads). (2) `compile_plan` prints every V1/V2 finding, up to 200 over all stages, then one line pointing to the record. (3) Stage references name tools `mcp__ideal-umbrella__…`. (4) Three claim rules: a claim is supported in every part, cites each fact it rests on, and carries its source's caveats | settled (user, 2026-10-08); built; amends D-217 (`main.group` is `rolledGroup`); (2) as built (the amendment said "every finding"); amended by D-279 (rule 3) and D-294 (the headline), built; (2) **amended by D-356 (v1.5)**: a key-figure line per stage |
 | D-274 | WU-47 is rewritten for the single path (amendment 1 S8): run A, run B, probes P1 and P2, and the AC changes in slice 3 | settled (user, 2026-10-08); done |
 | D-275 | The M-12 re-run uses Opus, the user's default model (amendment 1 S9) | settled (user, 2026-10-08); done; supersedes the earlier Sonnet choice (WL:406-409) |
 | D-276 | **The reader layer** (amendment 2 G1). `guide.md` is a game guide of 14 H2s (slice 3 §8), about 2,840 words, capped at 3,000. It renders the plan and the record, with no markers and no fact or number of its own; advice is in the first person; each caveat appears once; there is no pipeline text; numbers are rounded as a guide rounds them ("about 440"); affix targets are text. Known issues sit under `What PoB can't show`, as reader sentences | settled (user, 2026-10-09); built, WU-62 (merge `a8506ef`); **amends D-105, C-30**, D-256's quoting, D-265 (d), D-268's Q1; **amended by D-351 (v1.5)**: `What PoB can't show` keeps only hinge caveats, and what the compile proves carries no claim |
@@ -1518,7 +1518,7 @@ existing tests of modules it changes.
 - **The M-12 run** uses its own server instance: temp `POB_DIRECTORY`, `XDG_STATE_HOME` and
   `POB_GUIDES_DIRECTORY`, `POE_TRADE_DISABLED=true`, `POE_NINJA_DISABLED=true`, web tools denied, and the
   skill in offline mode (D-201) with the coordinator's pre-supplied checkpoint answers (A-28). Never the
-  user's registered `pob2` server.
+  user's registered `ideal-umbrella` server.
 - **Pipeline runtime rules** (M-13 and after): trade and poe.ninja only through the server, from the one
   coordinator (D-112, D-130); research and V4 agents get lookup tools only, never trade or mutating
   tools (D-178, D-231, A-24), and no agent gets a poe.ninja tool beyond the coordinator's
@@ -1659,7 +1659,7 @@ README table test, the static scans, the ranker tests (AC-E39 order), and the fr
 
 **Constraints:**
 - **The stab spine's §13 holds:** Node 24, pnpm 11.6.0, LuaJIT via mise; SDK 1.20.2; zod 3; PoB2
-  v0.23.1 read-only (game 0.5.4 data); text-only tool output (D-36); code under `~/projects/pob2-mcp`.
+  v0.23.1 read-only (game 0.5.4 data); text-only tool output (D-36); code under `~/projects/ideal-umbrella`.
 - **No new dependencies** (HG-10): no YAML parser, no runtime JSON-Schema validator, no expression
   library.
 - **PoE2 only**, bound to the pin.

@@ -66,8 +66,8 @@ brainstorm round ran `R1a-assemble` keeps that step for every later round, so th
    keeps its composite as it stands.
 3. **Check the cards** of each structure you compose, by `skills/build-guide/references/stages/R1a-assemble.md`'s step 2: the identity check, the brief's
    fixed pieces and the ascendancy lock (D-342), each lookup once per class, skill or identity in the round
-   (`mcp__pob2__get_classes`; `mcp__pob2__lookup_game_data {mode: "gem", query: <skill>}`; for the lock,
-   `mcp__pob2__search_tree_nodes {query: "Grants Skill: <skill>"}` and `mcp__pob2__lookup_game_data {mode:
+   (`mcp__ideal-umbrella__get_classes`; `mcp__ideal-umbrella__lookup_game_data {mode: "gem", query: <skill>}`; for the lock,
+   `mcp__ideal-umbrella__search_tree_nodes {query: "Grants Skill: <skill>"}` and `mcp__ideal-umbrella__lookup_game_data {mode:
    "mechanic", query: "<skill>", kind: "unique"}`). A card that fails is out, as R1a-assemble holds it back: it starts
    no composite, and its confirmed pieces stay in the pool. A structure none of whose cards passes isn't composed:
    `## Not composed` gives `- <structure>: <each card's failed check, in R1a-assemble's words>`.
@@ -96,8 +96,8 @@ brainstorm round ran `R1a-assemble` keeps that step for every later round, so th
    - **19, bosses:** what does the build press on a boss? When the clear skill is capped by a limit or shaped for
      packs, name the boss button.
    - **22, ascendancy fit,** only when the prompt's `brief` leaves the ascendancy open: for each candidate ascendancy
-     (`mcp__pob2__get_classes` lists each class's), which notables feed the composite's layers, which only defend,
-     which are dead (`mcp__pob2__search_tree_nodes {ascendancy: <ascendancy>}`); an ascendancy the lock bars from a
+     (`mcp__ideal-umbrella__get_classes` lists each class's), which notables feed the composite's layers, which only defend,
+     which are dead (`mcp__ideal-umbrella__search_tree_nodes {ascendancy: <ascendancy>}`); an ascendancy the lock bars from a
      skill the composite takes isn't a candidate (below). When another feeds clearly more, compose a **split** or a
      **successor** card on it: a split, a second composite of the structure on that ascendancy beside this one, when
      both are worth keeping, taking a slot within the 4 (step 4); else a successor, the composite on that ascendancy

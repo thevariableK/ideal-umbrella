@@ -7,7 +7,7 @@ import { PoeNinjaClient } from '../../src/services/poeNinjaClient';
 import { fixtureFetch } from '../helpers/fixtureFetch';
 
 const NINJA = /^https:\/\/poe\.ninja\//;
-const UA = 'pob2-mcp-server/test';
+const UA = 'ideal-umbrella/test';
 
 describe('PoeNinjaClient (WU-15): currency overview over HTTP', () => {
   it('GETs the PoE2 exchange overview for the league with the given User-Agent', async () => {

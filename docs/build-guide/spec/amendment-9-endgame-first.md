@@ -297,8 +297,8 @@ it, and the checker fails a mismatch.
     the user the PoB file they wanted from it.
 
   `--campaign <run folder> <id>` resumes and answers `campaign:<id>`. The brief check doesn't run again (the brief is
-  in the log). The runner's own pob2 tools (`SKILL.md:24-27`) gain `guide_run {resume}`.
-  - `mcp__pob2__guide_run` gains `{resume: <run folder>}`: with no engine call (a router rule beside `new_run`'s), it
+  in the log). The runner's own ideal-umbrella tools (`SKILL.md:24-27`) gain `guide_run {resume}`.
+  - `mcp__ideal-umbrella__guide_run` gains `{resume: <run folder>}`: with no engine call (a router rule beside `new_run`'s), it
     checks the folder holds a `run-log.json` and returns `runFolder`, `runFolderRel` and `loadedBuildUnsaved`,
     writing nothing. The unsaved-build question is asked once per resume.
   - **A resume writes into an earlier run's folder,** which D-153 forbade; a new run still gets a new folder.
@@ -354,7 +354,7 @@ The targets are measured after a run, as amendment 4's cap was; no step stops fo
 
 ## 11. D-417: node power as a tool (C-55)
 
-`mcp__pob2__get_node_power` (group `core`, engine `read`, as `get_passive_upgrades`), on the loaded build.
+`mcp__ideal-umbrella__get_node_power` (group `core`, engine `read`, as `get_passive_upgrades`), on the loaded build.
 
 - **Arguments:**
   - `stats`: 1 to 3 of the stats PoB's tree tab offers for node power, by PoB's id or label (the user asked for the
@@ -649,7 +649,7 @@ WU-97 (skill files and agent definitions), WU-98 beside them, then WU-99.
   - `D1-gate.md` and `gates.md`: the `tree` part, `tree-swap`, `tool-error`, their routes; the display's tree line;
   - `templates/guide-endgame-template.md`: its twelve H2s, Switching over and the 2,300-word cap; `W1.md` picks the
     template by the plan and has its campaign mode; `V4.md` its campaign mode;
-  - the coordinator's definition lists `mcp__pob2__get_node_power` (`tests/static/buildGuidePipeline.test.ts`
+  - the coordinator's definition lists `mcp__ideal-umbrella__get_node_power` (`tests/static/buildGuidePipeline.test.ts`
     updated), and every definition carries the `refused:` rule; the coordinator's league rule makes no trade call
     after a stop;
   - `references/patterns.md`: "minimize travel distance", cited to the user;

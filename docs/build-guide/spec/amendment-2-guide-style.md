@@ -130,7 +130,7 @@ Examples use run A's plan and record. The reward pick (`guide.md:184`), the ente
 |---|---|
 | `Hand calculations` | the ledger table (`guide.md:38-86`) |
 | `Stage detail` | the per-loadout PoB numbers (`:100, :111, :123, :134, :146, :157`), the resistance table (`:274-283`), the mana and leech pairs, the Arbiter and mapping detail (`:225-226, :260-261`) |
-| `What PoB doesn't model` | `mcp__pob2__check_model_coverage`'s flags and their handling (`:300-306`) |
+| `What PoB doesn't model` | `mcp__ideal-umbrella__check_model_coverage`'s flags and their handling (`:300-306`) |
 | `Inputs by confidence` | the M and L inputs, and the claims needing an external source (`:308-309`) |
 | `Run notes` | why this concept: the checkpoint-1 answer and its rule (`:22`); the D1 gate's budget totals and rates |
 | `Known issues` | each open or accepted finding's id, its lens or gate, and the sentence the guide prints |

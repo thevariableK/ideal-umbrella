@@ -101,7 +101,7 @@ function setup(routes: FixtureRoute[]) {
     fetch: timedFetch,
     credentials: SESSION,
     limiter: new RateLimiter({ now: mono }),
-    userAgent: 'pob2-mcp-server/test',
+    userAgent: 'ideal-umbrella/test',
     now: mono,
   });
   const session = createEngineSession({

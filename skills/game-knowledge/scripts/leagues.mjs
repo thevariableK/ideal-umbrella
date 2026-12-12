@@ -17,13 +17,13 @@
 // digest whose file name an earlier folder holds is left out, so a committed digest replaces a user-side one of the same
 // league (from amendment 16's M-30 the server's league folder joins `data/league/`).
 //
-// **The command** prints, for a runner that knows only the date, what `pob2-run-log`'s `init` and `resume` print after
+// **The command** prints, for a runner that knows only the date, what `ideal-umbrella-run-log`'s `init` and `resume` print after
 // their first line: `digests: [<paths>]`, the running digests' paths as a JSON list, newest first (root-relative under
 // the plugin root, absolute elsewhere), which the runner copies into a task header's `digests`; then each one's third
 // line, newest first, or, with none, `No running league has a league digest: what is new in it isn't in the committed
 // data.`; then `<path> records no league dates: re-run its digest script` for each undated digest. It reads
 // `data/league/` under the plugin root, and with `--league <folder>` (amendment 16 §19, D-523) the server's league
-// folder after it, as `guide_run {new_run}` names it, where `pob2-league-digest` makes a running league's digest on the
+// folder after it, as `guide_run {new_run}` names it, where `ideal-umbrella-league-digest` makes a running league's digest on the
 // user's side. `--at <instant>` (`2026-12-11T19:59Z`, `2026-12-11 19:59`, read as UTC unless it names an offset) reads
 // the rule at that instant instead of the clock.
 //
@@ -137,7 +137,7 @@ export function headerPath(p, root = ROOT) {
 }
 
 /**
- * What a runner prints and copies (the command's output, and `pob2-run-log`'s after `init` and `resume`): the
+ * What a runner prints and copies (the command's output, and `ideal-umbrella-run-log`'s after `init` and `resume`): the
  * `digests:` line, each running digest's third line or the none line, and each undated digest named once.
  */
 export function report(folders, now, root = ROOT) {

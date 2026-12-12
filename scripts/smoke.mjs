@@ -13,7 +13,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXPECTED = { Life: 2977, CombinedDPS: 104489.78, ChaosResist: 55 };
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-smoke-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-smoke-'));
 const dir = (name) => {
   const p = path.join(tmp, name);
   fs.mkdirSync(p);

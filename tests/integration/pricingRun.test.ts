@@ -7,9 +7,9 @@
  * request is served by `fixtureFetch` from the committed fixtures (D-34; `tests/fixtures/trade2/`,
  * `tests/fixtures/poeninja/`), the session cookie a sentinel; nothing reaches pathofexile.com or poe.ninja.
  *
- * The test is `/pob2:pricing`'s runner (`skills/pricing/SKILL.md`) and its price step
+ * The test is `/ideal-umbrella:pricing`'s runner (`skills/pricing/SKILL.md`) and its price step
  * (`skills/pricing/references/stages/price.md`) on the hand-written `tests/fixtures/builds/pricing-character.xml`, its
- * three items owned: `pob2-run-log init`, `plan_from_build`'s two calls, the measure-only compile with `measure_as`, the
+ * three items owned: `ideal-umbrella-run-log init`, `plan_from_build`'s two calls, the measure-only compile with `measure_as`, the
  * loadout select, the league (`get_leagues` lists the file's), the rates (`get_currency_rates`), each owned rare's ranking
  * (`find_upgrades {link_only}`, no request) and depth check (`search_trade_items`, the 5th cheapest of at least 10), the
  * unique by name and the rune from poe.ninja's exchange (`get_item_price`), and one capped `find_upgrades` a gear slot;

@@ -71,7 +71,7 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
   ): Promise<Run> {
     const ff = fixtureFetch(opts.data === false ? routes : [...routes, ...DATA_ROUTES]);
     const credentials = opts.credentials ?? withSession;
-    const trade = new TradeApiClient({ fetch: ff.fetch, credentials, limiter: new RateLimiter(), userAgent: 'pob2-mcp-server/test' });
+    const trade = new TradeApiClient({ fetch: ff.fetch, credentials, limiter: new RateLimiter(), userAgent: 'ideal-umbrella/test' });
     const controller = new AbortController();
     const deadline = Date.now() + 90_000;
     const progress: string[] = [];

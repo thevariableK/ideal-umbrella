@@ -88,7 +88,7 @@ file:line. `vendor/` means `vendor/PathOfBuilding-PoE2/src` (the v0.23.1 pin). "
 | C-12 | Currency: `core.primary`, 60 min + ETag | T1 |
 | C-13 | Lua trade actions | — |
 | C-14 / C-15 / C-21 | `find_upgrades`, `trade_query_options`, the upgrade-search pipeline | T1 (rare slots) |
-| C-16 | State dir `${XDG_STATE_HOME:-~/.local/state}/pob2-mcp/{snapshots,backups,exports,presets}` | compile records? |
+| C-16 | State dir `${XDG_STATE_HOME:-~/.local/state}/ideal-umbrella/{snapshots,backups,exports,presets}` | compile records? |
 | C-17 | Every write into `POB_DIRECTORY` goes through `buildFileWriter` (+ D-86) | P2 output file |
 | C-18 | Test harness (scrubbed env, throwing `fetch`, temp dirs, `engineDescribe`, `spawnServer`) | all tests |
 | C-19 | mise tasks with no pipes | — |

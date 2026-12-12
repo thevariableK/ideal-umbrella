@@ -302,7 +302,7 @@ A commanded minion skill fails at the first step, and two later steps send it th
   `statSet` is the summon's stat set (1 of 1). A minion skill with two or more stat sets (Kelari's Deception has
   2: "Kelari's Deception" and "Hidden"; Kelari's Brutality 2; Ruzhan's Trap 3) needs its own field. Static test
   T11 pins the regex.
-- `:100-112` (c, d): "`mcp__pob2__suggest_supports` ranks supports", plus Count for "minions that each cast it".
+- `:100-112` (c, d): "`mcp__ideal-umbrella__suggest_supports` ranks supports", plus Count for "minions that each cast it".
   suggest_supports already ranks a minion group by `Minion.CombinedDPS` (`BuildOps.lua:1753`), which follows the
   gem's `skillMinionSkill`, so it is right once the compile sets the skill. No text change; say so if useful. Note
   that a `customMods` line applies to the player: a minion-skill estimate (PG-25's Kelari ramp) needs a minion

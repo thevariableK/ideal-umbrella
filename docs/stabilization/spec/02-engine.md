@@ -359,7 +359,7 @@ Constants:
 
 ### C-16: State directory (new; D-18; delivered by WU-22)
 
-**Location:** `stateDir = ${XDG_STATE_HOME:-~/.local/state}/pob2-mcp` (computed by the entry, C-7).
+**Location:** `stateDir = ${XDG_STATE_HOME:-~/.local/state}/ideal-umbrella` (computed by the entry, C-7).
 Subdirectories are created on first write.
 
 | Path | Contents | Format |
@@ -842,7 +842,7 @@ spine (§12). A "Lua query" is a `__test_eval` call.
 - **AC-E55 (WU-22, D-18).** In-process.
   - After `snapshot_build`, `export_build` (default directory) and `save_config_preset {name:"p1"}`,
     `find $POB_DIRECTORY -name '.pob-mcp*'` is empty.
-  - The artifacts exist under `<XDG_STATE_HOME>/pob2-mcp/{snapshots,exports,presets}/`.
+  - The artifacts exist under `<XDG_STATE_HOME>/ideal-umbrella/{snapshots,exports,presets}/`.
 - **AC-E61 (WU-22, D-52 + C-17 failures).** Unit with an injected case-insensitive fs:
   1. the on-disk file is `Grenadator.xml`;
   2. the engine loaded it as `grenadator`;
@@ -959,7 +959,7 @@ spine (§12). A "Lua query" is a `__test_eval` call.
 - **AC-E44 (WU-12).** In-process, engine-required. `set_enemy_stats {level: 85}` → `get_config` shows
   enemy level 85, and a Lua query confirms `build.configTab.input.enemyLevel == 85`.
 - **AC-E45 (WU-12).** In-process, engine-required.
-  - `save_config_preset {name:"p1"}` creates `<XDG_STATE_HOME>/pob2-mcp/presets/p1.json`.
+  - `save_config_preset {name:"p1"}` creates `<XDG_STATE_HOME>/ideal-umbrella/presets/p1.json`.
   - After changing a value, `load_config_preset {name:"p1"}` restores it (`get_config` shows the saved
     value).
   - `list_config_presets` lists `p1`.

@@ -1,5 +1,5 @@
 /**
- * Amendment 16's M-30, WU-163 (D-520, C-64, Appendix A.10): `/pob2:pricing`'s rules in the run checker, each script
+ * Amendment 16's M-30, WU-163 (D-520, C-64, Appendix A.10): `/ideal-umbrella:pricing`'s rules in the run checker, each script
  * spawned as a real `node` process with an explicit env and the test clock (`BUILD_GUIDE_TEST_NOW`,
  * `tests/helpers/runningDigests.ts`'s `TEST_NOW`).
  *
@@ -292,7 +292,7 @@ describe('AC-W155 (WU-163, D-520, fix round): the gems, the over-200 line and th
 // The importer fixture through the real file reader: choice A at level 50, and the owned rares' specs
 // ---------------------------------------------------------------------------------------------------
 
-/** A pricing run made as the runner makes one: `pob2-run-log init`, then plan_from_build's first call on a builds-folder file. */
+/** A pricing run made as the runner makes one: `ideal-umbrella-run-log init`, then plan_from_build's first call on a builds-folder file. */
 async function readRun(server: TestServer, guides: string, name: string, n: number): Promise<string> {
   const dir = path.join(guides, 'pricing', `2026-12-01-${n}`);
   fs.mkdirSync(dir, { recursive: true });

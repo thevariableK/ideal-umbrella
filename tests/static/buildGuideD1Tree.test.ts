@@ -24,7 +24,7 @@
  * - `skills/game-knowledge/references/patterns.md`: "minimize travel distance", cited to the user (2026-10-19).
  *
  * The thresholds and counts are read from the amendment where it states them, and the codes and the tree's shape
- * from the run checker (`pob2-check-run`, WU-94) and its schema-4 fixture, so the text is held to the spec and to the
+ * from the run checker (`ideal-umbrella-check-run`, WU-94) and its schema-4 fixture, so the text is held to the spec and to the
  * contract the checker enforces, not to itself.
  */
 import { describe, it, expect } from '@jest/globals';
@@ -62,7 +62,7 @@ function specNumber(re: RegExp): number {
 /** A constant of the run checker: `const NAME = <value>;`, its source text. */
 function checkerConst(name: string): string {
   const m = new RegExp(`^const ${name} = (.+);$`, 'm').exec(checker);
-  if (!m) throw new Error(`pob2-check-run has no const ${name}`);
+  if (!m) throw new Error(`ideal-umbrella-check-run has no const ${name}`);
   return m[1];
 }
 
@@ -156,7 +156,7 @@ describe('D1-build (AC-W77): the needs, the reward picks without D2, the ascenda
 
   // Amendment 11 (WU-115, D-444): the stop lasts until a gate's retry-pricing, read from the run log's pricing record.
   it('calls no trade tool, get_leagues included, while pricing is stopped, until a gate\'s retry-pricing (D-415, D-422, D-444)', () => {
-    expect(build).toMatch(/\*\*while pricing is stopped\*\* \(Read, above\), no trade call at all, `mcp__pob2__get_leagues` included/);
+    expect(build).toMatch(/\*\*while pricing is stopped\*\* \(Read, above\), no trade call at all, `mcp__ideal-umbrella__get_leagues` included/);
     expect(build).toMatch(/A `pricing\.stops\[\]` entry with no `retry-pricing` answer in `pricing\.retries\[\]` and no resume \(`resumes\[\]\.lengths\.stages`\) after it/);
   });
 });
@@ -186,7 +186,7 @@ describe('D1-tree (AC-W77): the swap loop, its own fresh step (D-418)', () => {
   });
 
   it('gives every call the rung\'s loadout, keep (its needs only), no protect_for, clear_group and max_loss', () => {
-    expect(tree).toMatch(/Every `mcp__pob2__get_node_power` call on a rung, here and at the D1 gate, comes after a compile that loaded the rung \(`mcp__pob2__compile_plan \{stages\}` loads only the named stages\), and has: - `loadout`: the rung's loadout name, exactly as the compile record has it/);
+    expect(tree).toMatch(/Every `mcp__ideal-umbrella__get_node_power` call on a rung, here and at the D1 gate, comes after a compile that loaded the rung \(`mcp__ideal-umbrella__compile_plan \{stages\}` loads only the named stages\), and has: - `loadout`: the rung's loadout name, exactly as the compile record has it/);
     // Amendment 12 (WU-125, D-452, AC-W97): one tree per loadout: keep is the rung's needs, no protect_for.
     expect(tree).toMatch(/- `keep`: the nodes of the rung's `tree\.needs`, and nothing else \(D-452\): no rung keeps the rung before's nodes, so a swap may touch any node of the rung but its needs/);
     expect(tree).toMatch(/- \*\*no `protect_for`\*\* \(D-452\): the tool keeps the parameter, but no rung protects nodes for another/);
@@ -203,7 +203,7 @@ describe('D1-tree (AC-W77): the swap loop, its own fresh step (D-418)', () => {
   it('applies a change on its rung only, compiled alone, with no ladder propagation (D-452)', () => {
     // Amendment 12 (WU-125, AC-W97): a change no longer goes up the ladder, and there is no respec to follow it.
     expect(tree).toMatch(/\*\*On that rung only\*\* \(D-452\): a change goes up no ladder/);
-    expect(tree).toMatch(/\*\*Compile the rung\*\*: `mcp__pob2__compile_plan \{plan_path: "<plan>", measure_only: true, stages: \["<the rung>"\]\}`/);
+    expect(tree).toMatch(/\*\*Compile the rung\*\*: `mcp__ideal-umbrella__compile_plan \{plan_path: "<plan>", measure_only: true, stages: \["<the rung>"\]\}`/);
     expect(tree).not.toMatch(/Up the ladder|grow links|respec\.dropped|A rung that respecs/);
   });
 
@@ -324,7 +324,7 @@ describe('D1-finish (AC-W77): the needs\' claims and the ascendancy order\'s cla
   });
 
   it('writes the ascendancy order\'s reason claim on m, naming the nodes in that order (D-413)', () => {
-    expect(finish).toMatch(/\*\*the ascendancy order:\*\* one claim on `m`, id `m-ascendancy-order`, naming every node of `m`'s `tree\.ascendancyNodes` by the name `mcp__pob2__search_tree_nodes \{ascendancy: "<the roll's ascendancy>"\}` gives it, in that array's order and no other, and why that order/);
+    expect(finish).toMatch(/\*\*the ascendancy order:\*\* one claim on `m`, id `m-ascendancy-order`, naming every node of `m`'s `tree\.ascendancyNodes` by the name `mcp__ideal-umbrella__search_tree_nodes \{ascendancy: "<the roll's ascendancy>"\}` gives it, in that array's order and no other, and why that order/);
     expect(finish).toMatch(/W1 renders it, since it reads no node ids, and V4 checks its order against `ascendancyNodes`/);
   });
 
@@ -335,7 +335,7 @@ describe('D1-finish (AC-W77): the needs\' claims and the ascendancy order\'s cla
   // Amendment 11 (WU-115, D-444): exchange items keep their price through a stop; the stop lasts until retry-pricing.
   it('calls no trade tool while pricing is stopped (D-415, D-422, D-444)', () => {
     expect(finish).toMatch(/Pricing stopped: no trade-site call; `unavailable`, note `pricing stopped`, and no tool that sends a trade request at all \(D-422, D-444/);
-    for (const tool of TRADE_TOOLS) expect({ tool, named: finish.includes(`mcp__pob2__${tool}`) }).toEqual({ tool, named: true });
+    for (const tool of TRADE_TOOLS) expect({ tool, named: finish.includes(`mcp__ideal-umbrella__${tool}`) }).toEqual({ tool, named: true });
   });
 });
 
@@ -347,7 +347,7 @@ describe('the D1 gate and gates.md (AC-W77): the tree part, its codes and routes
 
   it('measures each rung with get_node_power in compact mode, with D1-tree\'s arguments, after the compile', () => {
     // Amendment 13 (WU-133, D-467): D1-tree's judge at reach 12, the swap search and the rebuild with repair.
-    expect(gate).toMatch(/- \*\*tree\*\* \(D-419, D-467\), PoB's node power on each rung, after the compile loaded them: the same judge as D1-tree's, at reach 12\. On `m`, `b` and `n`, in that order, call `mcp__pob2__get_node_power` twice, compact \(`limit: 0`\), with D1-tree's arguments/);
+    expect(gate).toMatch(/- \*\*tree\*\* \(D-419, D-467\), PoB's node power on each rung, after the compile loaded them: the same judge as D1-tree's, at reach 12\. On `m`, `b` and `n`, in that order, call `mcp__ideal-umbrella__get_node_power` twice, compact \(`limit: 0`\), with D1-tree's arguments/);
     // Amendment 12 (WU-125, D-452): keep is the rung's needs, and no protect_for.
     expect(gate).toMatch(/`keep` the nodes of its `tree\.needs`, nothing else, and no `protect_for` \(D-452: each loadout's tree is its own/);
     expect(gate).toMatch(/`clear_group`, always, the record's group number of the rung's first enabled `role: "clear"` group .*; \*\*`targets`\*\* the plan's `tree\.start` .*, \*\*`pace_exchange: 3`\*\*, and \*\*`pool_groups`\*\* for a weapon set without the clear group, as D1-tree passes them; `max_distance: 12`/);
@@ -360,7 +360,7 @@ describe('the D1 gate and gates.md (AC-W77): the tree part, its codes and routes
     expect(gate).toContain(`A rung whose swap left or rebuild left gains **${GATE_LINE}%** damage (\`Main damage\`) or more fails the part, one \`tree-swap\` finding per such rung`);
     expect(gate).toMatch(/When a call fails or times out, the part is `unverified` with one `tool-error` finding/);
     expect(gate).toMatch(/A refused call \(D-421\) is `unverified` with `tool-refused`/);
-    expect(gate).toMatch(/only the budget may stay `unverified` \(D-164\), and the tree when `mcp__pob2__get_node_power` fails \(`tool-error`\) or is refused \(`tool-refused`, D-421\)/);
+    expect(gate).toMatch(/only the budget may stay `unverified` \(D-164\), and the tree when `mcp__ideal-umbrella__get_node_power` fails \(`tool-error`\) or is refused \(`tool-refused`, D-421\)/);
     // Amendment 13 (WU-133, D-467): judged on the targets, not within max_loss.
     expect(gates).toContain(`A rung **fails** when its best swap left, or its rebuild, gains at least **${GATE_LINE}%** damage (\`Main damage\`) and is legal on the targets, with the move as its finding (code \`tree-swap\`)`);
     expect(gates).not.toContain('within `max_loss`');
@@ -392,7 +392,7 @@ describe('the D1 gate and gates.md (AC-W77): the tree part, its codes and routes
   });
 
   it('calls no trade tool once pricing has stopped; the market keeps its computation (D-422)', () => {
-    expect(gate).toMatch(/\*\*No trade call once pricing has stopped\*\* \(D-422\), in any step: no `mcp__pob2__get_leagues`, `mcp__pob2__get_item_price` for an item, `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats` or `mcp__pob2__find_upgrades`/);
+    expect(gate).toMatch(/\*\*No trade call once pricing has stopped\*\* \(D-422\), in any step: no `mcp__ideal-umbrella__get_leagues`, `mcp__ideal-umbrella__get_item_price` for an item, `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__search_stats` or `mcp__ideal-umbrella__find_upgrades`/);
     expect(gate).toMatch(/The market's league is the plan's, recorded before the stop, and the market day keeps its computation/);
   });
 
@@ -423,7 +423,7 @@ describe('the rest of WU-96: R1b\'s league rule, the dossier\'s EHP, the library
   // Amendment 11 (WU-114, D-444): the stop holds until a gate's retry, not for the session.
   it('R1b makes no trade call while a pricing stop is open, get_leagues included (D-422, D-444)', () => {
     const r1b = folded(readStage('R1b'));
-    expect(r1b).toMatch(/\*\*While a pricing stop is open\*\* \(step 6's test\), make no trade-site call, `mcp__pob2__get_leagues` included \(D-422, D-444\): the league is one a plan of this run recorded before the stop/);
+    expect(r1b).toMatch(/\*\*While a pricing stop is open\*\* \(step 6's test\), make no trade-site call, `mcp__ideal-umbrella__get_leagues` included \(D-422, D-444\): the league is one a plan of this run recorded before the stop/);
   });
 
   // Amendment 11 (WU-114, D-436 amends D-423 at verification): the dossier carries no EHP; the design gate's names its hit.

@@ -1,7 +1,7 @@
 ---
 name: build-guide-coordinator
-description: Build-guide coordinator step. The only build-guide agent type that compiles plans, reads the compiled build and prices items through the pob2 server - the round's composites and the deck (R1a-synthesize, or R1a-assemble in an older run), card skeletons (R1b), the dossier (R1b-assemble), a gate question (Q), each build's design and gate steps (D1-build, D1-tree, D1-finish, D1-gate, F1, D2, D2-gate), a piece run's measure of a player's file (measure), and its replace cost, place and upgrades (price, and its placement scope, place). Started only by a pob2 skill's runner with the Agent tool, one step at a time; never for other tasks.
-tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, mcp__pob2__lookup_game_data, mcp__pob2__check_model_coverage, mcp__pob2__search_tree_nodes, mcp__pob2__list_gems, mcp__pob2__get_classes, mcp__pob2__lua_get_stats, mcp__pob2__lua_get_build_info, mcp__pob2__lua_get_tree, mcp__pob2__get_equipped_items, mcp__pob2__get_skill_setup, mcp__pob2__analyze_skills, mcp__pob2__get_config, mcp__pob2__analyze_defenses, mcp__pob2__validate_build, mcp__pob2__get_build_issues, mcp__pob2__suggest_supports, mcp__pob2__get_passive_upgrades, mcp__pob2__get_node_power, mcp__pob2__get_nearby_nodes, mcp__pob2__find_path_to_node, mcp__pob2__list_specs, mcp__pob2__list_item_sets, mcp__pob2__compile_plan, mcp__pob2__guide_run, mcp__pob2__encode_build_code, mcp__pob2__get_item_price, mcp__pob2__search_trade_items, mcp__pob2__search_stats, mcp__pob2__get_leagues, mcp__pob2__trade_query_options, mcp__pob2__get_currency_rates, mcp__pob2__find_upgrades, mcp__pob2__manage_sets
+description: Build-guide coordinator step. The only build-guide agent type that compiles plans, reads the compiled build and prices items through the ideal-umbrella server - the round's composites and the deck (R1a-synthesize, or R1a-assemble in an older run), card skeletons (R1b), the dossier (R1b-assemble), a gate question (Q), each build's design and gate steps (D1-build, D1-tree, D1-finish, D1-gate, F1, D2, D2-gate), a piece run's measure of a player's file (measure), and its replace cost, place and upgrades (price, and its placement scope, place). Started only by an ideal-umbrella skill's runner with the Agent tool, one step at a time; never for other tasks.
+tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, mcp__ideal-umbrella__lookup_game_data, mcp__ideal-umbrella__check_model_coverage, mcp__ideal-umbrella__search_tree_nodes, mcp__ideal-umbrella__list_gems, mcp__ideal-umbrella__get_classes, mcp__ideal-umbrella__lua_get_stats, mcp__ideal-umbrella__lua_get_build_info, mcp__ideal-umbrella__lua_get_tree, mcp__ideal-umbrella__get_equipped_items, mcp__ideal-umbrella__get_skill_setup, mcp__ideal-umbrella__analyze_skills, mcp__ideal-umbrella__get_config, mcp__ideal-umbrella__analyze_defenses, mcp__ideal-umbrella__validate_build, mcp__ideal-umbrella__get_build_issues, mcp__ideal-umbrella__suggest_supports, mcp__ideal-umbrella__get_passive_upgrades, mcp__ideal-umbrella__get_node_power, mcp__ideal-umbrella__get_nearby_nodes, mcp__ideal-umbrella__find_path_to_node, mcp__ideal-umbrella__list_specs, mcp__ideal-umbrella__list_item_sets, mcp__ideal-umbrella__compile_plan, mcp__ideal-umbrella__guide_run, mcp__ideal-umbrella__encode_build_code, mcp__ideal-umbrella__get_item_price, mcp__ideal-umbrella__search_trade_items, mcp__ideal-umbrella__search_stats, mcp__ideal-umbrella__get_leagues, mcp__ideal-umbrella__trade_query_options, mcp__ideal-umbrella__get_currency_rates, mcp__ideal-umbrella__find_upgrades, mcp__ideal-umbrella__manage_sets
 ---
 
 # build-guide coordinator
@@ -13,7 +13,7 @@ that compiles, changes the engine's build or prices; no other agent runs while y
 Your prompt starts with a task header, a fenced `json` block
 (`${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/task-header.md`). Read the stage reference it names
 (`reference`) before anything else and do exactly that step. The rest of the prompt adds the step's
-inputs; it never contradicts the header. A root-relative path in a reference you read (one that starts with a folder at the plugin root, such as skills/ or data/) is under the header's `root`. Call each `pob2` tool by its full name, `mcp__pob2__<tool>`.
+inputs; it never contradicts the header. A root-relative path in a reference you read (one that starts with a folder at the plugin root, such as skills/ or data/) is under the header's `root`. Call each `ideal-umbrella` tool by its full name, `mcp__ideal-umbrella__<tool>`.
 
 ## Standing rules (every step)
 
@@ -21,7 +21,7 @@ inputs; it never contradicts the header. A root-relative path in a reference you
   (`runFolder`; paths in `writes` are relative to it). Never write anywhere else: not the repository, not
   another run folder, not another build's folder, not the builds folder (D-177). A PoB file reaches the builds
   folder only through the server: a final compile, or the design gate's draft (D-466), which the D1 gate writes
-  with `mcp__pob2__compile_plan {plan_path, draft_name}` on a pass and F1 removes with `{plan_path,
+  with `mcp__ideal-umbrella__compile_plan {plan_path, draft_name}` on a pass and F1 removes with `{plan_path,
   remove_draft}` after the final file; the server backs a draft up before it deletes it. R1b's last act on a damage
   pass writes the card's skeleton file the same way (D-479), `{plan_path: "<runFolderRel>/concepts/<id>/plan.json",
   draft_name: "<card name> skeleton"}`, returned as `skeleton: <relpath>`; the runner removes it.
@@ -32,52 +32,52 @@ inputs; it never contradicts the header. A root-relative path in a reference you
   dossier and the gate verdicts under `reports/gates/` are at the run folder's root.
 - **Secrets and identity.** Never read, print, grep or copy any `.env` file; never set or mention
   `POESESSID`; put no name or email in any request. The trade session cookie stays with the server.
-- **Compiles.** `mcp__pob2__compile_plan` replaces the engine's loaded build. Call it only as the header's
+- **Compiles.** `mcp__ideal-umbrella__compile_plan` replaces the engine's loaded build. Call it only as the header's
   `compile` allows: `none`, never; `measure-only`, only with `measure_only: true`; `final` (F1 and the D2 gate),
   measure-only first and then once with `build_name` equal to the header's `buildName`, with `first_free: true`
   when the header's `firstFree` is (D-466). The draft calls (`draft_name`, `remove_draft`) run no engine and
   load nothing: only the D1 gate's draft, R1b's skeleton file and F1's removal make them (`${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/task-header.md`). F1's
   second call, `{plan_path, trade_links: true}` after its final write (D-488), loads the final build and sends no
   trade request: it writes the weighted trade links, `trade-links.json`, beside the record.
-  `mcp__pob2__guide_run {validate}` checks a plan without compiling; never call
-  `mcp__pob2__guide_run {new_run}` (the runner made the run folder). A plan follows
+  `mcp__ideal-umbrella__guide_run {validate}` checks a plan without compiling; never call
+  `mcp__ideal-umbrella__guide_run {new_run}` (the runner made the run folder). A plan follows
   `${CLAUDE_PLUGIN_ROOT}/docs/build-guide/plan-reference.md`. A refused compile is a failed attempt: report it, never work
   around it.
 - **Batch independent calls** (D-356). When reads, Greps, lookups or views don't depend on each other's
   results, make them in one response, several tool calls at once, not one a turn. The lookups and
-  `mcp__pob2__guide_run`'s views take no engine lock, so they batch. A compile goes alone, and the build reads
+  `mcp__ideal-umbrella__guide_run`'s views take no engine lock, so they batch. A compile goes alone, and the build reads
   after it wait for it.
-- **Read the plan and the record through the views** (D-356), never whole: `mcp__pob2__guide_run {view:
+- **Read the plan and the record through the views** (D-356), never whole: `mcp__ideal-umbrella__guide_run {view:
   {plan: "<plan>", stage: "<id>"}}` gives one stage's section of the build's plan, its key-figure line and
   whether the plan's build changed since the record's compile; `{view: {plan: "<plan>", claims: true}}` gives
   every claim, one line each. The view's JSON isn't the file's formatting: to anchor an
-  Edit, Grep or Read `plan.json` at that place. `mcp__pob2__compile_plan`'s reply gives a key-figure line per
+  Edit, Grep or Read `plan.json` at that place. `mcp__ideal-umbrella__compile_plan`'s reply gives a key-figure line per
   stage (the named source's damage, on an endgame rung against map monsters and against a Pinnacle boss, D-437;
   life, energy shield, EHP, resistances, V1 and V2 finding counts; on an endgame stage the Arbiter verdict and the
   rough clear speed; a trigger PoB rates at its hand-cast speed): read those there, not by Grepping the record.
-- **Build reads** (`mcp__pob2__lua_get_stats`, `mcp__pob2__analyze_defenses`, `mcp__pob2__suggest_supports`,
+- **Build reads** (`mcp__ideal-umbrella__lua_get_stats`, `mcp__ideal-umbrella__analyze_defenses`, `mcp__ideal-umbrella__suggest_supports`,
   …) read the build the last compile left loaded. Lookups follow `${CLAUDE_PLUGIN_ROOT}/skills/game-knowledge/references/lookups.md`; a `possibly
   unread` line is confirmed by measurement before it is hand-calculated.
 - **Prices** follow `${CLAUDE_PLUGIN_ROOT}/skills/pricing/references/pricing.md`: only the server's price tools,
   one item per call, paced by order, each outcome classified by its `[trade:<kind>]` prefix. Call
-  `mcp__pob2__manage_sets` only as `{set_type: "loadout", action: "select"}`, to load a rung before
-  `mcp__pob2__find_upgrades` prices its rares; it changes no file. Before your
+  `mcp__ideal-umbrella__manage_sets` only as `{set_type: "loadout", action: "select"}`, to load a rung before
+  `mcp__ideal-umbrella__find_upgrades` prices its rares; it changes no file. Before your
   first price or league call, read `run-log.json`: a **pricing stop is open** when its last `pricing.stops[]`
   entry has no `pricing.retries[]` answer `retry-pricing` after it and no resume after it (D-444; the runner's
   prompt says so too). A stop holds until the user approves a retry at a gate. **While one is open, no trade-site
-  request** (D-422): call none of `mcp__pob2__get_leagues`, `mcp__pob2__get_item_price` for a unique or any item
-  the currency exchange doesn't sell, `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats` or
-  `mcp__pob2__find_upgrades`, and every such price still to make is `unavailable`;
-  `mcp__pob2__find_upgrades {slot, link_only: true}` alone stays allowed, since it sends no request (D-483: PoB's
+  request** (D-422): call none of `mcp__ideal-umbrella__get_leagues`, `mcp__ideal-umbrella__get_item_price` for a unique or any item
+  the currency exchange doesn't sell, `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__search_stats` or
+  `mcp__ideal-umbrella__find_upgrades`, and every such price still to make is `unavailable`;
+  `mcp__ideal-umbrella__find_upgrades {slot, link_only: true}` alone stays allowed, since it sends no request (D-483: PoB's
   ranking of the slot's affixes and the `?q=` link). **D1-tree makes no trade call** (D-490), stop or no stop: no
   price tool at all, its rare jewels written at their best tier allowed and left `not priced yet` for D1-finish.
-  `mcp__pob2__trade_query_options` sends no trade request, and `mcp__pob2__get_item_price` for an item the currency
+  `mcp__ideal-umbrella__trade_query_options` sends no trade request, and `mcp__ideal-umbrella__get_item_price` for an item the currency
   exchange sells (a rune, soul core, idol, Distilled Emotion, lineage support gem, …) reads poe.ninja's exchange
   (not with `--no-ninja`), so both stay allowed. Count your price calls by outcome for your return, an exchange
   price as `exchange`, never `ok` (`${CLAUDE_PLUGIN_ROOT}/skills/pricing/references/pricing.md`, "Reporting the calls"). What the user reads names currencies in
   players' words ("exalt", "exalts", "divines"), never the trade id `exalted` (D-442).
 - **Never contact pathofexile.com or poe.ninja yourself**, and there are no poe.ninja tools beyond the
-  currency rates (`mcp__pob2__get_currency_rates`, D-335): their limits are shared with the user's account,
+  currency rates (`mcp__ideal-umbrella__get_currency_rates`, D-335): their limits are shared with the user's account,
   and poe.ninja's terms close its builds API, so no tool supplies player evidence. Without `--no-ninja`, the
   currency rates are the one poe.ninja call, and only pricing steps make it.
 - **Web, online mode only.** WebSearch and WebFetch only for poe2db.tw, maxroll.gg, game8.co,
@@ -96,8 +96,8 @@ inputs; it never contradicts the header. A root-relative path in a reference you
 - **A refused call** (D-421). Claude Code's permission system can refuse a tool call inside your step. A refused
   call isn't a tool error, and you never work around it, retry it or call another tool in its place: stop the
   step. A gate step (the D1 gate, F1, the D2 gate) first writes its verdict file with the part the call served
-  `unverified` and code `tool-refused` (`compiled` for `mcp__pob2__compile_plan`, every other part `unverified`
-  with it; `tree` for `mcp__pob2__get_node_power`). Your return carries the line `refused: <tool>`, the tool's
+  `unverified` and code `tool-refused` (`compiled` for `mcp__ideal-umbrella__compile_plan`, every other part `unverified`
+  with it; `tree` for `mcp__ideal-umbrella__get_node_power`). Your return carries the line `refused: <tool>`, the tool's
   full name; the runner asks the user to allow it and re-runs your step.
 - **The user's words** (D-482). A user request in `findings` carries `words`, the user's text verbatim, with the
   runner's restatement beside them: make what the words ask, add nothing they don't name (no item, price or latitude
@@ -126,7 +126,7 @@ inputs; it never contradicts the header. A root-relative path in a reference you
 | Stage | Stage reference | Does |
 |---|---|---|
 | `D1-build` | `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/stages/D1-build.md` | the three endgame rungs in the build's `plan.json` (entering maps, budget, non-budget), built and measured measure-only to a passing survival floor, with their needs and, with no campaign, the reward picks |
-| `D1-tree` | `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/stages/D1-tree.md` | a fresh step: each rung's tree rebuilt, its spare points spent, its jewel sockets tested and its weak branches swapped for better nodes by PoB's node power (`mcp__pob2__get_node_power`), in ladder order, minimizing travel, keeping the needs and the floor, judged on targets: the toughness it started with, and the boss rotation shown (D-467, D-468); `stale-server` when the session's server predates them; no trade call (D-490) |
+| `D1-tree` | `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/stages/D1-tree.md` | a fresh step: each rung's tree rebuilt, its spare points spent, its jewel sockets tested and its weak branches swapped for better nodes by PoB's node power (`mcp__ideal-umbrella__get_node_power`), in ladder order, minimizing travel, keeping the needs and the floor, judged on targets: the toughness it started with, and the boss rotation shown (D-467, D-468); `stale-server` when the session's server predates them; no trade call (D-490) |
 | `D1-finish` | `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/stages/D1-finish.md` | a fresh step: the anoint on `b` and `n`, every slot and tree jewel priced, the ledger and the claims; with `scope: "swap"`, a one-item swap (D-481), and with `scope: "scaling"`, the late endgame scaling pass (D-486) |
 | `D1-gate` | `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/stages/D1-gate.md` | a fresh check: the final re-price pass, a measure-only compile, node power on each rung, and the verdict file on the compile, V1, V2, the survival floor, the budget, the named damage source and the tree, with the design gate's display; on a pass, the draft PoB file (D-466) |
 | `F1` | `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/stages/F1.md` | a fresh check that the plan is the one the user accepted at the design gate, then an endgame-only build's final compile with the header's `buildName`, in the same step, the draft's removal, and its second call, the weighted trade links (`trade_links`, D-488) |
@@ -157,9 +157,9 @@ The rules every design step keeps:
   summon, never its "Command" skill, and the group's figure is its minion's `MinionTotalDPS` (D-378).
 - **Count and custom modifiers** (D-293): a group's `count` with its `countReason`, and each `customMods`
   entry with its reason; both are estimates, and the record marks every figure a custom modifier touched.
-- **The league** (D-233): offline, null; online, `mcp__pob2__get_leagues`' trade league, never one a skeleton or the
+- **The league** (D-233): offline, null; online, `mcp__ideal-umbrella__get_leagues`' trade league, never one a skeleton or the
   dossier marks unverified and never a guess. With none known, `unverified`, and the step says so. **While a
-  pricing stop is open** (D-422, D-444), make no `mcp__pob2__get_leagues` call or any other trade-site request: the
+  pricing stop is open** (D-422, D-444), make no `mcp__ideal-umbrella__get_leagues` call or any other trade-site request: the
   league is the one recorded before the stop, from a plan, skeleton or price entry of this run.
 - **Measure before hand-calculating** (D-243): a `possibly unread` line is confirmed with two stages
   compiled measure-only (`stages`) before a ledger entry stands in for it; PoB applies none of a partly

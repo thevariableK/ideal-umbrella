@@ -63,7 +63,7 @@ describe('scripts/fetch-pob.sh (local origin, no network)', () => {
       : [];
 
   beforeEach(() => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-fetch-'));
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-fetch-'));
     origin = path.join(tmp, 'origin');
     originAway = path.join(tmp, 'origin-away');
     root = path.join(tmp, 'pkg');

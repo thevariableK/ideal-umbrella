@@ -132,7 +132,7 @@ Probe output: `server: start slow` at 18 ms, then `server: start fast` / `end fa
 - `readOnlyHint` "Controls whether the tool can be called in parallel with other read-only tools" (agent-sdk/custom-tools.md § Add tool annotations). The quick reference says "Let Claude call tools in parallel | Set `readOnlyHint: true` on tools with no side effects".
 - hooks.md § PostToolBatch: "`PostToolUse` fires once per tool, which means it fires concurrently when Claude makes parallel tool calls."
 - Auto-backgrounding: "An MCP tool call in the main conversation that is still running after two minutes moves to a background task … Claude receives the task ID immediately and keeps working" (mcp.md § Automatic backgrounding of long tool calls).
-- **[I]**: Subagents share the session's MCP connections, so even non-read-only tools can overlap across subagents, and a backgrounded `find_upgrades` can overlap with any later pob2 call. The SDK `Server` will run them concurrently (B1).
+- **[I]**: Subagents share the session's MCP connections, so even non-read-only tools can overlap across subagents, and a backgrounded `find_upgrades` can overlap with any later ideal-umbrella call. The SDK `Server` will run them concurrently (B1).
 
 ### C6. isError display [V/I]
 - hooks.md § PostToolUseFailure: "Runs when a tool that started executing fails: the tool threw an error, **or an MCP tool returned an error result**." Claude Code classifies `isError: true` as a failed tool call. **[V]**
@@ -147,7 +147,7 @@ Probe output: `server: start slow` at 18 ms, then `server: start fast` / `end fa
 
 ### C8. structuredContent [V/I]
 - agent-sdk/custom-tools.md § Return structured data: "When `structuredContent` is set, Claude receives the JSON plus any image or resource blocks from `content`. **Text blocks in `content` are not forwarded**, since they are assumed to duplicate the structured data." **[V]** That statement is on the Agent SDK custom-tools page. mcp.md says nothing about structuredContent.
-- **[I] (not confirmed for external stdio servers):** the same rule likely applies to any MCP tool result in Claude Code. If pob2 tools add `structuredContent`, any warning or note that exists only in the text block (for example D-16's "file newer on disk" warning, or "no upgrade within budget") would be invisible to Claude. Either keep results text-only or put everything into the JSON.
+- **[I] (not confirmed for external stdio servers):** the same rule likely applies to any MCP tool result in Claude Code. If ideal-umbrella tools add `structuredContent`, any warning or note that exists only in the text block (for example D-16's "file newer on disk" warning, or "no upgrade within budget") would be invisible to Claude. Either keep results text-only or put everything into the JSON.
 
 ### C9. Other client behaviour relevant to this server [V]
 - "Stdio servers are local processes, and Claude Code doesn't reconnect them automatically" (mcp.md § Automatic reconnection). A server crash leaves the tools gone until `/mcp` reconnect.
@@ -166,7 +166,7 @@ Probe output: `server: start slow` at 18 ms, then `server: start fast` / `end fa
 
 ## D. Contradictions and gaps with vision.md
 
-1. **D-16 (registration command): `POB_DIRECTORY` is not passed.** Q6 makes `POB_DIRECTORY=/mnt/c/Users/parke/Documents/Path of Building (PoE2)/Builds` "this user's configured value". But the documented command `claude mcp add pob2 -s user -- mise exec -C ~/projects/pob2-mcp -- node build/index.js` has no `-e`, and `mise.toml` `[env]` sets only `LUAROCKS_VERSION`. The server would fall back to its default, not the WSL path, unless the user's shell exports it (stdio servers inherit Claude Code's env, C2). Fix: `claude mcp add pob2 -s user -e "POB_DIRECTORY=/mnt/c/Users/parke/Documents/Path of Building (PoE2)/Builds" -- mise exec -C /home/parker/projects/pob2-mcp -- node build/index.js`, with `-e` after the name per the gotcha in C1.
+1. **D-16 (registration command): `POB_DIRECTORY` is not passed.** Q6 makes `POB_DIRECTORY=/mnt/c/Users/parke/Documents/Path of Building (PoE2)/Builds` "this user's configured value". But the documented command `claude mcp add ideal-umbrella -s user -- mise exec -C ~/projects/ideal-umbrella -- node build/index.js` has no `-e`, and `mise.toml` `[env]` sets only `LUAROCKS_VERSION`. The server would fall back to its default, not the WSL path, unless the user's shell exports it (stdio servers inherit Claude Code's env, C2). Fix: `claude mcp add ideal-umbrella -s user -e "POB_DIRECTORY=/mnt/c/Users/parke/Documents/Path of Building (PoE2)/Builds" -- mise exec -C /home/parker/projects/pob2-mcp -- node build/index.js`, with `-e` after the name per the gotcha in C1.
    - The rest of D-16's syntax checks out against docs and CLI help: `-s user` after the name, the double `--` (the second goes to mise untouched), and stdio as the default transport.
    - `mise exec -C` fixes the cwd regardless of Claude Code's launch directory, and it execs in place (C2).
    - `~` is expanded by the user's shell at add time [I]. Prefer an absolute path in docs and for any `add-json` variant, because JSON gets no tilde expansion.

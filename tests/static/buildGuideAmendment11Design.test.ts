@@ -10,7 +10,7 @@
  * - `skills/build-guide/references/stages/D1-finish.md`: the two reference files, the boss estimate (`boss_<stage>`, its nine corrections,
  *   sustained, when required), the trades (boots, defence, damage, the three EHP allowances, `bossAfter`).
  * - `skills/build-guide/references/stages/D1-gate.md`, `skills/build-guide/references/gates.md`, `skills/build-guide/references/checkpoints.md`: the design field's additions
- *   and the design gate's lines, put through `pob2-run-log display design`; the codes; the routes.
+ *   and the design gate's lines, put through `ideal-umbrella-run-log display design`; the codes; the routes.
  * - `skills/build-guide/references/stages/D2.md`, `skills/build-guide/references/stages/W1.md`, the guide and audit templates, `skills/build-guide/SKILL.md`, `skills/game-knowledge/references/patterns.md`.
  *
  * Amendment 12 (WU-125) supersedes D-438's respec rungs (D-452), the trades' `bossAfter` rule (D-456), the verdict
@@ -105,7 +105,7 @@ function copyFixture(name: string): string {
 const A11_BUILD = 'r1-a-2';
 const A11_GATE = `reports/gates/D1-gate-${A11_BUILD}-a1.json`;
 
-/** Appendix A's design gate lines (the display's forms, `pob2-run-log`), each a pattern a printed line must match. */
+/** Appendix A's design gate lines (the display's forms, `ideal-umbrella-run-log`), each a pattern a printed line must match. */
 const DESIGN_LINES: Record<string, RegExp> = {
   damage: /^- Damage: [\d,]+ per second against map monsters\.$/,
   boss: /^- Boss damage: (about [\d,]+ per second against a Pinnacle boss \(PoB alone: [\d,]+( at .+'s hand-cast [\d.]+ a second)?; estimated: .+\)|[\d,]+ per second against a Pinnacle boss( \(PoB alone at .+\))?)\.$/,
@@ -114,7 +114,7 @@ const DESIGN_LINES: Record<string, RegExp> = {
   trigger: /^- .+ is triggered by .+: PoB rates it at its hand-cast speed \([\d.]+ a second\) and doesn't model Energy\.$/,
   toughness: /^- Toughness: [\d,]+ against the [\d,]+ target for a (close|distance) build( \(.+\))?, (under its band \([\d,]+\)|over its band \([\d,]+\)|within its band \([\d,]+–[\d,]+\))\.$/,
   unmodelled: /^- Kept for .+, which PoB can't measure: .+ would (add|cost) [\d.]+% damage\.$/,
-  // Amendment 12 (D-450, pob2-run-log's tradeLines): a defence trade on a one-shot rung reads `Defence (one-shot)`, with
+  // Amendment 12 (D-450, ideal-umbrella-run-log's tradeLines): a defence trade on a one-shot rung reads `Defence (one-shot)`, with
   // the deciding row's max hit and hits survived before its EHP, and a boss cut over 2% last.
   defence: /^- Defence( \(one-shot\))?: .+: (.+; )?[+−][\d.]+% EHP(, [+−][\d.]+% damage)?(; cuts .+ against a boss by [\d.]+%)?\.$/,
   damageTrade: /^- Damage: .+: [+−][\d.]+% damage( \(boss about [\d,]+\))?(, [+−][\d.]+% EHP)?(; .+)?\.$/,
@@ -272,7 +272,7 @@ describe('D-437 (§5): one damage figure, against map monsters and a boss, ranke
     // Amendment 13 (WU-133, D-467): the loop's floor is 1%; the gate's line stays 5%, on the swap or the rebuild left.
     expect(stage('D1-tree')).toContain('gains at least **1%** Main damage, make it a change');
     expect(stage('D1-gate')).toContain('A rung whose swap left or rebuild left gains **5%** damage (`Main damage`) or more fails the part');
-    // The display's swap label (pob2-run-log) is "damage" under amendment 11, as checkpoints.md's example prints it.
+    // The display's swap label (ideal-umbrella-run-log) is "damage" under amendment 11, as checkpoints.md's example prints it.
     expect(RUN_LOG_TEXT).toContain("if (ws !== 1 && ws !== 2) return 'damage';");
   });
 
@@ -285,7 +285,7 @@ describe('D-437 (§5): one damage figure, against map monsters and a boss, ranke
 
   it('the guide, W1 and the audit template show the map figure and the boss figure, the estimate when the plan has one', () => {
     expect(stage('W1')).toMatch(/the rung's boss figure, the `boss_<stage>` ledger value when the plan has that entry \(audit\.md's Estimates row\), else `measures\.damage\.boss`/);
-    // The audit's head is the render's (pob2-render-audit).
+    // The audit's head is the render's (ideal-umbrella-render-audit).
     expect(read(RENDER)).toContain("twoFigures ? 'Damage, map / boss' : 'Named source DPS'");
     expect(template('audit-template.md')).toContain('| Loadout | Level | Life | Damage, map / boss |');
     for (const name of ['guide-template.md', 'guide-endgame-template.md']) {
@@ -326,7 +326,7 @@ describe('D-439 (§7): the tree search frees several branches, rebuilds, and sho
   it("an unmodelled need's trade reads as §7 words it", () => {
     const sentence = /Each such need becomes a trade \(§7's file below\): "(Kept for <mechanic>, which PoB can't measure: the same <n> points elsewhere would add <x>% damage\.)"/.exec(SPEC)![1];
     expect(stage('D1-tree')).toContain(`"${sentence.replace('<mechanic>', '<the mechanic>')}"`);
-    expect(stage('D1-tree')).toMatch(/Run `mcp__pob2__check_model_coverage \{nodes: \[<the need's nodes>\]\}` on each need of the rung/);
+    expect(stage('D1-tree')).toMatch(/Run `mcp__ideal-umbrella__check_model_coverage \{nodes: \[<the need's nodes>\]\}` on each need of the rung/);
   });
 
   it("D1-tree's and D1-finish's trades.json examples are Appendix A's shape at revision 13, and the run checker accepts them", () => {
@@ -401,7 +401,7 @@ describe('D-447, D-448 (§9b): the boss estimate and the boss floor', () => {
     expect(whole(FLOOR)).toBe('250,000');
   });
 
-  it("the D1 gate example's design field prints, through pob2-run-log, the design gate's lines in Appendix A's forms", () => {
+  it("the D1 gate example's design field prints, through ideal-umbrella-run-log, the design gate's lines in Appendix A's forms", () => {
     const example = JSON.parse(blockAfter(rawStage('D1-gate'), '## Writes')) as Json;
     // Amendment 12 (WU-125): the example is a revision-12 design field, displayed against the revision-12 fixture.
     const dir = copyFixture('run-a12');
@@ -442,11 +442,11 @@ describe("D-443 (§11) and D-444 (§12): SKILL.md's rows and its pricing stop", 
     // Amendment 13 (WU-133, D-474): the pace stop joins, and the bullet points to pricing.md for the allowed calls.
     // Amendment 15 (WU-146, D-501): the stop moved with the shared rules to runner-rules.md, a reference, so its path
     // to pricing.md is root-relative.
-    expect(ref('runner-rules.md')).toMatch(/stops trade-site pricing until a gate's `retry-pricing` or a resume: the next gate asks first, after its display; log the answer with `pob2-run-log <runFolder> pricing`/);
+    expect(ref('runner-rules.md')).toMatch(/stops trade-site pricing until a gate's `retry-pricing` or a resume: the next gate asks first, after its display; log the answer with `ideal-umbrella-run-log <runFolder> pricing`/);
     expect(ref('runner-rules.md')).toMatch(/the exchange stays allowed \(`skills\/pricing\/references\/pricing\.md`\)/);
     expect(ref('pricing.md')).toMatch(/\*\*poe\.ninja's exchange stays allowed\*\* \(D-422 allows it\), so every item the currency exchange sells keeps its price/);
     // run-log.md gives the command SKILL.md names.
-    expect(read(path.join(SKILL_DIR, 'references', 'run-log.md'))).toContain('pob2-run-log <runFolder> pricing - <<\'JSON\'');
+    expect(read(path.join(SKILL_DIR, 'references', 'run-log.md'))).toContain('ideal-umbrella-run-log <runFolder> pricing - <<\'JSON\'');
   });
 
   it("after retry-pricing at the design gate, the D1 gate's re-price pass runs before F1, re-pricing the stopped entries", () => {
@@ -508,6 +508,6 @@ describe('Appendix A: the formats in the design docs', () => {
     expect(ref('gates.md')).toMatch(/Inside an attempt, D1-finish's `build: <ids>` \(logged `build`\) sends D1 back to D1-build in the same attempt \(D-446\)/);
     expect(ref('gates.md')).toMatch(/An older run's log keeps its routes: there D1-tree's `respec: <stage> needs one: <why>` \(logged `respec`\) sent D1 back to D1-build too \(D-438\)/);
     // Amendment 13 (WU-133, D-467): D1-tree writes the search's start, end and record, and may return stale-server.
-    expect(SKILL_RAW).toContain('| 6b | D1-tree, the travel | `pob2:build-guide-coordinator`, fresh | `plan.json` (the rungs\' trees, needs, tree jewels and their prices, `tree.start`, `tree.end`, `tree.search`), `trades.json`, `pieces.md`\'s jewel lines | `done` or `stale-server`, each rung\'s travel; `unspent:` and `jewel:` lines |');
+    expect(SKILL_RAW).toContain('| 6b | D1-tree, the travel | `ideal-umbrella:build-guide-coordinator`, fresh | `plan.json` (the rungs\' trees, needs, tree jewels and their prices, `tree.start`, `tree.end`, `tree.search`), `trades.json`, `pieces.md`\'s jewel lines | `done` or `stale-server`, each rung\'s travel; `unspent:` and `jewel:` lines |');
   });
 });

@@ -10,7 +10,7 @@ with `--build <id>`.
 
 ## The round copy (A-34)
 
-Before a fix round or a revision, run `pob2-check-run <runFolder>
+Before a fix round or a revision, run `ideal-umbrella-check-run <runFolder>
 --snapshot <n> --build <id>`, `<n>` the number of the report the round answers (for a revision, the last report's). It
 copies the build's `plan.json`, `compile-record.json` and `guide.md` into its `rounds/<n>/` without you reading
 them, and you never read them, there or in the build's folder; for a build with no guide (a file-only build's claims
@@ -52,7 +52,7 @@ fixed, the locations it changed and whether it recompiled.
   the guide quotes may have moved.
 - **No design gate** runs in the round: the user judged the build at the design gate, and the final gate
   shows the result.
-- **The audit render** (D-355). Before the round's W1, run `pob2-render-audit
+- **The audit render** (D-355). Before the round's W1, run `ideal-umbrella-render-audit
   <runFolder> --build <id>`, whether or not an owner recompiled: it renders `audit.md` again from the current plan, final
   record and last D1 gate verdict file, and keeps the rows under its `Known issues`. W1 copies each rung's Checks
   block from that render.
@@ -62,7 +62,7 @@ escalation.
 
 ## Step 13, the re-check
 
-Run `pob2-check-run <runFolder> --changed <n> --build <id>`, `<n>` the round
+Run `ideal-umbrella-check-run <runFolder> --changed <n> --build <id>`, `<n>` the round
 copy's number: it prints the claims whose text, source or cited record values changed since `rounds/<n>/`, and the
 guide's changed H2s, one per line (`claim stages[<i>].claims[<k>] (<id>)`, `section <H2 title>`). Then start one
 verifier, `check: "recheck"`, `writes: ["<buildFolder>/reports/V4-<n+1>.md"]`, `findings` the ids of report `<n>`'s
@@ -106,9 +106,9 @@ Drop every other line and row: one from an earlier cycle is stale.
 
 A build's PoB file carries its notes, which PoB shows in its Notes tab. In a build held to amendment 14:
 - **A guide build**, after step 14, on every cycle (a revision's and the campaign's included): render them with
-  `pob2-render-notes <runFolder> --build <id>` (it writes
+  `ideal-umbrella-render-notes <runFolder> --build <id>` (it writes
   `<buildFolder>/notes.txt` from `guide.md` and `trade-links.json`), then write them into the build's final file,
-  `mcp__pob2__compile_plan {plan_path, notes_path: "<runFolderRel>/<buildFolder>/notes.txt"}` (no engine), whose
+  `mcp__ideal-umbrella__compile_plan {plan_path, notes_path: "<runFolderRel>/<buildFolder>/notes.txt"}` (no engine), whose
   reply is `Notes written: <file> (<n> characters)`. After a campaign the notes go into the campaign file, from the
   full guide; the endgame file keeps its own.
 - **A file-only build**, after its claims pass, or its re-check when one ran, whichever is last: W1 with `scope:
@@ -136,11 +136,11 @@ runs no full pass** (D-352). Steps 12 to 16 then follow as after a full pass. A 
 
 The user asks for a build's campaign at its final gate (`campaign`), or after a resume (`campaign:<id>`, which
 `--campaign <run folder> <id>` answers): the build gets the campaign's stages and the full guide, from level 1.
-Log the build `writing` (`pob2-run-log build`); its `guide` is `full` once W1 has written the full guide, and its
+Log the build `writing` (`ideal-umbrella-run-log build`); its `guide` is `full` once W1 has written the full guide, and its
 final gate comes back at the end.
 
 **A `completed` build** has the endgame guide, its full pass and re-check behind it:
-1. **The round copy**: `pob2-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` the number of the build's
+1. **The round copy**: `ideal-umbrella-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` the number of the build's
    last V4 report, as for a revision.
 2. **D2** (9a): it adds the campaign stages to the build's plan, keeping D1's reward picks (D-413); tell it how to
    price. **The D2 gate** (9b) checks every stage and runs the final compile with the campaign's `buildName`: in a
@@ -154,9 +154,9 @@ final gate comes back at the end.
    §5). A later fix round or revision of the full build rewrites the campaign file, passing its recorded name
    (`builds[].pobFile`) with `firstFree: false`, under the ledger as any re-compile.
 3. **On a pass**: log the build's `pobFile` (the D2 gate verdict's `finalCompile.pobFile`), render `audit.md`
-   (`pob2-render-audit <runFolder> --build <id>`), then **W1 in its campaign mode** (`skills/build-guide/references/stages/W1.md`): it rewrites the
+   (`ideal-umbrella-render-audit <runFolder> --build <id>`), then **W1 in its campaign mode** (`skills/build-guide/references/stages/W1.md`): it rewrites the
    guide with the full template, keeping the endgame sections' text where the plan didn't change them.
-4. **V4's campaign pass**: `pob2-check-run <runFolder> --changed <n> --build <id>`, then one verifier: stage
+4. **V4's campaign pass**: `ideal-umbrella-check-run <runFolder> --changed <n> --build <id>`, then one verifier: stage
    `V4-campaign`, `check: "campaign"`, `writes: ["<buildFolder>/reports/V4-<n+1>.md"]`, `findings` the ids of report
    `<n>`'s `unresolved` findings (so the endgame guide's open known issues are checked again), and `changed` the
    lines the checker printed, verbatim (`skills/build-guide/references/stages/V4.md`, "The campaign pass"). Its report's H1 is `# V4-<n+1>:
@@ -165,7 +165,7 @@ final gate comes back at the end.
    re-check, the known issues, and the build's final gate, whose answers are the same.
 
 **A `file-only` build** has no guide and no full pass (held to amendment 13, its claims pass ran, below): D2, the
-D2 gate, `pob2-render-audit <runFolder> --build <id>`, W1 writing the full guide in a first pass, V4's full pass
+D2 gate, `ideal-umbrella-render-audit <runFolder> --build <id>`, W1 writing the full guide in a first pass, V4's full pass
 (step 11, its report numbered after the claims pass's), then steps 12 to 16 as for any build.
 
 ## A file-only build's claims pass (D-477)
@@ -182,7 +182,7 @@ error later (`skills/build-guide/SKILL.md` §6):
    <ids>`): no D2, no W1 and no audit render, since a file-only endgame build has no campaign stage and no guide.
    A claims-only edit runs no gate (logged `claims-edited`); a recompile runs the D1 gate, then F1, passing the
    recorded name with `firstFree: false` and no draft to remove; **no design gate**.
-3. **Its re-check**: `pob2-check-run <runFolder> --changed <n> --build <id>` (claims only), then one `V4-recheck`
+3. **Its re-check**: `ideal-umbrella-check-run <runFolder> --changed <n> --build <id>` (claims only), then one `V4-recheck`
    verifier, as step 13. No further round, but for one more behind its `ask` (above), in a build held to amendment
    14. The build ends `file-only`.
 4. **Its open findings** (the last report's `unresolved` findings) have no `Known issues` list to go in: at the

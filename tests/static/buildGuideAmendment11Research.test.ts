@@ -197,7 +197,7 @@ describe('AC-W90 (WU-114): the research and verification docs, one assertion eac
 describe("amendment 11's research and verification rules in the docs (WU-114)", () => {
   it("D-436: R1b's verdict carries its damage part, and the dossier's Damage and Pieces cells follow Appendix A's examples", () => {
     const r1b = stage('R1b');
-    // The verdict part the run checker reads (pob2-check-run: `verdict.damage`, the code `damage-missing`).
+    // The verdict part the run checker reads (ideal-umbrella-check-run: `verdict.damage`, the code `damage-missing`).
     expect(CHECK_RUN).toContain("const DAMAGE_MISSING = 'damage-missing';");
     expect(r1b).toMatch(/`verdict\.damage` \(D-436\), once the last compile succeeded: `pass` when the named source shows every kind of damage the card names, `fail` when one shows nothing, with one finding per such kind, `\{part: "damage", code: "damage-missing"/);
     // Appendix A's Damage cell and Pieces cell, in R1b-assemble's words.
@@ -230,12 +230,12 @@ describe("amendment 11's research and verification rules in the docs (WU-114)", 
   it("D-444: pricing.md teaches the `exchange` outcome and names every pricing step; the stop's log entries are the script's", () => {
     const pricing = ref('pricing.md');
     const reporting = folded(between(rawRef('pricing.md'), '## Reporting the calls', '\n## '));
-    expect(reporting).toContain(`**\`${scriptString(RUN_LOG, 'EXCHANGE')}\`** for a call \`mcp__pob2__get_item_price\` answered from poe.ninja's currency exchange`);
+    expect(reporting).toContain(`**\`${scriptString(RUN_LOG, 'EXCHANGE')}\`** for a call \`mcp__ideal-umbrella__get_item_price\` answered from poe.ninja's currency exchange`);
     expect(reporting).toMatch(/Count an exchange call as `exchange`, never as `ok`/);
     const steps = scriptList(RUN_LOG, 'PRICING');
     expect(steps).toEqual(['R1b', 'D1-build', 'D1-finish', 'D1-gate', 'D2']);
     expect(reporting).toContain('The pricing steps are R1b, D1-build (its `find_upgrades` calls), D1-finish, the D1 gate and D2.');
-    // The stop's records, as pob2-run-log writes them (Appendix A's run log).
+    // The stop's records, as ideal-umbrella-run-log writes them (Appendix A's run log).
     expect(pricing).toMatch(/`pricing\.stops\[\] \{at, step, outcome\}`/);
     expect(pricing).toMatch(/`pricing\.retries\[\] \{checkpoint, answer, at\}`, `retry-pricing` or `no-retry`/);
     // The emotion-only exchange read is gone from the stop section.

@@ -181,7 +181,7 @@ describe('AC-W96 (WU-124): the research docs, one assertion each', () => {
     const [, cites, field, lines, tool, hits, boss] = D8!;
     expect({
       cites: item2.includes(`**An earned ailment condition**`) && item2.includes(`cites ${cites} against the skeleton's enemy`),
-      source: item2.includes(`\`${field}\``) && item2.includes(lines) && item2.includes(`\`mcp__pob2__${tool}\``) && item2.includes('a `judgment` from the gem text only where neither shows it'),
+      source: item2.includes(`\`${field}\``) && item2.includes(lines) && item2.includes(`\`mcp__ideal-umbrella__${tool}\``) && item2.includes('a `judgment` from the gem text only where neither shows it'),
       fiveHits: item2.includes(`**The ${hits}-hit rule:** more than ${hits} on the ${boss} is a \`risk\``),
     }).toEqual({ cites: true, source: true, fiveHits: true });
   });

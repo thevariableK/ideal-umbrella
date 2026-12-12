@@ -206,7 +206,7 @@ describe('AC-W85 (WU-106, D-433): R1b builds a composite\'s skeleton and measure
   // Amendment 11 (D-436): an unmodelled piece answers `PoB can't see it`, in place of amendment 10's hand estimate.
   it("answers `PoB can't see it` for a piece PoB doesn't model, with no probe", () => {
     const text = folded(PIECES_SECTION);
-    expect(text).toMatch(/\*\*A piece PoB can't see\*\* \(`mcp__pob2__check_model_coverage` calls it unmodelled, .*Battershout's detonation shows no DPS\): no probe, and its answer is `PoB can't see it`/);
+    expect(text).toMatch(/\*\*A piece PoB can't see\*\* \(`mcp__ideal-umbrella__check_model_coverage` calls it unmodelled, .*Battershout's detonation shows no DPS\): no probe, and its answer is `PoB can't see it`/);
   });
 
   it("writes `### Pieces measured` in Appendix A's form, even when the attempt failed after its structure check", () => {
@@ -279,7 +279,7 @@ describe('AC-W85 (WU-106, D-432): the brainstorm gate shows composites, takes pi
     ].map((p) => gate.indexOf(p));
     expect(order.every((i) => i > 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    // The display's own piece lines (pob2-run-log, Appendix A).
+    // The display's own piece lines (ideal-umbrella-run-log, Appendix A).
     for (const line of ['`  in: ${', '`  scheduled: ${']) expect({ line, printed: RUN_LOG.includes(line) }).toEqual({ line, printed: true });
   });
 
@@ -300,7 +300,7 @@ describe('AC-W85 (WU-106, D-432): the brainstorm gate shows composites, takes pi
 
 describe('AC-W85 (WU-106, D-429): SKILL.md names R1a-synthesize, its return and the short round', () => {
   it('step 2b is R1a-synthesize; R1a-assemble only for runs whose first round used it', () => {
-    expect(SKILL_RAW).toContain('| 2b | R1a-synthesize | `pob2:build-guide-coordinator` |');
+    expect(SKILL_RAW).toContain('| 2b | R1a-synthesize | `ideal-umbrella:build-guide-coordinator` |');
     expect(SKILL).toMatch(/- \*\*R1a-synthesize\*\* \(2b, D-429\), after the round's researchers, composes the round's builds, the composites; a run whose first brainstorm round ran \*\*R1a-assemble\*\* \(it deals cards\) keeps that step for every later round/);
     expect(SKILL).not.toMatch(/- \*\*R1a-assemble\*\* \(2b\)/);
   });
@@ -314,12 +314,12 @@ describe('AC-W85 (WU-106, D-429): SKILL.md names R1a-synthesize, its return and 
 
   it("D1-build writes pieces.md and returns its pieces: line within its 8 (D-434), and the design gate shows the pieces line before the rungs", () => {
     // Amendment 12 (WU-125, D-457): its `stronger structure:` lines too.
-    expect(SKILL_RAW).toContain('| 6a | D1-build, the endgame rungs | `pob2:build-guide-coordinator` | `plan.json` (its endgame stages, `skills.main.statSet` set), `pieces.md` (D-434) | `done` or `infeasible`; its `pieces:` and `stronger structure:` lines |');
+    expect(SKILL_RAW).toContain('| 6a | D1-build, the endgame rungs | `ideal-umbrella:build-guide-coordinator` | `plan.json` (its endgame stages, `skills.main.statSet` set), `pieces.md` (D-434) | `done` or `infeasible`; its `pieces:` and `stronger structure:` lines |');
     expect(SKILL).toMatch(/Returns `done` or `infeasible`, with a reason, its `for D1-tree:` line, its `pieces:` line, `pieces\.md`'s rows by status \(D-434\), and any `stronger structure:` line \(D-457\), within its 8 lines/);
     const design = folded(between(rawRef('checkpoints.md'), '## The design gate: judge the endgame build', '## The final gate'));
     // Amendment 11 (WU-115, D-442): the design gate counts the out pieces without naming them.
     expect(design).toContain("First, once per build, before the rungs, the build's pieces from the design field's `pieces` (D-434), `- Pieces: <n> in, <n> scheduled (<names>), <n> out`, the out pieces counted without their names (D-442)");
-    // The display's own line (pob2-run-log, Appendix A), the one a design field held to amendment 11 prints.
+    // The display's own line (ideal-umbrella-run-log, Appendix A), the one a design field held to amendment 11 prints.
     expect(RUN_LOG).toContain('`- Pieces: ${count(p.in)} in, ${count(p.scheduled)} scheduled (${named(p.scheduledNames)}), ${count(p.out)} out`');
   });
 

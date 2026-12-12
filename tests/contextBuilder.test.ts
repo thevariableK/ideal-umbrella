@@ -16,7 +16,7 @@ const mockDeps: ContextDependencies = {
   watchService: mockWatchService,
   exportService: mockExportService,
   pobDirectory: '/test/pob',
-  stateDir: '/test/state/pob2-mcp',
+  stateDir: '/test/state/ideal-umbrella',
   env: {},
   fetch: mockFetch,
   getLuaClient: () => mockLuaClient,
@@ -133,7 +133,7 @@ describe('ContextBuilder', () => {
     ];
     for (const c of contexts) {
       expect(c.pobDirectory).toBe('/test/pob');
-      expect(c.stateDir).toBe('/test/state/pob2-mcp');
+      expect(c.stateDir).toBe('/test/state/ideal-umbrella');
     }
   });
 });

@@ -2,7 +2,7 @@
 
 **[V]** = verified against captured payloads or code read · **[I]** = inference.
 Fixtures and per-file notes: [`tests/fixtures/trade2/`](../../../tests/fixtures/trade2/README.md).
-League `Runes of Aldur`, realm `poe2`. Unauthenticated, no cookie, `User-Agent: pob2-mcp-server/0.1`.
+League `Runes of Aldur`, realm `poe2`. Unauthenticated, no cookie, `User-Agent: ideal-umbrella/0.1`.
 
 ## Verdict
 

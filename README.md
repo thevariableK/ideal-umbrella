@@ -1,7 +1,7 @@
-# ideal-umbrella
-Path of Building with AI Integration
+# ideal-umbrella: Path of Building 2 for Claude
 
-# pob2-mcp: Path of Building 2 for Claude
+A fork of [pob2-mcp](https://github.com/parkerault/pob2-mcp), renamed: the package, the MCP server, the Claude Code
+plugin and its commands are all `ideal-umbrella`.
 
 An MCP server that lets Claude read, change and analyse **Path of Exile 2** builds with Path of
 Building 2's own calculation engine, and search the PoE2 trade site for upgrades the way Path of
@@ -29,8 +29,8 @@ Requirements: Linux or WSL2, `git` and [mise](https://mise.jdx.dev). mise instal
 through corepack) and LuaJIT with `luautf8`, as pinned in `mise.toml`.
 
 ```bash
-git clone <this repository's URL> ~/projects/pob2-mcp
-cd ~/projects/pob2-mcp
+git clone <this repository's URL> ~/projects/ideal-umbrella
+cd ~/projects/ideal-umbrella
 mise trust
 mise run setup
 ```
@@ -66,38 +66,38 @@ pnpm run smoke
 - Register it with Node's full path, since MCP hosts may not have your `PATH`:
 
 ```powershell
-claude mcp add pob2 -s user -- "<path to node.exe>" "<path to this repo>\build\index.js"
+claude mcp add ideal-umbrella -s user -- "<path to node.exe>" "<path to this repo>\build\index.js"
 ```
 
 ## Register with Claude Code
 
 ```bash
-claude mcp add pob2 -s user -e "POB_DIRECTORY=<your PoB2 Builds folder>" -- mise exec -C <path to this repo> -- node build/index.js
+claude mcp add ideal-umbrella -s user -e "POB_DIRECTORY=<your PoB2 Builds folder>" -- mise exec -C <path to this repo> -- node build/index.js
 ```
 
 `POB_DIRECTORY` is your PoB2 builds folder, and `-C` is where you cloned this repository. On WSL2, with
 PoB2 installed on Windows, the builds folder is `/mnt/c/Users/<you>/Documents/Path of Building (PoE2)/Builds`.
 
 `mise exec -C` runs the server with the repository's pinned Node and LuaJIT, whatever directory Claude
-Code starts it from. In a new Claude Code session, `/mcp` shows `pob2` connected, with 86 tools.
+Code starts it from. In a new Claude Code session, `/mcp` shows `ideal-umbrella` connected, with 86 tools.
 
 ## The Claude Code plugin
 
-This repository is also a Claude Code plugin, `pob2`, and its own marketplace, `pob2-mcp`. The plugin carries
-the build-guide skill (`/pob2:build-guide`), its four agent types, the run scripts' commands (`pob2-check-run`,
-`pob2-run-log`, `pob2-render-audit`, `pob2-render-notes`, and `pob2-league-digest`, which makes a running league's
+This repository is also a Claude Code plugin, `ideal-umbrella`, and its own marketplace, `ideal-umbrella`. The plugin carries
+the build-guide skill (`/ideal-umbrella:build-guide`), its four agent types, the run scripts' commands (`ideal-umbrella-check-run`,
+`ideal-umbrella-run-log`, `ideal-umbrella-render-audit`, `ideal-umbrella-render-notes`, and `ideal-umbrella-league-digest`, which makes a running league's
 digest on the user's side) and the compaction reminder's hook. Install it from
 your checkout, in a Claude Code session:
 
 ```
 /plugin marketplace add <path to this repo>
-/plugin install pob2@pob2-mcp
+/plugin install ideal-umbrella@ideal-umbrella
 ```
 
 - The plugin runs from a set-up checkout: run `mise run setup` first (see [Setup](#setup)), and register the
   server as above. The run scripts need `node` on your `PATH`.
 - Installed for your account, the plugin's skill, agents and hook are in every project. To turn it off in one
-  project, add `"enabledPlugins": {"pob2@pob2-mcp": false}` to that project's `.claude/settings.json`.
+  project, add `"enabledPlugins": {"ideal-umbrella@ideal-umbrella": false}` to that project's `.claude/settings.json`.
 - The plugin carries the compaction hook, so drop the `SessionStart` hook from any copy of
   `docs/build-guide/run-settings.example.json` you made for an earlier run: both copies would run.
 
@@ -117,7 +117,7 @@ wins over `.env`, so a refreshed cookie there would be ignored.
 | `POE_LEAGUE` | see [League](#league) | The trade league the trade tools use. |
 | `POE_TRADE_DISABLED` | unset | `true` hides the trade tools (`search_trade_items`, `get_item_price`, `get_leagues`, `search_stats`, `find_upgrades`, `trade_query_options`). The server then never contacts the trade site or reads `.env`. |
 | `POE_NINJA_DISABLED` | unset | `true` hides `get_currency_rates` and stops poe.ninja requests. Trade results then show native prices only. |
-| `XDG_STATE_HOME` | `~/.local/state` | The server's state folder is `$XDG_STATE_HOME/pob2-mcp`. |
+| `XDG_STATE_HOME` | `~/.local/state` | The server's state folder is `$XDG_STATE_HOME/ideal-umbrella`. |
 | `POB_TIMEOUT_MS` | `30000` | Timeout for one engine request, counted from when it is sent. Trade query generation gets 60 s. |
 | `POB_FORK_PATH` | `<repo>/vendor/PathOfBuilding-PoE2/src` | Another PoB2 `src/` checkout. It must still match the pin. |
 | `POB_ALLOW_UNPINNED` | unset | `true` turns the pin check's refusal into a warning. For PoB2 development only. |
@@ -159,8 +159,8 @@ trade searches, inside the tool call, so `find_upgrades` makes at most two searc
 
 ### State folder
 
-Snapshots, backups, exports, config presets and the trade 429 log live in `~/.local/state/pob2-mcp` (that
-is, `$XDG_STATE_HOME/pob2-mcp`), never in the builds folder, so PoB2's build list doesn't show them:
+Snapshots, backups, exports, config presets and the trade 429 log live in `~/.local/state/ideal-umbrella` (that
+is, `$XDG_STATE_HOME/ideal-umbrella`), never in the builds folder, so PoB2's build list doesn't show them:
 
 - `snapshots/`: `snapshot_build` copies;
 - `backups/`: the copy of a build file taken before every server write to it;

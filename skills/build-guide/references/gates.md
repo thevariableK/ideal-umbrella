@@ -30,7 +30,7 @@ names exactly.
   stage id such as `b`; omitted only for a finding about no one stage), and a `message` citing record
   fields and C1/E1 keys. A V1 or V2 finding keeps the `code` the compile record gives it; floor, budget
   and rolledSkill findings use the codes below. Read the V1 and V2 findings from
-  `mcp__pob2__compile_plan`'s text, which prints every one up to 200; past that, a line says how many more,
+  `mcp__ideal-umbrella__compile_plan`'s text, which prints every one up to 200; past that, a line says how many more,
   and you Grep the record's `stages.<id>.v1.findings` and `stages.<id>.v2.findings` for them.
 - **Two findings are equal when their plan `stage`, `part` and `code` are**, whichever gate reports them:
   a V1 finding the user accepted at the D1 gate is the same finding when the D2 gate or the final record
@@ -86,7 +86,7 @@ coordinator step: D1-build, D1-tree and D1-finish (D-356, D-418), then the gate.
   no slot can carry chaos resistance without dropping a core item or going far over its price target".
 - **budget** (D-164, D-249, D-281, D-370, D-371, D-373), for every endgame rung, `m`, `b` and `n`: every filled
   slot **and every tree jewel** (`items.treeJewels`), and the anoint of `b` and `n`, has a `prices[]` entry,
-  converted to divines with `mcp__pob2__get_currency_rates`' rates and then to the rung's price day (below). Each
+  converted to divines with `mcp__ideal-umbrella__get_currency_rates`' rates and then to the rung's price day (below). Each
   filled slot or jewel has its own entry, except slots holding identical item text (two identical rings may share
   one, and each counts). In a build held to amendment 13: **Flask slots are skipped** (D-472: a plain flask is
   unpriced, so it has no entry and maps to none), and **a pinned weapon's Swap slot** (`sameAs`, D-464) maps to its
@@ -132,7 +132,7 @@ coordinator step: D1-build, D1-tree and D1-finish (D-356, D-418), then the gate.
   `skills.main.group` is that group; D1 sets `skills.main.statSet`; and the named source's figure, directly or
   every breakdown field its ledger formula reads, is `<stage>.g<main.group>s<main.activeSkill>p<main.statSet>`.
 - **tree**, the passive tree's travel (D-418, D-419, D-467). After the compile, which loads every rung, the gate
-  runs D1-tree's judge at reach 12 on each rung: `mcp__pob2__get_node_power` in compact mode with D1-tree's
+  runs D1-tree's judge at reach 12 on each rung: `mcp__ideal-umbrella__get_node_power` in compact mode with D1-tree's
   arguments: the rung's loadout; `keep`, the nodes of its needs (`tree.needs`) and nothing else, and no
   `protect_for` (D-452: one tree per loadout, so a swap may touch any node of the rung but its needs);
   `clear_group`; `targets`, the plan's `tree.start` (its EHP and lowest max hit: the finished tree keeps the
@@ -380,13 +380,13 @@ it never fails (D-371).
 | rolledSkill | `rolled-stat-set` | the stage sets no `skills.main.statSet`, or the rolled figure (or a breakdown field its ledger formula reads) isn't the main skill's stat set |
 | rolledSkill | `rolled-not-compared`, `rolled-no-figure` | a same-role group isn't compared, or its figure isn't in the record |
 | tree | `tree-swap` | a rung's best swap left, or its rebuild with repair, gains at least 5% damage (`Main damage`, D-437; a pool move ranked by its `pool_groups` group) and is legal on the rung's targets, its `tree.start` (D-467): its message names the rung, the gain, and the nodes moved from and to (D-419) |
-| tree | `tool-error` | `mcp__pob2__get_node_power` failed or timed out on a rung: the part is `unverified`, and the gate re-runs alone (D-419) |
+| tree | `tool-error` | `mcp__ideal-umbrella__get_node_power` failed or timed out on a rung: the part is `unverified`, and the gate re-runs alone (D-419) |
 | any part | `tool-refused` | the permission system refused the tool call the part needed: `unverified`, the refused route (D-421) |
 | v1 | `movement-tier` | a schema-7 stage's boots carry less movement speed than its tier: 30% on `m`, 35% on `b` and `n`, a campaign stage's the highest its area level allows (D-440); a valid `items.bootsException` makes it the V1 note `boots-exception` instead |
 | v1 | `boots-exception` | the boots under their tier, covered by the stage's `items.bootsException` (a travel skill in the record for `travel`, unique boots for `unique`): read from the record's `stages.<id>.v1.notes`, information on a passing `v1`, never a failure (D-440) |
 | R1b `damage` | `damage-missing` | a kind of damage the card names shows nothing on the named source: the attempt fails, and R1b retries within its counted retries (D-436) |
 | v1 | `curse-level-cap` | a schema-8 plan's enabled gem whose curse (or Frost Bomb's exposure, or Thunderstorm's Wet) stops applying below the stage's area level: its cap, at the gem's level with gear's +levels, above 0 and below 69 on `m`, 79 on `b`, 82 on `n`, or a campaign stage's `area-level`; PoB never reads the cap (D-455, PG-86) |
-| v1 | `custom-defence` | a schema-8 plan's custom modifier line whose parsed mods add a pool or a defence (life, energy shield, mana, ward, armour, evasion, deflection, block, resistance, damage taken) and whose `reason` names no `coverage: <status>` result from `mcp__pob2__check_model_coverage` (D-451) |
+| v1 | `custom-defence` | a schema-8 plan's custom modifier line whose parsed mods add a pool or a defence (life, energy shield, mana, ward, armour, evasion, deflection, block, resistance, damage taken) and whose `reason` names no `coverage: <status>` result from `mcp__ideal-umbrella__check_model_coverage` (D-451) |
 | v1 | `not-granted` | a group whose skill gem, or whose `minionSkill`, a passive grants (`Grants Skill:`), on a stage that allocates none of those passives (D-380): PoB measures the skill anyway, the game doesn't give it. The compile passes (D-192), the `v1` part fails, and D1 or D2 allocates a granting passive from that stage on |
 
 ## The D1 gate's outcome
@@ -441,13 +441,13 @@ V2 hold the final record to the rules the checker reads.
 
 | F1's verdict | Outcome |
 |---|---|
-| compiled, V1 and V2 pass; the final compile written | `pob2-render-audit <runFolder> --build <id>`, then W1; after `accept:file`, a build held to amendment 13 by its last D1 gate goes to its claims pass (`V4-claims`, D-477: `skills/build-guide/SKILL.md` §6, `skills/build-guide/references/fix-round.md`), its fix round with D1 alone and its re-check, then ends `file-only` (a build held to amendment 14 first gets its PoB notes, W1 with `scope: "notes"`, D-487); an older build ends `file-only` |
+| compiled, V1 and V2 pass; the final compile written | `ideal-umbrella-render-audit <runFolder> --build <id>`, then W1; after `accept:file`, a build held to amendment 13 by its last D1 gate goes to its claims pass (`V4-claims`, D-477: `skills/build-guide/SKILL.md` §6, `skills/build-guide/references/fix-round.md`), its fix round with D1 alone and its re-check, then ends `file-only` (a build held to amendment 14 first gets its PoB notes, W1 with `scope: "notes"`, D-487); an older build ends `file-only` |
 | a fault, not a design finding: the plan changed since the gate (`plan-changed`), a V1 or V2 failure not in `accepted`, or a compile error on the plan the gate passed (`compile-error`, `final-compile`) | F1 re-runs once, uncounted; a second failure escalates |
 | `ledger-refused` (part `compiled`): the write ledger refused the final compile (D-211: the PoB file already exists, or changed on disk) | escalates at once, since no retry changes it |
 | any failure, after a guided retry or an accepted re-run | escalates again |
 
 **F1's escalation** (stage `F1`, the verdict file `reports/gates/F1-<id>-a<n>.json`), in the escalation forms of
-`pob2-run-log` and the checker:
+`ideal-umbrella-run-log` and the checker:
 1. **accept**, not after a compile failure or a ledger refusal: the failing findings join `accepted`, and F1
    runs once more, uncounted;
 2. **guidance and one more retry**: D1 (D1-build, D1-tree and D1-finish as the guidance needs), the D1 gate,
@@ -462,8 +462,8 @@ accepts no finding.
 
 Claude Code's permission system can refuse a tool call inside a step. A refused call isn't a tool error: the
 step stops, and its return carries the line `refused: <tool>`. A gate step first writes its verdict file, the
-part the call served `unverified` with code `tool-refused`: `compiled` for `mcp__pob2__compile_plan` (every other
-part `unverified` with it), `tree` for `mcp__pob2__get_node_power`. The runner, on that line or that code, logs
+part the call served `unverified` with code `tool-refused`: `compiled` for `mcp__ideal-umbrella__compile_plan` (every other
+part `unverified` with it), `tree` for `mcp__ideal-umbrella__get_node_power`. The runner, on that line or that code, logs
 the step with outcome `refused`, asks the user to allow the tool, and re-runs the refused step alone, next,
 uncounted. A verdict with `tool-refused` routes to no producer: never back to D1 or D2, and no retry is spent.
 

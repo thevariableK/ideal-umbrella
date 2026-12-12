@@ -9,8 +9,8 @@
  *   runner to read the file before anything else and after a compaction, keeps the compaction rule and its pipeline
  *   rules, and the stray-file check reads as §6 says.
  * - AC-W122 (static part): `scripts/compact-reminder.sh`'s numbered source lines appear verbatim in `SKILL.md`'s first
- *   40 lines, `${CLAUDE_PLUGIN_ROOT}` kept in the source; its text names `/pob2:build-guide`, `runner-rules.md` and
- *   `pob2-run-log`. The printing is `tests/unit/amendment15Reminder.test.ts`'s.
+ *   40 lines, `${CLAUDE_PLUGIN_ROOT}` kept in the source; its text names `/ideal-umbrella:build-guide`, `runner-rules.md` and
+ *   `ideal-umbrella-run-log`. The printing is `tests/unit/amendment15Reminder.test.ts`'s.
  * - AC-W123: each agent definition's description ends with §7's sentence (the coordinator's keeps "one step at a
  *   time"), and each type's tools equal `a8d735c`'s.
  */
@@ -110,11 +110,11 @@ describe('AC-W121 (WU-146, D-501): the shared rules, in runner-rules.md', () => 
 
   it("the Bash list names the four bin/ commands, and SKILL.md's hard rules no longer list them", () => {
     const bash = byHeading.get('## Your Bash') ?? '';
-    for (const command of ['pob2-check-run <runFolder>', 'pob2-render-audit <runFolder> --build <id>', 'pob2-render-notes <runFolder> --build <id>', "pob2-run-log <runFolder> <kind> - <<'JSON'"]) {
+    for (const command of ['ideal-umbrella-check-run <runFolder>', 'ideal-umbrella-render-audit <runFolder> --build <id>', 'ideal-umbrella-render-notes <runFolder> --build <id>', "ideal-umbrella-run-log <runFolder> <kind> - <<'JSON'"]) {
       expect({ command, named: bash.includes(`\`${command}`) }).toEqual({ command, named: true });
     }
     const hard = folded(SKILL_RAW.slice(SKILL_RAW.indexOf('## Hard rules'), SKILL_RAW.indexOf('## Calling an agent')));
-    expect(hard).not.toMatch(/Your Bash|`ls`, `cat`|`pob2-check-run/);
+    expect(hard).not.toMatch(/Your Bash|`ls`, `cat`|`ideal-umbrella-check-run/);
   });
 });
 
@@ -135,13 +135,13 @@ describe('AC-W121 (WU-146, D-501): SKILL.md reads the shared rules first, and ke
     expect(FIRST40_RAW.filter((l) => /^\d\. /.test(l)).map((l) => l.slice(0, 2))).toEqual(['1.', '2.', '3.']);
   });
 
-  it("keeps its pipeline rules: the gate display first, the interview, read only what routes the run, its own pob2 tools", () => {
+  it("keeps its pipeline rules: the gate display first, the interview, read only what routes the run, its own ideal-umbrella tools", () => {
     const hard = folded(SKILL_RAW.slice(SKILL_RAW.indexOf('## Hard rules'), SKILL_RAW.indexOf('## Calling an agent')));
     for (const rule of [
       '**Every gate visit prints its display first, in your reply, whoever answers it**',
       '**Every gate visit and escalation is an interview**',
       '**Read only what routes the run:**',
-      '**Your pob2 tools**',
+      '**Your ideal-umbrella tools**',
     ]) {
       expect({ rule, kept: hard.includes(rule) }).toEqual({ rule, kept: true });
     }
@@ -158,24 +158,24 @@ describe('AC-W122 (WU-146, D-501): the reminder\'s source text', () => {
     expect(numbered[0]).toContain('`${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/runner-rules.md`');
   });
 
-  it('its text names /pob2:build-guide, runner-rules.md and pob2-run-log, and no bare /build-guide', () => {
+  it('its text names /ideal-umbrella:build-guide, runner-rules.md and ideal-umbrella-run-log, and no bare /build-guide', () => {
     const text = REMINDER.slice(REMINDER.indexOf("<<'EOF'"));
-    // Amendment 16's M-30 (WU-159, D-516): worded for any pob2 run with a run-log.json in progress, /pob2:build-guide's
+    // Amendment 16's M-30 (WU-159, D-516): worded for any ideal-umbrella run with a run-log.json in progress, /ideal-umbrella:build-guide's
     // or a piece's.
-    expect(text).toContain('If a pob2 run with a `run-log.json` is in progress (/pob2:build-guide, /pob2:compile, /pob2:pricing or /pob2:writer)');
-    expect(text).toContain('If no pob2 run is in progress, ignore this.');
+    expect(text).toContain('If an ideal-umbrella run with a `run-log.json` is in progress (/ideal-umbrella:build-guide, /ideal-umbrella:compile, /ideal-umbrella:pricing or /ideal-umbrella:writer)');
+    expect(text).toContain('If no ideal-umbrella run is in progress, ignore this.');
     expect(text).toContain('runner-rules.md');
-    expect(text).toContain('pob2-run-log <runFolder> display <gate>');
-    expect(text).not.toMatch(/(?<!pob2:)\/build-guide /);
+    expect(text).toContain('ideal-umbrella-run-log <runFolder> display <gate>');
+    expect(text).not.toMatch(/(?<!ideal-umbrella:)\/build-guide /);
   });
 });
 
 /** Each type's `tools:` line at `a8d735c`, before amendment 15 (D-502 leaves them unchanged). */
 const A8D735C_TOOLS: Record<string, string> = {
   'build-guide-coordinator':
-    'Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, mcp__pob2__lookup_game_data, mcp__pob2__check_model_coverage, mcp__pob2__search_tree_nodes, mcp__pob2__list_gems, mcp__pob2__get_classes, mcp__pob2__lua_get_stats, mcp__pob2__lua_get_build_info, mcp__pob2__lua_get_tree, mcp__pob2__get_equipped_items, mcp__pob2__get_skill_setup, mcp__pob2__analyze_skills, mcp__pob2__get_config, mcp__pob2__analyze_defenses, mcp__pob2__validate_build, mcp__pob2__get_build_issues, mcp__pob2__suggest_supports, mcp__pob2__get_passive_upgrades, mcp__pob2__get_node_power, mcp__pob2__get_nearby_nodes, mcp__pob2__find_path_to_node, mcp__pob2__list_specs, mcp__pob2__list_item_sets, mcp__pob2__compile_plan, mcp__pob2__guide_run, mcp__pob2__encode_build_code, mcp__pob2__get_item_price, mcp__pob2__search_trade_items, mcp__pob2__search_stats, mcp__pob2__get_leagues, mcp__pob2__trade_query_options, mcp__pob2__get_currency_rates, mcp__pob2__find_upgrades, mcp__pob2__manage_sets',
-  'build-guide-researcher': 'Read, Glob, Grep, Write, WebSearch, WebFetch, mcp__pob2__lookup_game_data, mcp__pob2__check_model_coverage, mcp__pob2__search_tree_nodes, mcp__pob2__list_gems, mcp__pob2__get_classes',
-  'build-guide-verifier': 'Read, Glob, Grep, Write, WebFetch, mcp__pob2__lookup_game_data, mcp__pob2__check_model_coverage, mcp__pob2__search_tree_nodes, mcp__pob2__list_gems, mcp__pob2__get_classes',
+    'Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, mcp__ideal-umbrella__lookup_game_data, mcp__ideal-umbrella__check_model_coverage, mcp__ideal-umbrella__search_tree_nodes, mcp__ideal-umbrella__list_gems, mcp__ideal-umbrella__get_classes, mcp__ideal-umbrella__lua_get_stats, mcp__ideal-umbrella__lua_get_build_info, mcp__ideal-umbrella__lua_get_tree, mcp__ideal-umbrella__get_equipped_items, mcp__ideal-umbrella__get_skill_setup, mcp__ideal-umbrella__analyze_skills, mcp__ideal-umbrella__get_config, mcp__ideal-umbrella__analyze_defenses, mcp__ideal-umbrella__validate_build, mcp__ideal-umbrella__get_build_issues, mcp__ideal-umbrella__suggest_supports, mcp__ideal-umbrella__get_passive_upgrades, mcp__ideal-umbrella__get_node_power, mcp__ideal-umbrella__get_nearby_nodes, mcp__ideal-umbrella__find_path_to_node, mcp__ideal-umbrella__list_specs, mcp__ideal-umbrella__list_item_sets, mcp__ideal-umbrella__compile_plan, mcp__ideal-umbrella__guide_run, mcp__ideal-umbrella__encode_build_code, mcp__ideal-umbrella__get_item_price, mcp__ideal-umbrella__search_trade_items, mcp__ideal-umbrella__search_stats, mcp__ideal-umbrella__get_leagues, mcp__ideal-umbrella__trade_query_options, mcp__ideal-umbrella__get_currency_rates, mcp__ideal-umbrella__find_upgrades, mcp__ideal-umbrella__manage_sets',
+  'build-guide-researcher': 'Read, Glob, Grep, Write, WebSearch, WebFetch, mcp__ideal-umbrella__lookup_game_data, mcp__ideal-umbrella__check_model_coverage, mcp__ideal-umbrella__search_tree_nodes, mcp__ideal-umbrella__list_gems, mcp__ideal-umbrella__get_classes',
+  'build-guide-verifier': 'Read, Glob, Grep, Write, WebFetch, mcp__ideal-umbrella__lookup_game_data, mcp__ideal-umbrella__check_model_coverage, mcp__ideal-umbrella__search_tree_nodes, mcp__ideal-umbrella__list_gems, mcp__ideal-umbrella__get_classes',
   'build-guide-writer': 'Read, Glob, Grep, Write, Edit',
 };
 
@@ -190,8 +190,8 @@ describe("AC-W123 (WU-146, D-502): the agent types' wording", () => {
   };
 
   it("reads §7's sentence from the amendment", () => {
-    expect(SENTENCE).toBe("Started only by a pob2 skill's runner with the Agent tool; never for other tasks.");
-    expect(COORDINATOR_SENTENCE).toBe("Started only by a pob2 skill's runner with the Agent tool, one step at a time; never for other tasks.");
+    expect(SENTENCE).toBe("Started only by an ideal-umbrella skill's runner with the Agent tool; never for other tasks.");
+    expect(COORDINATOR_SENTENCE).toBe("Started only by an ideal-umbrella skill's runner with the Agent tool, one step at a time; never for other tasks.");
   });
 
   it.each(Object.keys(A8D735C_TOOLS))("%s's description ends with §7's sentence, and names no single skill's runner", (type) => {

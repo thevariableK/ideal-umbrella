@@ -51,7 +51,7 @@ doesn't change them. M-30's section, next, is the same amendment's second milest
   for WU-151, WU-153 and WU-154 (the new line 3 and the fingerprints). WU-158 (docs) follows WU-151…WU-156: slice 04's
   league rule and Bash line, the notes in slices 01, 02 and 03, the spine's M-29 rows as built and its status line
   "Folded through amendment 16 (approved; as built through 15 and amendment 16's M-29)" (§21). **WU-157 isn't a
-  doer's unit:** once the user starts a `--plugin-dir` session (HG-38), the coordinator probes each `pob2:` type for
+  doer's unit:** once the user starts a `--plugin-dir` session (HG-38), the coordinator probes each `ideal-umbrella:` type for
   Grep and Glob (§11, AC-W140); it is outside M-29's gate, and WU-168 records it at the latest.
 - **The coordinator** merges each unit after its verifier passes, and owns the work-log (AC-W136's runs, AC-W140's
   probe, AC-W162's list of changed assertions) and the spec. Amendment 16's rows are in the spine as approved already;
@@ -108,10 +108,10 @@ M-21's to M-29's formats stay in force where M-30 doesn't change them.
 - **Integration worktree:** `pob2-mcp-wt/m30`, branch `build-guide/m30`; lanes as M-29's.
 - **Units and order** (§24). WU-159 (piece runs, D-516) and WU-160 (`plan_from_build`, D-517) start together. WU-161
   (the compile on a read plan, D-518, D-519's compile part) follows WU-160 and merges after WU-159. WU-162
-  (`/pob2:compile`, D-519, D-521) and WU-163 (`/pob2:pricing`, D-520) run in parallel after WU-159 and WU-161, each
+  (`/ideal-umbrella:compile`, D-519, D-521) and WU-163 (`/ideal-umbrella:pricing`, D-520) run in parallel after WU-159 and WU-161, each
   owning its own skill folder; WU-163 adds the coordinator's `price` row and compile's placement line after WU-162
   merges. WU-164 (a guide from a file, D-522, with D-512's and D-518's designer and W1 lines) follows WU-162 and WU-163,
-  and WU-165 (`/pob2:writer`) follows WU-164. WU-166 (the overlay, D-523) runs beside WU-161 to WU-165 and merges last
+  and WU-165 (`/ideal-umbrella:writer`) follows WU-164. WU-166 (the overlay, D-523) runs beside WU-161 to WU-165 and merges last
   of the build units, after WU-165. WU-167 (docs) follows: slices 05, 06 and 07, slice 03's notes and shrink, slice
   04's commands, notes in 01 and 02, the spine as built and the status line's parenthesis dropped (§21). **Stop before
   WU-168:** it is the pieces' real cases with agents, after M-30 merges (HG-39), not a doer's unit. A breach of a
@@ -135,9 +135,9 @@ M-21's to M-29's formats stay in force where M-30 doesn't change them.
   pricing fixture runs go through `fixtureFetch`. No unit fetches poe2db: the overlay's tests use fixture pages. At
   WU-168, a trade run only with the user's approval, announced, one client, at the server's pace (`CLAUDE.md`).
 - **Writes.** A builds-folder write goes through `buildFileWriter` (C-17); the file reader writes only its run folder;
-  `pob2-league-digest` writes only its league folder; tests point `POB_DIRECTORY` and `XDG_STATE_HOME` at temporary
+  `ideal-umbrella-league-digest` writes only its league folder; tests point `POB_DIRECTORY` and `XDG_STATE_HOME` at temporary
   folders, and the overlay's server tests use a temporary `deps.stateDir` or `XDG_STATE_HOME`.
-- **Room left:** `/pob2:build-guide`'s `SKILL.md` under 325 at M-30's gate (AC-W144); each piece's under 150; each
+- **Room left:** `/ideal-umbrella:build-guide`'s `SKILL.md` under 325 at M-30's gate (AC-W144); each piece's under 150; each
   stage's words loaded within 5% (D-513), WU-162 and WU-163 adding the new stages' baseline entries.
 - **AC-W162** is held by every build unit, as in M-29.
 - **Stops for the user:** HG-12 outside the grant; moving the overlay to M-31; any other human gate; `blocked:loop`.
@@ -149,7 +149,7 @@ M-21's to M-29's formats stay in force where M-30 doesn't change them.
 - **WU-168, the human gates** (HG-38, HG-39). After M-30 merges, the user starts a `--plugin-dir` session on the main
   checkout (new, or `/reload-plugins`), never an install, and the rebuilt server is reconnected (`/mcp`). The user
   names the characters in the builds folder (and the library file, or lets the coordinator pick it); each run starts
-  from a request in a player's words, asks its steps of `pob2:` types only, and checks each file unchanged against its
+  from a request in a player's words, asks its steps of `ideal-umbrella:` types only, and checks each file unchanged against its
   copy by sha1. Choice G's grant, for these runs only (HG-6): their own folders in the guides folder, and the better
   round's draft and final PoB files in the builds folder under their own names, never over an existing file.
 - **Found while building M-29** (the work-log's M-29 section has the evidence; each is binding for the unit named):
@@ -183,7 +183,7 @@ M-21's to M-29's formats stay in force where M-30 doesn't change them.
     file's case), 06 (pricing), 07 (writer) and slice 03's §5.2 (the file run). The library file isn't in the builds
     folder: its run starts from an import code of it, read in place, its loadout answered on `plan_from_build`'s second
     call (`loadout` is an answer, never a first-call field).
-  - **Online runs fetch:** each piece and `/pob2:build-guide` run `pob2-league-digest --running --out <leagueFolder>`
+  - **Online runs fetch:** each piece and `/ideal-umbrella:build-guide` run `ideal-umbrella-league-digest --running --out <leagueFolder>`
     at a run's start when online (poe2db at the digest's pace; it writes only the state folder's `league`, which
     `guide_run {new_run}` creates). Trade only with the user's approval, announced; the pricing notice states its
     search bound and asks over 30.
@@ -231,7 +231,7 @@ doesn't change them.
   words-loaded bound (D-505) at a later gate is fixed by the unit whose text caused it.
 - **Who owns what.** WU-145: §13's row (the manifests; `skills/`, `agents/`, `bin/`, `hooks/hooks.json`; the
   reminder's numbered lines; §5's path and command rewrites; the task header's `root` and `reference`; the verifier's
-  prompt; the `pob2:` prefix and `scripts/run-usage.mjs`; the scripts' root; the data headers and `pairs.md`;
+  prompt; the `ideal-umbrella:` prefix and `scripts/run-usage.mjs`; the scripts' root; the data headers and `pairs.md`;
   `src/plan/monsterMods.ts`:5; `CLAUDE.md`'s pointers and step 7; the README; the run settings example; the tests'
   paths, pins and temporary layouts; the old-path guard). WU-146: `runner-rules.md`, `SKILL.md`'s hard rules, the
   stray-file check, the reminder's printing and text, the agent definitions' last sentence. WU-147:
@@ -242,7 +242,7 @@ doesn't change them.
   spec. Amendment 15's rows are in the spine as approved already (the approval commit); WU-149 marks them built.
 - **The load check** (§4): `claude plugin validate <tree>`, which must exit 0 with no error and only the expected
   warnings (no `version`; the root `CLAUDE.md`; at WU-145's and WU-146's gates, `skills/game-knowledge/` without its
-  `SKILL.md`), and `claude --plugin-dir <tree> plugin details pob2`, which must list `build-guide`, the four agent
+  `SKILL.md`), and `claude --plugin-dir <tree> plugin details ideal-umbrella`, which must list `build-guide`, the four agent
   types and the `SessionStart` hook (and `game-knowledge` at the milestone gate). WU-145's agent runs it on its lane
   before deleting `.claude/skills/build-guide/` and `.claude/agents/build-guide/`; the gate's verifier runs it at
   WU-145's gate and at the milestone gate, on the merged tree, and records the output in the work-log. Neither command
@@ -788,7 +788,7 @@ Added 2026-10-18. For this build, this section overrides the M-19 and older sect
 - **Game knowledge needs a source.** Every entry an agent writes (an index line, a rule sentence, a model in the
   monster table) comes from the game text in the pinned data or the saved pages, and "PoB models it" from
   `check_model_coverage` run through your worktree's own server (a temp-dir probe or a Jest helper), never the
-  `mcp__pob2__*` tools.
+  `mcp__ideal-umbrella__*` tools.
 - **No legacy content** (D-384, D-395): the index and the tables leave out gems PoB marks legacy and uniques it says
   are no longer obtainable; reuse the server's own test for both.
 - **Fixtures.** The repository is public. Write fixtures from the game data, never from a guide author's PoB.
@@ -1132,7 +1132,7 @@ sections, which still apply as written.
   integration head current when the unit starts.
   - A lane is rebased onto `build-guide/amendments`, then fast-forward merged, then removed.
 - **Never touched by the fleet:** the main checkout `/home/parker/projects/pob2-mcp` (branch `main` since
-  2026-10-18). The user's pob2 MCP server runs from its `build/`.
+  2026-10-18). The user's ideal-umbrella MCP server runs from its `build/`.
 - **Directory discipline.** `cd` to your worktree's absolute path at the start of every Bash call, because
   subagent cwd drifts.
 - **Bootstrap a new worktree:**
@@ -1210,7 +1210,7 @@ If one fails on time alone, re-run it in isolation. Record "tooling false-failur
     - send one request at a time, at least 3 s apart;
     - on HTTP 429 or 5xx, stop and wait at least 60 s before one retry;
     - cache every response in your temp dir, and never fetch a URL twice;
-    - use `curl` with the server's User-Agent `pob2-mcp-server/<package.json version>` (stab D-25), and no
+    - use `curl` with the server's User-Agent `ideal-umbrella/<package.json version>` (stab D-25), and no
       cookie, name, email or other identifying header;
     - fetch poe.ninja URLs only, and only ones reached from poe.ninja itself;
     - keep the total small: a few dozen requests, not a crawl.
@@ -1230,7 +1230,7 @@ If one fails on time alone, re-run it in isolation. Record "tooling false-failur
   - never start a headless `claude -p` session (D-263);
   - don't use the Serena MCP tools (its one shared instance points at the wrong checkout). Use Read, Grep
     and Bash.
-- **The pob2 MCP tools** (`mcp__pob2__*`) run the user's server from the main checkout, not your lane's
+- **The ideal-umbrella MCP tools** (`mcp__ideal-umbrella__*`) run the user's server from the main checkout, not your lane's
   code. Don't use them to test your unit. Test through Jest and temp-dir probes against your worktree's
   build.
 

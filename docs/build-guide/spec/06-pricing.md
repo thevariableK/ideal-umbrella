@@ -1,4 +1,4 @@
-# Slice 06: Pricing, `/pob2:pricing`
+# Slice 06: Pricing, `/ideal-umbrella:pricing`
 
 **Status: written current 2026-11-09 (WU-167, D-525), as built at M-30.** Part of the project spine,
 [`docs/spec/README.md`](../../spec/README.md) ("spine"), which wins any disagreement; fold fixes back into it. It
@@ -33,9 +33,9 @@ In scope:
 
 Out of scope, each with its home:
 - reading the file into a plan: the file reader, `plan_from_build` (slice 05), which pricing's runner calls;
-- measuring the character or making it better: `/pob2:compile` (slice 05);
-- a guide, from a brief or from the player's own build: `/pob2:build-guide` (slice 03);
-- a game question: `/pob2:game-knowledge` (slice 04);
+- measuring the character or making it better: `/ideal-umbrella:compile` (slice 05);
+- a guide, from a brief or from the player's own build: `/ideal-umbrella:build-guide` (slice 03);
+- a game question: `/ideal-umbrella:game-knowledge` (slice 04);
 - the pipeline's own pricing steps (R1b, D1-build, D1-finish, D1-gate, D2): they keep pricing inline and read the
   procedure at its new path (a16 §16; the drafter's call, recorded); slice 03 §9 keeps their history;
 - the trade tools themselves (C-14, C-49): unchanged; only their use is capped at the player's budget.
@@ -74,11 +74,11 @@ display. Nothing goes into the builds folder, and the player's file is never wri
 
 ### 2.3 The rules it follows
 
-- **The steps** (`skills/pricing/SKILL.md`): start (`guide_run {new_run: "pricing"}`; online, `pob2-league-digest
-  --running --out <leagueFolder>`, D-523; `pob2-run-log <runFolder> init` with `piece: "pricing"` and `source`; the
+- **The steps** (`skills/pricing/SKILL.md`): start (`guide_run {new_run: "pricing"}`; online, `ideal-umbrella-league-digest
+  --running --out <leagueFolder>`, D-523; `ideal-umbrella-run-log <runFolder> init` with `piece: "pricing"` and `source`; the
   budget asked once when `--budget` wasn't given); `read` (the reader's questions as an interview; the Spirit question is
-  compile's, and pricing measures the file as read); the notice; `price` (one fresh `pob2:build-guide-coordinator`,
-  alone); the display; the end (`pob2-check-run`, status `completed` or `stopped`).
+  compile's, and pricing measures the file as read); the notice; `price` (one fresh `ideal-umbrella:build-guide-coordinator`,
+  alone); the display; the end (`ideal-umbrella-check-run`, status `completed` or `stopped`).
 - **The notice** (D-461; `CLAUDE.md`'s 30 searches without asking): online, before any trade request, the runner tells
   the player that pricing starts, the most searches it makes, that they go at least 45 s apart, and that their browser
   shares the limit. **As built** (the coordinator's call, WL:7866–7869, :7916–7919): the bound is counted from one view
@@ -153,9 +153,9 @@ display. Nothing goes into the builds folder, and the player's file is never wri
 - **`upgrades.json`** (Appendix A.10): `{budget, league, checked, slots: [{slot, listings | link}], chosen, spent}`;
   the checker's third pricing rule, `upgrades`, holds its shape (as built, WL:7819).
 - **A pricing stop ends the run** (D-516): when the step's counts hold `rate_limited`, `locked_out` or `pace`,
-  `pob2-run-log` records it in `pricing.stops[]`; the runner asks for the rung first when none is placed (the step then
+  `ideal-umbrella-run-log` records it in `pricing.stops[]`; the runner asks for the rung first when none is placed (the step then
   runs once more with `rung`, making no trade request), sets the status `stopped`, tells the player when the lockout
-  ends, and stops. A stop wins over a `place: ask` (WL:7922). `/pob2:pricing --resume <run folder>` after the lockout is
+  ends, and stops. A stop wins over a `place: ask` (WL:7922). `/ideal-umbrella:pricing --resume <run folder>` after the lockout is
   the retry: the resume clears the stop, the budget and league come back from `upgrades.json` and `prices.md`, and the
   step reuses every price the plan holds (WL:7922–7923).
 - **Owned content in a pricing run** (D-519): an owned item, group or tree jewel is exempt from the rules that would
@@ -167,8 +167,8 @@ display. Nothing goes into the builds folder, and the player's file is never wri
 - **The placement scope** (`stage: "place"`, `writes: ["plan.json"]`): the league, the replace cost and the place,
   nothing else. Compile's better round runs it (slice 05) and a file run runs it (slice 03), each in its own folder;
   `maxSearches` is counted without the upgrades (WL:7931–7933).
-- **The routing** (choice F): its description quotes the requests above, and names `/pob2:build-guide` for a guide,
-  `/pob2:compile` for measuring or improving, `/pob2:game-knowledge` for a game question.
+- **The routing** (choice F): its description quotes the requests above, and names `/ideal-umbrella:build-guide` for a guide,
+  `/ideal-umbrella:compile` for measuring or improving, `/ideal-umbrella:game-knowledge` for a game question.
 
 ## 3. Requirements
 
@@ -176,7 +176,7 @@ display. Nothing goes into the builds folder, and the player's file is never wri
    `references/stages/price.md`.
 2. **`pricing.md` moved,** its text unchanged but for paths (a byte-identical rename, as built, WL:7857–7858), and no
    file under `skills/`, `agents/`, `src/`, `scripts/` (the words-loaded baseline aside) or `tests/` names the old path.
-3. **The command** is `/pob2:pricing <build name or import code> [--budget <divines>] [--offline] [--no-ninja]`, or
+3. **The command** is `/ideal-umbrella:pricing <build name or import code> [--budget <divines>] [--offline] [--no-ninja]`, or
    `--resume <run folder>`; a player's own words start it too.
 4. **Its `SKILL.md`** has fewer than 150 lines (134 at M-30's last unit), frontmatter `name` and `description` only, at
    most 1,536 characters (1,184), quoting at least two requests in a player's words; its runner reads `runner-rules.md`
@@ -189,7 +189,7 @@ display. Nothing goes into the builds folder, and the player's file is never wri
 
 ## 4. Acceptance criteria
 
-- **AC-W155 (`/pob2:pricing`; WU-163).** `skills/pricing/SKILL.md` (fewer than 150 lines, `name` and `description`
+- **AC-W155 (`/ideal-umbrella:pricing`; WU-163).** `skills/pricing/SKILL.md` (fewer than 150 lines, `name` and `description`
   only, at most 1,536 characters, quoting at least two requests in a player's words) and `price.md` exist; `pricing.md`
   is at its new path, its text unchanged but for paths, and no file under `skills/`, `agents/`, `src/`, `scripts/` (the
   baseline aside) or `tests/` names the old one; `placement` gives `m`, `b` and `n` on three fixture price sets, `n` for
@@ -205,7 +205,7 @@ display. Nothing goes into the builds folder, and the player's file is never wri
   the fixture `tests/fixtures/pieces/pricing-run`. All HTTP goes through `fixtureFetch`, which throws on an unmatched
   URL; no trade or poe.ninja request was made (WL:7806–7807, :7871–7872). **Holds** (WU-163, merged at `0dc4456`).
 - **AC-W160 (the pieces' real cases; WU-168, after M-30), pricing's part.** The work-log records, for each pricing run
-  of §6: the request in a player's words and the command it started, the `pob2:` types started and their tool calls,
+  of §6: the request in a player's words and the command it started, the `ideal-umbrella:` types started and their tool calls,
   the run folder, what it priced against §6's expected results, and the source's sha1 in `read.json` equal to its
   copy's. Recorded. **Open** until WU-168.
 
@@ -218,7 +218,7 @@ WU-163 also holds AC-W162: its changed assertions are listed in §5.
 Status lines give the commits on the integration branch `build-guide/m30` (the work-log's M-30 section, WL:7449 on);
 the coordinator remaps them to the signed commits at HG-8.
 
-### WU-163: `/pob2:pricing`
+### WU-163: `/ideal-umbrella:pricing`
 - kind: build
 - status: built (four commits on `2a8afe5`: the feature, its words-loaded entry, a fix round and phase 2; merged at
   `0dc4456`)
@@ -231,7 +231,7 @@ the coordinator remaps them to the signed commits at HG-8.
   `skills/compile/SKILL.md` (the placement line, phase 2), `skills/build-guide/scripts/check-run.mjs` (`placement`,
   `owned-spec`, `upgrades`, the owned replace cost), `scripts/words-loaded.baseline.json` (`since.price`),
   `tests/fixtures/builds/pricing-character.xml` (new), `tests/fixtures/pieces/pricing-run`, its three test files (new)]
-- produces: [C-64; `/pob2:pricing`]
+- produces: [C-64; `/ideal-umbrella:pricing`]
 - acceptance: [AC-W155]
 - milestone: M-30
 - summary: The piece (a16 §16). As built (WL:7805–7822, :7855–7884, :7913–7951): §2.3's notice, header, league, rates,
@@ -266,17 +266,17 @@ that ends a piece run, the resume; slice 03) and WU-166 (the fetch line in its s
 
 **How they're run:** as slice 05 §6 says (a16 §20; choice G, HG-38, HG-39): after M-30 merges, in a `--plugin-dir`
 session with the server rebuilt and reconnected, each run started from a request in a player's words, every step
-asked of a `pob2:` type, each character read from the builds folder by the name the user gives and checked unchanged
+asked of a `ideal-umbrella:` type, each character read from the builds folder by the name the user gives and checked unchanged
 by sha1 against its copy in `~/pob2-real-cases/`. **Offline, the user naming the rung** (a16 §20): a trade run only
 with the user's approval, announced, one client, at the server's pace (`CLAUDE.md`).
 
 1. **ResurrectForbidden, offline.** A request such as "what is my gear worth? my build is ResurrectForbidden" starts
-   `/pob2:pricing`. Expected: the read and its questions as slice 05 §6's case 1 (the main skill asked; no Spirit
+   `/ideal-umbrella:pricing`. Expected: the read and its questions as slice 05 §6's case 1 (the main skill asked; no Spirit
    question, since pricing measures the file as read); no notice and `maxSearches` 0; the runner asks for the rung
    after the read (level 100, in the endgame); the step's measure-only compile with `measure_as` (the stage unplaced),
    every entry `unavailable` with the note `offline run`, `league` null, no rates, no upgrades and no `upgrades.json`;
    the stage placed on the rung the user named, renamed to its id with `variant`, `ascendancyPoints` and
-   `variantBasis`; `prices.md`'s `Place: <the rung>, the user's word.`; `pob2-check-run` passes; status `completed`.
+   `variantBasis`; `prices.md`'s `Place: <the rung>, the user's word.`; `ideal-umbrella-check-run` passes; status `completed`.
 2. **CullTheConquerer, offline.** As case 1, a request such as "price my build CullTheConquerer"; level 70, in the
    endgame. Its `importLeague` is Forbidden Rites, which an online run would price in when trade lists it.
 3. **An online run, only with the user's approval.** The notice first, with its bound counted from the read stage

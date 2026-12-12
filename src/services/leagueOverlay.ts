@@ -3,7 +3,7 @@
  * before our pin knows them, from the sidecars `league-digest.mjs` writes beside each digest (`<slug>.overlay.json`,
  * Appendix A.11).
  *
- * - **The league folder**, `<stateDir>/league/` (C-16), where `pob2-league-digest` makes a running league's digest and
+ * - **The league folder**, `<stateDir>/league/` (C-16), where `ideal-umbrella-league-digest` makes a running league's digest and
  *   sidecar on the user's side; `guide_run {new_run}` names it (C-50), so the runner never resolves it in Bash.
  * - **The sidecar list**, read in Node because headless PoB can't list a folder (`NewFileSearch` is a stub,
  *   `HeadlessWrapper.lua`:83): every `*.overlay.json` in the committed `data/league/` and the league folder, a committed

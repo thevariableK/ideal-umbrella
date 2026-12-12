@@ -7,11 +7,11 @@
  *   `data/league/rune-slots.json`, lines (bonded and split) and `statOrder`s (the pin's for a known line, a fresh one
  *   above the pin's largest, fixed by the text, for any other); a unique's ranges; the entries it can't add, listed.
  * - `--reflag` reports the sidecar's entries the pin now defines (retired).
- * - `pob2-league-digest --running --out <league folder>`, in a temporary plugin layout (the game-knowledge scripts and a
+ * - `ideal-umbrella-league-digest --running --out <league folder>`, in a temporary plugin layout (the game-knowledge scripts and a
  *   `data/league/` of the test's): nothing read when the newest running digest records its end; the homepage read once a
  *   UTC day when the newest records none; each running league without a digest fetched at D-497's pace (serial, 3 s
  *   apart, no cookie) into the league folder, with its sidecar and pages there, and nothing written elsewhere.
- * - A user-side digest reaches `pob2-run-log init` (the log's `digest` and `leagueFolder`) and the header's `digests:`
+ * - A user-side digest reaches `ideal-umbrella-run-log init` (the log's `digest` and `leagueFolder`) and the header's `digests:`
  *   line; `resume` reads the folder from the log; `leagues.mjs --league` prints the same; a committed digest wins.
  * - The server's sidecar list (`src/services/leagueOverlay.ts`): a committed sidecar replaces a user-side one of the same
  *   name; the list's key moves with a file's time; a stage's overlay names, the retired ones left out.
@@ -212,7 +212,7 @@ function running(l: ReturnType<typeof layout>, now = FIXTURE_NOW) {
   return { ...r, requests: entries.filter((e) => e.url).map((e) => e.url as string), headers: entries.filter((e) => e.url).map((e) => e.headers), waits: entries.filter((e) => e.wait !== undefined).map((e) => e.wait as number) };
 }
 
-describe('AC-W159: pob2-league-digest --running --out <league folder> (D-523)', () => {
+describe('AC-W159: ideal-umbrella-league-digest --running --out <league folder> (D-523)', () => {
   it('reads nothing when the newest running digest records its end', () => {
     const l = layout({ 'embers-of-tarn.md': EMBERS_LINE });
     const r = running(l);
@@ -238,7 +238,7 @@ describe('AC-W159: pob2-league-digest --running --out <league folder> (D-523)', 
     expect(r.waits).toEqual([3000, 3000, 3000, 3000]);
     for (const h of r.headers) {
       expect(Object.keys(h).sort()).toEqual(['Accept', 'User-Agent']);
-      expect(h['User-Agent']).toMatch(/^pob2-mcp-server\//);
+      expect(h['User-Agent']).toMatch(/^ideal-umbrella\//);
     }
     expect(fs.readdirSync(l.league).sort()).toEqual(['embers-of-tarn.md', 'embers-of-tarn.overlay.json', 'pages', 'saltmarsh-rites.md', 'saltmarsh-rites.overlay.json']);
     expect(fs.readdirSync(path.join(l.league, 'pages')).sort()).toEqual(['Embers_of_Tarn_gems.html', 'Embers_of_Tarn_items.html', 'Embers_of_Tarn_uniques.html', 'Saltmarsh_Rites_items.html', 'home.html']);
@@ -325,16 +325,16 @@ describe('AC-W159: pob2-league-digest --running --out <league folder> (D-523)', 
 
   it('offline nothing runs it: the runner says the new league\'s items aren\'t in the committed data (start.md)', () => {
     const start = fs.readFileSync(path.join(REPO, 'skills', 'build-guide', 'references', 'start.md'), 'utf8').replace(/\s+/g, ' ');
-    expect(start).toContain('online and not under `--test`, run `pob2-league-digest --running --out <leagueFolder>`');
+    expect(start).toContain('online and not under `--test`, run `ideal-umbrella-league-digest --running --out <leagueFolder>`');
     expect(start).toContain("Offline, nothing is fetched: say once that a new league's items aren't in the committed data.");
   });
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-// bin/pob2-league-digest: the runner's command runs --running alone, into a league folder outside the plugin root
+// bin/ideal-umbrella-league-digest: the runner's command runs --running alone, into a league folder outside the plugin root
 
-describe('AC-W159: bin/pob2-league-digest runs --running --out <league folder> only (D-523)', () => {
-  const BIN = path.join(REPO, 'bin', 'pob2-league-digest');
+describe('AC-W159: bin/ideal-umbrella-league-digest runs --running --out <league folder> only (D-523)', () => {
+  const BIN = path.join(REPO, 'bin', 'ideal-umbrella-league-digest');
   const bin = (args: string[], env: Record<string, string> = {}) => {
     const r = spawnSync(BIN, args, { cwd: TMP, env: { PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`, LANG: 'C', NODE_OPTIONS: `--import ${pathToFileURL(NO_NETWORK).href}`, ...env }, encoding: 'utf8', timeout: 60000 });
     return { code: r.status, stdout: r.stdout, stderr: r.stderr };
@@ -347,7 +347,7 @@ describe('AC-W159: bin/pob2-league-digest runs --running --out <league folder> o
     for (const args of [['Embers_of_Tarn'], ['--reflag', 'runes-of-aldur'], ['Embers_of_Tarn', '--from', d], ['Embers_of_Tarn', '--save', d], ['--running', '--out', league, '--pin-names', path.join(LEAGUE_FIXTURES, 'pin-names.json')], ['--running'], ['--out', league, '--running'], []]) {
       const r = bin(args);
       expect({ args, code: r.code }).toEqual({ args, code: 2 });
-      expect(r.stderr).toContain('pob2-league-digest runs --running --out <league folder> only');
+      expect(r.stderr).toContain('ideal-umbrella-league-digest runs --running --out <league folder> only');
     }
   });
 

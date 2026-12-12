@@ -31,7 +31,7 @@ describe('BuildHandlers', () => {
       buildService: mockBuildService,
       treeService: mockTreeService,
       pobDirectory: '/test/pob',
-      stateDir: '/test/state/pob2-mcp',
+      stateDir: '/test/state/ideal-umbrella',
       getLuaClient: () => null,
       ensureLuaClient: async () => {},
     };

@@ -123,8 +123,8 @@ Citations are in [recon §4, §8](../recon.md) and [grounding/ctx-lua.md](../gro
 
 **WU-20 checklist.** Each item is recorded pass or fail, with a note.
 
-1. `mise trust && mise run setup` in `~/projects/pob2-mcp`, then the D-16 `claude mcp add` command. In a
-   new Claude Code session, `/mcp` shows `pob2` connected, with 76 tools.
+1. `mise trust && mise run setup` in `~/projects/ideal-umbrella`, then the D-16 `claude mcp add` command. In a
+   new Claude Code session, `/mcp` shows `ideal-umbrella` connected, with 76 tools.
 2. "Load my Grenadator build": `lua_load_build` reports `Build: Grenadator`, and its Life matches the
    `<PlayerStat stat="Life">` value in the live file at that moment.
 3. `find_upgrades` for `Body Armour` with a budget in exalted and defaults otherwise returns ranked
@@ -242,7 +242,7 @@ Citations are in [recon §4, §8](../recon.md) and [grounding/ctx-lua.md](../gro
   - `POESESSID` (with the `.env` location and the link fallback);
   - `POE_LEAGUE` (with the D-20 rule);
   - `POB_DIRECTORY` (with a WSL example);
-  - the state-dir path `~/.local/state/pob2-mcp`;
+  - the state-dir path `~/.local/state/ideal-umbrella`;
   - `POE_TRADE_DISABLED`, `POE_NINJA_DISABLED`;
   - the sentence `This product isn't affiliated with or endorsed by Grinding Gear Games in any way.`
 

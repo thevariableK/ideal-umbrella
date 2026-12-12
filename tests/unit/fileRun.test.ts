@@ -1,5 +1,5 @@
 /**
- * Amendment 16's M-30, WU-164 (D-522, D-518, D-512; §18, §14, §15, §16, §17): a guide from a PoB file, `/pob2:build-guide`
+ * Amendment 16's M-30, WU-164 (D-522, D-518, D-512; §18, §14, §15, §16, §17): a guide from a PoB file, `/ideal-umbrella:build-guide`
  * from the player's own build, each script spawned as a real `node` process with an explicit env and the test clock
  * (`BUILD_GUIDE_TEST_NOW`, `tests/helpers/runningDigests.ts`'s `TEST_NOW`), on two committed fixture file runs (offline)
  * built on the real path: the importer fixture (`tests/fixtures/builds/imported-character.xml`) read by
@@ -196,7 +196,7 @@ describe("AC-W156 (WU-164, §12): a build the user names is matched against list
   }
 
   it("states the rule: equal names, case and .xml ignored; none or several asked about with the closest names, each with its folder; never a guess", () => {
-    expect(RULE).toContain('**A build the user names** is matched against `mcp__pob2__list_builds`: the file whose name, without its folder, equals the name the user gave, case and `.xml` ignored, is the build. When no file matches, or several do (one name in two folders), list the closest names, each with its folder, and ask which; never guess.');
+    expect(RULE).toContain('**A build the user names** is matched against `mcp__ideal-umbrella__list_builds`: the file whose name, without its folder, equals the name the user gave, case and `.xml` ignored, is the build. When no file matches, or several do (one name in two folders), list the closest names, each with its folder, and ask which; never guess.');
   });
 
   it("on list_builds' real reply: one match is the build; a name in two folders, or none, is asked about with the closest names", async () => {

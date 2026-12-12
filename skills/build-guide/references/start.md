@@ -5,9 +5,9 @@ in its order before any agent runs. A resume of an earlier run has its own order
 
 ## The invocation and the brief
 
-`/pob2:build-guide <free text> [--offline [--test <path>]] [--no-ninja]`. The free text is the **brief**: what the
-user wants, in their words. The fixed roll `/pob2:build-guide <ascendancy> <skill>` still works, multi-word names
-quoted (`/pob2:build-guide Titan "Blood Hunt"`): it is the brief `{ascendancy, skill}`. Multi-word names are
+`/ideal-umbrella:build-guide <free text> [--offline [--test <path>]] [--no-ninja]`. The free text is the **brief**: what the
+user wants, in their words. The fixed roll `/ideal-umbrella:build-guide <ascendancy> <skill>` still works, multi-word names
+quoted (`/ideal-umbrella:build-guide Titan "Blood Hunt"`): it is the brief `{ascendancy, skill}`. Multi-word names are
 quoted, and an unquoted brief the gem lookup finds whole, such as `Blood Hunt`, is one name, a skill, so it
 isn't a fixed roll. Counted so, a brief of exactly two names and nothing else is the fixed roll: the first is
 always `ascendancy` and the second always `skill`, whatever the lookups find (D-343).
@@ -17,7 +17,7 @@ always `ascendancy` and the second always `skill`, whatever the lookups find (D-
   without `--offline` it is refused (`testConfig: "refused"`), ignored, and you ask the user at every
   gate (D-157). No `--test`: `testConfig: "none"`.
 - `--no-ninja` (D-333): the run calls no tool in group `ninja`, whose one tool is
-  `mcp__pob2__get_currency_rates`. Tell every pricing step, the D1 gate included, to price without currency
+  `mcp__ideal-umbrella__get_currency_rates`. Tell every pricing step, the D1 gate included, to price without currency
   rates, so totals in divines are `unverified` (`skills/pricing/references/pricing.md`). The run log records it as `noNinja`
   (D-412, D-420), and you read it there for every pricing step, never from memory: a compaction may drop it.
 - `--resume <run folder>` and `--campaign <run folder> <id>` (D-415) go on with an earlier run instead of starting
@@ -59,9 +59,9 @@ text doesn't give, and never invent one:
 
 1. **Brief check** (D-238, D-285). Check each field that names an ascendancy or a skill, as a roll is
    checked:
-   - `ascendancy`: call `mcp__pob2__get_classes`. The ascendancy must be listed (case-insensitive). Note its
+   - `ascendancy`: call `mcp__ideal-umbrella__get_classes`. The ascendancy must be listed (case-insensitive). Note its
      class.
-   - `skill`: call `mcp__pob2__lookup_game_data {mode: "gem", query: <skill>}`. A result headed `## <skill>`
+   - `skill`: call `mcp__ideal-umbrella__lookup_game_data {mode: "gem", query: <skill>}`. A result headed `## <skill>`
      (case-insensitive) must say `Kind: active`, or `Kind: minion skill` when no active gem has the name and
      exactly one summon casts it: count the distinct `<gem>`s that the `Cast by: <minion> (summoned by <gem>)`
      lines name across all the name's results, since one summon may print several lines (D-379). Note that
@@ -72,16 +72,16 @@ text doesn't give, and never invent one:
      or a minion skill that passes as above, goes in `skill`. An item or mechanic (Melting Maelstrom, block)
      isn't a gem: it goes in `around`, and a gem-lookup miss never stops it. Only a name the user gives as the
      build's skill, which the lookup misses, fails here. The fixed roll's second name is always `skill`, so
-     there a support gem fails: `/pob2:build-guide Pathfinder Fork` stops with "Fork is a support gem".
-   - both, once each passes: **the ascendancy lock** (D-342). Call `mcp__pob2__search_tree_nodes {query:
-     "Grants Skill: <skill>"}` and `mcp__pob2__lookup_game_data {mode: "mechanic", query: "<skill>", kind:
+     there a support gem fails: `/ideal-umbrella:build-guide Pathfinder Fork` stops with "Fork is a support gem".
+   - both, once each passes: **the ascendancy lock** (D-342). Call `mcp__ideal-umbrella__search_tree_nodes {query:
+     "Grants Skill: <skill>"}` and `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: "<skill>", kind:
      "unique"}`. The ascendancy can't use the skill, and the check fails, when a node grants it (its stats
      list `Grants Skill: <skill>`), every such node is an ascendancy node (an `Ascendancy: <name>` line), none
      of them the brief's ascendancy, and no unique has a line `Grants Skill: <skill>` or `Grants Skill: Level
      (<range>) <skill>`. A minion skill's lock runs on it and again on its summon; both must pass (D-379).
    - On a failure, **stop**: list the closest valid names from those results, and say how to re-run.
-     Ascendancies come from `mcp__pob2__get_classes`. For the skill, quote the names the lookup gave: when
-     nothing matched, `mcp__pob2__lookup_game_data` says "Nothing matched …", then lists up to 5 names under
+     Ascendancies come from `mcp__ideal-umbrella__get_classes`. For the skill, quote the names the lookup gave: when
+     nothing matched, `mcp__ideal-umbrella__lookup_game_data` says "Nothing matched …", then lists up to 5 names under
      `Closest active gem names (…):` and up to 3 under `Closest support gem names (…):`, each line
      `- <name> (active|support)` (D-258, D-258a). Quote the active names, in its order: only an active gem,
      or a command one summon's minion casts, is a valid roll. When it matched only other gems, quote those
@@ -92,20 +92,20 @@ text doesn't give, and never invent one:
    - Use the names exactly as the tools gave them from here on. A build's `roll`,
      `{className, ascendancy, skill}`, is set only at the verification gate, from the card the user
      finalizes (D-286): one build per finalized card (D-411, D-412).
-2. **Run folder.** Call `mcp__pob2__guide_run {new_run: <slug>}`, the slug from the brief
+2. **Run folder.** Call `mcp__ideal-umbrella__guide_run {new_run: <slug>}`, the slug from the brief
    (`skills/build-guide/references/run-folder.md`: `titan-blood-hunt`, `titan-open`, `open-<first playstyle tag>`). Keep its
    absolute path (`runFolder`), its root-relative path (`runFolderRel`), `loadedBuildUnsaved` and `leagueFolder`, the
    server's league folder (never resolve it yourself, D-523). The card finalized later goes in the run log, not in the
-   folder name. **The new league's items** (D-523): online and not under `--test`, run `pob2-league-digest --running
+   folder name. **The new league's items** (D-523): online and not under `--test`, run `ideal-umbrella-league-digest --running
    --out <leagueFolder>`. When no running league has a digest, or the newest records no end, it reads poe2db's
    homepage (at most once a UTC day) and makes each running league's missing digest and its sidecar there, whose
    socketables and uniques the server measures from poe2db's lines; name once each league its output says still has
    none. Offline, nothing is fetched: say once that a new league's items aren't in the committed data.
-3. **Run log.** Check the test config if one was given with `--offline`: `pob2-run-log
+3. **Run log.** Check the test config if one was given with `--offline`: `ideal-umbrella-run-log
    <runFolder> test-config <path>`. A file that can't be read or isn't the documented shape is refused, and the run stops: write
    `run-log.json` with `testConfig: "refused"` and `status: "stopped"`, finish (`skills/build-guide/SKILL.md` §8), and give the reason in your reply (`skills/build-guide/references/offline-and-test.md`).
    Otherwise write `run-log.json` with `status: "running"`, the mode, `testConfig`, `noNinja` (`true` with
-   `--no-ninja`, else `false`), `leagueFolder` (step 2's) and the parsed brief; no build yet. Either first write is `pob2-run-log <runFolder>
+   `--no-ninja`, else `false`), `leagueFolder` (step 2's) and the parsed brief; no build yet. Either first write is `ideal-umbrella-run-log <runFolder>
    init`, with `noNinja` always (`init` refuses an entry without it), never Write (`skills/build-guide/references/run-log.md`).
 4. **Unsaved build** (D-210). If `loadedBuildUnsaved` is `true`, ask the user before the first compile:
    proceed (the loaded build's unsaved changes will be discarded) or stop (the run ends `stopped`). In
@@ -114,7 +114,7 @@ text doesn't give, and never invent one:
    first: line 3 of each running league's digest, the latest start first (its section, fetch date and league dates),
    so a stale digest shows, or `No running league has a league digest: what is new in it isn't in the committed
    data.`; and each `<file> records no league dates: re-run its digest script`, once. A league runs from its start
-   until its end, if one is recorded; `pob2-run-log` applies that rule, never you. Keep its `digests:` line, the
+   until its end, if one is recorded; `ideal-umbrella-run-log` applies that rule, never you. Keep its `digests:` line, the
    running digests' paths: every R1a and researcher Q header copies it as `digests`
    (`skills/build-guide/references/task-header.md`); after a compaction,
    `node <root>/skills/game-knowledge/scripts/leagues.mjs --league <leagueFolder>` prints the same lines, unless a
@@ -131,18 +131,18 @@ in your reply, as for a refused test config (`stopped: the Agent tool isn't avai
 
 ## Resuming a run (`--resume`, `--campaign`; D-415)
 
-`/pob2:build-guide --resume <run folder> [--no-ninja]` goes on with an earlier run in a later session, in
-that run's own folder (D-153 as D-415 amends it); `/pob2:build-guide --campaign <run folder> <id>` resumes it and
+`/ideal-umbrella:build-guide --resume <run folder> [--no-ninja]` goes on with an earlier run in a later session, in
+that run's own folder (D-153 as D-415 amends it); `/ideal-umbrella:build-guide --campaign <run folder> <id>` resumes it and
 answers `campaign:<id>` at the resume's verification visit. The run folder is absolute, or relative to the guides
 root (`<slug>/<YYYY-MM-DD>-<n>`). A resume has no brief: the brief is in the run log, and the brief check doesn't
 run again. In this order:
 
-1. **The folder.** Call `mcp__pob2__guide_run {resume: <run folder>}`. It makes no engine call and writes
+1. **The folder.** Call `mcp__ideal-umbrella__guide_run {resume: <run folder>}`. It makes no engine call and writes
    nothing; it refuses a folder with no `run-log.json`, and replies `Resuming run folder <abs>`, `runFolderRel:
    <rel>` and `loadedBuildUnsaved: …` (`skills/build-guide/references/run-folder.md`). Keep the three as for a new run.
 2. **A schema-3 log** (a run from before amendment 9: `"schemaVersion": 3` in `run-log.json`, `head -3`):
-   `pob2-run-log <runFolder> migrate`, which rewrites it as schema 4, its build at the root (`folder: "."`).
-3. **The resume entry:** `pob2-run-log <runFolder> resume` with `{"noNinja": <this session's --no-ninja>}`. It
+   `ideal-umbrella-run-log <runFolder> migrate`, which rewrites it as schema 4, its build at the root (`folder: "."`).
+3. **The resume entry:** `ideal-umbrella-run-log <runFolder> resume` with `{"noNinja": <this session's --no-ninja>}`. It
    records the session (the pin's commit, the running digests, those in the league folder `init` recorded too, the
    lists' lengths) and sets `status` `running`. Pricing
    starts afresh in the new session: a stop in an earlier session doesn't hold (D-415, `skills/pricing/references/pricing.md`).

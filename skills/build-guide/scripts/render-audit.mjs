@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // The build-guide audit render (slice 03 §7.8, as D-355 amends it).
 //
-//   pob2-render-audit <runFolder> [--build <card id>]
-//   pob2-render-audit <runFolder> --withdraw <card id>
-//   pob2-render-audit <runFolder> --source <source run folder> [--build <card id>]
+//   ideal-umbrella-render-audit <runFolder> [--build <card id>]
+//   ideal-umbrella-render-audit <runFolder> --withdraw <card id>
+//   ideal-umbrella-render-audit <runFolder> --source <source run folder> [--build <card id>]
 //
 // D-522: a writer run renders its source's build (run-log.mjs's `writerRenderTarget`) into its own audit.md.
 //
-// Amendment 16's M-30 (D-516): a piece run (`/pob2:compile`'s, `/pob2:pricing`'s or `/pob2:writer`'s, its log's `piece`)
+// Amendment 16's M-30 (D-516): a piece run (`/ideal-umbrella:compile`'s, `/ideal-umbrella:pricing`'s or `/ideal-umbrella:writer`'s, its log's `piece`)
 // keeps its one build at the folder's root, so the render takes it with no `--build`, as for schema 3; a file run's one
 // build is `--build file`, beside the card ids.
 //
@@ -342,8 +342,8 @@ export async function loadAuditInputs(runFolder, build, source = null) {
   if (build !== undefined && log.schemaVersion !== 4) throw new Error('--build is schema 4\'s (amendment 9); this run log is schema 3');
   // D-516: a piece run (its log's `piece`) keeps its one build at the folder's root, as a schema-3 run did: no --build.
   const piece = PIECES.includes(log.piece);
-  if (piece && build !== undefined) throw new Error(`a ${log.piece} run keeps its one build at the folder's root: pob2-render-audit <runFolder>, with no --build (D-516)`);
-  if (build === undefined && log.schemaVersion === 4 && !piece) throw new Error('a schema-4 run holds one folder per build: pob2-render-audit <runFolder> --build <card id> (D-412)');
+  if (piece && build !== undefined) throw new Error(`a ${log.piece} run keeps its one build at the folder's root: ideal-umbrella-render-audit <runFolder>, with no --build (D-516)`);
+  if (build === undefined && log.schemaVersion === 4 && !piece) throw new Error('a schema-4 run holds one folder per build: ideal-umbrella-render-audit <runFolder> --build <card id> (D-412)');
   const entryOf = build === undefined ? null : list(log.builds).find((b) => b.id === build);
   if (build !== undefined && !entryOf) throw new Error(`run-log.json has no build ${build}; builds[] holds ${list(log.builds).map((b) => b.id).join(', ') || 'none'}`);
   const folder = entryOf && entryOf.folder !== '.' ? `${entryOf.folder}/` : '';
@@ -844,7 +844,7 @@ export async function withdraw(runFolder, id) {
   }
   const entry = list(log.builds).find((b) => b.id === id);
   if (!entry) throw new Error(`run-log.json has no build ${id}; builds[] holds ${list(log.builds).map((b) => b.id).join(', ') || 'none'}`);
-  if (!list(log.answerChanges).some((x) => x.concept === id)) throw new Error(`${id} has no answer change; --withdraw removes the guide route's files of a build whose design gate's accept changed to the PoB file only after F1 (pob2-run-log <runFolder> answer-change '<json>', D-480)`);
+  if (!list(log.answerChanges).some((x) => x.concept === id)) throw new Error(`${id} has no answer change; --withdraw removes the guide route's files of a build whose design gate's accept changed to the PoB file only after F1 (ideal-umbrella-run-log <runFolder> answer-change '<json>', D-480)`);
   const folder = entry.folder === '.' ? '' : `${entry.folder}/`;
   const files = ['audit.md', 'guide.md'].map((f) => `${folder}${f}`).filter((rel) => fs.existsSync(path.join(runFolder, ...rel.split('/'))));
   const { writeLog } = await import('./run-log.mjs');

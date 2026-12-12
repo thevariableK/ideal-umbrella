@@ -1,7 +1,7 @@
 /**
  * WU-160 (D-517): a temp layout for `plan_from_build`'s tests: a builds folder holding the reader's fixtures, a guides
  * folder, and `run(n)`, which makes a run folder `compile/2026-12-01-<n>` holding a `run-log.json` (as `guide_run
- * {new_run}` and `pob2-run-log init` leave one), and the in-process server over them, with no engine (kind `none`: a
+ * {new_run}` and `ideal-umbrella-run-log init` leave one), and the in-process server over them, with no engine (kind `none`: a
  * spawn would be a bug).
  */
 import crypto from 'crypto';

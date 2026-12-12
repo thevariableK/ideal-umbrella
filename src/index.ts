@@ -21,7 +21,7 @@ import { packageRoot } from "./utils/packageRoot.js";
  * The entry's path defaults (C-7, D-16, C-16, C-34):
  * - `pobDirectory` = `POB_DIRECTORY`, else `Path of Building (PoE2)/Builds` in `documentsDir` (`~/Documents`,
  *   or on Windows wherever the Documents folder is, which OneDrive can move);
- * - `stateDir` = `$XDG_STATE_HOME/pob2-mcp`, else `~/.local/state/pob2-mcp`;
+ * - `stateDir` = `$XDG_STATE_HOME/ideal-umbrella`, else `~/.local/state/ideal-umbrella`;
  * - `guidesDirectory` = `POB_GUIDES_DIRECTORY`, else `Guides` beside the builds folder (D-154).
  * An empty value counts as unset. Nothing is created here.
  */
@@ -37,7 +37,7 @@ export function entryDefaults(
   const guidesDirectory = env.POB_GUIDES_DIRECTORY
     ? env.POB_GUIDES_DIRECTORY
     : defaultGuidesDirectory(pobDirectory);
-  return { pobDirectory, stateDir: path.join(stateHome, "pob2-mcp"), guidesDirectory };
+  return { pobDirectory, stateDir: path.join(stateHome, "ideal-umbrella"), guidesDirectory };
 }
 
 /**

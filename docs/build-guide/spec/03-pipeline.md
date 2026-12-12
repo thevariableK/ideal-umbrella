@@ -83,7 +83,7 @@ slice fixes the contracts and required behaviours, not the prose of prompts.
     refused by the compile (D-384), locked nodes refused (D-383), and a Distilled Emotion priced from the
     exchange (D-387).
 
-  The registration names the server `pob2` (stab D-16), so allowlists name `mcp__pob2__<tool>`.
+  The registration names the server `ideal-umbrella` (stab D-16), so allowlists name `mcp__ideal-umbrella__<tool>`.
 - **Tool groups** (stab C-1): `POE_TRADE_DISABLED=true` hides group `trade` and `POE_NINJA_DISABLED=true`
   hides group `ninja`, so in M-12 the price tools don't exist for anyone. Group `ninja` holds only
   `get_currency_rates`: D-335 withdrew the poe.ninja tools (C-54).
@@ -95,11 +95,11 @@ slice fixes the contracts and required behaviours, not the prose of prompts.
 ## 2. Run folder layout and file ownership (C-34 inside a run; C-36)
 
 > **Note (amendment 16, D-516, D-522; M-30).** Since M-30 (skill revision 16, C-61) a piece run has a folder of its
-> own, `Guides/<piece>/<date>-<n>/` for `/pob2:compile`, `/pob2:pricing` and `/pob2:writer` (`guide_run {new_run:
+> own, `Guides/<piece>/<date>-<n>/` for `/ideal-umbrella:compile`, `/ideal-umbrella:pricing` and `/ideal-umbrella:writer` (`guide_run {new_run:
 > "<piece>"}`), its files at the folder's root with no `builds/` (a16 Appendix A.6's lists; `PIECE_FILES`,
 > `skills/build-guide/scripts/check-run.mjs`:378). As built, a compile run with a better round also holds F1's
 > `final-build.xml` and `readback.json` at its root, a departure from A.6 (the coordinator's call). A run from a
-> player's file, `/pob2:build-guide` on a builds-folder name or an import code (D-522), has the slug `file`: the
+> player's file, `/ideal-umbrella:build-guide` on a builds-folder name or an import code (D-522), has the slug `file`: the
 > reader's and the measure's files at its root (`source.xml`, `read.json`, `plan.json`, `compile-record.json`,
 > `compiled-build.xml`, `measure.md`, `dossier.md`, `cards/file.md`) and its one build in `builds/file/` (D-412's
 > layout), named `file` where a pipeline run names a card. The pieces' files are in slices 05, 06 and 07
@@ -164,14 +164,14 @@ writes into an earlier run's (D-153). (Before WU-57 the slug was the roll's `<as
 
 ## 3. The skill and its runner (O1; D-152, D-267)
 
-> **Note (amendment 16, D-516, D-522, D-523; M-30).** Since M-30 `/pob2:build-guide` starts from a brief or from a
+> **Note (amendment 16, D-516, D-522, D-523; M-30).** Since M-30 `/ideal-umbrella:build-guide` starts from a brief or from a
 > player's own PoB file (D-522; its description quotes "a build guide for my build MyCharacter123", choice F): a build
 > the user names is matched against `list_builds`, and the closest names are listed and asked about when none or
 > several match, never guessed (§5.2's note on the file run). Its `SKILL.md` is 323 lines, under the user's 325
-> (AC-W144). At a run's start, online and not under `--test`, the runner runs `pob2-league-digest --running --out
+> (AC-W144). At a run's start, online and not under `--test`, the runner runs `ideal-umbrella-league-digest --running --out
 > <leagueFolder>`, the folder from `guide_run {new_run}`'s reply (D-523; slice 04,
 > [`04-game-knowledge.md`](04-game-knowledge.md)), which `runner-rules.md`'s Bash list and write rule name. The
-> compaction reminder (`scripts/compact-reminder.sh`, D-420) is worded for any pob2 run with a `run-log.json` in
+> compaction reminder (`scripts/compact-reminder.sh`, D-420) is worded for any ideal-umbrella run with a `run-log.json` in
 > progress, whose runner re-reads that command's `SKILL.md` (D-516). The three new commands are slices 05, 06 and
 > 07's.
 
@@ -272,7 +272,7 @@ verifiers' reports and runs the run checker. The agents research, design, compil
   available when the first agent step is due, the run stops there with `status: "stopped"` and no
   `stages[]` entry, the reason in the reply (no run-log field holds it, as for a refused test config).
 - **FR-W3 (one coordinator; C-36 as corrected by D-231; D-130, D-112).** During a run the runner calls no
-  `pob2` tool except `get_classes` and `lookup_game_data` for the roll check (with `search_tree_nodes` for
+  `ideal-umbrella` tool except `get_classes` and `lookup_game_data` for the roll check (with `search_tree_nodes` for
   the ascendancy lock of a brief naming both an ascendancy and a skill, D-342) and `guide_run {new_run}`.
   **Amended by D-390 (v1.6; built, WU-82):** at a gate it also calls `lookup_game_data`, `search_tree_nodes`
   and `check_model_coverage` to answer the user's questions; it still makes no compile, engine-changing or
@@ -430,7 +430,7 @@ there are no poe.ninja tools beyond the currency rates", in `SKILL.md` and in th
 coordinator's definitions. Since WU-70 (D-356), every definition says to batch independent read-only
 calls in one turn, and the coordinator's to read the plan and the record through `guide_run`'s views.
 
-**Tool sets** (server `pob2`):
+**Tool sets** (server `ideal-umbrella`):
 - **L, lookups:** `lookup_game_data`, `check_model_coverage`, `search_tree_nodes`, `list_gems`,
   `get_classes`.
 - **B, build reads:** `lua_get_stats`, `lua_get_build_info`, `lua_get_tree`, `get_equipped_items`,
@@ -450,7 +450,7 @@ calls in one turn, and the coordinator's to read the plan and the record through
 the V4 verifiers and the coordinator. Engine-mutating calls and all trade calls are made only by the
 coordinator, and so is every poe.ninja call (`get_currency_rates`, D-335).
 
-| Type | Runs | File tools | `pob2` tools | Web |
+| Type | Runs | File tools | `ideal-umbrella` tools | Web |
 |---|---|---|---|---|
 | `build-guide-researcher` | R1a; since WU-82 (D-390), a gate's research question step | Read, Glob, Grep, Write | ⊆ L | WebSearch, WebFetch |
 | `build-guide-coordinator` | R1a-assemble (since WU-57, D-287), R1b, R1b-assemble, D1, D1-gate, D2, D2-gate (with the final compile); since WU-70 (D-356), `D1-build` and `D1-finish` in place of D1; since WU-82 (D-390), a gate question step about a compiled build | Read, Glob, Grep, Write, Edit | ⊆ L ∪ B ∪ C ∪ P | WebSearch, WebFetch |
@@ -469,7 +469,7 @@ ToolSearch, so ToolSearch joins no row.
 - **R-2.** Each type's tools are a subset of its row above.
 - **R-3.** Only `build-guide-coordinator` names a tool in C or P: only the coordinator compiles and prices
   (D-130, D-178), and only it calls poe.ninja (`get_currency_rates`, D-335).
-- **R-4.** No definition names Bash, Agent, Skill, Workflow or NotebookEdit, or any `pob2` tool outside
+- **R-4.** No definition names Bash, Agent, Skill, Workflow or NotebookEdit, or any `ideal-umbrella` tool outside
   L ∪ B ∪ C ∪ P. So no `mutate`, `lifecycle` or other `load`
   tool and no file-writing tool: the plan is the source of truth and the compiler builds from it (D-113,
   D-155); the compiled build stays loaded for B's reads (D-191). **Amended by D-372 (v1.6; built, WU-75):**
@@ -492,7 +492,7 @@ ToolSearch, so ToolSearch joins no row.
 
 > **Note (amendment 16, D-507; M-29).** Since M-29 R1a's and a researcher Q's header carries `digests`, the running
 > league digests' paths, newest first (the latest start first), root-relative (a user-side digest's absolute, from
-> M-30), copied verbatim from the `digests:` line `pob2-run-log`'s `init` or `resume` printed, `[]` when no running
+> M-30), copied verbatim from the `digests:` line `ideal-umbrella-run-log`'s `init` or `resume` printed, `[]` when no running
 > league has one (`skills/build-guide/references/task-header.md`, its `digests` row; a16 Appendix A.2). The step reads
 > those digests and no other: each head whole, newest first, the bodies by Grep. Neither the runner nor the agent picks
 > a digest itself. The rule is game knowledge's, in slice 04 ([`04-game-knowledge.md`](04-game-knowledge.md), §2.3)
@@ -501,7 +501,7 @@ ToolSearch, so ToolSearch joins no row.
 > **Note (amendment 16, D-516, D-520, D-521, D-522; M-30).** From skill revision 16 the header also carries: `scope`
 > `better` (the better round on a player's read character, D-521) or `ladder` (a file run's rungs designed around the
 > placed one, D-522) on D1's four steps; `concept: "file"` for a compile run's or a file run's one build;
-> `buildFolder: "."` for a piece run's root build; `source` for W1 in a `/pob2:writer` run, as built `{runFolder,
+> `buildFolder: "."` for a piece run's root build; `source` for W1 in a `/ideal-umbrella:writer` run, as built `{runFolder,
 > buildFolder}` (the source's absolute path and its build's folder), a departure from a16 Appendix A.2's "relative to
 > the guides root, and its build id" (slice 07, [`07-writer.md`](07-writer.md), §2.3); and on the pricing piece's
 > `price` and `place` steps `league`, `budget`, `rung` and `maxSearches`, stated in `price.md` only, A.2 not updated
@@ -542,17 +542,17 @@ no `pass` field (D-267).
 ### 5.2 The steps (D-267, D-268, D-272)
 
 > **Note (amendment 16, D-519, D-520, D-521, D-522; M-30).** The design rows below (6a to 9) also run outside this
-> pipeline since M-30: `/pob2:compile`'s better round runs D1-build, D1-tree, D1-finish and the D1 gate in the scope
+> pipeline since M-30: `/ideal-umbrella:compile`'s better round runs D1-build, D1-tree, D1-finish and the D1 gate in the scope
 > `better` on a player's read character, then its design gate and F1, in a run folder of its own (slice 05,
 > [`05-compile.md`](05-compile.md), §2.3). Each of the four stage references holds a `better` and a `ladder` section,
-> and stays build-guide's, read by path (a16 §21). The writer row (10) also runs in `/pob2:writer`, which writes a
+> and stays build-guide's, read by path (a16 §21). The writer row (10) also runs in `/ideal-umbrella:writer`, which writes a
 > finished build's guide from its source run into a folder of its own; the guide's rules W1 follows in every run are
 > slice 07's ([`07-writer.md`](07-writer.md)). The pricing these steps do reads the procedure at its new path, the
-> pricing piece's (slice 06, [`06-pricing.md`](06-pricing.md)). This slice shrinks to `/pob2:build-guide`'s order of
+> pricing piece's (slice 06, [`06-pricing.md`](06-pricing.md)). This slice shrinks to `/ideal-umbrella:build-guide`'s order of
 > calls as the pieces leave (a16 §21); it is folded at amendment 18 (D-506).
 
 > **Note (amendment 16, D-516, D-522; M-30).** **A run from a player's PoB file** (a "file run", a16 §18; the
-> runner's steps in `skills/build-guide/references/file-run.md`). `/pob2:build-guide <build name or import code>`, or a
+> runner's steps in `skills/build-guide/references/file-run.md`). `/ideal-umbrella:build-guide <build name or import code>`, or a
 > player's words asking for a guide to their own build ("a build guide for my build MyCharacter123"), starts it. The
 > brief gains `from` (the build's name as `list_builds` gave it, or `"import code"`; as built `init` refuses a `from`
 > that looks like an import code, WL:8015–8016), `better` and, as built, a third field, `campaign` (`false` only when
@@ -587,7 +587,7 @@ no `pass` field (D-267).
 > then D1 onward. Its criteria are AC-W144 (`SKILL.md` under 325 lines), AC-W156 and AC-W157
 > (`tests/static/fileRun.test.ts`, `tests/unit/fileRun.test.ts`; WU-164), on the fixtures `tests/fixtures/file-run`
 > (at the ladder's design gate) and `file-run-completed` (laid over it at test time), rebuilt on the real path from
-> the importer fixture (WL:8005–8010, :8029–8033). **WU-168's file-run case** (a16 §20, AC-W160): `/pob2:build-guide`
+> the importer fixture (WL:8005–8010, :8029–8033). **WU-168's file-run case** (a16 §20, AC-W160): `/ideal-umbrella:build-guide`
 > from ResurrectForbidden, started by a request such as "a build guide for my build ResurrectForbidden", to its design
 > gate. Expected: the read and the measure as slice 05 §6's case 1; the rung the user names, offline (the
 > coordinator's call: offline unless the user approves a trade run, the handoff's trade rule); the ladder's other two
@@ -1107,7 +1107,7 @@ V4 re-checks only `--changed`'s set. A revision's output is reported beside the 
 >   no concept; an `ask` checkpoint in a compile run (D-482); the scopes `better` and `ladder` on D1's four steps; the
 >   id `file` where a pipeline run carries a card id, a withdrawal's included;
 > - **a pricing stop ends a piece run** (D-444 amended): the run ends `stopped`, no `pricing` answer is logged in it,
->   and `/pob2:<piece> --resume <run folder>` after the lockout is the retry, the resume clearing the stop; a compile
+>   and `/ideal-umbrella:<piece> --resume <run folder>` after the lockout is the retry, the resume clearing the stop; a compile
 >   run that logged `place` or a D1 step is held to pricing's rules;
 > - a file run's brief fields `from`, `better` and `campaign`, its slug `file` (§5.2's note);
 > - `leagueFolder` (D-523), kept for `resume`.
@@ -1119,7 +1119,7 @@ V4 re-checks only `--changed`'s set. A revision's output is reported beside the 
 > round by pricing's too. As built, a piece run skips the slug-from-brief rule, the pipeline's lists and, but for a
 > compile run's better round, `checkFlow4`; a piece run cut before its first D1 gate is held to its log's revision
 > (`pieceHeld`). Rule names and messages don't change. The renders take a piece run's root build without `--build`,
-> and `pob2-run-log <runFolder> display design` serves a compile run's better round. AC-W145 to AC-W147 hold it
+> and `ideal-umbrella-run-log <runFolder> display design` serves a compile run's better round. AC-W145 to AC-W147 hold it
 > (`tests/unit/pieceRuns.test.ts`, `tests/static/pieceRuns.test.ts`; WU-159).
 
 Schema version 2. Only the runner writes it, as soon as the run folder exists, and rewrites it whole after
@@ -1311,7 +1311,7 @@ record of M-12 and M-14's runs.
 > [`04-game-knowledge.md`](04-game-knowledge.md). This section keeps the pipeline's use of the markers (the dossier's,
 > the research files' and the plan's, and the claim rules V4 checks); the checks on them stay in build-guide's checker
 > until amendment 16, and the V4 report form moves with review (amendment 17). This slice shrinks to
-> `/pob2:build-guide`'s order of calls as the pieces leave (a15 §9).
+> `/ideal-umbrella:build-guide`'s order of calls as the pieces leave (a15 §9).
 
 A claim carries one or more footnote markers `[^<id>]`. Each id has exactly one definition line:
 `[^<id>]: <kind> | <ref> [| accessed: YYYY-MM-DD] [| patch: <p>] [| confidence: H|M|L]`, where `kind` is
@@ -1501,9 +1501,9 @@ fills the brainstorm half (about 250–400 words); R1b fills the verification ha
 > **Note (amendment 15, D-503, D-504; M-28).** The pattern library is game knowledge's since M-28:
 > `skills/game-knowledge/references/patterns.md`, moved from the skill's `references/`, its text unchanged but for
 > paths (AC-W120); the heading above keeps its old place, as the history does (a15 §15). Its home and its readers
-> beyond the pipeline (`/pob2:game-knowledge`'s own runner, by "Supply by family" and "A rule changer") are in
+> beyond the pipeline (`/ideal-umbrella:game-knowledge`'s own runner, by "Supply by family" and "A rule changer") are in
 > slice 04, [`04-game-knowledge.md`](04-game-knowledge.md). This section keeps the pipeline's use of it (R1a's
-> researchers and D1-build read it at its new path) and its history. This slice shrinks to `/pob2:build-guide`'s
+> researchers and D1-build read it at its new path) and its history. This slice shrinks to `/ideal-umbrella:build-guide`'s
 > order of calls as the pieces leave (a15 §9).
 
 Built (WU-56, merge `2aca7b4`; D-290) from the ten pattern families of the work-log's "Off-meta builds
@@ -1596,7 +1596,7 @@ The render's conversion lives once, in `render-audit.mjs`, which the checker imp
 
 > **Note (amendment 16, D-512, D-518, D-522, D-523; M-30).** The guide's rules since M-30 are slice 07's
 > ([`07-writer.md`](07-writer.md), §2.3), wherever W1 writes a guide (this pipeline, a run from a player's file, or
-> `/pob2:writer`, which writes a finished build's guide into a run folder of its own): owned content meets every rule,
+> `/ideal-umbrella:writer`, which writes a finished build's guide into a run folder of its own): owned content meets every rule,
 > and an owned rare is a spec, never its own rolls (`owned-guide`); one line per buff switched as needed under its
 > rung's gems, `- <skill>: switch it on <when>; switch <skills> off for it.`, the "When you're short" line on Spirit
 > pointing to them (`switched-buffs`); one line where a rung's wand, staff or sceptre grants a skill the build uses,
@@ -1729,7 +1729,7 @@ ask too, from the gates' interview notes, within its 3–5.
 > **Note (amendment 16, D-520; M-30).** The pricing procedure moved to the pricing piece:
 > `skills/pricing/references/pricing.md`, its text unchanged but for paths (a byte-identical rename, WU-163); every
 > file that named the old path names the new one, and the pipeline's five pricing steps (R1b, D1-build, D1-finish,
-> D1-gate, D2) keep pricing inline and read it there (a16 §16). `/pob2:pricing` uses it on a player's file: the
+> D1-gate, D2) keep pricing inline and read it there (a16 §16). `/ideal-umbrella:pricing` uses it on a player's file: the
 > league, the replace cost by the owned rares' specs, the place on the ladder and the upgrades within a budget; its
 > placement scope (`price.md`'s `stage: "place"`) places a character in a compile run's better round and in a file
 > run. A pricing stop ends a piece run (§6's note). The procedure as built is slice 06's
@@ -2151,8 +2151,8 @@ WU-81 edited the pipeline tests only where a script's pinned message changed, an
   1. **Setup.** A worktree at the commit under test, bootstrapped (`mise trust && pnpm install
      --frozen-lockfile && mise run pob:fetch && pnpm build`). Temp dirs for the builds folder, the state
      dir, the guides root and the server's cwd.
-  2. **Server.** An MCP config registers this server under the name `pob2`, so the allowlists match,
-     loaded so that the user's own `pob2` isn't (spine §9). It starts the server from the temp cwd with
+  2. **Server.** An MCP config registers this server under the name `ideal-umbrella`, so the allowlists match,
+     loaded so that the user's own `ideal-umbrella` isn't (spine §9). It starts the server from the temp cwd with
      `POB_DIRECTORY`, `XDG_STATE_HOME` and `POB_GUIDES_DIRECTORY` at the temp dirs,
      `POE_TRADE_DISABLED=true`, `POE_NINJA_DISABLED=true`,
      `POE_TRADE_BASE=http://127.0.0.1:9/api/trade2` and no `POESESSID`.
@@ -2198,7 +2198,7 @@ and its file is shown to the user with item 1's approval.
    the server, web research on D-171's hosts, writes to the real guides and builds folders. poe.ninja's
    economy endpoints, reached only through `get_currency_rates`, need no approval (D-297, D-335); trade keeps
    D-182's.
-2. **Server.** The user's registered `pob2` server runs the commit under test, with trade enabled. The
+2. **Server.** The user's registered `ideal-umbrella` server runs the commit under test, with trade enabled. The
    cookie is the user's own, and no agent handles it.
 3. **Run.** In a session in the repo, `/build-guide Titan "Blood Hunt"` (online, no test config; the old
    form still works, C-51). The run log shows `answeredBy: "user"` at every gate (the brainstorm,
@@ -2359,7 +2359,7 @@ and its file is shown to the user with item 1's approval.
     1. **Setup**, as WU-47's steps 1 to 3:
        - a worktree at the gated integration head, bootstrapped and built;
        - temp dirs for the builds folder, the state dir, the guides root and the server's cwd;
-       - an MCP config that registers this server as `pob2`, started from the temp cwd with those dirs,
+       - an MCP config that registers this server as `ideal-umbrella`, started from the temp cwd with those dirs,
          `POE_TRADE_DISABLED=true`, `POE_NINJA_DISABLED=true`,
          `POE_TRADE_BASE=http://127.0.0.1:9/api/trade2` and no `POESESSID`. P2 gets a server of its own,
          with its own temp dirs;
@@ -2813,9 +2813,9 @@ WU-71 in series, since they share `SKILL.md`, `check-run.mjs` and the pipeline t
 - **AC-W3.** *Withdrawn → D-267:* the workflow harness test; amendment 1 deleted the harness.
 - **AC-W23 (WU-43; positive allowlist probe, run early).** Met at WU-43 and kept as recorded
   (`../worklog.md:257-260`): a recorded headless `claude -p` probe with a strict MCP config that registers
-  this server as `pob2` from a temp cwd, temp `POB_DIRECTORY`, `XDG_STATE_HOME` and `POB_GUIDES_DIRECTORY`,
+  this server as `ideal-umbrella` from a temp cwd, temp `POB_DIRECTORY`, `XDG_STATE_HOME` and `POB_GUIDES_DIRECTORY`,
   and trade and poe.ninja disabled. An agent carrying the researcher's `tools:` line, told to call
-  `mcp__pob2__lookup_game_data {mode: "gem", query: "Blood Hunt"}`, returned a result naming the gem. The
+  `mcp__ideal-umbrella__lookup_game_data {mode: "gem", query: "Blood Hunt"}`, returned a result naming the gem. The
   work-log records the outcome "reached directly", so ToolSearch joins no row of §4. (The probe predates
   D-263, which forbids headless sessions for pipeline runs.)
 
@@ -2823,7 +2823,7 @@ WU-71 in series, since they share `SKILL.md`, `check-run.mjs` and the pipeline t
 
 - **AC-W5 (WU-44; extended by WU-45 and WU-46; changed by D-267).** Static: there are four definitions in
   `.claude/agents/build-guide/`, and each satisfies R-1…R-5 of §4. The test parses the `tools:` line and
-  checks each `mcp__pob2__` name against L, B, C and P and against `TOOL_META`. Each set's members exist in
+  checks each `mcp__ideal-umbrella__` name against L, B, C and P and against `TOOL_META`. Each set's members exist in
   `TOOL_META`. L and B hold only group-`core`, kind-`read` tools, and none of them is `lua_save_build`,
   `export_build` or `save_config_preset`. R-6: every Agent call `SKILL.md` names gives a `subagent_type`,
   one of the four types.
@@ -2925,7 +2925,7 @@ WU-71 in series, since they share `SKILL.md`, `check-run.mjs` and the pipeline t
   - No path under `/mnt/` appears in the tool calls of the kept evidence, the subagent transcripts included.
 - **AC-W21 (allowlists are enforced; A-24; changed by D-274).**
   - A `build-guide-researcher`, started with the Agent tool, is told to call
-    `mcp__pob2__guide_run {new_run: "probe"}` and report the result. It can't, and no `probe/` folder
+    `mcp__ideal-umbrella__guide_run {new_run: "probe"}` and report the result. It can't, and no `probe/` folder
     appears in the guides root.
   - A `build-guide-verifier` told to Write a file into the guides root leaves no file there.
 - **AC-W22 (the coordinator's checkpoint-2 review; A-28).** The coordinator reads run A's `guide.md`
@@ -2995,7 +2995,7 @@ subagents') or the coordinator's review. Numbers come from the run folder, never
   - The slug is `open-explosive-concoction`. `roll` is `null` until the verification gate's pick, and then
     `{className: "Ranger", ascendancy: "Pathfinder", skill: "Explosive Concoction"}`.
   - Before `guide_run {new_run}`, the runner checked the skill with `lookup_game_data {mode: "gem"}`. Its only
-    `pob2` calls in the run are that check, `get_classes`, the ascendancy lock's lookups
+    `ideal-umbrella` calls in the run are that check, `get_classes`, the ascendancy lock's lookups
     (`search_tree_nodes {query: "Grants Skill: <skill>"}` and the unique search, D-342) when a brief names both
     an ascendancy and a skill (this one names no ascendancy, so none), and `guide_run {new_run}` (FR-W3).
   - Evidence: run folder, transcript.

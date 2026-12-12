@@ -59,11 +59,11 @@ become targets.
 
 ## 4. D-372: rares priced by weighted search
 
-**Each rare gear slot and rare tree jewel of `b` and `n`** is priced with `mcp__pob2__find_upgrades`, PoB2's weighted
+**Each rare gear slot and rare tree jewel of `b` and `n`** is priced with `mcp__ideal-umbrella__find_upgrades`, PoB2's weighted
 trade search (the server's C-14 contract):
 
 - the rung's loadout is active: D1-finish compiles measure-only, which loads the build, and selects the loadout with
-  `mcp__pob2__manage_sets` (`set_type: "loadout"`, `action: "select"`) before pricing its slots;
+  `mcp__ideal-umbrella__manage_sets` (`set_type: "loadout"`, `action: "select"`) before pricing its slots;
 - `required_mods`: the slot's **required affixes**, at most 3, each with its minimum. They are what the slot can't
   do without: the build's damage type, a resistance the floor needs, skill levels. They form the search's AND group.
   An affix PoB can't value (one it doesn't parse) is always required, never left to the weights;

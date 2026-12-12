@@ -64,7 +64,7 @@ describe('test processes get an explicit env (FR-F5)', () => {
   });
 
   it('AC-F28: the scanner catches a call without env (self-check)', () => {
-    const file = path.join(os.tmpdir(), 'pob2-mcp-spawn-selfcheck.ts');
+    const file = path.join(os.tmpdir(), 'ideal-umbrella-spawn-selfcheck.ts');
     const bad = [
       "import { spawn, spawnSync } from 'child_process';",
       "spawn('node', ['-v']);",

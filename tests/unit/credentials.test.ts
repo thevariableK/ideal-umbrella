@@ -17,7 +17,7 @@ function writeDotenv(content: string): void {
 }
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-creds-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-creds-'));
   dotenvPath = path.join(dir, '.env');
   envBefore = { ...process.env };
 });

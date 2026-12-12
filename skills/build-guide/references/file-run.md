@@ -1,6 +1,6 @@
 # A run from a PoB file: the steps before the ladder (D-522)
 
-The runner's steps for `/pob2:build-guide` from a player's own PoB file (amendment 16 §18, C-51): the character read
+The runner's steps for `/ideal-umbrella:build-guide` from a player's own PoB file (amendment 16 §18, C-51): the character read
 into a plan, measured, placed on the ladder, made better first when the user wants it, then the pipeline's own steps
 from the design on (`skills/build-guide/SKILL.md` §4 to §8) around its rung. Its one build is `file`, in `builds/file/`
 (D-412), its card the file card `cards/file.md`: R1a, R1b and the verification gate don't run, and nothing asks to go
@@ -8,9 +8,9 @@ back to a verification gate. Read this once, at the start, and after a compactio
 
 ## 1. Start
 
-- **The request.** `/pob2:build-guide <build name or import code> [--offline [--test <path>]] [--no-ninja]`, or the
+- **The request.** `/ideal-umbrella:build-guide <build name or import code> [--offline [--test <path>]] [--no-ninja]`, or the
   user's own words asking for a guide to their build or file ("a build guide for my build MyCharacter123"). **A build
-  the user names** is matched against `mcp__pob2__list_builds`: the file whose name, without its folder, equals the name
+  the user names** is matched against `mcp__ideal-umbrella__list_builds`: the file whose name, without its folder, equals the name
   the user gave, case and `.xml` ignored, is the build. When no file matches, or several do (one name in two folders),
   list the closest names, each with its folder, and ask which; never guess. A long code with no spaces is an import code:
   it goes only to the reader, never in the log or your reply.
@@ -19,24 +19,24 @@ back to a verification gate. Read this once, at the start, and after a compactio
   "make it better first, within a budget you name, or keep it as it is?"); `campaign`, `false` only when the user
   declines the campaign (the guide from level 1, D2 after F1), which you offer once at the start; and any other field the
   words give (`budget`, `notes`), never invented. The file gives the class, ascendancy and skill: no brief check.
-- **The folder and the log.** `mcp__pob2__guide_run {new_run: "file"}`: keep `runFolder`, `runFolderRel` and
+- **The folder and the log.** `mcp__ideal-umbrella__guide_run {new_run: "file"}`: keep `runFolder`, `runFolderRel` and
   `loadedBuildUnsaved`. Then `skills/build-guide/references/start.md`'s steps 3 to 5 as written: the test config, then
-  `pob2-run-log <runFolder> init` with `{"slug": "file", "brief", "mode", "testConfig", "noNinja"}` (it refuses a `from`
+  `ideal-umbrella-run-log <runFolder> init` with `{"slug": "file", "brief", "mode", "testConfig", "noNinja"}` (it refuses a `from`
   without the slug `file`, and the slug without it); the unsaved build; the league digests' line.
 
 ## 2. Read and measure (steps 2 and 3 of `skills/compile/SKILL.md`)
 
-- **Read**: `mcp__pob2__plan_from_build {run_folder: <runFolderRel>, build_name}` or `{run_folder, import_code}`, its
+- **Read**: `mcp__ideal-umbrella__plan_from_build {run_folder: <runFolderRel>, build_name}` or `{run_folder, import_code}`, its
   questions as an interview, then its second call with the answers only; it writes `source.xml`, `plan.json` and
   `read.json` at the folder's root. Log `read` `done`; a refusal logs `read` `fail` and ends the run `stopped`.
-- **Measure**: a fresh `pob2:build-guide-coordinator`, `stage: "measure"`, `compile: "measure-only"`, `buildFolder: "."`,
+- **Measure**: a fresh `ideal-umbrella:build-guide-coordinator`, `stage: "measure"`, `compile: "measure-only"`, `buildFolder: "."`,
   `writes: ["measure.md", "plan.json", "cards/file.md", "dossier.md"]`, its reference
   `skills/compile/references/stages/measure.md`, the user's words about the character in its prompt. Log `measure`,
-  then `pob2-run-log <runFolder> set` with `{"dossier": "dossier.md"}`: the file's row, which D2 and W1 read.
+  then `ideal-umbrella-run-log <runFolder> set` with `{"dossier": "dossier.md"}`: the file's row, which D2 and W1 read.
 - **The display**, as compile's step 4: the measured file, the headline, each target's distance, the callouts, the
   Spirit question. An answer that changes the plan runs read (its second call: `buffs_on`, `buffs_swap`, `switch_off`,
   `main_group`) and measure again, each logged again.
-- **The build**: `pob2-run-log <runFolder> build` with `{"id": "file", "roll": {className, ascendancy, skill}, "name",
+- **The build**: `ideal-umbrella-run-log <runFolder> build` with `{"id": "file", "roll": {className, ascendancy, skill}, "name",
   "status": "queued"}`, the roll and name from the file card's Identity and name (`cards/file.md`).
 
 ## 3. Place (step `place`)
@@ -66,7 +66,7 @@ again, **stop** ends the run `stopped`. After the accept: `place` once more, `bu
 
 SKILL.md §4 to §8 on the build `file`, D1's four steps with `scope: "ladder"`, `concept: "file"`, `buildFolder:
 "builds/file"`. D1-build's first attempt writes `builds/file/plan.json` from the read plan at the root, or edits the
-better round's. At the ladder's first draft, remove the better round's (`mcp__pob2__compile_plan {plan_path,
+better round's. At the ladder's first draft, remove the better round's (`mcp__ideal-umbrella__compile_plan {plan_path,
 remove_draft: <its draftFile>}`), as the pipeline removes a card's skeleton. **The D1 gate** never fails the placed rung (the stage that keeps the reader's `source`) for its floor,
 tree or budget: a floor or tree failing only on the placed rung's findings, each floor finding with its `cost`, routes
 as a pass, to the design gate. **The design gate** takes accept (the guide or the file only, and late endgame scaling),
@@ -77,6 +77,6 @@ answered stop, ends the run `stopped`.
 
 ## 6. A resume
 
-`/pob2:build-guide --resume <run folder>`: "Resuming a run" in `skills/build-guide/references/start.md`, its steps 1
+`/ideal-umbrella:build-guide --resume <run folder>`: "Resuming a run" in `skills/build-guide/references/start.md`, its steps 1
 to 5, then the step a stop ended runs again; a build stopped at its design gate after a passing D1 gate is back at that
 gate. There is no verification gate.

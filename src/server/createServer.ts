@@ -61,7 +61,7 @@ export interface ServerDeps {
   env: Readonly<Record<string, string | undefined>>;
   /** D-16; this user: the Windows PoB2 Builds folder. */
   pobDirectory: string;
-  /** C-16: ${XDG_STATE_HOME:-~/.local/state}/pob2-mcp */
+  /** C-16: ${XDG_STATE_HOME:-~/.local/state}/ideal-umbrella */
   stateDir: string;
   /**
    * C-34: the guides root, `POB_GUIDES_DIRECTORY` or `Guides` beside the builds folder (D-154).
@@ -242,7 +242,7 @@ export function createServer(deps: ServerDeps): {
   const now = deps.now ?? monotonicNow;
 
   const server = new Server(
-    { name: "pob2-mcp-server", version: deps.version },
+    { name: "ideal-umbrella", version: deps.version },
     { capabilities: { resources: {}, tools: {} } },
   );
 

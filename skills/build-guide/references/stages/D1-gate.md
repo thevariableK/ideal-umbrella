@@ -21,7 +21,7 @@ check; you don't design. Fix nothing in the plan: a failure goes back to D1 as f
 - **Prompt:** with `--no-ninja`, that there are no currency rates (D-333); after the design gate's `accept` (or
   `accept:file`) with a `retry-pricing` answer at that visit, that this is **the re-price pass** (D-444): F1 runs
   after you, and no design gate.
-- **Read**, the independent calls in one response: each rung through `mcp__pob2__guide_run {view: {plan:
+- **Read**, the independent calls in one response: each rung through `mcp__ideal-umbrella__guide_run {view: {plan:
   "<plan>", stage: "<id>"}}` (`m`, `b`, `n`: its `tree` with its `needs`, `start`, `end` and `search`, its
   `loadoutName`, `skills.groups`, `skills.cull`, `skills.engagement`, `skills.boss`, `items.slots`, `defence` and
   claims), and Grep `plan.json` for its
@@ -33,7 +33,7 @@ check; you don't design. Fix nothing in the plan: a failure goes back to D1 as f
   and the reference files
   `skills/build-guide/references/toughness-targets.json` (D-441; its `arbiter.hitsSurvivedFloor`, 0.8,
   D-449) and
-  `skills/build-guide/references/boss-floor.json` (D-448). After the compile, `mcp__pob2__compile_plan`'s text: each stage's key-figure line, its ledger values, and
+  `skills/build-guide/references/boss-floor.json` (D-448). After the compile, `mcp__ideal-umbrella__compile_plan`'s text: each stage's key-figure line, its ledger values, and
   every V1 and V2 finding up to 200; when a line says how many more, Grep `compile-record.json`'s
   `stages.<id>.v1.findings` and `stages.<id>.v2.findings` for them. Grep the record for the fields the text
   lacks; never Read it whole. This page states the parts and codes (`skills/build-guide/references/gates.md` holds the same table).
@@ -47,29 +47,29 @@ check; you don't design. Fix nothing in the plan: a failure goes back to D1 as f
    `prices[]` entry that is `unavailable` because of a rate limit (note `rate-limited`), or of a stop the user's
    `retry-pricing` has since lifted (note `pricing stopped`, D-444), once more, and
    update it in `plan.json`; a refusal leaves it `unavailable`. **A rare's spec** (its entry has a `spec`, D-483) is
-   re-priced as compiled, by one depth check, the `mcp__pob2__search_trade_items` call its `query` records, with its
+   re-priced as compiled, by one depth check, the `mcp__ideal-umbrella__search_trade_items` call its `query` records, with its
    `listing` and `note` written again: the spec loop never runs again here. An older build's weighted-search entry
    (its `query` has a `target` and `required_mods`) needs its rung loaded: compile measure-only as step 3 does,
    select the rung's loadout
-   (`mcp__pob2__manage_sets {set_type: "loadout", action: "select", title: "<its loadout name>"}`) and call
-   `mcp__pob2__find_upgrades` with the arguments its `query` records; step 3 then compiles the re-priced plan. Count every call by its outcome for your return. Offline, or while pricing is stopped, skip it.
-   **No trade call once pricing has stopped** (D-422), in any step: no `mcp__pob2__get_leagues`,
-   `mcp__pob2__get_item_price` for an item, `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats` or
-   `mcp__pob2__find_upgrades`, until a gate's `retry-pricing` lifts the stop (D-444). The market's league is the
+   (`mcp__ideal-umbrella__manage_sets {set_type: "loadout", action: "select", title: "<its loadout name>"}`) and call
+   `mcp__ideal-umbrella__find_upgrades` with the arguments its `query` records; step 3 then compiles the re-priced plan. Count every call by its outcome for your return. Offline, or while pricing is stopped, skip it.
+   **No trade call once pricing has stopped** (D-422), in any step: no `mcp__ideal-umbrella__get_leagues`,
+   `mcp__ideal-umbrella__get_item_price` for an item, `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__search_stats` or
+   `mcp__ideal-umbrella__find_upgrades`, until a gate's `retry-pricing` lifts the stop (D-444). The market's league is the
    plan's, recorded before the stop, and the market day keeps its computation (step 4).
-   `mcp__pob2__get_currency_rates` reads poe.ninja, not the trade site, and stays allowed (not with
-   `--no-ninja`), as does `mcp__pob2__get_item_price` for an exchange item.
-3. **Compile** the whole plan measure-only: `mcp__pob2__compile_plan {plan_path: "<plan>",
+   `mcp__ideal-umbrella__get_currency_rates` reads poe.ninja, not the trade site, and stays allowed (not with
+   `--no-ninja`), as does `mcp__ideal-umbrella__get_item_price` for an exchange item.
+3. **Compile** the whole plan measure-only: `mcp__ideal-umbrella__compile_plan {plan_path: "<plan>",
    measure_only: true}`, with no `stages`; it loads every rung's loadout. A compile error is part `compiled`
    failing (code `compile-error`, the error line as the message, the plan stage it names as `stage`); then every
    other part is `unverified`, the tree included, with no finding of its own (no node power call runs), and you
    write the verdict file. A compile the permission system refused (D-421) isn't a compile error: part
    `compiled` is `unverified` with code `tool-refused`, every other part `unverified` as above; write the verdict
-   file and return `refused: mcp__pob2__compile_plan`. Grep the new `compile-record.json` for `"planSha1"`: the
+   file and return `refused: mcp__ideal-umbrella__compile_plan`. Grep the new `compile-record.json` for `"planSha1"`: the
    verdict file carries it (F1 checks the plan the user accepts against it, D-413).
 4. **Read the record** (`compile-record.json`, C-33) and fill each part (`skills/build-guide/references/gates.md`). "Endgame stages" are
    the plan's stages with a `variant`: the rungs `m`, `b` and `n`, each gated the same way (D-281). Once the compile ran, every part but the budget is `pass` or `fail`:
-   only the budget may stay `unverified` (D-164), and the tree when `mcp__pob2__get_node_power` fails
+   only the budget may stay `unverified` (D-164), and the tree when `mcp__ideal-umbrella__get_node_power` fails
    (`tool-error`) or is refused (`tool-refused`, D-421).
    - **v1, v2**: `fail` when any endgame stage's `v1` or `v2` verdict in the record has a finding. Each
      record finding becomes a gate finding with its record `code`, part `v1` or `v2`, and the plan stage (boots
@@ -102,7 +102,7 @@ check; you don't design. Fix nothing in the plan: a failure goes back to D1 as f
      slots **and tree jewels**, and the anoint of `b` and `n` (`b-anoint`, `n-anoint`, priced like a slot), each
      mapped to its `prices[].id`. In a build held to amendment 13: **no Flask slot** (D-472: flasks are unpriced,
      so leave them out of `basis.budget.slots`), and **a pinned weapon's Swap slot** (`sameAs`, D-464) maps to its
-     set-1 slot's entry, or is left out, and that entry counts once in the rung's total. Online, get the rates with `mcp__pob2__get_currency_rates` (a divine counts 1;
+     set-1 slot's entry, or is left out, and that entry counts once in the rung's total. Online, get the rates with `mcp__ideal-umbrella__get_currency_rates` (a divine counts 1;
      with `--no-ninja`, the prompt says there are no rates, so you don't call it and the budget is `unverified`,
      D-333). Then, with `data/economy/prices.json` (`skills/build-guide/references/gates.md`'s "Price days, targets and ranges" holds the same
      steps):
@@ -141,7 +141,7 @@ check; you don't design. Fix nothing in the plan: a failure goes back to D1 as f
      `g<main.group>s<main.activeSkill>p<main.statSet>`, or a rolled `ledger:<id>` figure whose formula reads
      another breakdown field fails with `rolled-stat-set`.
    - **tree** (D-419, D-467), PoB's node power on each rung, after the compile loaded them: the same judge as
-     D1-tree's, at reach 12. On `m`, `b` and `n`, in that order, call `mcp__pob2__get_node_power` twice, compact
+     D1-tree's, at reach 12. On `m`, `b` and `n`, in that order, call `mcp__ideal-umbrella__get_node_power` twice, compact
      (`limit: 0`), with D1-tree's arguments (`skills/build-guide/references/stages/D1-tree.md`, "The arguments"): `loadout` the rung's loadout name,
      exactly as the record has it (`stages.<id>.loadoutName`); `keep` the nodes of its `tree.needs`, nothing else,
      and no `protect_for` (D-452: each loadout's tree is its own, so a swap may touch any node of the rung but its
@@ -174,7 +174,7 @@ check; you don't design. Fix nothing in the plan: a failure goes back to D1 as f
      fails or times out, the part is `unverified` with one `tool-error` finding, its `stage` the rung and its
      message the error line, and no `tree-swap` finding even on a rung measured at 5% or more: the gate re-runs
      alone and judges every rung then. A refused call (D-421) is `unverified` with `tool-refused`: stop calling,
-     write the verdict file, and return `refused: mcp__pob2__get_node_power`.
+     write the verdict file, and return `refused: mcp__ideal-umbrella__get_node_power`.
 5. **Accepted findings.** Report every failure the record shows. One equal to a finding in the header's
    `accepted` (same plan stage, part and code) is reported with `"accepted": true`, and fails no part.
 6. **The design gate's display** (D-362, A-35). Whenever the compile ran, write the verdict file's `design`
@@ -312,7 +312,7 @@ check; you don't design. Fix nothing in the plan: a failure goes back to D1 as f
 
    **The draft** (D-466), the step's last act, only on a pass that leads to the design gate: compiled, V1, V2,
    floor, rolledSkill and tree pass, the budget `pass` or `unverified`, and not the re-price pass (F1 runs after
-   it, with no design gate) nor FI-3. Once the verdict file is written, call `mcp__pob2__compile_plan {plan_path:
+   it, with no design gate) nor FI-3. Once the verdict file is written, call `mcp__ideal-umbrella__compile_plan {plan_path:
    "<plan>", draft_name: "<the build's session name>"}`: its `name` in `run-log.json`'s `builds[]`, else its
    card's name. In a revision-14 run, then write its path into the verdict file as `draft: <relpath>` (`null` when the
    write was refused, D-479), so the design display prints the PoB file first even after a resume. It runs no engine: the server copies step 3's whole-plan `compiled-build.xml` into the builds

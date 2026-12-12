@@ -143,16 +143,16 @@ engineDescribe('AC-E55 (WU-22, D-18): server state lives in the state dir, never
     xdg = path.join(tmp, 'xdg');
     fs.mkdirSync(builds);
     fs.writeFileSync(path.join(builds, 'grenadator.xml'), GOLDEN_XML, 'utf8');
-    // pobDirectory and stateDir follow the entry's defaults for this env (C-16: <XDG_STATE_HOME>/pob2-mcp).
+    // pobDirectory and stateDir follow the entry's defaults for this env (C-16: <XDG_STATE_HOME>/ideal-umbrella).
     server = await startTestServer({ env: { POB_DIRECTORY: builds, XDG_STATE_HOME: xdg } });
-    expect(server.deps.stateDir).toBe(path.join(xdg, 'pob2-mcp'));
+    expect(server.deps.stateDir).toBe(path.join(xdg, 'ideal-umbrella'));
   }, T);
   afterAll(async () => {
     if (server) await server.close();
     if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
   }, 30000);
 
-  it('AC-E55: after snapshot_build, export_build (default directory) and save_config_preset {name:"p1"}, nothing named .pob-mcp* is in POB_DIRECTORY and the artifacts are under <XDG_STATE_HOME>/pob2-mcp/{snapshots,exports,presets}/', async () => {
+  it('AC-E55: after snapshot_build, export_build (default directory) and save_config_preset {name:"p1"}, nothing named .pob-mcp* is in POB_DIRECTORY and the artifacts are under <XDG_STATE_HOME>/ideal-umbrella/{snapshots,exports,presets}/', async () => {
     expect((await call('lua_load_build', { build_name: 'grenadator.xml' })).isError).toBe(false);
     const snap = await call('snapshot_build', { build_name: 'grenadator.xml', tag: 'e55' });
     expect(snap.isError).toBe(false);
@@ -164,7 +164,7 @@ engineDescribe('AC-E55 (WU-22, D-18): server state lives in the state dir, never
     // find $POB_DIRECTORY -name '.pob-mcp*' is empty.
     expect(walk(builds).filter((p) => path.basename(p).startsWith('.pob-mcp'))).toEqual([]);
 
-    const state = path.join(xdg, 'pob2-mcp');
+    const state = path.join(xdg, 'ideal-umbrella');
     const snapshots = fs.readdirSync(path.join(state, 'snapshots', 'grenadator.xml'));
     expect(snapshots.some((n) => /_e55\.xml$/.test(n))).toBe(true);
     expect(snapshots.some((n) => /_metadata\.json$/.test(n))).toBe(true);

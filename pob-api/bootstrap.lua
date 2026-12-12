@@ -1,6 +1,6 @@
 -- pob-api/bootstrap.lua
 --
--- External entry point for the pob2-mcp stdio bridge. This replaces the need to
+-- External entry point for the ideal-umbrella stdio bridge. This replaces the need to
 -- patch Path of Building's own HeadlessWrapper.lua: it runs against an UNMODIFIED
 -- ("vanilla") PathOfBuilding-PoE2 checkout.
 --

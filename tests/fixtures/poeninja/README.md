@@ -3,7 +3,7 @@
 ## `currency-overview.response.json`
 
 `GET https://poe.ninja/poe2/api/economy/exchange/current/overview?league=<league>&type=Currency`,
-captured 2026-10-03 at about 14:00 local time during the recon trade audit (`User-Agent: pob2-mcp-server/0.1`). Pretty-printed,
+captured 2026-10-03 at about 14:00 local time during the recon trade audit (`User-Agent: ideal-umbrella/0.1`). Pretty-printed,
 otherwise as received. The league parameter was not recorded; it was probably `Runes of Aldur`.
 
 Shape (official docs: https://poe.ninja/docs/api):
@@ -20,7 +20,7 @@ Shape (official docs: https://poe.ninja/docs/api):
 ## `delirium-overview.response.json`
 
 `GET https://poe.ninja/poe2/api/economy/exchange/current/overview?league=Forbidden%20Rites&type=Delirium`,
-captured 2026-10-17 (`User-Agent: pob2-mcp-server/0.2.2`), one request, for D-387. Pretty-printed, otherwise as
+captured 2026-10-17 (`User-Agent: ideal-umbrella/0.2.2`), one request, for D-387. Pretty-printed, otherwise as
 received. The Delirium category is the Distilled Emotions, named as PoB names them (`Liquid Envy`, `Ancient
 Concentrated Liquid Isolation`): 26 `lines[]`, each `primaryValue` in the primary currency (`core.primary` =
 `"divine"`), joined to `items[]` by `id` for the display name.
@@ -28,7 +28,7 @@ Concentrated Liquid Isolation`): 26 `lines[]`, each `primaryValue` in the primar
 ## `exchange/<category>.response.json`
 
 `GET https://poe.ninja/poe2/api/economy/exchange/current/overview?league=Forbidden%20Rites&type=<category>`, one
-request per category, captured 2026-10-25 by WU-112's spike (`User-Agent: pob2-mcp-server/0.2.2`; serial requests,
+request per category, captured 2026-10-25 by WU-112's spike (`User-Agent: ideal-umbrella/0.2.2`; serial requests,
 no cookie), for D-444: every item the currency exchange sells is priced from its category. Thirteen categories:
 `Currency`, `Fragments`, `Abyss`, `UncutGems`, `LineageSupportGems`, `Essences`, `SoulCores`, `Idols`, `Runes`,
 `Ritual`, `Expedition`, `Breach`, `Verisium` (`Delirium`, the fourteenth, is `delirium-overview.response.json`

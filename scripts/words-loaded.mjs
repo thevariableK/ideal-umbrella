@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The words each pob2 step loads (amendment 15, D-505, AC-W126; amendment 16, D-513, AC-W139). A repository script, not
+// The words each ideal-umbrella step loads (amendment 15, D-505, AC-W126; amendment 16, D-513, AC-W139). A repository script, not
 // a plugin component.
 //
 //   node scripts/words-loaded.mjs [--root <dir>] [--baseline <file>]   compare each stage with the baseline
@@ -290,8 +290,8 @@ export function measure(tree) {
     if (byStage.get(stage).length > 1) continue;
     const text = tree.read(ref);
     const title = text.split('\n').find((l) => l.startsWith('# ')) ?? '';
-    // The agent types are the title's backticked type names (`build-guide-coordinator`, with or without `pob2:`).
-    const types = [...title.matchAll(/`(?:pob2:)?([a-z][\w-]*)`/g)].map((m) => m[1]);
+    // The agent types are the title's backticked type names (`build-guide-coordinator`, with or without `ideal-umbrella:`).
+    const types = [...title.matchAll(/`(?:ideal-umbrella:)?([a-z][\w-]*)`/g)].map((m) => m[1]);
     if (!types.length) errors.push(`${layout.toNew(ref)}: its title names no agent type`);
     for (const type of types) {
       const def = `${layout.agents}/${type}.md`;

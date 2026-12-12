@@ -20,9 +20,9 @@ unset POESESSID POE_SESSION_ID
 
 REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
 HEAD_SHA=$(git -C "$REPO" rev-parse HEAD)
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/pob2-mcp-fresh-clone.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/ideal-umbrella-fresh-clone.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
-CLONE="$WORK/pob2-mcp"
+CLONE="$WORK/ideal-umbrella"
 
 step() { printf '\n=== %s\n' "$*"; }
 

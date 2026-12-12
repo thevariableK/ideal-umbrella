@@ -4,7 +4,7 @@
  * - `scripts/compact-reminder.sh` is an executable POSIX shell script that prints the compaction rule (worded for a
  *   run in progress) and exits 0, as a `SessionStart` hook with the `compact` matcher runs it.
  * - `docs/build-guide/run-settings.example.json` is valid JSON with no machine path; it allows exactly poe2db, the
- *   four run commands in the plugin's `bin/` and the pob2 engine and file tools the coordinator uses (none in group
+ *   four run commands in the plugin's `bin/` and the ideal-umbrella engine and file tools the coordinator uses (none in group
  *   `trade` or `ninja`), denies WebSearch, the guide, video and build-share hosts, any `.env` and edits under `/mnt`,
  *   and holds no hook: amendment 15 (D-499) moves the `compact` hook into the plugin's `hooks/hooks.json`, which runs
  *   the script by `${CLAUDE_PLUGIN_ROOT}`.
@@ -25,24 +25,24 @@ const PLUGIN_HOOKS = path.join(REPO, 'hooks', 'hooks.json');
 
 /**
  * The rule's key sentences (WU-95 copies the rule into SKILL.md's first 40 lines), as the script prints them for the
- * plugin root `root`: amendment 15 (WU-146, D-501) has it print the root itself, name `/pob2:build-guide` and re-read
+ * plugin root `root`: amendment 15 (WU-146, D-501) has it print the root itself, name `/ideal-umbrella:build-guide` and re-read
  * the shared rules.
  */
 const ruleSentences = (root: string) => [
-  // Amendment 16's M-30 (WU-159, D-516): any pob2 run with a run-log.json in progress, whose runner re-reads its
+  // Amendment 16's M-30 (WU-159, D-516): any ideal-umbrella run with a run-log.json in progress, whose runner re-reads its
   // command's SKILL.md.
-  'If a pob2 run with a `run-log.json` is in progress (/pob2:build-guide, /pob2:compile, /pob2:pricing or /pob2:writer), this session was just compacted',
+  'If an ideal-umbrella run with a `run-log.json` is in progress (/ideal-umbrella:build-guide, /ideal-umbrella:compile, /ideal-umbrella:pricing or /ideal-umbrella:writer), this session was just compacted',
   `Re-read \`${root}/skills/build-guide/SKILL.md\` and \`${root}/skills/build-guide/references/runner-rules.md\` whole`,
   "the run's `run-log.json`",
   "the current step's reference",
   "the visit's notes (`interviews/<gate>-<visit>.md`, with its `## Pending decision`)",
-  `in a /pob2:compile, /pob2:pricing or /pob2:writer run, that command's \`${root}/skills/<piece>/SKILL.md\` in place of build-guide's`,
+  `in a /ideal-umbrella:compile, /ideal-umbrella:pricing or /ideal-umbrella:writer run, that command's \`${root}/skills/<piece>/SKILL.md\` in place of build-guide's`,
   // WU-95's fix round: the design and final gates' displays take the build (D-411).
-  'print its display again with `pob2-run-log <runFolder> display <gate> [--build <id>]` (the design and final gates take `--build <id>`, the build at the gate)',
+  'print its display again with `ideal-umbrella-run-log <runFolder> display <gate> [--build <id>]` (the design and final gates take `--build <id>`, the build at the gate)',
   'which records no second visit',
   "Act on no yes the notes don't hold",
   'restate the pending decision and wait for it',
-  'If no pob2 run is in progress, ignore this.',
+  'If no ideal-umbrella run is in progress, ignore this.',
 ];
 
 interface HookCommand {
@@ -74,7 +74,7 @@ function coordinatorTools(): string[] {
     .filter((t) => t !== '');
 }
 
-const POB2 = 'mcp__pob2__';
+const POB2 = 'mcp__ideal-umbrella__';
 const isTradeOrNinja = (tool: string): boolean => {
   const group = TOOL_META[tool.slice(POB2.length)]?.group;
   return group === 'trade' || group === 'ninja';
@@ -117,7 +117,7 @@ describe('WU-98 (D-420, D-421): docs/build-guide/run-settings.example.json', () 
     expect(text).not.toContain(os.homedir());
   });
 
-  it("allows exactly poe2db, the four run commands, and the coordinator's pob2 tools outside the trade and ninja groups", () => {
+  it("allows exactly poe2db, the four run commands, and the coordinator's ideal-umbrella tools outside the trade and ninja groups", () => {
     const allow = settings().permissions.allow;
     const pob2 = new Set([
       `${POB2}compile_plan`,
@@ -133,12 +133,12 @@ describe('WU-98 (D-420, D-421): docs/build-guide/run-settings.example.json', () 
     const expected = new Set([
       'WebFetch(domain:poe2db.tw)',
       'WebFetch(domain:www.poe2db.tw)',
-      'Bash(pob2-check-run:*)',
-      'Bash(pob2-run-log:*)',
-      'Bash(pob2-render-audit:*)',
-      'Bash(pob2-render-notes:*)',
+      'Bash(ideal-umbrella-check-run:*)',
+      'Bash(ideal-umbrella-run-log:*)',
+      'Bash(ideal-umbrella-render-audit:*)',
+      'Bash(ideal-umbrella-render-notes:*)',
       // Amendment 16 (WU-166, D-523): the fifth command, the runner's at a run's start.
-      'Bash(pob2-league-digest:*)',
+      'Bash(ideal-umbrella-league-digest:*)',
       ...pob2,
     ]);
     expect(new Set(allow)).toEqual(expected);
@@ -149,10 +149,10 @@ describe('WU-98 (D-420, D-421): docs/build-guide/run-settings.example.json', () 
     }
   });
 
-  it('allows no pob2 tool in group trade or ninja (they stay with review)', () => {
+  it('allows no ideal-umbrella tool in group trade or ninja (they stay with review)', () => {
     const allowed = settings().permissions.allow.filter((t) => t.startsWith(POB2));
     for (const tool of allowed) {
-      // Every allowed pob2 tool is a tool of the server (get_node_power among them since WU-92, C-55), in group core.
+      // Every allowed ideal-umbrella tool is a tool of the server (get_node_power among them since WU-92, C-55), in group core.
       const meta = TOOL_META[tool.slice(POB2.length)];
       expect({ tool, registered: meta !== undefined }).toEqual({ tool, registered: true });
       expect({ tool, group: meta?.group }).toEqual({ tool, group: 'core' });

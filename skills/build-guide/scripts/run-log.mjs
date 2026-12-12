@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 // The build-guide run log's writer (D-356): the runner writes run-log.json only through it, never with Write.
 //
-//   pob2-run-log <runFolder> init '{"slug", "brief", "mode", "testConfig", "noNinja"[, "status"]}'
-//   pob2-run-log <runFolder> stage '{"stage", "concept"?, "attempt", "outcome", …}'
-//   pob2-run-log <runFolder> checkpoint '{"checkpoint", "concept"?, "visit", "answer", "answeredBy", "rule"?, "questions"?, "changes"?, "newCards"?, "note"?}'
-//   pob2-run-log <runFolder> escalation '{"stage", "concept", "verdict", "choice", "guidance"?}'
-//   pob2-run-log <runFolder> build '{"id", "roll"?, "name"?, "status"?, "guide"?, "pobFile"?}'
-//   pob2-run-log <runFolder> set '{"status"?, "dossier"?, "faults"?}'
-//   pob2-run-log <runFolder> resume '{"noNinja"}'
-//   pob2-run-log <runFolder> pricing '{"checkpoint", "answer"}'
-//   pob2-run-log <runFolder> migrate
-//   pob2-run-log <runFolder> display <brainstorm|verification|design|final|escalation> [--build <card id>]
-//   pob2-run-log <runFolder> test-config <path>
+//   ideal-umbrella-run-log <runFolder> init '{"slug", "brief", "mode", "testConfig", "noNinja"[, "status"]}'
+//   ideal-umbrella-run-log <runFolder> stage '{"stage", "concept"?, "attempt", "outcome", …}'
+//   ideal-umbrella-run-log <runFolder> checkpoint '{"checkpoint", "concept"?, "visit", "answer", "answeredBy", "rule"?, "questions"?, "changes"?, "newCards"?, "note"?}'
+//   ideal-umbrella-run-log <runFolder> escalation '{"stage", "concept", "verdict", "choice", "guidance"?}'
+//   ideal-umbrella-run-log <runFolder> build '{"id", "roll"?, "name"?, "status"?, "guide"?, "pobFile"?}'
+//   ideal-umbrella-run-log <runFolder> set '{"status"?, "dossier"?, "faults"?}'
+//   ideal-umbrella-run-log <runFolder> resume '{"noNinja"}'
+//   ideal-umbrella-run-log <runFolder> pricing '{"checkpoint", "answer"}'
+//   ideal-umbrella-run-log <runFolder> migrate
+//   ideal-umbrella-run-log <runFolder> display <brainstorm|verification|design|final|escalation> [--build <card id>]
+//   ideal-umbrella-run-log <runFolder> test-config <path>
 //
 // `-` in place of the JSON reads the entry from stdin, as a quoted heredoc gives it, so a text with an apostrophe
 // (a brief's notes, a `revise:` text, a retry's guidance, a final-gate note, a gate change's words) needs no shell
 // quoting:
 //
-//   pob2-run-log <runFolder> stage - <<'JSON'
+//   ideal-umbrella-run-log <runFolder> stage - <<'JSON'
 //   {"stage", …}
 //   JSON
 //
@@ -191,7 +191,7 @@
 //    (`run-folder`, with the source build's id, the writer's), and never holds an import code;
 //  - a piece run logs only its piece's steps (A.6): compile `read`, `measure` and, in its better round, `place`, D1-build,
 //    D1-tree, D1-finish, D1-gate and F1; pricing `read` and `price`; the writer W1. The steps `read`, `measure`, `place`
-//    and `price` carry no concept; `place` and `price` carry `priceOutcomes`; a file run (`/pob2:build-guide` from a
+//    and `price` carry no concept; `place` and `price` carry `priceOutcomes`; a file run (`/ideal-umbrella:build-guide` from a
 //    file, slug `file`) logs `read`, `measure` and `place` too;
 //  - the build id `file`, beside the card ids, wherever a compile run or a file run names its one build (a step's, a
 //    design checkpoint's and an escalation's `concept`, a gate verdict's file name, `cards/file.md`); a writer run's W1
@@ -206,7 +206,7 @@
 // WU-162 (D-521): the better round's design display names its draft first (the gate's `draft`) and invites accept (F1
 // writes the final PoB file), changes or stop; its design checkpoint takes `accept`, `revise:<text>` or `stop`, with no
 // `scaling`, and its escalation no `verification`.
-// WU-164 (D-522): a file run, `/pob2:build-guide` from a PoB file, is a pipeline log whose brief names the file (`from`, a
+// WU-164 (D-522): a file run, `/ideal-umbrella:build-guide` from a PoB file, is a pipeline log whose brief names the file (`from`, a
 // builds-folder name or "import code"), with `better` (the better round first) and `campaign` (false: declined at the
 // start); `init` refuses `from` without the slug `file`, the slug without `from`, and `better` or `campaign` without it.
 // It has no brainstorm or verification gate (`fileRunGates`): no `verification` answer at its design gate or escalation,
@@ -215,7 +215,7 @@
 // ladder with the placed rung's costed findings, each inviting no way back to a verification gate.
 // WU-165 (D-522, C-65): a writer run's `init` reads its source, `<guides root>/<source.name>` (`writerSource`), and refuses
 // one that isn't a build that passed F1 (`writerSourceProblems`): a run folder under the guides root with a schema-4 log,
-// not a pricing or writer run; its build (`source.build`, none for a /pob2:compile run's root build) holding its card, its
+// not a pricing or writer run; its build (`source.build`, none for a /ideal-umbrella:compile run's root build) holding its card, its
 // plan, a D1-gate verdict and a final compile that passed with its final record (a compile run with only a measure is
 // refused, naming the better round or a file run); and nothing a guide can't carry (`guideCantCarry`: a legacy
 // or no-longer-obtainable gem or unique, D-395; an owned item's rune over the budget, D-465, or corruption on a rare, magic
@@ -346,7 +346,7 @@ export const SCOPES = { 'D1-finish': ['swap', 'scaling'], W1: ['notes'] };
 export const SCOPES16 = { 'D1-build': ['better', 'ladder'], 'D1-tree': ['better', 'ladder'], 'D1-finish': ['better', 'ladder'], 'D1-gate': ['better', 'ladder'] };
 /** A step's scopes in a log at `revision`: SCOPES', and from revision 16 SCOPES16's. */
 export const scopesOf = (stage, revision) => [...(SCOPES[stage] ?? []), ...(revision >= A16 ? SCOPES16[stage] ?? [] : [])];
-/** D-516 (C-61): the pieces a piece run is run by, each its own command (`/pob2:<piece>`) and its folder `Guides/<piece>/`. */
+/** D-516 (C-61): the pieces a piece run is run by, each its own command (`/ideal-umbrella:<piece>`) and its folder `Guides/<piece>/`. */
 export const PIECES = ['compile', 'pricing', 'writer'];
 /** D-516: the one build of a compile run and of a file run, named `file` where a pipeline run names a card. */
 export const FILE_ID = 'file';
@@ -363,7 +363,7 @@ export const SOURCE_FIELDS = ['kind', 'name', 'sha1', 'build'];
 /** A piece run's piece (D-516): the log's `piece`, one of the three, or null for a pipeline run's log. */
 export const pieceOf = (log) => (isObj(log) && PIECES.includes(log.piece) ? log.piece : null);
 /**
- * D-522 (§18, C-51): a file run, `/pob2:build-guide` from a PoB file: a pipeline log whose brief names the file it starts
+ * D-522 (§18, C-51): a file run, `/ideal-umbrella:build-guide` from a PoB file: a pipeline log whose brief names the file it starts
  * from (`from`, a builds-folder name or "import code"); its slug is `file`.
  */
 export const isFileRun = (log) => isObj(log) && pieceOf(log) === null && isObj(log.brief) && typeof log.brief.from === 'string' && log.brief.from.trim() !== '';
@@ -618,7 +618,7 @@ export function entryProblems(kind, e, schema = 3, revision = SKILL_REVISION, op
   }
   if (kind === 'withdrawn') {
     if (!isId(e.build)) bad.push(`build ${show(e.build)} isn't a card id${idWords}`);
-    if (!Array.isArray(e.files) || !e.files.every(text)) bad.push('files lists the paths pob2-render-audit <runFolder> --withdraw <card id> removed, relative to the run folder');
+    if (!Array.isArray(e.files) || !e.files.every(text)) bad.push('files lists the paths ideal-umbrella-render-audit <runFolder> --withdraw <card id> removed, relative to the run folder');
     return bad;
   }
   if (kind === 'stage') {
@@ -714,7 +714,7 @@ export function entryProblems(kind, e, schema = 3, revision = SKILL_REVISION, op
       if (!isObj(e.brief)) bad.push('brief is the parsed brief, {} for an empty one');
       // D-522 (§18): a run from a PoB file, its brief's from, has the slug file; better and campaign are its own.
       else if (v4) bad.push(...fileBriefProblems(e.slug, e.brief));
-      if (e.source !== undefined) bad.push(`source is a piece run's (D-516); a /pob2:build-guide run's init takes slug and brief, and a piece run's init takes piece (${PIECES.join(', ')}) and source`);
+      if (e.source !== undefined) bad.push(`source is a piece run's (D-516); a /ideal-umbrella:build-guide run's init takes slug and brief, and a piece run's init takes piece (${PIECES.join(', ')}) and source`);
     }
     if (!['offline', 'online'].includes(e.mode)) bad.push('mode is offline or online');
     if (!['none', 'accepted', 'refused'].includes(e.testConfig)) bad.push('testConfig is none, accepted or refused');
@@ -760,8 +760,8 @@ const SOURCE_NAME_MAX = 255;
  */
 function pieceInitProblems(e) {
   const bad = [];
-  if (!PIECES.includes(e.piece)) return [`piece ${show(e.piece)} isn't one of ${PIECES.join(', ')}: a piece run is /pob2:compile's, /pob2:pricing's or /pob2:writer's (D-516)`];
-  for (const k of ['slug', 'brief']) if (e[k] !== undefined) bad.push(`${k} is a /pob2:build-guide run's; a piece run's log has no slug or brief: its folder is Guides/${e.piece}/<date>-<n>/, and source names what it started from (D-516, Appendix A.6)`);
+  if (!PIECES.includes(e.piece)) return [`piece ${show(e.piece)} isn't one of ${PIECES.join(', ')}: a piece run is /ideal-umbrella:compile's, /ideal-umbrella:pricing's or /ideal-umbrella:writer's (D-516)`];
+  for (const k of ['slug', 'brief']) if (e[k] !== undefined) bad.push(`${k} is a /ideal-umbrella:build-guide run's; a piece run's log has no slug or brief: its folder is Guides/${e.piece}/<date>-<n>/, and source names what it started from (D-516, Appendix A.6)`);
   const kinds = PIECE_SOURCE_KINDS[e.piece];
   const src = e.source;
   if (!isObj(src)) return [...bad, `source is what the ${e.piece} run started from, {kind: ${kinds.map(show).join(' | ')}, …} (D-516, Appendix A.6)`];
@@ -780,7 +780,7 @@ function pieceInitProblems(e) {
 /**
  * D-522 (§18, C-65): a writer run's source, the run folder its `source.name` names under the guides root, two folders
  * above the writer's own (`Guides/writer/<date>-<n>/`). Returns `{root, dir, log, piece, build}`: the source's log (null
- * when it has none), its piece (null for a /pob2:build-guide run), and its build `{id, folder}`: a /pob2:compile run's one
+ * when it has none), its piece (null for a /ideal-umbrella:build-guide run), and its build `{id, folder}`: a /ideal-umbrella:compile run's one
  * build `file` at its root, else the builds[] entry `source.build` names, or null.
  */
 export function writerSource(runFolder, source) {
@@ -800,16 +800,16 @@ export function writerSource(runFolder, source) {
 }
 
 /**
- * D-522 (§18): what `pob2-render-audit` and `pob2-render-notes` read for a run whose log is `log`. A writer run reads its
+ * D-522 (§18): what `ideal-umbrella-render-audit` and `ideal-umbrella-render-notes` read for a run whose log is `log`. A writer run reads its
  * source's build, the run folder its log's `source` names: `opts.source` (`--source`), when given, is that folder
  * (`<slug>/<date>-<n>` under the guides root, or its absolute path) and `opts.build` (`--build`) its build
- * (`source.build`, none for a /pob2:compile run's root build). Returns `{dir, folder, build, name}` for a writer run (the
+ * (`source.build`, none for a /ideal-umbrella:compile run's root build). Returns `{dir, folder, build, name}` for a writer run (the
  * source run folder, its build's folder in it, the build to pass the render, undefined for a root build, and the source's
  * name), null for any other run, which takes no `--source`; throws an Error saying why not.
  */
 export function writerRenderTarget(runFolder, log, opts = {}) {
   if (!isObj(log) || log.piece !== 'writer') {
-    if (opts.source !== undefined) throw new Error("--source is a writer run's: /pob2:writer reads the run folder its log's source names; any other run renders its own build (D-522)");
+    if (opts.source !== undefined) throw new Error("--source is a writer run's: /ideal-umbrella:writer reads the run folder its log's source names; any other run renders its own build (D-522)");
     return null;
   }
   const src = writerSource(runFolder, log.source);
@@ -817,7 +817,7 @@ export function writerRenderTarget(runFolder, log, opts = {}) {
   const want = isObj(log.source) && text(log.source.build) ? log.source.build : undefined;
   if (src.log === null) throw new Error(`the writer run's source ${show(name)} names no run folder with a run-log.json under the guides root ${src.root} (D-522)`);
   if (opts.source !== undefined && path.resolve(src.root, opts.source) !== src.dir) throw new Error(`--source ${opts.source} isn't this writer run's source, ${name} (${src.dir}), which its log names (D-522)`);
-  if (opts.build !== undefined && opts.build !== want) throw new Error(`--build ${opts.build} isn't the source's build; the writer run's source.build is ${want ?? "none, a /pob2:compile run's build at its root"} (D-522)`);
+  if (opts.build !== undefined && opts.build !== want) throw new Error(`--build ${opts.build} isn't the source's build; the writer run's source.build is ${want ?? "none, a /ideal-umbrella:compile run's build at its root"} (D-522)`);
   if (src.build === null) throw new Error(`the writer run's source.build ${show(want ?? null)} names no build of ${name}'s builds[] (D-522)`);
   return { dir: src.dir, folder: src.build.folder, build: src.piece === 'compile' ? undefined : src.build.id, name };
 }
@@ -883,12 +883,12 @@ export function guideCantCarry(plan, read) {
 }
 
 /** D-522: the refusal of a source keeping an owned unique's corruption (`ownedCorruption`'s message `why`), pointing to a file run. */
-export const guideCantCarryWhy = (source, why) => `source.name ${show(source?.name)} keeps owned content a guide can't carry: the source's ${why.replace(/\.$/, '')}; in a guide owned content meets every rule, so a guide from this character is a file run's, whose ladder replaces it with a trade its design gate shows (/pob2:build-guide <the file>) (D-522)`;
+export const guideCantCarryWhy = (source, why) => `source.name ${show(source?.name)} keeps owned content a guide can't carry: the source's ${why.replace(/\.$/, '')}; in a guide owned content meets every rule, so a guide from this character is a file run's, whose ladder replaces it with a trade its design gate shows (/ideal-umbrella:build-guide <the file>) (D-522)`;
 
 /**
  * D-522 (§18): the writer's source at `init`, which the run checker holds too. The source is a run folder under the guides
- * root holding a schema-4 run log: a /pob2:build-guide run's build (`source.build`, one of its builds[]), a file run's
- * (`file`), or a /pob2:compile run's better round (no `build`: its one build at the root); never a pricing or writer run.
+ * root holding a schema-4 run log: a /ideal-umbrella:build-guide run's build (`source.build`, one of its builds[]), a file run's
+ * (`file`), or a /ideal-umbrella:compile run's better round (no `build`: its one build at the root); never a pricing or writer run.
  * Its build passed F1: the minimum a guide needs without a brainstorm is its card (`cards/<id>.md`, the file card for a
  * file run or a better round), its plan (whose claims the guide renders), a D1-gate verdict and a final compile that
  * passed (F1 or the D2 gate) with its final record. A compile run with only a measure has neither of the last two:
@@ -898,14 +898,14 @@ export const guideCantCarryWhy = (source, why) => `source.name ${show(source?.na
 export function writerSourceProblems(runFolder, source) {
   const src = writerSource(runFolder, source);
   const at = `source.name ${show(source?.name)}`;
-  const kinds = "a /pob2:build-guide run's build, a file run's (/pob2:build-guide from a PoB file), or a /pob2:compile run whose better round was accepted";
+  const kinds = "a /ideal-umbrella:build-guide run's build, a file run's (/ideal-umbrella:build-guide from a PoB file), or a /ideal-umbrella:compile run whose better round was accepted";
   const one = (why) => [{ rule: 'writer-source', why: `${why} (D-522)` }];
   const rel = path.relative(src.root, src.dir);
   if (rel === '' || rel.split(path.sep)[0] === '..' || path.isAbsolute(rel)) return one(`${at} isn't a run folder under the guides root (${src.root}); the writer's source is ${kinds}`);
   if (src.log === null) return one(`${at} names no run folder with a run-log.json under the guides root (${src.root}); the writer's source is ${kinds}`);
   if (src.log.schemaVersion !== 4) return one(`${at} is a schema-${show(src.log.schemaVersion)} run, recorded before amendment 9; the writer reads a schema-4 run's build`);
-  if (src.piece === 'pricing' || src.piece === 'writer') return one(`${at} is a /pob2:${src.piece} run, which designs no build; the writer's source is ${kinds}`);
-  if (src.piece === 'compile' && source.build !== undefined) return one(`source.build is ${show(source.build)}; a /pob2:compile run's one build sits at its folder's root, so the source names no build`);
+  if (src.piece === 'pricing' || src.piece === 'writer') return one(`${at} is a /ideal-umbrella:${src.piece} run, which designs no build; the writer's source is ${kinds}`);
+  if (src.piece === 'compile' && source.build !== undefined) return one(`source.build is ${show(source.build)}; a /ideal-umbrella:compile run's one build sits at its folder's root, so the source names no build`);
   if (src.build === null) return one(`source.build is ${source?.build === undefined ? 'missing' : show(source.build)}; it names ${at}'s build, one of its builds[]: ${objects(src.log.builds).map((b) => b.id).join(', ') || 'none'}`);
   const { id, folder } = src.build;
   const own = objects(src.log.stages).filter((s) => s.concept === id);
@@ -913,7 +913,7 @@ export function writerSourceProblems(runFolder, source) {
   const record = readJson(src.dir, inFolder(folder, 'compile-record.json'));
   const finalPass = own.some((s) => ['F1', 'D2-gate'].includes(s.stage) && s.outcome === 'pass') && isObj(record) && record.mode === 'final';
   if (src.piece === 'compile' && (d1 === undefined || !finalPass)) {
-    return one(`${at} is a /pob2:compile run ${d1 === undefined ? 'with its measure only: it has no D1-gate verdict and no final record' : "whose better round wasn't accepted: no final compile (F1) passed"}, so no guide comes from it. A guide needs the better round accepted (/pob2:compile on the file, asking to make the character better, then /pob2:writer on that run), or a guide from the file (/pob2:build-guide <the file>)`);
+    return one(`${at} is a /ideal-umbrella:compile run ${d1 === undefined ? 'with its measure only: it has no D1-gate verdict and no final record' : "whose better round wasn't accepted: no final compile (F1) passed"}, so no guide comes from it. A guide needs the better round accepted (/ideal-umbrella:compile on the file, asking to make the character better, then /ideal-umbrella:writer on that run), or a guide from the file (/ideal-umbrella:build-guide <the file>)`);
   }
   const missing = [];
   if (readText(src.dir, `cards/${id}.md`) === null) missing.push(`its card (cards/${id}.md)`);
@@ -922,7 +922,7 @@ export function writerSourceProblems(runFolder, source) {
   const plan = readJson(src.dir, inFolder(folder, 'plan.json'));
   if (!isObj(plan)) missing.push(`its plan (${inFolder(folder, 'plan.json')})`);
   if (missing.length > 0) return one(`${at}'s build ${id} lacks ${missing.join(', ')}; the writer writes the guide of a build that passed F1, from its card, its plan and claims, its D1-gate verdict and its final record`);
-  return guideCantCarry(plan, readJson(src.dir, 'read.json')).map((c) => ({ rule: 'owned-guide', why: `${at} keeps ${c.what} (${c.where}), which a guide can't carry (${c.rule}): in a guide owned content meets every rule, so a guide from this character is a file run's, whose ladder replaces it with a trade its design gate shows (/pob2:build-guide <the file>) (D-522)` }));
+  return guideCantCarry(plan, readJson(src.dir, 'read.json')).map((c) => ({ rule: 'owned-guide', why: `${at} keeps ${c.what} (${c.where}), which a guide can't carry (${c.rule}): in a guide owned content meets every rule, so a guide from this character is a file run's, whose ladder replaces it with a trade its design gate shows (/ideal-umbrella:build-guide <the file>) (D-522)` }));
 }
 
 /** A card's identity (D-286): `{className, ascendancy, skill}`, each non-empty text. */
@@ -978,7 +978,7 @@ export function writeLog(runFolder, kind, entry, extra = []) {
   const file = path.join(runFolder, 'run-log.json');
   const existing = kind === 'init' ? null : readLog(file);
   const schema = existing?.schemaVersion ?? 4;
-  if (schema !== 4 && ['build', 'resume', 'pricing'].includes(kind)) throw new Error(`${kind} entry refused: run-log.json is a schema-3 log; ${kind} is schema 4's (amendment 9): run pob2-run-log <runFolder> migrate first`);
+  if (schema !== 4 && ['build', 'resume', 'pricing'].includes(kind)) throw new Error(`${kind} entry refused: run-log.json is a schema-3 log; ${kind} is schema 4's (amendment 9): run ideal-umbrella-run-log <runFolder> migrate first`);
   const problems = entryProblems(kind, entry, schema, existing === null ? SKILL_REVISION : revisionOf(existing), { fileId: existing !== null && takesFileId(existing) });
   if (problems.length > 0) throw new Error(`${kind} entry refused: ${problems.join('; ')}`);
   // D-516: a piece run's writes, held to its piece (Appendix A.6), and the steps and scopes of revision 16 in a pipeline run.
@@ -1015,7 +1015,7 @@ export function writeLog(runFolder, kind, entry, extra = []) {
       throw new Error(`checkpoint entry refused: ${gateName(entry.checkpoint)}'s next visit is ${expected}, not ${entry.visit}`);
     }
     if (kind === 'checkpoint' && DISPLAYED.includes(entry.checkpoint) && !(Array.isArray(log.displays) && log.displays.some((d) => isObj(d) && d.checkpoint === entry.checkpoint && d.visit === entry.visit))) {
-      throw new Error(`checkpoint entry refused: ${gateName(entry.checkpoint)}'s visit ${entry.visit} printed no display; run pob2-run-log <runFolder> display ${entry.checkpoint}${schema === 4 && ['design', 'final'].includes(entry.checkpoint) && typeof entry.concept === 'string' ? ` --build ${entry.concept}` : ''} first and print its output (D-367)`);
+      throw new Error(`checkpoint entry refused: ${gateName(entry.checkpoint)}'s visit ${entry.visit} printed no display; run ideal-umbrella-run-log <runFolder> display ${entry.checkpoint}${schema === 4 && ['design', 'final'].includes(entry.checkpoint) && typeof entry.concept === 'string' ? ` --build ${entry.concept}` : ''} first and print its output (D-367)`);
     }
     if (kind === 'checkpoint') {
       // D-516: a piece run has no builds[]; its design checkpoint names its one build, file (pieceAgainstRun).
@@ -1074,7 +1074,7 @@ export function writeLog(runFolder, kind, entry, extra = []) {
         log.pricing.stops.push({ at: log.stages.length - 1, step: entry.stage, outcome: stop });
         saveLog(file, log);
         // D-516: a piece run has no gate that asks to retry, so a stop ends it, and a resume after the lockout is the retry.
-        if (pieceOf(log) !== null) return `stages[${log.stages.length - 1}], and pricing.stops[${log.pricing.stops.length - 1}]: trade-site pricing stopped after ${stop}, which ends this ${log.piece} run: ask the user for the rung first when none is placed, set the status stopped, tell the user when the lockout ends, and stop; /pob2:${log.piece} --resume <run folder> after it is the retry (D-516)`;
+        if (pieceOf(log) !== null) return `stages[${log.stages.length - 1}], and pricing.stops[${log.pricing.stops.length - 1}]: trade-site pricing stopped after ${stop}, which ends this ${log.piece} run: ask the user for the rung first when none is placed, set the status stopped, tell the user when the lockout ends, and stop; /ideal-umbrella:${log.piece} --resume <run folder> after it is the retry (D-516)`;
         return `stages[${log.stages.length - 1}], and pricing.stops[${log.pricing.stops.length - 1}]: trade-site pricing stopped after ${stop} until a gate's retry-pricing (D-444)`;
       }
     } else if (kind === 'pricing') {
@@ -1152,10 +1152,10 @@ function pieceAgainstRun(log, kind, entry) {
   const piece = pieceOf(log);
   const bad = [];
   if (piece === null) {
-    if (kind === 'escalation' && entry.draftFile !== undefined) bad.push("draftFile is a compile run's escalation's (D-521); a /pob2:build-guide build's draft goes in builds[].draftFile (D-466)");
+    if (kind === 'escalation' && entry.draftFile !== undefined) bad.push("draftFile is a compile run's escalation's (D-521); a /ideal-umbrella:build-guide build's draft goes in builds[].draftFile (D-466)");
     if (kind === 'stage' && PIECE_STAGES.includes(entry.stage)) {
-      if (entry.stage === 'price') bad.push(`price is /pob2:pricing's step; a /pob2:build-guide run prices inside its own steps (D-516, Appendix A.6)`);
-      else if (!isFileRun(log)) bad.push(`${entry.stage} is a file run's step (/pob2:build-guide from a PoB file, slug ${FILE_ID}) or a piece run's; this run's slug is ${show(log.slug)} (D-516)`);
+      if (entry.stage === 'price') bad.push(`price is /ideal-umbrella:pricing's step; a /ideal-umbrella:build-guide run prices inside its own steps (D-516, Appendix A.6)`);
+      else if (!isFileRun(log)) bad.push(`${entry.stage} is a file run's step (/ideal-umbrella:build-guide from a PoB file, slug ${FILE_ID}) or a piece run's; this run's slug is ${show(log.slug)} (D-516)`);
     }
     if (kind === 'stage' && ['better', 'ladder'].includes(entry.scope) && !isFileRun(log)) bad.push(`scope ${entry.scope} is ${entry.scope === 'better' ? "the better round's, a compile run's or a file run's" : "a file run's rungs around the placed one"}; this run's slug is ${show(log.slug)} (D-516)`);
     if (isFileRun(log)) bad.push(...fileRunGates(log, kind, entry));
@@ -1164,7 +1164,7 @@ function pieceAgainstRun(log, kind, entry) {
   const steps = PIECE_STEPS[piece];
   if (kind === 'stage') {
     if (!steps.includes(entry.stage)) bad.push(`${entry.stage} isn't a ${piece} run's step; a ${piece} run logs ${steps.join(', ')} (D-516, Appendix A.6)`);
-    if (entry.scope === 'ladder') bad.push(`scope ladder is a file run's (/pob2:build-guide from a PoB file); a ${piece} run designs no ladder (D-516)`);
+    if (entry.scope === 'ladder') bad.push(`scope ladder is a file run's (/ideal-umbrella:build-guide from a PoB file); a ${piece} run designs no ladder (D-516)`);
     if (piece === 'compile' && entry.concept !== undefined && entry.concept !== FILE_ID) bad.push(`concept ${show(entry.concept)}: a compile run's one build is ${FILE_ID} (D-516)`);
     // D-516 (§18): a writer run's W1 writes the guide of its source's build: source.build, or file for a root build.
     const want = isObj(log.source) && text(log.source.build) ? log.source.build : FILE_ID;
@@ -1182,7 +1182,7 @@ function pieceAgainstRun(log, kind, entry) {
     else if ((kind === 'checkpoint' && which === 'escalation' && entry.answer === 'verification') || (kind === 'escalation' && entry.choice === 'verification')) bad.push('a compile run has no verification gate: its escalation takes accept, retry:<guidance> or stop (D-521)');
     else if (kind === 'escalation' && entry.draftFile !== undefined && !(entry.stage === 'D1-gate' && entry.choice === 'accept' && text(entry.draftFile))) bad.push(`draftFile ${show(entry.draftFile)}: the draft the runner wrote after the D1 gate's escalation was accepted, its path in the builds folder, on that entry only (D-521)`);
   } else if (kind === 'pricing') {
-    bad.push(`a ${piece} run has no gate that asks to retry pricing: a stop ends the run (status stopped), and /pob2:${piece} --resume <run folder> after the lockout is the retry, which clears the stop (D-516)`);
+    bad.push(`a ${piece} run has no gate that asks to retry pricing: a stop ends the run (status stopped), and /ideal-umbrella:${piece} --resume <run folder> after the lockout is the retry, which clears the stop (D-516)`);
   } else if (kind === 'build') {
     bad.push(`a ${piece} run has no builds[]: its files sit at the folder's root, its one build's (D-516, Appendix A.6)`);
   } else if (kind === 'set' && entry.dossier !== undefined) {
@@ -1227,7 +1227,7 @@ function amendment14AgainstRun(log, kind, entry) {
     const next = objects(log.checkpoints).filter((c) => c.checkpoint === 'ask').length + 1;
     if (entry.visit !== next) bad.push(`the next ask is visit ${next}, not ${entry.visit}`);
   } else if (kind === 'withdrawn') {
-    if (!changes.some((x) => x.concept === entry.build)) bad.push(`${entry.build} has no answer change; pob2-render-audit <runFolder> --withdraw <card id> removes the guide route's files of a build whose answer changed to the PoB file only (D-480)`);
+    if (!changes.some((x) => x.concept === entry.build)) bad.push(`${entry.build} has no answer change; ideal-umbrella-render-audit <runFolder> --withdraw <card id> removes the guide route's files of a build whose answer changed to the PoB file only (D-480)`);
   }
   return bad;
 }

@@ -101,7 +101,7 @@ holds is a V4 finding of its editor read.
 One verifier, one pass, no lenses (D-352). Each pass writes its own report, `reports/V4-<n>.md`, with its
 one Write, and never overwrites one: `<n>` is one more than the last report's, 1 for the run's first. The
 full pass checks every hinge claim and every H2 of `guide.md`; a re-check, after the fix round or a
-revision, checks only what `pob2-check-run --changed <n-1>` printed, against the round copy `rounds/<n-1>/`.
+revision, checks only what `ideal-umbrella-check-run --changed <n-1>` printed, against the round copy `rounds/<n-1>/`.
 The report is markdown, read by line; `skills/build-guide/references/stages/V4.md` (Writes) gives it with an example:
 
 ```markdown

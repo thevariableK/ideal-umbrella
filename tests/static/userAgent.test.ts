@@ -43,8 +43,8 @@ describe('AC-T3 (WU-14, D-25): the User-Agent lives in one module', () => {
 
   it('AC-T3: no User-Agent header in src/ is a string literal', () => {
     expect(grep(/['"]User-Agent['"]\s*:\s*['"`]/i)).toEqual([]);
-    // A hard-coded `pob2-mcp-server/<version>` appears nowhere but the module's own doc comment.
-    expect(files(grep(/pob2-mcp-server\/\d/)).filter((f) => f !== 'utils/userAgent.ts')).toEqual([]);
+    // A hard-coded `ideal-umbrella/<version>` appears nowhere but the module's own doc comment.
+    expect(files(grep(/ideal-umbrella\/\d/)).filter((f) => f !== 'utils/userAgent.ts')).toEqual([]);
   });
 
   it('AC-T3: both UA forms are built in src/utils/userAgent.ts', () => {

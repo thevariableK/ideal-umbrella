@@ -123,10 +123,10 @@ export default async function globalSetup(): Promise<void> {
     process.env.PATH = path.join(REPO, 'tools', 'luajit') + path.delimiter + (process.env.PATH ?? '');
   }
 
-  const builds = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-test-builds-'));
+  const builds = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-test-builds-'));
   fs.copyFileSync(GOLDEN, path.join(builds, 'grenadator.xml'));
-  const state = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-test-state-'));
-  const guides = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-test-guides-'));
+  const state = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-test-state-'));
+  const guides = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-test-guides-'));
   process.env.POB_DIRECTORY = builds;
   process.env.XDG_STATE_HOME = state;
   process.env.POB_GUIDES_DIRECTORY = guides;

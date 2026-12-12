@@ -378,10 +378,10 @@ describe("AC-W161 (WU-167, D-525): §21's notes in slices 01 to 04", () => {
 
   it('slice 04 names the three new commands, its M-30 unit and criterion', () => {
     const text = folded(SLICE_04);
-    for (const s of ['`/pob2:compile`', '`/pob2:pricing`', '`/pob2:writer`', 'pob2-league-digest', 'WU-167', 'AC-W161']) {
+    for (const s of ['`/ideal-umbrella:compile`', '`/ideal-umbrella:pricing`', '`/ideal-umbrella:writer`', 'ideal-umbrella-league-digest', 'WU-167', 'AC-W161']) {
       expect(text).toContain(s);
     }
-    expect(text).not.toContain('checking or improving a PoB file the player has: no pob2 skill yet');
+    expect(text).not.toContain('checking or improving a PoB file the player has: no ideal-umbrella skill yet');
   });
 });
 

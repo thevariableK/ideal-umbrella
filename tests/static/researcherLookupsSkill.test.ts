@@ -42,10 +42,10 @@ const LOOKUPS_NAMED: Array<[string, RegExp]> = [
 describe('AC-W79 (WU-100, D-425): the researchers\' lookups and the Grep rule in the skill text', () => {
   it('R1a.md: the discovery calls name the tree distance with `from`, a gem\'s per-level cost and Spirit, bases, config options and constants', () => {
     expect(R1A).toMatch(/with `from: <class or ascendancy>` \(`\{query, from: "Titan"\}`\) each main-tree hit gains `Distance: <n> points from <from>`, the passive points from the class start with no build loaded/);
-    expect(R1A).toMatch(/a gem's cost and Spirit: `mcp__pob2__lookup_game_data \{mode: "gem", query\}` prints, per gem level, its cost, Spirit reservation, cooldown and stored uses/);
-    expect(R1A).toMatch(/bases: `mcp__pob2__lookup_game_data \{mode: "base", slot: <item type>, level\?\}` lists an item type's bases/);
-    expect(R1A).toMatch(/config options: `mcp__pob2__lookup_game_data \{mode: "config", query\}` finds PoB's config options by key or label/);
-    expect(R1A).toMatch(/PoB's constants: `mcp__pob2__lookup_game_data \{mode: "mechanic", query, kind: "constant"\}` \(base maximum Rage is `BaseMaximumRage`\)/);
+    expect(R1A).toMatch(/a gem's cost and Spirit: `mcp__ideal-umbrella__lookup_game_data \{mode: "gem", query\}` prints, per gem level, its cost, Spirit reservation, cooldown and stored uses/);
+    expect(R1A).toMatch(/bases: `mcp__ideal-umbrella__lookup_game_data \{mode: "base", slot: <item type>, level\?\}` lists an item type's bases/);
+    expect(R1A).toMatch(/config options: `mcp__ideal-umbrella__lookup_game_data \{mode: "config", query\}` finds PoB's config options by key or label/);
+    expect(R1A).toMatch(/PoB's constants: `mcp__ideal-umbrella__lookup_game_data \{mode: "mechanic", query, kind: "constant"\}` \(base maximum Rage is `BaseMaximumRage`\)/);
     // They sit in the discovery calls, before the supply search.
     const discovery = R1A.slice(R1A.indexOf('**Discovery calls**'), R1A.indexOf('**The supply search**'));
     for (const [what, re] of LOOKUPS_NAMED) expect({ what, named: re.test(discovery) }).toEqual({ what, named: true });
@@ -64,7 +64,7 @@ describe('AC-W79 (WU-100, D-425): the researchers\' lookups and the Grep rule in
     expect(LOOKUPS).toMatch(/`\{mode: "base", slot, level\?, query\?\}` \(C-37b, D-425\)/);
     expect(LOOKUPS).toMatch(/`\{mode: "config", query\}` \(C-37c, D-425\)/);
     expect(LOOKUPS).toMatch(/\*\*Constants\*\* \(C-37d, D-425\)\. PoB's game, character and monster constants .* `\[constant\] game: BaseMaximumRage = 30`/);
-    expect(LOOKUPS).toMatch(/`mcp__pob2__search_tree_nodes` \(C-43\): .* With `from` \(C-43a, D-425: a class, an ascendancy for its class's start, a node id or an exact node name\), each main-tree hit gains `Distance: <n> points from <from>`/);
+    expect(LOOKUPS).toMatch(/`mcp__ideal-umbrella__search_tree_nodes` \(C-43\): .* With `from` \(C-43a, D-425: a class, an ascendancy for its class's start, a node id or an exact node name\), each main-tree hit gains `Distance: <n> points from <from>`/);
     expect(LOOKUPS).toMatch(/`kind` \(`gem`, `unique`, `passive`, `mod`, `essence`, `base` or `constant`\) lists one kind only/);
 
     // The rule, in both: Modules/ for how only, cited by file and line; data through the tools; no scratch builds.
@@ -82,8 +82,8 @@ describe('AC-W79 (WU-100, D-425): the researchers\' lookups and the Grep rule in
     // Its tool list doesn't change: the lookup set, no Bash, no compile.
     const tools = /^tools: (.*)$/m.exec(RESEARCHER_RAW)![1].split(', ');
     expect(tools).toEqual([
-      'Read', 'Glob', 'Grep', 'Write', 'WebSearch', 'WebFetch', 'mcp__pob2__lookup_game_data', 'mcp__pob2__check_model_coverage',
-      'mcp__pob2__search_tree_nodes', 'mcp__pob2__list_gems', 'mcp__pob2__get_classes',
+      'Read', 'Glob', 'Grep', 'Write', 'WebSearch', 'WebFetch', 'mcp__ideal-umbrella__lookup_game_data', 'mcp__ideal-umbrella__check_model_coverage',
+      'mcp__ideal-umbrella__search_tree_nodes', 'mcp__ideal-umbrella__list_gems', 'mcp__ideal-umbrella__get_classes',
     ]);
   });
 

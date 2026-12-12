@@ -26,7 +26,7 @@ describe('AC-W81: R1a searches travel skills by type (D-427)', () => {
 
   it('names the list_gems call with skill_type "Travel", and says a gem tag is not a skill type', () => {
     expect(r1a).toContain('**Travel skills, by skill type** (D-427).');
-    expect(r1a).toContain('`mcp__pob2__list_gems {skill_type: "Travel"}` lists every gem whose skill has the Travel type');
+    expect(r1a).toContain('`mcp__ideal-umbrella__list_gems {skill_type: "Travel"}` lists every gem whose skill has the Travel type');
     expect(r1a).toMatch(/A gem tag \(`warcry`, `travel`\) isn't a skill type: tags go in `tag`\./);
     expect(r1a).toMatch(/an unknown name fails and lists them/);
     expect(r1a).toContain('(`measures.clearSpeed.travel`)');
@@ -35,7 +35,7 @@ describe('AC-W81: R1a searches travel skills by type (D-427)', () => {
   it("keeps WU-100's and WU-101's paragraphs", () => {
     expect(r1a).toContain("**PoB's source, for how it computes only** (D-425).");
     expect(r1a).toContain('- **Weapon sets** (D-426): every card\'s identity has the line `Weapon sets:`');
-    expect(r1a).toContain('`mcp__pob2__lookup_game_data {mode: "base", slot: <item type>, level?}`');
+    expect(r1a).toContain('`mcp__ideal-umbrella__lookup_game_data {mode: "base", slot: <item type>, level?}`');
   });
 });
 

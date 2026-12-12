@@ -28,7 +28,7 @@ The pipeline is built for user 1, the one of least value: that player can follow
 
 Two of the user's points shape the answer:
 
-- **The value is the game knowledge layered on the tools,** not the tools. An agent with only the pob2 tools isn't
+- **The value is the game knowledge layered on the tools,** not the tools. An agent with only the ideal-umbrella tools isn't
   useful and may give bad advice.
 - **A hands-free build generator isn't practical.** Without a complete and accurate PoE2 encyclopedia, an unattended
   agent won't find the best build. So every piece keeps the user in the loop, as amendment 7's gates already do.
@@ -69,7 +69,7 @@ starts to grade its own work.
   rules apply. Today the runner's Bash allowlist and write rules live in `build-guide`'s `SKILL.md`. They move to one
   shared file, and each piece names the rules it needs from it.
 - **The agent types stay four,** with wider descriptions. Today each says "started only by the build-guide skill's
-  runner". After the split, any of the pob2 skills may start them.
+  runner". After the split, any of the ideal-umbrella skills may start them.
 - **The game knowledge is read, not run.** Other pieces read its files by path, as stages read `lookups.md` now.
   Its own `SKILL.md` covers a general agent answering a game question.
 - **The checks split with the pieces.** `check-run.mjs` holds checks for every stage today. Each piece keeps the
@@ -116,7 +116,7 @@ modifiers, and a PoB-to-plan tool).
   rules in one place and have each piece point to it, as stage references do now.
 - **Pinned text moves.** `tests/static/buildGuidePipeline.test.ts` pins skill text by path. Every move updates the
   pins in the same commit.
-- **Picking the wrong skill.** With eight pob2 skills (seven pieces and `/build-guide`), a general agent may load
+- **Picking the wrong skill.** With eight ideal-umbrella skills (seven pieces and `/build-guide`), a general agent may load
   the wrong one. Each skill's
   description says when not to use it.
 - **The spec has to follow.** Slice 03 describes one pipeline. Each extraction's amendment adds a section for the

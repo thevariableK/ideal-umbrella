@@ -6,7 +6,7 @@
 
 Started only explicitly, with `--offline`; the run log records `mode: "offline"`. In offline mode:
 
-- **No web and no prices.** No step calls a trade tool, `mcp__pob2__get_currency_rates`, WebSearch or WebFetch, even
+- **No web and no prices.** No step calls a trade tool, `mcp__ideal-umbrella__get_currency_rates`, WebSearch or WebFetch, even
   if one is available. No published guide is read (D-445 allows them online only), and no pricing stop can open,
   so no gate asks the pricing question (D-444). In the M-12 environment those tools are removed, so the rule is enforced, not just
   followed.
@@ -27,7 +27,7 @@ Started only explicitly, with `--offline`; the run log records `mode: "offline"`
 
 ## No currency rates (`--no-ninja`; D-333, D-335)
 
-`--no-ninja` turns off group `ninja`, whose one tool is `mcp__pob2__get_currency_rates`: no step calls it. The
+`--no-ninja` turns off group `ninja`, whose one tool is `mcp__ideal-umbrella__get_currency_rates`: no step calls it. The
 runner tells every pricing step, the D1 gate included, that there are no currency rates. Prices are still
 checked online, but totals in divines are `unverified`, pricing's path when rates are missing (`skills/pricing/references/pricing.md`),
 so the guide can't state a rung's total. Offline mode turns the rates off anyway.

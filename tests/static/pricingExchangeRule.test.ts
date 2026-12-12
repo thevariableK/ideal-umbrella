@@ -15,7 +15,7 @@ describe('D-444: exchange items from poe.ninja; the trade site for the rest', ()
   it("pricing.md's tool list names the rule: exchange items by category from poe.ninja, the rest from trade listings", () => {
     const text = pricing();
     expect(text).toContain(
-      '- `mcp__pob2__get_item_price`: one item by name. Exchange items from poe.ninja; the trade site for the rest (D-444): whatever the currency exchange sells, by PoB\'s name (runes, soul cores, idols, Distilled Emotions, essences, omens, uncut and lineage support gems, currency and the rest of poe.ninja\'s exchange categories), is priced from poe.ninja\'s exchange by its category',
+      '- `mcp__ideal-umbrella__get_item_price`: one item by name. Exchange items from poe.ninja; the trade site for the rest (D-444): whatever the currency exchange sells, by PoB\'s name (runes, soul cores, idols, Distilled Emotions, essences, omens, uncut and lineage support gems, currency and the rest of poe.ninja\'s exchange categories), is priced from poe.ninja\'s exchange by its category',
     );
     expect(text).toContain('everything else (uniques, gear and tablets) from live trade listings.');
   });
@@ -23,7 +23,7 @@ describe('D-444: exchange items from poe.ninja; the trade site for the rest', ()
   it("pricing.md's Which tool sends a unique and every exchange item to get_item_price, records the category, and reads Unavailable", () => {
     const text = pricing();
     expect(text).toContain(
-      '- **A unique, and an item the currency exchange sells:** `mcp__pob2__get_item_price`, by name: a rune, soul core or idol in a socket, each Distilled Emotion of an anoint (by the name the record\'s anoint recipe gives), a lineage support gem. **Exchange items from poe.ninja; the trade site for the rest** (D-444)',
+      '- **A unique, and an item the currency exchange sells:** `mcp__ideal-umbrella__get_item_price`, by name: a rune, soul core or idol in a socket, each Distilled Emotion of an anoint (by the name the record\'s anoint recipe gives), a lineage support gem. **Exchange items from poe.ninja; the trade site for the rest** (D-444)',
     );
     expect(text).toContain('`query` `{"exchange": "<category>", "name": "<item>"}` with the category the result names');
     // The user's ruling (2026-10-25): an exchange item its category doesn't list goes to the trade site by name.

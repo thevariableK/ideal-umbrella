@@ -85,7 +85,7 @@ The spikes ([S-1](../spikes/S-1-headless-trade-generator.md), [S-3](../spikes/S-
   - **Hazards:** `options.account` crashes the generator; `PullPoENinjaCurrencyConversion` writes a file.
   - **S-1's headless shim** (`docs/stabilization/spikes/S-1-prototype/TradeShim.lua`) drove both
     generation and evaluation.
-- **Share sites.** `buildCode.ts:58-63` sends `Mozilla/5.0 (compatible; pob2-mcp-server)` to pobb.in and
+- **Share sites.** `buildCode.ts:58-63` sends `Mozilla/5.0 (compatible; ideal-umbrella)` to pobb.in and
   pastebin, with the comment "bot filters block plain UAs".
 
 ## 2. Functional requirements
@@ -714,8 +714,8 @@ Search on the trade site: <searchUrl>    ← always the last line; the pace line
     `console.error` line, including when the server answers 400/401/429/500 and when `fetch` rejects
     with a `TypeError` whose message contains the cookie header.
 - **AC-T3 (WU-14, D-25).** In-process. Every request recorded by `fixtureFetch` has a `user-agent` of:
-  - `pob2-mcp-server/<package.json version>` on the trade and poe.ninja paths;
-  - `Mozilla/5.0 (compatible; pob2-mcp-server/<version>)` on the `import_build` pobb.in path.
+  - `ideal-umbrella/<package.json version>` on the trade and poe.ninja paths;
+  - `Mozilla/5.0 (compatible; ideal-umbrella/<version>)` on the `import_build` pobb.in path.
 
   A static check finds both defined only in `src/utils/userAgent.ts`. `rg -n "PathOfBuildingCommunity\\)|pob-mcp-server/1.0" src/`
   finds nothing, and `rg -n "Mozilla" src/` matches only `userAgent.ts`.

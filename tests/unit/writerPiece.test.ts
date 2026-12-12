@@ -1,11 +1,11 @@
 /**
- * Amendment 16's M-30, WU-165 (D-522, C-65; §18, §12, §15, §16): `/pob2:writer`, a guide for a build that passed F1,
+ * Amendment 16's M-30, WU-165 (D-522, C-65; §18, §12, §15, §16): `/ideal-umbrella:writer`, a guide for a build that passed F1,
  * written in its own run folder from a source run folder. Each script is spawned as a real `node` process with an
  * explicit env and the test clock (`BUILD_GUIDE_TEST_NOW`, `tests/helpers/runningDigests.ts`'s `TEST_NOW`), on committed
  * fixtures laid out in a temporary guides root, each with its source beside it:
  * - `tests/fixtures/pieces/writer-file-run`, a writer run on WU-164's fixture file run (`tests/fixtures/file-run` with
  *   `file-run-completed` laid over it, `file/2026-12-01-1`, its build `file`), made by the real path: `init` on the source,
- *   `pob2-render-audit` and `pob2-render-notes` reading it, W1's guide (the one W1 wrote for that build), the status;
+ *   `ideal-umbrella-render-audit` and `ideal-umbrella-render-notes` reading it, W1's guide (the one W1 wrote for that build), the status;
  * - `tests/fixtures/pieces/writer-better-run`, a writer run on WU-162's fixture better round
  *   (`tests/fixtures/pieces/compile-better-run`, `compile/2026-12-01-1`), the endgame guide of its one rung, its source
  *   laid out with the owned legacy gem the round kept (Bloodlust) dropped, as a guide needs.
@@ -13,7 +13,7 @@
  * AC-W158 (its unit parts): the fixture writer run on the file run passes the checker, its guide and audit in its own
  * folder and none in the source (a source holding no guide too; the renders and the checker write nothing there); the
  * checker holds the guide and the audit to the source's plan, record and verdicts (a planted fault of each fails its
- * rule alone); `pob2-run-log init` refuses a measure-only compile run as the source, naming the better round, and every
+ * rule alone); `ideal-umbrella-run-log init` refuses a measure-only compile run as the source, naming the better round, and every
  * other source that isn't a build that passed F1; on a better round's source the guide is its one rung's, the owned rares
  * are specs (a guide printing an owned rare's own roll fails `owned-guide`) and a legacy gem, a Legacy soul core and a
  * corrupted rare are refused, at `init` and by the checker; the renders read the source with `--source` and `--build`.
@@ -181,7 +181,7 @@ describe("AC-W158 (WU-165, D-522): a writer run on a fixture file run's folder",
   it('fails writer-source when its source run folder is gone, and checks nothing else against it', () => {
     const { source, writer } = fileWriter();
     fs.rmSync(source, { recursive: true });
-    expect(lines(check(writer).stderr, 'writer-source')).toEqual([expect.stringMatching(/run-log\.json source: source\.name "file\/2026-12-01-1" names no run folder with a run-log\.json under the guides root .*; the writer's source is a \/pob2:build-guide run's build, a file run's .* \(D-522\)/)]);
+    expect(lines(check(writer).stderr, 'writer-source')).toEqual([expect.stringMatching(/run-log\.json source: source\.name "file\/2026-12-01-1" names no run folder with a run-log\.json under the guides root .*; the writer's source is a \/ideal-umbrella:build-guide run's build, a file run's .* \(D-522\)/)]);
     expect(rulesIn(check(writer).stderr)).toEqual(['writer-source']);
   });
 });
@@ -190,12 +190,12 @@ describe("AC-W158 (WU-165, D-522): a writer run on a fixture file run's folder",
 // init's refusal of a source that isn't a build that passed F1
 // ---------------------------------------------------------------------------------------------------
 
-describe("AC-W158 (WU-165, D-522): pob2-run-log init refuses a source that isn't a build that passed F1", () => {
+describe("AC-W158 (WU-165, D-522): ideal-umbrella-run-log init refuses a source that isn't a build that passed F1", () => {
   it('refuses a measure-only compile run as the source, naming the better round and a file run; nothing is written', () => {
     const root = newRoot();
     lay(root, 'compile/2026-12-01-1', path.join(PIECES, 'compile-run'));
     const { dir, r } = init(root, { kind: 'run-folder', name: 'compile/2026-12-01-1' });
-    expect(r).toEqual({ code: 1, stdout: '', stderr: expect.stringMatching(/^run-log: init entry refused: source\.name "compile\/2026-12-01-1" is a \/pob2:compile run with its measure only: it has no D1-gate verdict and no final record, so no guide comes from it\. A guide needs the better round accepted \(\/pob2:compile on the file, asking to make the character better, then \/pob2:writer on that run\), or a guide from the file \(\/pob2:build-guide <the file>\) \(D-522\)\n$/) });
+    expect(r).toEqual({ code: 1, stdout: '', stderr: expect.stringMatching(/^run-log: init entry refused: source\.name "compile\/2026-12-01-1" is a \/ideal-umbrella:compile run with its measure only: it has no D1-gate verdict and no final record, so no guide comes from it\. A guide needs the better round accepted \(\/ideal-umbrella:compile on the file, asking to make the character better, then \/ideal-umbrella:writer on that run\), or a guide from the file \(\/ideal-umbrella:build-guide <the file>\) \(D-522\)\n$/) });
     expect(fs.existsSync(path.join(dir, 'run-log.json'))).toBe(false);
   });
 
@@ -212,9 +212,9 @@ describe("AC-W158 (WU-165, D-522): pob2-run-log init refuses a source that isn't
       expect({ code: r.code, stderr: r.stderr }).toEqual({ code: 1, stderr: expect.stringMatching(why) });
       expect(fs.existsSync(path.join(dir, 'run-log.json'))).toBe(false);
     };
-    refused({ kind: 'run-folder', name: 'compile/2026-12-01-1' }, /is a \/pob2:compile run whose better round wasn't accepted: no final compile \(F1\) passed, so no guide comes from it/);
+    refused({ kind: 'run-folder', name: 'compile/2026-12-01-1' }, /is a \/ideal-umbrella:compile run whose better round wasn't accepted: no final compile \(F1\) passed, so no guide comes from it/);
     refused({ kind: 'run-folder', name: 'nope/2026-12-01-1' }, /names no run folder with a run-log\.json under the guides root/);
-    refused({ kind: 'run-folder', name: 'pricing/2026-12-01-1' }, /is a \/pob2:pricing run, which designs no build/);
+    refused({ kind: 'run-folder', name: 'pricing/2026-12-01-1' }, /is a \/ideal-umbrella:pricing run, which designs no build/);
     refused({ kind: 'run-folder', name: 'file/2026-12-01-1' }, /source\.build is missing; it names source\.name "file\/2026-12-01-1"'s build, one of its builds\[\]: file/);
     refused({ kind: 'run-folder', name: 'file/2026-12-01-1', build: 'r1-a-1' }, /source\.build is "r1-a-1"/);
     refused({ kind: 'run-folder', name: '../2026-12-01-1' }, /isn't a run folder under the guides root/);
@@ -228,7 +228,7 @@ describe("AC-W158 (WU-165, D-522): pob2-run-log init refuses a source that isn't
     expect(r.stderr).toMatch(/source\.name "file\/2026-12-01-1"'s build file lacks a final compile that passed \(F1, or the D2 gate\) with its final record; the writer writes the guide of a build that passed F1/);
   });
 
-  it("takes a file run's build, a /pob2:build-guide run's build and an accepted better round; a compile run's names no build", () => {
+  it("takes a file run's build, a /ideal-umbrella:build-guide run's build and an accepted better round; a compile run's names no build", () => {
     const root = newRoot();
     fileSource(root);
     lay(root, 'titan-blood-hunt/2026-10-08-1', path.join(FIXTURES, 'pipeline', 'run-a14'));
@@ -236,7 +236,7 @@ describe("AC-W158 (WU-165, D-522): pob2-run-log init refuses a source that isn't
     expect(init(root, { kind: 'run-folder', name: 'file/2026-12-01-1', build: 'file' }, 3).r).toMatchObject({ code: 0, stdout: expect.stringMatching(/^run-log: wrote the first log\n/) });
     expect(init(root, { kind: 'run-folder', name: 'titan-blood-hunt/2026-10-08-1', build: 'r1-a-2' }, 4).r.code).toBe(0);
     expect(init(root, { kind: 'run-folder', name: 'compile/2026-12-01-1' }, 5).r.code).toBe(0);
-    expect(init(root, { kind: 'run-folder', name: 'compile/2026-12-01-1', build: 'file' }, 6).r).toMatchObject({ code: 1, stderr: expect.stringMatching(/a \/pob2:compile run's one build sits at its folder's root, so the source names no build/) });
+    expect(init(root, { kind: 'run-folder', name: 'compile/2026-12-01-1', build: 'file' }, 6).r).toMatchObject({ code: 1, stderr: expect.stringMatching(/a \/ideal-umbrella:compile run's one build sits at its folder's root, so the source names no build/) });
   });
 });
 
@@ -249,7 +249,7 @@ describe("AC-W158 (WU-165, D-522, §15, §16): a writer run on a better round's 
     const root = newRoot();
     betterSource(root, false);
     const { dir, r } = init(root, { kind: 'run-folder', name: 'compile/2026-12-01-1' });
-    expect(r).toEqual({ code: 1, stdout: '', stderr: 'run-log: init entry refused: source.name "compile/2026-12-01-1" keeps the gem "Bloodlust" (stage b group 8), which a guide can\'t carry (legacy, D-395): in a guide owned content meets every rule, so a guide from this character is a file run\'s, whose ladder replaces it with a trade its design gate shows (/pob2:build-guide <the file>) (D-522)\n' });
+    expect(r).toEqual({ code: 1, stdout: '', stderr: 'run-log: init entry refused: source.name "compile/2026-12-01-1" keeps the gem "Bloodlust" (stage b group 8), which a guide can\'t carry (legacy, D-395): in a guide owned content meets every rule, so a guide from this character is a file run\'s, whose ladder replaces it with a trade its design gate shows (/ideal-umbrella:build-guide <the file>) (D-522)\n' });
     expect(fs.existsSync(path.join(dir, 'run-log.json'))).toBe(false);
   });
 
@@ -286,7 +286,7 @@ describe("AC-W158 (WU-165, D-522, §15, §16): a writer run on a better round's 
     const { dir, r } = init(root, { kind: 'run-folder', name: 'compile/2026-12-01-1' });
     expect(r.code).toBe(1);
     expect(r.stderr).toContain('keeps a corrupted normal item (stage b Weapon 1 Swap), which a guide can\'t carry (corruption never on a rare, magic or normal item, D-471)');
-    expect(r.stderr).toMatch(/source\.name "compile\/2026-12-01-1" keeps owned content a guide can't carry: the source's plan\.json's stage b slot "Amulet" holds Choir of the Storm with a bare Corrupted line, priced 30 divine\(s\); a bare Corrupted line is allowed on a unique PoB's data marks always corrupted, one bought corrupted with the extra socket, or a cheap unique \(under 1 divine\).*\(\/pob2:build-guide <the file>\) \(D-522\)/);
+    expect(r.stderr).toMatch(/source\.name "compile\/2026-12-01-1" keeps owned content a guide can't carry: the source's plan\.json's stage b slot "Amulet" holds Choir of the Storm with a bare Corrupted line, priced 30 divine\(s\); a bare Corrupted line is allowed on a unique PoB's data marks always corrupted, one bought corrupted with the extra socket, or a cheap unique \(under 1 divine\).*\(\/ideal-umbrella:build-guide <the file>\) \(D-522\)/);
     expect(fs.existsSync(path.join(dir, 'run-log.json'))).toBe(false);
     // The checker fails a writer log naming that source: both, under owned-guide, as init refused them.
     const writer = lay(root, 'writer/2026-12-02-1', path.join(PIECES, 'writer-better-run'));
@@ -406,7 +406,7 @@ describe('AC-W158 (WU-165, D-522, choice G): a writer run writes only its own fo
 // The renders' --source
 // ---------------------------------------------------------------------------------------------------
 
-describe("AC-W158 (WU-165, D-522): pob2-render-audit and pob2-render-notes read a writer run's source", () => {
+describe("AC-W158 (WU-165, D-522): ideal-umbrella-render-audit and ideal-umbrella-render-notes read a writer run's source", () => {
   it('take --source and --build naming the source the log names, and refuse any other; another run takes no --source', () => {
     const { root, source, writer } = fileWriter();
     expect(node(RENDER_AUDIT, [writer, '--source', path.join(root, 'file', '2026-12-01-1')]).code).toBe(0);

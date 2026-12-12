@@ -1,8 +1,8 @@
-# ctx-external — GGG + poe.ninja grounding for the pob2-mcp spec
+# ctx-external — GGG + poe.ninja grounding for the ideal-umbrella spec
 
 Researched 2026-10-03. **[V]** = read in the authoritative source during this research · **[I]** = inference.
 No trade API (`/api/trade2/*`) and no poe.ninja API endpoint was called. Doc pages were fetched with
-WebFetch and, for verbatim text, with `curl -A 'pob2-mcp-server/0.1'`. Copies are in
+WebFetch and, for verbatim text, with `curl -A 'ideal-umbrella/0.1'`. Copies are in
 `scratchpad/formalize/ext/`.
 
 **Which copy of the GGG docs was used:** fresh (2026-10-03). The fresh `/developer/docs/index` and
@@ -62,7 +62,7 @@ Heading "Authorizing a Request" (authorization page): "An HTTP 401 error will oc
 
 Section lead-in: "Failing to meet any guidelines listed here may result in your application's access being revoked."
 - **Who it applies to:** literally "any application that interacts with our API". The required prefix contains an OAuth `clientId`, so in practice only a registered OAuth app can comply. "Our API" means the documented API ("We can only support resources defined in our API Reference or listed in our Data Exports"). The docs set no UA rule for the internal trade endpoints [I].
-- pob2-mcp has no client id. App registration is closed: "We are currently unable to process new applications." (heading "Getting Started" → "Registering your Application") [V].
+- ideal-umbrella has no client id. App registration is closed: "We are currently unable to process new applications." (heading "Getting Started" → "Registering your Application") [V].
 
 ### 1.4 Third-party notice (heading "Developer Guidelines" → "Third-Party Notice"), verbatim [V]
 
@@ -109,7 +109,7 @@ Evidence:
 
 **So the ground truth for trade2 is (a) the committed fixtures, (b) spikes S-3/S-4, (c) PoB2 v0.23.1's client code.**
 
-### 2.1 Committed fixtures — `tests/fixtures/trade2/` (27 files; captured 2026-10-03 19:58–20:04 UTC, unauthenticated, no cookie, UA `pob2-mcp-server/0.1`, league `Runes of Aldur`, realm `poe2`) [V]
+### 2.1 Committed fixtures — `tests/fixtures/trade2/` (27 files; captured 2026-10-03 19:58–20:04 UTC, unauthenticated, no cookie, UA `ideal-umbrella/0.1`, league `Runes of Aldur`, realm `poe2`) [V]
 
 | Fixture | Endpoint / request | Status | Notable headers | What it proves |
 |---|---|---|---|---|
@@ -238,7 +238,7 @@ Exchange-overview response schema as documented:
 
 ### 3.4 Our client and PoB2 usage [V]
 
-- `src/services/poeNinjaClient.ts:110,148`: `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=<encodeURIComponent(league)>&type=Currency`. UA `pob2-mcp-server/0.1` (`:151`), which has **no contact**. 5-minute in-memory TTL (`:112`). No conditional requests (`If-None-Match`).
+- `src/services/poeNinjaClient.ts:110,148`: `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=<encodeURIComponent(league)>&type=Currency`. UA `ideal-umbrella/0.1` (`:151`), which has **no contact**. 5-minute in-memory TTL (`:112`). No conditional requests (`If-None-Match`).
 - `:102-104`: the comment claims the "base unit is the Exalted Orb". `:177-186`: `rateMap.set('Exalted Orb', 1.0)`. It keys by **display name**, not trade id. It never reads `core.primary`. `tests/unit/poeNinjaClient.test.ts:5-16` mocks `core: {rates: {chaos: 0.781}}` with no `primary`, and `exalted` = 1.
 - PoB2 v0.23.1 `TradeQuery.lua:114-175`:
   - same endpoint and query (`?type=Currency&league=<urlEncode(league)>`);
@@ -297,7 +297,7 @@ Exchange-overview response schema as documented:
 3. **D-7 identity: a User-Agent that names "a contact" vs current practice.**
    - GGG's prescribed format `OAuth {clientId}/{version} (contact: …)` cannot be followed without an OAuth client id (registration closed).
    - poe.ninja requires "a descriptive User-Agent that identifies your app and a contact".
-   - Every capture so far (and `poeNinjaClient.ts:151`) used `pob2-mcp-server/0.1` with **no contact**.
+   - Every capture so far (and `poeNinjaClient.ts:151`) used `ideal-umbrella/0.1` with **no contact**.
    - The spec must fix the exact string and the contact, which must not be user identity. The obvious contact, the fork URL, names the user's GitHub account: needs a human call.
 4. **D-7 / D-15 vs GGG policy.** vision.md does not mention that the trade2 endpoints are "internal website APIs" and that "It is against our Terms of Use (section 7i) to reverse-engineer endpoints outside of this documentation". It also omits that executable apps "must use a public OAuth client if interacting with our APIs". Recon §5 records these; vision does not. The spec should state the accepted risk explicitly (account/IP restriction, "application access being revoked").
 5. **D-15 trim-and-retry vs GGG's "Invalid Requests Threshold".**
@@ -315,7 +315,7 @@ Exchange-overview response schema as documented:
    - Normalisation must join on the **trade currency id** (`lines[].id` = `listing.price.currency`), not display names as `poeNinjaClient.ts` does now.
 9. **D-11 vs poe.ninja usage guidelines.**
    - poe.ninja says desktop/client apps "should proxy these requests through their own backend rather than calling the endpoints directly from end-user machines", use **conditional requests (ETag)**, and not poll faster than a few minutes (PoE2 data refreshes "roughly hourly").
-   - pob2-mcp calls directly from the user's machine with a 5-minute TTL and no ETag.
+   - ideal-umbrella calls directly from the user's machine with a 5-minute TTL and no ETag.
    - A single-user tool calling about once an hour is defensible, but the spec should set a cache TTL of about 1 h or more (PoB uses 1/hour) and send `If-None-Match`.
 10. **D-11 / I-8: "A poe.ninja fixture is committed"** — not yet true. F0 has not run: `git ls-files` lists no ninja or leagues fixture. The only captures (`scratchpad/trade/ninja.json`, `leagues.json`) live in the session scratchpad and will be lost unless F0 commits them.
 11. **I-8d / D-15 rate-limit values.** The `Account` rule values (`3:5:60`, `6:4:10`) and the logged-in Ip values come only from the S-4 doc and PoB's sample comment. No committed headers fixture contains them, which I-8d already acknowledges with "synthesized". Note also that logged-in **Ip** limits differ from anonymous ones (search `8:10:60,…` vs `5:10:60,…`). Any hard-coded fallback before the first response would be wrong. Mirror PoB: block the second request until the first response's headers are parsed.

@@ -1,4 +1,4 @@
-# ctx-tooling: runtime and tooling ground truth for the pob2-mcp spec
+# ctx-tooling: runtime and tooling ground truth for the ideal-umbrella spec
 
 Date 2026-10-03. Repo `/home/parker/projects/pob2-mcp` @ `stabilization/foundation`.
 
@@ -343,7 +343,7 @@ Installed **11.6.0**. The docs read are pnpm.io **11.x** (`versioned_docs/versio
   - A copy of the repo `mise.toml` at a new path → `mise ERROR Config files in <path>/mise.toml are not trusted. Trust them with \`mise trust\`.` with **rc 1, non-interactive**.
   - The same error happens for a **minimal `[tools] node = "24"`** file with no `[env]`, and for one using `install_env` instead of `[env]`. This is stricter than the docs suggest.
   - `MISE_TRUSTED_CONFIG_PATHS=<path>` bypasses it.
-  - The main checkout is trusted (`~/projects/pob2-mcp: trusted`). Global `trusted_config_paths = []`. `paranoid = false`. `env_file` is unset, so mise does **not** load the repo `.env`.
+  - The main checkout is trusted (`~/projects/ideal-umbrella: trusted`). Global `trusted_config_paths = []`. `paranoid = false`. `env_file` is unset, so mise does **not** load the repo `.env`.
 
 **Tool `postinstall`, asdf backend and plugin pinning** [V]:
 - dev-tools, "Tool postinstall commands": "runs once the install completes successfully for that tool/version. The tool's bin path is on PATH during the command… If the install fails, the `postinstall` command is not run."
@@ -369,7 +369,7 @@ Source: git-scm.com/docs/git-sparse-checkout [V]:
 - `--no-cone` means "a list of patterns… we do not recommend using it" (section "INTERNALS -- NON-CONE PROBLEMS").
 - The command is "EXPERIMENTAL".
 
-**Observed** [V-run against GitHub, User-Agent `pob2-mcp-server/0.1`]:
+**Observed** [V-run against GitHub, User-Agent `ideal-umbrella/0.1`]:
 - `git clone --filter=blob:none --sparse --depth 1 --branch v0.23.1 <PoB2 url> A` took 1.7 s:
   - **`A/.git/HEAD` = `7d6f530cbdab20389ff8bc6ba97a37ac27f74e41`**, a bare 40-hex SHA plus a newline, i.e. detached.
   - `git status -sb` → `## HEAD (no branch)`.
@@ -396,7 +396,7 @@ Source: git-scm.com/docs/git-sparse-checkout [V]:
 | **D-17** (worktree bootstrap) | "`mise trust && pnpm install --frozen-lockfile && mise run pob:fetch` (mise refuses untrusted configs at new paths)" | Confirmed, and **stricter than stated**: even a minimal `mise.toml` is refused (rc 1). `mise trust` must come before **any** mise command in the worktree, including `mise exec`. `MISE_TRUSTED_CONFIG_PATHS` is a non-persistent alternative. [V-run] Each worktree also needs its own `vendor/` fetch (gitignored, network, ~5 s). [V-run timing] |
 | **D-17** (Jest) | Engine tests with long timeouts; "POESESSID cleared in Jest setup" | If the spec splits suites into Jest `projects`, **per-project `testTimeout` is silently ignored in 29.7** ("Unknown option"). [V-run] Use per-test timeouts or `jest.setTimeout` in `setupFilesAfterEnv`. Use `setupFiles` (per test file, before the framework) to clear `POESESSID`. [V doc; I choice] |
 | **D-16** (watcher) | "uses polling for paths under `/mnt/*`, because inotify doesn't see Windows-side writes on drvfs" | Consistent with WSL issue #4739, which is open. **Chokidar's README does not document WSL/drvfs at all**; its only support is "over a network". [V] Unstated consequences: under polling chokidar's `atomic` is **off**, the default `interval` is **100 ms**, and the `CHOKIDAR_USEPOLLING`/`CHOKIDAR_INTERVAL` env vars override code. [V source] |
-| **D-16** (registration) | "`mise exec -C ~/projects/pob2-mcp -- node build/index.js`… puts the pinned luajit and Node 24 on PATH" | Confirmed: child cwd = repo, PATH correct, mise execs in place, nothing on stdout, stdin passes through. [V-run] Not stated: it requires the checkout to be **trusted**, and `exec_auto_install=true` means a not-yet-installed tool is built on first MCP launch. [V-run settings; I impact] |
+| **D-16** (registration) | "`mise exec -C ~/projects/ideal-umbrella -- node build/index.js`… puts the pinned luajit and Node 24 on PATH" | Confirmed: child cwd = repo, PATH correct, mise execs in place, nothing on stdout, stdin passes through. [V-run] Not stated: it requires the checkout to be **trusted**, and `exec_auto_install=true` means a not-yet-installed tool is built on first MCP launch. [V-run settings; I impact] |
 | **D-15** (credential getter) | "read `<packageRoot>/.env` with `util.parseEnv`… treats a missing file as no cookie" | `parseEnv` takes a **string**: the file read and the `ENOENT` → "no cookie" mapping are caller code. [V] Inconvenient parse facts [V-run]:<br>• A **UTF-8 BOM is not stripped**: a BOM-prefixed `POESESSID=` on line 1 yields key `"﻿POESESSID"`, so the cookie silently reads as missing.<br>• An **unquoted `#` truncates** (`abc#def` → `abc`).<br>• Duplicate keys: last wins.<br>• Escaped quotes are unsupported.<br>• Invalid names are not rejected, contrary to the doc's regex.<br>`op://…` passes through verbatim, which supports the vision's error. `.env` is mode `0644` today (from `ls -la`, contents not read). |
 | **D-10** (zod) | "declared as a direct dependency; today it is only transitive and doesn't resolve under pnpm" | **Confirmed** for CJS, ESM and TS. [V-run] Adding it requires a lockfile update. A frozen install otherwise fails `ERR_PNPM_OUTDATED_LOCKFILE`. [V-run] |
 | **D-2** (no `import.meta.url`; `.git/HEAD == pin.commit`) | — | **Confirmed.** TS1343 under ts-jest, because ts-jest forces CommonJS. [V-run] A tag clone leaves `.git/HEAD` as the bare commit SHA. [V-run] `argv[1]` walk-up works under Jest. [V-run] No contradiction. |

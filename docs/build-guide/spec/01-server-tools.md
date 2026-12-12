@@ -157,7 +157,7 @@ bridge actions that the spine delegates to this slice.
 >   limits once per reply with an overlay hit (§2.2's tool, WL:7655–7656, :7695).
 >
 > Detail: a16 §19 and Appendix A.11; the spine's C-66, and slice 04 ([`04-game-knowledge.md`](04-game-knowledge.md))
-> for the digest script's sidecar and `pob2-league-digest`.
+> for the digest script's sidecar and `ideal-umbrella-league-digest`.
 
 | Lua action | Module | Params (camelCase) | Reply | WU |
 |---|---|---|---|---|

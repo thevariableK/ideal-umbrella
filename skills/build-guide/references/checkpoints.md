@@ -13,7 +13,7 @@ return that departs from the user's words, or a finding the one re-check leaves 
 ("The user's words, the request lines and the `ask` checkpoints", below).
 
 **Every gate visit starts with its display** (D-265, D-367), at the brainstorm, verification, design and final
-gates and at an escalation, whoever answers: run `pob2-run-log <runFolder>
+gates and at an escalation, whoever answers: run `ideal-umbrella-run-log <runFolder>
 display <gate>` (`brainstorm`, `verification`, `design`, `final` or `escalation`; the design and final gates
 `display design --build <id>` and `display final --build <id>`, the build at the gate). Its output is the display:
 print it in your reply as it is, then resolve the answer (the interview, or the test config's) and log it with
@@ -29,11 +29,11 @@ No gate uses AskUserQuestion: the user answers in free text.
    - the display, the deck, the gate verdict files and your run log, and on demand the card files
      (`cards/<id>.md`) and research files (`research/`); never `plan.json`, a compile record, `dossier.md` or
      `guide.md`;
-   - your lookups: `mcp__pob2__lookup_game_data`, `mcp__pob2__search_tree_nodes`, and
-     `mcp__pob2__check_model_coverage` for whether PoB models a line;
+   - your lookups: `mcp__ideal-umbrella__lookup_game_data`, `mcp__ideal-umbrella__search_tree_nodes`, and
+     `mcp__ideal-umbrella__check_model_coverage` for whether PoB models a line;
    - a **gate question step**, stage `Q` (`skills/build-guide/references/stages/Q.md`), one per question or batch of related ones: a research
-     question goes to a `pob2:build-guide-researcher`; one about a compiled build, or that needs a measurement, to a
-     `pob2:build-guide-coordinator`. At the brainstorm gate nothing is compiled: a researcher gives a labelled
+     question goes to a `ideal-umbrella:build-guide-researcher`; one about a compiled build, or that needs a measurement, to a
+     `ideal-umbrella:build-guide-coordinator`. At the brainstorm gate nothing is compiled: a researcher gives a labelled
      estimate, or you offer to verify the card. Before starting one, say in one line what you start and why; don't ask first,
      but the user can say not to. Its report is `interviews/<gate>-<visit>-q<n>.md`, `n` from 1 per visit. Up to
      3 research steps run in parallel; a coordinator step runs alone. Log each as `{"stage": "Q", "attempt": 1,
@@ -117,7 +117,7 @@ At the verification, design and final gates the user can open the gate's PoB fil
 build's draft, its final file), change it, and say so. A read-back turns those edits into the user's revision; it
 needs the user's yes before anything is taken (R-83):
 
-1. **Read it back**: `mcp__pob2__compile_plan {plan_path, read_back: "<the file, as its line gave it>"}`, which runs no
+1. **Read it back**: `mcp__ideal-umbrella__compile_plan {plan_path, read_back: "<the file, as its line gave it>"}`, which runs no
    engine. `plan_path` is the card's `<runFolderRel>/concepts/<id>/plan.json` for a skeleton file, else the build's
    plan. The server compares the file with its copy of what it last wrote there (the `compiled-build.xml` beside the
    plan for a skeleton or a draft; `final-build.xml`, or `final-build-campaign.xml`, for a final file), writes
@@ -130,7 +130,7 @@ needs the user's yes before anything is taken (R-83):
    added), the gems by group, the tree's nodes by name, the config by its label, and any loadout the server couldn't
    match. Say which visit's file you read them against ("your edits to the draft of design visit 2"), and ask whether
    to take them as your revision.
-3. **On the yes, adopt it at once**: `mcp__pob2__compile_plan {plan_path, adopt: "<the file>"}`, replying `Adopted:
+3. **On the yes, adopt it at once**: `mcp__ideal-umbrella__compile_plan {plan_path, adopt: "<the file>"}`, replying `Adopted:
    <file>`. The server takes the file as it is on disk at that call, with no check against the read-back, so when the
    user says they edited it again after the read-back, read it back again and ask again before you adopt. An adopted
    file is the server's own: the next draft or re-compile replaces it (after a backup), and a skeleton's cleanup removes
@@ -165,7 +165,7 @@ departs from it.
   carries:
 
   ```
-  pob2-run-log <runFolder> checkpoint - <<'JSON'
+  ideal-umbrella-run-log <runFolder> checkpoint - <<'JSON'
   {"checkpoint": "ask", "kind": "departs", "build": "r1-a-2", "visit": 1, "answer": "keep the crit suffix after all", "answeredBy": "user"}
   JSON
   ```
@@ -180,14 +180,14 @@ departs from it.
 ## The pricing question (D-444)
 
 After a pricing step hit a rate limit or a lockout (`rate_limited` or `locked_out` in its `priceOutcomes`), trade-site
-pricing stops until the user approves a retry: `pob2-run-log` records the stop in `pricing.stops[]` with that step's
+pricing stops until the user approves a retry: `ideal-umbrella-run-log` records the stop in `pricing.stops[]` with that step's
 `stage` entry (`skills/build-guide/references/run-log.md`). poe.ninja's exchange stays allowed, so every item the currency exchange sells keeps
 its price. **The next gate asks first**, whichever gate it is: after its display and before its other questions,
 ask `Pricing stopped at <step> after <outcome>: retry?` (`<outcome>` in words: "a rate limit", "a lockout"), and
-log the answer with `pob2-run-log pricing` before anything else of the visit:
+log the answer with `ideal-umbrella-run-log pricing` before anything else of the visit:
 
 ```
-pob2-run-log <runFolder> pricing - <<'JSON'
+ideal-umbrella-run-log <runFolder> pricing - <<'JSON'
 {"checkpoint": "verification", "answer": "retry-pricing"}
 JSON
 ```
@@ -203,15 +203,15 @@ as before (`skills/pricing/references/pricing.md`).
 
 ## The unsaved-build question (FR-W2 step 4; D-210)
 
-Asked once, right after the run log's first write, when `mcp__pob2__guide_run {new_run}` replied
-`loadedBuildUnsaved: true`; and once per resume (D-415), right after its `resume` entry, when `mcp__pob2__guide_run
+Asked once, right after the run log's first write, when `mcp__ideal-umbrella__guide_run {new_run}` replied
+`loadedBuildUnsaved: true`; and once per resume (D-415), right after its `resume` entry, when `mcp__ideal-umbrella__guide_run
 {resume}` replied so. The run's next compile replaces the engine's loaded build, so:
 
 - **proceed**: the run continues, and the loaded build's unsaved changes will be discarded;
 - **stop**: the run ends `stopped`. Nothing has been compiled in this session.
 
 Say which build it is when the reply names it, and that the user can save it first (with
-`mcp__pob2__lua_save_build`, outside this run) and start again. Recorded as checkpoint `unsaved-build`.
+`mcp__ideal-umbrella__lua_save_build`, outside this run) and start again. Recorded as checkpoint `unsaved-build`.
 With a test config, `answers.unsavedBuild` answers it; with none there, the answer is `stop`
 (`answeredBy: "default"`).
 
@@ -344,7 +344,7 @@ queue is empty, and at a resume (D-415). Recorded as checkpoint `verification`.
     finalized anyway: its design measures the full build. **A card that already has a build in the run isn't
     finalized again**: a second design of it is a `revise:` at its design gate, or a new card made from it here
     (D-391). Each card's identity `{className,
-    ascendancy, skill}` becomes its build's `roll` (D-286), logged with `pob2-run-log build` as `queued`, in
+    ascendancy, skill}` becomes its build's `roll` (D-286), logged with `ideal-umbrella-run-log build` as `queued`, in
     `builds/<id>/` (D-412), and the builds are designed in turn (below). A read-back of a picked card's skeleton
     joins its `changes`; its skeleton file is removed when its build gets its first design draft (`skills/build-guide/SKILL.md` §4), and
     an unpicked card's stays, for the user to come back to.
@@ -519,7 +519,7 @@ written. Recorded as checkpoint `design`, with `concept` the build's card id. It
     unpriced.
 
     ```
-    pob2-run-log <runFolder> checkpoint - <<'JSON'
+    ideal-umbrella-run-log <runFolder> checkpoint - <<'JSON'
     {"checkpoint": "design", "concept": "r1-a-2", "visit": 1, "answer": "accept", "answeredBy": "user", "questions": 0, "scaling": true}
     JSON
     ```
@@ -535,15 +535,15 @@ written. Recorded as checkpoint `design`, with `concept` the build's card id. It
   - **An answer change** (D-480): after F1's pass on `accept`, and before W1's entry is logged, the user may take the
     PoB file only after all ("Wait, I didn't say I wanted a guide"). Log it with the user's words as its `note`; log a
     W1 already running, stopped, with the outcome `cancelled` (W1's only, and only after an answer change); then run
-    `pob2-render-audit <runFolder> --withdraw <id>`, which removes the
+    `ideal-umbrella-render-audit <runFolder> --withdraw <id>`, which removes the
     `audit.md` F1's route rendered and a partial `guide.md` and logs `withdrawn`; then the file-only route: the claims
     pass, its round and re-check, and the notes. The reverse, the file to a guide, stays `guide:<id>` after a resume.
 
     ```
-    pob2-run-log <runFolder> answer-change - <<'JSON'
+    ideal-umbrella-run-log <runFolder> answer-change - <<'JSON'
     {"checkpoint": "design", "visit": 1, "from": "accept", "to": "accept:file", "note": "Wait, I didn't say I wanted a guide"}
     JSON
-    pob2-run-log <runFolder> stage - <<'JSON'
+    ideal-umbrella-run-log <runFolder> stage - <<'JSON'
     {"stage": "W1", "concept": "r1-a-2", "attempt": 1, "outcome": "cancelled"}
     JSON
     ```
@@ -610,7 +610,7 @@ Checkpoint 2, once per build. Shown after the run checker (step 15). Recorded as
     prices D1's; a campaign stage D2's. It runs that owner as the fix round does (skills/build-guide/SKILL.md step 12, D-264:
     claims in place, then W1; the owner's gates only after it recompiled: D1 → D1 gate → F1, or the D2 gate for
     a build with its campaign, → W1, D2 → D2 gate → W1) with the requests as `findings` (`code:
-    "user-request"`), after the round copy to `rounds/<n>/`. Then the V4 re-check over what `pob2-check-run
+    "user-request"`), after the round copy to `rounds/<n>/`. Then the V4 re-check over what `ideal-umbrella-check-run
     --changed <n> --build <id>` lists and the known issues again, and it comes back here: **a revision runs no
     full pass** (D-352). A revision counts against no retry cap. The answer is recorded as `revise:<text>`. The
     final gate's `revise:` is for guide-level changes; a build change belongs at the design gate (D-362), though
@@ -642,7 +642,7 @@ questions, the answers:
    line per finding: a plain sentence the reader can act on, with no id; `audit.md`'s `Known issues` table
    gives its row, with its `code`, its gate (`D1-gate`, `D2-gate` or `F1`) and its plan stage (D-265, D-276); the
    run checker looks for them there. After the D1 gate the run goes on as if it passed, to the design gate, the
-   runner writing the draft first (`mcp__pob2__compile_plan {plan_path, draft_name}`, D-466, as the D1 gate does on
+   runner writing the draft first (`mcp__ideal-umbrella__compile_plan {plan_path, draft_name}`, D-466, as the D1 gate does on
    a pass) and recording its path in `builds[].draftFile`;
    after the D2 gate or F1, that step runs once more, uncounted, with them in `accepted`, so it runs the final
    compile. **Not offered when the failure is a compile error**, nor after F1's ledger refusal: nothing compiled

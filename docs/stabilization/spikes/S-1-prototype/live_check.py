@@ -6,7 +6,7 @@ import json, sys, time, urllib.request, urllib.error, urllib.parse
 S1 = sys.argv[1]
 LEAGUE = "Runes of Aldur"
 HOST = "https://www.pathofexile.com"
-UA = "pob2-mcp-server/0.1"
+UA = "ideal-umbrella/0.1"
 MAX_REQ = 4
 count = 0
 last_headers = {}

@@ -52,7 +52,7 @@ request (D-411, D-413).
   - the card `cards/<id>.md` (its chain with its `Means:` lines, enabler, links, structure check, checklist
     results and estimates, and its Pitch's `Defence:` line; a composite's `### Pieces` and `### Pieces measured`
     tables), and
-    its skeleton `concepts/<id>/plan.json` through `mcp__pob2__guide_run {view: {plan:
+    its skeleton `concepts/<id>/plan.json` through `mcp__ideal-umbrella__guide_run {view: {plan:
     "<runFolderRel>/concepts/<id>/plan.json", stage: "<stage id>"}}`, one call per stage, batched;
   - the pieces (D-434): the deck's `## Pieces not used` (Grep `-A11 "^## Pieces not used"` in `cards.md`), and
     `<buildFolder>/pieces.md` when an earlier attempt wrote it;
@@ -99,11 +99,11 @@ request (D-411, D-413).
      the plan.
 2. **League** (C-31, D-233, D-422):
    - offline: `null`;
-   - online: `mcp__pob2__get_leagues`' current trade league (not Standard, Hardcore or a private league);
-   - **while pricing is stopped** (Read, above), no trade call at all, `mcp__pob2__get_leagues` included: keep the
+   - online: `mcp__ideal-umbrella__get_leagues`' current trade league (not Standard, Hardcore or a private league);
+   - **while pricing is stopped** (Read, above), no trade call at all, `mcp__ideal-umbrella__get_leagues` included: keep the
      league the plan already has, else take the league a price result of this run recorded before the stop (an
      `ok` entry of a card's skeleton);
-   - if `mcp__pob2__get_leagues` can't be reached, a league a price result of this run recorded (an `ok` entry of a
+   - if `mcp__ideal-umbrella__get_leagues` can't be reached, a league a price result of this run recorded (an `ok` entry of a
      card's skeleton, whose league the trade site gave);
    - **never** a league the dossier or a skeleton marks unverified (R1b's fallback, `leagueUnverified`),
      and never a guess such as Standard. With no league known, write `"league": "unverified"` and return
@@ -289,7 +289,7 @@ request (D-411, D-413).
    - One loadout has a one-click clear and a single-target setup (D-120). Every group has a `role`; every
      gem its level and quality. **No dead gems** (D-396): every gem in a stage's loadout does something at that
      stage, and one whose condition the stage can't meet stays out of it: return it as `left out: <gem> on
-     <stages>: <why>`. `mcp__pob2__suggest_supports` ranks supports and lists
+     <stages>: <why>`. `mcp__ideal-umbrella__suggest_supports` ranks supports and lists
      what PoB can't measure (C-47).
    - **A curse's level cap** (D-455). A curse stops applying above a monster level its gem level sets (Despair: 72
      at gem level 14, 78 at 17, none from 18), as do Frost Bomb's exposure and Thunderstorm's Wet, and PoB never
@@ -363,7 +363,7 @@ request (D-411, D-413).
    - **The needs** (D-418, plan schema 6): what each rung's tree must keep whatever node power says, as
      `tree.needs[] {nodes, stat?}`, written **without `claim`** (D1-finish writes the `reason` claim and sets
      it). `nodes` are nodes of that stage's `tree.nodes` (a schema error otherwise); `stat` is the power stat
-     that measures the need, by PoB's id as `mcp__pob2__get_node_power` names it (`ManaRegen`, `TotalEHP`),
+     that measures the need, by PoB's id as `mcp__ideal-umbrella__get_node_power` names it (`ManaRegen`, `TotalEHP`),
      when PoB has one, and none for one it can't measure (area for clear). **Write a need on every rung that holds
      its nodes** (D-452): no rung keeps the rung before's nodes any more, since D1-tree's `keep` is the rung's own
      needs, so a need written on `m` alone leaves `b` and `n` free to drop it. **The list is complete** (D-467):
@@ -410,19 +410,19 @@ request (D-411, D-413).
      - the ascendancy tree is connected to its start;
      - the compile's V1 check `tree-shape` refuses the rest, naming the stage, the start and the trees.
 
-   After a compile, the loaded build answers `mcp__pob2__find_path_to_node`, `mcp__pob2__get_nearby_nodes`
-   and `mcp__pob2__get_passive_upgrades` (with `include_ascendancy: true` for ascendancy notables); both rankers
+   After a compile, the loaded build answers `mcp__ideal-umbrella__find_path_to_node`, `mcp__ideal-umbrella__get_nearby_nodes`
+   and `mcp__ideal-umbrella__get_passive_upgrades` (with `include_ascendancy: true` for ascendancy notables); both rankers
    list what PoB can't measure (C-47). The two path tools never open a second tree on a start; the tools that
-   follow PoB's own paths (`mcp__pob2__get_passive_upgrades`) are caught only by `tree-shape` at the compile.
-   Leave `mcp__pob2__get_node_power` to D1-tree.
+   follow PoB's own paths (`mcp__ideal-umbrella__get_passive_upgrades`) are caught only by `tree-shape` at the compile.
+   Leave `mcp__ideal-umbrella__get_node_power` to D1-tree.
 6. **Items.** Every slot the variant uses (`Weapon 1` first) and every tree jewel, and the flasks (below). `b`
    and `n` wear an amulet: D1-finish anoints it (D-358), and leaves `m` without an anoint. A
-   unique's text comes from `mcp__pob2__lookup_game_data {mode: "unique", query: <exact name>}`. A rare is a
+   unique's text comes from `mcp__ideal-umbrella__lookup_game_data {mode: "unique", query: <exact name>}`. A rare is a
    **spec** in a revision-14 run (D-483, "Rares as specs" below): its must-haves at their tiers' lowest rolls, its
    base's implicits and its runes in its sockets, and nothing else (before revision 14, an affix target: realistic
    rolls a buyer finds on trade around its target). Nothing is crafted, and no item-base or mod-tier search serves
    crafting (D-348). When an affix can't roll on every base of its slot
-   (`mcp__pob2__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`: each `[mod]`
+   (`mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`: each `[mod]`
    hit's `Base types:` lists the bases that can roll it), fit the slot's item to that base. An off-hand made
    legal only by Giant's Blood, Instruments of Power or Lord of the Wilds needs that node or item in the same
    stage.
@@ -470,7 +470,7 @@ request (D-411, D-413).
      `Sockets:` line), priced as that copy. Its corruption implicits never enter `m`, `b` or `n`; one may be a find over
      the budget (below). A bare `Corrupted` line goes only on a unique PoB's data marks always corrupted, a cheap
      unique, or one with the extra socket (the run checker's `corruption`).
-   - **Unique jewels** (D-473), on `b` and `n`: propose candidates by lookup (`mcp__pob2__lookup_game_data {mode:
+   - **Unique jewels** (D-473), on `b` and `n`: propose candidates by lookup (`mcp__ideal-umbrella__lookup_game_data {mode:
      "unique"}`) for D1-tree's socket test, which measures them beside the rare jewel: Heart of the Well rolling the
      build's extra-damage element, a Time-Lost jewel with radius lines, Prism of Belief for a skill the build uses,
      From Nothing for a keystone's radius, Megalomaniac by what it allocates. No timeless jewel (PoB doesn't read
@@ -484,7 +484,7 @@ request (D-411, D-413).
      "status": "unavailable", "note": "not priced yet"}` (offline, `"note": "offline run"`, which a null league
      needs), its `id` as D1-finish names it (`b-ring1`, `n-jewel-<node>`). When you change such a rare, write its
      entry again this way.
-     - `slot`: the slot as `mcp__pob2__find_upgrades` names it (`Helmet`, `Ring 1`, `Jewel <node id>` for a
+     - `slot`: the slot as `mcp__ideal-umbrella__find_upgrades` names it (`Helmet`, `Ring 1`, `Jewel <node id>` for a
        tree jewel).
      - `required` (an older run's): the slot's **required affixes**, at most 3, each `{"affix": "+# to maximum
        Life", "min": 60}`: what the slot can't do without, such as the build's damage type, a resistance the floor
@@ -504,12 +504,12 @@ request (D-411, D-413).
      budget buys. The rung's item level is 69 on `m` and 82 on `b` and `n`; an affix's best tier allowed is the best
      its base rolls at that level, its floor two tiers under it (T3 when T1 is allowed).
      1. **Rank**: after a measure-only compile with the slot's base in the slot and the rung's loadout selected,
-        `mcp__pob2__find_upgrades {slot, link_only: true, sort_stats: <the build's weights>,
+        `mcp__ideal-umbrella__find_upgrades {slot, link_only: true, sort_stats: <the build's weights>,
         weight_corrupted_mods: false, league}` sends no request and returns PoB's ranking of the slot's affixes,
         each with its weight per point. **The build's weights**: `FullDPS` 1 and `TotalEHP` 0.5, plus what the build
         needs from PoB's stat list (`Spirit` for its reservations, `ManaRegen` for its sustain, `Str`, `Dex` or `Int`
         for a requirement, `EffectiveMovementSpeedMod` on boots), each with a one-line `why`.
-     2. **The base's tiers by lookup**: `mcp__pob2__lookup_game_data {mode: "mechanic", query: <the affix text>,
+     2. **The base's tiers by lookup**: `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: <the affix text>,
         kind: "mod"}` for each ranked affix: drop an affix the base can't roll (its `Base types:`), and read each
         tier's item level and range (`    T<n> (item level <l>): <range>`): the best tier allowed, the floor, each
         tier's lowest roll. PoB's top 4 are the first four the base can roll.
@@ -524,10 +524,10 @@ request (D-411, D-413).
         resistances the floor rests on are must-haves, and your compile after the loop reads the floor and the
         toughness again.
      4. **`n` first, at T1**: `n`'s must-haves at their best tier allowed, and a **depth check**,
-        `mcp__pob2__search_trade_items` with them as `mods` at their tiers' lowest rolls, `corrupted: false`, the
+        `mcp__ideal-umbrella__search_trade_items` with them as `mods` at their tiers' lowest rolls, `corrupted: false`, the
         base's standard rune sockets and `limit: 10`: with at least 10 found and the 5th cheapest within `n`'s
         target, that is its price; `b` takes it too when its must-haves are the same and it fits `b`'s target.
-     5. **The budget search** (`b`, and `n` when its check fails): `mcp__pob2__find_upgrades` with the 3 most
+     5. **The budget search** (`b`, and `n` when its check fails): `mcp__ideal-umbrella__find_upgrades` with the 3 most
         important must-haves at their floor tiers' lowest rolls as `required_mods`, the weights, `include_non_upgrades:
         true`, `max_price` the target, `rune_behaviour: "remove"`: each listing names its must-haves' tiers, and each
         must-have takes the best tier at which at least 5 listings meet them all. Then **the depth check** at that
@@ -577,12 +577,12 @@ request (D-411, D-413).
      saying what they give and why it is worth at least the speed they give up ("Movement speed is a premium
      stat, so whatever the build gets in exchange must be of equal or greater value"). A valid exception is V1's
      note `boots-exception`, which fails nothing; the design gate shows it as a trade (D1-finish).
-   - **Gear searches** (D-444). You may price a gear choice with `mcp__pob2__find_upgrades` (a loaded rung, its
+   - **Gear searches** (D-444). You may price a gear choice with `mcp__ideal-umbrella__find_upgrades` (a loaded rung, its
      loadout selected) while pricing isn't stopped, one call at a time (`skills/pricing/references/pricing.md`, "Pace"): count
      its calls by outcome for your return, which the runner logs as your `priceOutcomes`. Never while pricing is
      stopped (Read, above); offline, never. Never judge a weapon by a listing's DPS (D-456): D1-finish re-checks
      weapons on the build's own figure. In a revision-14 run the spec loop's calls are your gear searches, its depth
-     checks (`mcp__pob2__search_trade_items`) counted with them, and the runner's pricing notice counts their trade
+     checks (`mcp__ideal-umbrella__search_trade_items`) counted with them, and the runner's pricing notice counts their trade
      searches before you start; `link_only` sends no request and isn't counted, so it stays allowed while pricing is
      stopped. **Weapons by compile** (D-456, D-483): compare weapon specs, never listings, each on a temporary stage
      on the build's own figure, and run the loop on the one that measures best.
@@ -602,7 +602,7 @@ request (D-411, D-413).
        earned state, its producer the skill and its uptime saying how the rotation keeps it.
      - **An ailment's uptime from PoB's figures** (D-456): an earned ailment condition's uptime cites PoB's
        per-hit chance or buildup for the main skill, `<Ailment>ChancePerHit` or `<Ailment>BuildupAvg` in a
-       record's `outputs` (else `mcp__pob2__lua_get_stats` on that loaded stage), against the enemy it is read
+       record's `outputs` (else `mcp__ideal-umbrella__lua_get_stats` on that loaded stage), against the enemy it is read
        for: the map enemy from the rung's own compile; **the Pinnacle boss from a temporary stage** that copies
        the rung with the boss's scenario (`enemyIsBoss` from `enemies/arbiter-of-divinity.json#pob-enemy-is-boss`,
        and the enemy's level, armour, evasion, resistances and crit citing E1, D-252), since the record's own boss
@@ -661,7 +661,7 @@ request (D-411, D-413).
      Arbiter's hit one-shots under the 80% floor is a one-shot rung: D1-finish measures its defence trade, so
      don't tune it away by guesswork, but a defence pick that clears it is worth its cost.
    - **No custom line for a layer PoB models** (D-451). A `config.customMods` line that adds a pool or a defence
-     first shows, through `mcp__pob2__check_model_coverage`, that PoB doesn't model the mechanic it stands for,
+     first shows, through `mcp__ideal-umbrella__check_model_coverage`, that PoB doesn't model the mechanic it stands for,
      and its `reason` names that result as `coverage: <status>` (`unparsed`, `partly parsed`, `parsed to nothing`
      or `possibly unread`); PoB parses a `possibly unread` line, so measure it on a temporary stage too (D-243).
      V1's `custom-defence` names a schema-8 line whose parsed mods include a pool or defence stat and whose reason
@@ -674,8 +674,8 @@ request (D-411, D-413).
      going far over its price target) add `chaosResistException {reason, tag}` to that stage: one sentence naming
      what makes the cap infeasible, tagged. Never add it to avoid work; a stage with the exception and a capped
      chaos resistance needs none.
-9. **Measure.** Validate with `mcp__pob2__guide_run {validate: "<plan>"}` until it reports no
-   error, then compile measure-only (`mcp__pob2__compile_plan {plan_path: "<plan>",
+9. **Measure.** Validate with `mcp__ideal-umbrella__guide_run {validate: "<plan>"}` until it reports no
+   error, then compile measure-only (`mcp__ideal-umbrella__compile_plan {plan_path: "<plan>",
    measure_only: true}`). Its reply gives each stage's key-figure line (on a rung the named source's damage
    figure, `damage <map> against map monsters, <resisting> against resisting rares, <boss> against a Pinnacle
    boss`, and its trigger line when a meta gem triggers it; life, energy shield, EHP, `lowest max hit <n>
@@ -688,7 +688,7 @@ request (D-411, D-413).
    once the floor holds (D-118), with the gear, gems and config: the rough clear speed leads, and bosses are a
    floor (D-407); the tree's points beyond its targets and needs are D1-tree's. A V1 `missing-reason` on a need
    (`tree.needs[<m>].claim`) is expected: D1-finish writes the claims. Never a final compile.
-   - **A `possibly unread` line** (`mcp__pob2__check_model_coverage`) the variant depends on is confirmed by
+   - **A `possibly unread` line** (`mcp__ideal-umbrella__check_model_coverage`) the variant depends on is confirmed by
      measurement before any hand calculation (D-243): add a temporary stage that copies the stage under
      test without that line, compile measure-only with `stages` naming the two, and compare their
      outputs. Numbers that move mean PoB reads the line. Remove the temporary stage before you finish. A
@@ -702,7 +702,7 @@ Offline mode: no WebSearch, WebFetch or price tool.
 
 ## The `better` scope (D-521)
 
-Your header's `scope: "better"` (a `/pob2:compile` run's better round, or a file run's; amendment 16 §17): the plan's
+Your header's `scope: "better"` (a `/ideal-umbrella:compile` run's better round, or a file run's; amendment 16 §17): the plan's
 one stage is the player's character, read from their PoB file (its `source`) and measured, `buildFolder` `.`, and its
 card is the file card `cards/file.md`, with no skeleton, dossier or Pieces table. Start from that stage where step 1
 starts from a card's skeleton and change it toward the targets within the user's budget, which the prompt gives in
@@ -717,7 +717,7 @@ as set, `source`, and each owned item, group and tree jewel (`owned: true`) unle
 budget. **Yours to change:** the tree's points, supports and gem levels, any slot's gear within the budget, the
 anoint, and a buff switched as needed (`switch`, §14). A replacement drops the `owned` mark and meets every rule: a
 rare is written as a spec, and D1-finish prices it by the spec loop. The plan stays at `schemaVersion: 11`. In a file
-run (`/pob2:build-guide` from a PoB file, D-522) `buildFolder` is `builds/file`: attempt 1 writes `<buildFolder>/plan.json`
+run (`/ideal-umbrella:build-guide` from a PoB file, D-522) `buildFolder` is `builds/file`: attempt 1 writes `<buildFolder>/plan.json`
 from the read plan at the run folder's root (`<runFolderRel>/plan.json`), as from a card's skeleton.
 
 ## The `ladder` scope (D-522)
@@ -825,7 +825,7 @@ writes (D-453) and you leave as it is.
 ## Returns
 
 At most 8 lines: your claim, `done` or `infeasible` with its reason in a sentence; how many
-`mcp__pob2__compile_plan` calls you made; your price calls counted by outcome when you made any (`prices: ok
+`mcp__ideal-umbrella__compile_plan` calls you made; your price calls counted by outcome when you made any (`prices: ok
 2`, D-444); `league unverified` when no league could be verified online (step 2);
 each `left out:`, `lever unpulled:`, `override:` and `stronger structure:` line (step 3), and each `levels:`
 line (step 4); with findings, the

@@ -6,7 +6,7 @@ to (slice 03 §2 and FR-W7, as amendments 1, 3 and 9 to 13 change them; spine C-
 
 ## Creating it
 
-After the brief check, the runner's first server write is `mcp__pob2__guide_run {new_run: <slug>}` (D-207,
+After the brief check, the runner's first server write is `mcp__ideal-umbrella__guide_run {new_run: <slug>}` (D-207,
 D-216). It makes no engine call, and replies with three lines:
 
 ```
@@ -17,7 +17,7 @@ loadedBuildUnsaved: true | false
 
 - `runFolder` is the absolute path. Every step and every agent uses it; no agent needs the guides root.
 - `runFolderRel` is `<slug>/<YYYY-MM-DD>-<n>`, the run folder relative to the guides root. A plan's
-  `plan_path` for `mcp__pob2__compile_plan` and `mcp__pob2__guide_run {validate}` is
+  `plan_path` for `mcp__ideal-umbrella__compile_plan` and `mcp__ideal-umbrella__guide_run {validate}` is
   `<runFolderRel>/builds/<id>/plan.json` for a build (`<runFolderRel>/plan.json` for a build migrated from
   schema 3, in `.`), `<runFolderRel>/concepts/<id>/plan.json` for a card's skeleton, or
   `<runFolderRel>/probes/<id>/<n>/plan.json` for one of its probes.
@@ -38,9 +38,9 @@ folder; only a resume writes into an earlier run's folder, its own (D-153 as D-4
 
 ## Resuming it (D-415)
 
-`/pob2:build-guide --resume <run folder>` (or `--campaign <run folder> <id>`) goes on with an earlier run in a later
+`/ideal-umbrella:build-guide --resume <run folder>` (or `--campaign <run folder> <id>`) goes on with an earlier run in a later
 session. The run folder is absolute, or relative to the guides root. The runner's first server call is
-`mcp__pob2__guide_run {resume: <run folder>}`: like `new_run` it makes no engine call, and it writes nothing. It
+`mcp__ideal-umbrella__guide_run {resume: <run folder>}`: like `new_run` it makes no engine call, and it writes nothing. It
 checks that the folder is a run folder (two levels below the guides root) holding a `run-log.json`, and replies
 with three lines:
 
@@ -64,27 +64,27 @@ asked once per resume (`skills/build-guide/references/checkpoints.md`).
 | `interviews/<gate>-<visit>.md` | the runner, with Write and Edit, during the interview: after each answer, and the pending decision before a yes (D-420) | a gate visit's interview notes and its `## Pending decision` (D-389, `skills/build-guide/references/checkpoints.md`) |
 | `interviews/<gate>-<visit>-q<n>.md`, `probes/q-<gate>-<visit>-<n>/` | a gate question step (Q) | its report, and a coordinator's measured variant (D-390, `skills/build-guide/references/stages/Q.md`) |
 | `concepts/<id>/plan.json` | the R1b step for card `<id>` | an endgame skeleton plan (C-31) with its key-item prices |
-| `concepts/<id>/compile-record.json`, `concepts/<id>/compiled-build.xml` | `mcp__pob2__compile_plan`, measure-only (D-208) | the skeleton's compile record (C-33) and compiled XML; from amendment 14, R1b's draft write copies the XML into the builds folder as the skeleton file, `<card name> skeleton (draft).xml` (D-479) |
-| `concepts/<id>/readback.json` | `mcp__pob2__compile_plan {plan_path, read_back}` (D-479) | the differences between the skeleton file the user edited and the XML beside the plan, by loadout (Appendix A) |
-| `probes/<id>/<n>/plan.json`, and its record and XML | the R1b step for card `<id>`; `mcp__pob2__compile_plan`, measure-only | a probe variant, one stage, `n` from 1 to 4, or to 8 on a composite (D-292, D-331, D-338, D-433) |
+| `concepts/<id>/compile-record.json`, `concepts/<id>/compiled-build.xml` | `mcp__ideal-umbrella__compile_plan`, measure-only (D-208) | the skeleton's compile record (C-33) and compiled XML; from amendment 14, R1b's draft write copies the XML into the builds folder as the skeleton file, `<card name> skeleton (draft).xml` (D-479) |
+| `concepts/<id>/readback.json` | `mcp__ideal-umbrella__compile_plan {plan_path, read_back}` (D-479) | the differences between the skeleton file the user edited and the XML beside the plan, by loadout (Appendix A) |
+| `probes/<id>/<n>/plan.json`, and its record and XML | the R1b step for card `<id>`; `mcp__ideal-umbrella__compile_plan`, measure-only | a probe variant, one stage, `n` from 1 to 4, or to 8 on a composite (D-292, D-331, D-338, D-433) |
 | `dossier.md` | the R1b-assemble step | the dossier, the verification gate's comparison table (slice 03 §7.2, D-355): each verified card's status, synergy, damage kinds, pieces, key prices, league and main risk, no figure (D-436) |
 | `builds/<id>/` | the build's steps, one folder per finalized card (D-412) | everything that is one build's: the rows below |
 | `builds/<id>/plan.json` | D1's three steps (D1-build, D1-tree, D1-finish) and D2; the D1 gate step only to apply FI-2 and the final re-price pass | the build's plan (C-31) |
 | `builds/<id>/trades.json` | D1-tree (its `unmodelled` trades) and D1-finish (its `boots`, `defence` and `damage` trades), each replacing only its own kinds' entries (D-439) | the design's trades, `{"trades": [{stage, kind, what, ehpChange, damageChange, bossAfter, reason}]}` (amendment 11, Appendix A): what each measured option gains and costs, which the D1 gate reads into its design field and the design gate shows; outside the record's `buildSha1`; a build designed before amendment 11 has none. In a build held to amendment 12 (D-450, §22) D1-finish also writes its `avoidance` trades (on `b` and `n`), defence trades may be on `b` or `n`, and every entry carries `maxHit {type, before, after}` (a one-shot rung's defence and damage entries: the deciding row's Pinnacle-pass max hit) and `hitsSurvived {before, after}` (the defence and avoidance entries of a build that evades or deflects), `null` where they don't apply; a build held to 11 keeps the 7 fields. In a build held to amendment 13 (D-468, §22) D1-tree also writes a `boss` trade on a rung whose boss figure fell on its tree (the best tree it measured at or above the start's boss figure), which D1-finish keeps, and every entry carries `bossEntries [{label, before, after}]` and `nodes {remove: [ids], add: [ids]}`, `null` but on a boss trade: 11 fields, a boss trade with its `bossAfter`. In a build held to amendment 14 (D-486, §25) every entry also carries `price {amount, currency, count, date}` (or `null`), `from` and `to` (by unique name or base and affixes, or `null`): 14 fields; and the kind `scaling`, a find over the budget D1-build or D1-finish writes, has its own 11, `{stage, kind, slot, from, to, price, damage, ehp, measured, repriced, by}` (`damage` and `ehp` in percent, `by` the step that wrote it, each step replacing only its own), which the design gate's Over budget lines print |
 | `builds/<id>/pieces.md` | D1-build (D-434); D1-tree its `## Jewel lines` only (D-453) | the build's pieces as designed: its Pieces table (the card's columns), each piece's status and reason, then `## Searched`, each synthesis question asked again and what it found; no round copy takes it |
-| `builds/<id>/compile-record.json`, `builds/<id>/compiled-build.xml` | `mcp__pob2__compile_plan` | the record of the last compile of the build's plan; after its final compile (F1's, or the D2 gate's for its campaign) it names the PoB file and holds `importCode` |
-| `builds/<id>/final-build.xml`, `builds/<id>/final-build-campaign.xml` | `mcp__pob2__compile_plan`'s final compile (D-479) | a copy of the bytes the final compile wrote (a campaign's, `final-build-campaign.xml`), the base a read-back of the final file compares with |
-| `builds/<id>/readback.json` | `mcp__pob2__compile_plan {plan_path, read_back}` (D-479) | the differences between a draft or final file the user edited and the server's copy, by loadout, each with its name (Appendix A); a request's words may quote them (D-482) |
-| `builds/<id>/notes.txt` | the runner, rendered by `pob2-render-notes --build <id>` from the guide (a guide build), or W1 with `scope: "notes"` (a file-only build) (D-487) | the PoB notes, plain text with PoB's colour codes, which `compile_plan {plan_path, notes_path}` writes into the final file's `<Notes>` |
-| `builds/<id>/trade-links.json` | `mcp__pob2__compile_plan {plan_path, trade_links: true}`, F1's second call (D-488) | the weighted trade links, `[{stage, slot, url, ids}]`, one per rare slot and rare tree jewel of `b` and `n`; none in an offline run with no league |
+| `builds/<id>/compile-record.json`, `builds/<id>/compiled-build.xml` | `mcp__ideal-umbrella__compile_plan` | the record of the last compile of the build's plan; after its final compile (F1's, or the D2 gate's for its campaign) it names the PoB file and holds `importCode` |
+| `builds/<id>/final-build.xml`, `builds/<id>/final-build-campaign.xml` | `mcp__ideal-umbrella__compile_plan`'s final compile (D-479) | a copy of the bytes the final compile wrote (a campaign's, `final-build-campaign.xml`), the base a read-back of the final file compares with |
+| `builds/<id>/readback.json` | `mcp__ideal-umbrella__compile_plan {plan_path, read_back}` (D-479) | the differences between a draft or final file the user edited and the server's copy, by loadout, each with its name (Appendix A); a request's words may quote them (D-482) |
+| `builds/<id>/notes.txt` | the runner, rendered by `ideal-umbrella-render-notes --build <id>` from the guide (a guide build), or W1 with `scope: "notes"` (a file-only build) (D-487) | the PoB notes, plain text with PoB's colour codes, which `compile_plan {plan_path, notes_path}` writes into the final file's `<Notes>` |
+| `builds/<id>/trade-links.json` | `mcp__ideal-umbrella__compile_plan {plan_path, trade_links: true}`, F1's second call (D-488) | the weighted trade links, `[{stage, slot, url, ids}]`, one per rare slot and rare tree jewel of `b` and `n`; none in an offline run with no league |
 | `builds/<id>/guide.md` | W1; the runner replaces its `Known issues` list each cycle (step 14, D-265) | the guide, the reader layer (slice 03 §8, D-276): the endgame guide, or the full guide once the build has its campaign (D-414) |
-| `builds/<id>/audit.md` | the runner, rendered by `pob2-render-audit --build <id>` after the final compile (D-355); W1 adds the accepted gate findings' rows to its `Known issues`, and the runner fills that table each cycle (step 14) | the audit layer (slice 03 §7.8, D-278) |
-| `builds/<id>/audit.md`, amendment 14 | the render adds, in a build held to 14, a Known issues row for each finding the last V4 report leaves unresolved (D-482); `pob2-render-audit --withdraw <id>` removes it, with a partial `guide.md`, after an answer change to the PoB file only, and logs `withdrawn` (D-480) | its Stage detail lists each rung's `tree.exclude` entries with their reasons (D-490), a plan from before schema 10 having none |
+| `builds/<id>/audit.md` | the runner, rendered by `ideal-umbrella-render-audit --build <id>` after the final compile (D-355); W1 adds the accepted gate findings' rows to its `Known issues`, and the runner fills that table each cycle (step 14) | the audit layer (slice 03 §7.8, D-278) |
+| `builds/<id>/audit.md`, amendment 14 | the render adds, in a build held to 14, a Known issues row for each finding the last V4 report leaves unresolved (D-482); `ideal-umbrella-render-audit --withdraw <id>` removes it, with a partial `guide.md`, after an answer change to the PoB file only, and logs `withdrawn` (D-480) | its Stage detail lists each rung's `tree.exclude` entries with their reasons (D-490), a plan from before schema 10 having none |
 | `builds/<id>/reports/V4-<n>.md` | the verifier itself, one per pass, never overwritten (D-352) | the build's V4 full pass's, re-check's or campaign pass's report, or a file-only build's claims pass's (`V4-claims`, H1 `# V4-<n>: claims pass`, `check: claims`, D-477) (`skills/game-knowledge/references/source-markers.md`, `skills/build-guide/references/stages/V4.md`) |
 | `builds/<id>/rounds/<n>/` | the run checker's `--snapshot <n> --build <id>`, which the runner runs before a fix round, a revision or a campaign (A-34) | the round copy: `plan.json`, `compile-record.json` and `guide.md` as they stood, which `--changed <n> --build <id>` compares with; a build with no guide (a file-only build's claims round, D-477) copies its plan and its record, and `--changed` then lists claims only; nobody reads it |
 | `reports/gates/<stage>-<concept>-a<attempt>.json` | the gate step itself: R1b, D1-gate, F1 or D2-gate | its verdict (`skills/build-guide/references/gates.md`), at the run folder's root and keyed by the card id; R1b's adds its damage check, `verdict.damage`, and on a composite its leave-one-outs' drops, `pieces[]` (D-436, `skills/build-guide/references/stages/R1b.md`); F1's adds `draftLeft`, the draft it couldn't remove, or `null` (D-466) |
 
-A run migrated from schema 3 (`pob2-run-log migrate`, D-415) keeps its one build at the root, as before amendment 9:
+A run migrated from schema 3 (`ideal-umbrella-run-log migrate`, D-415) keeps its one build at the root, as before amendment 9:
 its `builds[]` entry has `folder: "."`, and its plan, record, guide, audit, V4 reports and round copies are the
 root's. Every agent finds a build's files by its header's `buildFolder`, `builds/<id>` or `.`.
 
@@ -134,14 +134,14 @@ stop, the draft stays.
 A re-compile of the build (the fix round's or a revision's) rewrites its current file: F1's for an endgame-only
 build, the `-campaign` file after its campaign. The
 server's write ledger allows it only while the file is unchanged since this run wrote it; otherwise
-`mcp__pob2__compile_plan` refuses, with C-17's changed-on-disk wording when someone edited the file (the user, in
+`mcp__ideal-umbrella__compile_plan` refuses, with C-17's changed-on-disk wording when someone edited the file (the user, in
 PoB), or its "already exists" wording when the ledger has no entry for this run (D-211). A refusal is reported,
 never worked around: F1 reports it as `ledger-refused` and escalates at once, since no retry changes it; the D2
 gate reports it as a failed final compile (`final-compile`, `skills/build-guide/references/gates.md`).
 
 ## What the run checker checks
 
-`pob2-check-run <runFolder>` checks what the folder holds, whatever
+`ideal-umbrella-check-run <runFolder>` checks what the folder holds, whatever
 the run's status, and every build in its folder (D-412); when a guide exists, every guide check applies (amendment 1
 §4.2). It uses Node built-ins,
 the server's own compiled ledger evaluator, `build/plan/ledger.js`, and build projection,
@@ -240,7 +240,7 @@ one stderr line `check-run: [<rule>] <message>`.
   carries the same pick on every rung for each reward choice the campaign offers, named in `Switching over`
   (D-413, D-414).
 - **The audit layer** (D-278, D-355). `audit.md` beside a current guide, with its six H2s in order, equal to what
-  `pob2-render-audit` renders from the current plan, final record and last D1 gate verdict file, `Known issues`
+  `ideal-umbrella-render-audit` renders from the current plan, final record and last D1 gate verdict file, `Known issues`
   aside.
 - **The V4 reports** (D-352). One `reports/V4-<n>.md` in the build's folder per logged pass (`V4`, `V4-recheck`,
   `V4-campaign`, and amendment 13's `V4-claims`, whose report reads no guide: claims only, its findings the plan's,
@@ -292,7 +292,7 @@ one stderr line `check-run: [<rule>] <message>`.
   re-run next, alone (D-421); each gate attempt routed as its verdict file says; R1b
   at most 3 counted attempts and each gate at most 2 counted retries (S6 honoured: only an attempt-1 failure the
   verdict's `faultsApplied` explains is free); one full V4 pass per guide, and at most one re-check per fix
-  round or revision, covering only what `pob2-check-run --changed <n>` lists (D-352); a revision checked by a
+  round or revision, covering only what `ideal-umbrella-check-run --changed <n>` lists (D-352); a revision checked by a
   re-check, never a full pass; a claims-only owner only before any gate of its round and never directly before
   a gate (a claims-only D1 may be followed by a D2 that recompiles, and its D2 gate); escalations only from the
   gates, each naming its verdict file; a `rule` on every pre-supplied or default answer; each gate visit's

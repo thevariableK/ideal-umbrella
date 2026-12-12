@@ -2,7 +2,7 @@
  * Amendment 16's M-30, WU-159 (D-516, C-61, Appendix A.6): piece runs, each script spawned as a real `node` process with
  * an explicit env and the test clock (`BUILD_GUIDE_TEST_NOW`, `tests/helpers/runningDigests.ts`'s `TEST_NOW`).
  *
- * - AC-W145 (a piece run's log): `pob2-run-log <folder> init` with `piece` and no slug or brief writes A.6's fields at skill
+ * - AC-W145 (a piece run's log): `ideal-umbrella-run-log <folder> init` with `piece` and no slug or brief writes A.6's fields at skill
  *   revision 16, and refuses a piece outside the three, a slug or a brief beside a piece, and a source its piece doesn't
  *   take; the checker refuses a piece-run log with a slug or a brief; `resume` works on a piece folder; a piece run logs
  *   only its piece's steps.
@@ -136,8 +136,8 @@ describe("AC-W145 (WU-159, D-516): a piece run's log", () => {
       expect(fs.existsSync(path.join(dir, 'run-log.json'))).toBe(false);
     };
     refused({ ...PRICING_INIT, piece: 'review' }, /piece "review" isn't one of compile, pricing, writer/);
-    refused({ ...PRICING_INIT, slug: 'pricing' }, /slug is a \/pob2:build-guide run's; a piece run's log has no slug or brief/);
-    refused({ ...PRICING_INIT, brief: {} }, /brief is a \/pob2:build-guide run's; a piece run's log has no slug or brief/);
+    refused({ ...PRICING_INIT, slug: 'pricing' }, /slug is a \/ideal-umbrella:build-guide run's; a piece run's log has no slug or brief/);
+    refused({ ...PRICING_INIT, brief: {} }, /brief is a \/ideal-umbrella:build-guide run's; a piece run's log has no slug or brief/);
     refused({ ...PRICING_INIT, source: undefined }, /source is what the pricing run started from/);
     // An import code is no name: the code itself never goes in the log.
     refused({ ...PRICING_INIT, source: { kind: 'import-code', name: 'eNrtXW1z2ziS…' } }, /an import code is no name, and the code itself never goes in the log/);
@@ -145,7 +145,7 @@ describe("AC-W145 (WU-159, D-516): a piece run's log", () => {
     refused({ ...PRICING_INIT, source: { kind: 'run-folder', name: 'titan-blood-hunt/2026-10-08-1' } }, /a pricing run starts from "builds-folder" or "import-code"/);
     refused({ ...PRICING_INIT, piece: 'writer', source: { kind: 'builds-folder', name: 'x' } }, /a writer run starts from "run-folder"/);
     refused({ ...PRICING_INIT, source: { kind: 'builds-folder', name: 'x', sha1: 'abc' } }, /source\.sha1 is "abc"/);
-    // A /pob2:build-guide run's init takes no source.
+    // A /ideal-umbrella:build-guide run's init takes no source.
     refused({ slug: 'titan-blood-hunt', brief: {}, mode: 'offline', testConfig: 'none', noNinja: false, source: { kind: 'import-code' } }, /source is a piece run's \(D-516\)/);
   });
 
@@ -157,8 +157,8 @@ describe("AC-W145 (WU-159, D-516): a piece run's log", () => {
       l.brief = {};
     });
     expect(lines(check(dir).stderr, 'run-log')).toEqual([
-      expect.stringMatching(/run-log\.json slug: is a \/pob2:build-guide run's; a compile run's log has no slug/),
-      expect.stringMatching(/run-log\.json brief: is a \/pob2:build-guide run's; a compile run's log has no brief/),
+      expect.stringMatching(/run-log\.json slug: is a \/ideal-umbrella:build-guide run's; a compile run's log has no slug/),
+      expect.stringMatching(/run-log\.json brief: is a \/ideal-umbrella:build-guide run's; a compile run's log has no brief/),
     ]);
     const moved = copy(path.join(PIECES, 'compile-run'), 'pricing/2026-12-01-1');
     expect(lines(check(moved).stderr, 'run-log')).toEqual([expect.stringMatching(/isn't an absolute <root>\/compile\/<YYYY-MM-DD>-<n> path, the folder guide_run \{new_run: "compile"\} makes/)]);
@@ -205,7 +205,7 @@ describe('AC-W146 (WU-159, D-516): a pricing stop ends a piece run, and a resume
     expect(write(dir, 'stage', { stage: 'read', attempt: 1, outcome: 'done' }).code).toBe(0);
     const r = write(dir, 'stage', { stage: 'price', attempt: 1, outcome: 'done', priceOutcomes: { ok: 4, exchange: 2, rate_limited: 1 } });
     // The script's line is the runner's next step: the rung first when none is placed, the status stopped, the lockout's end.
-    expect(r).toEqual({ code: 0, stderr: '', stdout: "run-log: wrote stages[1], and pricing.stops[0]: trade-site pricing stopped after rate_limited, which ends this pricing run: ask the user for the rung first when none is placed, set the status stopped, tell the user when the lockout ends, and stop; /pob2:pricing --resume <run folder> after it is the retry (D-516)\n" });
+    expect(r).toEqual({ code: 0, stderr: '', stdout: "run-log: wrote stages[1], and pricing.stops[0]: trade-site pricing stopped after rate_limited, which ends this pricing run: ask the user for the rung first when none is placed, set the status stopped, tell the user when the lockout ends, and stop; /ideal-umbrella:pricing --resume <run folder> after it is the retry (D-516)\n" });
     expect(write(dir, 'set', { status: 'stopped' }).code).toBe(0);
     return dir;
   }
@@ -217,10 +217,10 @@ describe('AC-W146 (WU-159, D-516): a pricing stop ends a piece run, and a resume
     expect(rulesIn(check(dir).stderr)).toEqual(['nfr-22']);
   });
 
-  it('pob2-run-log … pricing is refused in a piece run, and nothing is written', () => {
+  it('ideal-umbrella-run-log … pricing is refused in a piece run, and nothing is written', () => {
     const dir = stopped();
     const before = fs.readFileSync(path.join(dir, 'run-log.json'), 'utf8');
-    expect(write(dir, 'pricing', { checkpoint: 'design', answer: 'retry-pricing' })).toEqual({ code: 1, stdout: '', stderr: expect.stringMatching(/pricing entry refused: a pricing run has no gate that asks to retry pricing: a stop ends the run \(status stopped\), and \/pob2:pricing --resume <run folder> after the lockout is the retry/) });
+    expect(write(dir, 'pricing', { checkpoint: 'design', answer: 'retry-pricing' })).toEqual({ code: 1, stdout: '', stderr: expect.stringMatching(/pricing entry refused: a pricing run has no gate that asks to retry pricing: a stop ends the run \(status stopped\), and \/ideal-umbrella:pricing --resume <run folder> after the lockout is the retry/) });
     expect(fs.readFileSync(path.join(dir, 'run-log.json'), 'utf8')).toBe(before);
     // A log written by hand with a retry answer fails the checker.
     editJson(dir, 'run-log.json', (l) => {
@@ -372,14 +372,14 @@ describe('AC-W147 (WU-159, D-516): the checker by piece', () => {
     expect(write(compile, 'stage', { stage: 'D1-tree', concept: 'file', attempt: 1, outcome: 'done', scope: 'ladder' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/scope ladder is a file run's/) });
     expect(write(compile, 'stage', { stage: 'D1-tree', concept: 'r1-a-1', attempt: 1, outcome: 'done', scope: 'better' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/a compile run's one build is file/) });
     expect(lines(check(compile).stderr, 'run-log')).toEqual([]);
-    // A file run (/pob2:build-guide from a file: its brief's from, slug file, D-522): read, measure and place, then D1
+    // A file run (/ideal-umbrella:build-guide from a file: its brief's from, slug file, D-522): read, measure and place, then D1
     // with scope ladder on build file.
     const run = folder('file');
     expect(write(run, 'init', { slug: 'file', brief: { from: 'Fixture Titan' }, mode: 'offline', testConfig: 'none', noNinja: false }).code).toBe(0);
     for (const [stage, outcome] of [['read', 'done'], ['measure', 'done'], ['place', 'done']]) expect(write(run, 'stage', { stage, attempt: 1, outcome }).code).toBe(0);
     expect(write(run, 'build', { id: 'file', roll: { className: 'Warrior', ascendancy: 'Titan', skill: 'Blood Hunt' }, status: 'queued' })).toEqual({ code: 0, stdout: 'run-log: wrote builds[0]\n', stderr: '' });
     expect(write(run, 'stage', { stage: 'D1-build', concept: 'file', attempt: 1, outcome: 'done', scope: 'ladder' }).code).toBe(0);
-    expect(write(run, 'stage', { stage: 'price', attempt: 1, outcome: 'done' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/price is \/pob2:pricing's step/) });
+    expect(write(run, 'stage', { stage: 'price', attempt: 1, outcome: 'done' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/price is \/ideal-umbrella:pricing's step/) });
     // The checker takes each entry and the build's folder; the brief's `from` gives the slug file (D-522), and a file run's
     // order (its build queued from its read, not a verification gate) is WU-164's own test's (fileRun.test.ts).
     fs.mkdirSync(path.join(run, 'builds', 'file'), { recursive: true });
@@ -389,7 +389,7 @@ describe('AC-W147 (WU-159, D-516): the checker by piece', () => {
     // A pipeline run takes neither the steps nor the scopes, and no build file.
     const pipeline = folder('titan-blood-hunt');
     expect(write(pipeline, 'init', { slug: 'titan-blood-hunt', brief: { ascendancy: 'Titan', skill: 'Blood Hunt' }, mode: 'offline', testConfig: 'none', noNinja: false }).code).toBe(0);
-    expect(write(pipeline, 'stage', { stage: 'read', attempt: 1, outcome: 'done' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/read is a file run's step \(\/pob2:build-guide from a PoB file, slug file\) or a piece run's/) });
+    expect(write(pipeline, 'stage', { stage: 'read', attempt: 1, outcome: 'done' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/read is a file run's step \(\/ideal-umbrella:build-guide from a PoB file, slug file\) or a piece run's/) });
     expect(write(pipeline, 'stage', { stage: 'D1-build', concept: 'r1-a-1', attempt: 1, outcome: 'done', scope: 'better' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/scope better is the better round's, a compile run's or a file run's/) });
     expect(write(pipeline, 'stage', { stage: 'D1-build', concept: 'file', attempt: 1, outcome: 'done' })).toMatchObject({ code: 1, stderr: expect.stringMatching(/concept "file" isn't a card id r<round>-<letter>-<n>$/m) });
     editJson(pipeline, 'run-log.json', (l) => {
@@ -422,7 +422,7 @@ describe('AC-W147 (WU-159, D-516): the checker by piece', () => {
     const audit = node(RENDER_AUDIT, [dir]);
     expect(audit).toEqual({ code: 0, stdout: 'render-audit: wrote audit.md from plan.json, compile-record.json and reports/gates/D1-gate-file-a1.json\n', stderr: '' });
     expect(fs.readFileSync(path.join(dir, 'audit.md'), 'utf8').split('\n')[0]).toBe("# Audit: Titan / Blood Hunt, Fixture Titan's Blood Hunt");
-    expect(node(RENDER_AUDIT, [dir, '--build', 'r1-a-2'])).toMatchObject({ code: 1, stderr: expect.stringMatching(/a compile run keeps its one build at the folder's root: pob2-render-audit <runFolder>, with no --build/) });
+    expect(node(RENDER_AUDIT, [dir, '--build', 'r1-a-2'])).toMatchObject({ code: 1, stderr: expect.stringMatching(/a compile run keeps its one build at the folder's root: ideal-umbrella-render-audit <runFolder>, with no --build/) });
     // `--build file` is a build id the render takes (a file run's), so it reads the log rather than refusing the usage.
     expect(node(RENDER_AUDIT, [dir, '--build', 'file']).code).toBe(1);
     expect(node(RENDER_AUDIT, [dir, '--build', 'nope']).code).toBe(2);

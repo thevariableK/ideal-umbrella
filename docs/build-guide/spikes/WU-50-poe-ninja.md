@@ -155,7 +155,7 @@ build data.
 
 The sanctioned economy use (`get_currency_rates`) has two known tensions with the guidelines, both recorded
 in the stabilization grounding (`ctx-external.md:297-300, :316-319`):
-- the User-Agent `pob2-mcp-server/0.2.2` (`src/utils/userAgent.ts`, D-25) names no contact, by design, so no
+- the User-Agent `ideal-umbrella/0.2.2` (`src/utils/userAgent.ts`, D-25) names no contact, by design, so no
   request identifies the user;
 - the server calls from the user's machine rather than a proxy.
 
@@ -240,7 +240,7 @@ user.
 
 ## Appendix A: request log
 
-Every request: `curl --compressed --max-time 30 -A "pob2-mcp-server/0.2.2"`, with no cookie, `Referer` or other
+Every request: `curl --compressed --max-time 30 -A "ideal-umbrella/0.2.2"`, with no cookie, `Referer` or other
 identifying header. One request at a time, at least 3.5 s apart (the helper enforced the gap). No URL was
 fetched twice, no request returned 429 or 5xx, and no retry was needed. Bytes are the decoded body size on
 disk. Time is curl's total time.

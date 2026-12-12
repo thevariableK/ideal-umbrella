@@ -12,7 +12,7 @@ import { canonicalBuildPath } from '../../src/utils/pathSanitizer';
 import type { Fingerprint, LoadedBuild } from '../../src/engine/session';
 
 const BASE = '/builds';
-const STATE = '/state/pob2-mcp';
+const STATE = '/state/ideal-umbrella';
 
 type Op = 'readdir' | 'stat' | 'readFile' | 'mkdir' | 'copyFileExclusive' | 'writeFile' | 'rename' | 'unlink';
 

@@ -348,7 +348,7 @@ describe('league-digest.mjs (WU-84, D-400): a poe2db section as data/league/<slu
       env: { STUB_PAGES: served, STUB_LOG: log, STUB_FAIL: JSON.stringify([[uniques, [429]]]) },
     });
     expect({ code: r.code, stderr: r.stderr }).toEqual({ code: 0, stderr: `[league-digest] ${uniques}: HTTP 429; one retry after 60 s\n` });
-    const headers = { 'User-Agent': `pob2-mcp-server/${VERSION}`, Accept: 'text/html' };
+    const headers = { 'User-Agent': `ideal-umbrella/${VERSION}`, Accept: 'text/html' };
     const request = (url: string) => ({ url, options: ['headers', 'redirect'], headers });
     const entries = fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     expect(entries).toEqual([
@@ -391,7 +391,7 @@ describe('league-digest.mjs (WU-84, D-400): a poe2db section as data/league/<slu
     fs.copyFileSync(path.join(served, 'Embers_of_Tarn_gems.html'), path.join(served, 'Embers_of_Tarn_gem_list.html'));
     const gems = URL('Embers_of_Tarn_gems');
     const moved = URL('Embers_of_Tarn_gem_list');
-    const headers = { 'User-Agent': `pob2-mcp-server/${VERSION}`, Accept: 'text/html' };
+    const headers = { 'User-Agent': `ideal-umbrella/${VERSION}`, Accept: 'text/html' };
     const request = (url: string) => ({ url, options: ['headers', 'redirect'], headers });
     const followed = (() => {
       const save = newDir('save');

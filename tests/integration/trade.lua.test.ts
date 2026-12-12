@@ -47,7 +47,7 @@ const ENGINE_TIMEOUT = 240_000;
  */
 let BUILDS_DIR = '';
 function makeBuildsDir(): void {
-  BUILDS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-trade-lua-builds-'));
+  BUILDS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-trade-lua-builds-'));
   fs.writeFileSync(path.join(BUILDS_DIR, 'grenadator.xml'), GOLDEN);
 }
 

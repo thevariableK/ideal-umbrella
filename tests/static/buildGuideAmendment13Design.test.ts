@@ -14,7 +14,7 @@
  *
  * The numbers are read from the amendment (`docs/build-guide/spec/amendment-13-tree-and-finishing-touches.md`) and the
  * skill's reference files, and the display lines from its Appendix A, so the text is held to the spec. The D1 gate's
- * design-field example goes through the real display (`pob2-run-log`) and checker (`pob2-check-run`) on the revision-13
+ * design-field example goes through the real display (`ideal-umbrella-run-log`) and checker (`ideal-umbrella-check-run`) on the revision-13
  * fixture, and the design gate's example lines are the display's forms. SKILL.md's line cap is pinned where the earlier
  * amendments pinned it (`buildGuideAmendment12Design.test.ts`, `buildGuideAmendment11Design.test.ts`,
  * `buildGuidePipeline.test.ts`).
@@ -298,7 +298,7 @@ describe('AC-W103 (WU-133): D1-finish', () => {
   });
 
   it('prices a unique jewel by name, with no target in its query and its share in its note', () => {
-    expect(finish).toMatch(/- \*\*A unique jewel\*\* \(D-473\) is priced by name \(Megalomaniac by `mcp__pob2__search_trade_items` on the line it allocates\), with \*\*no `target`\*\* in its query, which would send it to the weighted search; its budget share .* stays in its `note`/);
+    expect(finish).toMatch(/- \*\*A unique jewel\*\* \(D-473\) is priced by name \(Megalomaniac by `mcp__ideal-umbrella__search_trade_items` on the line it allocates\), with \*\*no `target`\*\* in its query, which would send it to the weighted search; its budget share .* stays in its `note`/);
   });
 
   it('writes no price entry for a Flask slot or a pinned weapon\'s Swap slot', () => {
@@ -311,7 +311,7 @@ describe('AC-W103 (WU-133): D1-gate', () => {
   const example = JSON.parse(blockAfter(rawStage('D1-gate'), '## Writes')) as Json;
 
   it('writes the draft in step 6, only on a pass that leads to the design gate, and returns its path', () => {
-    expect(gate).toMatch(/\*\*The draft\*\* \(D-466\), the step's last act, only on a pass that leads to the design gate: .* and not the re-price pass .* call `mcp__pob2__compile_plan \{plan_path: "<plan>", draft_name: "<the build's session name>"\}`.* Its reply's first line is `Draft written: <relpath>`: return it as `draft: <relpath>`, which the runner records in `builds\[\]\.draftFile`/);
+    expect(gate).toMatch(/\*\*The draft\*\* \(D-466\), the step's last act, only on a pass that leads to the design gate: .* and not the re-price pass .* call `mcp__ideal-umbrella__compile_plan \{plan_path: "<plan>", draft_name: "<the build's session name>"\}`.* Its reply's first line is `Draft written: <relpath>`: return it as `draft: <relpath>`, which the runner records in `builds\[\]\.draftFile`/);
     // The reply's first line is the server's (src/handlers/planHandlers.ts).
     expect(read(path.join(REPO, 'src', 'handlers', 'planHandlers.ts'))).toContain('const lines = [`Draft written: ${result.path}`];');
   });
@@ -406,7 +406,7 @@ describe('AC-W104 (WU-133): checkpoints.md, gates.md, F1 and the D2 gate', () =>
   });
 
   it('F1 removes the draft with remove_draft after the final file, leaving one it may not delete as draftLeft', () => {
-    expect(stage('F1')).toMatch(/6\. \*\*The draft's removal\*\* \(D-466\), only after the final file is written, when the header's `draftFile` isn't `null`: call `mcp__pob2__compile_plan \{plan_path: "<plan>", remove_draft: "<draftFile>"\}`\. .* write `draftLeft: <draftFile>`, which the final display prints/);
+    expect(stage('F1')).toMatch(/6\. \*\*The draft's removal\*\* \(D-466\), only after the final file is written, when the header's `draftFile` isn't `null`: call `mcp__ideal-umbrella__compile_plan \{plan_path: "<plan>", remove_draft: "<draftFile>"\}`\. .* write `draftLeft: <draftFile>`, which the final display prints/);
     expect((JSON.parse(blockAfter(rawStage('F1'), '## Writes')) as Json).draftLeft).toBeNull();
   });
 
@@ -425,7 +425,7 @@ describe('AC-W104 (WU-133): pricing.md', () => {
 
   it('checks the pace line on its first trade call and returns the pace stop', () => {
     expect(pricing).toMatch(/- \*\*The pace line first\*\* \(D-474\)\. .* `Pace: 45 s between searches, at most 7 in 5 minutes\.`\. A pricing step's \*\*first trade call reads it\*\*: with no pace line .* or `Pace: off \(test setting\)\.`, the step makes no more trade calls, .* counts that call as `pace`, and returns the stop `pace: missing` or `pace: off`/);
-    // The line is the server's, and the run log's stop list takes `pace` (pob2-run-log's STOP_OUTCOMES).
+    // The line is the server's, and the run log's stop list takes `pace` (ideal-umbrella-run-log's STOP_OUTCOMES).
     expect(read(path.join(REPO, 'src', 'server', 'toolSchemas.ts'))).toContain("'Pace: 45 s between searches, at most 7 in 5 minutes.', or 'Pace: off (test setting).'");
     expect(read(RUN_LOG)).toMatch(/export const PACE = 'pace';[\s\S]*STOP_OUTCOMES = \['rate_limited', 'locked_out', PACE\]/);
   });
@@ -444,7 +444,7 @@ describe('AC-W104 (WU-133): pricing.md', () => {
   });
 
   it('prices a unique jewel by name, by the line it allocates for one that allocates a notable, with no target', () => {
-    expect(pricing).toMatch(/- \*\*A unique jewel\*\* \(D-473\): by name \(`mcp__pob2__get_item_price`\), or, for one that allocates a notable \(Megalomaniac's "Allocates <notable>"\), by `mcp__pob2__search_trade_items` on the line it allocates, with \*\*no `target` in its query\*\*/);
+    expect(pricing).toMatch(/- \*\*A unique jewel\*\* \(D-473\): by name \(`mcp__ideal-umbrella__get_item_price`\), or, for one that allocates a notable \(Megalomaniac's "Allocates <notable>"\), by `mcp__ideal-umbrella__search_trade_items` on the line it allocates, with \*\*no `target` in its query\*\*/);
   });
 
   it('notes fractured lines, unique jewels and the price drivers', () => {
@@ -498,13 +498,13 @@ describe('AC-W104 (WU-133): W1, the guide templates and V4', () => {
 describe("AC-W104 (WU-133): the coordinator's standing rules, the task header and the fix round", () => {
   it("the coordinator's standing rules allow the draft calls and name files by the session name", () => {
     const def = agent('build-guide-coordinator');
-    expect(def).toMatch(/A PoB file reaches the builds folder only through the server: a final compile, or the design gate's draft \(D-466\), which the D1 gate writes with `mcp__pob2__compile_plan \{plan_path, draft_name\}` on a pass and F1 removes with `\{plan_path, remove_draft\}` after the final file/);
+    expect(def).toMatch(/A PoB file reaches the builds folder only through the server: a final compile, or the design gate's draft \(D-466\), which the D1 gate writes with `mcp__ideal-umbrella__compile_plan \{plan_path, draft_name\}` on a pass and F1 removes with `\{plan_path, remove_draft\}` after the final file/);
     expect(def).toMatch(/In a build held to amendment 13 \(D-466\) the name is \*\*the build's session name\*\* \(its `name` in `builds\[\]`, else its card's\), a campaign's D2 gate adding ` \(campaign\)`/);
   });
 
   it('task-header.md allows the draft calls and names files by the session name', () => {
     const header = ref('task-header.md');
-    expect(header).toMatch(/- \*\*The draft calls\*\* \(D-466\), which run no engine: the D1 gate's step 6, on a pass that leads to the design gate, calls `mcp__pob2__compile_plan \{plan_path, draft_name: <the build's session name>\}`.* F1, after its final compile, calls `\{plan_path, remove_draft: <draftFile>\}`/);
+    expect(header).toMatch(/- \*\*The draft calls\*\* \(D-466\), which run no engine: the D1 gate's step 6, on a pass that leads to the design gate, calls `mcp__ideal-umbrella__compile_plan \{plan_path, draft_name: <the build's session name>\}`.* F1, after its final compile, calls `\{plan_path, remove_draft: <draftFile>\}`/);
     expect(header).toMatch(/\| `buildName` \| F1 and the D2 gate only, for the final compile\. In a build held to amendment 13 \(D-466\), \*\*the build's session name\*\*/);
   });
 
@@ -537,7 +537,7 @@ describe('AC-W104 (WU-133): D-477, a file-only build\'s claims pass', () => {
   });
 
   it('fix-round.md gives the claims pass its round: the round copy with no guide, D1 alone, no design gate, one re-check', () => {
-    expect(ref('fix-round.md')).toMatch(/## A file-only build's claims pass \(D-477\) .* 2\. \*\*Its fix round\*\*, once, only with an `unresolved` finding: the round copy \(`--snapshot <n>`, the plan and the record only\), then \*\*D1 alone\*\* .* a recompile runs the D1 gate, then F1, passing the recorded name with `firstFree: false` and no draft to remove; \*\*no design gate\*\*\. 3\. \*\*Its re-check\*\*: `pob2-check-run <runFolder> --changed <n> --build <id>` \(claims only\), then one `V4-recheck` verifier/);
+    expect(ref('fix-round.md')).toMatch(/## A file-only build's claims pass \(D-477\) .* 2\. \*\*Its fix round\*\*, once, only with an `unresolved` finding: the round copy \(`--snapshot <n>`, the plan and the record only\), then \*\*D1 alone\*\* .* a recompile runs the D1 gate, then F1, passing the recorded name with `firstFree: false` and no draft to remove; \*\*no design gate\*\*\. 3\. \*\*Its re-check\*\*: `ideal-umbrella-check-run <runFolder> --changed <n> --build <id>` \(claims only\), then one `V4-recheck` verifier/);
   });
 
   it("task-header.md names the claims pass's stage and check", () => {
@@ -567,7 +567,7 @@ describe('AC-W104 (WU-133): SKILL.md', () => {
   });
 
   it("writes the draft on an escalation's accept", () => {
-    expect(SKILL).toMatch(/going on as if the gate passed \(after the D1 gate, first the draft: `mcp__pob2__compile_plan \{plan_path, draft_name\}`, its path into `builds\[\]\.draftFile`, D-466/);
+    expect(SKILL).toMatch(/going on as if the gate passed \(after the D1 gate, first the draft: `mcp__ideal-umbrella__compile_plan \{plan_path, draft_name\}`, its path into `builds\[\]\.draftFile`, D-466/);
   });
 
   it("routes D1-tree's stale-server to the user's /mcp and a re-run", () => {
@@ -592,7 +592,7 @@ describe('AC-W104 (WU-133): SKILL.md', () => {
 // ---------------------------------------------------------------------------------------------------
 // Amendment 14 (M-27), WU-142: AC-W110 and AC-W111, the design and pricing docs, one assertion each. The forms are read
 // from amendment 14 (`docs/build-guide/spec/amendment-14-files-specs-and-repairs.md`); the docs' examples go through the
-// real scripts (`pob2-run-log`, `pob2-check-run`) on the revision-14 fixture `run-a14`, the plan schema's own validation
+// real scripts (`ideal-umbrella-run-log`, `ideal-umbrella-check-run`) on the revision-14 fixture `run-a14`, the plan schema's own validation
 // (`validatePlan`) and the server's own renderers, so the text is held to the spec and its examples to the code.
 // ---------------------------------------------------------------------------------------------------
 
@@ -676,7 +676,7 @@ describe('AC-W110 (WU-142): D1-build', () => {
       const [, id, rest] = /^request: (\S+) (.*)$/.exec(l)!;
       return { id, words: EXAMPLE_WORDS[id], result: rest };
     });
-    // pob2-run-log takes the entry; the checker finds the words in the design checkpoint's note, and not without it.
+    // ideal-umbrella-run-log takes the entry; the checker finds the words in the design checkpoint's note, and not without it.
     const dir = copyFixture(RUN14);
     const r = node(RUN_LOG, [dir, 'stage', '-'], JSON.stringify({ stage: 'D1-build', concept: BUILD, attempt: 2, outcome: 'done', requests }));
     expect({ code: r.code, stderr: r.stderr }).toEqual({ code: 0, stderr: '' });
@@ -693,7 +693,7 @@ describe('AC-W110 (WU-142): D1-build', () => {
   });
 
   it("ranks with link_only, the build's weights and weight_corrupted_mods: false, the weights PoB's own stat ids", () => {
-    expect(build).toContain("`mcp__pob2__find_upgrades {slot, link_only: true, sort_stats: <the build's weights>, weight_corrupted_mods: false, league}` sends no request and returns PoB's ranking of the slot's affixes");
+    expect(build).toContain("`mcp__ideal-umbrella__find_upgrades {slot, link_only: true, sort_stats: <the build's weights>, weight_corrupted_mods: false, league}` sends no request and returns PoB's ranking of the slot's affixes");
     const weights = /\*\*The build's weights\*\*: `FullDPS` 1 and `TotalEHP` 0\.5, plus what the build needs from PoB's stat list \(`Spirit` for its reservations, `ManaRegen` for its sustain, `Str`, `Dex` or `Int` for a requirement, `EffectiveMovementSpeedMod` on boots\), each with a one-line `why`/.test(build);
     // Each stat id is one of PoB's power stats (`Modules/Data.lua`'s `data.powerStatList`), as find_upgrades' sort_stats takes them.
     const pob = read(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Modules', 'Data.lua'));
@@ -703,7 +703,7 @@ describe('AC-W110 (WU-142): D1-build', () => {
   });
 
   it("drops an affix the base can't roll by lookup, and reads its tiers in the lookup's own line form", () => {
-    expect(build).toContain("2. **The base's tiers by lookup**: `mcp__pob2__lookup_game_data {mode: \"mechanic\", query: <the affix text>, kind: \"mod\"}` for each ranked affix: drop an affix the base can't roll (its `Base types:`)");
+    expect(build).toContain("2. **The base's tiers by lookup**: `mcp__ideal-umbrella__lookup_game_data {mode: \"mechanic\", query: <the affix text>, kind: \"mod\"}` for each ranked affix: drop an affix the base can't roll (its `Base types:`)");
     expect(build).toContain(`(\`    ${TIER_FORM}\`)`);
   });
 
@@ -716,11 +716,11 @@ describe('AC-W110 (WU-142): D1-build', () => {
   });
 
   it('starts n at T1 with a depth check of at least 10 listings', () => {
-    expect(build).toMatch(new RegExp(`4\\. \\*\\*\`n\` first, at T1\\*\\*: \`n\`'s must-haves at their best tier allowed, and a \\*\\*depth check\\*\\*, \`mcp__pob2__search_trade_items\` .* \`limit: ${DEPTH_MIN}\`: with at least ${DEPTH_MIN} found and the ${DEPTH_POSITION}th cheapest within \`n\`'s target, that is its price`));
+    expect(build).toMatch(new RegExp(`4\\. \\*\\*\`n\` first, at T1\\*\\*: \`n\`'s must-haves at their best tier allowed, and a \\*\\*depth check\\*\\*, \`mcp__ideal-umbrella__search_trade_items\` .* \`limit: ${DEPTH_MIN}\`: with at least ${DEPTH_MIN} found and the ${DEPTH_POSITION}th cheapest within \`n\`'s target, that is its price`));
   });
 
   it('runs the budget search with include_non_upgrades: true, then the depth check at the mix', () => {
-    expect(build).toMatch(/5\. \*\*The budget search\*\* \(`b`, and `n` when its check fails\): `mcp__pob2__find_upgrades` with the 3 most important must-haves at their floor tiers' lowest rolls as `required_mods`, the weights, `include_non_upgrades: true`, `max_price` the target, `rune_behaviour: "remove"`: .* Then \*\*the depth check\*\* at that mix prices the slot/);
+    expect(build).toMatch(/5\. \*\*The budget search\*\* \(`b`, and `n` when its check fails\): `mcp__ideal-umbrella__find_upgrades` with the 3 most important must-haves at their floor tiers' lowest rolls as `required_mods`, the weights, `include_non_upgrades: true`, `max_price` the target, `rune_behaviour: "remove"`: .* Then \*\*the depth check\*\* at that mix prices the slot/);
   });
 
   it(`holds a slot to ${SEARCH_CAP} trade searches`, () => {
@@ -1000,13 +1000,13 @@ describe('AC-W111 (WU-142): pricing.md', () => {
   });
 
   it("runs the budget search with tiers: the floor tiers required, each listing's tiers in find_upgrades' own form", () => {
-    expect(loop).toMatch(/6\. \*\*The budget search\*\* .* `mcp__pob2__find_upgrades \{slot, required_mods: <the 3 most important must-haves at their floor tiers' lowest rolls, a zero-scored one always among them>, .* Each listing names its required affixes' tiers, `tiers: <affix> T<n>, …` .* Set each must-have to the best tier at which at least 5 of the listings under the budget meet all of them together/);
+    expect(loop).toMatch(/6\. \*\*The budget search\*\* .* `mcp__ideal-umbrella__find_upgrades \{slot, required_mods: <the 3 most important must-haves at their floor tiers' lowest rolls, a zero-scored one always among them>, .* Each listing names its required affixes' tiers, `tiers: <affix> T<n>, …` .* Set each must-have to the best tier at which at least 5 of the listings under the budget meet all of them together/);
     const schema = (getTradeToolSchemas() as Json[]).find((t) => t.name === 'find_upgrades')!.inputSchema.properties as Json;
     expect(schema.required_mods.description).toContain("'tiers: <affix> T<n>, …'");
   });
 
   it('passes rune_behaviour: "remove" on every find_upgrades pricing call', () => {
-    expect(loop).toContain('**`rune_behaviour: "remove"`** on every pricing call of `mcp__pob2__find_upgrades`');
+    expect(loop).toContain('**`rune_behaviour: "remove"`** on every pricing call of `mcp__ideal-umbrella__find_upgrades`');
   });
 
   it('records listing, and its example entry validates, matches its compiled copy and holds the spec rules', () => {
@@ -1030,7 +1030,7 @@ describe('AC-W111 (WU-142): pricing.md', () => {
   });
 
   it('prices a unique whose corruption or sockets matter by search_trade_items, with item_name, corrupted and min_rune_sockets', () => {
-    expect(pricing).toMatch(/- \*\*A unique by name, unless its corruption or sockets matter\*\* \(D-484\): `mcp__pob2__get_item_price` can't filter or show either, so a unique .* goes to `mcp__pob2__search_trade_items` with `item_name`, `corrupted` \(as the plan's copy\) and `min_rune_sockets`/);
+    expect(pricing).toMatch(/- \*\*A unique by name, unless its corruption or sockets matter\*\* \(D-484\): `mcp__ideal-umbrella__get_item_price` can't filter or show either, so a unique .* goes to `mcp__ideal-umbrella__search_trade_items` with `item_name`, `corrupted` \(as the plan's copy\) and `min_rune_sockets`/);
     const schema = (getTradeToolSchemas() as Json[]).find((t) => t.name === 'search_trade_items')!.inputSchema.properties as Json;
     expect(['item_name', 'corrupted', 'min_rune_sockets', 'limit'].filter((k) => !(k in schema))).toEqual([]);
   });

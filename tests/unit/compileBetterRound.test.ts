@@ -372,7 +372,7 @@ describe("AC-W154 (WU-162, D-521): the better round's design gate takes accept, 
     expect(lines(check(dir).stderr, 'layout')).toEqual([expect.stringMatching(/D1-gate-file-a3\.json's draft is "imported-character \(draft\)\.xml", the name of the file the run read/)]);
     const pipeline = path.join(TMP, 'pipeline-escalation');
     fs.cpSync(path.join(REPO, 'tests', 'fixtures', 'pipeline', 'run-a14'), pipeline, { recursive: true });
-    expect(write(pipeline, 'escalation', { stage: 'D1-gate', concept: 'r1-a-2', verdict: 'reports/gates/D1-gate-r1-a-2-a1.json', choice: 'accept', draftFile: DRAFT })).toMatchObject({ code: 1, stderr: expect.stringMatching(/draftFile is a compile run's escalation's \(D-521\); a \/pob2:build-guide build's draft goes in builds\[\]\.draftFile/) });
+    expect(write(pipeline, 'escalation', { stage: 'D1-gate', concept: 'r1-a-2', verdict: 'reports/gates/D1-gate-r1-a-2-a1.json', choice: 'accept', draftFile: DRAFT })).toMatchObject({ code: 1, stderr: expect.stringMatching(/draftFile is a compile run's escalation's \(D-521\); a \/ideal-umbrella:build-guide build's draft goes in builds\[\]\.draftFile/) });
   });
 
   it("its design display names the draft first, lists the round's changes, its finds over the budget and each target not reached with its cost, and invites accept, changes or stop", () => {

@@ -1,13 +1,13 @@
 /**
- * Amendment 15 (M-28, WU-145; D-499, D-503's moves): the repository as the Claude Code plugin `pob2`.
+ * Amendment 15 (M-28, WU-145; D-499, D-503's moves): the repository as the Claude Code plugin `ideal-umbrella`.
  *
- * - AC-W114: the two manifests hold Appendix A's fields, the marketplace listing one plugin, `pob2`, with
+ * - AC-W114: the two manifests hold Appendix A's fields, the marketplace listing one plugin, `ideal-umbrella`, with
  *   `"source": "./"`; `skills/build-guide/SKILL.md` exists; `agents/` holds exactly the four definitions; the old skill
  *   and agent folders are gone; `bin/` holds exactly the four commands, each executable, in Appendix A's form;
  *   `hooks/hooks.json` holds one `SessionStart` hook, matcher `compact`, that runs `scripts/compact-reminder.sh` under
  *   `${CLAUDE_PLUGIN_ROOT}`, quoted. The load check (`claude plugin validate`, `claude --plugin-dir <tree> plugin
- *   details pob2`) is the gate's verifier's, recorded in the work-log: the `claude` binary isn't a dependency.
- * - AC-W119 (static part): every agent type the runner reads to start an agent is a `pob2:` type (the step table,
+ *   details ideal-umbrella`) is the gate's verifier's, recorded in the work-log: the `claude` binary isn't a dependency.
+ * - AC-W119 (static part): every agent type the runner reads to start an agent is a `ideal-umbrella:` type (the step table,
  *   `checkpoints.md`'s gate-question routing, `SKILL.md`'s agent-type rule and its example); `stages/Q.md`'s `- Agent:`
  *   line keeps the bare types, the ones the checker's gate-question check takes.
  * - AC-W120 (static part): game knowledge's three references and three data builders are in
@@ -30,24 +30,24 @@ const readJson = (...rel: string[]) => JSON.parse(read(...rel)) as Record<string
 const folded = (text: string) => text.replace(/\s+/g, ' ');
 
 const AGENT_FILES = ['build-guide-coordinator.md', 'build-guide-researcher.md', 'build-guide-verifier.md', 'build-guide-writer.md'];
-const COMMANDS = ['pob2-check-run', 'pob2-render-audit', 'pob2-render-notes', 'pob2-run-log'];
+const COMMANDS = ['ideal-umbrella-check-run', 'ideal-umbrella-render-audit', 'ideal-umbrella-render-notes', 'ideal-umbrella-run-log'];
 
-describe('AC-W114 (WU-145, D-499): the repository is the plugin pob2', () => {
-  it(".claude-plugin/plugin.json holds Appendix A's fields: the name pob2, a one-line description, the author, and no version", () => {
+describe('AC-W114 (WU-145, D-499): the repository is the plugin ideal-umbrella', () => {
+  it(".claude-plugin/plugin.json holds Appendix A's fields: the name ideal-umbrella, a one-line description, the author, and no version", () => {
     expect(readJson('.claude-plugin', 'plugin.json')).toEqual({
-      name: 'pob2',
+      name: 'ideal-umbrella',
       description: 'Path of Exile 2 build tools over a headless Path of Building 2: build guides and game knowledge',
-      author: { name: 'Parker' },
+      author: { name: 'TheVariableK' },
     });
   });
 
-  it('.claude-plugin/marketplace.json is the marketplace pob2-mcp, listing one plugin, pob2, with "source": "./"', () => {
+  it('.claude-plugin/marketplace.json is the marketplace ideal-umbrella, listing one plugin, ideal-umbrella, with "source": "./"', () => {
     const market = readJson('.claude-plugin', 'marketplace.json');
     expect(market).toEqual({
-      name: 'pob2-mcp',
-      owner: { name: 'Parker' },
-      description: 'The pob2 plugin: Path of Exile 2 build tools over a headless Path of Building 2',
-      plugins: [{ name: 'pob2', source: './' }],
+      name: 'ideal-umbrella',
+      owner: { name: 'TheVariableK' },
+      description: 'The ideal-umbrella plugin: Path of Exile 2 build tools over a headless Path of Building 2',
+      plugins: [{ name: 'ideal-umbrella', source: './' }],
     });
     // The marketplace's one plugin is the plugin's own manifest's name, so the repository is both.
     expect((market.plugins as Array<{ name: string }>)[0].name).toBe(readJson('.claude-plugin', 'plugin.json').name);
@@ -68,8 +68,8 @@ describe('AC-W114 (WU-145, D-499): the repository is the plugin pob2', () => {
   });
 
   it("bin/ holds the four run commands, each executable, each Appendix A's form running its script from the plugin root, and amendment 16's fifth", () => {
-    // Amendment 16 (WU-166, D-523): C-57 gains a fifth, pob2-league-digest, game knowledge's (tests/static/leagueOverlay.test.ts).
-    expect(fs.readdirSync(path.join(REPO, 'bin')).sort()).toEqual([...COMMANDS, 'pob2-league-digest'].sort());
+    // Amendment 16 (WU-166, D-523): C-57 gains a fifth, ideal-umbrella-league-digest, game knowledge's (tests/static/leagueOverlay.test.ts).
+    expect(fs.readdirSync(path.join(REPO, 'bin')).sort()).toEqual([...COMMANDS, 'ideal-umbrella-league-digest'].sort());
     for (const command of COMMANDS) {
       const file = path.join(REPO, 'bin', command);
       expect({ command, executable: (fs.statSync(file).mode & 0o111) === 0o111 }).toEqual({ command, executable: true });
@@ -92,33 +92,33 @@ describe('AC-W114 (WU-145, D-499): the repository is the plugin pob2', () => {
   });
 });
 
-describe('AC-W119 (WU-145, D-499): the pob2: prefix wherever the runner reads an agent type to start an agent', () => {
+describe('AC-W119 (WU-145, D-499): the ideal-umbrella: prefix wherever the runner reads an agent type to start an agent', () => {
   const skill = read('skills', 'build-guide', 'SKILL.md');
-  const types = (text: string) => [...text.matchAll(/`((?:[a-z0-9]+:)?build-guide-(?:coordinator|researcher|verifier|writer))`/g)].map((m) => m[1]);
+  const types = (text: string) => [...text.matchAll(/`((?:[a-z0-9-]+:)?build-guide-(?:coordinator|researcher|verifier|writer))`/g)].map((m) => m[1]);
 
-  it("the step table's agent-type column names only pob2: types", () => {
+  it("the step table's agent-type column names only ideal-umbrella: types", () => {
     const section = skill.slice(skill.indexOf('## The steps'), skill.indexOf('## 1. Start'));
     const cells = section.split('\n').filter((l) => /^\| \d+[a-c]? \|/.test(l)).map((l) => l.split(' | ')[2]);
     const named = cells.flatMap(types);
     // R1a, R1a-synthesize, R1b, R1b-assemble, D1-build, D1-tree, D1-finish, D1-gate, F1, D2, D2-gate, W1, V4 twice.
     expect(named).toHaveLength(14);
-    expect(named.filter((t) => !t.startsWith('pob2:'))).toEqual([]);
-    expect(new Set(named)).toEqual(new Set(['pob2:build-guide-researcher', 'pob2:build-guide-coordinator', 'pob2:build-guide-writer', 'pob2:build-guide-verifier']));
+    expect(named.filter((t) => !t.startsWith('ideal-umbrella:'))).toEqual([]);
+    expect(new Set(named)).toEqual(new Set(['ideal-umbrella:build-guide-researcher', 'ideal-umbrella:build-guide-coordinator', 'ideal-umbrella:build-guide-writer', 'ideal-umbrella:build-guide-verifier']));
   });
 
   // WU-146 (D-501): the agent-type rule moved with the shared rules to runner-rules.md; the example stays in SKILL.md.
   it("the agent-type rule (runner-rules.md) and SKILL.md's Agent example name the prefixed types", () => {
     expect(folded(read('skills', 'build-guide', 'references', 'runner-rules.md'))).toContain(
-      "**Agents run only through the Agent tool, as one of the four build-guide types**, named in `subagent_type` with the plugin's prefix: `pob2:build-guide-coordinator`, `pob2:build-guide-researcher`, `pob2:build-guide-verifier` or `pob2:build-guide-writer`.",
+      "**Agents run only through the Agent tool, as one of the four build-guide types**, named in `subagent_type` with the plugin's prefix: `ideal-umbrella:build-guide-coordinator`, `ideal-umbrella:build-guide-researcher`, `ideal-umbrella:build-guide-verifier` or `ideal-umbrella:build-guide-writer`.",
     );
     const calls = [...skill.matchAll(/Agent\(\{subagent_type: "([^"]+)"/g)].map((m) => m[1]);
-    expect(calls).toEqual(['pob2:build-guide-coordinator']);
+    expect(calls).toEqual(['ideal-umbrella:build-guide-coordinator']);
   });
 
   it("checkpoints.md's gate-question routing names the prefixed types", () => {
     const routing = folded(read('skills', 'build-guide', 'references', 'checkpoints.md'));
     expect(routing).toContain(
-      'a research question goes to a `pob2:build-guide-researcher`; one about a compiled build, or that needs a measurement, to a `pob2:build-guide-coordinator`.',
+      'a research question goes to a `ideal-umbrella:build-guide-researcher`; one about a compiled build, or that needs a measurement, to a `ideal-umbrella:build-guide-coordinator`.',
     );
   });
 
@@ -137,6 +137,10 @@ describe('AC-W119 (WU-145, D-499): the pob2: prefix wherever the runner reads an
  */
 const withoutPaths = (text: string) =>
   text
+    // The project's rename from pob2 to ideal-umbrella changed names only (and "a" to "an" before one): read them as
+    // a8d735c had them.
+    .replace(/\b([aA])n ideal-umbrella/g, '$1 pob2')
+    .replace(/ideal-umbrella/g, 'pob2')
     .replace(/\$\{CLAUDE_PLUGIN_ROOT\}\//g, '')
     .replace(/(?:\.\.\/)+/g, '')
     .replace(/\.claude\/skills\/build-guide\//g, '')
@@ -202,7 +206,7 @@ describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
 
   it('the normalization removes only path forms: a changed word still changes the hash', () => {
     const text = fs.readFileSync(path.join(GK, 'references', 'lookups.md'), 'utf8');
-    expect(withoutPaths('`skills/game-knowledge/references/patterns.md`, `pob2-run-log <runFolder>`')).toBe(withoutPaths('`.claude/skills/build-guide/references/patterns.md`, `node .claude/skills/build-guide/scripts/run-log.mjs <runFolder>`'));
+    expect(withoutPaths('`skills/game-knowledge/references/patterns.md`, `ideal-umbrella-run-log <runFolder>`')).toBe(withoutPaths('`.claude/skills/build-guide/references/patterns.md`, `node .claude/skills/build-guide/scripts/run-log.mjs <runFolder>`'));
     const changed = text.replace('No scratch builds', 'No scratch build');
     expect(changed).not.toBe(text);
     expect(crypto.createHash('sha256').update(withoutPaths(changed)).digest('hex')).not.toBe(A8D735C_WITHOUT_PATHS['lookups.md']);
@@ -229,7 +233,7 @@ describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
   });
 });
 
-describe("AC-W127 (WU-145, D-505): /pob2:build-guide's SKILL.md size", () => {
+describe("AC-W127 (WU-145, D-505): /ideal-umbrella:build-guide's SKILL.md size", () => {
   it('skills/build-guide/SKILL.md has at most 349 lines', () => {
     const text = read('skills', 'build-guide', 'SKILL.md');
     expect(text.endsWith('\n')).toBe(true);

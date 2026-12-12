@@ -1,4 +1,4 @@
-# pob2-mcp stabilization — recon (ground truth as of 2026-10-03)
+# ideal-umbrella stabilization — recon (ground truth as of 2026-10-03)
 
 Read-only audit of the built system, consolidated from four passes: a live end-to-end run of the
 compiled MCP server over stdio against a real level-90 PoE2 build (`Grenadator.xml`, Mercenary /
@@ -159,7 +159,7 @@ Cross-cutting [V unless noted]:
   `User-Agent: OAuth {clientId}/{version} (contact: …)` and the third-party notice "This product
   isn't affiliated with or endorsed by Grinding Gear Games in any way." [V]
 - **User-Agent strings are inconsistent and one misattributes contact:** trade default is
-  `pob2-mcp-server/0.1 (+https://github.com/PathOfBuildingCommunity)` (presents the PoB community as
+  `ideal-umbrella/0.1 (+https://github.com/PathOfBuildingCommunity)` (presents the PoB community as
   this tool's contact, `tradeClient.ts:218`); others: `poeNinjaClient.ts:151`, `craftingDataService.ts:35`
   (`pob-mcp-server/1.0`), `buildCode.ts:63` (browser-like `Mozilla/5.0 …`). Should be one project UA
   constant with no personal identity. [V]

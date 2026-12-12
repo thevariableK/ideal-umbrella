@@ -54,7 +54,7 @@ const GENERATED = {
 function setup(routes: FixtureRoute[], opts: { credentials?: () => Credentials; env?: Record<string, string> } = {}) {
   const ff = fixtureFetch([...routes, ...DATA_ROUTES]);
   const credentials = opts.credentials ?? SESSION;
-  const trade = new TradeApiClient({ fetch: ff.fetch, credentials, limiter: new RateLimiter(), userAgent: 'pob2-mcp-server/test' });
+  const trade = new TradeApiClient({ fetch: ff.fetch, credentials, limiter: new RateLimiter(), userAgent: 'ideal-umbrella/test' });
   const generate = jest.fn(async (_params: unknown, _opts?: unknown) => clone(GENERATED));
   const ctx: UpgradeSearchContext = {
     engine: { client: { tradeGenerateQuery: generate } } as unknown as EngineCallContext,

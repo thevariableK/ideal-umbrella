@@ -131,7 +131,7 @@ Each rule lives in memory or `CLAUDE.md`. Don't re-derive them.
      in 1Password).
    - Fast-forward `build-guide/amendment-3` in the main checkout.
    - Remove the worktrees `amend`, `m14` and any lanes.
-   - Tell the user to restart the pob2 server (`/mcp`), because the main checkout's `build/` changes.
+   - Tell the user to restart the ideal-umbrella server (`/mcp`), because the main checkout's `build/` changes.
    - Push only if asked.
 6. **Later, gated by the user:** M-13, the live run (WU-48), after M-14. Its approval gates are HG-14 and D-182.
    The deferred items are HG-19…HG-22.
@@ -155,7 +155,7 @@ Each rule lives in memory or `CLAUDE.md`. Don't re-derive them.
   - `amend`, the integration worktree;
   - `m14`, detached at `4eb18ef` and built: the WU-59 run worktree.
 - **The main checkout** `/home/parker/projects/pob2-mcp` is on `build-guide/amendment-3` at `acec4d1`. The fleet
-  doesn't touch it, because the user's pob2 server runs from its `build/`.
+  doesn't touch it, because the user's ideal-umbrella server runs from its `build/`.
 - **Temp dirs:**
   - `/tmp/m14.zfPx`, WU-59's environment;
   - `/tmp/m12b.B0zi` and `/tmp/m12.DbTF`, the old WU-47 evidence (delete when the user agrees);

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "pob2": {
+    "ideal-umbrella": {
       "command": "C:/path/to/node.exe",
       "args": ["C:/path/to/this/repo/build/index.js"]
     }

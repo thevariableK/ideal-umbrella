@@ -30,7 +30,7 @@
  * WU-57 re-opened (D-343, D-344): a support gem a free-text brief names goes in `around`, while the fixed roll's
  * second name is always `skill`; steps 1 to 4 run before any agent, and a missing Agent tool stops the run at its
  * first agent step. AC-W47 pins the P1 probes for both.
- * Amendment 4 (WU-69, D-352): AC-W52, V4 as one pass with no lenses that re-checks only `pob2-check-run
+ * Amendment 4 (WU-69, D-352): AC-W52, V4 as one pass with no lenses that re-checks only `ideal-umbrella-check-run
  * --changed <n>`'s set and writes its own kept `reports/V4-<n>.md` (the verifier gains Write, R-5 as amended);
  * and AC-W59's static clause that `skills/build-guide/references/stages/V4.md` defines the triage.
  * Amendment 4 (WU-70): D1 in two steps, the design gate and the round copy (part A); the lean campaign in D2 and
@@ -166,7 +166,7 @@ describe('AC-W1: the build-guide skill', () => {
     expect(rows.some((r) => /\bRV\b|\brival/.test(r[1]))).toBe(false);
     for (const [step, type] of STEP_TYPES) {
       const row = rows.find((r) => step.test(r[1]));
-      expect({ step: String(step), type: row?.[2].includes(`\`pob2:${type}\``) }).toEqual({ step: String(step), type: true });
+      expect({ step: String(step), type: row?.[2].includes(`\`ideal-umbrella:${type}\``) }).toEqual({ step: String(step), type: true });
     }
   });
 
@@ -175,7 +175,7 @@ describe('AC-W1: the build-guide skill', () => {
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls) {
       const m = /subagent_type: "([^"]+)"/.exec(c);
-      expect({ call: c, type: m && m[1].startsWith('pob2:') && AGENT_TYPES.includes(m[1].slice('pob2:'.length)) }).toEqual({ call: c, type: true });
+      expect({ call: c, type: m && m[1].startsWith('ideal-umbrella:') && AGENT_TYPES.includes(m[1].slice('ideal-umbrella:'.length)) }).toEqual({ call: c, type: true });
     }
     // Amendment 15 (WU-146, D-501): the agent rule moved with the shared rules to runner-rules.md.
     expect(fs.readFileSync(RUNNER_RULES_MD, 'utf8')).toMatch(/\*\*Agents run only through the Agent tool, as one of the four build-guide types\*\*, named in\s+`subagent_type`/);
@@ -227,7 +227,7 @@ describe('AC-W1: the build-guide skill', () => {
 
 const AGENTS_DIR = path.join(REPO, 'agents');
 
-/** §4's tool sets (server `pob2`). */
+/** §4's tool sets (server `ideal-umbrella`). */
 const L = ['lookup_game_data', 'check_model_coverage', 'search_tree_nodes', 'list_gems', 'get_classes'];
 const B = [
   'lua_get_stats',
@@ -256,7 +256,7 @@ const P = ['get_item_price', 'search_trade_items', 'search_stats', 'get_leagues'
 const WRITING_READS = ['lua_save_build', 'export_build', 'save_config_preset'];
 
 /**
- * §4's table: each type's file tools, `pob2` tools and web tools. The allowlist probe (AC-W23) reached the
+ * §4's table: each type's file tools, `ideal-umbrella` tools and web tools. The allowlist probe (AC-W23) reached the
  * lookup tools directly, without ToolSearch, so no row gains ToolSearch.
  */
 const ROWS: Record<string, { file: string[]; pob2: string[]; web: string[] }> = {
@@ -271,7 +271,7 @@ const NEVER = ['Bash', 'Agent', 'Skill', 'Workflow', 'NotebookEdit'];
 /** R-5 (as D-352 amends it): V4 writes only its own report, with Write; it can't edit what it checks. */
 const NO_EDIT = ['build-guide-verifier'];
 const EDIT_TOOLS = ['Edit', 'NotebookEdit'];
-const POB2 = 'mcp__pob2__';
+const POB2 = 'mcp__ideal-umbrella__';
 
 interface Definition {
   /** The frontmatter's lines, raw. */
@@ -314,14 +314,14 @@ function violations(stem: string, text: string): string[] {
   if (stem !== 'build-guide-coordinator') {
     for (const t of pob2.filter((n) => C.includes(n) || P.includes(n))) out.push(`R-3: ${t} compiles or prices; only the coordinator may`);
   }
-  // R-4: no Bash, Agent, Skill, Workflow or NotebookEdit; no pob2 tool outside L, B, C and P, nor one the
+  // R-4: no Bash, Agent, Skill, Workflow or NotebookEdit; no ideal-umbrella tool outside L, B, C and P, nor one the
   // server doesn't have; no other MCP server.
   for (const t of def.tools.filter((n) => NEVER.includes(n))) out.push(`R-4: names ${t}`);
   for (const t of pob2) {
     if (![...L, ...B, ...C, ...P].includes(t)) out.push(`R-4: ${POB2}${t} is outside L, B, C and P`);
     if (!Object.prototype.hasOwnProperty.call(TOOL_META, t)) out.push(`R-4: ${POB2}${t} isn't a tool of the server (TOOL_META)`);
   }
-  for (const t of def.tools.filter((n) => n.startsWith('mcp__') && !n.startsWith(POB2))) out.push(`R-4: ${t} isn't a pob2 tool`);
+  for (const t of def.tools.filter((n) => n.startsWith('mcp__') && !n.startsWith(POB2))) out.push(`R-4: ${t} isn't an ideal-umbrella tool`);
   // R-5: V4 can't edit what it checks (D-352: its one Write is its report).
   if (NO_EDIT.includes(stem)) for (const t of def.tools.filter((n) => EDIT_TOOLS.includes(n))) out.push(`R-5: ${stem} names ${t}`);
   return out;
@@ -358,8 +358,8 @@ describe('AC-W5: the agent definitions satisfy R-1…R-5', () => {
 
   it.each(definitionFiles)('%s says the runner starts it with the Agent tool, and names no workflow or fallback (S1)', (file) => {
     const text = fs.readFileSync(path.join(AGENTS_DIR, file), 'utf8');
-    // Amendment 15 (WU-146, D-502): the types serve every pob2 piece's runner.
-    expect(readDefinition(text)!.fm.description).toMatch(/Started only by a pob2 skill's runner with the Agent tool/);
+    // Amendment 15 (WU-146, D-502): the types serve every ideal-umbrella piece's runner.
+    expect(readDefinition(text)!.fm.description).toMatch(/Started only by an ideal-umbrella skill's runner with the Agent tool/);
     // Amendment 14 (WU-143, D-489): S1's fallback is the workflow's; the "unconfirmed" form's fallback and the
     // verifier's fallback check are D-489's words, not it.
     expect(text).not.toMatch(/workflow|fallback(?! and its cost>| check\b)|dossier-fix|revise-map|V3/);
@@ -627,7 +627,7 @@ const GUIDE_H2 = [
 ];
 /**
  * §7.8, the audit layer, as D-355 renders it (WU-70): audit.md's H2s, in order. The run checker's `AUDIT_H2` and
- * pob2-render-audit's hold the same list (WU-71).
+ * ideal-umbrella-render-audit's hold the same list (WU-71).
  */
 const AUDIT_H2 = ['Estimates', 'Stage detail', 'Checks', "What PoB doesn't model", 'Inputs by confidence', 'Known issues'];
 const ENDGAME_H2 = ['Endgame: entering maps', 'Endgame: budget', 'Endgame: non-budget'];
@@ -687,7 +687,7 @@ describe('WU-45: the design stage references', () => {
     expect(text).toMatch(/One `prices\[\]` entry per filled slot and tree jewel of \*\*every\*\* rung \(D-249, D-281\), ids `m-<slot>`, `b-<slot>` and `n-<slot>`/);
     expect(text).toContain('Two slots share an entry only when their item text is identical');
     expect(text).toContain('**The rares of `b` and `n`: specs** (D-483;');
-    expect(text).toContain('every slot of `m` by `mcp__pob2__search_trade_items` with `mods`');
+    expect(text).toContain('every slot of `m` by `mcp__ideal-umbrella__search_trade_items` with `mods`');
   });
 
   it("D1 never inherits R1b's fallback league, and records an unknown one as unverified", () => {
@@ -840,7 +840,7 @@ describe('WU-45: the design stage references', () => {
 describe('WU-45: the writer and the coordinator (AC-W5 extended)', () => {
   const def = (stem: string) => readDefinition(fs.readFileSync(path.join(AGENTS_DIR, `${stem}.md`), 'utf8'))!;
 
-  it('the writer exists and has only file tools, Edit among them: no pob2, trade, web or Bash tool (§4 row, R-3, R-4, D-257)', () => {
+  it('the writer exists and has only file tools, Edit among them: no ideal-umbrella, trade, web or Bash tool (§4 row, R-3, R-4, D-257)', () => {
     expect(definitionFiles).toContain('build-guide-writer.md');
     expect(def('build-guide-writer').tools).toEqual(['Read', 'Glob', 'Grep', 'Write', 'Edit']);
     // The spec's §4 table says the same.
@@ -1016,7 +1016,7 @@ describe('AC-W11 (as WU-62 amends it, D-276): the guide template is the reader l
     expect(block(0)).not.toMatch(/Arbiter/);
     expect(block(1)).toContain('- Budget: about <low>–<high> divines around day 7, aiming at about 5 a slot. Over target: <slot> (about <low>–<high>).');
     expect(block(1)).toContain("Prices are unavailable (<why>), so this rung's total isn't known.");
-    // Amendment 12 (WU-125, D-459): the render's three forms from the deciding row (pob2-render-audit's arbiterLine).
+    // Amendment 12 (WU-125, D-459): the render's three forms from the deciding row (ideal-umbrella-render-audit's arbiterLine).
     expect(block(1)).toContain('- The Arbiter of Divinity: <survives its hits; its worst, <type> hit, is <ratio> of your max hit | survives <x>% of its <type> hits, by evading or deflecting them; a full one is <ratio> of your max hit | one-shot by its <type> hit, at <ratio> of your max hit; it survives <x>% of them>.');
     expect(block(2)).toContain('- Budget: about <low>–<high> divines around day 21, against the 100–200 target. Over target: <slot> (about <low>–<high>).');
     expect(block(2)).toContain('- The Arbiter of Divinity:');
@@ -1069,7 +1069,7 @@ describe('§7.8 (WU-62, D-278): the audit template', () => {
     expect(text).toContain('| Entry | Claim | Value | Formula |');
     // Amendment 11 (WU-115, Appendix A): the stage table's damage column is `Damage, map / boss` on endgame rungs, the
     // older head kept for a record from before it.
-    for (const part of ['**Count:**', '**Custom modifier:**', '| Loadout | Level | Life | Damage, map / boss |', '| Loadout | Level | Life | Named source DPS |', 'mcp__pob2__check_model_coverage', '**M:**', '**L:**']) {
+    for (const part of ['**Count:**', '**Custom modifier:**', '| Loadout | Level | Life | Damage, map / boss |', '| Loadout | Level | Life | Named source DPS |', 'mcp__ideal-umbrella__check_model_coverage', '**M:**', '**L:**']) {
       expect({ part, present: text.includes(part) }).toEqual({ part, present: true });
     }
     expect(text.replace(/<!--[\s\S]*?-->/, '')).not.toMatch(/Why this concept|Run notes|time to kill|fight-life|\*\*Mapping:\*\*|clicks per pack|hit_<stage>/);
@@ -1130,8 +1130,8 @@ describe('AC-W14: the verifier definition (§4, R-3…R-5, D-178; R-5 as D-352 a
     expect(body).toMatch(/`external-unavailable` is `accepted-offline` only in an offline run; in an online run it is `unresolved` \(C-30\)/);
     expect(body).toMatch(/without fetching that citation's URL \(D-232\)/);
     // AC-W14 as D-352 changes it: one full pass, then one re-check of only `--changed`'s set.
-    expect(body).toMatch(/You run once as the full pass, then once as a re-check after the fix round or a revision, of only what `pob2-check-run --changed <n>` lists \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/SKILL\.md` steps 11 and 13\); a revision runs no full pass/);
-    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain('| 13 | V4 re-check | `pob2:build-guide-verifier`, one: only what `pob2-check-run --changed <n>` lists | its own report, `reports/V4-<n>.md` |');
+    expect(body).toMatch(/You run once as the full pass, then once as a re-check after the fix round or a revision, of only what `ideal-umbrella-check-run --changed <n>` lists \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/SKILL\.md` steps 11 and 13\); a revision runs no full pass/);
+    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain('| 13 | V4 re-check | `ideal-umbrella:build-guide-verifier`, one: only what `ideal-umbrella-check-run --changed <n>` lists | its own report, `reports/V4-<n>.md` |');
   });
 });
 
@@ -1147,28 +1147,28 @@ describe('AC-W52 (WU-69, D-352): V4 is one pass with no lenses, re-checks only -
     for (const [name, text] of [['V4.md', v4()], ['build-guide-verifier.md', verifier()]]) {
       expect({ name, lenses: text.match(/Lens `|`lens`|one lens|three lenses|`(?:ledger|sources|prose)` lens|v4-(?:ledger|sources|prose)/g) ?? [] }).toEqual({ name, lenses: [] });
     }
-    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain('| 11 | V4, one full pass | `pob2:build-guide-verifier`, one, no lenses | its own report, `reports/V4-<n>.md` |');
+    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain('| 11 | V4, one full pass | `ideal-umbrella:build-guide-verifier`, one, no lenses | its own report, `reports/V4-<n>.md` |');
     expect(skill()).toMatch(/\*\*Step 11, the full pass\.\*\* Start one verifier \(D-352\), `check: "full"`, `findings: \[\]` and `writes: \["<buildFolder>\/reports\/V4-<n>\.md"\]`/);
     expect(skill()).toMatch(/One pass with no lenses: it checks every hinge claim of `plan\.json` against its source and reads every H2 of `guide\.md` as an editor, with no sampling; the ledger's arithmetic is the run checker's/);
   });
 
-  it("the re-check covers only the set pob2-check-run --changed <n> lists against rounds/<n>/, and a revision runs no full pass", () => {
+  it("the re-check covers only the set ideal-umbrella-check-run --changed <n> lists against rounds/<n>/, and a revision runs no full pass", () => {
     const text = v4();
-    expect(text).toMatch(/V4 runs once more as a \*\*re-check\*\* \(step 13\) of only what `pob2-check-run --changed <n>` lists: the claims whose text, source or cited record values changed since the runner's copy in `rounds\/<n>\/`, and the guide's changed H2s\. \*\*A revision runs no full pass\*\*/);
+    expect(text).toMatch(/V4 runs once more as a \*\*re-check\*\* \(step 13\) of only what `ideal-umbrella-check-run --changed <n>` lists: the claims whose text, source or cited record values changed since the runner's copy in `rounds\/<n>\/`, and the guide's changed H2s\. \*\*A revision runs no full pass\*\*/);
     // WU-97 (D-415): the campaign pass gets the same lines.
-    expect(text).toMatch(/`changed`: a re-check or the campaign pass: the lines `pob2-check-run --changed <n-1>` printed, as printed, one item each, `claim stages\[<i>\]\.claims\[<k>\] \(<id>\)` or `section <H2 title>`\. Locations, never text/);
+    expect(text).toMatch(/`changed`: a re-check or the campaign pass: the lines `ideal-umbrella-check-run --changed <n-1>` printed, as printed, one item each, `claim stages\[<i>\]\.claims\[<k>\] \(<id>\)` or `section <H2 title>`\. Locations, never text/);
     expect(text).toMatch(/`## Checked` lists every item of `changed`, as the header gives it\. Nothing else: the rest was checked before\. This is also a revision's check: a revision runs no full pass\. After a fix round's re-check there is no further round/);
     const s = skill();
-    expect(s).toMatch(/## Step 13, the re-check Run `pob2-check-run <runFolder> --changed <n> --build <id>`, `<n>` the round copy's number: it prints the claims whose text, source or cited record values changed since `rounds\/<n>\/`, and the guide's changed H2s, one per line( \(`claim stages\[<i>\]\.claims\[<k>\] \(<id>\)`, `section <H2 title>`\))?\. Then start one verifier, `check: "recheck"`, `writes: \["<buildFolder>\/reports\/V4-<n\+1>\.md"\]`, `findings` the ids of report `<n>`'s `unresolved` findings, and `changed` the lines the checker printed, as printed\. It re-checks only those, whether or not an owner recompiled: no re-check covers every claim \(D-352\)/);
+    expect(s).toMatch(/## Step 13, the re-check Run `ideal-umbrella-check-run <runFolder> --changed <n> --build <id>`, `<n>` the round copy's number: it prints the claims whose text, source or cited record values changed since `rounds\/<n>\/`, and the guide's changed H2s, one per line( \(`claim stages\[<i>\]\.claims\[<k>\] \(<id>\)`, `section <H2 title>`\))?\. Then start one verifier, `check: "recheck"`, `writes: \["<buildFolder>\/reports\/V4-<n\+1>\.md"\]`, `findings` the ids of report `<n>`'s `unresolved` findings, and `changed` the lines the checker printed, as printed\. It re-checks only those, whether or not an owner recompiled: no re-check covers every claim \(D-352\)/);
     // A-34's round copy (WU-70): a script on the runner's Bash list makes it, and the runner reads none of it.
-    expect(s).toMatch(/## The round copy \(A-34\) Before a fix round or a revision, run `pob2-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` the number of the report the round answers \(for a revision, the last report's\)\. It copies the build's `plan\.json`, `compile-record\.json` and `guide\.md` into its `rounds\/<n>\/` without you reading them, and you never read them/);
-    expect(s).toMatch(/\*\*Step 12, the fix round\*\* \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/fix-round\.md`\), once, only when the report has an `unresolved` finding\. First the round copy \(A-34\): `pob2-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` that report's number/);
+    expect(s).toMatch(/## The round copy \(A-34\) Before a fix round or a revision, run `ideal-umbrella-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` the number of the report the round answers \(for a revision, the last report's\)\. It copies the build's `plan\.json`, `compile-record\.json` and `guide\.md` into its `rounds\/<n>\/` without you reading them, and you never read them/);
+    expect(s).toMatch(/\*\*Step 12, the fix round\*\* \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/fix-round\.md`\), once, only when the report has an `unresolved` finding\. First the round copy \(A-34\): `ideal-umbrella-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` that report's number/);
     // The revision (§5.6 as D-352 amends it): the copy, the owners' chain, then the re-check in the full pass's place.
     expect(s).toMatch(/Make the round copy, `<n>` the last report's number; run that chain as step 12 does \(claims in place, the gates only after a recompile\), with the requests as `findings` \(`code: "user-request"`\); then step 13's re-check over `--changed <n> --build <id>`, in the full pass's place: \*\*a revision runs no full pass\*\* \(D-352\)/);
     expect(s).not.toMatch(/then steps 11 to 16 again|all three lenses|`changed: "all"`, and check every claim|sources lens always runs/);
     // The runner's Bash list takes the re-check's set (FR-W5 as D-352 amends it).
     // Amendment 9 (D-412): each names the build's folder, --build <id>.
-    expect(s).toMatch(/- the run checker, `pob2-check-run <runFolder>`, with `--changed <n>` for a re-check's set \(step 13\), and with `--snapshot <n>` for the round copy \(step 12, A-34\), each with `--build <id>`, the build's folder \(D-412\);/);
+    expect(s).toMatch(/- the run checker, `ideal-umbrella-check-run <runFolder>`, with `--changed <n>` for a re-check's set \(step 13\), and with `--snapshot <n>` for the round copy \(step 12, A-34\), each with `--build <id>`, the build's folder \(D-412\);/);
   });
 
   it('each pass writes its own reports/V4-<n>.md and never overwrites one; the runner writes no V4 report', () => {
@@ -1345,7 +1345,7 @@ describe('Amendment 1 S1: one orchestration path; the workflow path stays delete
     expect(text).not.toMatch(/\| `pass` \||\| `lens` \|/);
     // Amendment 13 (WU-133, D-477): `claims`, the claims pass.
     expect(text).toMatch(/\| `check` \| V4 only: `full` .*, `recheck` .*, `campaign` \(stage `V4-campaign`.* or `claims` \(stage `V4-claims`/);
-    expect(text).toMatch(/\| `changed` \| a V4 re-check or campaign pass, W1 in the fix round, and a D1-finish after D1-build \(the locations D1-build returned\)\. The re-check's: the lines `pob2-check-run --changed <n>` printed, verbatim, one item each: `claim stages\[<i>\]\.claims\[<k>\] \(<id>\)` or `section <H2 title>` \(D-352\)\. W1's: the locations the fix round's owners returned/);
+    expect(text).toMatch(/\| `changed` \| a V4 re-check or campaign pass, W1 in the fix round, and a D1-finish after D1-build \(the locations D1-build returned\)\. The re-check's: the lines `ideal-umbrella-check-run --changed <n>` printed, verbatim, one item each: `claim stages\[<i>\]\.claims\[<k>\] \(<id>\)` or `section <H2 title>` \(D-352\)\. W1's: the locations the fix round's owners returned/);
   });
 
   it('every stage reference returns at most 8 lines; V4 too, since it writes its own report (R-5 as D-352 amends it)', () => {
@@ -1375,7 +1375,7 @@ describe('Amendment 1 S2, Q1, Q4: verify once, fix once, re-check, and list the 
     const text = skill();
     expect(text).toMatch(/\*\*Step 11, the full pass\.\*\* Start one verifier \(D-352\), `check: "full"`/);
     expect(text).toMatch(/## Step 12, the fix round Once, only when the report has an `unresolved` finding \(D-264, D-352\), after the round copy\. Send each `unresolved` finding to its `owner`: D1, D2 or W1/);
-    expect(text).toMatch(/## Step 13, the re-check Run `pob2-check-run <runFolder> --changed <n> --build <id>`/);
+    expect(text).toMatch(/## Step 13, the re-check Run `ideal-umbrella-check-run <runFolder> --changed <n> --build <id>`/);
     expect(text).toMatch(/After a fix round's re-check there is no further round: what stays open is a known issue; after a revision's, steps 12 to 16 follow \(step 16\)/);
     // A re-run names the next free report, or it would find its file again and return `exists` once more.
     expect(text).toMatch(/A verifier's `exists: reports\/V4-<n>\.md` is a missing return: re-run at the next free `<n>`/);
@@ -1388,7 +1388,7 @@ describe('Amendment 1 S2, Q1, Q4: verify once, fix once, re-check, and list the 
     expect(skill()).toMatch(/run that chain as step 12 does \(claims in place, the gates only after a recompile\), with the requests as `findings` \(`code: "user-request"`\); then step 13's re-check over `--changed <n> --build <id>`, in the full pass's place: \*\*a revision runs no full pass\*\* \(D-352\)\. Steps 12 to 16 then follow as after a full pass\. A revision counts against no cap/);
     // checkpoints.md's revision line, as WU-70 restates it (D-352): the round copy, then the re-check only.
     const checkpoints = folded(fs.readFileSync(path.join(SKILL_DIR, 'references', 'checkpoints.md'), 'utf8'));
-    expect(checkpoints).toMatch(/with the requests as `findings` \(`code: "user-request"`\), after the round copy to `rounds\/<n>\/`\. Then the V4 re-check over what `pob2-check-run --changed <n> --build <id>` lists and the known issues again, and it comes back here: \*\*a revision runs no full pass\*\* \(D-352\)/);
+    expect(checkpoints).toMatch(/with the requests as `findings` \(`code: "user-request"`\), after the round copy to `rounds\/<n>\/`\. Then the V4 re-check over what `ideal-umbrella-check-run --changed <n> --build <id>` lists and the known issues again, and it comes back here: \*\*a revision runs no full pass\*\* \(D-352\)/);
     expect(checkpoints).not.toMatch(/then the full V4 pass/);
   });
 
@@ -1421,7 +1421,7 @@ describe('Amendment 1 S6, Q2: the retries', () => {
 // Amendment 1 S7: the four kept fixes (compile_plan's full findings are unit-tested in compileAllocation)
 // ---------------------------------------------------------------------------------------------------
 
-describe('Amendment 1 S7: D1 sets skills.main.statSet, tools are named mcp__pob2__…, and the three claim rules', () => {
+describe('Amendment 1 S7: D1 sets skills.main.statSet, tools are named mcp__ideal-umbrella__…, and the three claim rules', () => {
   it('(1) D1 sets skills.main.statSet to the stat set the rolled-skill gate compares, and the gate and the checker hold it (RC-5)', () => {
     expect(folded(readD1())).toMatch(/\*\*Set `skills\.main\.statSet`\*\* on each variant stage to the named source's stat set whose figure the gate compares, `p<statSet>` in `g<group>s<skill>p<statSet>\.<Field>` \(amendment 1 S7\)/);
     expect(folded(readStage('D1-gate'))).toMatch(/\*\*The rolled figure's stat set is the stage's `skills\.main\.statSet`\*\* \(S7\): the stage's `skills\.main\.group` is its `rolledGroup` \(else `rolled-not-main`\), and a stage without `statSet`, a rolled figure `g<group>s<skill>p<n>` other than `g<main\.group>s<main\.activeSkill>p<main\.statSet>`, or a rolled `ledger:<id>` figure whose formula reads another breakdown field fails with `rolled-stat-set`/);
@@ -1433,17 +1433,17 @@ describe('Amendment 1 S7: D1 sets skills.main.statSet, tools are named mcp__pob2
     expect(fs.readFileSync(path.join(SKILL_DIR, 'scripts', 'check-run.mjs'), 'utf8')).toContain("'rolled-stat-set'");
   });
 
-  it('(3) the stage references and SKILL.md name every pob2 tool by its full name, mcp__pob2__<tool> (B6); tag refs keep the lookup form', () => {
+  it('(3) the stage references and SKILL.md name every ideal-umbrella tool by its full name, mcp__ideal-umbrella__<tool> (B6); tag refs keep the lookup form', () => {
     const tools = Object.keys(TOOL_META);
-    const bare = new RegExp(`(?<![A-Za-z0-9_])(?<!mcp__pob2__)(${tools.join('|')})(?![A-Za-z0-9_])(?! (?:gem|unique|mechanic) ")`, 'g');
+    const bare = new RegExp(`(?<![A-Za-z0-9_])(?<!mcp__ideal-umbrella__)(${tools.join('|')})(?![A-Za-z0-9_])(?! (?:gem|unique|mechanic) ")`, 'g');
     let named = 0;
     for (const file of [SKILL_MD, ...fs.readdirSync(STAGES_DIR).map((f) => path.join(STAGES_DIR, f))]) {
       const text = fs.readFileSync(file, 'utf8');
-      named += (text.match(/mcp__pob2__\w+/g) ?? []).length;
+      named += (text.match(/mcp__ideal-umbrella__\w+/g) ?? []).length;
       expect({ file: path.relative(REPO, file), bare: text.match(bare) ?? [] }).toEqual({ file: path.relative(REPO, file), bare: [] });
     }
     expect(named).toBeGreaterThan(30);
-    expect(readStage('R1b')).toContain('`mcp__pob2__guide_run {validate: "<runFolderRel>/concepts/<id>/plan.json"}`');
+    expect(readStage('R1b')).toContain('`mcp__ideal-umbrella__guide_run {validate: "<runFolderRel>/concepts/<id>/plan.json"}`');
   });
 
   it('(4) source-markers.md states the three claim rules, and V4 checks every claim against them (RC-2…RC-4)', () => {
@@ -1468,12 +1468,12 @@ describe('WU-47 fixes: what the runner does', () => {
 
   it("D-265 (e), as D-352, D-355 and D-356 amend it: the runner's Bash rule is exhaustive: ls, cat, head, tail, wc, grep and jq without writes or substitution, the run checker and the two scripts; nothing else", () => {
     const text = skill();
-    expect(text).toMatch(/\*\*Your Bash reads, and runs the run checker and the three scripts; nothing else\*\* \(D-265\)\. The whole list: - `ls`, `cat`, `head`, `tail`, `wc`, `grep` and `jq`, alone or piped into one another \(`cd` before them is fine\), each with no redirection \(`>`, `>>`, `<`\), no `tee`, no flag that writes a file \(`-o`, `-i` or `-delete` where the tool writes with it\), and no command substitution \(`\$\(…\)`, backticks\) feeding another tool; - the run checker, `pob2-check-run <runFolder>`, with `--changed <n>` for a re-check's set \(step 13\), and with `--snapshot <n>` for the round copy \(step 12, A-34\), each with `--build <id>`, the build's folder \(D-412\); - the audit render, `pob2-render-audit <runFolder> --build <id>` \(D-355\), and its withdrawal after an answer change, `pob2-render-audit <runFolder> --withdraw <id>` \(D-480\); - the notes render, `pob2-render-notes <runFolder> --build <id>` \(D-487\); in a piece run each render takes its one build at the folder's root, with no `--build` \(D-516\); - the run log, `pob2-run-log <runFolder> <kind> - <<'JSON'`, the entry, `JSON` \(D-356\), its migration, `pob2-run-log <runFolder> migrate` \(D-415\), a gate's display, `pob2-run-log <runFolder> display <gate>` \(D-367\), and `pob2-run-log <runFolder> test-config <path>` \(D-394\); - the running league digests, `node <root>\/skills\/game-knowledge\/scripts\/leagues\.mjs \[--at <instant>\]` \(D-507\), `<root>` the plugin root: it prints what `init` and `resume` print after their first line, with `--league <leagueFolder>` the league folder's digests too \(D-523\); - a running league's digest made on the user's side, `pob2-league-digest --running --out <leagueFolder>` \(D-523\), at a run's start, online and not under `--test`, `<leagueFolder>` the folder `guide_run \{new_run\}` names, never one you resolve yourself; - `git status --porcelain` in the session's working directory, \*\*the stray-file check\*\* \(D-474, D-501\): when that folder, the one the session started in, is a git work tree, keep the untracked paths at the run's start or resume in your context; after each step, tell the user each new one, and delete nothing\. When it isn't one \(git says `not a git repository`\), the check is skipped: say so once, at the start\. Nothing else/);
+    expect(text).toMatch(/\*\*Your Bash reads, and runs the run checker and the three scripts; nothing else\*\* \(D-265\)\. The whole list: - `ls`, `cat`, `head`, `tail`, `wc`, `grep` and `jq`, alone or piped into one another \(`cd` before them is fine\), each with no redirection \(`>`, `>>`, `<`\), no `tee`, no flag that writes a file \(`-o`, `-i` or `-delete` where the tool writes with it\), and no command substitution \(`\$\(…\)`, backticks\) feeding another tool; - the run checker, `ideal-umbrella-check-run <runFolder>`, with `--changed <n>` for a re-check's set \(step 13\), and with `--snapshot <n>` for the round copy \(step 12, A-34\), each with `--build <id>`, the build's folder \(D-412\); - the audit render, `ideal-umbrella-render-audit <runFolder> --build <id>` \(D-355\), and its withdrawal after an answer change, `ideal-umbrella-render-audit <runFolder> --withdraw <id>` \(D-480\); - the notes render, `ideal-umbrella-render-notes <runFolder> --build <id>` \(D-487\); in a piece run each render takes its one build at the folder's root, with no `--build` \(D-516\); - the run log, `ideal-umbrella-run-log <runFolder> <kind> - <<'JSON'`, the entry, `JSON` \(D-356\), its migration, `ideal-umbrella-run-log <runFolder> migrate` \(D-415\), a gate's display, `ideal-umbrella-run-log <runFolder> display <gate>` \(D-367\), and `ideal-umbrella-run-log <runFolder> test-config <path>` \(D-394\); - the running league digests, `node <root>\/skills\/game-knowledge\/scripts\/leagues\.mjs \[--at <instant>\]` \(D-507\), `<root>` the plugin root: it prints what `init` and `resume` print after their first line, with `--league <leagueFolder>` the league folder's digests too \(D-523\); - a running league's digest made on the user's side, `ideal-umbrella-league-digest --running --out <leagueFolder>` \(D-523\), at a run's start, online and not under `--test`, `<leagueFolder>` the folder `guide_run \{new_run\}` names, never one you resolve yourself; - `git status --porcelain` in the session's working directory, \*\*the stray-file check\*\* \(D-474, D-501\): when that folder, the one the session started in, is a git work tree, keep the untracked paths at the run's start or resume in your context; after each step, tell the user each new one, and delete nothing\. When it isn't one \(git says `not a git repository`\), the check is skipped: say so once, at the start\. Nothing else/);
     // Amendment 13 (WU-133, D-474): `git status --porcelain` is the one git call, for the stray-file check.
     // Amendment 15 (WU-146, D-501): the list is the shared rules' (runner-rules.md, in runnerText), and the check runs in
     // the session's working directory when that is a git work tree, else is skipped, said once.
     // Amendment 16 (WU-151, D-507): the running leagues' list, game knowledge's one node call, joins it.
-    // Amendment 16 (WU-166, D-523): the league folder's option on it, and pob2-league-digest, the one script that
+    // Amendment 16 (WU-166, D-523): the league folder's option on it, and ideal-umbrella-league-digest, the one script that
     // writes outside the run folder (its league folder).
     expect(text).toMatch(/Nothing else: no other `node` call \(`node -e` included\), no other `git`, no `find`, `sort`, `sed`, `awk`, network client \(`curl`, `wget`, `nc`, `ssh`\) or host, and nothing else that writes, moves or deletes a file/);
     expect(text).toMatch(/Write every other file with Write \(or Edit\), never with Bash\. The agents have no Bash at all/);
@@ -1507,7 +1507,7 @@ describe('WU-47 fixes: what the runner does', () => {
 
   it('D-258: the invalid-roll refusal quotes the closest names lookup_game_data lists on no match', () => {
     const text = skill();
-    expect(text).toMatch(/when nothing matched, `mcp__pob2__lookup_game_data` says "Nothing matched …", then lists up to 5 names under `Closest active gem names \(…\):` and up to 3 under `Closest support gem names \(…\):`, each line `- <name> \(active\|support\)` \(D-258, D-258a\)\. Quote the active names, in its order: only an active gem, or a command one summon's minion casts, is a valid roll/);
+    expect(text).toMatch(/when nothing matched, `mcp__ideal-umbrella__lookup_game_data` says "Nothing matched …", then lists up to 5 names under `Closest active gem names \(…\):` and up to 3 under `Closest support gem names \(…\):`, each line `- <name> \(active\|support\)` \(D-258, D-258a\)\. Quote the active names, in its order: only an active gem, or a command one summon's minion casts, is a valid roll/);
     // The headers are the tool's own (src/handlers/lookupHandlers.ts).
     const handler = fs.readFileSync(path.join(REPO, 'src', 'handlers', 'lookupHandlers.ts'), 'utf8');
     expect(handler).toContain('`Closest ${kind} gem names ${SUGGESTION_ORDER}:`');
@@ -1546,7 +1546,7 @@ describe('WU-47 fixes: the stage references\' general rules', () => {
   });
 
   it('D1 quotes no suggest_supports gain as a number', () => {
-    expect(folded(readD1())).toMatch(/Never quote a `mcp__pob2__suggest_supports` gain as a number in a claim/);
+    expect(folded(readD1())).toMatch(/Never quote a `mcp__ideal-umbrella__suggest_supports` gain as a number in a claim/);
   });
 
   it('D2 keeps a skill gem at or above its tier (D-259), names nodes by their names, and carries a recorded dispute', () => {
@@ -1596,7 +1596,7 @@ describe('Review of bg/amend-1: the references', () => {
   });
 
   it('6, as D-264 and D-352 change it: a fix round in which a gate re-ran re-checks only --changed\'s set; W1 always patches in place', () => {
-    expect(skill()).toMatch(/\| 13 \| V4 re-check \| `pob2:build-guide-verifier`, one: only what `pob2-check-run --changed <n>` lists \|/);
+    expect(skill()).toMatch(/\| 13 \| V4 re-check \| `ideal-umbrella:build-guide-verifier`, one: only what `ideal-umbrella-check-run --changed <n>` lists \|/);
     expect(skill()).toMatch(/W1 still patches the guide in place, its header's `changed` `"all"`/);
     expect(skill()).toMatch(/It re-checks only those, whether or not an owner recompiled: no re-check covers every claim \(D-352\)/);
     expect(folded(readStage('V4'))).not.toMatch(/`changed: "all"`/);
@@ -1620,7 +1620,7 @@ describe('Review of bg/amend-1: the references', () => {
 
   it("10: the D1 gate's writes include plan.json, and the guided retry reads the same in SKILL.md, checkpoints.md and gates.md", () => {
     // Amendment 13 (WU-133, D-466): the D1 gate also writes the draft PoB file on a pass, through the server.
-    expect(skill()).toContain('| 7a | D1-gate | `pob2:build-guide-coordinator`, fresh | `reports/gates/D1-gate-<c>-a<n>.json`, with the design display; `plan.json` (FI-2 and the final re-price pass); on a pass, the draft PoB file through the server |');
+    expect(skill()).toContain('| 7a | D1-gate | `ideal-umbrella:build-guide-coordinator`, fresh | `reports/gates/D1-gate-<c>-a<n>.json`, with the design display; `plan.json` (FI-2 and the final re-price pass); on a pass, the draft PoB file through the server |');
     expect(skill()).toMatch(/\*\*guidance and one more retry\*\*: the producer \(D1 or D2[^)]*\) gets one more attempt, uncounted, with the verdict and the user's guidance .* then its gate\. If the gate fails, whatever part fails, it escalates again/);
     expect(folded(fs.readFileSync(path.join(SKILL_DIR, 'references', 'checkpoints.md'), 'utf8'))).toMatch(/the producer \(D1 or D2\) gets one more attempt with the verdict and the user's guidance in `findings`, then its gate\. That attempt counts against no cap, and if the gate fails, whatever part fails, it escalates again/);
     expect(gates()).toContain('| any failure, after a guided retry or an accepted re-run | any | `escalated` again (D-236) |');
@@ -1652,7 +1652,7 @@ describe('D-264: the fix round edits claims in place and recompiles only for a b
       expect({ stage, returns: /`recompiled: yes` or `recompiled: no`, the finding ids you fixed and the locations you changed/.test(text) }).toEqual({ stage, returns: true });
       // D-264's rule as D-352 amends it: the ledger is no build change (AC-W59, WU-70); D-386: nor is a price's note.
       // Amendment 9 (WU-96): D1-finish's claims-only edit also sets a need's claim (D-418), and its plan is `<plan>` (D-412).
-      expect({ stage, none: /\*\*Otherwise compile nothing\.\*\* A claims-only edit changes only `stages\[\]\.claims`, `source` and `tag` fields, (a need's `claim` \(D-266 leaves it out of `buildSha1`\), )?the `ledger` and prices' `note`s; anything else, a respec's note .*is a build change \(step 2\)\. After your edits, validate once \(`mcp__pob2__guide_run \{validate: "(<runFolderRel>\/plan\.json|<plan>)"\}`\) so the plan still validates, and leave `compile-record\.json` and the PoB file as the final compile left them: no gate runs after you, and the run checker requires the sha1 of the plan without its claims, sources, tags, ledger and price notes to equal the final record's `buildSha1` \(D-266, D-352, D-386\)/.test(text) }).toEqual({ stage, none: true });
+      expect({ stage, none: /\*\*Otherwise compile nothing\.\*\* A claims-only edit changes only `stages\[\]\.claims`, `source` and `tag` fields, (a need's `claim` \(D-266 leaves it out of `buildSha1`\), )?the `ledger` and prices' `note`s; anything else, a respec's note .*is a build change \(step 2\)\. After your edits, validate once \(`mcp__ideal-umbrella__guide_run \{validate: "(<runFolderRel>\/plan\.json|<plan>)"\}`\) so the plan still validates, and leave `compile-record\.json` and the PoB file as the final compile left them: no gate runs after you, and the run checker requires the sha1 of the plan without its claims, sources, tags, ledger and price notes to equal the final record's `buildSha1` \(D-266, D-352, D-386\)/.test(text) }).toEqual({ stage, none: true });
     }
     expect(folded(fs.readFileSync(path.join(AGENTS_DIR, 'build-guide-coordinator.md'), 'utf8'))).toMatch(/Recompile only when a fix changes the build .* Otherwise compile nothing, validate once, and leave the final record as it is\. Return `recompiled: yes` or `no`/);
   });
@@ -1661,7 +1661,7 @@ describe('D-264: the fix round edits claims in place and recompiles only for a b
     expect(ref('run-log.md')).toMatch(/`claims-edited` for a D1-finish or D2 of the fix round or a revision that returned `recompiled: no` with no gate after it: it edited claims in place and compiled nothing \(D-264\)\. A D1-finish after D1-build, and a D2 after a recompiled D1, are `done` whatever they return: their gate follows/);
     expect(ref('run-log.md')).toMatch(/its build projection's sha1 equals the record's `buildSha1`, D-266/);
     expect(ref('task-header.md')).toMatch(/\| `changed` \| a V4 re-check( or campaign pass)?, W1 in the fix round, and a D1-finish after D1-build/);
-    expect(ref('run-folder.md')).toMatch(/one full V4 pass per guide, and at most one re-check per fix round or revision, covering only what `pob2-check-run --changed <n>` lists \(D-352\)/);
+    expect(ref('run-folder.md')).toMatch(/one full V4 pass per guide, and at most one re-check per fix round or revision, covering only what `ideal-umbrella-check-run --changed <n>` lists \(D-352\)/);
     expect(ref('run-folder.md')).not.toMatch(/v4-prose-1|all three lenses/);
   });
 });
@@ -2040,7 +2040,7 @@ describe('AC-W29: R1b lists the advisory checklist of §7.7 and its probe budget
     const flat = folded(section);
     expect(flat).toMatch(/Up to 4 probe variants per card, beyond the attempt's two compiles, run in the order above/);
     expect(flat).toMatch(/one-stage, measure-only compile/);
-    expect(flat).toContain('`mcp__pob2__compile_plan {plan_path: "<runFolderRel>/probes/<card-id>/<n>/plan.json", measure_only: true}`');
+    expect(flat).toContain('`mcp__ideal-umbrella__compile_plan {plan_path: "<runFolderRel>/probes/<card-id>/<n>/plan.json", measure_only: true}`');
     expect(flat).toMatch(/A probe that doesn't fit the budget, or whose compile fails, is reported `not checked`/);
     // A card whose damage source isn't a skill gets only the read-only checks (D-334).
     expect(flat).toMatch(/run checks 1–4 from the card and the lookups, report 5–8 `not checked`, and write "not compiled: its damage source isn't a skill"/);
@@ -2062,10 +2062,10 @@ describe('WU-62: W1 writes the reader layer and the audit layer (D-276, D-278, D
     expect(w1()).toMatch(/`audit\.md`, the audit layer no player is expected to read, is rendered by the runner with `skills\/build-guide\/scripts\/render-audit\.mjs` after the final compile \(D-355\): you copy each endgame rung's Checks block from it, and write in it only the accepted gate findings' rows under its `Known issues`/);
     expect(w1()).not.toContain('templates/audit-template.md');
     expect(fs.existsSync(AUDIT_TEMPLATE)).toBe(true);
-    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain("| 10 | W1, the guide and the audit layer | `pob2:build-guide-writer` | `guide.md`, `audit.md` | at most 8 lines, with its `known-issues-line` and `audit-known-issues-line` |");
+    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain("| 10 | W1, the guide and the audit layer | `ideal-umbrella:build-guide-writer` | `guide.md`, `audit.md` | at most 8 lines, with its `known-issues-line` and `audit-known-issues-line` |");
     // Amendment 9 (D-412): both in the build's folder.
     expect(folded(fs.readFileSync(path.join(SKILL_DIR, 'references', 'task-header.md'), 'utf8'))).toContain("W1's are `<buildFolder>/guide.md` and `<buildFolder>/audit.md` (D-278)");
-    expect(fs.readFileSync(path.join(SKILL_DIR, 'references', 'run-folder.md'), 'utf8')).toContain("| `builds/<id>/audit.md` | the runner, rendered by `pob2-render-audit --build <id>` after the final compile (D-355); W1 adds the accepted gate findings' rows to its `Known issues`, and the runner fills that table each cycle (step 14) | the audit layer (slice 03 §7.8, D-278) |");
+    expect(fs.readFileSync(path.join(SKILL_DIR, 'references', 'run-folder.md'), 'utf8')).toContain("| `builds/<id>/audit.md` | the runner, rendered by `ideal-umbrella-render-audit --build <id>` after the final compile (D-355); W1 adds the accepted gate findings' rows to its `Known issues`, and the runner fills that table each cycle (step 14) | the audit layer (slice 03 §7.8, D-278) |");
     const writer = folded(readDefinition(fs.readFileSync(path.join(AGENTS_DIR, 'build-guide-writer.md'), 'utf8'))!.body);
     expect(writer).toMatch(/\*\*Write only the header's `writes`\*\*, inside the run folder \(`runFolder`\): `<buildFolder>\/guide\.md` and `<buildFolder>\/audit\.md` \(D-278\)/);
     expect(writer).toMatch(/The guide renders the plan with no footnote markers \(D-276\)/);
@@ -2175,10 +2175,10 @@ describe('WU-62: the entering-maps rung m in D1, D2 and the gates (D-281, D-282,
 
   it("D1 fits an affix's base by the lookup's mod base types (D1-build), and D1-finish claims its source with the mod and essence lookups (D-277, C-37 as WU-60 builds it)", () => {
     const build = folded(readStage('D1-build'));
-    expect(build).toMatch(/When an affix can't roll on every base of its slot \(`mcp__pob2__lookup_game_data \{mode: "mechanic", query: <the affix text>, kind: "mod"\}`: each `\[mod\]` hit's `Base types:` lists the bases that can roll it\), fit the slot's item to that base/);
+    expect(build).toMatch(/When an affix can't roll on every base of its slot \(`mcp__ideal-umbrella__lookup_game_data \{mode: "mechanic", query: <the affix text>, kind: "mod"\}`: each `\[mod\]` hit's `Base types:` lists the bases that can roll it\), fit the slot's item to that base/);
     const finish = folded(readStage('D1-finish'));
     expect(finish).toMatch(/\*\*Affix sources\*\* \(D-277\): for each rare affix target, look the affix up/);
-    expect(finish).toContain('`mcp__pob2__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`');
+    expect(finish).toContain('`mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`');
     expect(finish).toMatch(/with `kind: "essence"`, each `\[essence\]` hit names an essence and the item types it applies to/);
     expect(finish).toMatch(/Affix targets are text: no tier labels and no trade links/);
   });
@@ -2219,9 +2219,9 @@ describe('AC-W30: SKILL.md gives the invocation and the brief (C-51, D-285, D-33
   const text = () => runnerText();
 
   it('gives the invocation with --no-ninja, in the body and the description, and still accepts <ascendancy> <skill>', () => {
-    expect(text()).toContain('`/pob2:build-guide <free text> [--offline [--test <path>]] [--no-ninja]`');
-    expect(frontmatter(text())!.description).toContain('/pob2:build-guide <free text> [--offline [--test <path>]] [--no-ninja]');
-    expect(text()).toContain('The fixed roll `/pob2:build-guide <ascendancy> <skill>` still works');
+    expect(text()).toContain('`/ideal-umbrella:build-guide <free text> [--offline [--test <path>]] [--no-ninja]`');
+    expect(frontmatter(text())!.description).toContain('/ideal-umbrella:build-guide <free text> [--offline [--test <path>]] [--no-ninja]');
+    expect(text()).toContain('The fixed roll `/ideal-umbrella:build-guide <ascendancy> <skill>` still works');
   });
 
   it("names the brief's eight fields in its table: D-285's seven and D-335's popularity", () => {
@@ -2240,7 +2240,7 @@ describe('AC-W30: SKILL.md gives the invocation and the brief (C-51, D-285, D-33
     }
     expect(flat).toMatch(/\*\*An empty brief\*\* means "surprise me"/);
     expect(flat).toMatch(/\*\*A fixed roll\*\* \(a brief naming both `ascendancy` and `skill`\) runs the same three phases, and every card's named damage source is that skill/);
-    expect(flat).toMatch(/`--no-ninja` \(D-333\): the run calls no tool in group `ninja`, whose one tool is `mcp__pob2__get_currency_rates`/);
+    expect(flat).toMatch(/`--no-ninja` \(D-333\): the run calls no tool in group `ninja`, whose one tool is `mcp__ideal-umbrella__get_currency_rates`/);
     expect(flat).toMatch(/totals in divines are `unverified`/);
   });
 
@@ -2288,7 +2288,7 @@ describe('AC-W31: the three gates and the step R1a-assemble (D-287, D-288, D-323
 
   it('SKILL.md has the step R1a-synthesize, type build-guide-coordinator, and its stage reference exists; R1a-assemble stays for older runs', () => {
     // Amendment 10 (WU-106, D-429): R1a-synthesize writes the deck and the composites' cards.
-    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain('| 2b | R1a-synthesize | `pob2:build-guide-coordinator` | `cards.md`, the composites\' cards `cards/r<k>-s-<n>.md` |');
+    expect(fs.readFileSync(SKILL_MD, 'utf8')).toContain('| 2b | R1a-synthesize | `ideal-umbrella:build-guide-coordinator` | `cards.md`, the composites\' cards `cards/r<k>-s-<n>.md` |');
     expect(fs.existsSync(path.join(STAGES_DIR, 'R1a-synthesize.md'))).toBe(true);
     expect(fs.existsSync(path.join(STAGES_DIR, 'R1a-assemble.md'))).toBe(true);
     const coordinator = readDefinition(fs.readFileSync(path.join(AGENTS_DIR, 'build-guide-coordinator.md'), 'utf8'))!;
@@ -2537,8 +2537,8 @@ describe('WU-57 review: a card that can\'t be finalized yet, the estimate label,
 });
 
 describe("WU-63 (D-342): a skill a passive-tree node grants locks the cards to that node's ascendancy", () => {
-  const GRANTS = '`mcp__pob2__search_tree_nodes {query: "Grants Skill: <skill>"}`';
-  const UNIQUES = '`mcp__pob2__lookup_game_data {mode: "mechanic", query: "<skill>", kind: "unique"}`';
+  const GRANTS = '`mcp__ideal-umbrella__search_tree_nodes {query: "Grants Skill: <skill>"}`';
+  const UNIQUES = '`mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: "<skill>", kind: "unique"}`';
   /** The lock's rule: only ascendancy nodes grant the skill, and no unique does (a leveled grant included). */
   const RULE = /when a node grants it(?: \(its stats list `Grants Skill: <skill>`\))?, every (?:node that grants it|such node) is an ascendancy node.* no unique (?:grants it|has a line `Grants Skill: <skill>` or `Grants Skill: Level \(<range>\) <skill>`)/;
   const ref = (name: string) => folded(fs.readFileSync(referencePath(name), 'utf8'));
@@ -2573,15 +2573,15 @@ describe("WU-63 (D-342): a skill a passive-tree node grants locks the cards to t
 
   it("the runner's brief check stops a brief whose ascendancy can't use its skill, with search_tree_nodes among its tools (D-342, FR-W3)", () => {
     const skill = folded(runnerText());
-    expect(skill).toMatch(/\*\*Your pob2 tools\*\* are `mcp__pob2__get_classes`, `mcp__pob2__lookup_game_data` and `mcp__pob2__search_tree_nodes` for the brief check/);
+    expect(skill).toMatch(/\*\*Your ideal-umbrella tools\*\* are `mcp__ideal-umbrella__get_classes`, `mcp__ideal-umbrella__lookup_game_data` and `mcp__ideal-umbrella__search_tree_nodes` for the brief check/);
     expect(skill).toMatch(/- both, once each passes: \*\*the ascendancy lock\*\* \(D-342\)\./);
     expect(skill).toContain(`Call ${GRANTS} and ${UNIQUES}`);
     expect(skill).toMatch(RULE);
     expect(skill).toMatch(/none of them the brief's ascendancy/);
     expect(skill).toMatch(/A failed lock gives its reason instead: the nodes that grant the skill, each with its id and ascendancy/);
     const slice = folded(fs.readFileSync(path.join(REPO, 'docs', 'build-guide', 'spec', '03-pipeline.md'), 'utf8'));
-    expect(slice).toMatch(/the runner calls no `pob2` tool except `get_classes` and `lookup_game_data` for the roll check \(with `search_tree_nodes` for the ascendancy lock of a brief naming both an ascendancy and a skill, D-342\)/);
-    expect(slice).toMatch(/Its only `pob2` calls in the run are that check, `get_classes`, the ascendancy lock's lookups/);
+    expect(slice).toMatch(/the runner calls no `ideal-umbrella` tool except `get_classes` and `lookup_game_data` for the roll check \(with `search_tree_nodes` for the ascendancy lock of a brief naming both an ascendancy and a skill, D-342\)/);
+    expect(slice).toMatch(/Its only `ideal-umbrella` calls in the run are that check, `get_classes`, the ascendancy lock's lookups/);
   });
 
   it('SKILL.md never retries or finalizes a wrong-ascendancy card, the run log calls it final, and a pre-supplied pick of it stops the run', () => {
@@ -2692,7 +2692,7 @@ describe('WU-57 re-opened (D-343, D-344): a support gem in the brief, and a miss
   it('D-343: the brief check looks a free-text subject up before placing it; a support goes in around, an item or mechanic is never stopped by a gem-lookup miss, only a skill the lookup misses fails, and the fixed roll\'s support gem fails (D-258)', () => {
     const flat = folded(raw());
     const check = flat.slice(flat.indexOf('1. **Brief check**'), flat.indexOf('2. **Run folder.**'));
-    expect(check).toMatch(/- a name the free text gives as the build's subject \(D-343\): look it up this way before you place it\. A gem the lookup finds as a support goes in `around`, by its name as the lookup gave it, and the run goes on: say it is a support gem, and that the researchers will look for skills it can support\. An active gem, or a minion skill that passes as above, goes in `skill`\. An item or mechanic \(Melting Maelstrom, block\) isn't a gem: it goes in `around`, and a gem-lookup miss never stops it\. Only a name the user gives as the build's skill, which the lookup misses, fails here\. The fixed roll's second name is always `skill`, so there a support gem fails: `\/pob2:build-guide Pathfinder Fork` stops with "Fork is a support gem"\./);
+    expect(check).toMatch(/- a name the free text gives as the build's subject \(D-343\): look it up this way before you place it\. A gem the lookup finds as a support goes in `around`, by its name as the lookup gave it, and the run goes on: say it is a support gem, and that the researchers will look for skills it can support\. An active gem, or a minion skill that passes as above, goes in `skill`\. An item or mechanic \(Melting Maelstrom, block\) isn't a gem: it goes in `around`, and a gem-lookup miss never stops it\. Only a name the user gives as the build's skill, which the lookup misses, fails here\. The fixed roll's second name is always `skill`, so there a support gem fails: `\/ideal-umbrella:build-guide Pathfinder Fork` stops with "Fork is a support gem"\./);
     expect(check).not.toMatch(/Every other gem name goes in `skill`/);
     expect(check).toMatch(/for a support gem, say "<name> is a support gem"/);
     // The rule sits in the brief check, after the skill's own check and before the ascendancy lock.
@@ -2749,7 +2749,7 @@ describe('D-265 (b) at the point of use: every gate visit prints its display, wh
   it('Hard rules: the display comes first, in the reply, whoever answers; a pre-supplied or default answer replaces only the question, and the reply states what it resolved to', () => {
     const text = raw();
     const hard = folded(text.slice(text.indexOf('## Hard rules'), text.indexOf('## Calling an agent')));
-    expect(hard).toMatch(/- \*\*Every gate visit prints its display first, in your reply, whoever answers it\*\* \(D-265, D-367\): the user, a pre-supplied answer or a default, at the brainstorm, verification, design and final gates and at an escalation\. `pob2-run-log <runFolder> display <gate>` prints it \(with `--build <id>` at a build's design and final gates\); then resolve and log the answer \(`checkpoint` refuses a visit with no display\)\. A pre-supplied or default answer replaces only the question: after the display, state the answer it resolved to, as in `Test config: first-n:2 → verify r1-a-1, r1-b-1` \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/checkpoints\.md`\)\./);
+    expect(hard).toMatch(/- \*\*Every gate visit prints its display first, in your reply, whoever answers it\*\* \(D-265, D-367\): the user, a pre-supplied answer or a default, at the brainstorm, verification, design and final gates and at an escalation\. `ideal-umbrella-run-log <runFolder> display <gate>` prints it \(with `--build <id>` at a build's design and final gates\); then resolve and log the answer \(`checkpoint` refuses a visit with no display\)\. A pre-supplied or default answer replaces only the question: after the display, state the answer it resolved to, as in `Test config: first-n:2 → verify r1-a-1, r1-b-1` \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/checkpoints\.md`\)\./);
   });
 
   it('each gate paragraph names its display command (D-367) and points to the rule before its question: the brainstorm, verification, design and final gates and the escalation', () => {
@@ -2787,13 +2787,13 @@ describe('WU-70 (AC-W53, D-356): D1 is two steps, D1-build and D1-finish', () =>
     const skill = fs.readFileSync(SKILL_MD, 'utf8');
     // Amendment 10 (WU-106, D-434): D1-build also writes the build's pieces.md and returns its pieces: line.
     // Amendment 12 (WU-125, D-457): and its `stronger structure:` lines.
-    expect(skill).toContain('| 6a | D1-build, the endgame rungs | `pob2:build-guide-coordinator` | `plan.json` (its endgame stages, `skills.main.statSet` set), `pieces.md` (D-434) | `done` or `infeasible`; its `pieces:` and `stronger structure:` lines |');
+    expect(skill).toContain('| 6a | D1-build, the endgame rungs | `ideal-umbrella:build-guide-coordinator` | `plan.json` (its endgame stages, `skills.main.statSet` set), `pieces.md` (D-434) | `done` or `infeasible`; its `pieces:` and `stronger structure:` lines |');
     // Amendment 9 (WU-95, D-418): D1 is three steps, D1-tree between D1-build and D1-finish.
     // Amendment 11 (WU-115, D-439): D1-tree writes trades.json, as D1-finish does; amendment 12 (WU-125, D-452,
     // D-453): no respecs, and its tree jewels with their prices and pieces.md's jewel lines.
     // Amendment 13 (WU-133, D-467): D1-tree writes its search's start, end and record too.
-    expect(skill).toContain('| 6b | D1-tree, the travel | `pob2:build-guide-coordinator`, fresh | `plan.json` (the rungs\' trees, needs, tree jewels and their prices, `tree.start`, `tree.end`, `tree.search`), `trades.json`, `pieces.md`\'s jewel lines |');
-    expect(skill).toContain('| 6c | D1-finish | `pob2:build-guide-coordinator`, fresh | `plan.json` (the anoint, prices, ledger and claims), `trades.json` |');
+    expect(skill).toContain('| 6b | D1-tree, the travel | `ideal-umbrella:build-guide-coordinator`, fresh | `plan.json` (the rungs\' trees, needs, tree jewels and their prices, `tree.start`, `tree.end`, `tree.search`), `trades.json`, `pieces.md`\'s jewel lines |');
+    expect(skill).toContain('| 6c | D1-finish | `ideal-umbrella:build-guide-coordinator`, fresh | `plan.json` (the anoint, prices, ledger and claims), `trades.json` |');
     expect(folded(skill)).toMatch(/D1 is \*\*three agent steps\*\* \(D-356, D-418\): D1-build, D1-tree, then D1-finish, each a fresh coordinator step\. Every design attempt \(fresh, or a gate retry\) runs all three, in that order/);
     expect(ref('task-header.md')).toContain('`D1-build`, `D1-tree`, `D1-finish` (D1\'s three steps, D-356, D-418)');
     expect(ref('stages/README.md')).toContain('`skills/build-guide/references/stages/D1-build.md`, `skills/build-guide/references/stages/D1-tree.md`, `skills/build-guide/references/stages/D1-finish.md` (D1\'s three steps, D-356, D-418)');
@@ -2808,8 +2808,8 @@ describe('WU-70 (AC-W53, D-356): D1 is two steps, D1-build and D1-finish', () =>
     const finish = folded(readStage('D1-finish'));
     // Amendment 9 (WU-96, D-412): the plan is in the build's folder, `<plan>`.
     expect(finish).toContain('`<plan>` is `<runFolderRel>/<buildFolder>/plan.json`');
-    expect(finish).toContain('`mcp__pob2__guide_run {view: {plan: "<plan>", stage: "<id>"}}` for `m`, `b` and `n`, batched');
-    expect(finish).toContain('`mcp__pob2__guide_run {view: {plan: "<plan>", claims: true}}`');
+    expect(finish).toContain('`mcp__ideal-umbrella__guide_run {view: {plan: "<plan>", stage: "<id>"}}` for `m`, `b` and `n`, batched');
+    expect(finish).toContain('`mcp__ideal-umbrella__guide_run {view: {plan: "<plan>", claims: true}}`');
     expect(finish).toMatch(/Its JSON isn't `plan\.json`'s formatting: to anchor an Edit, Grep or Read `plan\.json` at that place/);
     // compile_plan's key-figure lines replace Grepping the record after a compile.
     expect(folded(readStage('D1-build'))).toMatch(/Its reply gives each stage's key-figure line .* read the floor there, and Grep `compile-record\.json` only for what the reply lacks/);
@@ -2880,10 +2880,10 @@ describe('WU-70 (AC-W53, D-356): the agent definitions batch independent calls',
 
   it('the coordinator batches the views and lookups, which take no lock, and reads the plan and the record through the views', () => {
     const body = folded(def('build-guide-coordinator').body);
-    expect(body).toMatch(/The lookups and `mcp__pob2__guide_run`'s views take no engine lock, so they batch\. A compile goes alone/);
+    expect(body).toMatch(/The lookups and `mcp__ideal-umbrella__guide_run`'s views take no engine lock, so they batch\. A compile goes alone/);
     expect(body).toMatch(/\*\*Read the plan and the record through the views\*\* \(D-356\), never whole/);
     expect(body).toMatch(/The view's JSON isn't the file's formatting: to anchor an Edit, Grep or Read `plan\.json` at that place/);
-    expect(body).toMatch(/`mcp__pob2__compile_plan`'s reply gives a key-figure line per stage .* read those there, not by Grepping the record/);
+    expect(body).toMatch(/`mcp__ideal-umbrella__compile_plan`'s reply gives a key-figure line per stage .* read those there, not by Grepping the record/);
   });
 });
 
@@ -3028,7 +3028,7 @@ describe('WU-70 (A-34, D-356): the round copy, the per-step card, and what WU-69
 
   it('the round copy is a script on the runner\'s Bash list, before a fix round and a revision (A-34)', () => {
     const fix = folded(fs.readFileSync(FIX_ROUND_MD, 'utf8'));
-    expect(fix).toMatch(/Before a fix round or a revision, run `pob2-check-run <runFolder> --snapshot <n> --build <id>`/);
+    expect(fix).toMatch(/Before a fix round or a revision, run `ideal-umbrella-check-run <runFolder> --snapshot <n> --build <id>`/);
     expect(fix).toMatch(/Make the round copy, `<n>` the last report's number/);
     expect(ref('run-log.md')).toMatch(/each starts with the round copy, `rounds\/<n>\/` in the build's folder, which the run checker's `--snapshot <n> --build <id>` makes/);
   });
@@ -3057,24 +3057,24 @@ describe('WU-71 (D-355, D-356): the audit render and the run-log script, wired i
     const s = skillText();
     // Amendment 9 (D-413): F1, an endgame-only build's final compile, renders the build's audit.md before W1.
     // Amendment 13 (WU-133, D-466): the pass also sets draftFile null once F1 removed the draft.
-    expect(s).toMatch(/\*\*F1\*\* \(8; D-413; `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/stages\/F1\.md`\), .* a pass logs the build's `pobFile` \(the verdict's `finalCompile\.pobFile`\) and, on `draft removed`, `draftFile` null; then after `accept` renders `audit\.md` \(`pob2-render-audit <runFolder> --build <id>`, D-355\) and runs W1/);
-    expect(s.indexOf('renders `audit.md` (`pob2-render-audit <runFolder> --build <id>`')).toBeLessThan(s.indexOf('- **W1** (10)'));
+    expect(s).toMatch(/\*\*F1\*\* \(8; D-413; `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/stages\/F1\.md`\), .* a pass logs the build's `pobFile` \(the verdict's `finalCompile\.pobFile`\) and, on `draft removed`, `draftFile` null; then after `accept` renders `audit\.md` \(`ideal-umbrella-render-audit <runFolder> --build <id>`, D-355\) and runs W1/);
+    expect(s.indexOf('renders `audit.md` (`ideal-umbrella-render-audit <runFolder> --build <id>`')).toBeLessThan(s.indexOf('- **W1** (10)'));
     expect(s).toMatch(/\*\*Step 12, the fix round\*\* .* no design gate\. Re-render `audit\.md` before W1\./);
-    expect(ref('fix-round.md')).toMatch(/\*\*The audit render\*\* \(D-355\)\. Before the round's W1, run `pob2-render-audit <runFolder> --build <id>`, whether or not an owner recompiled: it renders `audit\.md` again from the current plan, final record and last D1 gate verdict file, and keeps the rows under its `Known issues`/);
+    expect(ref('fix-round.md')).toMatch(/\*\*The audit render\*\* \(D-355\)\. Before the round's W1, run `ideal-umbrella-render-audit <runFolder> --build <id>`, whether or not an owner recompiled: it renders `audit\.md` again from the current plan, final record and last D1 gate verdict file, and keeps the rows under its `Known issues`/);
     for (const script of ['render-audit.mjs', 'run-log.mjs']) expect(fs.existsSync(path.join(SKILL_DIR, 'scripts', script))).toBe(true);
   });
 
-  it('writes the run log only through pob2-run-log: the per-step card, the first write, the finish and run-log.md', () => {
+  it('writes the run log only through ideal-umbrella-run-log: the per-step card, the first write, the finish and run-log.md', () => {
     const s = skillText();
-    expect(s).toMatch(/- \*\*The run log\.\*\* Add each step's, gate's and question's entry with `pob2-run-log` \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/run-log\.md`\), and each build's status as it changes \(`build`; `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/run-log\.md`, "Builds"\)\./);
+    expect(s).toMatch(/- \*\*The run log\.\*\* Add each step's, gate's and question's entry with `ideal-umbrella-run-log` \(`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/run-log\.md`\), and each build's status as it changes \(`build`; `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/run-log\.md`, "Builds"\)\./);
     expect(s).not.toMatch(/Rewrite `run-log\.json` whole|write the run log a last time/);
     // Schema 4 (D-411, D-412): the run's status at the finish; each build's status, guide and PoB file in builds[].
-    expect(s).toMatch(/Set the run's `status` with `pob2-run-log <runFolder> set`, the run log's last write: `completed` when any build ended `completed` or `file-only`, else the last build's end/);
-    expect(ref('start.md')).toMatch(/Either first write is `pob2-run-log <runFolder> init`, with `noNinja` always \(`init` refuses an entry without it\), never Write/);
+    expect(s).toMatch(/Set the run's `status` with `ideal-umbrella-run-log <runFolder> set`, the run log's last write: `completed` when any build ended `completed` or `file-only`, else the last build's end/);
+    expect(ref('start.md')).toMatch(/Either first write is `ideal-umbrella-run-log <runFolder> init`, with `noNinja` always \(`init` refuses an entry without it\), never Write/);
     const log = ref('run-log.md');
     expect(log).toMatch(/Only the runner writes it, and only through `skills\/build-guide\/scripts\/run-log\.mjs` \(D-356, "Writing it" below\), never with Write or Edit/);
     expect(log).not.toMatch(/rewrites it whole/);
-    for (const kind of ['init', 'stage', 'checkpoint', 'escalation', 'build', 'resume', 'set']) expect(log).toContain(`pob2-run-log <runFolder> ${kind} - <<'JSON' {`);
+    for (const kind of ['init', 'stage', 'checkpoint', 'escalation', 'build', 'resume', 'set']) expect(log).toContain(`ideal-umbrella-run-log <runFolder> ${kind} - <<'JSON' {`);
     expect(log).not.toMatch(/run-log\.mjs <runFolder> \w+ '\{/);
   });
 });
@@ -3103,13 +3103,13 @@ describe('WU-70 part B (AC-W53, D-356): the remaining stage references state the
   it('D2 and W1 read the plan by part, D2 through the views, and the C1 facts by key', () => {
     const d2 = folded(readStage('D2'));
     // Amendment 9 (D-412): the build's plan, `<plan>`, in its folder.
-    expect(d2).toContain('`mcp__pob2__guide_run {view: {plan: "<plan>", stage: "<id>"}}` for `m`, `b` and `n`, batched');
+    expect(d2).toContain('`mcp__ideal-umbrella__guide_run {view: {plan: "<plan>", stage: "<id>"}}` for `m`, `b` and `n`, batched');
     expect(d2).toContain('`<plan>` is `<runFolderRel>/<buildFolder>/plan.json`');
     expect(d2).toMatch(/the C1 facts by key, never a file whole \(Grep the key, then Read its fact\)/);
     expect(d2).toMatch(/`docs\/build-guide\/plan-reference\.md` by section, never whole/);
     const w1 = folded(readStage('W1'));
     // The writer has file tools only (§4, D-257), so it reads the plan by field, never the tree's id lists.
-    expect(w1).toMatch(/`plan\.json` \(it can pass 90K tokens\) by the fields you need, never whole and never stage by stage: you have no `mcp__pob2__guide_run` view \(your tools are file tools only, D-257\), so Grep each field with line numbers/);
+    expect(w1).toMatch(/`plan\.json` \(it can pass 90K tokens\) by the fields you need, never whole and never stage by stage: you have no `mcp__ideal-umbrella__guide_run` view \(your tools are file tools only, D-257\), so Grep each field with line numbers/);
     expect(w1).toMatch(/Never Read a `tree` object or its `nodes` id lists: the path claims and the respec's `note` carry what the guide says/);
     expect(w1).not.toMatch(/Read each stage from there to the next/);
     expect(w1).toMatch(/`compile-record\.json`, the final compile's record \(C-33\), by Grep/);
@@ -3231,7 +3231,7 @@ describe('WU-73 (D-367, D-368, D-369): mechanical gate displays, re-check attemp
 
   it('checkpoints.md: every gate visit runs display <gate> first, prints its output, then logs the answer; the final display carries the final figures', () => {
     const text = ref('checkpoints.md');
-    expect(text).toMatch(/\*\*Every gate visit starts with its display\*\* \(D-265, D-367\), .* run `pob2-run-log <runFolder> display <gate>` .* Its output is the display: print it in your reply as it is, then resolve the answer .* and log it with `checkpoint`, which refuses a visit whose display wasn't printed/);
+    expect(text).toMatch(/\*\*Every gate visit starts with its display\*\* \(D-265, D-367\), .* run `ideal-umbrella-run-log <runFolder> display <gate>` .* Its output is the display: print it in your reply as it is, then resolve the answer .* and log it with `checkpoint`, which refuses a visit whose display wasn't printed/);
     // Amendment 9 (D-419): each rung's travel beside its figures. Amendment 11 (WU-114, D-437, D-447): two damage figures,
     // in Appendix A's final-gate form.
     // Amendment 12 (WU-125, D-454, D-459): three figures, and the Arbiter verdict in the guide label's three forms.
@@ -3315,13 +3315,13 @@ describe('AC-W63 (WU-75, D-370…D-375): gear pricing in the skill text', () => 
     // -fallback entry in a revision-14 build (AC-W111's block holds the loop).
     expect(text).toMatch(/\*\*An over-target rare\*\* \(D-483, which supersedes D-371's "an over-target slot keeps its designed item" for rares\)/);
     // D-372: which tool, and the call.
-    expect(text).toContain('**A rare gear slot or rare tree jewel of `b` or `n`:** `mcp__pob2__find_upgrades`');
-    expect(text).toContain('**A unique, and an item the currency exchange sells:** `mcp__pob2__get_item_price`');
+    expect(text).toContain('**A rare gear slot or rare tree jewel of `b` or `n`:** `mcp__ideal-umbrella__find_upgrades`');
+    expect(text).toContain('**A unique, and an item the currency exchange sells:** `mcp__ideal-umbrella__get_item_price`');
     // Amendment 13 (WU-133, D-472): flasks are unpriced and the charm slots stay empty.
-    expect(text).toContain('**A magic or normal item, and every slot of `m`:** `mcp__pob2__search_trade_items` with `mods`');
+    expect(text).toContain('**A magic or normal item, and every slot of `m`:** `mcp__ideal-umbrella__search_trade_items` with `mods`');
     for (const part of [
-      '`mcp__pob2__manage_sets {set_type: "loadout", action: "select", title:',
-      '`mcp__pob2__trade_query_options {slot}` lists the slot\'s required-mod choices with their trade ids',
+      '`mcp__ideal-umbrella__manage_sets {set_type: "loadout", action: "select", title:',
+      '`mcp__ideal-umbrella__trade_query_options {slot}` lists the slot\'s required-mod choices with their trade ids',
       'the target turned into today\'s market, the target over the midpoint of its conversion factors',
       // Amendment 14 (WU-142, D-483): D-372's weighted-search price (its first listing, the fit note, the over-target
       // search) is superseded by the spec loop's depth price, which AC-W111's block pins.
@@ -3332,8 +3332,8 @@ describe('AC-W63 (WU-75, D-370…D-375): gear pricing in the skill text', () => 
     // ranking re-sorts only the page it fetched (WU-75's review, carried by WU-76).
     const finish = folded(readStage('D1-finish'));
     for (const t of [text, finish]) expect(t).not.toMatch(/rank_by: "price"|second call/);
-    expect(finish).toContain('the `mcp__pob2__search_trade_items` call its `query` records: the base, the must-haves as `mods` at their tiers\' lowest rolls');
-    expect(finish).toContain('With `--no-ninja`, make only the `mcp__pob2__search_trade_items` call.');
+    expect(finish).toContain('the `mcp__ideal-umbrella__search_trade_items` call its `query` records: the base, the must-haves as `mods` at their tiers\' lowest rolls');
+    expect(finish).toContain('With `--no-ninja`, make only the `mcp__ideal-umbrella__search_trade_items` call.');
     // Its stops classify by the prefix wherever it is; the date comes from Checked:, not the run log.
     expect(text).toContain('`find_upgrades` names a stop for a trade-site limit as `Stopped early: [trade:<kind>] <reason>.`');
     expect(text).toContain('wherever the prefix appears in the line');
@@ -3460,11 +3460,11 @@ describe('AC-W63 (WU-75, D-370…D-375): gear pricing in the skill text', () => 
     const def = readDefinition(fs.readFileSync(path.join(AGENTS_DIR, 'build-guide-coordinator.md'), 'utf8'))!;
     expect(def.tools).toEqual(expect.arrayContaining([`${POB2}find_upgrades`, `${POB2}manage_sets`]));
     const body = folded(def.body);
-    expect(body).toContain('Call `mcp__pob2__manage_sets` only as `{set_type: "loadout", action: "select"}`, to load a rung before `mcp__pob2__find_upgrades` prices its rares');
+    expect(body).toContain('Call `mcp__ideal-umbrella__manage_sets` only as `{set_type: "loadout", action: "select"}`, to load a rung before `mcp__ideal-umbrella__find_upgrades` prices its rares');
     expect(body).toMatch(/\*\*Prices and targets\*\* \(D-249, D-370, D-371\): .* `m` 5 divines in all at day-7 prices; `b` about 5 divines a rare slot at day 7; `n` 100–200 in all at day 21, each rare with the target D1-build gave it\. A target never fails the gate and never prunes a design/);
     // R1b, a coordinator step, says why its probes are plan copies now that the coordinator holds a mutate tool (WU-76).
     const r1b = folded(readStage('R1b'));
-    expect(r1b).toContain("You change no build with a tool here (D-231): the one `mutate` tool you hold, `mcp__pob2__manage_sets`, is for D1-finish's loadout select before pricing, and R1b doesn't use it.");
+    expect(r1b).toContain("You change no build with a tool here (D-231): the one `mutate` tool you hold, `mcp__ideal-umbrella__manage_sets`, is for D1-finish's loadout select before pricing, and R1b doesn't use it.");
     expect(r1b).not.toContain("tools you don't hold");
   });
 
@@ -3501,7 +3501,7 @@ describe("AC-W65 (WU-79, D-378, D-379): a minion's skill can be the named damage
   it("start.md accepts the gem lookup's `Kind: minion skill` when no active gem has the name and exactly one summon casts it, counting the distinct summons the `Cast by:` lines name; several summons fail, named", () => {
     const flat = folded(fs.readFileSync(START_MD, 'utf8'));
     const check = flat.slice(flat.indexOf('1. **Brief check**'), flat.indexOf('2. **Run folder.**'));
-    expect(check).toMatch(/- `skill`: call `mcp__pob2__lookup_game_data \{mode: "gem", query: <skill>\}`\. A result headed `## <skill>` \(case-insensitive\) must say `Kind: active`, or `Kind: minion skill` when no active gem has the name and exactly one summon casts it: count the distinct `<gem>`s that the `Cast by: <minion> \(summoned by <gem>\)` lines name across all the name's results, since one summon may print several lines \(D-379\)\. Note that summon\. A support gem, no such result, or a minion skill several summons cast fails\./);
+    expect(check).toMatch(/- `skill`: call `mcp__ideal-umbrella__lookup_game_data \{mode: "gem", query: <skill>\}`\. A result headed `## <skill>` \(case-insensitive\) must say `Kind: active`, or `Kind: minion skill` when no active gem has the name and exactly one summon casts it: count the distinct `<gem>`s that the `Cast by: <minion> \(summoned by <gem>\)` lines name across all the name's results, since one summon may print several lines \(D-379\)\. Note that summon\. A support gem, no such result, or a minion skill several summons cast fails\./);
     expect(check).toMatch(/for a minion skill several summons cast, name those summons/);
     // The strings are the tool's own (WU-77's renderMinionSkill).
     expect(lookupHandler()).toContain('"Kind: minion skill"');
@@ -3522,7 +3522,7 @@ describe("AC-W65 (WU-79, D-378, D-379): a minion's skill can be the named damage
     expect(folded(fs.readFileSync(START_MD, 'utf8'))).toMatch(/A minion skill's lock runs on it and again on its summon; both must pass \(D-379\)\./);
     expect(folded(readStage('R1a'))).toMatch(/Check every skill a card names, its named damage source and each skill in its chain and links, a minion skill's summon too \(D-379\), before you write that card/);
     expect(folded(readStage('R1a-assemble'))).toMatch(/for every skill a card names \(its named damage source, its chain and its links, and a minion skill's summon, D-379\)/);
-    expect(folded(readStage('R1b'))).toMatch(/For every skill the card names \(its named damage source, and each skill in its chain and links; a minion skill's summon too, D-379\), run `mcp__pob2__search_tree_nodes/);
+    expect(folded(readStage('R1b'))).toMatch(/For every skill the card names \(its named damage source, and each skill in its chain and links; a minion skill's summon too, D-379\), run `mcp__ideal-umbrella__search_tree_nodes/);
   });
 
   it("R1a, lookups.md and V4 say an unparsed `Grants Skill: <minion skill>` line isn't a modelling gap: PoB computes the skill from the minion's skill list (spike A4, PG-40)", () => {
@@ -3568,7 +3568,7 @@ describe("AC-W65 (WU-79, D-378, D-379): a minion's skill can be the named damage
 
 // ---------------------------------------------------------------------------------------------------
 // AC-W69 (WU-82, amendment 7: D-389…D-396): the gates as interviews, in the skill text. The formats are the ones
-// WU-81's scripts parse (pob2-run-log, pob2-check-run), read from the scripts where they name them.
+// WU-81's scripts parse (ideal-umbrella-run-log, ideal-umbrella-check-run), read from the scripts where they name them.
 // ---------------------------------------------------------------------------------------------------
 
 describe('AC-W69 (WU-82, D-389…D-396): gates as interviews, in the skill text', () => {
@@ -3601,11 +3601,11 @@ describe('AC-W69 (WU-82, D-389…D-396): gates as interviews, in the skill text'
   it("SKILL.md and checkpoints.md: the runner's sources, cheapest first, and its one-line notice before a gate question step (D-390)", () => {
     const skill = skillMd();
     expect(skill).toMatch(/from the card and research files, your lookups, or a gate question step \(stage `Q`\) after one line saying what you start and why, without asking first/);
-    expect(skill).toMatch(/the last two, with `mcp__pob2__check_model_coverage`, at a gate, D-390/);
+    expect(skill).toMatch(/the last two, with `mcp__ideal-umbrella__check_model_coverage`, at a gate, D-390/);
     expect(skill).toMatch(/and at a gate the card and research files \(D-390\)\. Never read `plan\.json`, a compile record, `dossier\.md` or `guide\.md`/);
     const gates = ref('checkpoints.md');
-    expect(gates).toMatch(/Your sources, cheapest first: - the display, the deck, the gate verdict files and your run log, and on demand the card files \(`cards\/<id>\.md`\) and research files \(`research\/`\); never `plan\.json`, a compile record, `dossier\.md` or `guide\.md`; - your lookups: `mcp__pob2__lookup_game_data`, `mcp__pob2__search_tree_nodes`, and `mcp__pob2__check_model_coverage`/);
-    expect(gates).toMatch(/a research question goes to a `pob2:build-guide-researcher`; one about a compiled build, or that needs a measurement, to a `pob2:build-guide-coordinator`\. At the brainstorm gate nothing is compiled: a researcher gives a labelled estimate, or you offer to verify the card\. Before starting one, say in one line what you start and why; don't ask first, but the user can say not to/);
+    expect(gates).toMatch(/Your sources, cheapest first: - the display, the deck, the gate verdict files and your run log, and on demand the card files \(`cards\/<id>\.md`\) and research files \(`research\/`\); never `plan\.json`, a compile record, `dossier\.md` or `guide\.md`; - your lookups: `mcp__ideal-umbrella__lookup_game_data`, `mcp__ideal-umbrella__search_tree_nodes`, and `mcp__ideal-umbrella__check_model_coverage`/);
+    expect(gates).toMatch(/a research question goes to a `ideal-umbrella:build-guide-researcher`; one about a compiled build, or that needs a measurement, to a `ideal-umbrella:build-guide-coordinator`\. At the brainstorm gate nothing is compiled: a researcher gives a labelled estimate, or you offer to verify the card\. Before starting one, say in one line what you start and why; don't ask first, but the user can say not to/);
     expect(gates).toMatch(/Up to 3 research steps run in parallel; a coordinator step runs alone\. Log each as `\{"stage": "Q", "attempt": 1, "outcome": "done"\}`, and give the user its answer and its report's path/);
     // Amendment 14 (WU-143, D-489): "unconfirmed" with its fallback replaces the old status word.
     expect(gates).toMatch(/Say how you know, in the cards' status words: confirmed in game text, modelled in PoB, estimate \(with its reason\), or unconfirmed \(<what>; if it fails: <the fallback and its cost>\) \(D-489\)\. An answer that rests on nothing you looked up says so/);
@@ -3618,7 +3618,7 @@ describe('AC-W69 (WU-82, D-389…D-396): gates as interviews, in the skill text'
     // The example sits in a numbered item, indented: read it dedented.
     const block = (/```\n( *# Questions at the [\s\S]*?)\n *```/.exec(raw)?.[1] ?? '').replace(/^ {3}/gm, '');
     expect(block).toMatch(/^# Questions at the brainstorm gate, visit 1$/m);
-    // pob2-check-run's checkInterviews: an H2 `Q<n>: <question>` per question, numbered from 1, then `Answer:` and `Source:`.
+    // ideal-umbrella-check-run's checkInterviews: an H2 `Q<n>: <question>` per question, numbered from 1, then `Answer:` and `Source:`.
     expect(block).toMatch(/^## Q1: \S/m);
     expect(block).toMatch(/^Answer: \S/m);
     expect(block).toMatch(/^Source: .*interviews\/brainstorm-1-q1\.md \(a gate question step, build-guide-researcher\)/m);
@@ -3639,13 +3639,13 @@ describe('AC-W69 (WU-82, D-389…D-396): gates as interviews, in the skill text'
     // Review M2: no coordinator at the brainstorm gate; the plan it starts from; a one-stage variant from the views.
     expect(text).toMatch(/a coordinator takes one about a compiled build or one that needs a measurement, never at the brainstorm gate, where nothing is compiled/);
     // WU-95's fix round (D-412): a finalized build's plan is in its folder.
-    expect(text).toMatch(/from the card's skeleton plan, `concepts\/<id>\/plan\.json`, at the verification gate, else from the finalized build's plan, `<buildFolder>\/plan\.json` .*\. Write a variant of only the stage the question needs, .* as R1b writes its probes \(`skills\/build-guide\/references\/stages\/R1b\.md`, "From compile variants"\): the stage through `mcp__pob2__guide_run \{view: \{plan, stage\}\}`, the other fields by Grep, never the plan whole/);
+    expect(text).toMatch(/from the card's skeleton plan, `concepts\/<id>\/plan\.json`, at the verification gate, else from the finalized build's plan, `<buildFolder>\/plan\.json` .*\. Write a variant of only the stage the question needs, .* as R1b writes its probes \(`skills\/build-guide\/references\/stages\/R1b\.md`, "From compile variants"\): the stage through `mcp__ideal-umbrella__guide_run \{view: \{plan, stage\}\}`, the other fields by Grep, never the plan whole/);
     expect(readStage('R1b')).toContain('**From compile variants (probes).**');
     expect(text).toMatch(/`writes`: your report `interviews\/<gate>-<visit>-q<n>\.md`, and a coordinator's variant folder `probes\/q-<gate>-<visit>-<n>\/`/);
     const titles = headings(raw).filter((h) => h.level === 2).map((h) => h.title);
     for (const part of ['Inputs', 'Work', 'Writes', 'Returns', 'Fault directives']) expect({ part, present: titles.includes(part) }).toEqual({ part, present: true });
     expect(text).toMatch(/## Returns At most 8 lines/);
-    // pob2-check-run's report form: `- Asked:`, `- Agent:` one of the two types, then exactly the H2s Answer and Sources.
+    // ideal-umbrella-check-run's report form: `- Asked:`, `- Agent:` one of the two types, then exactly the H2s Answer and Sources.
     const report = /```\n(# Gate question [\s\S]*?)\n```/.exec(raw)?.[1] ?? '';
     expect(report).toMatch(/^# Gate question <n>: the <gate> gate, visit <v>$/m);
     expect(report).toMatch(/^- Asked: \S/m);
@@ -3765,7 +3765,7 @@ describe('AC-W69 (WU-82, D-389…D-396): gates as interviews, in the skill text'
     for (const name of ['checkpoints.md', 'run-log.md']) expect({ name, again: /`ask` count/.test(ref(name)) }).toEqual({ name, again: false });
     expect(ref('run-log.md')).toMatch(/`default` \(the test config had no answer left, or the deck refused its entry, `skills\/build-guide\/references\/offline-and-test\.md`\)/);
     expect(ref('run-log.md')).toMatch(/`pick:<id>\[,<id>…\]` \(1–3 cards to verify, new cards included; `pick:` alone makes only new cards\)/);
-    expect(ref('start.md')).toMatch(/Check the test config if one was given with `--offline`: `pob2-run-log <runFolder> test-config <path>`/);
+    expect(ref('start.md')).toMatch(/Check the test config if one was given with `--offline`: `ideal-umbrella-run-log <runFolder> test-config <path>`/);
   });
 
   it('a seed card from a reference the user names: R1a writes it, marked, and its evidence is the reference (D-393)', () => {
@@ -3824,7 +3824,7 @@ describe('AC-W75 (WU-91, D-400…D-409): amendment 8 in the skill text', () => {
     const raw = readStage('R1a');
     const text = folded(raw);
     expect(text).toMatch(/\*\*The supply search\*\* \(D-404\)\. For each resource or condition a card's chain consumes/);
-    expect(text).toMatch(/\*\*the whole family and its substitutes:\*\* `mcp__pob2__lookup_game_data \{mode: "mechanic", query: "Infusion"\}`, not "Cold Infusion"/);
+    expect(text).toMatch(/\*\*the whole family and its substitutes:\*\* `mcp__ideal-umbrella__lookup_game_data \{mode: "mechanic", query: "Infusion"\}`, not "Cold Infusion"/);
     // WU-85: pairs.md has no infusion block, so the search Greps `creates:` across the index, the table and the digest.
     expect(text).toMatch(/Grep `-i "creates:\[\^\|\]\*<family>"` across `data\/rules\/\*\.md` and `data\/monsters\/monster-mods\.md`, and the family's name in the digest's body/);
     expect(text).toMatch(/\*\*every source kind:\*\* gems, uniques, passives, ascendancy nodes and the monster-modifier table/);
@@ -3955,7 +3955,7 @@ describe('AC-W75 (WU-91, D-400…D-409): amendment 8 in the skill text', () => {
   it('SKILL.md: the digest\'s staleness line at the start, and no rival between R1b-assemble and the verification gate (D-400, D-443)', () => {
     const raw = fs.readFileSync(SKILL_MD, 'utf8');
     const start = folded(raw.slice(raw.indexOf('## 1. Start'), raw.indexOf('## 2. Brainstorm')));
-    // Amendment 16 (WU-151, D-507): line 3 of each running league's digest, as pob2-run-log printed them.
+    // Amendment 16 (WU-151, D-507): line 3 of each running league's digest, as ideal-umbrella-run-log printed them.
     expect(start).toMatch(/its last step prints the staleness line: line 3 of each running league's digest, which `init` or `resume` printed after the `digests:` line a researcher's header copies \(D-400, D-507\)/);
     expect(folded(raw)).toMatch(/\*\*Read only what routes the run:\*\* .* the digest's first lines \(§1\), and at a gate the card and research files/);
     expect(ref('start.md')).toMatch(/5\. \*\*The league digests' staleness line\*\* \(D-400, D-507\)\. Print in your reply the lines `init` printed after its first: line 3 of each running league's digest, the latest start first \(its section, fetch date and league dates\), so a stale digest shows, or `No running league has a league digest: what is new in it isn't in the committed data\.`/);
@@ -4017,14 +4017,14 @@ describe('AC-W77 (WU-95): SKILL.md carries amendment 9\'s rules', () => {
     expect(description).toMatch(/write its endgame guide \(level with any build of the class, then switch\)/);
     expect(description).toMatch(/on request, add a build's campaign for the full guide \(level 1 through the campaign to the endgame\)/);
     expect(description).toMatch(/let the user finalize 1 to 3 of them/);
-    expect(description).toContain('/pob2:build-guide --resume <run folder> or --campaign <run folder> <card id>');
+    expect(description).toContain('/ideal-umbrella:build-guide --resume <run folder> or --campaign <run folder> <card id>');
   });
 
   it("the verification gate's pick of 1–3 cards, the queue, and a card with a build never finalized again (D-411)", () => {
     const s = skill();
     expect(s).toMatch(/\*\*finalize\*\* 1–3 cards \(`pick:<id>\[,<id>…\]`, D-411\), in the user's order/);
     expect(s).toMatch(/nor a card that already has a build in the run \(a second design of it is a `revise:` at its design gate, or a new card made from it\)/);
-    expect(s).toMatch(/- \*\*The queue\*\* \(D-411\)\. Log each finalized card's build with `pob2-run-log <runFolder> build`, `\{"id", "roll": \{className, ascendancy, skill\}, "status": "queued"\}`/);
+    expect(s).toMatch(/- \*\*The queue\*\* \(D-411\)\. Log each finalized card's build with `ideal-umbrella-run-log <runFolder> build`, `\{"id", "roll": \{className, ascendancy, skill\}, "status": "queued"\}`/);
     expect(s).toMatch(/A visit here from a build's route keeps the cards still queued: they resume after the visit, behind any card it finalizes, and the visit's `stop` ends them `stopped`/);
   });
 
@@ -4077,12 +4077,12 @@ describe('AC-W77 (WU-95): SKILL.md carries amendment 9\'s rules', () => {
 
   it("--resume, --campaign, guide:<id>, campaign:<id> and design:<id>; guide_run {resume} among the runner's tools (D-415)", () => {
     const s = skill();
-    expect(s).toMatch(/`mcp__pob2__guide_run \{resume: <run folder>\}` for a resume \(D-415\): no engine call and nothing written, its reply `Resuming run folder <abs>`, `runFolderRel: <rel>` and `loadedBuildUnsaved: …`/);
-    expect(s).toMatch(/`\/pob2:build-guide --resume <run folder>` goes on with an earlier run in its own folder, and `--campaign <run folder> <id>` resumes it and answers `campaign:<id>`: `mcp__pob2__guide_run \{resume\}`, `migrate` for a schema-3 log, `resume` with this session's `noNinja`, the unsaved-build question once per resume, then the verification gate/);
+    expect(s).toMatch(/`mcp__ideal-umbrella__guide_run \{resume: <run folder>\}` for a resume \(D-415\): no engine call and nothing written, its reply `Resuming run folder <abs>`, `runFolderRel: <rel>` and `loadedBuildUnsaved: …`/);
+    expect(s).toMatch(/`\/ideal-umbrella:build-guide --resume <run folder>` goes on with an earlier run in its own folder, and `--campaign <run folder> <id>` resumes it and answers `campaign:<id>`: `mcp__ideal-umbrella__guide_run \{resume\}`, `migrate` for a schema-3 log, `resume` with this session's `noNinja`, the unsaved-build question once per resume, then the verification gate/);
     expect(s).toMatch(/`guide:<id>`, a `file-only` build/);
     expect(s).toMatch(/`campaign:<id>`, a `completed` or `file-only` build's campaign/);
     expect(s).toMatch(/`design:<id>`, a `stopped` or `dropped` build whose last D1 gate passed .* F1 checks the plan is unchanged/);
-    // The answers are the ones pob2-run-log takes after a resume.
+    // The answers are the ones ideal-umbrella-run-log takes after a resume.
     const runLog = fs.readFileSync(path.join(SKILL_DIR, 'scripts', 'run-log.mjs'), 'utf8');
     expect(runLog).toMatch(/const want = \{ guide: \['file-only'\], campaign: \['completed', 'file-only'\], design: \['stopped', 'dropped'\] \}/);
     // The handler's reply is the one the skill quotes.
@@ -4095,12 +4095,12 @@ describe('AC-W77 (WU-95): SKILL.md carries amendment 9\'s rules', () => {
     expect(skill()).toMatch(/- \*\*A build's campaign\*\*, from its final gate's `campaign` or a resume's `campaign:<id>`, runs the chain in `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/build-guide\/references\/fix-round\.md`, "A build's campaign": D2 \(9a\) and the D2 gate \(9b\), whose `buildName` is the session name and ` \(campaign\)`, with `firstFree` on its first write \(D-466; an older build's adds `-campaign`\)/);
     const fix = folded(fs.readFileSync(FIX_ROUND_MD, 'utf8'));
     expect(fix).toMatch(/## A build's campaign \(steps 9a and 9b; D-415\)/);
-    expect(fix).toMatch(/1\. \*\*The round copy\*\*: `pob2-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` the number of the build's last V4 report/);
+    expect(fix).toMatch(/1\. \*\*The round copy\*\*: `ideal-umbrella-check-run <runFolder> --snapshot <n> --build <id>`, `<n>` the number of the build's last V4 report/);
     expect(fix).toMatch(/2\. \*\*D2\*\* \(9a\): it adds the campaign stages to the build's plan, keeping D1's reward picks \(D-413\); tell it how to price/);
-    expect(fix).toMatch(/3\. \*\*On a pass\*\*: log the build's `pobFile` .* render `audit\.md` \(`pob2-render-audit <runFolder> --build <id>`\), then \*\*W1 in its campaign mode\*\*/);
-    expect(fix).toMatch(/4\. \*\*V4's campaign pass\*\*: `pob2-check-run <runFolder> --changed <n> --build <id>`, then one verifier: stage `V4-campaign`, `check: "campaign"`, `writes: \["<buildFolder>\/reports\/V4-<n\+1>\.md"\]`, `findings` the ids of report `<n>`'s `unresolved` findings/);
+    expect(fix).toMatch(/3\. \*\*On a pass\*\*: log the build's `pobFile` .* render `audit\.md` \(`ideal-umbrella-render-audit <runFolder> --build <id>`\), then \*\*W1 in its campaign mode\*\*/);
+    expect(fix).toMatch(/4\. \*\*V4's campaign pass\*\*: `ideal-umbrella-check-run <runFolder> --changed <n> --build <id>`, then one verifier: stage `V4-campaign`, `check: "campaign"`, `writes: \["<buildFolder>\/reports\/V4-<n\+1>\.md"\]`, `findings` the ids of report `<n>`'s `unresolved` findings/);
     // Amendment 13 (WU-133, D-477): a file-only build held to revision 13 had its claims pass, but no full pass.
-    expect(fix).toMatch(/\*\*A `file-only` build\*\* has no guide and no full pass \(held to amendment 13, its claims pass ran, below\): D2, the D2 gate, `pob2-render-audit <runFolder> --build <id>`, W1 writing the full guide in a first pass, V4's full pass \(step 11, its report numbered after the claims pass's\)/);
+    expect(fix).toMatch(/\*\*A `file-only` build\*\* has no guide and no full pass \(held to amendment 13, its claims pass ran, below\): D2, the D2 gate, `ideal-umbrella-render-audit <runFolder> --build <id>`, W1 writing the full guide in a first pass, V4's full pass \(step 11, its report numbered after the claims pass's\)/);
     // V4's campaign report's H1, as the checker reads it (WU-94): `# V4-<n>: campaign pass of rounds/<n-1>`.
     expect(fix).toMatch(/Its report's H1 is `# V4-<n\+1>: campaign pass of rounds\/<n>`/);
     expect(readStage('V4')).toContain('campaign pass of rounds/<n-1>');
@@ -4120,16 +4120,16 @@ describe('AC-W77 (WU-95): SKILL.md carries amendment 9\'s rules', () => {
     expect(skill()).not.toMatch(/Pricing stops for the session|for a Distilled Emotion reads/);
     const s = folded(fs.readFileSync(RUNNER_RULES_MD, 'utf8'));
     // Amendment 13 (WU-133, D-474): the pace stop joins the two.
-    expect(s).toMatch(/- \*\*No trade request after pricing stops, until the user approves a retry\*\* \(D-415, D-422, D-444\)\. A step whose `priceOutcomes` counts a `locked_out`, `rate_limited` or `pace` call \(D-474: then ask the user to reconnect the server with `\/mcp`\) stops trade-site pricing until a gate's `retry-pricing` or a resume: the next gate asks first, after its display; log the answer with `pob2-run-log <runFolder> pricing`/);
-    for (const tool of ['get_leagues', 'search_trade_items', 'search_stats', 'find_upgrades']) expect({ tool, named: s.includes(`\`mcp__pob2__${tool}\``) }).toEqual({ tool, named: true });
-    expect(s).toMatch(/`mcp__pob2__get_item_price` for an item/);
+    expect(s).toMatch(/- \*\*No trade request after pricing stops, until the user approves a retry\*\* \(D-415, D-422, D-444\)\. A step whose `priceOutcomes` counts a `locked_out`, `rate_limited` or `pace` call \(D-474: then ask the user to reconnect the server with `\/mcp`\) stops trade-site pricing until a gate's `retry-pricing` or a resume: the next gate asks first, after its display; log the answer with `ideal-umbrella-run-log <runFolder> pricing`/);
+    for (const tool of ['get_leagues', 'search_trade_items', 'search_stats', 'find_upgrades']) expect({ tool, named: s.includes(`\`mcp__ideal-umbrella__${tool}\``) }).toEqual({ tool, named: true });
+    expect(s).toMatch(/`mcp__ideal-umbrella__get_item_price` for an item/);
     expect(s).toMatch(/the exchange stays allowed \(`skills\/pricing\/references\/pricing\.md`\)/);
     expect(s).not.toMatch(/Pricing stops for the session|for a Distilled Emotion reads/);
     // pricing.md holds the rule as amendment 11 (WU-114, D-444) amends it: the stop holds until a gate's retry, and
     // every exchange item keeps its price from poe.ninja's exchange.
     const pricing = folded(fs.readFileSync(referencePath('pricing.md'), 'utf8'));
     expect(pricing).toMatch(/## After pricing stops \(D-415, D-422, D-444\) \*\*The stop holds until the user approves a retry at a gate\.\*\*/);
-    expect(pricing).toMatch(/\*\*While a stop is open, no step makes a trade-site request:\*\* `mcp__pob2__get_leagues`, `mcp__pob2__get_item_price` for a unique or any item the exchange doesn't sell, `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats` and `mcp__pob2__find_upgrades`/);
+    expect(pricing).toMatch(/\*\*While a stop is open, no step makes a trade-site request:\*\* `mcp__ideal-umbrella__get_leagues`, `mcp__ideal-umbrella__get_item_price` for a unique or any item the exchange doesn't sell, `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__search_stats` and `mcp__ideal-umbrella__find_upgrades`/);
     expect(pricing).not.toMatch(/stop pricing for the rest of the (run|session)/);
   });
 
@@ -4138,7 +4138,7 @@ describe('AC-W77 (WU-95): SKILL.md carries amendment 9\'s rules', () => {
     expect(s).toMatch(/`writes: \["<buildFolder>\/reports\/V4-<n>\.md"\]`\. `<n>` is always one more than the highest `reports\/V4-<n>\.md` the build's folder holds/);
     expect(s).toMatch(/`display design --build <id>`/);
     expect(s).toMatch(/`display final --build <id>`/);
-    expect(s).toMatch(/`pob2-render-audit <runFolder> --build <id>`/);
+    expect(s).toMatch(/`ideal-umbrella-render-audit <runFolder> --build <id>`/);
   });
 });
 
@@ -4166,7 +4166,7 @@ describe('AC-W77 (WU-95): the references carry amendment 9\'s rules', () => {
     expect(example[gems + 2]).toMatch(/^- Kept on the tree: /);
     // Amendment 12 (WU-125, D-449): on the non-budget rung, the share of the EHP chance layers make.
     expect(example.find((l) => l.startsWith('- Effective HP:'))).toMatch(/^- Effective HP: [\d,]+ \(against T1[56] map hits, area \d+: \d+ physical\)(; \d+% of it from chance layers \(evade, block, deflection\))?\.$/);
-    // The display's own formats (pob2-run-log): the tree lines and the Effective HP line.
+    // The display's own formats (ideal-umbrella-run-log): the tree lines and the Effective HP line.
     const runLog = fs.readFileSync(path.join(SKILL_DIR, 'scripts', 'run-log.mjs'), 'utf8');
     // WU-102: a pool move's best swap names its weapon set (`${pool}`, C-55a).
     expect(runLog).toContain('`- Passive tree: ${isNum(t.travel) ? t.travel : \'?\'} of ${isNum(t.points) ? t.points : \'?\'} points on travel; best swap left${pool}: ${swap}`');
@@ -4197,7 +4197,7 @@ describe('AC-W77 (WU-95): the references carry amendment 9\'s rules', () => {
     expect(text).toMatch(/sets the top-level `noNinja` to this session's flag/);
     expect(text).toMatch(/- `build` \(D-412\) adds a finalized card's build, `\{"id", "roll", "status": "queued"\}`/);
     expect(text).toMatch(/- `resume` \(D-415\) appends a `resumes\[\]` entry, `\{date, pinCommit, digest, noNinja, lengths\}`/);
-    // Its statuses are pob2-run-log's (D-412).
+    // Its statuses are ideal-umbrella-run-log's (D-412).
     const runLog = fs.readFileSync(path.join(SKILL_DIR, 'scripts', 'run-log.mjs'), 'utf8');
     const statuses = /export const BUILD_STATUSES = \[([^\]]*)\]/.exec(runLog)![1].split(',').map((x) => x.trim().replace(/'/g, ''));
     for (const status of statuses) expect({ status, named: text.includes(`\`${status}\``) }).toEqual({ status, named: true });
@@ -4206,15 +4206,15 @@ describe('AC-W77 (WU-95): the references carry amendment 9\'s rules', () => {
   it('start.md: --resume, --campaign, and init with noNinja (D-415, D-420)', () => {
     const text = ref('start.md');
     expect(text).toMatch(/## Resuming a run \(`--resume`, `--campaign`; D-415\)/);
-    expect(text).toMatch(/1\. \*\*The folder\.\*\* Call `mcp__pob2__guide_run \{resume: <run folder>\}`/);
-    expect(text).toMatch(/3\. \*\*The resume entry:\*\* `pob2-run-log <runFolder> resume` with `\{"noNinja": <this session's --no-ninja>\}`/);
+    expect(text).toMatch(/1\. \*\*The folder\.\*\* Call `mcp__ideal-umbrella__guide_run \{resume: <run folder>\}`/);
+    expect(text).toMatch(/3\. \*\*The resume entry:\*\* `ideal-umbrella-run-log <runFolder> resume` with `\{"noNinja": <this session's --no-ninja>\}`/);
     expect(text).toMatch(/`noNinja` \(`true` with `--no-ninja`, else `false`\)/);
   });
 
   it("fix-round.md works per build, with --build on every script call (D-412)", () => {
     const text = folded(fs.readFileSync(FIX_ROUND_MD, 'utf8'));
     expect(text).toMatch(/every script call names it with `--build <id>`/);
-    for (const call of ['--snapshot <n> --build <id>', '--changed <n> --build <id>', 'pob2-render-audit <runFolder> --build <id>']) expect({ call, named: text.includes(call) }).toEqual({ call, named: true });
+    for (const call of ['--snapshot <n> --build <id>', '--changed <n> --build <id>', 'ideal-umbrella-render-audit <runFolder> --build <id>']) expect({ call, named: text.includes(call) }).toEqual({ call, named: true });
   });
 
   it("task-header.md: buildFolder, D1-tree's and F1's headers, V4-campaign and check: \"campaign\", the writes under <buildFolder>/ (D-412, D-413, D-415)", () => {
@@ -4233,7 +4233,7 @@ describe('AC-W77 (WU-95): the references carry amendment 9\'s rules', () => {
     expect(text).toMatch(/`answers\.final\[\]`, one per final gate visit: `accept`, `accept:verification`, `campaign`, `revise:<text>`, `decline:<note>`, or `not-accept`, which resolves to `decline:<note>`/);
     expect(text).toMatch(/`answers\.verification\[\]`: `first-viable`, `pick:<id>\[,<id>…\]` \(1–3 cards finalized, in order\)/);
     expect(text).toMatch(/\*\*a default `stop` at a design or final gate ends the run\*\*/);
-    // The test config's forms are pob2-run-log's (WU-94).
+    // The test config's forms are ideal-umbrella-run-log's (WU-94).
     const runLog = fs.readFileSync(path.join(SKILL_DIR, 'scripts', 'run-log.mjs'), 'utf8');
     expect(runLog).toContain('final: /^(?:accept|accept:verification|campaign|not-accept|revise:.+|decline:.+)$/s,');
   });
@@ -4259,11 +4259,11 @@ describe('AC-W77 (WU-95): the references carry amendment 9\'s rules', () => {
 describe('AC-W77 (WU-95): the agent definitions carry amendment 9\'s rules', () => {
   const def = (stem: string) => readDefinition(fs.readFileSync(path.join(AGENTS_DIR, `${stem}.md`), 'utf8'))!;
 
-  it('the coordinator lists mcp__pob2__get_node_power, a group-core read tool of the server (C-55, D-417)', () => {
-    expect(def('build-guide-coordinator').tools).toContain('mcp__pob2__get_node_power');
+  it('the coordinator lists mcp__ideal-umbrella__get_node_power, a group-core read tool of the server (C-55, D-417)', () => {
+    expect(def('build-guide-coordinator').tools).toContain('mcp__ideal-umbrella__get_node_power');
     expect({ ...TOOL_META.get_node_power }).toEqual(expect.objectContaining({ group: 'core', engine: 'read' }));
     // D1-tree and the D1 gate call it, the coordinator's steps.
-    for (const stage of ['D1-tree', 'D1-gate']) expect({ stage, calls: readStage(stage).includes('mcp__pob2__get_node_power') }).toEqual({ stage, calls: true });
+    for (const stage of ['D1-tree', 'D1-gate']) expect({ stage, calls: readStage(stage).includes('mcp__ideal-umbrella__get_node_power') }).toEqual({ stage, calls: true });
   });
 
   it.each(AGENT_TYPES)('%s carries the refused rule: stop, and return refused: <tool> (D-421)', (type) => {
@@ -4280,15 +4280,15 @@ describe('AC-W77 (WU-95): the agent definitions carry amendment 9\'s rules', () 
   // Amendment 11 (WU-114, D-444): the stop holds while it is open, until a gate's retry or a resume.
   it("the coordinator's league rule makes no trade call while a stop is open (D-422, D-444)", () => {
     const body = folded(def('build-guide-coordinator').body);
-    expect(body).toMatch(/- \*\*The league\*\* \(D-233\): .* \*\*While a pricing stop is open\*\* \(D-422, D-444\), make no `mcp__pob2__get_leagues` call or any other trade-site request: the league is the one recorded before the stop/);
-    expect(body).toMatch(/\*\*While one is open, no trade-site request\*\* \(D-422\): call none of `mcp__pob2__get_leagues`, `mcp__pob2__get_item_price` for a unique or any item the currency exchange doesn't sell, `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats` or `mcp__pob2__find_upgrades`/);
+    expect(body).toMatch(/- \*\*The league\*\* \(D-233\): .* \*\*While a pricing stop is open\*\* \(D-422, D-444\), make no `mcp__ideal-umbrella__get_leagues` call or any other trade-site request: the league is the one recorded before the stop/);
+    expect(body).toMatch(/\*\*While one is open, no trade-site request\*\* \(D-422\): call none of `mcp__ideal-umbrella__get_leagues`, `mcp__ideal-umbrella__get_item_price` for a unique or any item the currency exchange doesn't sell, `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__search_stats` or `mcp__ideal-umbrella__find_upgrades`/);
     expect(body).not.toMatch(/pricing has stopped for the rest of the run/);
   });
 
   it("<buildFolder>/ paths: the coordinator's plan views, the writer's guide.md and audit.md, the verifier's reports (D-412)", () => {
     const coordinator = folded(def('build-guide-coordinator').body);
     expect(coordinator).toMatch(/its plan's path for the server, `<plan>`, is `<runFolderRel>\/<buildFolder>\/plan\.json`/);
-    expect(coordinator).toContain('`mcp__pob2__guide_run {view: {plan: "<plan>", stage: "<id>"}}`');
+    expect(coordinator).toContain('`mcp__ideal-umbrella__guide_run {view: {plan: "<plan>", stage: "<id>"}}`');
     expect(coordinator).not.toContain('"<runFolderRel>/plan.json"');
     expect(folded(def('build-guide-writer').body)).toMatch(/`<buildFolder>\/guide\.md` and `<buildFolder>\/audit\.md` \(D-278\)/);
     expect(folded(def('build-guide-verifier').body)).toMatch(/Write only `<buildFolder>\/reports\/V4-<n>\.md`/);
@@ -4404,7 +4404,7 @@ describe('AC-W109 (WU-141, D-478, D-479, D-489, D-491): the research docs and th
   });
 
   it("R1b.md writes the skeleton file with §5's draft call, as the step's last act on a damage pass, after the verdict file", () => {
-    expect(r1bFlat).toContain(`\`mcp__pob2__${CALL}\``);
+    expect(r1bFlat).toContain(`\`mcp__ideal-umbrella__${CALL}\``);
     expect(r1bFlat).toContain(`\`${FILE}\``);
     expect(r1bFlat).toMatch(/10\. \*\*The skeleton file\*\* \(D-479\), the step's last act, only when the last compile passed the damage check \(`verdict\.damage: "pass"`\): once the verdict file is written, call/);
     expect(r1b.indexOf('10. **The skeleton file**')).toBeGreaterThan(r1b.indexOf('9. **The verdict file**'));
@@ -4487,8 +4487,8 @@ describe('AC-W109 (WU-141, D-478, D-479, D-489, D-491): the research docs and th
 
 // ---------------------------------------------------------------------------------------------------
 // AC-W112 (WU-143, amendment 14: D-478…D-489, D-494; risks R-81 to R-83): the gate, route and guide docs. The forms
-// are read from the amendment where it states them, and the docs' examples run through pob2-run-log, pob2-check-run,
-// pob2-render-audit and pob2-render-notes on copies of the revision-14 fixture run (`tests/fixtures/pipeline/run-a14`).
+// are read from the amendment where it states them, and the docs' examples run through ideal-umbrella-run-log, ideal-umbrella-check-run,
+// ideal-umbrella-render-audit and ideal-umbrella-render-notes on copies of the revision-14 fixture run (`tests/fixtures/pipeline/run-a14`).
 // ---------------------------------------------------------------------------------------------------
 
 describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs carry amendment 14', () => {
@@ -4593,8 +4593,8 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     });
     return dir;
   };
-  /** A doc's run-log examples, `pob2-run-log <runFolder> <kind> - <<'JSON'`, each its kind and entry. */
-  const examples = (raw: string) => [...raw.matchAll(/pob2-run-log <runFolder> ([\w-]+) - <<'JSON'\n\s*(\{.*\})\n\s*JSON/g)].map((m) => ({ kind: m[1], json: m[2] }));
+  /** A doc's run-log examples, `ideal-umbrella-run-log <runFolder> <kind> - <<'JSON'`, each its kind and entry. */
+  const examples = (raw: string) => [...raw.matchAll(/ideal-umbrella-run-log <runFolder> ([\w-]+) - <<'JSON'\n\s*(\{.*\})\n\s*JSON/g)].map((m) => ({ kind: m[1], json: m[2] }));
   const example = (raw: string, kind: string, has: string) => {
     const e = examples(raw).find((x) => x.kind === kind && x.json.includes(has));
     if (!e) throw new Error(`no ${kind} example holding ${has}`);
@@ -4632,8 +4632,8 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     }).toEqual({ design: true, final: true });
   });
 
-  it('SKILL.md routes the answer change: answer-change, W1 cancelled, pob2-render-audit --withdraw, then the claims pass', () => {
-    expect(SKILL).toMatch(/\*\*An answer change\*\* \(D-480\): after F1's pass on `accept` and before W1's entry, the user may take the file only: log `answer-change`, a W1 still running `cancelled`, run `pob2-render-audit <runFolder> --withdraw <id>`, then the claims pass/);
+  it('SKILL.md routes the answer change: answer-change, W1 cancelled, ideal-umbrella-render-audit --withdraw, then the claims pass', () => {
+    expect(SKILL).toMatch(/\*\*An answer change\*\* \(D-480\): after F1's pass on `accept` and before W1's entry, the user may take the file only: log `answer-change`, a W1 still running `cancelled`, run `ideal-umbrella-render-audit <runFolder> --withdraw <id>`, then the claims pass/);
   });
 
   it("SKILL.md records R1b's skeleton as skeletonFile and removes a picked card's skeleton at its build's first draft", () => {
@@ -4649,7 +4649,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
 
   it("SKILL.md writes the notes after step 14 (a guide build's) and after the claims steps (a file-only build's)", () => {
     expect({
-      guide: /\*\*Step 14, known issues\*\* .* Then \*\*the notes\*\* \(D-487\), every cycle: `pob2-render-notes <runFolder> --build <id>`, then `mcp__pob2__compile_plan \{plan_path, notes_path: "<runFolderRel>\/<buildFolder>\/notes\.txt"\}`/.test(SKILL),
+      guide: /\*\*Step 14, known issues\*\* .* Then \*\*the notes\*\* \(D-487\), every cycle: `ideal-umbrella-render-notes <runFolder> --build <id>`, then `mcp__ideal-umbrella__compile_plan \{plan_path, notes_path: "<runFolderRel>\/<buildFolder>\/notes\.txt"\}`/.test(SKILL),
       fileOnly: /\*\*The claims pass\*\* .* then it ends `file-only`\. Held to amendment 14, it ends after its notes \(D-487\): W1 with `scope: "notes"`, then the `notes_path` write/.test(SKILL),
     }).toEqual({ guide: true, fileOnly: true });
   });
@@ -4668,8 +4668,8 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
   });
 
   it("SKILL.md's tools hold read_back, adopt, notes_path and a skeleton's remove_draft, each with no engine", () => {
-    const tools = bullet(SKILL, '- **Your pob2 tools**');
-    expect({ engineFree: tools.includes("`mcp__pob2__compile_plan`'s engine-free calls"), readBack: tools.includes(`\`${READ_BACK}\``), adopt: tools.includes(`\`${ADOPT}\``), notes: tools.includes(`\`${NOTES}\`, the notes`), skeleton: tools.includes("`remove_draft`, a picked card's skeleton") }).toEqual({ engineFree: true, readBack: true, adopt: true, notes: true, skeleton: true });
+    const tools = bullet(SKILL, '- **Your ideal-umbrella tools**');
+    expect({ engineFree: tools.includes("`mcp__ideal-umbrella__compile_plan`'s engine-free calls"), readBack: tools.includes(`\`${READ_BACK}\``), adopt: tools.includes(`\`${ADOPT}\``), notes: tools.includes(`\`${NOTES}\`, the notes`), skeleton: tools.includes("`remove_draft`, a picked card's skeleton") }).toEqual({ engineFree: true, readBack: true, adopt: true, notes: true, skeleton: true });
   });
 
   it("SKILL.md's reads hold readback.json", () => {
@@ -4677,13 +4677,13 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
   });
 
   // Amendment 15 (WU-146, D-501): the runner's Bash list moved with the shared rules to runner-rules.md.
-  it("the runner's Bash runs pob2-render-notes and pob2-render-audit --withdraw, each a script that takes that call", () => {
+  it("the runner's Bash runs ideal-umbrella-render-notes and ideal-umbrella-render-audit --withdraw, each a script that takes that call", () => {
     const bash = bullet(folded(fs.readFileSync(RUNNER_RULES_MD, 'utf8')), '- **Your Bash reads');
     const notes = run('render-notes.mjs', []);
     const audit = run('render-audit.mjs', []);
     expect({
-      notes: bash.includes('`pob2-render-notes <runFolder> --build <id>` (D-487)'),
-      withdraw: bash.includes('`pob2-render-audit <runFolder> --withdraw <id>` (D-480)'),
+      notes: bash.includes('`ideal-umbrella-render-notes <runFolder> --build <id>` (D-487)'),
+      withdraw: bash.includes('`ideal-umbrella-render-audit <runFolder> --withdraw <id>` (D-480)'),
       notesUsage: /usage: node render-notes\.mjs <runFolder> --build <card id>/.test(notes.stderr),
       withdrawUsage: /--withdraw <card id>/.test(audit.stderr),
     }).toEqual({ notes: true, withdraw: true, notesUsage: true, withdrawUsage: true });
@@ -4715,7 +4715,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     }).toEqual({ brainstorm: true, verification: true, design: true, final: true });
   });
 
-  it("checkpoints.md's accept asks the two questions, and its design example, an accept with scaling: true, is one pob2-run-log takes", () => {
+  it("checkpoints.md's accept asks the two questions, and its design example, an accept with scaling: true, is one ideal-umbrella-run-log takes", () => {
     const dir = cut(11, 2, 3, { status: 'designing', guide: null, pobFile: null });
     const e = example(GATES_RAW, 'checkpoint', '"scaling": true');
     const r = run('run-log.mjs', [dir, 'checkpoint', '-'], e.json);
@@ -4736,7 +4736,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     }).toEqual({ literal: true, condition: true, lines: true, finding: true });
   });
 
-  it("checkpoints.md's ask example follows a departure as pob2-run-log and pob2-check-run take it", () => {
+  it("checkpoints.md's ask example follows a departure as ideal-umbrella-run-log and ideal-umbrella-check-run take it", () => {
     /** run-a14 at its D1-build, which departs from the user's words; the ask (or none), then D1-tree, the next step. */
     const departed = (ask: boolean) => {
       const dir = cut(8, 2, 2, { status: 'designing', guide: null, pobFile: null });
@@ -4774,10 +4774,10 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
   it('R-83: checkpoints.md reads back against the server\'s copy, names the visit, and adopts only on the yes, reading back again after another edit', () => {
     const rb = folded(GATES_RAW.slice(GATES_RAW.indexOf("## Reading back the user's edits (D-479)"), GATES_RAW.indexOf("## The user's words, the request lines")));
     expect({
-      call: rb.includes(`\`mcp__pob2__compile_plan {plan_path, ${READ_BACK}: "<the file, as its line gave it>"}\``),
+      call: rb.includes(`\`mcp__ideal-umbrella__compile_plan {plan_path, ${READ_BACK}: "<the file, as its line gave it>"}\``),
       refused: rb.includes('A refusal, "the file was written again since", means the user edited a file the pipeline wrote over since'),
       visit: rb.includes("Say which visit's file you read them against"),
-      adopt: rb.includes(`**On the yes, adopt it at once**: \`mcp__pob2__compile_plan {plan_path, ${ADOPT}: "<the file>"}\``) && rb.includes('read it back again and ask again before you adopt'),
+      adopt: rb.includes(`**On the yes, adopt it at once**: \`mcp__ideal-umbrella__compile_plan {plan_path, ${ADOPT}: "<the file>"}\``) && rb.includes('read it back again and ask again before you adopt'),
       route: rb.includes('**one item changed**, the one-item swap') && rb.includes('**a tree change only**, D1-tree; **anything else**, the full chain from D1-build'),
     }).toEqual({ call: true, refused: true, visit: true, adopt: true, route: true });
   });
@@ -4786,7 +4786,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     const dir = cut(12, 3, 3, { status: 'writing', guide: null });
     const change = run('run-log.mjs', [dir, 'answer-change', '-'], example(GATES_RAW, 'answer-change', '"to": "accept:file"').json);
     const cancelled = run('run-log.mjs', [dir, 'stage', '-'], example(GATES_RAW, 'stage', '"outcome": "cancelled"').json);
-    const cmd = spec(GATES, /`pob2-(render-audit) <runFolder> (--withdraw) <id>`/, 'the withdrawal');
+    const cmd = spec(GATES, /`ideal-umbrella-(render-audit) <runFolder> (--withdraw) <id>`/, 'the withdrawal');
     const withdrawn = run(`${cmd[1]}.mjs`, [dir, cmd[2], ID]);
     expect({ change: change.code, cancelled: cancelled.code, withdrawn: withdrawn.code, left: ['audit.md', 'guide.md'].filter((f) => fs.existsSync(path.join(dir, BUILD, f))) }).toEqual({ change: 0, cancelled: 0, withdrawn: 0, left: [] });
   });
@@ -4829,7 +4829,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     expect(FIX).toMatch(/\*\*A refusal\*\* \(the final file changed on disk since the server wrote it: the user saved it in PoB, R-81\) writes nothing: tell the user, and leave it/);
   });
 
-  it("offline-and-test.md says a test accept is the guide and carries scaling, and its test config with that answer is one pob2-run-log takes", () => {
+  it("offline-and-test.md says a test accept is the guide and carries scaling, and its test config with that answer is one ideal-umbrella-run-log takes", () => {
     const [, entry] = spec(OFFLINE, /The late endgame scaling answer\*\* \(D-486\) rides on a design entry's object, `(\{[^`]+\})`/, 'the scaling entry');
     const cfg = JSON.parse(/## The test config[\s\S]*?```json\n([\s\S]*?)\n```/.exec(OFFLINE_RAW)![1]) as Json;
     cfg.answers.design = [JSON.parse(entry)];
@@ -4840,7 +4840,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
 
   // F1, W1, V4
 
-  it("F1.md records draftRemoved, which pob2-check-run takes, and makes the links call after the final write", () => {
+  it("F1.md records draftRemoved, which ideal-umbrella-check-run takes, and makes the links call after the final write", () => {
     const verdict = JSON.parse(/## Writes[\s\S]*?```json\n([\s\S]*?)\n```/.exec(F1_RAW)![1]) as Json;
     const dir = copyRun();
     editJson(dir, `reports/gates/F1-${ID}-a1.json`, (g) => {
@@ -4850,11 +4850,11 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     expect({
       removed: typeof verdict.draftRemoved,
       checker: run('check-run.mjs', [dir]).stderr,
-      links: F1.includes(`7. **The trade links** (D-488), F1's second call, only after the final file is written: \`mcp__pob2__compile_plan ${LINKS_CALL.replace('{plan_path', '{plan_path: "<plan>"')}\``) && F1.includes(`its reply is \`${LINKS_REPLY}\``),
+      links: F1.includes(`7. **The trade links** (D-488), F1's second call, only after the final file is written: \`mcp__ideal-umbrella__compile_plan ${LINKS_CALL.replace('{plan_path', '{plan_path: "<plan>"')}\``) && F1.includes(`its reply is \`${LINKS_REPLY}\``),
     }).toEqual({ removed: 'string', checker: '', links: true });
   });
 
-  it('W1.md has the notes scope, writing notes.txt alone in Appendix A\'s form and sections, the heading colour pob2-render-notes uses', () => {
+  it('W1.md has the notes scope, writing notes.txt alone in Appendix A\'s form and sections, the heading colour ideal-umbrella-render-notes uses', () => {
     const notes = folded(W1_RAW.slice(W1_RAW.indexOf('## The notes (`scope: "notes"`, D-487)'), W1_RAW.indexOf('## The campaign mode (D-415)')));
     const order = ['**How to play**', '**When to switch**', '**Late endgame scaling**', '**Trade links**', '**Open findings**'].map((s) => notes.indexOf(s));
     const colour = /export const HEADING_COLOUR = '([^']+)';/.exec(fs.readFileSync(path.join(SCRIPTS, 'render-notes.mjs'), 'utf8'))![1];
@@ -4886,7 +4886,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     }).toEqual({ rule: true, yes: [], no: 1 });
   });
 
-  it("W1.md and both templates give the link block with its copy line, which pob2-render-notes turns into the notes' Trade links", () => {
+  it("W1.md and both templates give the link block with its copy line, which ideal-umbrella-render-notes turns into the notes' Trade links", () => {
     const dir = copyRun();
     const url = 'https://www.pathofexile.com/trade2/search/poe2/Standard?q=%7B%22query%22%3A%7B%7D%7D';
     fs.writeFileSync(path.join(dir, BUILD, 'trade-links.json'), JSON.stringify([{ stage: 'b', slot: 'Weapon 1', url, ids: 'checked' }]));
@@ -4959,7 +4959,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
       links: def.includes(`F1's second call, \`${LINKS_CALL}\` after its final write (D-488)`),
       scopes: def.includes('with `scope: "swap"`, a one-item swap (D-481), and with `scope: "scaling"`, the late endgame scaling pass (D-486)'),
       noTrade: def.includes('**D1-tree makes no trade call** (D-490), stop or no stop'),
-      linkOnly: def.includes('`mcp__pob2__find_upgrades {slot, link_only: true}` alone stays allowed, since it sends no request'),
+      linkOnly: def.includes('`mcp__ideal-umbrella__find_upgrades {slot, link_only: true}` alone stays allowed, since it sends no request'),
     }).toEqual({ skeleton: true, links: true, scopes: true, noTrade: true, linkOnly: true });
   });
 
@@ -4967,7 +4967,7 @@ describe('AC-W112 (WU-143, D-478…D-489, D-494): the gate, route and guide docs
     expect(agent('build-guide-writer')).toMatch(/or, with the header's `scope: "notes"` \(D-487\), `<buildFolder>\/notes\.txt` alone: a file-only build's PoB notes/);
   });
 
-  it("checkpoints.md counts an ask's visit over the run, so a second build's first ask is the run's next, as pob2-run-log takes it", () => {
+  it("checkpoints.md counts an ask's visit over the run, so a second build's first ask is the run's next, as ideal-umbrella-run-log takes it", () => {
     const dir = copyRun();
     editJson(dir, 'run-log.json', (l) => {
       l.builds.push({ id: 'r1-a-1', roll: l.builds[0].roll, status: 'designing', folder: 'builds/r1-a-1', guide: null, pobFile: null, draftFile: null });

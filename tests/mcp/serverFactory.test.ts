@@ -43,11 +43,11 @@ describe('server factory (C-7)', () => {
       throw new Error('spawn mock: no processes');
     });
     // Private dirs, so concurrent test files cannot touch them.
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-ac-f10-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-ac-f10-'));
     const pobDirectory = path.join(tmp, 'builds');
     fs.mkdirSync(pobDirectory);
     fs.copyFileSync(path.join(process.env.POB_DIRECTORY!, 'grenadator.xml'), path.join(pobDirectory, 'grenadator.xml'));
-    const stateDir = path.join(tmp, 'state', 'pob2-mcp');
+    const stateDir = path.join(tmp, 'state', 'ideal-umbrella');
     const before = { builds: listing(pobDirectory), state: listing(stateDir) };
 
     const t0 = performance.now();
@@ -88,7 +88,7 @@ describe('server factory (C-7)', () => {
       version: '0.0.0',
       env: { ...process.env },
       pobDirectory: process.env.POB_DIRECTORY!,
-      stateDir: path.join(process.env.XDG_STATE_HOME!, 'pob2-mcp'),
+      stateDir: path.join(process.env.XDG_STATE_HOME!, 'ideal-umbrella'),
       guidesDirectory: process.env.POB_GUIDES_DIRECTORY!,
       fetch: globalThis.fetch,
       spawn: jest.fn() as unknown as typeof import('child_process').spawn,
@@ -99,10 +99,10 @@ describe('server factory (C-7)', () => {
     expect(counts()).toEqual(before);
   });
 
-  it('AC-F15: server info is {name: "pob2-mcp-server", version: package.json version}; every description is <= 2048 chars', async () => {
+  it('AC-F15: server info is {name: "ideal-umbrella", version: package.json version}; every description is <= 2048 chars', async () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8')) as { version: string };
     server = await startTestServer();
-    expect(server.client.getServerVersion()).toEqual({ name: 'pob2-mcp-server', version: pkg.version });
+    expect(server.client.getServerVersion()).toEqual({ name: 'ideal-umbrella', version: pkg.version });
 
     const { tools } = await server.client.listTools();
     const tooLong = tools

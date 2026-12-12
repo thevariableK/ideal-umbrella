@@ -4,13 +4,13 @@
  *
  * - AC-W117: run from a temporary folder outside the repository, with `bin/` and the folder of the Node running the test
  *   first on `PATH`, each of the four commands gives the output and exit code `node` on its script gives from the
- *   repository root: `pob2-check-run` on a passing and a failing fixture, `pob2-run-log <copy> display <gate>`,
- *   `pob2-render-audit <copy> --build <id>`, `pob2-render-notes <copy> --build <id>`; and `pob2-check-run` through a
+ *   repository root: `ideal-umbrella-check-run` on a passing and a failing fixture, `ideal-umbrella-run-log <copy> display <gate>`,
+ *   `ideal-umbrella-render-audit <copy> --build <id>`, `ideal-umbrella-render-notes <copy> --build <id>`; and `ideal-umbrella-check-run` through a
  *   symbolic link to the `bin/` folder gives the same result.
  * - AC-W118: old runs resume. A copy of the revision-14 fixture run (schema 4, `skillRevision` 14) resumes with
- *   `pob2-run-log <copy> resume '{"noNinja": true}'` and then passes the checker; the log's `skillRevision` stays 14
+ *   `ideal-umbrella-run-log <copy> resume '{"noNinja": true}'` and then passes the checker; the log's `skillRevision` stays 14
  *   (until amendment 16's M-29, whose revision 15 a resume stamps with its boundary, D-507).
- * - AC-W119 (unit part): `scripts/run-usage.mjs` names a step the same for `pob2:build-guide-coordinator` as for
+ * - AC-W119 (unit part): `scripts/run-usage.mjs` names a step the same for `ideal-umbrella:build-guide-coordinator` as for
  *   `build-guide-coordinator`.
  * - AC-W120 (unit part): the data builders at `skills/game-knowledge/scripts/`: `rules-index.mjs check` passes on
  *   `data/rules/`, and the digest and the monster table they write from the fixture pages name their new paths.
@@ -82,79 +82,79 @@ function failingRun(): string {
 }
 
 describe('AC-W117 (WU-145, D-499): each bin/ command gives what node on its script gives', () => {
-  it('pob2-check-run on a passing and a failing fixture', () => {
-    const pass = viaBin('pob2-check-run', [RUN_A14]);
+  it('ideal-umbrella-check-run on a passing and a failing fixture', () => {
+    const pass = viaBin('ideal-umbrella-check-run', [RUN_A14]);
     expect(pass).toEqual({ code: 0, stdout: `check-run: ok: ${RUN_A14}\n`, stderr: '' });
     expect(pass).toEqual(viaNode(path.join(SCRIPTS, 'check-run.mjs'), [RUN_A14]));
     const failing = failingRun();
-    const fail = viaBin('pob2-check-run', [failing]);
+    const fail = viaBin('ideal-umbrella-check-run', [failing]);
     expect(fail.code).toBe(1);
     expect(fail.stderr).toMatch(/^check-run: \[run-log\] run-log\.json status: is "bogus"/);
     expect(fail).toEqual(viaNode(path.join(SCRIPTS, 'check-run.mjs'), [failing]));
   });
 
-  it('pob2-run-log <copy> display <gate>', () => {
+  it('ideal-umbrella-run-log <copy> display <gate>', () => {
     const [a, b] = [copyOf(RUN_A14), copyOf(RUN_A14)];
-    const viaCommand = asCopy(viaBin('pob2-run-log', [a, 'display', 'final', '--build', BUILD]), a);
+    const viaCommand = asCopy(viaBin('ideal-umbrella-run-log', [a, 'display', 'final', '--build', BUILD]), a);
     expect(viaCommand.code).toBe(0);
     expect(viaCommand.stdout).toMatch(/^## The final gate, visit \d+\n/);
     expect(viaCommand).toEqual(asCopy(viaNode(path.join(SCRIPTS, 'run-log.mjs'), [b, 'display', 'final', '--build', BUILD]), b));
   });
 
-  it('pob2-render-audit <copy> --build <id>', () => {
+  it('ideal-umbrella-render-audit <copy> --build <id>', () => {
     const [a, b] = [copyOf(RUN_A14), copyOf(RUN_A14)];
-    const viaCommand = asCopy(viaBin('pob2-render-audit', [a, '--build', BUILD]), a);
+    const viaCommand = asCopy(viaBin('ideal-umbrella-render-audit', [a, '--build', BUILD]), a);
     expect(viaCommand).toEqual({ code: 0, stdout: expect.stringMatching(/^render-audit: wrote builds\/r1-a-2\/audit\.md from /), stderr: '' });
     expect(viaCommand).toEqual(asCopy(viaNode(path.join(SCRIPTS, 'render-audit.mjs'), [b, '--build', BUILD]), b));
     const audit = (dir: string) => fs.readFileSync(path.join(dir, 'builds', BUILD, 'audit.md'), 'utf8');
     expect(audit(a)).toBe(audit(b));
   });
 
-  it('pob2-render-notes <copy> --build <id>', () => {
+  it('ideal-umbrella-render-notes <copy> --build <id>', () => {
     const [a, b] = [copyOf(RUN_A14), copyOf(RUN_A14)];
-    const viaCommand = asCopy(viaBin('pob2-render-notes', [a, '--build', BUILD]), a);
+    const viaCommand = asCopy(viaBin('ideal-umbrella-render-notes', [a, '--build', BUILD]), a);
     expect(viaCommand).toEqual({ code: 0, stdout: expect.stringMatching(/^render-notes: wrote builds\/r1-a-2\/notes\.txt /), stderr: '' });
     expect(viaCommand).toEqual(asCopy(viaNode(path.join(SCRIPTS, 'render-notes.mjs'), [b, '--build', BUILD]), b));
     const notes = (dir: string) => fs.readFileSync(path.join(dir, 'builds', BUILD, 'notes.txt'), 'utf8');
     expect(notes(a)).toBe(notes(b));
   });
 
-  it('pob2-check-run through a symbolic link to the bin/ folder gives the same result', () => {
+  it('ideal-umbrella-check-run through a symbolic link to the bin/ folder gives the same result', () => {
     const link = path.join(TMP, 'linked-bin');
     fs.symlinkSync(BIN, link);
     expect(fs.realpathSync(link)).toBe(fs.realpathSync(BIN));
-    expect(viaBin('pob2-check-run', [RUN_A14], link)).toEqual(viaNode(path.join(SCRIPTS, 'check-run.mjs'), [RUN_A14]));
+    expect(viaBin('ideal-umbrella-check-run', [RUN_A14], link)).toEqual(viaNode(path.join(SCRIPTS, 'check-run.mjs'), [RUN_A14]));
     const failing = failingRun();
-    expect(viaBin('pob2-check-run', [failing], link)).toEqual(viaNode(path.join(SCRIPTS, 'check-run.mjs'), [failing]));
+    expect(viaBin('ideal-umbrella-check-run', [failing], link)).toEqual(viaNode(path.join(SCRIPTS, 'check-run.mjs'), [failing]));
   });
 });
 
 describe("AC-W117 (WU-145, D-500): the checker's messages name the bin/ commands, with the arguments they take", () => {
-  it('a schema-4 run missing a display and its audit.md is told the pob2-run-log and pob2-render-audit command lines, and the render named fixes its part', () => {
+  it('a schema-4 run missing a display and its audit.md is told the ideal-umbrella-run-log and ideal-umbrella-render-audit command lines, and the render named fixes its part', () => {
     const dir = copyOf(RUN_A14);
     const log = readLog(dir);
     log.displays = (log.displays as Json[]).filter((d) => d.checkpoint !== 'design');
     fs.writeFileSync(path.join(dir, 'run-log.json'), `${JSON.stringify(log, null, 2)}\n`);
     fs.rmSync(path.join(dir, 'builds', BUILD, 'audit.md'));
-    const r = viaBin('pob2-check-run', [dir]);
+    const r = viaBin('ideal-umbrella-check-run', [dir]);
     expect(r.code).toBe(1);
-    expect(r.stderr).toContain(`every gate visit prints its display first, pob2-run-log <runFolder> display design --build ${BUILD}, and only then logs its answer (D-367)`);
-    const audit = /the runner renders it with (pob2-render-audit <runFolder> --build \S+) before W1/.exec(r.stderr);
-    expect(audit?.[1]).toBe(`pob2-render-audit <runFolder> --build ${BUILD}`);
+    expect(r.stderr).toContain(`every gate visit prints its display first, ideal-umbrella-run-log <runFolder> display design --build ${BUILD}, and only then logs its answer (D-367)`);
+    const audit = /the runner renders it with (ideal-umbrella-render-audit <runFolder> --build \S+) before W1/.exec(r.stderr);
+    expect(audit?.[1]).toBe(`ideal-umbrella-render-audit <runFolder> --build ${BUILD}`);
     expect(r.stderr).not.toMatch(/(?:check-run|run-log|render-audit|render-notes)\.mjs/);
     // The command line, as named, run with the run folder for <runFolder>, renders the file the checker missed.
     const [command, ...args] = audit![1].split(' ').map((a) => (a === '<runFolder>' ? dir : a));
     expect(viaBin(command, args).code).toBe(0);
-    expect(viaBin('pob2-check-run', [dir]).stderr).not.toContain('[audit-sections]');
+    expect(viaBin('ideal-umbrella-check-run', [dir]).stderr).not.toContain('[audit-sections]');
   });
 });
 
 describe("AC-W117 (WU-145, D-500): the render's withdrawal refusal names the bin/ command", () => {
-  it("pob2-render-audit <copy> --withdraw <id> on a build with no answer change names pob2-run-log <runFolder> answer-change '<json>', and node on the script says the same", () => {
+  it("ideal-umbrella-render-audit <copy> --withdraw <id> on a build with no answer change names ideal-umbrella-run-log <runFolder> answer-change '<json>', and node on the script says the same", () => {
     const [a, b] = [copyOf(RUN_A14), copyOf(RUN_A14)];
     expect(readLog(a).answerChanges ?? []).toEqual([]);
-    const refusal = `render-audit: withdraw refused: ${BUILD} has no answer change; --withdraw removes the guide route's files of a build whose design gate's accept changed to the PoB file only after F1 (pob2-run-log <runFolder> answer-change '<json>', D-480)\n`;
-    expect(viaBin('pob2-render-audit', [a, '--withdraw', BUILD])).toEqual({ code: 1, stdout: '', stderr: refusal });
+    const refusal = `render-audit: withdraw refused: ${BUILD} has no answer change; --withdraw removes the guide route's files of a build whose design gate's accept changed to the PoB file only after F1 (ideal-umbrella-run-log <runFolder> answer-change '<json>', D-480)\n`;
+    expect(viaBin('ideal-umbrella-render-audit', [a, '--withdraw', BUILD])).toEqual({ code: 1, stdout: '', stderr: refusal });
     expect(viaNode(path.join(SCRIPTS, 'render-audit.mjs'), [b, '--withdraw', BUILD])).toEqual({ code: 1, stdout: '', stderr: refusal });
   });
 });
@@ -162,19 +162,19 @@ describe("AC-W117 (WU-145, D-500): the render's withdrawal refusal names the bin
 describe('AC-W118 (WU-145, D-500): an old run resumes unchanged', () => {
   // Amendment 16's M-29 (WU-151, §24, D-507): skill revision 15, so the resume stamps 15 with its boundary and prints
   // the running leagues' digests; the old run still passes.
-  it("a copy of the revision-14 fixture resumes with pob2-run-log, then passes the checker; its skillRevision becomes 16 (amendment 16's M-30)", () => {
+  it("a copy of the revision-14 fixture resumes with ideal-umbrella-run-log, then passes the checker; its skillRevision becomes 16 (amendment 16's M-30)", () => {
     const dir = copyOf(RUN_A14);
     expect(readLog(dir)).toMatchObject({ schemaVersion: 4, skillRevision: 14, status: 'completed' });
     const stages = readLog(dir).stages.length;
-    expect(viaBin('pob2-run-log', [dir, 'resume', '{"noNinja": true}'])).toEqual({ code: 0, stdout: `run-log: wrote resumes[0], status running, skillRevision 16 from stages[${stages}] (the rules of revisions 15 and 16)\n${digestReport(REPO, TEST_NOW_MS)}`, stderr: '' });
-    expect(viaBin('pob2-check-run', [dir])).toEqual({ code: 0, stdout: `check-run: ok: ${dir}\n`, stderr: '' });
+    expect(viaBin('ideal-umbrella-run-log', [dir, 'resume', '{"noNinja": true}'])).toEqual({ code: 0, stdout: `run-log: wrote resumes[0], status running, skillRevision 16 from stages[${stages}] (the rules of revisions 15 and 16)\n${digestReport(REPO, TEST_NOW_MS)}`, stderr: '' });
+    expect(viaBin('ideal-umbrella-check-run', [dir])).toEqual({ code: 0, stdout: `check-run: ok: ${dir}\n`, stderr: '' });
     const log = readLog(dir);
     expect(log).toMatchObject({ schemaVersion: 4, skillRevision: 16, status: 'running', noNinja: true });
     expect(log.resumes).toEqual([expect.objectContaining({ noNinja: true })]);
   });
 });
 
-describe('AC-W119 (WU-145, D-499): run-usage.mjs reads a pob2: agent type as the bare one', () => {
+describe('AC-W119 (WU-145, D-499): run-usage.mjs reads an ideal-umbrella: agent type as the bare one', () => {
   /** One session: the runner's request, and a subagent whose prompt has no stage marker, so its type names its step. */
   function session(agentType: string): Json[] {
     const dir = path.join(TMP, `usage-${++copies}`);
@@ -197,9 +197,9 @@ describe('AC-W119 (WU-145, D-499): run-usage.mjs reads a pob2: agent type as the
 
   it('names the step coordinator for both, and keeps any other type as it was', () => {
     const kind = (agents: Json[]) => agents.find((a) => a.description === 'Q brainstorm 1')?.kind;
-    expect(kind(session('pob2:build-guide-coordinator'))).toBe('coordinator');
+    expect(kind(session('ideal-umbrella:build-guide-coordinator'))).toBe('coordinator');
     expect(kind(session('build-guide-coordinator'))).toBe('coordinator');
-    expect(kind(session('pob2:build-guide-researcher'))).toBe(kind(session('build-guide-researcher')));
+    expect(kind(session('ideal-umbrella:build-guide-researcher'))).toBe(kind(session('build-guide-researcher')));
     expect(kind(session('general-purpose'))).toBe('general-purpose');
   });
 });

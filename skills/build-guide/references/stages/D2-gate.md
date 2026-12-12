@@ -26,14 +26,14 @@ D2 as findings.
   saved that one in PoB since, and the write ledger would refuse a rewrite (D-211). A later fix round or revision of
   the full build rewrites the campaign file, under the ledger. Use the name as given: never pick another.
 - **Read:** nothing before the compile: you compile `plan.json` by its path and judge only what the compile
-  reports. After each compile, `mcp__pob2__compile_plan`'s text: each stage's line with its V1 and V2 verdict,
+  reports. After each compile, `mcp__ideal-umbrella__compile_plan`'s text: each stage's line with its V1 and V2 verdict,
   and every V1 and V2 finding up to 200; when a line says how many more, Grep `compile-record.json`'s
   `stages.<id>.v1.findings` and `stages.<id>.v2.findings` for them. Never Read the record whole. The verdict
   file's form is under "Writes" below.
 
 ## Work
 
-1. **The check.** Compile the whole plan measure-only: `mcp__pob2__compile_plan {plan_path:
+1. **The check.** Compile the whole plan measure-only: `mcp__ideal-umbrella__compile_plan {plan_path:
    "<plan>", measure_only: true}`, with no `stages`. A compile error is part `compiled`
    failing (code `compile-error`, the error line as the message, the plan stage it names as `stage`); then
    `v1` and `v2` are `unverified`, and you write the verdict file.
@@ -42,7 +42,7 @@ D2 as findings.
    with any finding is `fail`. One equal to a finding in the header's `accepted` (same plan stage, part and
    code) is reported with `"accepted": true`, and fails no part.
 3. **The final compile**, only when the compile, V1 and V2 pass (accepted findings aside): call
-   `mcp__pob2__compile_plan {plan_path: "<plan>", build_name: "<the header's buildName>", first_free: true}`
+   `mcp__ideal-umbrella__compile_plan {plan_path: "<plan>", build_name: "<the header's buildName>", first_free: true}`
    exactly once when the header's `firstFree` is true (the campaign's first write), else without `first_free`:
    the whole plan, not measure-only. With `first_free` the server cleans the name and writes the first free of
    `<name> (campaign).xml`, `<name> <run date> (campaign).xml` and `<name> <run date> <k> (campaign).xml`; its
@@ -54,9 +54,9 @@ D2 as findings.
    `final-compile`, the error lines verbatim. Never retry it, never pick another `build_name`, and never work
    around it. On success, the new record's `v1` and `v2` verdicts over every stage are the verdict's, as in
    step 2.
-5. **A refused call** (D-421): when the permission system refuses `mcp__pob2__compile_plan`, part `compiled` is
+5. **A refused call** (D-421): when the permission system refuses `mcp__ideal-umbrella__compile_plan`, part `compiled` is
    `unverified` with code `tool-refused` and every other part `unverified`; write the verdict file, and return
-   `refused: mcp__pob2__compile_plan`. It isn't a compile failure: the runner re-runs this step once the user
+   `refused: mcp__ideal-umbrella__compile_plan`. It isn't a compile failure: the runner re-runs this step once the user
    allowed the tool.
 
 ## Writes

@@ -84,7 +84,7 @@ gate findings' rows under Known issues; the runner fills that table at step 14.
 
 - Stage <id>: <each line of its record customModsWritten, in backticks, joined by ", ">, hand-calculated as custom modifiers for effects PoB doesn't model[, so its figures are estimates (D-296): only when the record marks the stage computedWithCustomMods].
 - Stage <id>: PoB warns "<each line of its record pobWarnings.kept>".
-[The record's consequences of the mcp__pob2__check_model_coverage flags the build rests on; "None." when it has neither.]
+[The record's consequences of the mcp__ideal-umbrella__check_model_coverage flags the build rests on; "None." when it has neither.]
 
 ## Inputs by confidence
 

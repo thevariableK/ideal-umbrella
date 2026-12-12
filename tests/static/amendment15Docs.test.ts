@@ -211,6 +211,6 @@ describe('AC-W128 (WU-149, D-504): the spine holds amendment 15 as built', () =>
     expect(sources).toContain('**Old paths to new**');
     expect(sources).toContain(`\`${[dot, 'skills', 'build-guide'].join('/')}/\` → \`skills/build-guide/\``);
     expect(sources).toContain(`\`${[dot, 'agents', 'build-guide'].join('/')}/<name>.md\` → \`agents/<name>.md\``);
-    expect(sources).toContain('`/build-guide` → `/pob2:build-guide`');
+    expect(sources).toContain('`/build-guide` → `/ideal-umbrella:build-guide`');
   });
 });

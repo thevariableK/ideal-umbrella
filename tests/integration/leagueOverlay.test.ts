@@ -242,7 +242,7 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay through the server, a sidec
     async () => {
       const made = await f.call('guide_run', { new_run: 'overlay-check' });
       expect(made.text.split('\n')).toContain(`leagueFolder: ${league}`);
-      // It exists once named, so pob2-league-digest --running, which writes only an existing league folder, can.
+      // It exists once named, so ideal-umbrella-league-digest --running, which writes only an existing league folder, can.
       expect(fs.statSync(league).isDirectory()).toBe(true);
       // Before any sidecar: the engine starts with none, and the text's own rune line is what PoB measures.
       const before = await compile('overlay-before');

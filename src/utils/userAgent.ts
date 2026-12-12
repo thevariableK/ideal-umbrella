@@ -2,7 +2,7 @@
  * The User-Agent (D-25), defined once.
  *
  * - Trade and poe.ninja requests send `<package.json name>/<package.json version>` (today
- *   `pob2-mcp-server/0.2.2`), with no contact, so no request identifies the user.
+ *   `ideal-umbrella/0.2.2`), with no contact, so no request identifies the user.
  * - Share-site fetches (pobb.in, pastebin) send `Mozilla/5.0 (compatible; <that constant>)`,
  *   because their bot filters block plain UAs (A-15).
  */

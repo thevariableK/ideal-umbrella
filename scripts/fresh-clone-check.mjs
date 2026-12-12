@@ -78,7 +78,7 @@ async function startServer(env) {
   transport.stderr?.on('data', (chunk) => {
     stderr += chunk.toString();
   });
-  const client = new Client({ name: 'pob2-mcp-fresh-clone-check', version: '0.0.0' });
+  const client = new Client({ name: 'ideal-umbrella-fresh-clone-check', version: '0.0.0' });
   await client.connect(transport);
   return {
     client,

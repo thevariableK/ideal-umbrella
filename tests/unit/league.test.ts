@@ -14,7 +14,7 @@ function clientFor(routes: FixtureRoute[]) {
     fetch: ff.fetch,
     credentials: () => ({ sessionId: null, source: null }),
     limiter: new RateLimiter(),
-    userAgent: 'pob2-mcp-server/test',
+    userAgent: 'ideal-umbrella/test',
   });
   return { client, calls: ff.calls };
 }

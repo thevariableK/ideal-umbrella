@@ -13,7 +13,7 @@ are "Claude Code subagents and MCP" and "Skill → saved workflow". The spike is
   agents can reach all session-connected MCP tools via ToolSearch", so they use the same connections.
 - **A subagent can get its own server.** A subagent definition can declare an MCP server inline. That
   starts a separate server subprocess for that agent, isolated from the session's server
-  (sub-agents.md). This has not been tried with pob2-mcp yet. It needs a probe before the design relies
+  (sub-agents.md). This has not been tried with ideal-umbrella yet. It needs a probe before the design relies
   on it.
 
 **Verdict: confirmed.** Agents that share the session's server contend for one loaded build. Row 30

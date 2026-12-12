@@ -96,7 +96,7 @@ function setup(
     return p;
   }) as typeof fetch;
   const credentials = opts.credentials ?? SESSION;
-  const trade = new TradeApiClient({ fetch: timedFetch, credentials, limiter: opts.limiter ?? new RateLimiter(), userAgent: 'pob2-mcp-server/test' });
+  const trade = new TradeApiClient({ fetch: timedFetch, credentials, limiter: opts.limiter ?? new RateLimiter(), userAgent: 'ideal-umbrella/test' });
   const { engine, generate } = fakeEngine();
   const start = Date.now();
   const progress: string[] = [];

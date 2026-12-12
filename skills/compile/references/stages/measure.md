@@ -1,7 +1,7 @@
 # measure: the character's measure, its callouts and the file card (`build-guide-coordinator`)
 
-A coordinator step of `/pob2:compile` (D-519, amendment 16 §15), and of a file run's first steps (§18): the plan
-`mcp__pob2__plan_from_build` read from the player's PoB file is the character as it is today, its items, groups and
+A coordinator step of `/ideal-umbrella:compile` (D-519, amendment 16 §15), and of a file run's first steps (§18): the plan
+`mcp__ideal-umbrella__plan_from_build` read from the player's PoB file is the character as it is today, its items, groups and
 tree jewels owned, with their exact rolls. You measure it under its own configuration, find what in that
 configuration seems wrong, ask nothing yourself, and write what the runner shows the user. You design nothing: the
 character stays as read, and you change nothing in the file's configuration (the user's answer 4: "Keep as set, but
@@ -14,12 +14,12 @@ call out anything that seems wrong to the user").
   "measure-only"` you do the whole step, and `writes` names the measure report (`<runFolder>/measure.md`), `plan.json`
   (the engagement alone) and, when the better round follows, `cards/file.md`. With `compile: "none"` you write the
   file card alone, from the plan, the record and the report the last measure left: the user asked for the better round
-  after the measure. In a file run (`/pob2:build-guide` from a PoB file, §18) `writes` also names `dossier.md`.
+  after the measure. In a file run (`/ideal-umbrella:build-guide` from a PoB file, §18) `writes` also names `dossier.md`.
 - **Prompt:** the user's words about the character, verbatim (that it is in the campaign; what it is for), and
   whether the better round follows.
 - **Read**, the independent calls in one response: `read.json` whole (what the reader left out, dropped, kept at
   another level, named legacy or unconfirmed; `grantedQuality`, `partyFilled`, `importLeague`); the read stage
-  through `mcp__pob2__guide_run {view: {plan: "<runFolderRel>/plan.json", stage: "<its id>"}}` (`f`, or its rung's
+  through `mcp__ideal-umbrella__guide_run {view: {plan: "<runFolderRel>/plan.json", stage: "<its id>"}}` (`f`, or its rung's
   id once placed): its `level`, `skills.groups`, `skills.main`, `items.slots`, `config.file` and `config.scenario`;
   `skills/build-guide/references/toughness-targets.json` and `skills/build-guide/references/boss-floor.json`; and
   `docs/build-guide/plan-reference.md`'s `skills.engagement` row (Grep `engagement`).
@@ -28,11 +28,11 @@ call out anything that seems wrong to the user").
 
 1. **The engagement** (D-441; a proceed-on, §30): write the read stage's `skills.engagement {kind, reason}` into
    `plan.json` with Edit, as D1-build takes it: how close the character stands while the main skill deals its damage,
-   `close` or `distance`, with the reason. By default, from the gem's tags (`mcp__pob2__lookup_game_data {mode: "gem"}`),
+   `close` or `distance`, with the reason. By default, from the gem's tags (`mcp__ideal-umbrella__lookup_game_data {mode: "gem"}`),
    a minion, totem, trap or mine, or a projectile that travels, is `distance`, and a strike, slam or area around the
    character `close`; the other kind only when the build plays otherwise, saying why. It picks the toughness target.
    Change nothing else in the plan.
-2. **The measure-only compile** of the read stage under its own configuration: `mcp__pob2__compile_plan {plan_path:
+2. **The measure-only compile** of the read stage under its own configuration: `mcp__ideal-umbrella__compile_plan {plan_path:
    "<runFolderRel>/plan.json", measure_only: true, measure_as: "non-budget"}`. It writes `config.file` as set, fills no
    reference hit on the stage, and gives it the passes a non-budget rung gets (the Pinnacle boss pass with the Arbiter
    read, the resisting and conditioned reads, the toughness read at that rung's reference hits), each putting the
@@ -48,7 +48,7 @@ call out anything that seems wrong to the user").
    each buff with its group and reservation, and for each buff the user might switch as needed, a proposed list of
    the groups switched off for it, the fewest buffs whose reservation makes room for it; beside them, the option to
    move a buff to the other weapon set. The runner asks it and passes the user's confirmed lists back to
-   `mcp__pob2__plan_from_build` as `buffs_on` (kept on), `buffs_swap` (moved to the other weapon set) and `switch_off`
+   `mcp__ideal-umbrella__plan_from_build` as `buffs_on` (kept on), `buffs_swap` (moved to the other weapon set) and `switch_off`
    (`{<switched buff's group>: [<its off groups>]}`, the coordinator's call at M-30, beside A.7's two): the buffs in
    neither list become switched as needed, `when: "as needed"`. Name groups by the plan's numbers, the file's
    (`read.json`'s `groups`) beside them.

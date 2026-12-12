@@ -6,7 +6,7 @@ their needs, and D1-tree spent their spare points and shortened their travel; yo
 price every slot, re-check D1-build's boss estimate and write the rest of the ledger and the claims, the needs',
 the ascendancy order's and the boss fall's among them, measure the trades the design gate shows, and read the plan
 and the record through
-`mcp__pob2__guide_run`'s views, never whole. A fresh D1 gate step (`skills/build-guide/references/stages/D1-gate.md`) then checks the plan. In a revision-14
+`mcp__ideal-umbrella__guide_run`'s views, never whole. A fresh D1 gate step (`skills/build-guide/references/stages/D1-gate.md`) then checks the plan. In a revision-14
 run two narrower jobs come to you by the header's `scope` (D-481, D-486): a one-item swap (`swap`) and the late endgame
 scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope").
 
@@ -43,11 +43,11 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
   stage (D-396); and its `lever unpulled:` and `override:` lines, each a `reason` claim on the first endgame
   stage (D-406, D-407).
 - **Read**, the independent calls in one response:
-  - each rung: `mcp__pob2__guide_run {view: {plan: "<plan>", stage: "<id>"}}` for `m`, `b`
+  - each rung: `mcp__ideal-umbrella__guide_run {view: {plan: "<plan>", stage: "<id>"}}` for `m`, `b`
     and `n`, batched. A view gives the stage's section of the plan (its `tree.needs` among it), its key-figure
     line from the record and whether the plan's build changed since that compile. Its JSON isn't `plan.json`'s
     formatting: to anchor an Edit, Grep or Read `plan.json` at that place;
-  - the claims: `mcp__pob2__guide_run {view: {plan: "<plan>", claims: true}}`, one line each;
+  - the claims: `mcp__ideal-umbrella__guide_run {view: {plan: "<plan>", claims: true}}`, one line each;
   - `<buildFolder>/pieces.md` (D-434), when D1-build wrote it: its `scheduled` and `out` rows, for step 4's
     pieces' claims;
   - the card `cards/<id>.md` (its chain, enabler, links and estimates: the hinge facts), and `run-log.json`
@@ -70,15 +70,15 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
 
 1. **The anoint** (D-358), on `b` and `n` only; `m` has none (it is a plan error there).
    - Pick one valuable notable that is **off the stage's tree, or costly to path to** (many points from the
-     tree), and that the stage's tree doesn't allocate. Find candidates with `mcp__pob2__search_tree_nodes` and
-     `mcp__pob2__get_passive_upgrades` on the loaded build. **The anoint-only notables** (D-473: a notable with a
+     tree), and that the stage's tree doesn't allocate. Find candidates with `mcp__ideal-umbrella__search_tree_nodes` and
+     `mcp__ideal-umbrella__get_passive_upgrades` on the loaded build. **The anoint-only notables** (D-473: a notable with a
      recipe, no connections and the anoint frame, such as Thaumaturgic Generator; 16 at the pin) are always among
-     the candidates: no tree reaches them, so `mcp__pob2__search_tree_nodes` finds them by their lines. No second
+     the candidates: no tree reaches them, so `mcp__ideal-umbrella__search_tree_nodes` finds them by their lines. No second
      anoint: its only way, the Raven-Touched Shard, is a rune over the budget (D-465).
    - Write it as `items.anoint {notable, reason}` on the stage. The compiler writes `{enchant}Allocates
      <notable>` on the stage's amulet, which PoB grants with no path and no point, and refuses a notable with
      no recipe of three Distilled Emotions, one the tree allocates, or a stage without an amulet.
-   - **Measure it** with a measure-only compile (`mcp__pob2__compile_plan {plan_path:
+   - **Measure it** with a measure-only compile (`mcp__ideal-umbrella__compile_plan {plan_path:
      "<plan>", measure_only: true, stages: ["b", "n"]}`), against the key-figure lines
      before it. Prefer what the rung lacks: EHP or the Arbiter verdict when the Arbiter one-shots it, else the
      named source's damage (its `damage <map> against map monsters, <resisting> against resisting rares, <boss>
@@ -111,16 +111,16 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      the call, and refuses a wait over 60 s (`would_wait`); calls in parallel queue past it, so never batch them.
    - **The rares of `b` and `n`: specs** (D-483; `skills/pricing/references/pricing.md`, "A rare of `b` or `n`: the spec loop"). In a
      revision-14 run D1-build priced each rare gear slot of `b` and `n` by the spec loop as it designed it; you
-     **re-price each spec as compiled**, by one depth check at its must-haves' tiers (the `mcp__pob2__search_trade_items`
+     **re-price each spec as compiled**, by one depth check at its must-haves' tiers (the `mcp__ideal-umbrella__search_trade_items`
      call its `query` records: the base, the must-haves as `mods` at their tiers' lowest rolls, `corrupted: false`, the
      base's standard rune sockets, `limit: 10`), writing its `amount`, `currency`, `date`, `listing` and `note` again;
      reuse D1-build's entry while its query and league are the same (D-169). You never re-run the loop on a gear slot,
      **never edit an item for its price, and never rewrite an item to a listing**: a listing's lines never enter the
      plan. A spec whose depth check now fails its target stays as compiled, its price recorded (an `over-target`
-     finding at the gate). With `--no-ninja`, make only the `mcp__pob2__search_trade_items` call.
+     finding at the gate). With `--no-ninja`, make only the `mcp__ideal-umbrella__search_trade_items` call.
    - **D1-tree's rare jewels: the loop** (D-483). D1-tree wrote each rare jewel it took with its lines as must-haves at
      their best tier allowed and left its entry `not priced yet`. For each, with its rung loaded (step 1's compile,
-     the rung's loadout selected): rank its lines, `mcp__pob2__find_upgrades {slot: "Jewel <node>", link_only: true,
+     the rung's loadout selected): rank its lines, `mcp__ideal-umbrella__find_upgrades {slot: "Jewel <node>", link_only: true,
      sort_stats: <the build's weights>, weight_corrupted_mods: false, jewel_type}` (the loop's step 1), to order their
      importance (step 4), then run the loop's steps 5 to 10 on it: the depth check at its tiers (`n` first), the
      budget search, the depth check at the mix, lowering the least important line a tier or dropping it. The one
@@ -129,14 +129,14 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      PoB's top 4 the jewel's base can roll; 2 prefixes and 2 suffixes at most) and `listing`. The dearer jewel the loop
      started from is your `scaling` find (step 5).
    - **`m`'s rares** are specs too (D-483): their must-haves at their floor tiers' lowest rolls, priced by one depth
-     check (`mcp__pob2__search_trade_items`, `limit: 10`) by the depth rule, with no `spec` field; `m`'s magic and
+     check (`mcp__ideal-umbrella__search_trade_items`, `limit: 10`) by the depth rule, with no `spec` field; `m`'s magic and
      normal items by `mods` as below.
    - **The depth rule** (D-483): a price is the 5th-cheapest of at least 10 listings sorted by price, its `listing`
      `{corrupted, sockets, count, position}` (the search's `Found:` count, `position` 5) and its `note` the count and
      the position (`18 found, the 5th cheapest`), never a listing's name. Under 10 found, the loop's step 8 (lower,
      drop, another source) applies to a spec it may change (a jewel); a spec it may not change is `unavailable`, note
-     `thin: <count>`. Pass `rune_behaviour: "remove"` on every `mcp__pob2__find_upgrades` pricing call.
-   - **Weapons by compile** (D-456): never compare weapons by a listing's DPS. `mcp__pob2__find_upgrades` scores
+     `thin: <count>`. Pass `rune_behaviour: "remove"` on every `mcp__ideal-umbrella__find_upgrades` pricing call.
+   - **Weapons by compile** (D-456): never compare weapons by a listing's DPS. `mcp__ideal-umbrella__find_upgrades` scores
      by PoB's Full DPS, which isn't the build's figure (D-437), so compare weapon specs on the build's own damage
      figure (D-483: specs, never listings): each on a temporary stage (id `tmp…`, D-453) that copies the rung with
      that weapon, compiled measure-only with the rung, its map figure read and the stage removed; the entry records the
@@ -150,12 +150,12 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      the factors are 1. `b`'s 5 divines on day 41: the midpoint of ×0.4–0.9 is 0.65, so 7.7 divines, 3077
      exalts at 400 a divine.
    - **Everything else:** a unique, and every item the currency exchange sells (a rune, soul core or idol in a
-     socket, an anoint's Distilled Emotions, a lineage support gem), by `mcp__pob2__get_item_price`, by name:
+     socket, an anoint's Distilled Emotions, a lineage support gem), by `mcp__ideal-umbrella__get_item_price`, by name:
      exchange items from poe.ninja's exchange by their category, with no trade request, the trade site for the
      rest (D-444, `skills/pricing/references/pricing.md`); a magic or normal item, and every slot of `m` by
-     `mcp__pob2__search_trade_items` with `mods`. One item per call. **A unique whose corruption or sockets matter**
-     (D-484): `mcp__pob2__get_item_price` can't filter or show either, so a unique whose plan copy is corrupted (but
-     for the cheap rule below, priced uncorrupted by name) or holds more sockets than its own is priced by `mcp__pob2__search_trade_items
+     `mcp__ideal-umbrella__search_trade_items` with `mods`. One item per call. **A unique whose corruption or sockets matter**
+     (D-484): `mcp__ideal-umbrella__get_item_price` can't filter or show either, so a unique whose plan copy is corrupted (but
+     for the cheap rule below, priced uncorrupted by name) or holds more sockets than its own is priced by `mcp__ideal-umbrella__search_trade_items
      {item_name, corrupted: <as the plan's copy>, min_rune_sockets: <the plan's count when above the unique's own>,
      limit: 10}` by the depth rule, its `listing` matching the compiled copy; a random-roll unique (Morior Invictus)
      adds `mods`, each line the figures rely on at its range's midpoint. **Boots** (D-440): `m`'s boots search carries
@@ -173,13 +173,13 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      copy, `Corrupted` and one socket more than its own, is allowed when that copy is in budget: price it as that
      corrupted copy (`corrupted: true`, `min_rune_sockets` the plan's count), never uncorrupted; its corruption
      implicits never enter a rung (return `build: corruption <stage> <slot>` for one that does).
-   - **A unique jewel** (D-473) is priced by name (Megalomaniac by `mcp__pob2__search_trade_items` on the line it
+   - **A unique jewel** (D-473) is priced by name (Megalomaniac by `mcp__ideal-umbrella__search_trade_items` on the line it
      allocates), with **no `target`** in its query, which would send it to the weighted search; its budget share
      (`b` 5 divines like a rare jewel, `n` its share) stays in its `note`. An option-form stat (Megalomaniac's
      "Allocates <notable>") is unverified on the trade site until the live test: an `unavailable` price with its
      note is expected.
-   - **A slot that serves a set-2 skill** (D-473; `pieces.md`'s `## Skill levels`): pass `mcp__pob2__find_upgrades`
-     `sort_stats` weighting that skill (from the stats `mcp__pob2__trade_query_options` lists), since the default
+   - **A slot that serves a set-2 skill** (D-473; `pieces.md`'s `## Skill levels`): pass `mcp__ideal-umbrella__find_upgrades`
+     `sort_stats` weighting that skill (from the stats `mcp__ideal-umbrella__trade_query_options` lists), since the default
      weights read the main skill (`skills/pricing/references/pricing.md`, "A rare of `b` or `n`").
    - **No fallback entry** in a revision-14 build (D-483): the dearer spec is a find over the budget (`trades.json`,
      kind `scaling`, step 5), never a `<id>-fallback` entry (the run checker's `budget` fails one). A build whose last
@@ -197,7 +197,7 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      later; its third refusal makes it `unavailable`, note `rate-limited`); `locked_out` or `rate_limited` (stop
      trade-site pricing until a gate's `retry-pricing` or a resume, D-444: every remaining item the trade site
      prices `unavailable`, while exchange items keep their price); any other kind, `unavailable`. The
-     prefix may stand anywhere in the line: `mcp__pob2__find_upgrades` reads `Stopped early: [trade:<kind>]
+     prefix may stand anywhere in the line: `mcp__ideal-umbrella__find_upgrades` reads `Stopped early: [trade:<kind>]
      <reason>.`. Its stop with no prefix, `Stopped early: the 45 s gap between trade searches cut the loop short
      after <n> search(es).`, returned the best listings of the searches it ran: price from them (D-461). Its
      **fallback** (D-494) starts `[trade:no_session] `, `[trade:session_rejected] ` or `[trade:too_complex] `, then
@@ -207,10 +207,10 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
    - Offline: no price call; every entry is `unavailable`, note `offline run`, `league` null, dated the run
      folder's date, D1-build's `not priced yet` entries included. Pricing stopped: no trade-site call;
      `unavailable`, note `pricing stopped`, and no tool that sends a trade request at all (D-422, D-444:
-     `mcp__pob2__get_leagues`, `mcp__pob2__get_item_price` for an item the trade site prices,
-     `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats`, `mcp__pob2__find_upgrades`);
-     `mcp__pob2__trade_query_options` and `mcp__pob2__find_upgrades {link_only: true}` send none (a jewel's spec is
-     ranked, its tiers kept as D1-tree wrote them), and `mcp__pob2__get_item_price` for an exchange item reads
+     `mcp__ideal-umbrella__get_leagues`, `mcp__ideal-umbrella__get_item_price` for an item the trade site prices,
+     `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__search_stats`, `mcp__ideal-umbrella__find_upgrades`);
+     `mcp__ideal-umbrella__trade_query_options` and `mcp__ideal-umbrella__find_upgrades {link_only: true}` send none (a jewel's spec is
+     ranked, its tiers kept as D1-tree wrote them), and `mcp__ideal-umbrella__get_item_price` for an exchange item reads
      poe.ninja's currency exchange, so both stay allowed (the latter not with `--no-ninja`). League `unverified`
      (D1-build's return): `unavailable`, note `trade unreachable`. Count every call by its outcome for your
      return, an exchange item's as `exchange`.
@@ -274,7 +274,7 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
    - `reason`, for the tree and the reward picks (D-413, D-418):
      - **the needs:** every need of every rung's `tree.needs` gets a `reason` claim on its own stage, and you set
        its `claim` to that claim's id (one claim may cover several needs of its stage). It says what the nodes
-       keep, naming them as `mcp__pob2__search_tree_nodes` names them, and why node power can't see it: sustain,
+       keep, naming them as `mcp__ideal-umbrella__search_tree_nodes` names them, and why node power can't see it: sustain,
        area or movement for clear, a boss-only gain, another damage group or a mechanic PoB doesn't measure, the
        producer of an earned state, the user's request (no attribute need: D-467); a need with `stat` `TotalEHP`
        holds the floor (D1-tree writes one for a swap that failed the floor or V1 when measured); a need with no
@@ -285,7 +285,7 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
        naming no claim of its stage, is the D1 gate's V1 finding `missing-reason`; until you set them, every
        compile reports it, as expected;
      - **the ascendancy order:** one claim on `m`, id `m-ascendancy-order`, naming every node of `m`'s
-       `tree.ascendancyNodes` by the name `mcp__pob2__search_tree_nodes {ascendancy: "<the roll's
+       `tree.ascendancyNodes` by the name `mcp__ideal-umbrella__search_tree_nodes {ascendancy: "<the roll's
        ascendancy>"}` gives it, in that array's order and no other, and why that order (what each adds when it is
        taken), tagged `pob-data` with the lookup as its ref. W1 renders it, since it reads no node ids, and V4
        checks its order against `ascendancyNodes`;
@@ -317,7 +317,7 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
    What the compile proves carries no claim: requirements, gem and stage levels, record numbers, ledger
    values, prices and tree lists (a need's nodes aside), which the guide renders from the plan and the record. Superfluous content
    (kill times, minor picks) gets none: the run aims at most 56 claims. Never quote a
-   `mcp__pob2__suggest_supports` gain as a number in a claim: it is a transient measurement no record field
+   `mcp__ideal-umbrella__suggest_supports` gain as a number in a claim: it is a transient measurement no record field
    holds; state a support's effect from its gem text, a ledger entry or a record field.
    - **Sources.** Each claim has a `source` tag `{kind, ref, confidence?}` (`pob-computed` with a record field
      `<stageId>.<Field>`, `pob-data` with a lookup result, `judgment` with its reasoning and a confidence) or
@@ -329,7 +329,7 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      entry's value × 100 is its percentage, so a claim of 86% against an entry evaluating to 0.86 holds, as the run
      checker's ledger rule reads it.
    - **Affix sources** (D-277): for each rare affix target, look the affix up
-     (`mcp__pob2__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`; with `kind:
+     (`mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`; with `kind:
      "essence"`, each `[essence]` hit names an essence and the item types it applies to). When the base types
      narrow the base, add a `hinge` claim naming the affix's source and the base it needs ("Arcane Surge on
      Crit is desecrated, so the gloves need energy shield"), tagged `pob-data` with the lookup as its ref.
@@ -423,12 +423,12 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      what more avoidance costs. Two `avoidance` entries, each with its EHP change, damage change and
      `hitsSurvived` before and after:
      - **the next avoidance spend**: up to 20 tree points on deflection and evasion nodes within reach
-       (`mcp__pob2__search_tree_nodes`, `mcp__pob2__get_nearby_nodes`), taken by hits survived per point, each
+       (`mcp__ideal-umbrella__search_tree_nodes`, `mcp__ideal-umbrella__get_nearby_nodes`), taken by hits survived per point, each
        cluster with its path measured, the points freed from node power's weakest list (`limit: 50`); fewer
        points when the sources run out. Its `reason` says what the same points give on node power's best EHP
        nodes, measured the same way: "the same 20 points on the best EHP nodes: +14% EHP, hits survived 45%";
      - **a gear line**, at its price and 0 points: the best deflection or evasion line a rare slot can roll
-       (`mcp__pob2__lookup_game_data {mode: "mechanic", query: <the stat>, kind: "mod"}`), in place of the slot's
+       (`mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: <the stat>, kind: "mod"}`), in place of the slot's
        least valuable line, its price in `what` ("a rare helmet's deflection rating line (about 2 divines, 0
        points)"; `price unknown` offline or while pricing is stopped).
 
@@ -448,7 +448,7 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      below `before`, an evasion build's `b` or `n` with no `avoidance` entry, a rung out of its band with no trade
      of its kind (an `n` under its band with no `damage` entry too), and an `n` under the floor at the gate with no
      `damage` or `boss` entry.
-6. **Validate** with `mcp__pob2__guide_run {validate: "<plan>"}` until it reports no error.
+6. **Validate** with `mcp__ideal-umbrella__guide_run {validate: "<plan>"}` until it reports no error.
    No final compile: the D1 gate compiles.
 7. **Claim.** `done`. A price over its target is information for the user (D-371): it never sends the design
    back.
@@ -462,7 +462,7 @@ then the D1 gate (about 0.5M tokens, against about 1.3M for the full chain): no 
 at schema 9 gets D1-build first, to move it to 10 (§25). Do only this:
 
 1. **Write the item as the user gave it**: a read-back's item exactly as edited; a unique as named (its text from
-   `mcp__pob2__lookup_game_data {mode: "unique"}`); a rare whose affixes the user named, those affixes as its
+   `mcp__ideal-umbrella__lookup_game_data {mode: "unique"}`); a rare whose affixes the user named, those affixes as its
    must-haves, the spec loop (`skills/pricing/references/pricing.md`) only setting the tiers the user didn't state and pricing it.
    Nothing the user didn't ask for is added (D-482): no extra affix, no "better roll" on `n`. A departure (the market
    holds no such item, a must-have the base can't roll) is returned as `request: <id> departs: <how>`, and the runner
@@ -544,7 +544,7 @@ With V4 findings or the user's requests in `findings`, you edit the plan in plac
    the plan's current ledger (D-352). A price's `note` is wording too, which `buildSha1` leaves out (D-386).
 4. **Otherwise compile nothing.** A claims-only edit changes only `stages[].claims`, `source` and `tag` fields,
    a need's `claim` (D-266 leaves it out of `buildSha1`), the `ledger` and prices' `note`s; anything else, a respec's note or a `chaosResistException`'s reason included, is a build
-   change (step 2). After your edits, validate once (`mcp__pob2__guide_run {validate:
+   change (step 2). After your edits, validate once (`mcp__ideal-umbrella__guide_run {validate:
    "<plan>"}`) so the plan still validates, and leave `compile-record.json` and the PoB file
    as the final compile left them: no gate runs after you, and the run checker requires the sha1 of the plan
    without its claims, sources, tags, ledger and price notes to equal the final record's `buildSha1` (D-266, D-352, D-386).
@@ -586,7 +586,7 @@ compile). The server writes the record and the XML beside it.
 
 ## Returns
 
-At most 8 lines: `done`; how many `mcp__pob2__compile_plan` calls you made; the anoint of `b` and `n`; your
+At most 8 lines: `done`; how many `mcp__ideal-umbrella__compile_plan` calls you made; the anoint of `b` and `n`; your
 price calls counted by outcome (`prices: ok 12, exchange 4, would_wait 1`, or `prices: none`), and `pace: missing`
 or `pace: off` when the pace line stopped your pricing (D-474); the trades by
 kind (`trades: boots 1, defence 2, avoidance 2, damage 1`, or `trades: none`); and in the fix round or a

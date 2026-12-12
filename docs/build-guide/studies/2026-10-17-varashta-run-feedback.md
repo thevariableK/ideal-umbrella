@@ -178,7 +178,7 @@ The user's list of users:
 
 - **The coordinator's first answer** grouped the users by what they bring: a PoB file (users 3, 5, 6 and 7), an idea
   (user 2), or expertise (user 4). It proposed "start from a PoB" as the next entry point.
-- **The user's correction:** an expert with only the pob2 tools isn't useful and may give bad advice. The project's
+- **The user's correction:** an expert with only the ideal-umbrella tools isn't useful and may give bad advice. The project's
   value is the game knowledge layered on the tools.
 - **The user's idea:** split the skill into discovery, research, a validator, a guide writer and a PoB2 compiler.
   build-guide uses all of them, and a general agent uses any of them. Extract them one at a time.

@@ -105,7 +105,7 @@ Citations are at commit `968a104`; detail is in [grounding/ctx-ts.md](../groundi
 
 - **Transport and identity.**
   - stdio, SDK 1.20.2 low-level `Server`, protocol revision 2025-06-18.
-  - Server info: `{name: "pob2-mcp-server", version: <package.json version>}`.
+  - Server info: `{name: "ideal-umbrella", version: <package.json version>}`.
   - Capabilities: `tools`, `resources` (build resources unchanged).
 - **Results.**
   - Success: `{content: [{type: "text", text}]}`.
@@ -195,7 +195,7 @@ export interface ServerDeps {
   version: string;                         // package.json version (read by the entry)
   env: Readonly<Record<string, string | undefined>>;   // the ONLY env source below the entry
   pobDirectory: string;                    // D-16; this user: the Windows PoB2 Builds folder
-  stateDir: string;                        // C-16: ${XDG_STATE_HOME:-~/.local/state}/pob2-mcp
+  stateDir: string;                        // C-16: ${XDG_STATE_HOME:-~/.local/state}/ideal-umbrella
   fetch: typeof globalThis.fetch;          // every outbound HTTP goes through this
   spawn: typeof import('child_process').spawn;   // the engine process factory
   credentials: () => Credentials;          // C-9; until WU-14 a stub returning {sessionId: null, source: null}
@@ -219,7 +219,7 @@ export function createServer(deps: ServerDeps): { server: Server; engine: Engine
   - reads `process.env`;
   - computes defaults:
     - `pobDirectory` = `POB_DIRECTORY`, else `~/Documents/Path of Building (PoE2)/Builds`;
-    - `stateDir` = `$XDG_STATE_HOME/pob2-mcp`, else `~/.local/state/pob2-mcp`;
+    - `stateDir` = `$XDG_STATE_HOME/ideal-umbrella`, else `~/.local/state/ideal-umbrella`;
   - constructs deps, using the real `fetch` and `spawn`;
   - connects `StdioServerTransport`;
   - installs `process.stdin` `end`/`close` → `shutdown()` then `process.exit(0)`;
@@ -573,7 +573,7 @@ work-log.
   - With neither set, every `TOOL_META` name is listed.
   - `rg -n "POB_LUA_ENABLED|POE_TRADE_ENABLED|POB_LEGACY_GEM_TOOLS" src/` finds nothing.
   - Every listed tool has a `TOOL_META` entry, and vice versa.
-- **AC-F15 (WU-03).** `client.getServerVersion()` returns `{name: "pob2-mcp-server", version:
+- **AC-F15 (WU-03).** `client.getServerVersion()` returns `{name: "ideal-umbrella", version:
   <package.json version>}`. Every tool description in `listTools` is ≤ 2048 characters.
 - **AC-F16 (WU-03).** Harness guarantees:
   - **(a)** Inside any test, `process.env.POESESSID` and `process.env.POE_SESSION_ID` are `undefined`.
@@ -595,8 +595,8 @@ work-log.
   - No integration test contains `if (!ready) return`.
 - **AC-F27 (WU-03).** Unit test of the entry's default computation:
   - with `POB_DIRECTORY` unset, `pobDirectory` = `~/Documents/Path of Building (PoE2)/Builds`;
-  - with `XDG_STATE_HOME` unset, `stateDir` = `~/.local/state/pob2-mcp`;
-  - with `XDG_STATE_HOME=/x`, it is `/x/pob2-mcp`.
+  - with `XDG_STATE_HOME` unset, `stateDir` = `~/.local/state/ideal-umbrella`;
+  - with `XDG_STATE_HOME=/x`, it is `/x/ideal-umbrella`.
 - **AC-F28 (WU-03, FR-F5).**
   - A static test asserts that every `spawn(`, `execFile(`, `spawnSync(` and `fork(` call under `tests/`
     passes an `env` option, or uses `spawnServer`.

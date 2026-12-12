@@ -624,7 +624,7 @@ The user approved S1…S9 (`spec/amendment-1-simplify.md`, 829bccf) and confirme
 - **S4:** a slim run log, with no timestamps.
 - **S5:** the checker checks artifacts.
 - **S6:** injected faults are free on attempt 1; a persistent fault's attempts count.
-- **S7:** keep the stat-set fix, every finding printed, `mcp__pob2__` tool names and three claim rules.
+- **S7:** keep the stat-set fix, every finding printed, `mcp__ideal-umbrella__` tool names and three claim rules.
 - **S8:** WU-47 rewritten.
 - **S9:** the re-run uses Opus.
 
@@ -1447,7 +1447,7 @@ card.
 - **The gate in the main checkout:**
   - `mise run test`: rc 0, with 120 suites and 1,842 tests, plus the NFR suite's 2 tests.
   - `pnpm build`: rc 0.
-- **The running pob2 server** (started from the main checkout's `build/index.js`) gains the build-guide tools
+- **The running ideal-umbrella server** (started from the main checkout's `build/index.js`) gains the build-guide tools
   only after it restarts.
 - **A fresh worktree** is planned for amendment 3's parallel implementation.
 - **Amendment 3 approved** by the user (2026-10-10, "I approve amendment 3"), Q8 (EHP) included.
@@ -1643,7 +1643,7 @@ WU-30…WU-62:
   after WU-58. WU-48, the live run, waits for M-14.
 - **Integration worktree:** `/home/parker/projects/pob2-mcp-wt/amend`, branch `build-guide/amendments`, off
   `acec4d1`. Lanes are `pob2-mcp-wt/bg-<nn>` on `bg/wu-<nn>`. The main checkout is untouched until the end,
-  because the user's pob2 server runs from its `build/`.
+  because the user's ideal-umbrella server runs from its `build/`.
 - **Orchestration,** as for M-10…M-12: one background doer per unit, a read-only reviewer per unit (small units
   may share one), and an independent verifier per wave gate. No Workflow.
 - **poe.ninja.** WU-50 queries it politely under the handoff's rules (D-297). It caches every raw response in
@@ -3188,7 +3188,7 @@ The coordinator read the draft in full and found no blocker; it goes to the user
 - **WU-72's environment:** `/tmp/m15.C1xp`, built from run A's (`/tmp/m14.zfPx`).
   - `start.sh runL` runs with telemetry (the WU-64 receiver, copied in, on 127.0.0.1:4318, writing
     `telemetry/events.jsonl`); `runL-plain` runs without it.
-  - `mcp/` is the isolated `pob2` from the `m15` worktree, with trade and poe.ninja off.
+  - `mcp/` is the isolated `ideal-umbrella` from the `m15` worktree, with trade and poe.ninja off.
   - `cfg/L.json` holds run A's answers plus `design: ["accept"]`, and `faults: []`.
   - The README holds the user's instructions, with the new scripts on the approve list.
 - **M-15 wave gate: PASS at `fb8c446`** (an independent verifier, in the fresh worktree `m15`).
@@ -3386,10 +3386,10 @@ The coordinator read the draft in full and found no blocker; it goes to the user
   Concoction secondary, yet its Explosive Concoction DPS is well above ours. Both are real level-90+ characters,
   so they were viable, but probably not optimized. Their PoB warnings are probably PoB's failures, since
   poe.ninja imports come from the game.
-- **The coordinator's plan:** one analyst agent reaches the builds through the user's pob2 server's read-only
+- **The coordinator's plan:** one analyst agent reaches the builds through the user's ideal-umbrella server's read-only
   tools. It never saves, imports or exports, so nothing is written to the builds folder. It names the
   poe.ninja builds only as EC-78k and EC-98k, and writes the study `studies/2026-10-14-ec-comparison.md`.
-- **The comparison study:** `studies/2026-10-14-ec-comparison.md` (analyst 289K tokens; read-only pob2 tools; no
+- **The comparison study:** `studies/2026-10-14-ec-comparison.md` (analyst 289K tokens; read-only ideal-umbrella tools; no
   player names, as the coordinator checked).
   - **The skill model was right:** both real builds carry Explosive Concoction as a level-20 gem group with five
     supports at L91–93, and PoB's level-1 granted copy sits unused in all three.
@@ -3475,7 +3475,7 @@ architectural: the result goes into amendment 5's spec text.
 - **Agreed direction:** measure the general price level by league day from exchange data across several leagues;
   assume, and state, how gear tiers move against it; test on a real guide's gear sets.
 - **Approvals (the user, 2026-10-15):**
-  - trade searches through the pob2 server for the test basket (about 50; the capture is capped at 80, serial, and
+  - trade searches through the ideal-umbrella server for the test basket (about 50; the capture is capped at 80, serial, and
     stops on any rate limit). The user refreshed the cookie in `.env`; no agent read it;
   - poe2scout dumps run by the coordinator with the user's script, with a User-Agent contact the user supplied for
     this purpose.
@@ -4074,7 +4074,7 @@ the `m17` engine at `b76967b`.
 - **The gate at `5f68bb2`:** `mise run test` rc 0 (134 suites and 2,397 tests, plus the timing suites' 3 tests);
   `pnpm build` rc 0.
 - **Fast-forwarded `main`** from `afbcc6b` to `5f68bb2` (243 commits) in the main checkout, which is now on `main`.
-  `build/` is rebuilt, and the user reconnected the pob2 server to it.
+  `build/` is rebuilt, and the user reconnected the ideal-umbrella server to it.
 - **Removed (by the user):** the worktrees `amend`, `m14`, `m15`, `m16` and `m17`, all clean and contained in
   `main`, and the merged branches `build-guide/amendment-3` and `build-guide/amendments`. `pob2-mcp-wt/` keeps only
   `ninja-cache/`.
@@ -4450,7 +4450,7 @@ the `m17` engine at `b76967b`.
   - **Not pushed.**
   - **Left for the user:** removing the worktrees `int`, `bg-83` and `bg-fold` and the branches
     `roadmap/2026-10-18`, `bg/fix-batch` and `bg/fold-v16` (the classifier blocks worktree removal for the
-    coordinator); reconnecting the pob2 server after `build/` is rebuilt.
+    coordinator); reconnecting the ideal-umbrella server after `build/` is rebuilt.
 
 ## 2026-10-18: the user's rulings on the fold, the skill split and amendment 8
 
@@ -4772,7 +4772,7 @@ the `m17` engine at `b76967b`.
     D-61, an earlier fast-forward) name commits that were already off `main` before this merge; left as they are.
   - **Not pushed.**
   - **Left for the user:** pushing; removing the worktrees `m20` and `bg-84`…`bg-91` and their branches
-    (`build-guide/m20`, `bg/wu-84`…`bg/wu-91`); reconnecting the pob2 server after `build/` is rebuilt.
+    (`build-guide/m20`, `bg/wu-84`…`bg/wu-91`); reconnecting the ideal-umbrella server after `build/` is rebuilt.
 
 ## 2026-10-19: compaction while a run waits; candidates for the next amendment
 
@@ -4971,9 +4971,9 @@ the `m17` engine at `b76967b`.
   had passed about 20 times earlier in the run. The gate wrote `compiled: fail`, code `compile-error`, every other
   part `unverified`. The skill has no route for a refusal by the harness: a compile failure re-runs D1-build and
   D1-finish (about 900K subagent tokens to change nothing). The runner stopped and asked the user.
-- **Why the classifier reviews it at all:** the launcher's `cfg/settings.json` allows no pob2 tool, so in auto mode
-  every pob2 call goes to the classifier, which is not deterministic.
-- **Candidates for the next amendment:** the launcher's settings allow the engine and file-writing pob2 tools
+- **Why the classifier reviews it at all:** the launcher's `cfg/settings.json` allows no ideal-umbrella tool, so in auto mode
+  every ideal-umbrella call goes to the classifier, which is not deterministic.
+- **Candidates for the next amendment:** the launcher's settings allow the engine and file-writing ideal-umbrella tools
   (`compile_plan`, `guide_run`, the read-only engine tools), leaving the trade tools to review; the skill gains a
   route for a harness refusal: the user allows the tool, and the refused step re-runs uncounted, logged
   `refused`, with no producer re-run and no checker violation.
@@ -5312,7 +5312,7 @@ the `m17` engine at `b76967b`.
     rebased before the merge, stays as the lane original, so its line doesn't cite one commit twice. Seven older
     citations name commits that were already off `main` before this merge; left as they are.
   - **Not pushed.**
-  - **`m18` not updated yet:** the user's open-clear run session from 2026-10-19 is still open, with its pob2 server
+  - **`m18` not updated yet:** the user's open-clear run session from 2026-10-19 is still open, with its ideal-umbrella server
     running from `m18`'s `build/`. `m18` moves to `main` and is rebuilt once that session is closed.
   - **Left for the user:** closing the old run session; the launcher's settings (the allow list and the `compact`
     hook from `run-settings.example.json`); pushing; removing the worktrees `m20`, `m21`, `bg-84`…`bg-98` and their
@@ -6483,7 +6483,7 @@ the `m17` engine at `b76967b`.
 - **Amendment 15 approved** (`docs/build-guide/spec/amendment-15-plugin-and-knowledge.md`, revision 1): the plugin
   layout, the shared rules and the game-knowledge piece, M-28 (WU-145…WU-150). The user: "1. yes; 2. yes", with the
   three recommended choices: game knowledge's web is poe2db.tw only; a failed load check stops the build and asks; the
-  gate's verifier runs `claude plugin validate` and `claude --plugin-dir <tree> plugin details pob2`.
+  gate's verifier runs `claude plugin validate` and `claude --plugin-dir <tree> plugin details ideal-umbrella`.
   - **How it was drafted:** spec-formalizer (brownfield) from the accepted design and the user's answers to the gap
     list (2026-11-04); a read-only survey of the skill; checks of Claude Code's plugin documentation and an offline
     experiment (a validate of Appendix A's files and a copied install under a throwaway config folder). Four review
@@ -6495,7 +6495,7 @@ the `m17` engine at `b76967b`.
     skills; the spine's status line moves at approval ("approved; as built through 14"), so its test holds at every
     gate.
 - **Before approval, the user's notes** (recorded in the amendment's §1, §8 and §11):
-  - Game knowledge no longer sends a PoB-file check to `/pob2:build-guide`; review (amendment 17) claims "how can I
+  - Game knowledge no longer sends a PoB-file check to `/ideal-umbrella:build-guide`; review (amendment 17) claims "how can I
     make this build better" and names each finding's next step.
   - "the most common use case will be users importing their game character to PoB, then pointing the skill at that
     file": amendments 16 and 17 design for imported characters.
@@ -6558,7 +6558,7 @@ the `m17` engine at `b76967b`.
   4,167 tests; the timing step 2 suites, 4 tests, 173 s), `pnpm build` rc 0; both waiver files `[]`.
 - **WU-145's doer** finished at `5085b99` on `bg/wu-145` (three commits: the move, the paths, the tests); its own gate
   rc 0 (238 suites, 4,206 tests). Its load check, before it deleted the old folders: `claude plugin validate` rc 0
-  ("Validation passed with warnings": no `version` twice, the root `CLAUDE.md`); `plugin details pob2` rc 0, listing
+  ("Validation passed with warnings": no `version` twice, the root `CLAUDE.md`); `plugin details ideal-umbrella` rc 0, listing
   `build-guide`, the four agents and the `SessionStart` hook. The expected `skills/game-knowledge/` warning did not
   appear. **The coordinator's call:** validate also prints a "Plugin directory checks" section with
   `ICON_MISSING` (no `icon` in `plugin.json`), which the tool says doesn't change the result. It is advisory, not a
@@ -6581,7 +6581,7 @@ the `m17` engine at `b76967b`.
   a check that every plugin path in `SKILL.md` and the agent bodies carries the prefix, the D-356 helper's three missed
   forms, the old-path guard's no-space join, and the coordinator heading's prefix.
 - **WU-145's fix rounds** (the doer, rebased onto `39229fc`): `0f56204` (the five fixes; the prefix check caught the
-  coordinator's heading on its first run; the checker names `pob2-check-run`, `pob2-render-audit` and `pob2-run-log`
+  coordinator's heading on its first run; the checker names `ideal-umbrella-check-run`, `ideal-umbrella-render-audit` and `ideal-umbrella-run-log`
   with their arguments in 11 messages, 7 unit pins changed, no fixture), then `3f54d76` (the same for `run-log.mjs`,
   4 messages, and `render-audit.mjs`, 1; 4 unit pins; the game-knowledge builders' messages are for maintainers and
   stay). Doer's gate rc 0 (238 suites, 4,209 tests). Re-verification dispatched to a fresh verifier.
@@ -6591,15 +6591,15 @@ the `m17` engine at `b76967b`.
   changes are in AC-W116's classes. **FAIL on one leftover:** `render-audit.mjs`:814's `--withdraw` refusal still
   names `run-log.mjs answer-change`. Sent back to the doer with a pin and a sweep for any other leftover.
 - **WU-145 (the plugin layout and every path) merged** at `1fee40a` (fast-forward, six commits on `39229fc`). Its
-  last fix (`1fee40a`) names `pob2-run-log <runFolder> answer-change '<json>'` in `render-audit.mjs`'s `--withdraw`
+  last fix (`1fee40a`) names `ideal-umbrella-run-log <runFolder> answer-change '<json>'` in `render-audit.mjs`'s `--withdraw`
   refusal, pinned in `amendment15Commands.test.ts`; the verifier's targeted re-check passed it (diff, its own grep, the
   four suites, build rc 0, the pin failing on the old text in a mutated copy); its full gate at `3f54d76` stands for the
   rest. AC-W114…AC-W120 and AC-W127: `tests/static/amendment15Layout.test.ts`, `tests/static/amendment15Paths.test.ts`,
   `tests/unit/amendment15Commands.test.ts`; `SKILL.md` 349 lines.
   - **AC-W116's diff classes** (the gate verifier's read of `tests/`): new files (`tests/helpers/skillPaths.ts` and the
     three amendment-15 test files); path constants and path strings (4 integration files, 17 unit files, 15 static
-    files); temporary layouts at the new depth (4 unit files); link-resolution bases (4); `pob2:` agent types (3);
-    `/pob2:build-guide` (1); `bin/` command strings (5); AC-W1's three location pins; the run settings rules; message
+    files); temporary layouts at the new depth (4 unit files); link-resolution bases (4); `ideal-umbrella:` agent types (3);
+    `/ideal-umbrella:build-guide` (1); `bin/` command strings (5); AC-W1's three location pins; the run settings rules; message
     pins for the `bin/` commands (11 in the fix rounds); comments and titles. Outside the classes, accepted by the
     coordinator as forced: the D-356 `wholeReads` helper, strengthened in the fix round.
   - **Doer's deviations, accepted by the review:** every plugin path in skill and agent bodies carries
@@ -6702,7 +6702,7 @@ the `m17` engine at `b76967b`.
   "Left out" lines equal the server's `leftOutLines`; the frontmatter parses to `name` and `description` (662
   characters). Deviations accepted (the "lookups missing" line, the legacy pin moved, the stricter copied prefix
   check). **One low finding:** `amendment15GameKnowledge.test.ts` would pass a body that adds "use WebSearch" without
-  a host, or names a pob2 tool without its `mcp__pob2__` prefix; and a nit, "from the committed data alone" reads as
+  a host, or names an ideal-umbrella tool without its `mcp__ideal-umbrella__` prefix; and a nit, "from the committed data alone" reads as
   `data/` only. Fix held until the gate verifier, running in the same lane, finishes.
 - **WU-147's gate verifier** (fresh context) passed `8ff65ff`: gate from clean rc 0 (241 suites, 4,249 tests; the
   timing step 2 suites, 4 tests), build rc 0; the load check as expected, `plugin details` listing Skills (2)
@@ -6784,7 +6784,7 @@ the `m17` engine at `b76967b`.
   → version: No version specified…`, `version: No version specified…`, `root: CLAUDE.md at the plugin root is not
   loaded as project context…`, and the directory-checks advisory `.claude-plugin/plugin.json icon: No icon
   (ICON_MISSING)` ("These plugin directory checks do not change the result below."); `claude --plugin-dir … plugin
-  details pob2` rc 0: Skills (2) `build-guide, game-knowledge`; Agents (4) `build-guide-coordinator,
+  details ideal-umbrella` rc 0: Skills (2) `build-guide, game-knowledge`; Agents (4) `build-guide-coordinator,
   build-guide-researcher, build-guide-writer, build-guide-verifier`; Hooks (1) `SessionStart`; MCP servers (0); about
   1,362 always-on tokens. AC-W114 to AC-W128 each hold (their tests named per unit above; AC-W125 the recorded cases).
   AC-W116 over the milestone (41 modified and 9 new test files; no `it` or `expect` removed): every change in the
@@ -6802,7 +6802,7 @@ the `m17` engine at `b76967b`.
 - **M-28 built; HG-37 open.** The milestone gate passed on `759f38c`; the one later commit, `593a565`, changes only
   the spine, slice 04 and the docs test, and was re-checked by `tests/static` (not a second full gate). Stopped before
   WU-150, as the user asked. Next, with the user: HG-8 (sign `build-guide/m28` onto `main` and push), then `pnpm build`
-  in the main checkout and `/mcp` to restart the pob2 server, then WU-150 (the user's install and read check, HG-37,
+  in the main checkout and `/mcp` to restart the ideal-umbrella server, then WU-150 (the user's install and read check, HG-37,
   AC-W129).
 - **Signed onto `main` (HG-8, 2026-11-07).** All 26 commits sign-rebased onto `b4b580d` and fast-forwarded into
   `main` at `7d44232`; the trees are equal, and the unsigned originals are kept at `refs/archive/pre-sign-m28-2026-11-07`.
@@ -6833,11 +6833,11 @@ the `m17` engine at `b76967b`.
   worktree and `build-guide/m28` were removed, and M-27's leftover branches (`bg/wu-136`…`bg/wu-143`, `bg/wu-140b`,
   `build-guide/m27`) deleted with the user's approval: each patch-equivalent to `main`, none on the remote. The spine
   and slice 04 now cite the signed commits too.
-- **HG-37 (AC-W129) passed.** The user added the marketplace from the main checkout and installed `pob2` for one
-  project (scope local) in `~/projects/pob2-mcp-plugin-test`, a folder holding only its `.claude/` settings.
+- **HG-37 (AC-W129) passed.** The user added the marketplace from the main checkout and installed `ideal-umbrella` for one
+  project (scope local) in `~/projects/ideal-umbrella-plugin-test`, a folder holding only its `.claude/` settings.
   - **Permission mode:** auto, the user's default. No rule allowed reads outside the working directories: no
     `additionalDirectories`, no Read allow rule.
-  - **Listed** (the user): `/pob2:build-guide`, `/pob2:game-knowledge` and the four agent types.
+  - **Listed** (the user): `/ideal-umbrella:build-guide`, `/ideal-umbrella:game-knowledge` and the four agent types.
   - **§8's case 3:** "Can a new build use the gem Commandment?" was answered "No. Commandment is no longer in the
     game": PoB marks it legacy (the gem lookup, and `Data/Skills/sup_int.lua`'s `legacy = true`), with Bidding I–III
     and the command-cooldown passives as what to use instead. 14 tool calls: Read 2, Grep 2 (both failed), Bash 5,
@@ -6858,7 +6858,7 @@ the `m17` engine at `b76967b`.
     fetch date. The user's rule: default to the most recent league, the one whose start is the latest before today
     (poe2db already lists the next league, 1.0, from its announcement), and an older league only when the user asks
     about it.
-  - **The install copied the whole working folder** into `~/.claude/plugins/cache/pob2-mcp/pob2/c9909be556dd/`
+  - **The install copied the whole working folder** into `~/.claude/plugins/cache/ideal-umbrella/pob2/c9909be556dd/`
     (180 MB), gitignored files included, `.env` among them. The copy's `.env` was deleted with the user's approval;
     a reinstall or update copies it again (amendment 18, packaging).
 - **The user's rulings (2026-11-07):**
@@ -6905,14 +6905,14 @@ the `m17` engine at `b76967b`.
   the writer and a PoB file read into a plan (0.35M); pricing, piece runs, the checker and words loaded (0.33M); league
   choice, new items on the user's side and the pin upgrade (0.29M); bridge patches and search (0.26M).
 - **Correction: the pipeline's agents do have Grep and Glob.** HG-37's finding (above, "No Grep or Glob tool") came from
-  the session running `/pob2:game-knowledge`, and M-28's real cases were asked of general-purpose agents; both have
+  the session running `/ideal-umbrella:game-knowledge`, and M-28's real cases were asked of general-purpose agents; both have
   Bash. Claude Code's tools reference (code.claude.com/docs/en/tools-reference, read 2026-11-07): on macOS, Linux and
   WSL, Glob and Grep are left out of the default tool set and search runs through Bash; a subagent gets them back when
   its `tools` field lists Glob or Grep and leaves out Bash, which is how the four agent types are defined. Checked the
   same day with a plugin agent of that shape (`feature-dev:code-explorer`, `tools` Glob, Grep, no Bash): Glob and Grep
   both ran. So the agents' "by Grep" reads can run, and no search tool is needed; what HG-37 showed wrong is the
   runner's side: game knowledge's "You need no Bash" line, and real cases asked of an agent type that has Bash. The
-  pob2 types themselves weren't probed (the plugin isn't installed in this project); amendment 16's build checks them.
+  ideal-umbrella types themselves weren't probed (the plugin isn't installed in this project); amendment 16's build checks them.
 - **No plugin-side Bash allow list exists** (same reading): a plugin agent's `tools` takes tool names (only
   `Agent(type)` is documented with a specifier); plugin agents ignore `permissionMode`, `hooks` and `mcpServers`; a
   plugin's `settings.json` takes only `agent` and `subagentStatusLine`; a skill's `allowed-tools` pre-approves tools for
@@ -7014,7 +7014,7 @@ What the coordinator folded (revision 2, approved):
   recorded once an engine test confirms it, not patched in this amendment. Support slots: an item's granted skill
   follows its item's level, and Jeweller's Orbs on the item add more; a passive's follows character level, D-359's
   estimate unchanged.
-- **F:** each pob2 command's description names the requests players make in their own words, so a request like "a
+- **F:** each ideal-umbrella command's description names the requests players make in their own words, so a request like "a
   build guide for my build MyCharacter123" starts the right command without the slash command; a build named that way
   is matched against the builds folder, and the runner asks when the name matches none or several. The pieces' real
   cases at HG-39 start from such requests.
@@ -7417,7 +7417,7 @@ What the coordinator folded (revision 2, approved):
   - `scripts/fresh-clone-check.sh` rc 0: 85 tools, 84 with poe.ninja off; `lua_load_build` grenadator.xml Life 2,977;
     `find_upgrades` "[trade:no_session]"; "fresh-clone check passed (466027c…)".
   - **The load check on the merged tree:** `claude plugin validate` rc 0, only the expected warnings (no `version`
-    twice, the root `CLAUDE.md`, the `ICON_MISSING` advisory); `plugin details pob2` rc 0: Skills (2) `build-guide`,
+    twice, the root `CLAUDE.md`, the `ICON_MISSING` advisory); `plugin details ideal-umbrella` rc 0: Skills (2) `build-guide`,
     `game-knowledge`; Agents (4); Hooks (1) `SessionStart`; about 1,362 always-on tokens.
   - **AC-W136 on the merged tree:** `node scripts/pin-upgrade.mjs v0.23.1` rc 0, all 9 steps, "Judgment: none.",
     nothing retired; stage 8.7 s, probe 5.3 s (150 symbols, 0 changed), fingerprints 4 patches and 6 fingerprints, 0
@@ -7450,7 +7450,7 @@ What the coordinator folded (revision 2, approved):
 
 - **The user's go** (verbatim): "Delete the leftover lane branches and start M-30". The seven M-29 lane branches
   (`bg/wu-151` to `bg/wu-158`), each pointing at a commit kept in `refs/archive/pre-sign-m29-2026-11-09`, deleted.
-  `main` and `origin/main` at `9f00715`; the session's pob2 server reconnected (`/mcp`) on the rebuilt main checkout.
+  `main` and `origin/main` at `9f00715`; the session's ideal-umbrella server reconnected (`/mcp`) on the rebuilt main checkout.
 - **Deferred by the user** (M-29's section): PG-109's upstream PR draft and WU-157 wait until after M-30.
 - **Trade:** none in M-30's units (the handoff: test servers keep trade off; online pricing fixtures go through
   `fixtureFetch`). A trade run at WU-168 only with the user's approval, announced.
@@ -7535,7 +7535,7 @@ What the coordinator folded (revision 2, approved):
   mutations, each failing its named test; AC-W162's list confirmed, all forced by D-516; the 13 fixtures identical at
   base and head; waivers `[]`, nothing outside the unit's scope, `SKILL.md` 317 lines, words loaded max +1.8%. Notes:
   the `interview` rule is tagged `research`, so a better round's gate notes go unchecked (carried to WU-162); A.6's
-  example `testConfig: null`, the code takes `none`/`accepted`/`refused` (the reference says `none`); `pob2-render-notes`
+  example `testConfig: null`, the code takes `none`/`accepted`/`refused` (the reference says `none`); `ideal-umbrella-render-notes`
   on a pipeline run without `--build` exits 1 instead of the usage error's rc 2. **Fix round** sent to the doer: the
   review's 1, 2, 4, 5, 6 (with the verifier's tests for 2) and the render-notes exit code restored.
 - **WU-160's review** (fresh, read-only): M-29's binding facts hold (a kept granted copy at quality 0 with
@@ -7571,8 +7571,8 @@ What the coordinator folded (revision 2, approved):
   `place` fails `nfr-22`, pricing again before a resume fails `pricing`, an offline `place` with trade calls fails
   `offline-prices`); `final-build.xml` and `readback.json` in the compile run's files, A.6's omission stated (a pricing
   run still fails `layout` on them); the withdrawal takes `file` in the `withdrawn` entry, `withdrawals[]` and, one more
-  than named, `answerChanges[]` (driven through `pob2-render-audit --withdraw file`; a pipeline run naming `file` still
-  fails); `run-log.md`'s `sha1` at `init`; synthetic sample names; `pob2-render-notes` without `--build` on a non-piece
+  than named, `answerChanges[]` (driven through `ideal-umbrella-render-audit --withdraw file`; a pipeline run naming `file` still
+  fails); `run-log.md`'s `sha1` at `init`; synthetic sample names; `ideal-umbrella-render-notes` without `--build` on a non-piece
   folder back to the usage error, rc 2 (the one changed assertion, in the unit's own new test file). Doer's gate rc 0
   (258 suites, 4,441 tests). Targeted re-check sent to the gate verifier.
 - **WU-159's targeted re-check** (the gate verifier) passed `7063d5c`: build rc 0; the four targeted suites (468
@@ -7610,7 +7610,7 @@ What the coordinator folded (revision 2, approved):
   owned-legacy exemption, `switch_off`) and the loadout-change test, and the probe's compile half on the two
   characters.
 - **A security review of WU-166's lane commit (`3509c5e`, automated, checked by the coordinator):** the run settings
-  example allows `Bash(pob2-league-digest:*)`, but `bin/pob2-league-digest` passes every argument to `league-digest.mjs`,
+  example allows `Bash(ideal-umbrella-league-digest:*)`, but `bin/ideal-umbrella-league-digest` passes every argument to `league-digest.mjs`,
   whose maintainer modes (`<slug> --save <folder> --out <dir>`, `--reflag`) fetch and write wherever `--out` names, so
   the allow rule is wider than the run's one use (§19: it writes only its league folder). For WU-166's fix round: the
   `bin/` command runs `--running` only and refuses the other modes (maintainers keep `node
@@ -7688,7 +7688,7 @@ What the coordinator folded (revision 2, approved):
 - **WU-166's fix round** at `dbed038` (one commit on `3509c5e`): the restart keeps the loaded build and snapshot, marks
   the engine for recovery, `recover()` restoring the build into the new engine with a notice, the revision bumped, dirty
   kept (an engine holding only its start build restarts fresh; one whose build changed with no snapshot isn't
-  restarted); the check before every engine call but `lua_start` and `lua_stop`; `bin/pob2-league-digest` runs
+  restarted); the check before every engine call but `lua_start` and `lua_stop`; `bin/ideal-umbrella-league-digest` runs
   `--running --out <dir>` only (through `--command`), `--out` an existing folder named `league` whose realpath isn't
   under the plugin root, so `guide_run {new_run}` now creates `<stateDir>/league` (inside the grant for that reply);
   a failed page recorded per UTC day; the three clauses; `Overlay.lua`'s entry checks, `sortRunes` in a pcall; the
@@ -7800,7 +7800,7 @@ What the coordinator folded (revision 2, approved):
   `m`; the user's named rung written by D1-build; no scaling question and no `verification` choice in a compile run;
   a resume reruns the stopped step; the source-name check ignores first_free's date and the draft suffix; a measure
   with `compile: "none"` writes only the file card; the place step names pricing's placement without a path (WU-163).
-  **For the fix round:** `mcp__pob2__list_builds` joins the run settings example's allow list (the name match would
+  **For the fix round:** `mcp__ideal-umbrella__list_builds` joins the run settings example's allow list (the name match would
   prompt). Gate verifier and reviewer dispatched in parallel.
 - **WU-163's doer, phase 1,** finished at `dfff01c` on `bg/wu-163` (two commits on `99c8905`: `a36b226` the feature,
   `dfff01c` the baseline entry; 0.63M subagent tokens). Its own gate rc 0 (265 suites, 4,580 tests; the timing step 2
@@ -7850,7 +7850,7 @@ What the coordinator folded (revision 2, approved):
   runner answering from the display, verdict, `trades.json` and lookups; a callout the user wants fixed is changed in
   PoB and the file read again (§17 keeps the configuration as set), the runner never editing the plan; an accepted
   escalation draft gets a logged home in a compile run (a departure from A.6, stated). **Fix round** sent to the doer:
-  all of these, the fixture rebuilt as a read plan with `config.file` and a callout, and `mcp__pob2__list_builds` in
+  all of these, the fixture rebuilt as a read plan with `config.file` and a callout, and `mcp__ideal-umbrella__list_builds` in
   the run settings example's allow list.
 - **WU-163's review** (fresh, read-only), phase 1: `placement` (`m` at most 5 divines in all; else `b` when no rare's,
   rare jewel's or unique's cost is over 5 at day 7, choice B; else `n`; under level 65 never a rung), `owned-spec`
@@ -7907,7 +7907,7 @@ What the coordinator folded (revision 2, approved):
   compiler's `fileStageHits`), and the 16 fixtures are byte-identical at `99c8905` and the head. Notes: the checker's
   own `draftFile` rule (`check-run.mjs`:3104) is untested (the write-time rule is); three price entries in the
   fixture's plan carry the wrong "Item Level" label (cosmetic, the prices offline).
-- **WU-162 (`/pob2:compile`) merged** at `fda5b5d` (fast-forward, four commits on `99c8905`). AC-W153 in
+- **WU-162 (`/ideal-umbrella:compile`) merged** at `fda5b5d` (fast-forward, four commits on `99c8905`). AC-W153 in
   `tests/static/compileSkill.test.ts`, AC-W154 in `tests/unit/compileBetterRound.test.ts` and the static better-scope
   tests.
 - **WU-163's fix round** at `24c259a` (one commit on `dfff01c`): `measure_as` only while the stage is unplaced, a placed
@@ -7947,7 +7947,7 @@ What the coordinator folded (revision 2, approved):
   both `since` entries equal `--at <commit>`; the bounds held. **For WU-164:** pipeline `b`/`n` rares carry
   `query.slot` too (`pricing.md`:314–316), so `ownedContent` extended to file runs, where other rungs sit beside the
   read stage, needs a guard (skip entries the gate maps to another stage).
-- **WU-163 (`/pob2:pricing`) merged** at `0dc4456` (fast-forward, four commits on `2a8afe5`). AC-W155 in
+- **WU-163 (`/ideal-umbrella:pricing`) merged** at `0dc4456` (fast-forward, four commits on `2a8afe5`). AC-W155 in
   `tests/static/pricingPiece.test.ts`, `tests/unit/pricingPiece.test.ts` and `tests/integration/pricingRun.test.ts`.
 - **WU-164 dispatched** (a guide from a file, lane `bg-164` off `ab635bb`), carrying `ownedContent`'s guard for file
   runs, the `cost` cover for `ladder`, a test of the checker's `draftFile` rule, the granted-quality facts, and room in
@@ -8041,7 +8041,7 @@ What the coordinator folded (revision 2, approved):
 - **WU-164 (a guide from a file) merged** at `7e66ded` (fast-forward, four commits on `ab635bb`). AC-W144, AC-W156 and
   AC-W157 in `tests/static/fileRun.test.ts` and `tests/unit/fileRun.test.ts`; the fixtures `tests/fixtures/file-run`
   and `file-run-completed`.
-- **WU-165 dispatched** (`/pob2:writer`, lane `bg-165` off `8c73c4a`), carrying the writer run's checks against its
+- **WU-165 dispatched** (`/ideal-umbrella:writer`, lane `bg-165` off `8c73c4a`), carrying the writer run's checks against its
   source (WU-159's deferral), the words-loaded room, and room under 150 lines for WU-166's fetch line.
 - **WU-165's doer** finished at `e77556a` on `bg/wu-165` (`cf4a25c` the feature on `8c73c4a`, `e77556a` a one-line path
   fix; 0.60M subagent tokens). Its own gate rc 0 at `cf4a25c` (271 suites, 4,700 tests; the timing step 2 suites, 4
@@ -8064,7 +8064,7 @@ What the coordinator folded (revision 2, approved):
   file in the user's builds folder: safe (`buildFileWriter`, backup first, refused over a changed file,
   `compiler.ts`:2194–2228), but §18 lets a writer run write only its own folder, it would overwrite the round's final
   file at WU-168 against choice G's "never over an existing file", and it runs before the checker; (2, medium) neither
-  build-guide's nor compile's description names `/pob2:writer`, and the writer's body sends any request naming a file
+  build-guide's nor compile's description names `/ideal-umbrella:writer`, and the writer's body sends any request naming a file
   elsewhere, so "turn my improved character into a guide" can start a file run that re-designs an accepted round; (3,
   low) `owned-guide`'s text match (`check-run.mjs`:2470) is unanchored and guide-wide (a correct guide failed on a
   scratch copy; "5%" inside "25%"); (4, low) a resume before the audit render starts W1 with no `audit.md`; (5, low)
@@ -8090,7 +8090,7 @@ What the coordinator folded (revision 2, approved):
   non-unique item (D-471), owned uniques through the existing `corruption` logic (`ownedCorruption`, reported under
   `owned-guide`, passed into `init`); the notes call dropped, `notes.txt` left in the writer's folder for the user to
   paste (a test comparing the guides root and a builds folder by sha1); a quoted sentence in build-guide's and
-  compile's descriptions routing a finished build or an accepted better round to `/pob2:writer`, and the writer
+  compile's descriptions routing a finished build or an accepted better round to `/ideal-umbrella:writer`, and the writer
   matching a named file against compile runs' F1 `finalCompile.pobFile` first; `owned-guide` reading only the lines
   naming the rare's slot or base, a roll anchored; the audit re-rendered on resume; the text items. **The coordinator
   keeps the existing rule:** an offline, unpriced unique's bare `Corrupted` line passes ("cheapness unchecked",
@@ -8104,7 +8104,7 @@ What the coordinator folded (revision 2, approved):
   unique untested, minor); the guides root guarded by sha1, the builds folder only by the call's absence; words loaded
   as reported; the 18 fixtures byte-identical. Nit: `skills/writer/SKILL.md`:62's example still says "a corrupted
   rare" (to WU-166, which touches that file next).
-- **WU-165 (`/pob2:writer`) merged** at `74cf4c2` (fast-forward, three commits on `8c73c4a`). AC-W158 in
+- **WU-165 (`/ideal-umbrella:writer`) merged** at `74cf4c2` (fast-forward, three commits on `8c73c4a`). AC-W158 in
   `tests/static/writerPiece.test.ts` and `tests/unit/writerPiece.test.ts`. The build units but WU-166 are merged.
 - **WU-166's phase 2 sent** to its doer: the rebase onto `9331522` (WU-160 to WU-165 merged since its base), the fetch
   line in the three piece `SKILL.md`s, the phase-1 verifier's two notes (a test of the fresh-restart edge;
@@ -8113,7 +8113,7 @@ What the coordinator folded (revision 2, approved):
 - **WU-166's phase 2** at `857f34a`, rebased onto `9331522` (`5e81bcf` phase 1, `a34e537` and `055b66d` the fix
   rounds, `857f34a` phase 2): three conflicts, all in the first commit, both sides kept (`start.md`'s resume step;
   `compiler.ts`'s stage record, WU-161's fields then `overlay`; `record.ts`'s `StageRecord`); the rest auto-merged;
-  the fetch line in the three piece `SKILL.md`s (`leagueFolder` from `guide_run`, `pob2-league-digest --running --out
+  the fetch line in the three piece `SKILL.md`s (`leagueFolder` from `guide_run`, `ideal-umbrella-league-digest --running --out
   <leagueFolder>` when online, the folder passed to `init`); a test of the fresh-restart edge; `overlayItemNames`
   keeping only what `Overlay.lua` loads (`socketableLoads`, `uniqueLoads`; a refused soul core in the engine case,
   the record's `overlay` still the one core); the writer's line 62 matching `guideCantCarry`. Doer's gate rc 0 (274
@@ -8134,7 +8134,7 @@ What the coordinator folded (revision 2, approved):
 - **WU-166 (the overlay) merged** at `857f34a` (fast-forward, four commits on `9331522`), the last build unit. AC-W159
   in `tests/unit/leagueOverlay.test.ts`, `tests/integration/leagueOverlay.test.ts` and
   `tests/static/leagueOverlay.test.ts`.
-- **`CLAUDE.md`** (the coordinator, `05e2cb6`): "Where things are" names the three pieces and `pob2-league-digest`; the
+- **`CLAUDE.md`** (the coordinator, `05e2cb6`): "Where things are" names the three pieces and `ideal-umbrella-league-digest`; the
   pin upgrade's step 8 names `invalid_options`' read of ConfigTab's option gate through `debug.getupvalue`. `tests/static`
   rc 0 (57 suites, 1,268 tests) after a rebuild (the README test reads the built tool list).
 - **WU-167 dispatched** (M-30's documents, lane `bg-167` off `05e2cb6`), with the coordinator's list of as-built items
@@ -8205,7 +8205,7 @@ What the coordinator folded (revision 2, approved):
   - `scripts/fresh-clone-check.sh` rc 0: 86 tools, 85 with poe.ninja off; `lua_load_build` grenadator.xml Life 2,977;
     `find_upgrades` "[trade:no_session]"; "fresh-clone check passed (6f29521…)".
   - **The load check on the merged tree:** `claude plugin validate` rc 0, only the expected warnings (no `version`
-    twice, the root `CLAUDE.md`, `ICON_MISSING`); `plugin details pob2` rc 0: Skills (5) `build-guide`, `compile`,
+    twice, the root `CLAUDE.md`, `ICON_MISSING`); `plugin details ideal-umbrella` rc 0: Skills (5) `build-guide`, `compile`,
     `game-knowledge`, `pricing`, `writer`; Agents (4); Hooks (1) `SessionStart`. **The always-on cost about 2,882
     tokens** against R-115's 1,362 at M-28 and M-29 (+1,520: compile about 500, pricing 420, writer 410); no bound,
     recorded.

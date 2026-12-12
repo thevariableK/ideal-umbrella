@@ -17,13 +17,13 @@ describe("the entry's default computation (C-7)", () => {
     expect(posix(entryDefaults({ POB_DIRECTORY: '/b' }, '/home/u').pobDirectory)).toBe('/b');
   });
 
-  it('AC-F27: with XDG_STATE_HOME unset, stateDir = ~/.local/state/pob2-mcp', () => {
-    expect(posix(entryDefaults({}, '/home/u').stateDir)).toBe('/home/u/.local/state/pob2-mcp');
-    expect(entryDefaults({}).stateDir).toBe(path.join(os.homedir(), '.local', 'state', 'pob2-mcp'));
+  it('AC-F27: with XDG_STATE_HOME unset, stateDir = ~/.local/state/ideal-umbrella', () => {
+    expect(posix(entryDefaults({}, '/home/u').stateDir)).toBe('/home/u/.local/state/ideal-umbrella');
+    expect(entryDefaults({}).stateDir).toBe(path.join(os.homedir(), '.local', 'state', 'ideal-umbrella'));
   });
 
-  it('AC-F27: with XDG_STATE_HOME=/x, stateDir = /x/pob2-mcp', () => {
-    expect(posix(entryDefaults({ XDG_STATE_HOME: '/x' }, '/home/u').stateDir)).toBe('/x/pob2-mcp');
+  it('AC-F27: with XDG_STATE_HOME=/x, stateDir = /x/ideal-umbrella', () => {
+    expect(posix(entryDefaults({ XDG_STATE_HOME: '/x' }, '/home/u').stateDir)).toBe('/x/ideal-umbrella');
   });
 });
 

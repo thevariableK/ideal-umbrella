@@ -642,7 +642,7 @@ Root cause: no gate failure. Every AC of the wave maps to a passing named test. 
 
 ### WU-22: done (`775a3ed`)
 
-The build-file writer (C-17), the state dir (C-16) and the new `lua_save_build` are in. `src/services/buildFileWriter.ts` canonicalizes the target path (D-52). It needs `overwrite` to replace a file and refuses when the file changed on disk since the engine loaded or saved it. It backs up to `<stateDir>/backups/` first, then writes a temp file and renames it over the target. It invalidates the parse cache and calls `noteSaved` only for engine bytes, so a save under a new name re-points the loaded build. `lua_save_build` is now `export_build_xml` plus the writer. The Lua `save_build` action and `PoBLuaApiClient.saveBuild` are deleted (D-60). Snapshots, exports, restore backups and config presets now live under `${XDG_STATE_HOME}/pob2-mcp/`.
+The build-file writer (C-17), the state dir (C-16) and the new `lua_save_build` are in. `src/services/buildFileWriter.ts` canonicalizes the target path (D-52). It needs `overwrite` to replace a file and refuses when the file changed on disk since the engine loaded or saved it. It backs up to `<stateDir>/backups/` first, then writes a temp file and renames it over the target. It invalidates the parse cache and calls `noteSaved` only for engine bytes, so a save under a new name re-points the loaded build. `lua_save_build` is now `export_build_xml` plus the writer. The Lua `save_build` action and `PoBLuaApiClient.saveBuild` are deleted (D-60). Snapshots, exports, restore backups and config presets now live under `${XDG_STATE_HOME}/ideal-umbrella/`.
 
 Deviations:
 - AC-E22 test now expects `Build: e22-saved (e22-saved.xml)` after a save under a new name. Reason: the save re-points the loaded build (C-17 step 6, D-51d).
@@ -1104,7 +1104,7 @@ The two PoB2-on-Windows checks (items 6–7) and final acceptance (WU-21) stay w
 
 The main checkout `stabilization/foundation` was fast-forwarded to `d83e93e`. `mise trust && mise run setup`
 exited 0. The server is registered with the D-16 command, and `claude mcp list` reports
-`pob2 … ✔ Connected`. A stdio MCP client (SDK `Client`) drove `build/index.js` with
+`ideal-umbrella … ✔ Connected`. A stdio MCP client (SDK `Client`) drove `build/index.js` with
 `POB_DIRECTORY` set to the Windows builds folder. Outputs were masked for any 32-hex token.
 
 | # | Item | Result |

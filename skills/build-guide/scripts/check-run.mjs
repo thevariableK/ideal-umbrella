@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The build-guide run checker (slice 03 FR-W7, as amendments 1 to 3 change it).
 //
-//   pob2-check-run <runFolder>
-//   pob2-check-run <runFolder> --snapshot <n> [--build <card id>]
-//   pob2-check-run <runFolder> --changed <n> [--build <card id>]
+//   ideal-umbrella-check-run <runFolder>
+//   ideal-umbrella-check-run <runFolder> --snapshot <n> [--build <card id>]
+//   ideal-umbrella-check-run <runFolder> --changed <n> [--build <card id>]
 //
 // A schema-4 run (amendment 9) keeps each build in its folder, `builds/<id>/` ("." for a migrated run's build): its
 // round copy and its comparison take `--build <card id>`, and are that folder's `rounds/<n>/`.
@@ -161,7 +161,7 @@
 //    (`interview`, compile's too); `better` holds its file card, its one stage on its rung (m's below the endgame,
 //    `betterRung`), its scope and each missed target's `cost` (in the `better` scope a floor finding with a cost covers
 //    its part, `costShown`); and no PoB file it writes (the draft, the final file) has the source's name.
-//  - WU-164 (D-522, D-518): a file run, `/pob2:build-guide` from a PoB file, is a pipeline run whose brief names the file
+//  - WU-164 (D-522, D-518): a file run, `/ideal-umbrella:build-guide` from a PoB file, is a pipeline run whose brief names the file
 //    (`from`, with `better` and `campaign`; the slug `file`, `slugOfBrief`). Its read sits at the folder's root
 //    (`FILE_READ`: the read plan, placed, its measure-only record beside it) and its one build in builds/file/; it has no
 //    deck, probes or dossier. `checkFlow4` holds it to its own order (read, measure, place; the better round in scope
@@ -1410,7 +1410,7 @@ export async function checkRun(runFolder, opts = {}) {
 
   // Plans: each build's own, the skeletons and the probes; prices and ledger ids resolve across the first two.
   const buildPlans = new Map(builds.map((b) => [b, readJson(inFolder(b.folder, 'plan.json'))]));
-  // D-522: a writer's guide of a /pob2:compile run's better round names its roll, the read plan's.
+  // D-522: a writer's guide of a /ideal-umbrella:compile run's better round names its roll, the read plan's.
   if (opts.writer && piece === 'compile' && isObj(buildPlans.get(builds[0])?.roll)) builds[0].roll = buildPlans.get(builds[0]).roll;
   const conceptPlans = new Map();
   for (const id of listDir('concepts')) {
@@ -1987,7 +1987,7 @@ async function checkBuild(c) {
     const want = changedBetween(ledgerModule, abs(`rounds/${r.n - 1}`), now, { knownIssues: false }).filter((line) => check === 'recheck' || line.startsWith('section '));
     const checked = new Set(r.parsed.checked);
     for (const line of want) {
-      if (!checked.has(line)) fail('recheck', `${r.file}'s "## Checked" misses "${line}", which pob2-check-run <runFolder> --changed ${r.n - 1}${v4 ? ` --build ${build.id}` : ''} lists (it changed since rounds/${r.n - 1}/); a ${check === 'campaign' ? 'campaign pass covers every guide H2' : 're-check covers every item'} --changed lists (D-352${check === 'campaign' ? ', D-415' : ''})`);
+      if (!checked.has(line)) fail('recheck', `${r.file}'s "## Checked" misses "${line}", which ideal-umbrella-check-run <runFolder> --changed ${r.n - 1}${v4 ? ` --build ${build.id}` : ''} lists (it changed since rounds/${r.n - 1}/); a ${check === 'campaign' ? 'campaign pass covers every guide H2' : 're-check covers every item'} --changed lists (D-352${check === 'campaign' ? ', D-415' : ''})`);
     }
   }
 
@@ -2086,7 +2086,7 @@ async function checkBuild(c) {
   const auditText = readText('audit.md');
   let auditInputs = null;
   if (guideText !== null) {
-    if (auditText === null) fail('audit-sections', `guide.md exists, but audit.md doesn't; the runner renders it with pob2-render-audit <runFolder>${v4 ? ` --build ${build.id}` : ''} before W1 (§7.8, D-355)`);
+    if (auditText === null) fail('audit-sections', `guide.md exists, but audit.md doesn't; the runner renders it with ideal-umbrella-render-audit <runFolder>${v4 ? ` --build ${build.id}` : ''} before W1 (§7.8, D-355)`);
     else {
       audit = parseMarkdown(auditText);
       const titles = audit.h2.map((h) => h.title);
@@ -2103,7 +2103,7 @@ async function checkBuild(c) {
       }
       const diff = auditInputs !== null ? firstDifference(auditText.split(/\r?\n/), renderAudit(auditInputs).split('\n')) : null;
       if (diff !== null) {
-        fail('audit-render', `audit.md:${diff.n} is ${show(diff.got)}, but pob2-render-audit renders ${show(diff.want)} from the current plan.json, compile-record.json and D1 gate verdict file: audit.md is the render, Known issues aside; the runner re-renders it before W1 (D-355)`);
+        fail('audit-render', `audit.md:${diff.n} is ${show(diff.got)}, but ideal-umbrella-render-audit renders ${show(diff.want)} from the current plan.json, compile-record.json and D1 gate verdict file: audit.md is the render, Known issues aside; the runner re-renders it before W1 (D-355)`);
       }
     }
   }
@@ -2115,7 +2115,7 @@ async function checkBuild(c) {
       if (text === null) continue;
       const diff = firstDifference(text.split('\n').filter((l) => l.trim() !== ''), b.lines.filter((l) => l.trim() !== ''), (l) => l.trim());
       if (diff !== null) {
-        fail('checks-block', `guide.md's "${VARIANT_H2[b.variant]}" Checks, line ${diff.n} of the block, is ${show(diff.got)}, but its block in pob2-render-audit's render (audit.md's "### ${b.loadoutName}") has ${show(diff.want)}; W1 copies the block verbatim (D-355)`);
+        fail('checks-block', `guide.md's "${VARIANT_H2[b.variant]}" Checks, line ${diff.n} of the block, is ${show(diff.got)}, but its block in ideal-umbrella-render-audit's render (audit.md's "### ${b.loadoutName}") has ${show(diff.want)}; W1 copies the block verbatim (D-355)`);
       }
     }
     // (x) One fixed-form verdict line per endgame rung, each part compared with the record (D-283).
@@ -2239,7 +2239,7 @@ async function checkBuild(c) {
     checkItemSwaps(plan, stages, fail);
     if (guide !== null) checkLevelLabels(guide, endgame, record, fail);
     checkRequestWords({ log, stages, build, runFolder, readText, fail });
-    if (build.status === 'file-only') for (const rel of ['guide.md', 'audit.md']) if (exists(rel)) fail('layout', `${rel} is in a file-only build's folder; a build that ends with its PoB file only holds no guide and no audit, and pob2-render-audit <runFolder> --withdraw ${build.id} removes what the guide route left after an answer change (D-480)`);
+    if (build.status === 'file-only') for (const rel of ['guide.md', 'audit.md']) if (exists(rel)) fail('layout', `${rel} is in a file-only build's folder; a build that ends with its PoB file only holds no guide and no audit, and ideal-umbrella-render-audit <runFolder> --withdraw ${build.id} removes what the guide route left after an answer change (D-480)`);
   }
   // D-518 (§14): a guide's line per buff switched as needed, the writer's rule.
   if (guideText !== null && isObj(plan)) checkSwitchedBuffs({ guideText, endgame, fail });
@@ -2468,7 +2468,7 @@ export function ownedCorruption(src) {
  * guide.md, audit.md and notes.txt read in place of its own and its W1 after the source's steps, every writer rule kept
  * (the guide's sections and cap, its markers, import code, verdict lines, Checks blocks, levels, Known issues, switched
  * buffs and test advice, and the audit's render from the source's plan, record and D1 gate verdict), the source's own other
- * rules set aside; and in the guide of a better round's build (a /pob2:compile source) each owned rare a spec, never the
+ * rules set aside; and in the guide of a better round's build (a /ideal-umbrella:compile source) each owned rare a spec, never the
  * character's own rolls (`owned-guide`, §16): no rolled line of it printed but at its spec's minimum.
  */
 async function checkWriterSource({ runFolder, log, readText, fail }) {
@@ -3235,7 +3235,7 @@ function checkSchema4Fields(log, bad) {
     if (!Array.isArray(log.withdrawals)) bad('withdrawals', 'is a list, one entry per withdrawal (D-480)');
     list(log.withdrawals).forEach((x, k) => {
       // D-516: a file run's one build is `file`.
-      if (show(Object.keys(x)) !== show(['build', 'files', 'at']) || !new RegExp(`^${idSource(4, fileIdOk(log))}$`).test(String(x.build)) || !Array.isArray(x.files) || !x.files.every(isText) || !isInt(x.at)) bad(`withdrawals[${k}]`, `is ${show(x)}; a withdrawal is {build, files, at}, the files pob2-render-audit <runFolder> --withdraw <id> removed (D-480, Appendix A)`);
+      if (show(Object.keys(x)) !== show(['build', 'files', 'at']) || !new RegExp(`^${idSource(4, fileIdOk(log))}$`).test(String(x.build)) || !Array.isArray(x.files) || !x.files.every(isText) || !isInt(x.at)) bad(`withdrawals[${k}]`, `is ${show(x)}; a withdrawal is {build, files, at}, the files ideal-umbrella-render-audit <runFolder> --withdraw <id> removed (D-480, Appendix A)`);
       else if (!list(log.answerChanges).some((y) => y.concept === x.build && isInt(y.at) && y.at <= x.at)) bad(`withdrawals[${k}]`, `withdraws ${x.build}'s files, but no answer change for ${x.build} comes before it; the withdrawal removes the guide route's files after the answer changed to the PoB file only (D-480)`);
     });
   }
@@ -3277,7 +3277,7 @@ function checkAsk(c, at, bad, a14, fileOk = false) {
   for (const k of Object.keys(c)) if (!allowed.includes(k)) bad(at, `has "${k}", which isn't a field of an ask checkpoint (${allowed.join(', ')})`);
   if (!ASK_KINDS.includes(c.kind)) bad(at, `kind is ${show(c.kind)}; one of ${ASK_KINDS.join(', ')} (D-482)`);
   if (!new RegExp(`^${idSource(4, fileOk)}$`).test(String(c.build))) bad(at, `build is ${show(c.build)}; the card id of the build asked about${fileOk ? `, or ${FILE_ID}` : ''} (D-482)`);
-  if (!isInt(c.at)) bad(at, `at is ${show(c.at)}; the stages[] length when the question was asked, which pob2-run-log records (D-482)`);
+  if (!isInt(c.at)) bad(at, `at is ${show(c.at)}; the stages[] length when the question was asked, which ideal-umbrella-run-log records (D-482)`);
   if (c.kind === 'open-finding' ? !OPEN_FINDING_ANSWERS.includes(c.answer) : typeof c.answer !== 'string' || c.answer.trim() === '') bad(at, c.kind === 'open-finding' ? `answers ${show(c.answer)}; an open finding's answer is round (one more fix round and re-check) or ship (D-482)` : "a departure's answer is the user's words (D-482)");
 }
 
@@ -3292,7 +3292,7 @@ function checkPieceFields(log, bad) {
   if (!PIECES.includes(log.piece)) return bad('piece', `is ${show(log.piece)}; a piece run's piece is ${PIECES.join(', ')} (D-516)`);
   const piece = log.piece;
   if (!((revisionOf(log) ?? 0) >= A16)) bad('skillRevision', `is ${show(log.skillRevision)}; a piece run is skill revision ${A16}'s or later (D-516)`);
-  for (const k of ['slug', 'brief', 'dossier', 'builds']) if (k in log) bad(k, `is a /pob2:build-guide run's; a ${piece} run's log has no ${k}: its folder is Guides/${piece}/<date>-<n>/, its files at the root, and source names what it started from (D-516, Appendix A.6)`);
+  for (const k of ['slug', 'brief', 'dossier', 'builds']) if (k in log) bad(k, `is a /ideal-umbrella:build-guide run's; a ${piece} run's log has no ${k}: its folder is Guides/${piece}/<date>-<n>/, its files at the root, and source names what it started from (D-516, Appendix A.6)`);
   const src = log.source;
   const kinds = PIECE_SOURCE_KINDS[piece];
   if (!isObj(src)) bad('source', `is ${show(src)}; what the ${piece} run started from, {kind: ${kinds.map(show).join(' | ')}, name?, sha1?, build?} (D-516)`);
@@ -3330,7 +3330,7 @@ function checkPieceFields(log, bad) {
     // D-521: an accepted D1 gate escalation's draft, which the runner writes and logs here (a compile run has no builds[]).
     else if ('draftFile' in e && !(e.stage === 'D1-gate' && e.choice === 'accept' && typeof e.draftFile === 'string' && e.draftFile.trim() !== '')) bad(`escalations[${i}]`, `has draftFile ${show(e.draftFile)}; only an accepted D1 gate escalation carries one, the draft the runner wrote after it, its path in the builds folder (D-521)`);
   });
-  if (isObj(log.pricing) && list(log.pricing.retries).length > 0) bad('pricing.retries', `holds ${list(log.pricing.retries).length} answer(s); a ${piece} run has no gate that asks to retry pricing: a stop ends it, and /pob2:${piece} --resume <run folder> after the lockout is the retry (D-516)`);
+  if (isObj(log.pricing) && list(log.pricing.retries).length > 0) bad('pricing.retries', `holds ${list(log.pricing.retries).length} answer(s); a ${piece} run has no gate that asks to retry pricing: a stop ends it, and /ideal-umbrella:${piece} --resume <run folder> after the lockout is the retry (D-516)`);
 }
 
 /**
@@ -3666,7 +3666,7 @@ function checkRunLog(log, fail, schema, caps = { probeCap: () => PROBE_CAP, capW
     else if (v3) checkGateAnswer(c, at, bad, schema, v4 && i >= heldFrom(log, 'checkpoints', A14), fileOk);
     // D-367: run-log.mjs records a gate visit's display in displays[] before it logs that visit's answer.
     if (v3 && DISPLAYED.includes(c.checkpoint) && !displays.some((d) => d.checkpoint === c.checkpoint && d.visit === c.visit)) {
-      fail('display', `run-log.json ${at}: ${c.checkpoint} visit ${c.visit} has no display in displays[]; every gate visit prints its display first, pob2-run-log <runFolder> display ${c.checkpoint}${v4 && ['design', 'final'].includes(c.checkpoint) ? ` --build ${typeof c.concept === 'string' ? c.concept : '<id>'}` : ''}, and only then logs its answer (D-367)`);
+      fail('display', `run-log.json ${at}: ${c.checkpoint} visit ${c.visit} has no display in displays[]; every gate visit prints its display first, ideal-umbrella-run-log <runFolder> display ${c.checkpoint}${v4 && ['design', 'final'].includes(c.checkpoint) ? ` --build ${typeof c.concept === 'string' ? c.concept : '<id>'}` : ''}, and only then logs its answer (D-367)`);
     }
     if (typeof c.answer !== 'string' || c.answer.trim() === '') bad(at, 'has its answer');
     if (!['user', 'pre-supplied', 'default'].includes(c.answeredBy)) bad(at, 'answeredBy is "user", "pre-supplied" or "default"');
@@ -3732,7 +3732,7 @@ function checkPricing(log, fail) {
   stages.forEach((s, i) => {
     if (i < from || !isObj(s)) return;
     const hit = stopOutcome(s.priceOutcomes);
-    if (hit !== null && !stops.some((x) => x.at === i)) fail('pricing', `${at(i)} counts a ${hit} call, but pricing.stops records no stop at stages[${i}]; pob2-run-log records one with the step's entry, and pricing stops until a gate's retry-pricing (D-444)`);
+    if (hit !== null && !stops.some((x) => x.at === i)) fail('pricing', `${at(i)} counts a ${hit} call, but pricing.stops records no stop at stages[${i}]; ideal-umbrella-run-log records one with the step's entry, and pricing stops until a gate's retry-pricing (D-444)`);
   });
   retries.forEach((r, k) => {
     if (!isInt(r.at)) return;
@@ -4255,7 +4255,7 @@ function checkFlow(log, fail, ctx) {
     // re-check; a revision checks with a re-check, never a full pass, and its re-check may have its own fix round.
     if (f === 'V4') {
       if (cycle === null) illegal('runs a V4 pass with no guide written for this design');
-      else if (cycle.start === 'revision') fail('verification', `${at(i)}: runs a full V4 pass after a revision; a revision runs no full pass, its owners' changes get a re-check (V4-recheck) of what pob2-check-run <runFolder> --changed <n> lists (D-352)`);
+      else if (cycle.start === 'revision') fail('verification', `${at(i)}: runs a full V4 pass after a revision; a revision runs no full pass, its owners' changes get a re-check (V4-recheck) of what ideal-umbrella-check-run <runFolder> --changed <n> lists (D-352)`);
       else if (cycle.first === 'done') fail('verification', `${at(i)}: starts a second full V4 pass for one guide; after the fix round a re-check (V4-recheck) covers what changed, and a revision ${G.final} asked for checks with a re-check too (D-352)`);
       else {
         cycle.first = 'done';
@@ -4420,7 +4420,7 @@ const describeClass4 = (cls) => ({ ledger: "is the write ledger's refusal (ledge
  * it; a resume (§12: the retry after a pricing stop) runs the stopped step again, or reopens a stopped build at its
  * design gate; and its log holds no builds[].
  *
- * D-522 (§18): a file run (`ctx.fileRun`, `/pob2:build-guide` from a PoB file) runs in its own order: `read` and
+ * D-522 (§18): a file run (`ctx.fileRun`, `/ideal-umbrella:build-guide` from a PoB file) runs in its own order: `read` and
  * `measure` (again after an answer that changes the plan), `place`, then its one build `file`, queued from the start: with
  * the brief's `better`, the better round's D1 loop (scope `better`) to its design gate, whose accept places the result
  * again (`place`); then the ladder, D1 in scope `ladder`, the design gate, F1 and on as the pipeline's, F1's pass going on
@@ -5277,7 +5277,7 @@ function checkFlow4(log, fail, ctx) {
     // The V4 checks (D-352, D-415), per build.
     if (b && f === 'V4') {
       if (b.cycle === null) illegal(i, 'runs a V4 pass with no guide written for this build');
-      else if (b.cycle.start === 'revision') fail('verification', `${at(i)}: runs a full V4 pass after a revision; a revision runs no full pass, its owners' changes get a re-check (V4-recheck) of what pob2-check-run <runFolder> --changed <n> lists (D-352)`);
+      else if (b.cycle.start === 'revision') fail('verification', `${at(i)}: runs a full V4 pass after a revision; a revision runs no full pass, its owners' changes get a re-check (V4-recheck) of what ideal-umbrella-check-run <runFolder> --changed <n> lists (D-352)`);
       else if (b.cycle.start === 'campaign') fail('verification', `${at(i)}: runs a full V4 pass after a completed build's campaign; the campaign gets V4's campaign pass, V4-campaign (D-415)`);
       else if (b.cycle.first === 'done') fail('verification', `${at(i)}: starts a second full V4 pass for one guide; after the fix round a re-check (V4-recheck) covers what changed, and a revision the final gate asked for checks with a re-check too (D-352)`);
       else {

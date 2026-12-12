@@ -24,7 +24,7 @@ describe('AC-F16: harness guarantees (C-18)', () => {
     expect(dir).toBeTruthy();
     expect(dir.startsWith('/mnt/')).toBe(false);
     expect(fs.realpathSync(dir).startsWith('/mnt/')).toBe(false);
-    expect(path.basename(dir)).toMatch(/^pob2-mcp-test-builds-/);
+    expect(path.basename(dir)).toMatch(/^ideal-umbrella-test-builds-/);
     expect(fs.existsSync(path.join(dir, 'grenadator.xml'))).toBe(true);
     expect(process.env.XDG_STATE_HOME!.startsWith('/mnt/')).toBe(false);
   });

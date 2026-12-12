@@ -58,7 +58,7 @@ stage's numbers and check verdicts), a re-evaluated ledger and an import code. I
 Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6ebec1`, pin v0.23.1.
 
 - **Entry and deps.** `entryDefaults(env)` (`src/index.ts:20-33`) computes `pobDirectory` and `stateDir`
-  (`$XDG_STATE_HOME/pob2-mcp`); `ServerDeps` is `src/server/createServer.ts:54-71`. Only the entry reads
+  (`$XDG_STATE_HOME/ideal-umbrella`); `ServerDeps` is `src/server/createServer.ts:54-71`. Only the entry reads
   `process.env` (`tests/static/processGlobals.test.ts`).
 - **Path confinement.** `sanitizeBuildName` and `canonicalBuildPath` (`src/utils/pathSanitizer.ts`) refuse
   NUL, absolute paths and `..`, but don't resolve symlinks. `isInside` and `realPathOf`
@@ -236,7 +236,7 @@ Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6
     which name its run folder `<slug>/<YYYY-MM-DD>-<n>` (the write ledger's key, D-211).
 - **Writes beside the plan** (the record; the measure-only XML) go to the resolved plan's real directory,
   which is checked again just before writing, as a temp file then a rename (as C-17 step 5).
-- **Jest (C-18).** `tests/setup/global.ts` creates a fresh `pob2-mcp-test-guides-*` temp dir and sets
+- **Jest (C-18).** `tests/setup/global.ts` creates a fresh `ideal-umbrella-test-guides-*` temp dir and sets
   `POB_GUIDES_DIRECTORY`. `spawnServerEnv` passes it explicitly, and `startTestServer` gets it through
   `entryDefaults`. `startSessionFixture` gives each fixture its own `<tmp>/guides`, in deps and env.
 - **README.** The env table gains a `POB_GUIDES_DIRECTORY` row. Its default is `Guides` beside the builds
@@ -1071,7 +1071,7 @@ D-250 or D-252 takes it out (the `default-unlisted` row); there the class is `un
 > **Note (amendment 16, D-516, D-523; M-30).** Since M-30 `new_run` takes a piece, `compile`, `pricing` or `writer`,
 > as it takes a slug, making `Guides/<piece>/<date>-<n>/` (C-61), and the slug `file` for a run from a player's file
 > (D-522). Its reply gains a line naming the server's league folder, `<stateDir>/league` (C-66), which as built it
-> creates, so `pob2-league-digest --running`, which writes only an existing folder named `league`, can (WL:7692–7693;
+> creates, so `ideal-umbrella-league-digest --running`, which writes only an existing folder named `league`, can (WL:7692–7693;
 > inside the grant for that reply). `resolveRunFolder` takes the argument's name for `plan_from_build`'s `run_folder`,
 > `guide_run`'s replies unchanged byte for byte (WL:7544–7545, :7566–7567). Detail: a16 §12, §19; the spine's C-50.
 
@@ -1521,7 +1521,7 @@ network (D-34). A "Lua query" is a `__test_eval` call, with test actions on. "Th
   gives `/g`; neither set gives `<home>/Documents/Path of Building (PoE2)/Guides`. `processGlobals.test.ts`
   stays green.
 - **AC-P4 (WU-37, AC-B6).** Unit. `process.env.POB_GUIDES_DIRECTORY` is an existing directory under
-  `os.tmpdir()` named `pob2-mcp-test-guides-*`; `spawnServerEnv().POB_GUIDES_DIRECTORY` and
+  `os.tmpdir()` named `ideal-umbrella-test-guides-*`; `spawnServerEnv().POB_GUIDES_DIRECTORY` and
   `startTestServer().deps.guidesDirectory` equal it; `startSessionFixture()` uses `<tmp>/guides` in deps
   and env; no test's guides path starts with `/mnt/`.
 - **AC-P5 (WU-37, R-30).** Unit with real temp dirs. `resolveInGuidesRoot` accepts `a/b/plan.json` and a

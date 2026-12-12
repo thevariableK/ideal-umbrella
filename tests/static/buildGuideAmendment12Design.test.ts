@@ -11,8 +11,8 @@
  *
  * Numbers and forms are read from the amendment (`docs/build-guide/spec/amendment-12-defence-and-design.md`), the
  * reference files and the run scripts, so the text is held to the spec and to the code that reads it; the D1 gate's
- * example and the design gate's example are put through the real display (`pob2-run-log`) and checker (`pob2-check-run`),
- * and the audit template's Arbiter line through the real render (`pob2-render-audit`).
+ * example and the design gate's example are put through the real display (`ideal-umbrella-run-log`) and checker (`ideal-umbrella-check-run`),
+ * and the audit template's Arbiter line through the real render (`ideal-umbrella-render-audit`).
  */
 import { describe, it, expect, afterAll } from '@jest/globals';
 import { spawnSync } from 'child_process';
@@ -154,7 +154,7 @@ describe('AC-W97 (WU-125): D1-build', () => {
   });
 
   it("states the custom-defence rule: a coverage result in the reason, V1's custom-defence, V4's re-check", () => {
-    expect(defence).toMatch(/\*\*No custom line for a layer PoB models\*\* \(D-451\)\. A `config\.customMods` line that adds a pool or a defence first shows, through `mcp__pob2__check_model_coverage`, .* its `reason` names that result as `coverage: <status>` .* V1's `custom-defence` names a schema-8 line .* V4 re-runs the coverage check on it/);
+    expect(defence).toMatch(/\*\*No custom line for a layer PoB models\*\* \(D-451\)\. A `config\.customMods` line that adds a pool or a defence first shows, through `mcp__ideal-umbrella__check_model_coverage`, .* its `reason` names that result as `coverage: <status>` .* V1's `custom-defence` names a schema-8 line .* V4 re-runs the coverage check on it/);
   });
 
   // Amendment 13 (WU-133, §22): schema 9, which keeps schema 8's rules (no respec, n's defence) and drops attribute needs.
@@ -199,7 +199,7 @@ describe('AC-W97 (WU-125): D1-build', () => {
   });
 
   it(`reads an ailment's uptime from PoB's figures, the boss's from a temporary stage, more than ${HITS_TO_APPLY} hits a risk`, () => {
-    expect(build).toMatch(new RegExp(`\\*\\*An ailment's uptime from PoB's figures\\*\\* \\(D-456\\): .* \`<Ailment>ChancePerHit\` or \`<Ailment>BuildupAvg\` in a record's \`outputs\` \\(else \`mcp__pob2__lua_get_stats\` on that loaded stage\\), .* \\*\\*the Pinnacle boss from a temporary stage\\*\\* that copies the rung with the boss's scenario .* A \`judgment\` from the gem text only where PoB shows neither\\. Say how many hits apply it; more than ${HITS_TO_APPLY} on the Pinnacle boss is a risk, and starts the wall rule`));
+    expect(build).toMatch(new RegExp(`\\*\\*An ailment's uptime from PoB's figures\\*\\* \\(D-456\\): .* \`<Ailment>ChancePerHit\` or \`<Ailment>BuildupAvg\` in a record's \`outputs\` \\(else \`mcp__ideal-umbrella__lua_get_stats\` on that loaded stage\\), .* \\*\\*the Pinnacle boss from a temporary stage\\*\\* that copies the rung with the boss's scenario .* A \`judgment\` from the gem text only where PoB shows neither\\. Say how many hits apply it; more than ${HITS_TO_APPLY} on the Pinnacle boss is a risk, and starts the wall rule`));
   });
 
   it("states the curse cap line with V1's curse-level-cap and the rungs' area levels", () => {
@@ -268,7 +268,7 @@ describe('AC-W97 (WU-125): D1-finish', () => {
   it(`measures each trade's boss-rotation entries for its bossAfter, and names no cut over ${BOSS_CUT}% (amendment 13)`, () => {
     expect(trades).toMatch(/\*\*Each trade is measured on a temporary stage\*\* .* \*\*each boss-rotation entry\*\* of `measures\.bossGroups`, triggered entries included\. `bossAfter` comes from that measure: .* The boss is judged on the rotation \(D-468\): a trade's `bossAfter` shows it, and no per-entry cut is named or undone/);
     expect(trades).not.toMatch(new RegExp(`cuts any entry by more than ${BOSS_CUT}%`));
-    // The checker's defence reason still accepts the suffix, for a build held to revision 12 (pob2-check-run's DEFENCE_REASON).
+    // The checker's defence reason still accepts the suffix, for a build held to revision 12 (ideal-umbrella-check-run's DEFENCE_REASON).
     expect(CHECKER_TEXT).toContain("(?:; cuts .+ against a boss by [\\d.]+%)?$/;");
   });
 
@@ -362,7 +362,7 @@ describe('AC-W98 (WU-125): checkpoints.md, gates.md and D2.md', () => {
   const design = folded(designRaw);
   const exampleLines = blockAfter(designRaw, '- **Show**').split('\n').map((l) => l.trim());
 
-  it("the design gate's example shows §4's lines, the resisting figure and the trades in the display's forms, as pob2-run-log prints them", () => {
+  it("the design gate's example shows §4's lines, the resisting figure and the trades in the display's forms, as ideal-umbrella-run-log prints them", () => {
     // Appendix A's forms, in the doc's example.
     for (const [kind, re] of Object.entries(DISPLAY_FORMS).filter(([k]) => k !== 'survivesShare')) {
       expect({ kind, shown: exampleLines.some((l) => re.test(l)) }).toEqual({ kind, shown: true });
@@ -501,7 +501,7 @@ describe('AC-W98 (WU-125): V4, pricing.md and SKILL.md', () => {
   });
 
   it("V4 re-runs check_model_coverage on a custom defence line and fails a status that differs", () => {
-    expect(v4).toMatch(/\*\*A custom defence line's model status\*\* \(D-451\): .* `coverage: <status>` .* Re-run `mcp__pob2__check_model_coverage` on the line's text: when the status it reports differs from the one the reason names, it is a finding for `D1`, `hinge: yes`/);
+    expect(v4).toMatch(/\*\*A custom defence line's model status\*\* \(D-451\): .* `coverage: <status>` .* Re-run `mcp__ideal-umbrella__check_model_coverage` on the line's text: when the status it reports differs from the one the reason names, it is a finding for `D1`, `hinge: yes`/);
   });
 
   // Amendment 14 (WU-142, D-483): specs, never listings.

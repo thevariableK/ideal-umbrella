@@ -56,7 +56,7 @@ build.**
   - the overwrite exemption trusts an agent-editable file.
 - Refuted: the name collision.
 - Fix (A), **D-211:**
-  - The server keeps a write ledger in its state folder: `$XDG_STATE_HOME/pob2-mcp/guide-writes.json`,
+  - The server keeps a write ledger in its state folder: `$XDG_STATE_HOME/ideal-umbrella/guide-writes.json`,
     holding `{builds-relative path, sha1, runFolder, writtenAt}` per final compile. Agents can't write
     there.
   - A final compile may overwrite an existing builds-folder file only if:

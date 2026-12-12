@@ -47,7 +47,7 @@ export const FETCH_TEMPLATE: FetchListing[] = readTrade2<{ result: FetchListing[
 
 /** A 64-hex id in the fixtures' format (`sha256(...)`). */
 export function syntheticId(seed: string): string {
-  return crypto.createHash('sha256').update(`pob2-mcp-synthetic:${seed}`).digest('hex');
+  return crypto.createHash('sha256').update(`ideal-umbrella-synthetic:${seed}`).digest('hex');
 }
 
 /** `n` synthetic ids for one search. */

@@ -10,7 +10,7 @@
  * - AC-W146: the shared rules every runner reads (`skills/build-guide/references/runner-rules.md`) say a pricing stop ends
  *   a piece run: the rung asked for first when none is placed, the status stopped, the lockout's end told, and the resume
  *   the retry, with no `pricing` answer.
- * - AC-W147: the compaction reminder (`scripts/compact-reminder.sh`, D-420) names any pob2 run with a `run-log.json`
+ * - AC-W147: the compaction reminder (`scripts/compact-reminder.sh`, D-420) names any ideal-umbrella run with a `run-log.json`
  *   in progress, and a piece's runner re-reads its own command's `SKILL.md`; build-guide's `SKILL.md` keeps the same
  *   numbered lines (`tests/static/amendment15Rules.test.ts` checks them verbatim).
  */
@@ -96,22 +96,22 @@ describe('AC-W146 (WU-159, D-516): the runner text, a pricing stop ends a piece 
 
   it('asks for the rung first when none is placed, sets the status stopped, tells the user when the lockout ends, and stops; the resume is the retry', () => {
     const bullet = /- \*\*In a piece run, a pricing stop ends the run\*\* \(D-516\): (.*?)(?= - \*\*)/.exec(rules)?.[1] ?? '';
-    expect(bullet).toMatch(/a `\/pob2:compile` or `\/pob2:pricing` run has no gate that asks to retry/);
-    expect(bullet).toMatch(/then ask the user for the rung first when none is placed .*, set the status `stopped` \(`pob2-run-log <runFolder> set`\), tell the user when the lockout ends, and stop/);
-    expect(bullet).toMatch(/The retry is `\/pob2:<piece> --resume <run folder>` after the lockout: the resume clears the stop, and the step runs again, reusing every price the plan holds/);
+    expect(bullet).toMatch(/a `\/ideal-umbrella:compile` or `\/ideal-umbrella:pricing` run has no gate that asks to retry/);
+    expect(bullet).toMatch(/then ask the user for the rung first when none is placed .*, set the status `stopped` \(`ideal-umbrella-run-log <runFolder> set`\), tell the user when the lockout ends, and stop/);
+    expect(bullet).toMatch(/The retry is `\/ideal-umbrella:<piece> --resume <run folder>` after the lockout: the resume clears the stop, and the step runs again, reusing every price the plan holds/);
     expect(bullet).toMatch(/A piece run logs no `pricing` answer, and no trade request comes before the lockout ends/);
   });
 });
 
-describe('AC-W147 (WU-159, D-516, D-420): the compaction reminder names any pob2 run', () => {
+describe('AC-W147 (WU-159, D-516, D-420): the compaction reminder names any ideal-umbrella run', () => {
   const text = fs.readFileSync(REMINDER, 'utf8');
   const rule = text.slice(text.indexOf("<<'EOF'"));
 
-  it('is worded for any pob2 run with a run-log.json in progress, each runner re-reading its own command\'s SKILL.md', () => {
-    expect(rule).toContain('If a pob2 run with a `run-log.json` is in progress (/pob2:build-guide, /pob2:compile, /pob2:pricing or /pob2:writer), this session was just compacted');
-    expect(rule).toContain("in a /pob2:compile, /pob2:pricing or /pob2:writer run, that command's `${CLAUDE_PLUGIN_ROOT}/skills/<piece>/SKILL.md` in place of build-guide's.");
-    expect(rule).toContain('If no pob2 run is in progress, ignore this.');
-    expect(rule).not.toContain('If no /pob2:build-guide run is in progress');
+  it('is worded for any ideal-umbrella run with a run-log.json in progress, each runner re-reading its own command\'s SKILL.md', () => {
+    expect(rule).toContain('If an ideal-umbrella run with a `run-log.json` is in progress (/ideal-umbrella:build-guide, /ideal-umbrella:compile, /ideal-umbrella:pricing or /ideal-umbrella:writer), this session was just compacted');
+    expect(rule).toContain("in a /ideal-umbrella:compile, /ideal-umbrella:pricing or /ideal-umbrella:writer run, that command's `${CLAUDE_PLUGIN_ROOT}/skills/<piece>/SKILL.md` in place of build-guide's.");
+    expect(rule).toContain('If no ideal-umbrella run is in progress, ignore this.');
+    expect(rule).not.toContain('If no /ideal-umbrella:build-guide run is in progress');
     // build-guide's SKILL.md keeps the same numbered lines, in its first 40.
     const first40 = fs.readFileSync(SKILL_MD, 'utf8').split('\n').slice(0, 40);
     for (const line of rule.split('\n').filter((l) => /^\d\. /.test(l))) expect({ line, kept: first40.includes(line) }).toEqual({ line, kept: true });

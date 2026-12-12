@@ -2,7 +2,7 @@
  * Amendment 16's M-30, WU-164 (D-522, D-518, D-512; §18, §14, §8): a guide from a PoB file, in the skill's text.
  *
  * - AC-W144: `skills/build-guide/SKILL.md` has fewer than 325 lines.
- * - AC-W156 (static half): `/pob2:build-guide`'s description quotes a request for a guide to a player's own build (§12)
+ * - AC-W156 (static half): `/ideal-umbrella:build-guide`'s description quotes a request for a guide to a player's own build (§12)
  *   and names the command on a build name or import code; the file entry (SKILL.md §1, `references/file-run.md`, the
  *   brief's `from`, `better` and `campaign` in `start.md`); the four D1 stage references' `ladder` sections; the
  *   designers' quality-20 line for a wand, staff or sceptre that grants a skill (D1-build, D1-finish; a quarterstaff is no
@@ -31,7 +31,7 @@ function section(text: string, heading: string): string {
 }
 const description = /^description: (.*)$/m.exec(SKILL_RAW)?.[1] ?? '';
 
-describe("AC-W144 (WU-164): /pob2:build-guide's SKILL.md size", () => {
+describe("AC-W144 (WU-164): /ideal-umbrella:build-guide's SKILL.md size", () => {
   it('skills/build-guide/SKILL.md has fewer than 325 lines', () => {
     expect(SKILL_RAW.endsWith('\n')).toBe(true);
     expect(SKILL_RAW.split('\n').length - 1).toBeLessThan(325);
@@ -41,15 +41,15 @@ describe("AC-W144 (WU-164): /pob2:build-guide's SKILL.md size", () => {
 describe('AC-W156 (WU-164, D-522, §12, §18): a guide from a file, in the skill text', () => {
   it("the description quotes a player's request for a guide to their own build, and names the command on a build name or import code", () => {
     expect(description).toContain('"a build guide for my build MyCharacter123"');
-    expect(description).toContain("Also a guide from the player's own PoB file or import code (/pob2:build-guide <build name or import code>)");
-    expect(description).toContain("made better first on request, the other rungs designed around it. Measuring or improving a character alone is /pob2:compile's.");
+    expect(description).toContain("Also a guide from the player's own PoB file or import code (/ideal-umbrella:build-guide <build name or import code>)");
+    expect(description).toContain("made better first on request, the other rungs designed around it. Measuring or improving a character alone is /ideal-umbrella:compile's.");
     expect(description.length).toBeLessThanOrEqual(1536);
   });
 
   it("the file entry: SKILL.md's §1 sends a run from a PoB file to file-run.md, whose steps replace 2a to 5", () => {
-    expect(SKILL).toContain('**A run from a PoB file** (D-522): a request for a guide to the player\'s own build or file starts it ("a build guide for my build MyCharacter123"), its brief\'s `from`, `better` and `campaign`, its slug `file`; a one-word `/pob2:build-guide <name>` checks `mcp__pob2__list_builds` first and asks when it could be either. Read `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/file-run.md` and do it: its own steps replace 2a to 5.');
+    expect(SKILL).toContain('**A run from a PoB file** (D-522): a request for a guide to the player\'s own build or file starts it ("a build guide for my build MyCharacter123"), its brief\'s `from`, `better` and `campaign`, its slug `file`; a one-word `/ideal-umbrella:build-guide <name>` checks `mcp__ideal-umbrella__list_builds` first and asks when it could be either. Read `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/file-run.md` and do it: its own steps replace 2a to 5.');
     // Its tools, what it reads, and its resume (no verification gate).
-    expect(SKILL).toContain('`notes_path`, the notes (§6); in a run from a file, `mcp__pob2__list_builds` and `mcp__pob2__plan_from_build` too.');
+    expect(SKILL).toContain('`notes_path`, the notes (§6); in a run from a file, `mcp__ideal-umbrella__list_builds` and `mcp__ideal-umbrella__plan_from_build` too.');
     expect(SKILL).toContain('A run from a file reads its measure.md and `cards/file.md` too.');
     expect(SKILL).toContain('A file run (its brief has `from`) resumes by §6 of `${CLAUDE_PLUGIN_ROOT}/skills/build-guide/references/file-run.md` instead.');
     const start = folded(read('skills', 'build-guide', 'references', 'start.md'));
@@ -61,9 +61,9 @@ describe('AC-W156 (WU-164, D-522, §12, §18): a guide from a file, in the skill
     const text = read('skills', 'build-guide', 'references', 'file-run.md');
     expect(text.split('\n').filter((l) => l.startsWith('## '))).toEqual(['## 1. Start', '## 2. Read and measure (steps 2 and 3 of `skills/compile/SKILL.md`)', '## 3. Place (step `place`)', '## 4. The better round (with the brief\'s `better`; §17)', '## 5. The ladder (step 6a onward)', '## 6. A resume']);
     const f = folded(text);
-    expect(f).toContain('`mcp__pob2__guide_run {new_run: "file"}`');
-    expect(f).toContain('`pob2-run-log <runFolder> init` with `{"slug": "file", "brief", "mode", "testConfig", "noNinja"}`');
-    expect(f).toContain('`mcp__pob2__plan_from_build {run_folder: <runFolderRel>, build_name}`');
+    expect(f).toContain('`mcp__ideal-umbrella__guide_run {new_run: "file"}`');
+    expect(f).toContain('`ideal-umbrella-run-log <runFolder> init` with `{"slug": "file", "brief", "mode", "testConfig", "noNinja"}`');
+    expect(f).toContain('`mcp__ideal-umbrella__plan_from_build {run_folder: <runFolderRel>, build_name}`');
     expect(f).toContain('its reference `skills/compile/references/stages/measure.md`');
     expect(f).toContain('its reference `skills/pricing/references/stages/price.md` (its placement scope)');
     expect(f).toContain('ask the user for the rung, never assumed');
@@ -71,8 +71,8 @@ describe('AC-W156 (WU-164, D-522, §12, §18): a guide from a file, in the skill
     expect(f).toContain('A `league: ask (<leagues>)` return: ask which league to price in, then run the step again with `league`.');
     expect(f).toContain('`place` still runs, with `rung: "campaign"`');
     expect(f).toContain('`writes: ["measure.md", "plan.json", "cards/file.md", "dossier.md"]`');
-    expect(f).toContain('then `pob2-run-log <runFolder> set` with `{"dossier": "dossier.md"}`: the file\'s row, which D2 and W1 read.');
-    expect(f).toContain('At the ladder\'s first draft, remove the better round\'s (`mcp__pob2__compile_plan {plan_path, remove_draft: <its draftFile>}`), as the pipeline removes a card\'s skeleton.');
+    expect(f).toContain('then `ideal-umbrella-run-log <runFolder> set` with `{"dossier": "dossier.md"}`: the file\'s row, which D2 and W1 read.');
+    expect(f).toContain('At the ladder\'s first draft, remove the better round\'s (`mcp__ideal-umbrella__compile_plan {plan_path, remove_draft: <its draftFile>}`), as the pipeline removes a card\'s skeleton.');
     expect(f).toContain('**accept** places the result again, **revise** (`revise:<text>`) runs D1 again, **stop** ends the run `stopped`. After the accept: `place` once more');
     expect(f).toContain('D1\'s four steps with `scope: "ladder"`, `concept: "file"`, `buildFolder: "builds/file"`');
     expect(f).toContain('**The D1 gate** never fails the placed rung (the stage that keeps the reader\'s `source`) for its floor, tree or budget');
@@ -136,7 +136,7 @@ describe('AC-W157 (WU-164, D-518, §14): the designers keep a buff switched as n
 describe("the measure writes a file run's dossier row; schema 11 in D1-build", () => {
   it("measure.md writes dossier.md's one row only when its writes name it (a file run), so D2 and W1 find their row", () => {
     const m = folded(read('skills', 'compile', 'references', 'stages', 'measure.md'));
-    expect(m).toContain('In a file run (`/pob2:build-guide` from a PoB file, §18) `writes` also names `dossier.md`.');
+    expect(m).toContain('In a file run (`/ideal-umbrella:build-guide` from a PoB file, §18) `writes` also names `dossier.md`.');
     expect(m).toContain('9. **The dossier row**, only when `writes` names `dossier.md` (a file run, §18), so D2 and W1 find their row');
     expect(stage('W1')).toContain('its row of `dossier.md` (Grep `^| <id> |`');
   });

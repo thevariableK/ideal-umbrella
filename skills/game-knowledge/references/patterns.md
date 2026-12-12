@@ -105,10 +105,10 @@ Ask these after 1–19 (D-458); the defence and sizing studies showed why ([defe
   an entry in [pob-gaps]. "Not established" means no study checked it: count it not modelled until
   coverage shows the line applies. **Examples:** one to five builds, each citing its study. **Cautions:**
   what went wrong, or what to check first.
-- **Lookups in short form.** `mechanic "<phrase>" (<kind>)` is `mcp__pob2__lookup_game_data {mode:
+- **Lookups in short form.** `mechanic "<phrase>" (<kind>)` is `mcp__ideal-umbrella__lookup_game_data {mode:
   "mechanic", query, kind}`; "gem lookup" and "unique lookup" are its other modes; `tree "<text>"` is
-  `mcp__pob2__search_tree_nodes {query}` (`{ascendancy}` for its nodes); coverage is
-  `mcp__pob2__check_model_coverage`. Mechanic search is a substring match capped at 20–30 results (PG-48),
+  `mcp__ideal-umbrella__search_tree_nodes {query}` (`{ascendancy}` for its nodes); coverage is
+  `mcp__ideal-umbrella__check_model_coverage`. Mechanic search is a substring match capped at 20–30 results (PG-48),
   so keep phrases narrow and set `kind`; `…` in a phrase matches any text. It searches Gemling quality
   lines and item-base implicits (`kind` `base`) too (D-299).
 - **Maintenance.** After each study the user supplies, the coordinator proposes entries and the user
@@ -920,7 +920,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** the build moves by an action it scales (a closing strike, a dodge roll, a teleport): buy its
   rate or reach, not movement speed. A travel skill covers a fixed distance, so it covers ground faster as attack,
   cast or skill speed rises; Leap Slam's travel adds up to 0.5 s to its attack time (the user, 2026-10-19 [worklog]).
-- **Search:** the Travel skills, `mcp__pob2__list_gems {skill_type: "Travel"}` (C-56); relocating actions
+- **Search:** the Travel skills, `mcp__ideal-umbrella__list_gems {skill_type: "Travel"}` (C-56); relocating actions
   (`mechanic "teleport" (gem)`, "Dodge Roll distance") and their speed sources.
 - **PoB:** not modelled: travel is no output; the compile record gives a travel skill's uses a second (`travel`,
   D-427).
@@ -1292,7 +1292,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** judge a cluster by its gain per point with its path, never by its gain alone: a tree that runs one
   route out through its clusters beats long branches to separate clusters of average payoff (the user,
   2026-10-19: "minimize travel distance").
-- **Search:** `mcp__pob2__get_node_power` on the loaded build: path gain per point, branch loss per point, the
+- **Search:** `mcp__ideal-umbrella__get_node_power` on the loaded build: path gain per point, branch loss per point, the
   travel count (points that give nothing alone) and the best legal swap.
 - **PoB:** modelled: node power is PoB's own ranking, on any stat it offers; it can't see sustain, area, a
   boss-only gain on a clear config or an attribute a gem needs, so those are the tree's needs.

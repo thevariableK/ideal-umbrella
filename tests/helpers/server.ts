@@ -48,7 +48,7 @@ export async function startTestServer(overrides: Partial<ServerDeps> = {}): Prom
   const { server, engine, engineAccess, shutdown } = createServer(deps);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
-  const client = new Client({ name: 'pob2-mcp-tests', version: '0.0.0' });
+  const client = new Client({ name: 'ideal-umbrella-tests', version: '0.0.0' });
   await client.connect(clientTransport);
 
   let closed = false;

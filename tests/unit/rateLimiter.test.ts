@@ -956,7 +956,7 @@ describe('AC-K75 (WU-118, D-461): the 429 log', () => {
       fetch: ff.fetch,
       credentials: () => ({ sessionId: SENTINEL, source: 'dotenv' }),
       limiter,
-      userAgent: 'pob2-mcp-server/test',
+      userAgent: 'ideal-umbrella/test',
       now: clock.now,
     });
     const search = () => client.search(LEAGUE, { query: { status: { option: 'securable' } } }, { auth: true });
@@ -1005,7 +1005,7 @@ describe('AC-K75 (WU-118, D-461): the 429 log', () => {
     // ...and nothing of it, or of any other header, is in the log.
     const text = fs.readFileSync(path.join(stateDir, TRADE_429_LOG), 'utf8');
     expect(text.includes(SENTINEL)).toBe(false);
-    for (const word of ['POESESSID', 'cookie', 'user-agent', 'pob2-mcp-server', 'cf-ray', 'x-echo', 'content-type']) {
+    for (const word of ['POESESSID', 'cookie', 'user-agent', 'ideal-umbrella', 'cf-ray', 'x-echo', 'content-type']) {
       expect(text.toLowerCase().includes(word.toLowerCase())).toBe(false);
     }
     expect(logLines(stateDir)).toHaveLength(1);

@@ -1,4 +1,4 @@
-# ctx-ts: existing-system ingestion, TypeScript side (pob2-mcp @ `stabilization/foundation`, HEAD `968a104`)
+# ctx-ts: existing-system ingestion, TypeScript side (ideal-umbrella @ `stabilization/foundation`, HEAD `968a104`)
 
 Scope: `src/**` (55 files, 23,940 lines), `tests/**`, `package.json`, `tsconfig*.json`, `jest.config.cjs`,
 `mise.toml`, and resolved `node_modules`. Read-only. **[V]** = read in source just now; **[I]** = inference.
@@ -107,7 +107,7 @@ to count schemas at runtime. That count was cross-checked against a static grep.
    top level, so importing `index.ts` starts the server. No `createServer` export exists.
 
 **Constructor (`:68-185`)**, synchronous [V]:
-- `new Server({name:"pob2-mcp-server", version:"0.1.0"}, {capabilities:{resources:{}, tools:{}}})` (`:69-80`). Low-level
+- `new Server({name:"ideal-umbrella", version:"0.1.0"}, {capabilities:{resources:{}, tools:{}}})` (`:69-80`). Low-level
   `Server` API, **not `McpServer`**. The version string differs from `package.json` `0.2.2`.
 - `pobDirectory = POB_DIRECTORY || default` (`:90-94`). Default: darwin `~/Path of Building/Builds`, else
   `~/Documents/Path of Building/Builds`.
@@ -164,7 +164,7 @@ to count schemas at runtime. That count was cross-checked against a static grep.
 | `POE_CACHE_TTL` | `index.ts:116` | `'300'` (seconds) | Default trade cache TTL |
 | `POE_TRADE_BASE` | `tradeClient.ts:26` | `https://www.pathofexile.com/api/trade2` | Trade API base |
 | `POE_TRADE_REALM` | `tradeClient.ts:29` | `poe2` | Realm path/query segment |
-| `POE_TRADE_USER_AGENT` | `tradeClient.ts:218` | `pob2-mcp-server/0.1 (+https://github.com/PathOfBuildingCommunity)` | Trade UA |
+| `POE_TRADE_USER_AGENT` | `tradeClient.ts:218` | `ideal-umbrella/0.1 (+https://github.com/PathOfBuildingCommunity)` | Trade UA |
 | `POE_SESSION_ID` | `tradeClient.ts:222-223` | unset | Sends `Cookie: POESESSID=<value>` on **every** trade request, including `/data/*` |
 
 Notes [V]:
@@ -438,7 +438,7 @@ The Lua side also registers `version` (`Handlers.lua:74`), which has **no TS met
   (`GET {base}/data/stats`); `getLeagues()` (`GET {base}/data/leagues`); `getRateLimitInfo()`; `clearCache()`;
   `clearCachePattern(s)`.
 - **Headers** on every request (`:215-224`): `Content-Type: application/json` (also on GETs);
-  `User-Agent: POE_TRADE_USER_AGENT || 'pob2-mcp-server/0.1 (+https://github.com/PathOfBuildingCommunity)'`;
+  `User-Agent: POE_TRADE_USER_AGENT || 'ideal-umbrella/0.1 (+https://github.com/PathOfBuildingCommunity)'`;
   `Cookie: POESESSID=${POE_SESSION_ID}` when that env var is set, on **all** endpoints including `/data/*`. Uses global `fetch`, with **no timeout or
   AbortSignal**.
 - **Limiter: `bottleneck` 2.19.5**, one instance per client. Only one client exists (`index.ts:117`).
@@ -456,7 +456,7 @@ The Lua side also registers `version` (`Handlers.lua:74`), which has **no TS met
 
 **`PoeNinjaClient` (`src/services/poeNinjaClient.ts`)** [V]:
 - `baseUrl = 'https://poe.ninja/poe2/api/economy/exchange/current'` (`:110`). The single request is
-  `GET {base}/overview?league=<enc>&type=Currency` (`:148`) with headers `User-Agent: pob2-mcp-server/0.1`, `Accept: application/json`
+  `GET {base}/overview?league=<enc>&type=Currency` (`:148`) with headers `User-Agent: ideal-umbrella/0.1`, `Accept: application/json`
   (`:150-153`). No limiter, no timeout. Non-OK responses throw `poe.ninja PoE2 API request failed (<status>): <body>`.
 - Public API: `getCurrencyRates(league)`, `getFragmentRates(league)` (an alias), `getCurrencyExchangeMap(league)` (sets
   `'Exalted Orb' = 1.0` and stores `primaryValue` per name, `:177-187`), `findArbitrageOpportunities(league, min%)`, `clearCache()`.
@@ -465,7 +465,7 @@ The Lua side also registers `version` (`Handlers.lua:74`), which has **no TS met
 - `index.ts:309-310`'s comment names `/poe2/api/economy/currencyexchange`, which is stale.
 
 **Other outbound HTTP** [V]:
-- `utils/buildCode.ts:62-64`: pobb.in `/<id>/raw` and pastebin `/raw/<id>`, with UA `Mozilla/5.0 (compatible; pob2-mcp-server)`, no timeout,
+- `utils/buildCode.ts:62-64`: pobb.in `/<id>/raw` and pastebin `/raw/<id>`, with UA `Mozilla/5.0 (compatible; ideal-umbrella)`, no timeout,
   4 MB code cap and 16 MB XML cap (the XML is checked after inflate).
 - `services/craftingDataService.ts:29-38`: `https://poedb.tw/us/<slug>`, with UA `pob-mcp-server/1.0 (crafting advisor)` and
   `AbortSignal.timeout(10000)`.
@@ -546,7 +546,7 @@ The Lua side also registers `version` (`Handlers.lua:74`), which has **no TS met
 `isolatedModules: true`; `include ["src/**/*"]`; `exclude ["node_modules"]`. There are no extra strict flags (no `noUncheckedIndexedAccess`
 or similar).
 
-**`package.json`** [V]: `name pob2-mcp-server`, `version 0.2.2`, `main build/index.js`, `"type": "module"`,
+**`package.json`** [V]: `name ideal-umbrella`, `version 0.2.2`, `main build/index.js`, `"type": "module"`,
 `packageManager pnpm@11.6.0`. There is no `bin` or `engines` field.
 - Scripts: `build: tsc`, `start: node build/index.js`, `dev: tsc --watch`, `test: jest`, `test:watch`, `test:coverage: jest --coverage`,
   `test:unit: jest tests/unit`, `test:integration: jest tests/integration`, `test:ci: jest --ci --coverage --maxWorkers=2`.

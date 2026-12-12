@@ -4,14 +4,14 @@
 //
 //   node skills/game-knowledge/scripts/league-digest.mjs <slug> [--from <folder>] [--save <folder>] [--out <dir>] [--pin-names <file.json>]
 //   node skills/game-knowledge/scripts/league-digest.mjs --reflag <slug> [--out <dir>] [--pin-names <file.json>]
-//   pob2-league-digest --running --out <league folder> [--pin-names <file.json>]
+//   ideal-umbrella-league-digest --running --out <league folder> [--pin-names <file.json>]
 //
 // <slug> is poe2db's name for the section, as its URLs spell it (`Runes_of_Aldur`). The digest's file is the slug in
 // lowercase with hyphens (`runes-of-aldur.md`); `--reflag` takes either spelling.
 //
 // **Fetching** (no `--from`): the homepage https://poe2db.tw/us/ first, for the section's block, then each list page
 // that block links: `<slug>_gems`, `<slug>_uniques`, `<slug>_items`. One request at a time, at least 3 s apart, with
-// the server's User-Agent `pob2-mcp-server/<package.json version>` and no cookie or other identifying header; one
+// the server's User-Agent `ideal-umbrella/<package.json version>` and no cookie or other identifying header; one
 // retry after 60 s on HTTP 429 or 5xx; nothing fetched twice. A redirect to another poe2db.tw page is a request of
 // its own under those rules; one that leaves poe2db.tw is refused, with no request to it. poe2db's robots.txt
 // disallows only /*/marked and /*/markdown_history. Each page is saved as it arrives (to `--save <folder>`, or a new temp folder), before any
@@ -74,7 +74,7 @@
 // how), and the entries it can't add, which it lists. `--reflag` prints the sidecar's entries the pin now defines, which
 // retire (the server skips them at load).
 //
-// **`--running --out <league folder>`** (D-523), the `bin/` command `pob2-league-digest` a runner runs at a run's start,
+// **`--running --out <league folder>`** (D-523), the `bin/` command `ideal-umbrella-league-digest` a runner runs at a run's start,
 // online and not under `--test`: the digests of the running leagues that have none, made on the user's side in the
 // server's league folder (`running`, below). It reads the test clock `BUILD_GUIDE_TEST_NOW` as leagues.mjs's `--at`. The
 // command runs this mode alone (its first argument `--command`): every other mode is a maintainer's, run with node.
@@ -870,7 +870,7 @@ async function loadPages(slug, opts, preloaded = null) {
   const save = opts.save ?? fs.mkdtempSync(path.join(os.tmpdir(), 'league-digest-'));
   fs.mkdirSync(save, { recursive: true });
   console.log(`league-digest: saving the pages to ${save} (re-run with --from ${save} to make no request)`);
-  const get = fetcher(`pob2-mcp-server/${packageVersion()}`);
+  const get = fetcher(`ideal-umbrella/${packageVersion()}`);
   const fetchPage = async (url, file) => {
     const page = await get(url);
     fs.writeFileSync(path.join(save, file), page.html);
@@ -936,7 +936,7 @@ export function sectionSlugFor(html, card) {
 
 /**
  * `--running --out <league folder>` (D-523, amendment 16 §19): at a run's start, online and not under `--test`, the
- * runner's command (`pob2-league-digest`). It reads the running digests of `data/league/` and the league folder (a
+ * runner's command (`ideal-umbrella-league-digest`). It reads the running digests of `data/league/` and the league folder (a
  * committed digest winning, D-507). When none is running, or the newest records no end (a digest made before its end was
  * announced keeps counting after the next league starts), it reads poe2db's homepage cards, at most once a UTC day: the
  * homepage is kept as `<league folder>/pages/home.html`, and a page saved the same UTC day is read instead of fetched;
@@ -959,7 +959,7 @@ async function running(opts) {
   }
   const pages = path.join(out, 'pages');
   fs.mkdirSync(pages, { recursive: true });
-  const get = fetcher(`pob2-mcp-server/${packageVersion()}`);
+  const get = fetcher(`ideal-umbrella/${packageVersion()}`);
   const page = async (url, file) => {
     const p = path.join(pages, file);
     let st = null;
@@ -1027,12 +1027,12 @@ function parseArgs(argv) {
   const opts = { slug: null, reflag: false, running: false, from: null, save: null, out: path.join(REPO, 'data', 'league'), pinNames: null };
   let outGiven = false;
   let args = argv.slice(2);
-  // D-523: bin/pob2-league-digest, the runner's command, runs `--running --out <league folder>` and nothing else; the
+  // D-523: bin/ideal-umbrella-league-digest, the runner's command, runs `--running --out <league folder>` and nothing else; the
   // maintainers' modes (a slug, --reflag, --from, --save) and the tests' --pin-names are `node … league-digest.mjs`'s.
   if (args[0] === COMMAND) {
     args = args.slice(1);
     if (!(args.length === 3 && args[0] === '--running' && args[1] === '--out' && !args[2].startsWith('--'))) {
-      throw new Usage(`pob2-league-digest runs --running --out <league folder> only, the folder guide_run {new_run} names; the other modes are node skills/game-knowledge/scripts/league-digest.mjs's`);
+      throw new Usage(`ideal-umbrella-league-digest runs --running --out <league folder> only, the folder guide_run {new_run} names; the other modes are node skills/game-knowledge/scripts/league-digest.mjs's`);
     }
   }
   for (let i = 0; i < args.length; i++) {
@@ -1069,7 +1069,7 @@ function parseArgs(argv) {
   return opts;
 }
 
-/** The first argument bin/pob2-league-digest passes: the command's one mode (D-523). */
+/** The first argument bin/ideal-umbrella-league-digest passes: the command's one mode (D-523). */
 const COMMAND = '--command';
 
 /**
@@ -1094,7 +1094,7 @@ const USAGE =
   'usage: league-digest.mjs <slug> [--from <folder>] [--save <folder>] [--out <dir>] [--pin-names <file.json>]\n' +
   '       league-digest.mjs --reflag <slug> [--out <dir>] [--pin-names <file.json>]\n' +
   '       league-digest.mjs --running --out <league folder> [--pin-names <file.json>]\n' +
-  '       pob2-league-digest --running --out <league folder>';
+  '       ideal-umbrella-league-digest --running --out <league folder>';
 
 async function run(opts, preloaded = null) {
   const fileSlug = slugify(opts.slug);

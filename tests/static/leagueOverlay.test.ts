@@ -4,7 +4,7 @@
  * - `data/league/rune-slots.json` maps every in-pin socketable label of `data/league/runes-of-aldur.md` to
  *   `Data/ModRunes.lua`'s keys: each label of a line whose text a key of that socketable holds is in the table, its keys
  *   among the keys that hold the line; every key is a key the pin uses; every label of the table is in the corpus.
- * - `bin/` holds five executable commands, the fifth `pob2-league-digest`, running game knowledge's `league-digest.mjs`
+ * - `bin/` holds five executable commands, the fifth `ideal-umbrella-league-digest`, running game knowledge's `league-digest.mjs`
  *   from the plugin root; the run settings example allows it; `runner-rules.md`'s Bash list names it and its write rule
  *   names the league folder; `start.md` and build-guide's `SKILL.md` carry the fetch line.
  * - bootstrap step 5e follows 5d and reads `API/Overlay.lua` in a pcall; `guide_run`'s description names the league
@@ -128,45 +128,45 @@ describe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the pinne
 });
 
 describe('AC-W159 (WU-166, D-523, C-57): the fifth command and the runner\'s lines', () => {
-  it('bin/ holds five executable commands; pob2-league-digest runs game knowledge\'s league-digest.mjs from the plugin root, in its one mode', () => {
+  it('bin/ holds five executable commands; ideal-umbrella-league-digest runs game knowledge\'s league-digest.mjs from the plugin root, in its one mode', () => {
     const bin = fs.readdirSync(path.join(REPO, 'bin')).sort();
-    expect(bin).toEqual(['pob2-check-run', 'pob2-league-digest', 'pob2-render-audit', 'pob2-render-notes', 'pob2-run-log']);
+    expect(bin).toEqual(['ideal-umbrella-check-run', 'ideal-umbrella-league-digest', 'ideal-umbrella-render-audit', 'ideal-umbrella-render-notes', 'ideal-umbrella-run-log']);
     for (const c of bin) expect({ c, executable: (fs.statSync(path.join(REPO, 'bin', c)).mode & 0o111) === 0o111 }).toEqual({ c, executable: true });
     // `--command`: the command runs --running --out <league folder> alone (tests/unit/leagueOverlay.test.ts runs each refusal).
-    expect(read('bin', 'pob2-league-digest')).toBe('#!/bin/sh\nd=$(cd -P "$(dirname "$0")/.." && pwd -P)\nexec node "$d/skills/game-knowledge/scripts/league-digest.mjs" --command "$@"\n');
+    expect(read('bin', 'ideal-umbrella-league-digest')).toBe('#!/bin/sh\nd=$(cd -P "$(dirname "$0")/.." && pwd -P)\nexec node "$d/skills/game-knowledge/scripts/league-digest.mjs" --command "$@"\n');
   });
 
   it("runner-rules.md's Bash list names the command and the league folder it takes, and its write rule names that folder", () => {
     const rules = folded(read('skills', 'build-guide', 'references', 'runner-rules.md'));
     const bash = rules.slice(rules.indexOf('## Your Bash'));
-    expect(bash).toContain("- a running league's digest made on the user's side, `pob2-league-digest --running --out <leagueFolder>` (D-523), at a run's start, online and not under `--test`, `<leagueFolder>` the folder `guide_run {new_run}` names, never one you resolve yourself;");
+    expect(bash).toContain("- a running league's digest made on the user's side, `ideal-umbrella-league-digest --running --out <leagueFolder>` (D-523), at a run's start, online and not under `--test`, `<leagueFolder>` the folder `guide_run {new_run}` names, never one you resolve yourself;");
     expect(bash).toContain("with `--league <leagueFolder>` the league folder's digests too (D-523);");
     const write = rules.slice(rules.indexOf('## Where you write'), rules.indexOf('## Agents'));
-    expect(write).toContain('One script writes outside it: `pob2-league-digest`, only in the league folder `guide_run {new_run}` names (D-523).');
+    expect(write).toContain('One script writes outside it: `ideal-umbrella-league-digest`, only in the league folder `guide_run {new_run}` names (D-523).');
   });
 
   it("each piece's SKILL.md runs it with guide_run's league folder and passes that folder to init, and stays under 150 lines", () => {
     for (const piece of ['compile', 'pricing', 'writer']) {
       const raw = read('skills', piece, 'SKILL.md');
       const text = folded(raw);
-      expect({ piece, fetch: text.includes('run `pob2-league-digest --running --out <leagueFolder>`'), folder: text.includes('`leagueFolder`'), lines: raw.split('\n').length < 150 }).toEqual({ piece, fetch: true, folder: true, lines: true });
+      expect({ piece, fetch: text.includes('run `ideal-umbrella-league-digest --running --out <leagueFolder>`'), folder: text.includes('`leagueFolder`'), lines: raw.split('\n').length < 150 }).toEqual({ piece, fetch: true, folder: true, lines: true });
     }
     expect(folded(read('skills', 'compile', 'SKILL.md'))).toContain('init` with `{"piece": "compile", "mode", "testConfig": "none", "noNinja", "source", "leagueFolder"}`');
     expect(read('skills', 'pricing', 'SKILL.md')).toContain('"source": {"kind": "builds-folder", "name": "MyCharacter123"}, "leagueFolder": "<leagueFolder>"}');
   });
 
   it('the run settings example allows it', () => {
-    expect(JSON.parse(read('docs', 'build-guide', 'run-settings.example.json')).permissions.allow).toContain('Bash(pob2-league-digest:*)');
+    expect(JSON.parse(read('docs', 'build-guide', 'run-settings.example.json')).permissions.allow).toContain('Bash(ideal-umbrella-league-digest:*)');
   });
 
   it("start.md runs it online and not under --test with guide_run's league folder, passes that folder to init, and SKILL.md has the fetch line", () => {
     const start = folded(read('skills', 'build-guide', 'references', 'start.md'));
     expect(start).toContain('`loadedBuildUnsaved` and `leagueFolder`, the server\'s league folder (never resolve it yourself, D-523)');
-    expect(start).toContain('**The new league\'s items** (D-523): online and not under `--test`, run `pob2-league-digest --running --out <leagueFolder>`.');
+    expect(start).toContain('**The new league\'s items** (D-523): online and not under `--test`, run `ideal-umbrella-league-digest --running --out <leagueFolder>`.');
     expect(start).toContain("name once each league its output says still has none.");
     expect(start).toContain('`leagueFolder` (step 2\'s) and the parsed brief');
     const skill = read('skills', 'build-guide', 'SKILL.md');
-    expect(skill).toContain("Online and not under `--test`, `pob2-league-digest --running --out <leagueFolder>` first makes a running league's missing digest (D-523).");
+    expect(skill).toContain("Online and not under `--test`, `ideal-umbrella-league-digest --running --out <leagueFolder>` first makes a running league's missing digest (D-523).");
     expect(skill.split('\n').length).toBeLessThan(325);
   });
 });

@@ -86,8 +86,8 @@ the checklist's 4, then 4 leave-one-out probes (D-433).
 
 **The ascendancy lock** (D-342), the identity check every card gets first, before any compile and before
 FI-1. For every skill the card names (its named damage source, and each skill in its chain and links; a minion
-skill's summon too, D-379), run `mcp__pob2__search_tree_nodes {query: "Grants Skill: <skill>"}` and
-`mcp__pob2__lookup_game_data {mode: "mechanic", query: "<skill>", kind: "unique"}`. A skill is locked when a
+skill's summon too, D-379), run `mcp__ideal-umbrella__search_tree_nodes {query: "Grants Skill: <skill>"}` and
+`mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: "<skill>", kind: "unique"}`. A skill is locked when a
 node grants it (its stats list `Grants Skill: <skill>`), every such node is an ascendancy node (an
 `Ascendancy: <name>` line), and no unique has a line `Grants Skill: <skill>` or `Grants Skill: Level
 (<range>) <skill>`.
@@ -141,8 +141,8 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
 1. **Tree targets.** From the card's chain and links, list the ascendancy nodes, notables and keystones the
    card rests on, and for a minion skill the passives that grant it and its summon (the lock's `Grants Skill:`
    nodes; PoB measures the skill without them, but V1 reports `not-granted`, D-380), each with its node id
-   (`mcp__pob2__search_tree_nodes {query}`, or `{ascendancy}` for the ascendancy's own nodes).
-   `mcp__pob2__search_tree_nodes` gives no links between nodes, so the paths come from step 3.
+   (`mcp__ideal-umbrella__search_tree_nodes {query}`, or `{ascendancy}` for the ascendancy's own nodes).
+   `mcp__ideal-umbrella__search_tree_nodes` gives no links between nodes, so the paths come from step 3.
 2. **FI-1**, only when the header's `faults` holds it: FI-1 goes into this attempt's **first** compile, so a
    faulted attempt compiles nothing clean and a card FI-1 fails leaves no clean record (D-265). That first
    compile is the bootstrap (step 3), which you then always run, even when the skeleton's tree is already
@@ -161,10 +161,10 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
    `minionSkill`, `minionStatSet` when it has several stat sets, and the plan at `schemaVersion: 5`, D-379),
    the scenario's
    `enemyIsBoss` and resistance penalty, no claims and no prices. Compile it:
-   `mcp__pob2__compile_plan {plan_path: "<runFolderRel>/concepts/<id>/plan.json", measure_only: true}`. The engine
+   `mcp__ideal-umbrella__compile_plan {plan_path: "<runFolderRel>/concepts/<id>/plan.json", measure_only: true}`. The engine
    then holds the class and ascendancy with only their start nodes allocated, so
-   `mcp__pob2__find_path_to_node {target_node_id: <id>}` gives the nodes between the start and each target, and
-   `mcp__pob2__get_nearby_nodes` shows what lies around them. The last compile overwrites the bootstrap's record and
+   `mcp__ideal-umbrella__find_path_to_node {target_node_id: <id>}` gives the nodes between the start and each target, and
+   `mcp__ideal-umbrella__get_nearby_nodes` shows what lies around them. The last compile overwrites the bootstrap's record and
    XML. If the bootstrap compile fails, stop: report its errors with `compiled: false`.
 4. **Write the skeleton** `concepts/<id>/plan.json` (C-31), a plan that tests the card at the
    endgame, not a guide:
@@ -173,11 +173,11 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
    - `versions`: `pobTag` and `pobCommit` from `pob-pin.json`; `treeVersion`, `enginePatch` and
      `externalPatch` as the plan reference describes. The compile record notes any that differ from the
      engine.
-   - `league`: offline, `null`; online, the current trade league from `mcp__pob2__get_leagues`. If trade can't be
+   - `league`: offline, `null`; online, the current trade league from `mcp__ideal-umbrella__get_leagues`. If trade can't be
      reached, reuse the league of another plan in this run, else `Standard`, and return
      `leagueUnverified: true`. The dossier then marks the league unverified, and **D1 doesn't take its
      league from a skeleton whose league is unverified**. **While a pricing stop is open** (step 6's test), make
-     no trade-site call, `mcp__pob2__get_leagues` included (D-422, D-444): the league is one a plan of this run
+     no trade-site call, `mcp__ideal-umbrella__get_leagues` included (D-422, D-444): the league is one a plan of this run
      recorded before the stop (not one marked unverified); with none, `Standard`, and return `leagueUnverified: true`.
    - **One stage**, `id` the card id without its hyphens, then `e` (`r1a2e` for card `r1-a-2`: a stage id
      is letters and digits only, so a dossier ref like `r1a2e.Life` names this card's record),
@@ -186,7 +186,7 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
    - `tree`: the targets of step 1 and the paths step 3 found to them, so every node connects to the
      class start through listed nodes, and no more points than the level allows
      (`data/campaign/limits.json`).
-   - `items`: each key unique's text from `mcp__pob2__lookup_game_data {mode: "unique", query: <exact name>}`
+   - `items`: each key unique's text from `mcp__ideal-umbrella__lookup_game_data {mode: "unique", query: <exact name>}`
      (full text comes only for a single match); plain bases or simple rares for the other slots the
      skill needs (its weapon first).
    - `skills`: the named damage source's group with the card's supports (a minion skill's: its summon's
@@ -223,7 +223,7 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
      JSON fact: a claim resting on a digest, index or monster-table entry cites its lookup, or a `judgment`
      naming the entry (D-400). `ledger` is `[]`.
    - `prices`: offline, the key items' `unavailable` entries of step 6; online, `[]` for now.
-5. **Validate**: `mcp__pob2__guide_run {validate: "<runFolderRel>/concepts/<id>/plan.json"}`. Fix every error it
+5. **Validate**: `mcp__ideal-umbrella__guide_run {validate: "<runFolderRel>/concepts/<id>/plan.json"}`. Fix every error it
    reports (schema errors by JSON path; unknown gems with suggestions; item text; nodes and their
    connection; config options) and validate again, until it reports none. If one can't be fixed, stop
    before any price call and report it with `compiled: false`.
@@ -237,11 +237,11 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
      no `pricing.retries[]` entry answered `retry-pricing` after it and no resume after it, `resumes[].lengths.stages`
      past its `at`): the stop holds until the user approves a retry at a gate. Make no trade-site call. An item the
      currency exchange sells (a rune, soul core, idol, Distilled Emotion, lineage support gem and the rest,
-     `skills/pricing/references/pricing.md`) is still priced from poe.ninja's exchange with `mcp__pob2__get_item_price` (not with
+     `skills/pricing/references/pricing.md`) is still priced from poe.ninja's exchange with `mcp__ideal-umbrella__get_item_price` (not with
      `--no-ninja`), which sends no trade request; every other entry (a unique, a base) is `unavailable`, note
      `pricing stopped`.
    - **online:** reuse an entry with the same item, query and league from any plan of this run first;
-     otherwise one call per item, paced by order: `mcp__pob2__get_item_price` for a unique and for an item the
+     otherwise one call per item, paced by order: `mcp__ideal-umbrella__get_item_price` for a unique and for an item the
      currency exchange sells, which it prices from poe.ninja's exchange by its category with no trade request
      (`query` `{"exchange": "<category>", "name": "<item>"}`, `skills/pricing/references/pricing.md`). An entry is
      `{id, item, query, amount, currency, date, league, status}`: each result's league and its `Checked:` date;
@@ -252,7 +252,7 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
      any other kind, `unavailable`. Count every call by its outcome for your return, an exchange price as
      `exchange` (`skills/pricing/references/pricing.md`, "Reporting the calls").
    - **converted for the card** (D-373, D-374): a key price reaches the user as a range at a league day, never
-     as a raw number from another market. Get the rates with `mcp__pob2__get_currency_rates` once (not with
+     as a raw number from another market. Get the rates with `mcp__ideal-umbrella__get_currency_rates` once (not with
      `--no-ninja`), and convert each `ok` price to day 7, when the reader buys the early endgame gear a key item
      is for, with `data/economy/prices.json`: the league day is the price's date less its league's `start`; the
      price in divines, `p`, times `conversion.under-10.to-day-7` when `p` is under 10, else
@@ -265,7 +265,7 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
 7. **Validate again** once the prices are written (the schema checks them and the league), so the last
    compile compiles the priced plan and its record's `planSha1` is that plan's.
 8. **The last compile**, of the whole skeleton, measure-only and never with `build_name`:
-   `mcp__pob2__compile_plan {plan_path: "<runFolderRel>/concepts/<id>/plan.json", measure_only: true}`. It writes
+   `mcp__ideal-umbrella__compile_plan {plan_path: "<runFolderRel>/concepts/<id>/plan.json", measure_only: true}`. It writes
    `concepts/<id>/compile-record.json` and `concepts/<id>/compiled-build.xml` beside the plan and
    nothing to the builds folder (D-208; the skeleton file is step 10's). If it fails, don't fix and recompile:
    put its error lines in the verdict. The runner re-runs the step with them as findings. If it succeeds, run the
@@ -307,7 +307,7 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
      applied FI-1, else `[]`.
    - `leagueUnverified`: `true` when trade couldn't be reached online and the league is a fallback (step 4).
 10. **The skeleton file** (D-479), the step's last act, only when the last compile passed the damage check
-    (`verdict.damage: "pass"`): once the verdict file is written, call `mcp__pob2__compile_plan {plan_path:
+    (`verdict.damage: "pass"`): once the verdict file is written, call `mcp__ideal-umbrella__compile_plan {plan_path:
     "<runFolderRel>/concepts/<id>/plan.json", draft_name: "<card name> skeleton"}`, the card's name as the prompt
     gives it. It runs no engine: the server's draft mode copies step 8's `compiled-build.xml` into the builds folder
     as `<card name> skeleton (draft).xml`, so the user can open the card in PoB at the verification gate (key pieces
@@ -366,12 +366,12 @@ starts a fix round or a retry. If the last compile failed, or the damage check d
    poisoned; D-456) cites PoB's per-hit chance or buildup against the skeleton's enemy: Grep the record's `outputs`
    where PoB computes it for the main skill, `<Ailment>ChancePerHit` for ignite, bleed and poison
    (`Modules/CalcOffence.lua`:4949–5061) and `<Ailment>BuildupAvg` for freeze and electrocute (:5404–5422); else
-   `mcp__pob2__lua_get_stats`; a `judgment` from the gem text only where neither shows it. Give the expected hits to
+   `mcp__ideal-umbrella__lua_get_stats`; a `judgment` from the gem text only where neither shows it. Give the expected hits to
    apply it, 100 ÷ that figure in percent, and the enemy it is against. **The 5-hit rule:** more than 5 on the
    Pinnacle boss is a `risk`, which the design's wall rule takes up (D-457). A skeleton measures only its scenario's
    enemy, so more than 5 against it is the `risk` here, and the design measures the boss.
 3. **Attribute requirements** at the target level, for the defining items and every gem
-   (`mcp__pob2__lookup_game_data {mode: "gem", query}` gives a gem's requirements by level), including after
+   (`mcp__ideal-umbrella__lookup_game_data {mode: "gem", query}` gives a gem's requirements by level), including after
    a swap that removes a supplier.
 4. **Risks PoB can't show:** payoff thieves (from the lookup's hit-making children of the build's
    skills, D-299: triggered and granted skills, minions), placement and targeting limits, the exposed
@@ -379,10 +379,10 @@ starts a fix round or a retry. If the last compile failed, or the damage check d
    yourself"), stated as theory. Each is `risk` or `not checked`, never `verified`.
 
 **From compile variants (probes).** You change no build with a tool here (D-231): the one `mutate` tool you
-hold, `mcp__pob2__manage_sets`, is for D1-finish's loadout select before pricing, and R1b doesn't use it. So each
+hold, `mcp__ideal-umbrella__manage_sets`, is for D1-finish's loadout select before pricing, and R1b doesn't use it. So each
 probe is a copy of the skeleton plan with one change, written to `probes/<card-id>/<n>/plan.json` (D-331;
 `n` counts from 1 in run order) and compiled measure-only as one stage:
-`mcp__pob2__compile_plan {plan_path: "<runFolderRel>/probes/<card-id>/<n>/plan.json", measure_only: true}`.
+`mcp__ideal-umbrella__compile_plan {plan_path: "<runFolderRel>/probes/<card-id>/<n>/plan.json", measure_only: true}`.
 Compare its record with the skeleton's.
 
 5. **A dead-slot audit:** remove one support or source, the one most likely dead (the chain doesn't name
@@ -462,7 +462,7 @@ table's first rows), the least certain value first:
 - a **rune**: removed from the item;
 - a **config condition**: turned off.
 
-**A piece PoB can't see** (`mcp__pob2__check_model_coverage` calls it unmodelled, or its links row says `not
+**A piece PoB can't see** (`mcp__ideal-umbrella__check_model_coverage` calls it unmodelled, or its links row says `not
 modelled`; Battershout's detonation shows no DPS): no probe, and its answer is `PoB can't see it`. It takes one of
 the 4 rows, and it doesn't change the card's status (the dossier's Pieces cell says so).
 

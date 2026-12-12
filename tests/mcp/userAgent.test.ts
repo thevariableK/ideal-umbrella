@@ -2,9 +2,9 @@
  * AC-T3 (WU-14, D-25): the User-Agent on every outbound request. In process (startTestServer,
  * C-18); HTTP only via `fixtureFetch`, whose recorded calls are asserted.
  *
- * - trade2 and poe.ninja requests send `pob2-mcp-server/<package.json version>`;
+ * - trade2 and poe.ninja requests send `ideal-umbrella/<package.json version>`;
  * - the `import_build` share-site fetch (pobb.in) sends
- *   `Mozilla/5.0 (compatible; pob2-mcp-server/<version>)`. `import_build` starts the engine
+ *   `Mozilla/5.0 (compatible; ideal-umbrella/<version>)`. `import_build` starts the engine
  *   before it fetches, so that part runs under `engineDescribe`.
  *
  * The static half of AC-T3 is in tests/static/userAgent.test.ts.
@@ -19,8 +19,8 @@ import { engineDescribe } from '../helpers/engine';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const PKG = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8')) as { name: string; version: string };
-const PLAIN_UA = `pob2-mcp-server/${PKG.version}`;
-const SHARE_UA = `Mozilla/5.0 (compatible; pob2-mcp-server/${PKG.version})`;
+const PLAIN_UA = `ideal-umbrella/${PKG.version}`;
+const SHARE_UA = `Mozilla/5.0 (compatible; ideal-umbrella/${PKG.version})`;
 
 let server: TestServer | null = null;
 afterEach(async () => {
@@ -29,8 +29,8 @@ afterEach(async () => {
 });
 
 describe('AC-T3 (WU-14, D-25): User-Agent on trade2 and poe.ninja', () => {
-  it('AC-T3: every trade2 and poe.ninja request sends pob2-mcp-server/<package.json version>', async () => {
-    expect(PKG.name).toBe('pob2-mcp-server');
+  it('AC-T3: every trade2 and poe.ninja request sends ideal-umbrella/<package.json version>', async () => {
+    expect(PKG.name).toBe('ideal-umbrella');
     const ff = fixtureFetch([
       { match: /\/api\/trade2\/data\/stats$/, respond: { fixture: 'trade2/data-stats' } },
       { match: /\/api\/trade2\/data\/leagues$/, respond: { fixture: 'trade2/data-leagues' } },
@@ -65,7 +65,7 @@ describe('AC-T3 (WU-14, D-25): User-Agent on trade2 and poe.ninja', () => {
 });
 
 engineDescribe('AC-T3 (WU-14, D-25): User-Agent on the import_build share-site fetch', () => {
-  it('AC-T3: the pobb.in fetch sends Mozilla/5.0 (compatible; pob2-mcp-server/<version>)', async () => {
+  it('AC-T3: the pobb.in fetch sends Mozilla/5.0 (compatible; ideal-umbrella/<version>)', async () => {
     const xml = fs.readFileSync(path.join(REPO, 'tests', 'fixtures', 'builds', 'grenadator.xml'), 'utf8');
     const code = zlib.deflateSync(Buffer.from(xml, 'utf8')).toString('base64').replace(/\+/g, '-').replace(/\//g, '_');
     const ff = fixtureFetch([{ match: /^https:\/\/pobb\.in\//, respond: { status: 200, body: code } }]);

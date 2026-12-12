@@ -108,7 +108,7 @@ export async function spawnServer(
     throw new Error(`${SERVER_ENTRY} is missing: run \`pnpm build\` first (mise run test does)`);
   }
   const ownCwd = opts.cwd === undefined;
-  const cwd = opts.cwd ?? fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-spawn-cwd-'));
+  const cwd = opts.cwd ?? fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-spawn-cwd-'));
   const child = spawn(process.execPath, [SERVER_ENTRY], {
     cwd,
     env: spawnServerEnv(extraEnv),
@@ -126,7 +126,7 @@ export async function spawnServer(
 
   const stdoutLines: string[] = [];
   const transport = new ChildStdioTransport(child, stdoutLines);
-  const client = new Client({ name: 'pob2-mcp-e2e', version: '0.0.0' });
+  const client = new Client({ name: 'ideal-umbrella-e2e', version: '0.0.0' });
   await client.connect(transport);
 
   let running = true;

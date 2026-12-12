@@ -85,7 +85,7 @@ describe('a D1 gate whose compile didn\'t pass leaves its tree unverified with n
     const dir = withFirstGate(
       {
         verdict: { compiled: 'unverified', ...AFTER_COMPILE },
-        findings: [{ part: 'compiled', code: 'tool-refused', message: 'refused: mcp__pob2__compile_plan' }],
+        findings: [{ part: 'compiled', code: 'tool-refused', message: 'refused: mcp__ideal-umbrella__compile_plan' }],
       },
       'refused',
       [],

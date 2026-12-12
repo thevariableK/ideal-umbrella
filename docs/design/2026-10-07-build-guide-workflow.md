@@ -33,7 +33,7 @@ be close to a public build guide anyway.
 Titan / Blood Hunt), and the build has to work anyway. Such a skill is often not meant to be a primary
 damage dealer. Making it one takes thinking outside the box. That usually means finding unexpected
 synergies between uniques, ascendancy nodes, support gems and keystones. The workflow also puts the
-pob2-mcp server through its paces.
+ideal-umbrella server through its paces.
 
 **What follows from the user being the guide's reader.** The user is the reader, not a fact-checker. So
 the workflow has to check its own claims about game mechanics, and say plainly when it is guessing.
@@ -45,7 +45,7 @@ considers the boundaries well defined, if ambitious.
 
 ### Current state
 
-To be verified by recon. The pob2-mcp server (77 tools, PoB2 pinned at v0.23.1) already offers:
+To be verified by recon. The ideal-umbrella server (77 tools, PoB2 pinned at v0.23.1) already offers:
 
 - **Engine.** A session over a headless PoB2 engine. It holds one loaded build, with one lock per tool
   call. Lookup tools run inside the session too, and take the lock.

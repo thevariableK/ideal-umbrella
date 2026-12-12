@@ -45,9 +45,9 @@ still name one where you found it, as a Supply search line `not used: over-budge
 its chain and links, a minion skill's summon too (D-379), before you write that card; when the brief names a
 skill, check it before any card:
 
-- `mcp__pob2__search_tree_nodes {query: "Grants Skill: <skill>"}` lists the nodes whose stats hold
+- `mcp__ideal-umbrella__search_tree_nodes {query: "Grants Skill: <skill>"}` lists the nodes whose stats hold
   `Grants Skill: <skill>`, an ascendancy node with an `Ascendancy: <name>` line;
-- `mcp__pob2__lookup_game_data {mode: "mechanic", query: "<skill>", kind: "unique"}` lists the uniques; one
+- `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: "<skill>", kind: "unique"}` lists the uniques; one
   grants the skill when its line reads `Grants Skill: <skill>` or `Grants Skill: Level (<range>) <skill>`.
 
 A skill is **locked** when a node grants it, every node that grants it is an ascendancy node, and no unique
@@ -149,26 +149,26 @@ builds: the server holds one loaded build (FR-W3), and you never load, change or
 
 **Discovery calls** (every focus may use them):
 
-- supports: `mcp__pob2__list_gems {type: "support", tag: <a tag of the skill>}`, and
-  `mcp__pob2__lookup_game_data {mode: "mechanic", query: <a mechanic of the skill>, kind: "gem"}` (`kind` lists one
-  kind only, D-240); then `mcp__pob2__lookup_game_data {mode: "gem", query: <support>}` says what each support can
+- supports: `mcp__ideal-umbrella__list_gems {type: "support", tag: <a tag of the skill>}`, and
+  `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: <a mechanic of the skill>, kind: "gem"}` (`kind` lists one
+  kind only, D-240); then `mcp__ideal-umbrella__lookup_game_data {mode: "gem", query: <support>}` says what each support can
   and can't support;
-- uniques: `mcp__pob2__lookup_game_data {mode: "unique", query: <a name, mod text or slot>}` (several matches come in
+- uniques: `mcp__ideal-umbrella__lookup_game_data {mode: "unique", query: <a name, mod text or slot>}` (several matches come in
   brief; full item text comes only when exactly one unique matches, so look a candidate up by its exact
-  name, D-239), and `mcp__pob2__lookup_game_data {mode: "mechanic", query, kind: "unique"}`;
-- the tree: `mcp__pob2__search_tree_nodes {query}` for notables and keystones, `mcp__pob2__search_tree_nodes {ascendancy}` for
+  name, D-239), and `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query, kind: "unique"}`;
+- the tree: `mcp__ideal-umbrella__search_tree_nodes {query}` for notables and keystones, `mcp__ideal-umbrella__search_tree_nodes {ascendancy}` for
   the ascendancy's own nodes; with `from: <class or ascendancy>` (`{query, from: "Titan"}`) each main-tree hit gains
   `Distance: <n> points from <from>`, the passive points from the class start with no build loaded (`from: <node id>`
   measures from a node; an ascendancy hit shows `Distance: none`), so a card prices a notable's travel;
-- a gem's cost and Spirit: `mcp__pob2__lookup_game_data {mode: "gem", query}` prints, per gem level, its cost, Spirit
+- a gem's cost and Spirit: `mcp__ideal-umbrella__lookup_game_data {mode: "gem", query}` prints, per gem level, its cost, Spirit
   reservation, cooldown and stored uses (a support's cost and reservation multipliers), beside the requirements;
-- bases: `mcp__pob2__lookup_game_data {mode: "base", slot: <item type>, level?}` lists an item type's bases (`Wand`,
+- bases: `mcp__ideal-umbrella__lookup_game_data {mode: "base", slot: <item type>, level?}` lists an item type's bases (`Wand`,
   `Body Armour`), highest required level first, each with its requirements, implicits, defences and weapon figures;
-- config options: `mcp__pob2__lookup_game_data {mode: "config", query}` finds PoB's config options by key or label, with
+- config options: `mcp__ideal-umbrella__lookup_game_data {mode: "config", query}` finds PoB's config options by key or label, with
   their values and the conditions that show them, for the Config gaps;
-- PoB's constants: `mcp__pob2__lookup_game_data {mode: "mechanic", query, kind: "constant"}` (base maximum Rage is
+- PoB's constants: `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query, kind: "constant"}` (base maximum Rage is
   `BaseMaximumRage`);
-- what PoB models: `mcp__pob2__check_model_coverage` with `gems`, `item_text` or `nodes`. A line that is unparsed,
+- what PoB models: `mcp__ideal-umbrella__check_model_coverage` with `gems`, `item_text` or `nodes`. A line that is unparsed,
   partly parsed (PoB then applies **none** of it), parsed to nothing, possibly unread, or marked "check
   config" is a modelling gap. An unparsed `Grants Skill: <minion skill>` line isn't one: PoB computes that skill
   from the minion's skill list either way, and never checks the passive (D-379, PG-40).
@@ -176,7 +176,7 @@ builds: the server holds one loaded build (FR-W3), and you never load, change or
 **The supply search** (D-404). For each resource or condition a card's chain consumes (its `Consumes or
 requires` line), search the supply before you settle on one:
 
-- **the whole family and its substitutes:** `mcp__pob2__lookup_game_data {mode: "mechanic", query: "Infusion"}`,
+- **the whole family and its substitutes:** `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: "Infusion"}`,
   not "Cold Infusion"; Grep `-i "creates:[^|]*<family>"` across `data/rules/*.md` and
   `data/monsters/monster-mods.md`, and the family's name in the digest's body. `pairs.md` alone isn't enough: it
   pairs only what some rule changer pays off on;
@@ -185,7 +185,7 @@ requires` line), search the supply before you settle on one:
   search ends.
 
 **Travel skills, by skill type** (D-427). To find the skills that carry a build between packs, search by PoB's skill
-type, not by name: `mcp__pob2__list_gems {skill_type: "Travel"}` lists every gem whose skill has the Travel type
+type, not by name: `mcp__ideal-umbrella__list_gems {skill_type: "Travel"}` lists every gem whose skill has the Travel type
 (Leap Slam, Shield Charge and the rest), which a word search ("leap", "teleport") misses. `skill_type` takes any of
 PoB's skill types by name, case ignored (`Warcry`, `Slam`); an unknown name fails and lists them. A gem tag
 (`warcry`, `travel`) isn't a skill type: tags go in `tag`. Look each candidate up in gem mode for its weapon
@@ -195,26 +195,26 @@ movement speed (`measures.clearSpeed.travel`).
 By focus:
 
 - **`mechanics`**: sections `Mechanics` and `Config gaps`; cards led by a skill, its supports or a mechanic.
-  - Each named damage source a card proposes: `mcp__pob2__lookup_game_data {mode: "gem", query: <skill>}`.
+  - Each named damage source a card proposes: `mcp__ideal-umbrella__lookup_game_data {mode: "gem", query: <skill>}`.
     Say what it does, its weapon requirement, its stat sets with base damage and critical hit chance, what
     quality adds, and the gem level and character level at which it can first be used (that bounds the
-    leveling plan). Run `mcp__pob2__check_model_coverage {gems: [<skill>]}` on it (a minion skill: on its
+    leveling plan). Run `mcp__ideal-umbrella__check_model_coverage {gems: [<skill>]}` on it (a minion skill: on its
     summon).
   - Its supports: which supports it can take and which change how it plays (the discovery calls above).
-  - The ascendancy: `mcp__pob2__search_tree_nodes {ascendancy: <ascendancy>}`, then `mcp__pob2__check_model_coverage
+  - The ascendancy: `mcp__ideal-umbrella__search_tree_nodes {ascendancy: <ascendancy>}`, then `mcp__ideal-umbrella__check_model_coverage
     {nodes: [...]}` on the notables that touch the skill's damage, defence or resources.
   - **Config gaps** (D-123): every combo, stack, buff or condition the skill or the ascendancy depends on,
     with whether PoB2's config covers it (a config option, a `check config` line) or it needs a hand
     calculation, Count or a custom modifier (the library's labels), and what that needs as inputs.
 - **`items`**: section `Synergy search`; cards led by key items.
   - Uniques that change how a skill plays, found with the unique discovery calls; run
-    `mcp__pob2__check_model_coverage {item_text}` on each candidate's text.
+    `mcp__ideal-umbrella__check_model_coverage {item_text}` on each candidate's text.
   - The supports each card needs, checked against its named damage source (a minion skill's go in its summon's
     group).
 - **`tree`**: section `Synergy search`; cards led by tree notables, keystones or ascendancy nodes.
   - What the ascendancy is built to do, from its section of `data/rules/nodes.md` (D-403): a prior every card
     weighs.
-  - Ascendancy notables, keystones and notable clusters that fit the skill, with `mcp__pob2__check_model_coverage
+  - Ascendancy notables, keystones and notable clusters that fit the skill, with `mcp__ideal-umbrella__check_model_coverage
     {nodes}` on each one the card relies on. Name each node with its id, so the coordinator can path
     to it, and by the name the tool gives it. Call a node a notable or a keystone only when the tool tags
     it so (`[NOTABLE]`, `[KEYSTONE]`).
@@ -303,7 +303,7 @@ which only a composite has (D-429, D-433).
 - **Defence** (D-451): the Pitch's `Defence:` line answers question 20 from the class's attributes. Its base family
   is the one they allow: strength for armour, dexterity for evasion, intelligence for energy shield, two attributes
   for a hybrid base (the library's "Every archetype, for defence"; a base's requirements from
-  `mcp__pob2__lookup_game_data {mode: "base", slot: "Body Armour"}`). Then the layers by role (chance, mitigation,
+  `mcp__ideal-umbrella__lookup_game_data {mode: "base", slot: "Body Armour"}`). Then the layers by role (chance, mitigation,
   pool) and what holds the Arbiter's physical hit, by name only: a card carries no figure (D-436). A family off the
   class's attributes is allowed: the card's Needs or The catch names its cost (attribute lines on gear, tree points for
   the bases' requirements), which D1-build counts.

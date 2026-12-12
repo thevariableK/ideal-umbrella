@@ -3,7 +3,7 @@
  * `SessionStart` hook would run it, from a temporary folder outside the repository, with an explicit env:
  *
  * - with `CLAUDE_PLUGIN_ROOT=/x` it prints `/x/skills/build-guide/SKILL.md` and
- *   `/x/skills/build-guide/references/runner-rules.md`, names `/pob2:build-guide` and `pob2-run-log`, and prints no
+ *   `/x/skills/build-guide/references/runner-rules.md`, names `/ideal-umbrella:build-guide` and `ideal-umbrella-run-log`, and prints no
  *   literal `${CLAUDE_PLUGIN_ROOT}`;
  * - with it unset, it prints the repository's absolute root in its place, symbolic links resolved;
  * - the root goes in as text: each numbered source line comes out with the placeholder replaced and nothing else.
@@ -40,12 +40,12 @@ function remind(extra: Record<string, string>, script = SCRIPT): string {
 }
 
 describe('AC-W122 (WU-146, D-501): the reminder prints the plugin root', () => {
-  it('with CLAUDE_PLUGIN_ROOT=/x: the two files under /x, /pob2:build-guide and pob2-run-log, no literal placeholder', () => {
+  it('with CLAUDE_PLUGIN_ROOT=/x: the two files under /x, /ideal-umbrella:build-guide and ideal-umbrella-run-log, no literal placeholder', () => {
     const out = remind({ CLAUDE_PLUGIN_ROOT: '/x' });
     expect(out).toContain('`/x/skills/build-guide/SKILL.md`');
     expect(out).toContain('`/x/skills/build-guide/references/runner-rules.md`');
-    expect(out).toContain('/pob2:build-guide');
-    expect(out).toContain('pob2-run-log <runFolder> display <gate>');
+    expect(out).toContain('/ideal-umbrella:build-guide');
+    expect(out).toContain('ideal-umbrella-run-log <runFolder> display <gate>');
     expect(out).not.toContain(TOKEN);
     // Each numbered line is its source line with the placeholder replaced, and nothing else changed.
     expect(SOURCE_LINES).toHaveLength(3);

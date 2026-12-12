@@ -3,7 +3,7 @@
 	<Build characterLevelAutoMode="false" viewMode="TREE" level="75" className="Witch" mainSocketGroup="1" ascendClassName="Lich" targetVersion="0_1">
 	</Build>
 	<Notes>
-Written by hand from the game data for /pob2:pricing's tests (WU-163); no player's build.
+Written by hand from the game data for /ideal-umbrella:pricing's tests (WU-163); no player's build.
 	</Notes>
 	<Party destination="All" append="false" ShowAdvanceTools="false"/>
 	<Tree activeSpec="1">

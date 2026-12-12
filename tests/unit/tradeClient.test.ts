@@ -19,7 +19,7 @@ const AND_BODY = read('search-and-3-stats.request.json');
 const TOO_COMPLEX_BODY = read('search-weighted-pob-shape.response.json'); // {error:{code:2,message:…}}
 const POB_SHAPE_HEADERS = (read('search-weighted-pob-shape.headers.json') as { headers: Record<string, string> }).headers;
 const SESSION_SEARCH_HEADERS = (read('search-weighted-session.headers.json') as { headers: Record<string, string> }).headers;
-const UA = 'pob2-mcp-server/test';
+const UA = 'ideal-umbrella/test';
 const SESSION = 'SESSIONabc123';
 
 const withSession = (): Credentials => ({ sessionId: SESSION, source: 'dotenv' });

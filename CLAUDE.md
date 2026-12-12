@@ -1,4 +1,4 @@
-# pob2-mcp: notes for Claude Code sessions
+# ideal-umbrella: notes for Claude Code sessions
 
 An MCP server (TypeScript, SDK 1.20.2, stdio) over a headless Path of Building 2 engine: `luajit` runs
 the pinned PathOfBuilding-PoE2 checkout in `vendor/` through our Lua bridge in `pob-api/`. The README
@@ -17,6 +17,13 @@ mise trust && pnpm install --frozen-lockfile && mise run pob:fetch
   prompt (a signing prompt hangs a headless session).
 - `mise run setup` is the first-time equivalent (install, build, fetch the pin).
 
+**On native Windows (this checkout, `E:\Code\ideal-umbrella`)** there is no mise. The toolchain lives in the
+ignored `tools\` folder: Node 24 in `tools\node` (on the user `PATH`), pnpm through corepack with
+`COREPACK_HOME=tools\corepack`, pnpm's store in `tools\pnpm-store`, and LuaJIT built from source into
+`tools\luajit` (Jest's setup puts it on `PATH`). First-time setup is `pnpm run setup:windows`; after it,
+`pnpm run smoke` checks the server against the Grenadator build. `pnpm run luajit:build` rebuilds LuaJIT and needs the
+Visual Studio C++ build tools.
+
 ## The gate
 
 ```bash
@@ -24,7 +31,8 @@ mise run test; echo "test rc=$?"
 pnpm build; echo "build rc=$?"
 ```
 
-Both must exit 0. `mise run test` fetches the pin if needed, builds, and runs the full Jest suite.
+Both must exit 0. `mise run test` fetches the pin if needed, builds, and runs the full Jest suite. On native Windows
+the gate is `pnpm run pob:fetch; pnpm build; pnpm test`, each exiting 0.
 
 ## Cautions
 
@@ -42,14 +50,14 @@ Both must exit 0. `mise run test` fetches the pin if needed, builds, and runs th
   uses it (build-guide D-297, D-335). Requests to poe2db.tw need no approval either, at the league digest's pace:
   serial, at least 3 s apart, no cookie, one retry after 60 s on a 429 or 5xx, nothing fetched twice (D-400, D-497).
 - **Trade searches go one client at a time, slowly.** With the user's approval, only one agent at a time
-  sends trade requests, through the session's pob2 server. An agent that starts its own server keeps trade
+  sends trade requests, through the session's ideal-umbrella server. An agent that starts its own server keeps trade
   off, as `spawnServer` does. Tell the user before a pricing run starts, because their browser shares the
   limit. The server paces trade searches itself: at least 45 s between one search's start and the next, and
   at most 7 in any 5 minutes, waiting inside the tool call (D-461). So make one trade call at a time; calls
   in parallel queue past the 60 s wait cap and come back `would_wait`. Ad-hoc pricing (studies, probes) makes
   at most 30 searches without asking. On the first 429, `rate_limited` or `locked_out`, stop, report when the
   lockout ends, and don't retry before then.
-- **The session's pob2 server runs the code built when it started.** After a rebuild, reconnect it with `/mcp`
+- **The session's ideal-umbrella server runs the code built when it started.** After a rebuild, reconnect it with `/mcp`
   before relying on new tool behaviour.
 - **Spawned test servers use `spawnServer`** (`tests/helpers/spawnServer.ts`). It gives the child an
   explicit safe env: trade and poe.ninja disabled, trade requests pointed at a dead address, temp
@@ -61,8 +69,9 @@ Both must exit 0. `mise run test` fetches the pin if needed, builds, and runs th
   `engineDescribe` (`tests/helpers/engine.ts`).
 - **Run probes from a temp cwd, never the repo root.** Anything that starts the server or the engine by
   hand runs from `mktemp -d`, with `POB_DIRECTORY` and `XDG_STATE_HOME` pointed at temp dirs.
-- **The user's builds folder is off limits.** It is on the Windows drive (`/mnt/c/...`). Only the user
-  works against it.
+- **The user's builds folder is off limits.** On this machine it is `.userdata\Builds` in this checkout (ignored by
+  git), the registered server's `POB_DIRECTORY`, with its guides in `.userdata\Guides`; on WSL it was on the Windows drive (`/mnt/c/...`). Only the user works against
+  it.
 - **Only the session starts the engine.** Tool code reaches the engine through the engine session
   (`src/engine/session.ts`), which holds one lock per tool call, restores a snapshot after a crash and
   checks the loaded file for changes on disk.
@@ -154,12 +163,12 @@ rules above: poe2db at the digest's pace, anything else with the user's approval
   project's state. The two spines it replaced, `docs/stabilization/spec/README.md` and
   `docs/build-guide/spec/README.md`, are kept as history.
 - `docs/stabilization/grounding/`: fact sheets on the code, PoB2's Lua internals, MCP and the tooling.
-- The repository is also the Claude Code plugin `pob2` (amendment 15, D-499): its manifests in `.claude-plugin/`,
-  the build-guide skill in `skills/build-guide/` (run as `/pob2:build-guide`), the pieces `skills/compile/`,
-  `skills/pricing/` and `skills/writer/` (`/pob2:compile`, `/pob2:pricing`, `/pob2:writer`, amendment 16), game
+- The repository is also the Claude Code plugin `ideal-umbrella` (amendment 15, D-499): its manifests in `.claude-plugin/`,
+  the build-guide skill in `skills/build-guide/` (run as `/ideal-umbrella:build-guide`), the pieces `skills/compile/`,
+  `skills/pricing/` and `skills/writer/` (`/ideal-umbrella:compile`, `/ideal-umbrella:pricing`, `/ideal-umbrella:writer`, amendment 16), game
   knowledge's references and data builders in `skills/game-knowledge/`, the four agent types in `agents/`
-  (`pob2:build-guide-coordinator` and the rest), the run scripts' commands in `bin/` (`pob2-check-run`,
-  `pob2-run-log`, `pob2-render-audit`, `pob2-render-notes`, `pob2-league-digest`) and the compaction reminder's hook
+  (`ideal-umbrella:build-guide-coordinator` and the rest), the run scripts' commands in `bin/` (`ideal-umbrella-check-run`,
+  `ideal-umbrella-run-log`, `ideal-umbrella-render-audit`, `ideal-umbrella-render-notes`, `ideal-umbrella-league-digest`) and the compaction reminder's hook
   in `hooks/hooks.json`. Skill and agent text names plugin
   files from the plugin root (D-500).
 - `scripts/fresh-clone-check.sh`: clones HEAD into a temp dir, runs `mise run setup`, and checks the

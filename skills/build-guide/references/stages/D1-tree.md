@@ -32,13 +32,13 @@ path.
     tree change, `readback.json`'s changes) beside any restatement (D-482): make what the words say and nothing more,
     and return one `request:` line per request (Returns).
 - **No trade call** (D-490): you price nothing and call no tool that searches the trade site or prices an item
-  (`mcp__pob2__get_leagues`, `mcp__pob2__get_item_price`, `mcp__pob2__search_trade_items`,
-  `mcp__pob2__search_stats`, `mcp__pob2__find_upgrades`, `link_only` included): a jewel you take is priced by
+  (`mcp__ideal-umbrella__get_leagues`, `mcp__ideal-umbrella__get_item_price`, `mcp__ideal-umbrella__search_trade_items`,
+  `mcp__ideal-umbrella__search_stats`, `mcp__ideal-umbrella__find_upgrades`, `link_only` included): a jewel you take is priced by
   D1-finish. A brief that tells you how to price is the runner's mistake: price nothing. Your stage entry's
   `priceOutcomes`, when the runner logs one, counts none, and the run checker fails a non-zero count.
 - **Prompt:** D1-build's `for D1-tree:` line, when it ran before you: each rung's floor and needs. Your first
   compile confirms it.
-- **Read**, the independent calls in one response: each rung through `mcp__pob2__guide_run {view: {plan:
+- **Read**, the independent calls in one response: each rung through `mcp__ideal-umbrella__guide_run {view: {plan:
   "<plan>", stage: "<id>"}}` for `m`, `b` and `n`, batched (its `tree`: `nodes`, `ascendancyNodes`,
   `weaponSetNodes`, `attributeChoices`, `needs`, `scales`, `start`; its `level`, `loadoutName`, `skills.groups`,
   `skills.cull`, `skills.boss`, `items.anoint` and `items.treeJewels`; in a schema-10 plan its `tree.exclude` and
@@ -64,8 +64,8 @@ power reads too), `Life`, each boss-rotation entry's figure (Grep `compile-recor
 skill's name), and **the boss figure** (D-468): the ledger entry `boss_<id>`'s value (the compile reply's `boss_<id> =
 …`) when the plan has one, else `measures.damage.boss`; `null` on a rung with neither.
 
-**The arguments.** Every `mcp__pob2__get_node_power` call on a rung, here and at the D1 gate, comes after a
-compile that loaded the rung (`mcp__pob2__compile_plan {stages}` loads only the named stages), and has:
+**The arguments.** Every `mcp__ideal-umbrella__get_node_power` call on a rung, here and at the D1 gate, comes after a
+compile that loaded the rung (`mcp__ideal-umbrella__compile_plan {stages}` loads only the named stages), and has:
 - `loadout`: the rung's loadout name, exactly as the compile record has it (`stages.<id>.loadoutName`, the
   plan's `loadoutName`); its `(L<level>)` sets the level the tool measures at;
 - `keep`: the nodes of the rung's `tree.needs`, and nothing else (D-452): no rung keeps the rung before's nodes,
@@ -153,7 +153,7 @@ a user's request. Each one runs the same way:
   the rung's `items.anoint` names, remove that `items.anoint`: the compiler refuses an anoint the tree allocates,
   and D1-finish anoints the rung again. A pool move's removed nodes leave the rung's `weaponSetNodes.set<n>` too,
   and its added nodes go into `set<n>` as well as `tree.nodes`.
-- **Compile the rung**: `mcp__pob2__compile_plan {plan_path: "<plan>", measure_only: true, stages: ["<the
+- **Compile the rung**: `mcp__ideal-umbrella__compile_plan {plan_path: "<plan>", measure_only: true, stages: ["<the
   rung>"]}`, a temporary stage named beside it when you measure one. Never a final compile. Note the compiled
   tree's nodes and figures: step 3's boss trade picks from them.
 - **Check** the compiled rung: its floor (fire, cold, lightning and chaos resistance capped,
@@ -181,7 +181,7 @@ a user's request. Each one runs the same way:
    <rungs>' floor fails`; the D1 gate finds it. Keep each rung's V1 findings as the first "before".
 2. **The user's requests** (a design gate's `revise:` about the tree, a respec among them: D-452 makes it a tree
    request; the `boss` trade the user takes, its `nodes` to remove and add): allocate each node the user asked for
-   with its path (`mcp__pob2__find_path_to_node {target_node_id}` on the loaded build), or remove what the user
+   with its path (`mcp__ideal-umbrella__find_path_to_node {target_node_id}` on the loaded build), or remove what the user
    asked to remove, as a change on the rung the request names (else each rung it fits); write each asked-for node
    as a need on that rung, `{"nodes": [<the node>]}`, so no swap removes it. A request the check refuses is undone
    and returned as `not made: <the request>: <why>`. **The user's own moves** (D-490) count in the rung's
@@ -232,10 +232,10 @@ a user's request. Each one runs the same way:
       them with jewels of only the stats they scale):
       - **Which sockets:** each empty jewel socket within 4 points of the rung's tree, nearest first, at most 3
         measured per rung (the nearest sit 4–8 points away on finished trees; a socket pays at about 3 points or
-        less). Path to it with `mcp__pob2__find_path_to_node {target_node_id}`, which paths an untagged node
+        less). Path to it with `mcp__ideal-umbrella__find_path_to_node {target_node_id}`, which paths an untagged node
         through untagged nodes only: a path avoids weapon-set nodes.
       - **The lines**, chosen once per build, at the first socket test: candidate affixes of the jewel base that
-        serves the build's scaling (`tree.scales`), from `mcp__pob2__lookup_game_data {mode: "mechanic", query:
+        serves the build's scaling (`tree.scales`), from `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query:
         <the stat>, kind: "mod"}` (each `[mod]` hit's `Base types:`), at most 8 candidates, each measured alone
         on a temporary stage (a jewel with that one line in the socket) on the map figure, the boss figure read
         beside it. `b`'s jewel carries the best 3 lines, `n`'s the best 4 (2 prefixes and 2 suffixes at most), each
@@ -247,7 +247,7 @@ a user's request. Each one runs the same way:
         chosen lines and the `tree.scales` they serve in `pieces.md`'s `## Jewel lines` (Writes), and reuse them
         while `tree.scales` is unchanged.
       - **Unique jewels** (D-473): measure each candidate of `pieces.md`'s `## Unique jewels` in the socket beside
-        the rare jewel, its text from `mcp__pob2__lookup_game_data {mode: "unique"}` with its variant's lines and
+        the rare jewel, its text from `mcp__ideal-umbrella__lookup_game_data {mode: "unique"}` with its variant's lines and
         its `Selected Variant` line. **"Limited to" is yours to hold**: a unique jewel "Limited to 1" sits in one
         socket of a rung at most (nothing in V1 or the compile checks it). No timeless jewel (PG-102).
       - **The test:** a temporary stage that copies the rung; free as many points as the socket's path costs
@@ -284,7 +284,7 @@ a user's request. Each one runs the same way:
       ends with every regular point the level allows spent. A point left (no node within reach fits, or each
       fill was undone) is returned with its reason, `unspent: <rung> <k>: <why>`, which D1-finish writes as a
       `reason` claim on the rung.
-   8. **What the tree keeps that PoB can't measure** (D-439). Run `mcp__pob2__check_model_coverage {nodes:
+   8. **What the tree keeps that PoB can't measure** (D-439). Run `mcp__ideal-umbrella__check_model_coverage {nodes:
       [<the need's nodes>]}` on each need of the rung, batched; a need with a line PoB doesn't apply (`unparsed`,
       `partly parsed`, `parsed to nothing`, a `possibly unread` line, or a flag such as an Energy trigger) is
       **unmodelled**, and it stays a need: the user worried that forbidding such nodes "would weaken a build that
@@ -324,7 +324,7 @@ a user's request. Each one runs the same way:
 
 Nothing else changes: no item but a removed anoint and the tree jewels your sockets take, with their price
 entries; no gem, no config, no claim (D1-finish writes the needs' claims and the boss-fall claim), and no respec (a
-plan at 8 or later has none). Validate with `mcp__pob2__guide_run {validate: "<plan>"}` after your last edit, until
+plan at 8 or later has none). Validate with `mcp__ideal-umbrella__guide_run {validate: "<plan>"}` after your last edit, until
 it reports no error.
 
 ## The `better` scope (D-521)
@@ -417,7 +417,7 @@ node ids to remove from and add to the final tree, `reason` `the boss figure fel
 ## Returns
 
 At most 8 lines, counts only (the swaps' nodes are in the plan): `done`, or `stale-server` (the server check);
-your `mcp__pob2__compile_plan` and `mcp__pob2__get_node_power` calls; each rung's travel before and after, its
+your `mcp__ideal-umbrella__compile_plan` and `mcp__ideal-umbrella__get_node_power` calls; each rung's travel before and after, its
 swaps and how many were undone (`cap hit` when it reached 30), the rebuild (`rebuild taken`, `rebuild none` or
 `rebuild undone`), the spare points spent, the sockets taken of those tested, and its regular points left unspent (0
 unless step 7 couldn't spend them); `no loop: <rungs>' floor fails` when step 1 stopped; the trades counted
@@ -440,7 +440,7 @@ jewel: n 26725: Heart of the Well: +5.1% damage, boss +6.0%
 
 ```
 D1-tree r1-a-2 attempt 1: stale-server
-the first rebuild line named no targets: the session's pob2 server was built before M-26; reconnect it with /mcp
+the first rebuild line named no targets: the session's ideal-umbrella server was built before M-26; reconnect it with /mcp
 ```
 
 ## Fault directives

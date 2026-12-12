@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 /**
- * The test clock's instant for the tests that spawn `pob2-run-log` against the committed digests: each spawn sets
+ * The test clock's instant for the tests that spawn `ideal-umbrella-run-log` against the committed digests: each spawn sets
  * `BUILD_GUIDE_TEST_NOW` to it and the expected list reads the rule at it, so neither side reads the machine's clock.
  */
 export const TEST_NOW = '2026-11-08T12:00Z';
@@ -47,7 +47,7 @@ export function runningDigests(folders: string[], now: Date | number): Digest[] 
 export const runningNames = (root: string, now: Date | number = Date.now()) => runningDigests([path.join(root, 'data', 'league')], now).map((d) => d.name);
 
 /**
- * What `pob2-run-log`'s `init` and `resume` print after their first line, and `leagues.mjs` prints: the `digests:` line
+ * What `ideal-umbrella-run-log`'s `init` and `resume` print after their first line, and `leagues.mjs` prints: the `digests:` line
  * (the running digests' root-relative paths as JSON), each one's third line or the none line, each undated digest named.
  */
 export function digestReport(root: string, now: Date | number = Date.now()): string {

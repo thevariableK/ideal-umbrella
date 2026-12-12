@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The build-guide PoB notes render (amendment 14, D-487; Appendix A's `notes.txt`).
 //
-//   pob2-render-notes <runFolder> --build <card id>
-//   pob2-render-notes <runFolder>
-//   pob2-render-notes <runFolder> --source <source run folder> [--build <card id>]
+//   ideal-umbrella-render-notes <runFolder> --build <card id>
+//   ideal-umbrella-render-notes <runFolder>
+//   ideal-umbrella-render-notes <runFolder> --source <source run folder> [--build <card id>]
 //
 // D-522: a writer run's notes are its guide's, with its source build's plan and links (run-log.mjs's `writerRenderTarget`).
 //
@@ -146,8 +146,8 @@ export function writeNotes(runFolder, id, source) {
   const w = writerRenderTarget(runFolder, log, { source, build: id });
   // D-516: a piece run's one build is at its folder's root, taken with no --build; every other run names its build.
   const piece = PIECES.includes(log.piece);
-  if (piece && id !== undefined && !w) throw new Error(`a ${log.piece} run keeps its one build at the folder's root: pob2-render-notes <runFolder>, with no --build (D-516)`);
-  if (!piece && id === undefined) throw new Error('a schema-4 run holds one folder per build: pob2-render-notes <runFolder> --build <card id> (D-412)');
+  if (piece && id !== undefined && !w) throw new Error(`a ${log.piece} run keeps its one build at the folder's root: ideal-umbrella-render-notes <runFolder>, with no --build (D-516)`);
+  if (!piece && id === undefined) throw new Error('a schema-4 run holds one folder per build: ideal-umbrella-render-notes <runFolder> --build <card id> (D-412)');
   const entry = piece ? { folder: '.' } : list(log.builds).find((b) => b.id === id);
   if (!entry) throw new Error(`run-log.json has no build ${id}; builds[] holds ${list(log.builds).map((b) => b.id).join(', ') || 'none'}`);
   const folder = entry.folder === '.' ? '' : `${entry.folder}/`;

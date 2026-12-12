@@ -4,13 +4,13 @@
  * the server's own code.
  *
  * - AC-W124: `skills/game-knowledge/SKILL.md` exists with fewer than 150 lines; its description names
- *   `/pob2:build-guide` for designing a build from a brief and, from amendment 16 (WU-162, D-519; a15 §8's rule that each
- *   piece's amendment adds its command), `/pob2:compile` for measuring or improving a player's PoB file, `/pob2:pricing`
- *   and `/pob2:writer`, a review of a file having no pob2 skill yet; it tells its runner to read `runner-rules.md` first; it carries the legacy rule; it says root-relative paths
+ *   `/ideal-umbrella:build-guide` for designing a build from a brief and, from amendment 16 (WU-162, D-519; a15 §8's rule that each
+ *   piece's amendment adds its command), `/ideal-umbrella:compile` for measuring or improving a player's PoB file, `/ideal-umbrella:pricing`
+ *   and `/ideal-umbrella:writer`, a review of a file having no ideal-umbrella skill yet; it tells its runner to read `runner-rules.md` first; it carries the legacy rule; it says root-relative paths
  *   are under `${CLAUDE_PLUGIN_ROOT}`; its web scope is the one the user picked (§19, choice 1: poe2db.tw only, at
  *   D-497's pace).
  * - §8's rest, which the criterion rests on: the frontmatter as §3 allows it; the description's four uses and its
- *   other "not for"; the five lookup tools as its only pob2 tools; never a write, an agent, an engine change or a
+ *   other "not for"; the five lookup tools as its only ideal-umbrella tools; never a write, an agent, an engine change or a
  *   price; every plugin path in its body under `${CLAUDE_PLUGIN_ROOT}/` (§5); the reference entries it sends the
  *   reader to exist.
  * - D-503's move: `skills/build-guide/SKILL.md`'s hard rules no longer hold the legacy rule, which the shared rules
@@ -48,7 +48,7 @@ function specBetween(start: string, end: string): string {
 /** Every mention of a web search in a text, the tool's name or the plain words. */
 const webSearches = (text: string) => [...text.matchAll(/web\s?search/gi)].map((m) => m[0]);
 /**
- * The server tools a text names, bare or with the `mcp__pob2__` prefix, other than `allowed` and `compile_plan` (the
+ * The server tools a text names, bare or with the `mcp__ideal-umbrella__` prefix, other than `allowed` and `compile_plan` (the
  * legacy rule's): a name counts when no letter or digit stands on either side of it.
  */
 function otherTools(text: string, allowed: string[]): string[] {
@@ -83,7 +83,7 @@ describe("AC-W124 (WU-147, D-503): game knowledge's SKILL.md", () => {
     expect(DESCRIPTION).not.toMatch(/: | #/);
   });
 
-  it("its description gives §8's four uses and sends designing a build from a brief to /pob2:build-guide", () => {
+  it("its description gives §8's four uses and sends designing a build from a brief to /ideal-umbrella:build-guide", () => {
     const uses = specBetween('**Description:** when to use it (', ') and when not (').split('; ');
     expect(uses).toEqual([
       'how a mechanic, gem, unique, passive or ascendancy works for a build',
@@ -92,16 +92,16 @@ describe("AC-W124 (WU-147, D-503): game knowledge's SKILL.md", () => {
       'what counts as evidence for a claim',
     ]);
     for (const use of uses) expect({ use, named: DESCRIPTION.includes(use) }).toEqual({ use, named: true });
-    expect(DESCRIPTION).toContain('/pob2:game-knowledge <question>');
-    expect(DESCRIPTION).toContain('Not for designing a build from a brief (use /pob2:build-guide).');
+    expect(DESCRIPTION).toContain('/ideal-umbrella:game-knowledge <question>');
+    expect(DESCRIPTION).toContain('Not for designing a build from a brief (use /ideal-umbrella:build-guide).');
   });
 
-  // WU-162 (D-519, C-58 as amended): a player's PoB file goes to /pob2:compile now, its prices to /pob2:pricing, a guide
-  // for a finished build to /pob2:writer; a review of a file is still no pob2 skill's (amendment 17).
-  it("its description sends a player's PoB file to /pob2:compile, its prices to /pob2:pricing and a finished build's guide to /pob2:writer, and isn't for prices", () => {
-    expect(DESCRIPTION).toContain("Not for measuring or improving the player's own PoB file (use /pob2:compile), what its gear costs or which rung it sits on (use /pob2:pricing), or a guide for a build already designed (use /pob2:writer); a review of a PoB file isn't a pob2 skill yet.");
-    // /pob2:build-guide is named once, for a brief.
-    expect(DESCRIPTION.match(/\/pob2:build-guide/g)).toHaveLength(1);
+  // WU-162 (D-519, C-58 as amended): a player's PoB file goes to /ideal-umbrella:compile now, its prices to /ideal-umbrella:pricing, a guide
+  // for a finished build to /ideal-umbrella:writer; a review of a file is still no ideal-umbrella skill's (amendment 17).
+  it("its description sends a player's PoB file to /ideal-umbrella:compile, its prices to /ideal-umbrella:pricing and a finished build's guide to /ideal-umbrella:writer, and isn't for prices", () => {
+    expect(DESCRIPTION).toContain("Not for measuring or improving the player's own PoB file (use /ideal-umbrella:compile), what its gear costs or which rung it sits on (use /ideal-umbrella:pricing), or a guide for a build already designed (use /ideal-umbrella:writer); a review of a PoB file isn't an ideal-umbrella skill yet.");
+    // /ideal-umbrella:build-guide is named once, for a brief.
+    expect(DESCRIPTION.match(/\/ideal-umbrella:build-guide/g)).toHaveLength(1);
     expect(DESCRIPTION).toContain('Not for prices.');
   });
 
@@ -122,7 +122,7 @@ describe("AC-W124 (WU-147, D-503): game knowledge's SKILL.md", () => {
     expect(gem).toBe('Left out: <name>, which PoB marks legacy: it is no longer in the game.');
     expect(legacy).toContain(`\`${gem}\` for a gem`);
     expect(legacy).toContain(`\`${unique}\` for a unique`);
-    expect(legacy).toContain('`mcp__pob2__compile_plan` refuses them');
+    expect(legacy).toContain('`mcp__ideal-umbrella__compile_plan` refuses them');
     expect(legacy).toContain("So the answer for one is that no build can use it, because it isn't in the game");
     expect(legacy).toContain('is dropped the same way');
   });
@@ -158,33 +158,33 @@ describe("AC-W124 (WU-147, D-503): game knowledge's SKILL.md", () => {
 });
 
 describe("D-503 (WU-147): what game knowledge's SKILL.md answers with, and never does", () => {
-  it('its pob2 tools are the five lookups §8 names, each a server tool; compile_plan only as what refuses legacy content', () => {
+  it('its ideal-umbrella tools are the five lookups §8 names, each a server tool; compile_plan only as what refuses legacy content', () => {
     const tools = [...specBetween('**How it answers:** in the session, with the lookup tools (', ')').matchAll(/`([a-z_]+)`/g)].map((m) => m[1]);
     expect(tools).toEqual(['lookup_game_data', 'check_model_coverage', 'search_tree_nodes', 'list_gems', 'get_classes']);
     for (const tool of tools) expect({ tool, meta: tool in TOOL_META }).toEqual({ tool, meta: true });
     const never = section('## What you never do');
-    for (const tool of tools) expect(never).toContain(`\`mcp__pob2__${tool}\``);
-    const named = new Set([...BODY.matchAll(/mcp__pob2__([a-z_]+)/g)].map((m) => m[1]));
+    for (const tool of tools) expect(never).toContain(`\`mcp__ideal-umbrella__${tool}\``);
+    const named = new Set([...BODY.matchAll(/mcp__ideal-umbrella__([a-z_]+)/g)].map((m) => m[1]));
     expect([...named].filter((t) => t !== 'compile_plan').sort()).toEqual([...tools].sort());
     expect(never).not.toContain('compile_plan');
     // And no other server tool by its bare name, but compile_plan, which the legacy rule names as what refuses it.
     expect(Object.keys(TOOL_META).length).toBeGreaterThan(80);
     expect(otherTools(RAW, tools)).toEqual([]);
-    expect(section('## Legacy means not in the game')).toContain('`mcp__pob2__compile_plan`');
+    expect(section('## Legacy means not in the game')).toContain('`mcp__ideal-umbrella__compile_plan`');
   });
 
   it('the bare-name check fails on another server tool named bare or prefixed, and passes the lookups and compile_plan', () => {
     const tools = ['lookup_game_data', 'check_model_coverage', 'search_tree_nodes', 'list_gems', 'get_classes'];
     expect(otherTools('then run lua_get_stats on the build', tools)).toEqual(['lua_get_stats']);
     expect(otherTools('read get_build_stats.', tools)).toEqual(['get_build_stats']);
-    expect(otherTools('`mcp__pob2__get_item_price` for a price', tools)).toEqual(['get_item_price']);
-    expect(otherTools('`mcp__pob2__lookup_game_data`, get_classes, and `mcp__pob2__compile_plan` refuses them', tools)).toEqual([]);
+    expect(otherTools('`mcp__ideal-umbrella__get_item_price` for a price', tools)).toEqual(['get_item_price']);
+    expect(otherTools('`mcp__ideal-umbrella__lookup_game_data`, get_classes, and `mcp__ideal-umbrella__compile_plan` refuses them', tools)).toEqual([]);
   });
 
   it('never writes a file, starts an agent, changes the engine\'s build or prices; it searches with grep through Bash (D-515, AC-W142 below)', () => {
     const never = section('## What you never do');
     expect(never).toContain("**Write a file, start an agent or change the engine's build.**");
-    expect(never).toContain('No other pob2 tool: nothing that loads, adds, sets, toggles or compiles.');
+    expect(never).toContain('No other ideal-umbrella tool: nothing that loads, adds, sets, toggles or compiles.');
     expect(never).toContain('**Price anything:** no trade, exchange or currency-rate call.');
     // Amendment 16 (WU-156, D-515): "You need no Bash" was wrong for its runner, which has Bash and so no Grep or Glob.
     expect(BODY).toContain('Search with `grep` through Bash, as the runner rules allow, and Read a file whole (D-515).');
@@ -196,7 +196,7 @@ describe("D-503 (WU-147): what game knowledge's SKILL.md answers with, and never
       ['patterns.md', '### A rule changer'],
       ['patterns.md', '## How to read an entry'],
       ['lookups.md', '## The lookup set L'],
-      ['lookups.md', '## Reading `mcp__pob2__check_model_coverage`'],
+      ['lookups.md', '## Reading `mcp__ideal-umbrella__check_model_coverage`'],
       ['source-markers.md', '## Source tags'],
     ];
     for (const [file, heading] of entries) {

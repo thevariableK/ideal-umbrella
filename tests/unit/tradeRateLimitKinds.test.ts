@@ -108,7 +108,7 @@ function makeTrade(clock: ReturnType<typeof manualClock>) {
   const site = fakeSearchSite(clock.now);
   const ff = fixtureFetch([{ match: /\/api\/trade2\/search\//, respond: site.respond }]);
   const limiter = new RateLimiter({ now: clock.now, sleep: clock.sleep });
-  const client = new TradeApiClient({ fetch: ff.fetch, credentials: withSession, limiter, userAgent: 'pob2-mcp-server/test', now: clock.now });
+  const client = new TradeApiClient({ fetch: ff.fetch, credentials: withSession, limiter, userAgent: 'ideal-umbrella/test', now: clock.now });
   return { site, calls: ff.calls, limiter, client };
 }
 
@@ -220,7 +220,7 @@ describe('D-422 (WU-98): the limiter paces each request kind by its own windows'
       },
     ]);
     const limiter = new RateLimiter({ now: clock.now, sleep: clock.sleep });
-    const client = new TradeApiClient({ fetch: ff.fetch, credentials: withSession, limiter, userAgent: 'pob2-mcp-server/test', now: clock.now });
+    const client = new TradeApiClient({ fetch: ff.fetch, credentials: withSession, limiter, userAgent: 'ideal-umbrella/test', now: clock.now });
     const err = await rejection(client.search(LEAGUE, QUERY, { auth: true }));
     expect(err.kind).toBe('rate_limited');
 

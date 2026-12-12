@@ -4,9 +4,9 @@ How the steps that may call lookups (the researchers, the V4 verifiers, the coor
 gate) use the game-data tools, and how to treat what PoB doesn't model (R-22: PoB ignores a line on about 13%
 of unique mods, 30% of keystones and 32% of ascendancy notables, so hand calculations are routine).
 
-## The lookup set L (server `pob2`; all kind `read`, they never change the build)
+## The lookup set L (server `ideal-umbrella`; all kind `read`, they never change the build)
 
-- `mcp__pob2__lookup_game_data` (C-37):
+- `mcp__ideal-umbrella__lookup_game_data` (C-37):
   - `{mode: "gem", query}`: each gem's kind (`active` or `support`), description, weapon, every stat set
     ("skill part") with its **base attack damage and base critical hit chance** (D-241) and PoB's tooltip
     lines at `gem_level` and `gem_quality`, the quality lines, the requirements at every gem level
@@ -101,13 +101,13 @@ of unique mods, 30% of keystones and 32% of ascendancy notables, so hand calcula
     hold, and any of one condition's values does) and its tooltip's first line. `get_config` prints each option's
     label after its value too.
   - `max_results` defaults to 20 and is capped at 30 (D-225).
-- `mcp__pob2__check_model_coverage` (C-38): per line of an item, a node or a gem, whether PoB applies it.
-- `mcp__pob2__search_tree_nodes` (C-43): nodes by text, or every node of an `ascendancy`. With `from` (C-43a, D-425:
+- `mcp__ideal-umbrella__check_model_coverage` (C-38): per line of an item, a node or a gem, whether PoB applies it.
+- `mcp__ideal-umbrella__search_tree_nodes` (C-43): nodes by text, or every node of an `ascendancy`. With `from` (C-43a, D-425:
   a class, an ascendancy for its class's start, a node id or an exact node name), each main-tree hit gains
   `Distance: <n> points from <from>`, the points of the shortest legal path from there on the static tree, the start
   not counted, with no build loaded; an ascendancy hit, or one no path reaches, shows `Distance: none`. An unknown
   `from` fails and lists the class names.
-- `mcp__pob2__list_gems`, `mcp__pob2__get_classes`.
+- `mcp__ideal-umbrella__list_gems`, `mcp__ideal-umbrella__get_classes`.
 
 **PoB's source, for how it computes only** (D-425). A data question (a gem's numbers, a base, a config option, a
 constant, a node's distance) goes through these lookups. A researcher may Grep PoB's
@@ -115,7 +115,7 @@ constant, a node's distance) goes through these lookups. A researcher may Grep P
 (`Modules/CalcOffence.lua:1234`). No scratch builds: the server holds one loaded build (FR-W3).
 
 **Legacy means not in the game** (D-395). A gem PoB marks legacy, or a unique PoB says is no longer obtainable,
-is in no build: the lookups and `mcp__pob2__compile_plan` refuse them, and one you find some other way is
+is in no build: the lookups and `mcp__ideal-umbrella__compile_plan` refuse them, and one you find some other way is
 dropped, never kept as a risk. `Tier = 0` isn't legacy: granted skills have it too (Powered by Verisium).
 
 ## The committed game data (D-400 to D-402)
@@ -133,7 +133,7 @@ A digest or monster-table entry's text is game text: it confirms a link (D-287 a
 an entry by its id, `data | <path under data/>#<id>`, in a research footnote (`data \| …` in a card's links
 table); never in a plan, whose `data:` names JSON facts only.
 
-## Reading `mcp__pob2__check_model_coverage`
+## Reading `mcp__ideal-umbrella__check_model_coverage`
 
 | Status | Means | Do |
 |---|---|---|

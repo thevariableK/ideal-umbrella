@@ -56,7 +56,7 @@ async function expectRefusal(promise: Promise<unknown>, parts: string[]): Promis
 
 let tmp: string;
 beforeEach(() => {
-  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mcp-guides-unit-')));
+  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-guides-unit-')));
 });
 afterEach(() => {
   jest.restoreAllMocks();
@@ -64,12 +64,12 @@ afterEach(() => {
 });
 
 describe('the Jest guides redirect (C-18, AC-B6)', () => {
-  it('AC-P4: POB_GUIDES_DIRECTORY is an existing temp dir named pob2-mcp-test-guides-*, not under /mnt/', () => {
+  it('AC-P4: POB_GUIDES_DIRECTORY is an existing temp dir named ideal-umbrella-test-guides-*, not under /mnt/', () => {
     const dir = process.env.POB_GUIDES_DIRECTORY!;
     expect(dir).toBeTruthy();
     expect(fs.statSync(dir).isDirectory()).toBe(true);
     expect(path.dirname(dir)).toBe(path.resolve(os.tmpdir()));
-    expect(path.basename(dir)).toMatch(/^pob2-mcp-test-guides-/);
+    expect(path.basename(dir)).toMatch(/^ideal-umbrella-test-guides-/);
     expectNotUnderMnt(dir);
   });
 

@@ -103,7 +103,7 @@ describe('AC-W82 (WU-103): the pattern library\'s M-22 additions (D-426, D-427, 
     expect(shape).toContain('A travel skill covers a fixed distance, so it covers ground faster as attack, cast or skill speed rises');
     expect(shape).toContain("Leap Slam's travel adds up to 0.5 s to its attack time (the user, 2026-10-19 [worklog])");
     const search = field(body, 'Search');
-    expect(search).toContain('`mcp__pob2__list_gems {skill_type: "Travel"}` (C-56)');
+    expect(search).toContain('`mcp__ideal-umbrella__list_gems {skill_type: "Travel"}` (C-56)');
     // The parameter and its value as the contract has them (§24.2, C-56).
     const c56 = folded(read(SPEC)).match(/\*\*C-56, `list_gems`\*\* gains `([a-z_]+)`, a PoB skill type by name \(`(Travel)`/);
     expect(c56?.slice(1)).toEqual(['skill_type', 'Travel']);

@@ -7,7 +7,7 @@ offline tests of the trade client. Report and analysis:
 - **Captured:** 2026-10-03, 19:58–20:04 UTC.
 - **League / realm:** `Runes of Aldur` / `poe2` (league list taken from the earlier audit's
   `/data/leagues` capture; not re-requested).
-- **Client:** unauthenticated, no cookie sent, `User-Agent: pob2-mcp-server/0.1`. Search =
+- **Client:** unauthenticated, no cookie sent, `User-Agent: ideal-umbrella/0.1`. Search =
   `POST /api/trade2/search/poe2/Runes%20of%20Aldur` with the `*.request.json` body; fetch =
   `GET /api/trade2/fetch/<10 ids>?query=<search id>` (same form PoB2 uses).
 - All JSON is pretty-printed exactly as received apart from the anonymization below.
@@ -41,7 +41,7 @@ names lower-cased, values verbatim).
 Indices `[n]` above are positions in the fetch `result` array.
 
 The two `*-weighted-session.*` captures were made on 2026-10-03 with the user's approval: exactly two
-requests, `User-Agent: pob2-mcp-server/0.2.2`. The cookie was read from `.env` by the capture
+requests, `User-Agent: ideal-umbrella/0.2.2`. The cookie was read from `.env` by the capture
 script and never printed, and a check confirmed its value appears in no fixture.
 
 ## Anonymization applied
@@ -54,7 +54,7 @@ Item data is untouched. Changes, all structure- and type-preserving:
 - `listing.stash.name` → `tab-N` unless it is purely numeric or a price note (`~b/o …` / `~price …`,
   which drives pricing and is kept); the quoted tab name inside `whisper` is replaced to match.
 - Item ids (`result[].id`, `item.id`, `socketedItems[].id`, the search `result` list and the ids in
-  the fetch URLs) → `sha256("pob2-mcp-fixture:" + realId)` hex. Same 64-hex format, consistent
+  the fetch URLs) → `sha256("ideal-umbrella-fixture:" + realId)` hex. Same 64-hex format, consistent
   between each search response and its fetch, but they no longer resolve to live listings.
 - The anonymous `POESESSID` the server sets in `set-cookie` → `<redacted-anonymous-session>`. We
   never send it back. In the logged-in captures, every `set-cookie` value → `<redacted-set-cookie>`.

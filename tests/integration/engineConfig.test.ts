@@ -4,7 +4,7 @@
  *
  * The real server runs in process (`startTestServer`: real `Client`, router, handlers, session, bridge
  * and luajit) over a private builds folder holding the golden build, with `POB_DIRECTORY` and
- * `XDG_STATE_HOME` pointed at temp dirs, so the state dir is the entry's own `<XDG_STATE_HOME>/pob2-mcp`
+ * `XDG_STATE_HOME` pointed at temp dirs, so the state dir is the entry's own `<XDG_STATE_HOME>/ideal-umbrella`
  * (C-16). Tool outputs are read through MCP; the independent checks are Lua queries (`__test_eval`)
  * against PoB's own config state (`build.configTab`) and PoB's own option list (`Modules/ConfigOptions`).
  */
@@ -80,9 +80,9 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
     xdg = path.join(tmp, 'xdg');
     fs.mkdirSync(builds);
     fs.writeFileSync(path.join(builds, 'grenadator.xml'), GOLDEN_XML, 'utf8');
-    // pobDirectory and stateDir follow the entry's defaults for this env (C-16: <XDG_STATE_HOME>/pob2-mcp).
+    // pobDirectory and stateDir follow the entry's defaults for this env (C-16: <XDG_STATE_HOME>/ideal-umbrella).
     server = await startTestServer({ env: { POB_DIRECTORY: builds, XDG_STATE_HOME: xdg, POB_API_TEST_ACTIONS: '1' } });
-    expect(server.deps.stateDir).toBe(path.join(xdg, 'pob2-mcp'));
+    expect(server.deps.stateDir).toBe(path.join(xdg, 'ideal-umbrella'));
   }, ENGINE_TIMEOUT);
 
   beforeEach(async () => {
@@ -254,7 +254,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
       const goldenInput = await engineInput();
       const { enemyIsBoss: _boss, ...withoutBoss } = goldenInput;
       expect(_boss).toBe('Pinnacle');
-      const dir = path.join(xdg, 'pob2-mcp', 'presets');
+      const dir = path.join(xdg, 'ideal-umbrella', 'presets');
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'noboss.json'), JSON.stringify({ input: withoutBoss }), 'utf8');
 
@@ -307,7 +307,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
       // The preset holds neither.
       const { [onKey!]: _on, ...preset } = goldenInput;
       expect(_on).toBe(true);
-      const dir = path.join(xdg, 'pob2-mcp', 'presets');
+      const dir = path.join(xdg, 'ideal-umbrella', 'presets');
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'checks.json'), JSON.stringify({ input: preset }), 'utf8');
 
@@ -349,7 +349,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
   );
 
   it(
-    'AC-E45: save_config_preset creates <XDG_STATE_HOME>/pob2-mcp/presets/p1.json; after changing values load_config_preset restores them; list_config_presets lists p1',
+    'AC-E45: save_config_preset creates <XDG_STATE_HOME>/ideal-umbrella/presets/p1.json; after changing values load_config_preset restores them; list_config_presets lists p1',
     async () => {
       const saved = await call('get_config');
       const savedLines = optionLines(saved.text);
@@ -357,7 +357,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
 
       const save = await call('save_config_preset', { name: 'p1' });
       expect(save.isError).toBe(false);
-      const file = path.join(xdg, 'pob2-mcp', 'presets', 'p1.json');
+      const file = path.join(xdg, 'ideal-umbrella', 'presets', 'p1.json');
       expect(fs.existsSync(file)).toBe(true);
       expect(JSON.parse(fs.readFileSync(file, 'utf8')).input).toEqual(savedInput);
 

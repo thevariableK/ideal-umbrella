@@ -1,9 +1,9 @@
 /**
- * Amendment 16's M-30, WU-162 (D-519, D-521; §12, §15, §17, a15 §8): `/pob2:compile`, the static parts.
+ * Amendment 16's M-30, WU-162 (D-519, D-521; §12, §15, §17, a15 §8): `/ideal-umbrella:compile`, the static parts.
  *
  * - AC-W153: `skills/compile/SKILL.md` exists with fewer than 150 lines, frontmatter `name` and `description` only, the
  *   description at most 1,536 characters, naming when to use it, quoting at least two requests in a player's words (§12,
- *   choice F), and sending the rest to `/pob2:build-guide`, `/pob2:pricing` and `/pob2:game-knowledge`; its runner reads
+ *   choice F), and sending the rest to `/ideal-umbrella:build-guide`, `/ideal-umbrella:pricing` and `/ideal-umbrella:game-knowledge`; its runner reads
  *   `runner-rules.md` first, and matches a named build against `list_builds`, never guessing; `measure.md` holds §15's
  *   parts (the engagement, the measure-only compile with `measure_as`, the Spirit question and its `switch_off` answer, the
  *   callouts (a) to (g), (a) judged for the inputs PoB doesn't gate, the summary against the non-budget rung's targets,
@@ -55,17 +55,17 @@ describe('AC-W153 (WU-162, D-519): skills/compile/SKILL.md', () => {
   });
 
   it("names when to use it, quoting the requests players make in their own words (§12, choice F), and the other commands for the rest", () => {
-    expect(DESCRIPTION).toContain('/pob2:compile <build name or import code> [--offline] [--no-ninja]');
-    expect(DESCRIPTION).toContain('/pob2:compile --resume <run folder>');
+    expect(DESCRIPTION).toContain('/ideal-umbrella:compile <build name or import code> [--offline] [--no-ninja]');
+    expect(DESCRIPTION).toContain('/ideal-umbrella:compile --resume <run folder>');
     const quoted = [...DESCRIPTION.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
     // §15's own: "what does my character do", "measure my build", "make my character better", and review's question
     // until amendment 17 gives it a skill.
     for (const q of ['what does my character do', 'measure my build MyCharacter123', 'make my character better', 'how can I make this build better']) expect(quoted).toContain(q);
     expect(quoted.length).toBeGreaterThanOrEqual(2);
-    expect(DESCRIPTION).toMatch(/Not for a build guide, from a brief or from the player's file \("a build guide for my build MyCharacter123", use \/pob2:build-guide\)/);
-    expect(DESCRIPTION).toMatch(/what the gear costs or which rung it sits on \("what is my gear worth", use \/pob2:pricing\)/);
-    expect(DESCRIPTION).toContain('or a game question (use /pob2:game-knowledge)');
-    expect(DESCRIPTION).toContain("A review of a PoB file isn't a pob2 skill yet.");
+    expect(DESCRIPTION).toMatch(/Not for a build guide, from a brief or from the player's file \("a build guide for my build MyCharacter123", use \/ideal-umbrella:build-guide\)/);
+    expect(DESCRIPTION).toMatch(/what the gear costs or which rung it sits on \("what is my gear worth", use \/ideal-umbrella:pricing\)/);
+    expect(DESCRIPTION).toContain('or a game question (use /ideal-umbrella:game-knowledge)');
+    expect(DESCRIPTION).toContain("A review of a PoB file isn't an ideal-umbrella skill yet.");
   });
 
   it('tells its runner to read runner-rules.md whole before anything else, and again after a compaction', () => {
@@ -75,13 +75,13 @@ describe('AC-W153 (WU-162, D-519): skills/compile/SKILL.md', () => {
   });
 
   it("matches a build the user names against list_builds, case and .xml ignored, and asks with the closest names, never guessing (§12)", () => {
-    expect(BODY).toContain('is matched against `mcp__pob2__list_builds`: a file name equal to it, case and `.xml` ignored, is the build; otherwise list the closest names and ask, never guessing');
+    expect(BODY).toContain('is matched against `mcp__ideal-umbrella__list_builds`: a file name equal to it, case and `.xml` ignored, is the build; otherwise list the closest names and ask, never guessing');
   });
 
   it("runs §15's steps: start, read, measure, the display, the better round on request, the end; never writes the user's file, prices only in the round", () => {
     for (const step of ['## 1. Start', '## 2. Read (step 2)', '## 3. Measure (step 3)', '## 4. The display (step 4)', '## 5. Better, on request (D-521, §17)', '## 6. End']) expect(BODY_RAW).toContain(`\n${step}\n`);
-    expect(BODY).toContain('`mcp__pob2__guide_run {new_run: "compile"}`');
-    expect(BODY).toMatch(/`pob2-run-log <runFolder> init` with `\{"piece": "compile"/);
+    expect(BODY).toContain('`mcp__ideal-umbrella__guide_run {new_run: "compile"}`');
+    expect(BODY).toMatch(/`ideal-umbrella-run-log <runFolder> init` with `\{"piece": "compile"/);
     expect(BODY).toContain("**Write the user's PoB file.**");
     expect(BODY).toContain("**Price** outside the round's place, D1-finish and the D1 gate");
     // The Spirit answer goes back to the reader with the off lists the user confirmed (the coordinator's call at M-30).
@@ -131,7 +131,7 @@ describe("AC-W153 (WU-162, D-519): the measure step's reference holds §15's par
     expect(MEASURE).toContain('`stage: "measure"`');
     expect(MEASURE).toContain('`buildFolder: "."`');
     expect(MEASURE).toContain("write the read stage's `skills.engagement {kind, reason}` into `plan.json` with Edit, as D1-build takes it");
-    expect(MEASURE).toContain('`mcp__pob2__compile_plan {plan_path: "<runFolderRel>/plan.json", measure_only: true, measure_as: "non-budget"}`');
+    expect(MEASURE).toContain('`mcp__ideal-umbrella__compile_plan {plan_path: "<runFolderRel>/plan.json", measure_only: true, measure_as: "non-budget"}`');
     expect(MEASURE).toContain('the Pinnacle boss pass with the Arbiter read, the resisting and conditioned reads, the toughness read at that rung\'s reference hits');
   });
 
@@ -167,7 +167,7 @@ describe("AC-W153 (WU-162, D-519): the measure step's reference holds §15's par
 
   it("game knowledge's description names the three new commands (a15 §8's rule)", () => {
     const gk = /^description: (.*)$/m.exec(read('skills', 'game-knowledge', 'SKILL.md'))![1];
-    for (const c of ['/pob2:compile', '/pob2:pricing', '/pob2:writer']) expect({ c, named: gk.includes(c) }).toEqual({ c, named: true });
+    for (const c of ['/ideal-umbrella:compile', '/ideal-umbrella:pricing', '/ideal-umbrella:writer']) expect({ c, named: gk.includes(c) }).toEqual({ c, named: true });
   });
 });
 

@@ -18,28 +18,28 @@ trade call at all (D-490).
 - Never write a listing's lines into a plan, and never rewrite an item to match a listing (D-483): a rare is a spec,
   priced by the depth of the market for it. No step's brief asks for a listing match.
 
-## The tools (server `pob2`)
+## The tools (server `ideal-umbrella`)
 
-- `mcp__pob2__find_upgrades`: PoB2's weighted trade search for one slot of the loaded build, the rares of `b`
+- `mcp__ideal-umbrella__find_upgrades`: PoB2's weighted trade search for one slot of the loaded build, the rares of `b`
   and `n` (below). With `link_only: true` it sends no request (D-494): its reply is PoB's ranking of the slot's affixes,
   `Ranking (PoB's order: gain at the middle roll, weight per point): <affix> <gain> <w>; …` (the top 12), and the
   search's link, last.
-- `mcp__pob2__manage_sets`: only `{set_type: "loadout", action: "select"}`, to load a rung before
+- `mcp__ideal-umbrella__manage_sets`: only `{set_type: "loadout", action: "select"}`, to load a rung before
   `find_upgrades` prices its slots.
-- `mcp__pob2__get_item_price`: one item by name. Exchange items from poe.ninja; the trade site for the rest
+- `mcp__ideal-umbrella__get_item_price`: one item by name. Exchange items from poe.ninja; the trade site for the rest
   (D-444): whatever the currency exchange sells, by PoB's name (runes, soul cores, idols, Distilled Emotions,
   essences, omens, uncut and lineage support gems, currency and the rest of poe.ninja's exchange categories), is
   priced from poe.ninja's exchange by its category, an `Exchange value:` in the primary currency, with no trade
   request (D-387); everything else (uniques, gear and tablets) from live trade listings.
-- `mcp__pob2__search_trade_items`: a search with `mods`, sorted by price, anonymous (no session cookie): a rare's
+- `mcp__ideal-umbrella__search_trade_items`: a search with `mods`, sorted by price, anonymous (no session cookie): a rare's
   depth check (below), magic and normal items, every slot of `m`, a unique whose corruption or sockets matter
   (`item_name`, `corrupted`, `min_rune_sockets`, D-484), and a unique jewel by the line it allocates (below). Its reply
   gives `Found: <the search's total> | Showing: <n>` and the listings cheapest first, each with its `Rune sockets:` and
   `(Corrupted)` when it has them.
-- `mcp__pob2__search_stats`, `mcp__pob2__trade_query_options`: building a query. `trade_query_options {slot}`
+- `mcp__ideal-umbrella__search_stats`, `mcp__ideal-umbrella__trade_query_options`: building a query. `trade_query_options {slot}`
   also lists a slot's required-mod choices with their trade ids, for `find_upgrades`; it sends no trade request.
-- `mcp__pob2__get_leagues`: the leagues the trade site lists.
-- `mcp__pob2__get_currency_rates` (poe.ninja's economy endpoints): currency values in divines, for totals. It is
+- `mcp__ideal-umbrella__get_leagues`: the leagues the trade site lists.
+- `mcp__ideal-umbrella__get_currency_rates` (poe.ninja's economy endpoints): currency values in divines, for totals. It is
   the one poe.ninja tool: there are no poe.ninja tools beyond the currency rates (D-335). `get_item_price`
   reads the same currency exchange for every exchange item, by its category (D-387, D-444), and sends no trade
   request for one, so an exchange item keeps its price after pricing stops (below).
@@ -57,7 +57,7 @@ The league is the price's `league`, and the date part of the `Checked:` time is 
 ## Order (D-133)
 
 1. R1b prices each concept's key items.
-   D1-build may price gear with `mcp__pob2__find_upgrades` while it designs a rare (D-444): its calls are price
+   D1-build may price gear with `mcp__ideal-umbrella__find_upgrades` while it designs a rare (D-444): its calls are price
    calls, logged and stopped like any pricing step's (below). **In a revision-14 run D1-build prices every rare gear
    slot of `b` and `n` as it designs it, by the spec loop** (D-483, "A rare of `b` or `n`" below), so D1-tree measures
    items the budget buys.
@@ -77,10 +77,10 @@ Before any search, reuse an entry with the same item, query and league from any 
 
 ## Which tool (D-372, D-483)
 
-- **A rare gear slot or rare tree jewel of `b` or `n`:** `mcp__pob2__find_upgrades` to rank its affixes
-  (`link_only`) and for the budget search, and `mcp__pob2__search_trade_items` for its depth checks: the spec loop
+- **A rare gear slot or rare tree jewel of `b` or `n`:** `mcp__ideal-umbrella__find_upgrades` to rank its affixes
+  (`link_only`) and for the budget search, and `mcp__ideal-umbrella__search_trade_items` for its depth checks: the spec loop
   below. `m`'s rares are specs too, priced by a depth check alone (below).
-- **A unique, and an item the currency exchange sells:** `mcp__pob2__get_item_price`, by name: a rune, soul
+- **A unique, and an item the currency exchange sells:** `mcp__ideal-umbrella__get_item_price`, by name: a rune, soul
   core or idol in a socket, each Distilled Emotion of an anoint (by the name the record's anoint recipe gives), a
   lineage support gem. **Exchange items from poe.ninja; the trade site for the rest** (D-444): players buy an
   exchange item on the currency exchange, not on the trade site, so the tool prices it from poe.ninja's exchange,
@@ -91,7 +91,7 @@ Before any search, reuse an entry with the same item, query and league from any 
   `Unavailable (…)` line records no price: the item is `unavailable`, its note the line's parenthesis (`Runes;
   trade site: no listings`). With `--no-ninja`, no exchange item is priced: each is `unavailable`, note `no
   poe.ninja`.
-- **A magic or normal item, and every slot of `m`:** `mcp__pob2__search_trade_items` with `mods`. `m` is mostly
+- **A magic or normal item, and every slot of `m`:** `mcp__ideal-umbrella__search_trade_items` with `mods`. `m` is mostly
   the campaign's own gear. No flask (unpriced, D-472) and no charm (the charm slots stay empty).
 - **A corrupted unique is priced uncorrupted** (D-471): by name, without the corrupted line as a required affix,
   its `note` `priced uncorrupted: buy copies and corrupt until one rolls <line>`; the budget doesn't count the
@@ -103,20 +103,20 @@ Before any search, reuse an entry with the same item, query and league from any 
   <why>` (offline, `offline run` says it). A gem corrupted to +1 level is priced as the gem.
 - **A unique that isn't cheap, bought corrupted with an extra socket** (D-484, the user's ruling of 2026-11-02:
   "extra sockets allowed within budget, corruption implicits out"): allowed when that corrupted copy is in budget,
-  and priced as it, by the depth rule (below): `mcp__pob2__search_trade_items {league, item_name, corrupted: true,
+  and priced as it, by the depth rule (below): `mcp__ideal-umbrella__search_trade_items {league, item_name, corrupted: true,
   min_rune_sockets: <the plan's count>, limit: 10}`. Its corruption implicits never enter `m`, `b` or `n`; one may be
   a find over the budget (`trades.json`, kind `scaling`, D-486), which the guide's late endgame scaling section names.
-- **A unique by name, unless its corruption or sockets matter** (D-484): `mcp__pob2__get_item_price` can't filter or
+- **A unique by name, unless its corruption or sockets matter** (D-484): `mcp__ideal-umbrella__get_item_price` can't filter or
   show either, so a unique whose plan copy is corrupted (but for the cheap rule above, priced uncorrupted by name) or
-  holds more sockets than its own goes to `mcp__pob2__search_trade_items` with `item_name`, `corrupted` (as the plan's copy) and
+  holds more sockets than its own goes to `mcp__ideal-umbrella__search_trade_items` with `item_name`, `corrupted` (as the plan's copy) and
   `min_rune_sockets` (the plan's count, when above the unique's own), priced by the depth rule.
 - **A random-roll unique** (Morior Invictus, D-483): its figures rest on rolled lines, so price it by
-  `mcp__pob2__search_trade_items {item_name, corrupted: <as the plan's copy>, min_rune_sockets: <the plan's count when
+  `mcp__ideal-umbrella__search_trade_items {item_name, corrupted: <as the plan's copy>, min_rune_sockets: <the plan's count when
   above the unique's own>, mods: [<each line the figures rely on, at its range's midpoint>]}`, by the depth rule.
   PoB's default roll is the midpoint (`Modules/Main.lua`:105), so the plan's text and the query agree; a copy with a
   wanted corruption is an outlier, never the price.
-- **A unique jewel** (D-473): by name (`mcp__pob2__get_item_price`), or, for one that allocates a notable
-  (Megalomaniac's "Allocates <notable>"), by `mcp__pob2__search_trade_items` on the line it allocates, with **no
+- **A unique jewel** (D-473): by name (`mcp__ideal-umbrella__get_item_price`), or, for one that allocates a notable
+  (Megalomaniac's "Allocates <notable>"), by `mcp__ideal-umbrella__search_trade_items` on the line it allocates, with **no
   `target` in its query** (a target sends it to the weighted search); its share of the budget (`b` 5 divines like
   a rare jewel, `n` its share) goes in its `note`. The option-form stat is unverified until the live test: an
   `unavailable` price with its note is expected.
@@ -181,12 +181,12 @@ it are the entry's `listing`, and the spec is its `spec` ("Recording a price").
   jewels' lines (step 1, the jewel's socket as the slot) and runs steps 4 to 10 on them, and re-prices each spec as
   compiled by one depth check. `m`'s rares are specs too, their must-haves at their floor tiers' lowest rolls, priced
   by one depth check (step 5's call) with no `spec` field (a `spec` is a `b` or `n` rare's); `m`'s other slots go by
-  `mcp__pob2__search_trade_items` with `mods`, as above.
+  `mcp__ideal-umbrella__search_trade_items` with `mods`, as above.
 
 1. **Rank** (no request). Load the rung: a measure-only compile with the slot's base in the slot, then select the
-   rung's loadout, `mcp__pob2__manage_sets {set_type: "loadout", action: "select", title: "<the rung's loadout name,
-   as the record has it>"}`. Call `mcp__pob2__find_upgrades {slot, link_only: true, sort_stats: <the weights>,
-   weight_corrupted_mods: false, league}`, plus `jewel_type` for a tree jewel, as `mcp__pob2__trade_query_options`
+   rung's loadout, `mcp__ideal-umbrella__manage_sets {set_type: "loadout", action: "select", title: "<the rung's loadout name,
+   as the record has it>"}`. Call `mcp__ideal-umbrella__find_upgrades {slot, link_only: true, sort_stats: <the weights>,
+   weight_corrupted_mods: false, league}`, plus `jewel_type` for a tree jewel, as `mcp__ideal-umbrella__trade_query_options`
    gives it: it ranks the slot's item class's affixes in PoB's order (the gain at the middle roll), each with its
    weight per point, the top 12. **The weights** are `FullDPS` 1 and `TotalEHP` 0.5, plus the stats this build needs
    from PoB's list (`Spirit` for its reservations, `ManaRegen` for its sustain, `Str`, `Dex` or `Int` for a
@@ -194,7 +194,7 @@ it are the entry's `listing`, and the spec is its `spec` ("Recording a price").
    set-2 skill** (D-473; `pieces.md`'s `## Skill levels`), pass `sort_stats` weighting that skill, from the stats
    `trade_query_options` lists: the default weights read the main skill.
 2. **The base and its tiers.** PoB ranks per item class, so look each ranked affix up,
-   `mcp__pob2__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`: its `Base types:` say
+   `mcp__ideal-umbrella__lookup_game_data {mode: "mechanic", query: <the affix text>, kind: "mod"}`: its `Base types:` say
    whether the base can roll it (drop it when it can't), and its tiers, `  Tiers on <bases> (this mod: T<n>):` then
    `    T<n> (item level <l>): <range>`, give the best tier allowed at the rung's item level, the floor and each
    tier's lowest roll. **PoB's top 4** are the first four in PoB's order that the base can roll.
@@ -205,17 +205,17 @@ it are the entry's `listing`, and the spec is its `spec` ("Recording a price").
    is always required, and never lowered or dropped for its importance** (D-372's "an affix PoB can't value is always
    required", kept); the boots' movement speed holds its rung's tier the same way (D-440). List them most important
    first, a zero-scored one first: the trade link requires the first three (D-488).
-   `mcp__pob2__trade_query_options {slot}` lists the slot's required-mod choices with their trade ids: map each
+   `mcp__ideal-umbrella__trade_query_options {slot}` lists the slot's required-mod choices with their trade ids: map each
    must-have to one.
 4. **Importance** is the loss of one tier step: the must-have's weight per point × (this tier's lowest roll − the
    next tier's lowest roll), from the ranking, with no extra compile.
 5. **`n` first, at T1.** `n`'s must-haves start at their best tier allowed, and its first search is a **depth
-   check** there: `mcp__pob2__search_trade_items {league, item_type: <the base>, mods: [<each must-have's trade id,
+   check** there: `mcp__ideal-umbrella__search_trade_items {league, item_type: <the base>, mods: [<each must-have's trade id,
    min its tier's lowest roll>], corrupted: false, min_rune_sockets: <the base's standard count, when above 0>,
    limit: 10}`, sorted by price. With at least 10 found and the 5th cheapest within `n`'s target, that is `n`'s
    price, one trade search. When `b`'s must-haves are the same and that 5th cheapest is within `b`'s target too, `b`
    takes it.
-6. **The budget search** (`b`, and `n` when its first check fails): `mcp__pob2__find_upgrades {slot, required_mods:
+6. **The budget search** (`b`, and `n` when its first check fails): `mcp__ideal-umbrella__find_upgrades {slot, required_mods:
    <the 3 most important must-haves at their floor tiers' lowest rolls, a zero-scored one always among them>,
    sort_stats: <the weights, which carry a 4th>, weight_corrupted_mods: false, include_non_upgrades: true, max_price,
    currency: "exalted_equivalent", fetch_pages: 1, rune_behaviour: "remove", min_empty_rune_sockets: <the base's
@@ -240,12 +240,12 @@ it are the entry's `listing`, and the spec is its `spec` ("Recording a price").
 
 - **`max_price`** (D-373), the search budget: the target turned into today's market, the target over the midpoint of
   its conversion factors (below, "Converting to the price day"), times the run's exalts per divine (from
-  `mcp__pob2__get_currency_rates`), as a whole number. Take the factors of the under-10 row; when that puts the
+  `mcp__ideal-umbrella__get_currency_rates`), as a whole number. Take the factors of the under-10 row; when that puts the
   budget at 10 divines or more, take the 10-or-more row instead. With `b`'s 5-divine target on day 41 of a league:
   the under-10 row to day 7 is ×0.4–0.9, its midpoint 0.65, so 5 ÷ 0.65 ≈ 7.7 divines; at 400 exalts a divine,
   `max_price: 3077`. A depth check is within the target when its 5th cheapest is at most that budget.
   `exalted_equivalent` counts a listing in any currency.
-- **`rune_behaviour: "remove"`** on every pricing call of `mcp__pob2__find_upgrades`: its default, `copy`, puts the
+- **`rune_behaviour: "remove"`** on every pricing call of `mcp__ideal-umbrella__find_upgrades`: its default, `copy`, puts the
   plan's runes, and sockets up to the plan's count, on every listing (`Classes/ItemsTab.lua`:1761–1763), so the scores
   would read the plan's item, not the listing.
 - **Sockets** (D-484): a rare's searches ask for its base's standard rune sockets (`data/items/sockets.json`: none on
@@ -271,7 +271,7 @@ it are the entry's `listing`, and the spec is its `spec` ("Recording a price").
   and its `note` says it was re-checked by compile. A listing's lines never enter a plan.
 - **An edited item** (D-479): an item the user edited in a PoB file the server read back is taken literally, its
   lines as written; its price is the depth price of a search for its lines at their values (the four heaviest by the
-  slot's weights when it has more), `mcp__pob2__search_trade_items` with them as `mods`.
+  slot's weights when it has more), `mcp__ideal-umbrella__search_trade_items` with them as `mods`.
 - **Campaign gear late in a league** (D2; the user, 2026-11-02): from about the second week of a league, players on
   their second characters "drive up the prices of the best gear usable at low levels": "a T8 item at item level 20
   will be nearly as expensive as a T1 or T2 item at item level 82". Low-level gear's price tracks the best tier its
@@ -320,7 +320,7 @@ check (schema 10):
   price). **The priced copy matches the compiled copy**: the run checker's `listing` fails an entry whose
   `listing.corrupted` differs from the item's `Corrupted` line, or whose `listing.sockets` is under the item's
   `Sockets:` count, but for a cheap unique priced uncorrupted under D-471, whose `note` says so. A rare's searches ask
-  for its base's standard sockets, so its listing has them. A price by name (`mcp__pob2__get_item_price`) has no
+  for its base's standard sockets, so its listing has them. A price by name (`mcp__ideal-umbrella__get_item_price`) has no
   `listing`.
 - **`spec`** (D-483, schema 10; on a `b` or `n` rare or rare tree jewel only; outside `buildSha1`): `{base, weights,
   ranking, mustHaves, leftOut, searches}` (`docs/build-guide/plan-reference.md`): `ranking` PoB's top 4 the base can
@@ -368,11 +368,11 @@ call again. **An item is `unavailable` only after its own failed call**: a fallb
 **The server paces trade searches itself** (D-461): it sends a search no sooner than 45 s after the previous
 search's send, at most 7 in any 300 s, beside the trade site's own windows, and waits inside the call: the limiter
 waits up to 60 s and refuses a longer wait with `would_wait`, sending nothing. Listing fetches don't wait on the
-floor. `mcp__pob2__find_upgrades` keeps a fixed 90 s budget from the call's arrival, so a call makes at most two
+floor. `mcp__ideal-umbrella__find_upgrades` keeps a fixed 90 s budget from the call's arrival, so a call makes at most two
 searches; when the gap cuts its weight-adjust loop short, it still returns the best listings of the searches it ran
 (above, "Classifying outcomes").
-- **The pace line first** (D-474). Every reply of `mcp__pob2__search_trade_items`, `mcp__pob2__get_item_price` and
-  `mcp__pob2__find_upgrades`, an error's included, carries the server's pace: its last line (in `find_upgrades`, the
+- **The pace line first** (D-474). Every reply of `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__get_item_price` and
+  `mcp__ideal-umbrella__find_upgrades`, an error's included, carries the server's pace: its last line (in `find_upgrades`, the
   line before the trade-site link, which stays last), `Pace: 45 s between searches, at most 7 in 5 minutes.`. A
   pricing step's **first trade call reads it**: with no pace line (a session server built before M-26, which may
   not pace at all) or `Pace: off (test setting).`, the step makes no more trade calls, prices the rest
@@ -401,9 +401,9 @@ searches; when the gap cuts its weight-adjust loop short, it still returns the b
 
 **The stop holds until the user approves a retry at a gate.** A step whose `priceOutcomes` counts a `locked_out` or
 `rate_limited` call, or a `pace` call (D-474: the server's pace line missing or off; the user reconnects the server
-with `/mcp` before the retry), stops trade-site pricing: `pob2-run-log` records the stop in the run log's `pricing.stops[]
+with `/mcp` before the retry), stops trade-site pricing: `ideal-umbrella-run-log` records the stop in the run log's `pricing.stops[]
 {at, step, outcome}` with that step's `stage` entry. The next gate asks first, "Pricing stopped at <step> after
-<outcome>: retry?", and the runner logs the user's answer with `pob2-run-log pricing` as `pricing.retries[]
+<outcome>: retry?", and the runner logs the user's answer with `ideal-umbrella-run-log pricing` as `pricing.retries[]
 {checkpoint, answer, at}`, `retry-pricing` or `no-retry` (`skills/build-guide/references/checkpoints.md`, "The pricing question"). **A stop is
 open** for a step when `run-log.json`'s last `pricing.stops[]` entry has no `retry-pricing` answer after it
 (`retries[].at` past the stop's `at`) and no resume after it (`resumes[].lengths.stages` past its `at`): a resume
@@ -411,16 +411,16 @@ still clears a stop, so the new session prices afresh. Every pricing step reads 
 says so) before its first price or league call. After `retry-pricing` at the verification gate, the next pricing step
 prices; at the design gate, the D1 gate's re-price pass runs before F1.
 
-**While a stop is open, no step makes a trade-site request:** `mcp__pob2__get_leagues`, `mcp__pob2__get_item_price`
-for a unique or any item the exchange doesn't sell, `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats` and
-`mcp__pob2__find_upgrades`, but for its `link_only: true`, which sends none: the spec loop's ranking stays allowed
+**While a stop is open, no step makes a trade-site request:** `mcp__ideal-umbrella__get_leagues`, `mcp__ideal-umbrella__get_item_price`
+for a unique or any item the exchange doesn't sell, `mcp__ideal-umbrella__search_trade_items`, `mcp__ideal-umbrella__search_stats` and
+`mcp__ideal-umbrella__find_upgrades`, but for its `link_only: true`, which sends none: the spec loop's ranking stays allowed
 (D-483). **poe.ninja's exchange stays allowed** (D-422 allows it), so every item the currency
-exchange sells keeps its price: `mcp__pob2__get_item_price` for a rune, soul core, idol, Distilled Emotion, lineage
+exchange sells keeps its price: `mcp__ideal-umbrella__get_item_price` for a rune, soul core, idol, Distilled Emotion, lineage
 support gem or any other exchange item reads poe.ninja's exchange and sends no trade request (not with
 `--no-ninja`), counted as `exchange` ("Reporting the calls"). Pass the plan's `league` in the call, so it asks
 the trade site for no league. An exchange item its category doesn't list goes to the trade site by name (never a
 rune over the budget without the brief's say, D-465), which the server doesn't try after its own limit until it restarts, even after a `retry-pricing`: its
-result is `Unavailable (<category>): …`, and the item is `unavailable`. `mcp__pob2__trade_query_options` (the trade ids, from the server's
+result is `Unavailable (<category>): …`, and the item is `unavailable`. `mcp__ideal-umbrella__trade_query_options` (the trade ids, from the server's
 own data) stays allowed too. With a stop open:
 - every item still to price that the trade site would price is `unavailable`, note `rate-limited` (or `locked
   out`), and the rung's total `unverified` (D-164);
@@ -442,7 +442,7 @@ design gate's `retry-pricing`, it runs before F1 and prices every `unavailable` 
 ## Converting to the price day (D-373)
 
 Prices stay in `plan.json` as seen: the conversion is reporting only, so a re-price on another day needs no
-migration. Totals convert to divines with `mcp__pob2__get_currency_rates`, and the D1 gate records the rates it
+migration. Totals convert to divines with `mcp__ideal-umbrella__get_currency_rates`, and the D1 gate records the rates it
 used (`skills/build-guide/references/gates.md`). If the rates are unavailable, totals are `unverified`; so with `--no-ninja`, which calls no
 tool in group `ninja` (D-333), every total is `unverified`.
 
@@ -471,7 +471,7 @@ study, `docs/build-guide/studies/2026-10-16-pricing.md`), by the item's price in
 audit) names a currency as players do: "exalt" and "exalts", never the trade id `exalted`; "divine" and "divines";
 "chaos". Plans, records and price entries keep the trade ids (`"currency": "exalted"`). **A price whose range rounds
 to 0.0 divines** is shown as seen, with no conversion: `1 exalt (seen 2026-10-24)`, never "0.0–0.0 divines (seen 1
-exalted)". The same holds for a rung's total (the audit's ranges, `pob2-render-audit`) and a "no rate for" line.
+exalted)". The same holds for a rung's total (the audit's ranges, `ideal-umbrella-render-audit`) and a "no rate for" line.
 
 `skills/build-guide/references/gates.md` ("Price days, targets and ranges") defines the D1 gate's record of this exactly; the run checker
 recomputes it from the plan's prices and `data/economy/prices.json`.
@@ -482,7 +482,7 @@ A coordinator step counts its price-tool calls by outcome and returns the counts
 `prices: ok 12, exchange 3, would_wait 1` (or `prices: none`), and the stop `pace: missing` or `pace: off` when the
 pace line stopped it. The runner records them as that step's
 `priceOutcomes` in the run log's `stages[]` (`skills/build-guide/references/run-log.md`): each key `ok`, `error`, `pace` or a `[trade:<kind>]` kind, and
-**`exchange`** for a call `mcp__pob2__get_item_price` answered from poe.ninja's currency exchange: its result says
+**`exchange`** for a call `mcp__ideal-umbrella__get_item_price` answered from poe.ninja's currency exchange: its result says
 the item is "a currency-exchange item … priced from poe.ninja's currency exchange" and has an `Exchange value:`
 line, or an `Unavailable (<category>): …` line saying the trade site isn't tried. Such a call sends no trade
 request. Count an exchange call as `exchange`, never as `ok`: once pricing has stopped, the run checker fails a
