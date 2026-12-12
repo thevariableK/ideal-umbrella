@@ -15,7 +15,8 @@
   On D the user answered "decide later": all 86 tools stay until it is settled, before the adapter's Items and Skills
   slices.
 
-**Accepted in direction.** The next steps are choice L's records and then amendment 17.
+**Accepted in direction.** Choice L's records are committed (S-5 to S-8, §11). Amendment 17,
+`../build-guide/spec/amendment-17-cheap-upgrades.md`, turns this design into decisions, work units and criteria.
 
 This design is direction, not spec. Once accepted, it becomes amendment 17 (§8 H): decisions, work units and tests.
 
@@ -32,8 +33,7 @@ This design is direction, not spec. Once accepted, it becomes amendment 17 (§8 
   candidates scored]. They were read-only on the repository, with engine probes on scratch copies of both PoB trees.
 - **The review** [L1 claims, L2 soundness, L3 intent and rules, V the verifier].
 
-The surveys, spikes and review sit in the coordinator's session folder today. Choice L commits condensed records of
-them.
+The surveys, spikes and review are committed as condensed records, S-5 to S-8 (choice L, §11).
 
 ## 1. The problem
 
@@ -102,7 +102,7 @@ What follows from it:
 - Six files written by v0.23.1 loaded on v0.25.0 gave identical figures as written, hand-rewritten in v0.25.0's forms,
   and as PoB re-saved them.
 - A load takes 0.2 to 0.6 s.
-- A 110-line prototype writer reproduced a 3-stage compile's figures but one, using the bridge's normalized item texts.
+- A 96-line prototype writer reproduced a 3-stage compile's figures but one, using the bridge's normalized item texts.
 - **The limits:**
   - It replaces about 450 of `Compile.lua`'s 2,534 code lines, and would have avoided few of the 471 failures.
   - Only one field is more stable as a file than set live: the item set's weapon flag [L1-2, V K2]. Custom modifiers
@@ -164,7 +164,7 @@ On v0.23.1, before any code moves:
   - node power's ranked output, with its timing;
   - the trade query JSON;
   - the export XML.
-- **The Windows baseline, carried from amendment 17 (D-541):** `tests/fixtures/windows-baseline.json` and
+- **The Windows baseline, carried from the port draft (its D-541; D-528 in amendment 17):** `tests/fixtures/windows-baseline.json` and
   `scripts/gate-compare.mjs`. On native Windows a phase's gate passes when the only failures are the baseline's, keyed by
   test name.
 - **A 0_4 plan fixture**, so the tree-version policy runs at parity.
