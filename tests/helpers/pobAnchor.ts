@@ -39,6 +39,7 @@ export function pobAnchors(list: Array<[string, string]>, src: string = POB_SRC)
   if (missing.length) {
     const r = spawnSync(process.execPath, [SCRIPT, 'resolve', '--json', '--src', src, ...missing], {
       cwd: os.tmpdir(),
+      env: { PATH: '/usr/bin:/bin', LANG: 'C' },
       encoding: 'utf8',
       timeout: 60000,
       maxBuffer: 64 * 1024 * 1024,

@@ -32,7 +32,7 @@ interface Problem {
 }
 
 function run(args: string[]): { status: number | null; stdout: string; stderr: string } {
-  const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: os.tmpdir(), encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: os.tmpdir(), env: { PATH: '/usr/bin:/bin', LANG: 'C' }, encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
