@@ -6,9 +6,9 @@
  * - nodes.md has one line for every ascendancy notable and keystone of the pinned tree, and nothing else; Way of
  *   the Stonefist (39595) is `[rule]`, says "PoB models it: no", and pays off on the glove slot.
  * - No gem PoB marks legacy and no unique PoB marks no longer obtainable (D-384) heads a block. The oracle reads the
- *   pinned data files themselves: a skill whose block in `Data/Skills/*.lua` sets `legacy = true`, named by
- *   `Data/Gems.lua`, and a unique whose text in `Data/Uniques/` says `Source: No longer obtainable` or
- *   `League: Race Events` (PoB's ItemDBControl rule).
+ *   pinned data from the PoB data export (D-530): a skill PoB loads with `legacy`, named by its gem's
+ *   `grantedEffectId`, and a unique whose text says `Source: No longer obtainable` or `League: Race Events` (PoB's
+ *   ItemDBControl rule).
  * - uniques.md's head carries the one-line penalty rule, and no block carries a price.
  *
  * The script's check and join on fixtures are in tests/unit/rulesIndex.test.ts.
@@ -17,11 +17,11 @@ import { describe, it, expect } from '@jest/globals';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { exportIt, exportLatestTree, exportPobData } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const RULES = path.join(REPO, 'data', 'rules');
 const SCRIPT = path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'rules-index.mjs');
-const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 
 const read = (file: string) => fs.readFileSync(path.join(RULES, file), 'utf8');
 /** The names heading a file's blocks: `### <Name> (<kind>, level|tier <n>)`. */
@@ -33,55 +33,31 @@ const blockLines = (file: string) => {
   return lines.slice(lines.findIndex((l) => l.startsWith('### '))).filter((l) => !l.startsWith('### ') && !l.startsWith('- Id: '));
 };
 
-/** The pinned latest tree's ascendancy notables and keystones, by id: from tree.json, kept where tree.lua has the node. */
+/** The pinned latest tree's ascendancy notables and keystones, by id (the PoB data export's tree: the nodes PoB loads). */
 function treeNodes(): Map<string, string> {
-  const versions = /treeVersionList = \{([^}]*)\}/.exec(fs.readFileSync(path.join(POB_SRC, 'GameVersions.lua'), 'utf8'))![1];
-  const latest = [...versions.matchAll(/"([^"]+)"/g)].map((m) => m[1]).pop()!;
-  const dir = path.join(POB_SRC, 'TreeData', latest);
-  const tree = JSON.parse(fs.readFileSync(path.join(dir, 'tree.json'), 'utf8')) as { nodes: Record<string, { name: string; ascendancyName?: string; isNotable?: boolean; isKeystone?: boolean }> };
-  const lua = fs.readFileSync(path.join(dir, 'tree.lua'), 'utf8');
   const out = new Map<string, string>();
-  for (const [id, node] of Object.entries(tree.nodes)) {
+  for (const [id, node] of Object.entries(exportLatestTree().nodes)) {
     const wanted = (node.ascendancyName && node.isNotable) || (!node.ascendancyName && node.isKeystone);
-    if (wanted && lua.includes(`\t\t[${id}]={`)) out.set(id, node.name);
+    if (wanted) out.set(id, node.name ?? '');
   }
   return out;
 }
 
-/** Gems PoB marks legacy: skills whose block sets `legacy = true`, named by Gems.lua's `grantedEffectId`. */
+/** Gems PoB marks legacy: the export's skills with `legacy`, named by its gems' `grantedEffectId`. */
 function legacyGems(): string[] {
-  const skillsDir = path.join(POB_SRC, 'Data', 'Skills');
-  const legacyIds = new Set<string>();
-  for (const file of fs.readdirSync(skillsDir).filter((f) => f.endsWith('.lua'))) {
-    const blocks = fs.readFileSync(path.join(skillsDir, file), 'utf8').split(/\n(?=skills\[")/);
-    for (const block of blocks) {
-      const id = /^skills\["([^"]+)"\]/.exec(block)?.[1];
-      if (id && /^\tlegacy = true,$/m.test(block)) legacyIds.add(id);
-    }
-  }
-  const gems = fs.readFileSync(path.join(POB_SRC, 'Data', 'Gems.lua'), 'utf8').split(/\n\t\["/);
-  const names: string[] = [];
-  for (const entry of gems) {
-    const name = /\n\t\tname = "([^"]+)",/.exec(entry)?.[1];
-    const effect = /\n\t\tgrantedEffectId = "([^"]+)",/.exec(entry)?.[1];
-    if (name && effect && legacyIds.has(effect)) names.push(name);
-  }
-  return names;
+  const data = exportPobData();
+  const legacyIds = new Set(Object.values(data.skills()).filter((s) => s.legacy === true).map((s) => s.id));
+  return Object.values(data.gems())
+    .filter((g) => typeof g.name === 'string' && typeof g.grantedEffectId === 'string' && legacyIds.has(g.grantedEffectId))
+    .map((g) => g.name as string);
 }
 
-/** Uniques PoB marks no longer obtainable: a text in Data/Uniques/ with that source or the Race Events league. */
+/** Uniques PoB marks no longer obtainable: a unique PoB loads (any kind) with that source or the Race Events league. */
 function unobtainableUniques(): string[] {
-  const dir = path.join(POB_SRC, 'Data', 'Uniques');
-  const files = [
-    ...fs.readdirSync(dir).filter((f) => f.endsWith('.lua')).map((f) => path.join(dir, f)),
-    ...fs.readdirSync(path.join(dir, 'Special')).filter((f) => f.endsWith('.lua')).map((f) => path.join(dir, 'Special', f)),
-  ];
   const names: string[] = [];
-  for (const file of files) {
-    for (const m of fs.readFileSync(file, 'utf8').matchAll(/\[\[\n?([\s\S]*?)\]\]/g)) {
-      const lines = m[1].split('\n').map((l) => l.trim()).filter((l) => l !== '');
-      if (lines.some((l) => l === 'Source: No longer obtainable' || l === 'League: Race Events')) names.push(lines[0]);
-    }
+  for (const u of Object.values(exportPobData().uniques()).flat()) {
+    const lines = u.text.split('\n').map((l) => l.trim()).filter((l) => l !== '');
+    if (lines.some((l) => l === 'Source: No longer obtainable' || l === 'League: Race Events')) names.push(lines[0]);
   }
   return names;
 }
@@ -93,7 +69,7 @@ describe('the committed rule-changer index (AC-W71, D-401)', () => {
     expect(r.stdout).toMatch(/^rules-index check: ok \(\d+ \[rule\] nodes, \d+ uniques, \d+ gems\)\n$/);
   });
 
-  it('nodes.md has one line for every ascendancy notable and keystone of the pinned tree, and no other', () => {
+  exportIt('nodes.md has one line for every ascendancy notable and keystone of the pinned tree, and no other', () => {
     const lines = read('nodes.md').split('\n').filter((l) => l.startsWith('- '));
     const listed = lines.map((l) => /^- (.+?) \((\d+), /.exec(l)!).map((m) => [m[2], m[1]] as [string, string]);
     const tree = treeNodes();
@@ -109,7 +85,7 @@ describe('the committed rule-changer index (AC-W71, D-401)', () => {
     expect(line).toMatch(/ \| pays off on: [a-z, -]*glove-slot[a-z, -]* \| PoB models it: no$/);
   });
 
-  it('no gem PoB marks legacy heads a block, and no unique PoB marks no longer obtainable (D-384)', () => {
+  exportIt('no gem PoB marks legacy heads a block, and no unique PoB marks no longer obtainable (D-384)', () => {
     const legacy = legacyGems();
     const unobtainable = unobtainableUniques();
     // The oracle finds what the pin holds (8 legacy gems and 7 unobtainable uniques at v0.23.1), Commandment among them.

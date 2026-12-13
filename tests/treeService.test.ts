@@ -1,7 +1,18 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
-import { TreeService } from '../src/services/treeService';
+import { TreeService, UnservedTreeVersionError } from '../src/services/treeService';
 import { BuildService } from '../src/services/buildService';
+import type { ExportTree, PobData } from '../src/services/pobData';
 import type { PassiveTreeNode, PassiveTreeData, PoBBuild } from '../src/types';
+
+/** D-530: a stand-in for the PoB data export's reader, serving `trees` (oldest first). */
+function fakeData(trees: Record<string, Pick<ExportTree, 'nodes'>> = {}): PobData {
+  const versions = Object.keys(trees);
+  return {
+    treeVersions: () => versions,
+    latestTreeVersion: () => versions[versions.length - 1],
+    tree: (v: string) => trees[v] as ExportTree,
+  } as unknown as PobData;
+}
 
 // Mock BuildService
 jest.mock('../src/services/buildService');
@@ -12,7 +23,7 @@ describe('TreeService', () => {
 
   beforeEach(() => {
     mockBuildService = new BuildService('/test/pob') as jest.Mocked<BuildService>;
-    treeService = new TreeService(mockBuildService, {});
+    treeService = new TreeService(mockBuildService, fakeData());
   });
 
   describe('categorizeNodes', () => {
@@ -352,23 +363,23 @@ describe('TreeService', () => {
     });
   });
 
-  describe('buildTreeDataFromJson (PoE2 tree.json)', () => {
+  describe('buildTreeDataFromExport (the export\'s tree section, D-530)', () => {
+    const node = (id: number, o: Partial<ExportTree['nodes'][string]> = {}) => ({ id, stats: [], out: [], linked: [], ...o });
     it('symmetrizes one-directional connections so keystones are reachable', () => {
       // Mirrors the real PoE2 data: node 31238 points to MoM (45918), but MoM
       // itself lists no connections. The graph must still be traversable to it.
       const raw = {
         nodes: {
-          '31238': { name: 'Path node', connections: [{ id: 45918, orbit: 0 }] },
-          '45918': {
+          '31238': node(31238, { name: 'Path node', out: [45918] }),
+          '45918': node(45918, {
             name: 'Mind Over Matter',
             isKeystone: true,
             stats: ['All Damage is taken from Mana before Life'],
-            connections: [],
-          },
+          }),
         },
       };
 
-      const data = treeService.buildTreeDataFromJson(raw, '0_5');
+      const data = treeService.buildTreeDataFromExport(raw, '0_5');
 
       expect(data.version).toBe('0_5');
       expect(data.nodes.size).toBe(2);
@@ -381,14 +392,53 @@ describe('TreeService', () => {
     });
 
     it('ignores connections that reference unknown nodes', () => {
-      const raw = { nodes: { '1': { name: 'A', connections: [{ id: 999 }] } } };
-      const data = treeService.buildTreeDataFromJson(raw, '0_5');
+      const raw = { nodes: { '1': node(1, { name: 'A', out: [999] }) } };
+      const data = treeService.buildTreeDataFromExport(raw, '0_5');
       expect(data.nodes.get('1')!.out).toEqual([]);
     });
 
     it('handles missing/empty nodes object', () => {
-      const data = treeService.buildTreeDataFromJson({}, '0_5');
+      const data = treeService.buildTreeDataFromExport({} as Pick<ExportTree, 'nodes'>, '0_5');
       expect(data.nodes.size).toBe(0);
+    });
+  });
+
+  describe('the versions served (D-530, AC-W170)', () => {
+    const tree = (name: string) => ({ nodes: { '1': { id: 1, name, stats: [], out: [], linked: [] } } });
+    const service = () => new TreeService(mockBuildService, fakeData({ '0_1': tree('old'), '0_9': tree('new') }));
+
+    it("serves exactly the export's tree sections, and a build naming none on the pin's latest", async () => {
+      const s = service();
+      expect(s.servedVersions()).toEqual(['0_1', '0_9']);
+      expect(s.latestVersion()).toBe('0_9');
+      expect((await s.getTreeData('0_1')).nodes.get('1')!.name).toBe('old');
+      for (const none of [undefined, '', 'Unknown']) expect((await s.getTreeData(none)).nodes.get('1')!.name).toBe('new');
+    });
+
+    it('refuses a version the export does not serve, naming the versions served, and falls back to none', async () => {
+      const s = service();
+      await expect(s.getTreeData('3_26')).rejects.toThrow(UnservedTreeVersionError);
+      await expect(s.getTreeData('0_5')).rejects.toThrow('the passive tree version "0_5" isn\'t one the pin serves; the versions served: 0_1, 0_9');
+    });
+
+    it("analyze_build takes the pin's latest for a build naming no version, and refuses an unserved one by name", async () => {
+      const s = service();
+      const build = {} as PoBBuild;
+      mockBuildService.parseAllocatedNodes = jest.fn(() => ['1']) as never;
+      mockBuildService.extractBuildVersion = jest.fn(() => 'Unknown') as never;
+      const latest = await s.analyzePassiveTree(build);
+      expect(latest?.treeVersion).toBe('0_9');
+      expect(latest?.allocatedNodes.map((n) => n.name)).toEqual(['new']);
+      mockBuildService.extractBuildVersion = jest.fn(() => '3_26') as never;
+      await expect(s.analyzePassiveTree(build)).rejects.toThrow('the passive tree version "3_26" isn\'t one the pin serves; the versions served: 0_1, 0_9');
+    });
+
+    it('reads a regenerated export afresh', async () => {
+      const trees: Record<string, Pick<ExportTree, 'nodes'>> = { '0_9': tree('first') };
+      const s = new TreeService(mockBuildService, fakeData(trees));
+      expect((await s.getTreeData('0_9')).nodes.get('1')!.name).toBe('first');
+      trees['0_9'] = tree('second');
+      expect((await s.getTreeData('0_9')).nodes.get('1')!.name).toBe('second');
     });
   });
 

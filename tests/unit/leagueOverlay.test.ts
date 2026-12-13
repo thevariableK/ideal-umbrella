@@ -26,6 +26,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { TEST_NOW } from '../helpers/runningDigests';
 import { listSidecars, overlayItemNames, sidecarKey, stageOverlayNames, overlayFolders, leagueFolderOf } from '../../src/services/leagueOverlay';
+import { PobData, currentExportDir } from '../../src/services/pobData';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const GK_SCRIPTS = path.join(REPO, 'skills', 'game-knowledge', 'scripts');
@@ -424,6 +425,21 @@ describe("AC-W159: a user-side digest reaches init and the header's digests (C-5
 // The server's sidecar list
 
 describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", () => {
+  /** D-530: a fake PoB data export (its current.json and the sections the overlay's names read), and its reader. */
+  const fakeExport = (o: { socketables?: string[]; bases?: string[]; uniques?: string[] } = {}): PobData => {
+    const root = newDir('export');
+    const dir = path.join(root, 'k');
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(root, 'current.json'), JSON.stringify({ key: 'k' }));
+    const sections: Json = {
+      meta: { treeVersionList: ['0_1'] },
+      socketables: { socketables: Object.fromEntries((o.socketables ?? []).map((n) => [n, {}])), order: [] },
+      bases: { byKey: Object.fromEntries((o.bases ?? []).map((n) => [n, { name: n, kept: true }])), byName: Object.fromEntries((o.bases ?? []).map((n) => [n, [n]])) },
+      uniques: { byType: { ring: (o.uniques ?? []).map((n) => ({ name: n, text: n })) } },
+    };
+    for (const [name, value] of Object.entries(sections)) fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify(value));
+    return new PobData(() => currentExportDir(root));
+  };
   const core = (name: string, extra: Json = {}) => ({ name, type: 'SoulCore', rank: [50], socketBound: false, slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+1 to maximum Life'], statOrder: [887] }], ...extra });
   const sidecar = (name: string, extra: Json = {}) => ({ schemaVersion: 1, league: 'L', fetched: '2026-11-09', socketables: [core(name)], uniques: [], skipped: [], ...extra });
 
@@ -440,11 +456,17 @@ describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", (
     const later = new Date(Date.now() + 60_000);
     fs.utimesSync(path.join(user, 'b.overlay.json'), later, later);
     expect(sidecarKey(listSidecars([committed, user]))).not.toBe(key);
-    // The names the overlay adds, less the ones the pin defines (a fake pin source).
-    const pob = newDir('pob');
-    fs.mkdirSync(path.join(pob, 'Data', 'Uniques'), { recursive: true });
-    fs.writeFileSync(path.join(pob, 'Data', 'ModRunes.lua'), 'return {\n\t["Other Core"] = {\n\t},\n}\n');
-    expect([...overlayItemNames(listSidecars([committed, user]), pob)]).toEqual(['Committed Core']);
+    // The names the overlay adds, less the ones the pin defines (a fake export, D-530).
+    expect([...overlayItemNames(listSidecars([committed, user]), fakeExport({ socketables: ['Other Core'] }))]).toEqual(['Committed Core']);
+    // A unique the pin loads retires as well.
+    expect([...overlayItemNames(listSidecars([committed, user]), fakeExport({ uniques: ['Committed Core'] }))]).toEqual(['Other Core']);
+  });
+
+  it('with no PoB data export, names nothing (the marks are left out, said on stderr), never reading PoB\'s source (D-530)', () => {
+    const committed = newDir('no-export');
+    fs.writeFileSync(path.join(committed, 'a.overlay.json'), JSON.stringify(sidecar('Lone Core')));
+    const empty = newDir('empty-export');
+    expect([...overlayItemNames(listSidecars([committed]), new PobData(() => currentExportDir(empty)))]).toEqual([]);
   });
 
   it('names only the entries pob-api/API/Overlay.lua loads: a malformed socketable and a unique on a base the pin lacks are left out', () => {
@@ -469,10 +491,7 @@ describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", (
         }),
       ),
     );
-    const pob = newDir('pob');
-    fs.mkdirSync(path.join(pob, 'Data', 'Bases'), { recursive: true });
-    fs.writeFileSync(path.join(pob, 'Data', 'Bases', 'ring.lua'), 'itemBases["Gold Ring"] = {\n}\n');
-    expect([...overlayItemNames(listSidecars([folder]), pob)].sort()).toEqual(['Good Core', 'Good Loop']);
+    expect([...overlayItemNames(listSidecars([folder]), fakeExport({ bases: ['Gold Ring'] }))].sort()).toEqual(['Good Core', 'Good Loop']);
   });
 
   it("the folders are data/league/ and <stateDir>/league; a stage's overlay names come from its Rune: lines and its uniques' names", () => {

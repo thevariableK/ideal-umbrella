@@ -20,9 +20,9 @@ import { loadReferenceData } from '../../src/plan/referenceData';
 import { validatePlan } from '../../src/plan/schema';
 import { decodePobCode, encodePobCode } from '../../src/utils/buildCode';
 import { loadReaderGameData, readItem, withModRanges } from '../../src/services/fileReader';
+import { exportDescribe, exportPobData } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
-const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 const xml = fs.readFileSync(IMPORTER, 'utf8');
 const code = fs.readFileSync(IMPORTER_CODE, 'utf8').trim();
 const ref = loadReferenceData(path.join(REPO, 'data'));
@@ -43,7 +43,8 @@ describe('AC-W149 (WU-160): the committed fixtures', () => {
   });
 });
 
-describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
+// D-530: the reader reads PoB's data from the PoB data export.
+exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   let L: ReaderLayout;
   let byName: string;
   let plan: Json;
@@ -124,7 +125,7 @@ describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     for (const line of ['Sockets: S S S', 'Rune: Legacy of Blackbraid', '{fractured}+92 to maximum Life', '{crafted}+30% to Fire Resistance', '{desecrated}+25% to Chaos Resistance', 'Corrupted']) {
       expect(body).toContain(line);
     }
-    const data = loadReaderGameData(POB_SRC);
+    const data = loadReaderGameData(exportPobData());
     expect(readItem(String(slot('Flask 1')?.text).split('\n'), data).base?.name).toBe('Ultimate Life Flask');
     expect(readItem(String(slot('Charm 1')?.text).split('\n'), data).base?.name).toBe('Thawing Charm');
     expect(stage.items.toggles).toEqual([
@@ -385,7 +386,7 @@ describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   });
 });
 
-describe('AC-W149 (WU-160): the reader on the poe.ninja fixture', () => {
+exportDescribe('AC-W149 (WU-160): the reader on the poe.ninja fixture', () => {
   let L: ReaderLayout;
   let rel: string;
   beforeAll(async () => {
@@ -422,8 +423,11 @@ describe('AC-W149 (WU-160): the reader on the poe.ninja fixture', () => {
   });
 });
 
-describe('AC-W149 (WU-160): rolls from <ModRange> are numbered as PoB\'s load numbers them', () => {
-  const data = loadReaderGameData(POB_SRC);
+exportDescribe('AC-W149 (WU-160): rolls from <ModRange> are numbered as PoB\'s load numbers them', () => {
+  let data: ReturnType<typeof loadReaderGameData>;
+  beforeAll(() => {
+    data = loadReaderGameData(exportPobData());
+  });
   it('the base\'s buff lines first, then enchant, implicit and explicit lines; rune lines skipped; only a ranged line takes the tag', () => {
     const lines = ['Rarity: MAGIC', 'Thawing Charm of the Medic', 'Implicits: 2', '{enchant}{rune}+(5-10) to Strength', 'Used when you become Frozen', '+(10-20) to maximum Life', 'Recover (40-60) Life when Used'];
     const item = readItem(lines, data);

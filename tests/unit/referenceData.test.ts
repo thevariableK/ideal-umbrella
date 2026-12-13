@@ -23,10 +23,10 @@ import {
   type ReferenceData,
 } from '../../src/plan/referenceData';
 import { validatePlan } from '../../src/plan/schema';
+import { exportIt, exportSection } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const DATA = path.join(REPO, 'data');
-const QUEST_REWARDS = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Data', 'QuestRewards.lua');
 const FIXTURE_PATH = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
 const REFERENCE_PATH = path.join(REPO, 'docs', 'build-guide', 'plan-reference.md');
 
@@ -44,29 +44,28 @@ interface QuestRow {
   options: string[];
 }
 
-/** The pinned QuestRewards.lua rows, read from the Lua text (a plain field parser, independent of the data). */
+/**
+ * The pinned QuestRewards.lua rows, as PoB loads them: the PoB data export's quests (D-530), in the file's order. None
+ * without the export (the tests reading them are `exportIt`).
+ */
 function questRows(): QuestRow[] {
-  const text = fs.readFileSync(QUEST_REWARDS, 'utf8');
-  const blocks = text.split(/^\t\{$/m).slice(1);
-  return blocks.map((block) => {
-    const str = (k: string) => /\["(\w+)"\] = "(.*)"/.exec(block.split('\n').find((l) => l.includes(`["${k}"] = "`)) ?? '')?.[2];
-    const num = (k: string) => {
-      const m = new RegExp(`\\["${k}"\\] = (\\d+)`).exec(block);
-      return m ? Number(m[1]) : undefined;
-    };
-    const opts = /\["Options"\] = \{([\s\S]*?)\n\t\t\}/.exec(block);
-    return {
-      Act: num('Act')!,
-      Description: str('Description')!,
-      Area: str('Area')!,
-      Info: str('Info')!,
-      Stat: str('Stat'),
-      questPoints: num('questPoints'),
-      AreaLevel: num('AreaLevel')!,
-      useConfig: /\["useConfig"\] = true/.test(block),
-      options: opts ? [...opts[1].matchAll(/"(.*)"/g)].map((m) => m[1].replace(/\\n/g, '\n').replace(/\\t/g, '\t')) : [],
-    };
-  });
+  let rewards: Array<Record<string, unknown>>;
+  try {
+    rewards = exportSection<{ rewards: Array<Record<string, unknown>> }>('quests').rewards;
+  } catch {
+    return [];
+  }
+  return rewards.map((r) => ({
+    Act: r.Act as number,
+    Description: r.Description as string,
+    Area: r.Area as string,
+    Info: r.Info as string,
+    Stat: r.Stat as string | undefined,
+    questPoints: r.questPoints as number | undefined,
+    AreaLevel: r.AreaLevel as number,
+    useConfig: r.useConfig === true,
+    options: Array.isArray(r.Options) ? (r.Options as string[]) : [],
+  }));
 }
 
 /** A-P13: Description, Area and Info joined with spaces, lowercased, runs outside [a-z0-9] to one `-`. */
@@ -111,7 +110,7 @@ describe('AC-P13 (WU-39): the committed C1/E1 data', () => {
     );
   });
 
-  it('AC-P13: the quest-row parser reads the pin (self-check: 29 rows, Beira first, Siege of Oriath last)', () => {
+  exportIt('AC-P13: the quest rows read the pin (self-check: 29 rows, Beira first, Siege of Oriath last)', () => {
     expect(ROWS).toHaveLength(29);
     expect(questKey(ROWS[0])).toBe('q.act-1-clearfell-beira');
     expect(ROWS[0]).toMatchObject({ Stat: '+10% to Cold Resistance', AreaLevel: 2, useConfig: true });
@@ -119,7 +118,7 @@ describe('AC-P13 (WU-39): the committed C1/E1 data', () => {
     expect(ROWS.filter((r) => r.options.length > 0).map((r) => r.options.length)).toEqual([2, 3, 2, 2, 2, 2, 2, 7]);
   });
 
-  it('AC-P13, D-214: order is start, one key per QuestRewards.lua row in file order (A-P13), then endgame, all distinct', () => {
+  exportIt('AC-P13, D-214: order is start, one key per QuestRewards.lua row in file order (A-P13), then endgame, all distinct', () => {
     const order = fact('campaign/progress.json', 'order').value as string[];
     expect(order[0]).toBe('start');
     expect(order[order.length - 1]).toBe('endgame');
@@ -129,7 +128,7 @@ describe('AC-P13 (WU-39): the committed C1/E1 data', () => {
     expect(KEYS).toContain('q.act-1-ogham-manor-candlemass');
   });
 
-  it('AC-P13: progress.json has every per-quest group, each value taken from its row', () => {
+  exportIt('AC-P13: progress.json has every per-quest group, each value taken from its row', () => {
     const P = 'campaign/progress.json';
     for (const [i, row] of ROWS.entries()) {
       const k = KEYS[i];

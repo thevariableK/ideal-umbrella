@@ -14,6 +14,7 @@
 import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { exportIt, exportPobData } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const GAPS_FILE = path.join(REPO, 'docs', 'build-guide', 'pob-gaps.md');
@@ -212,7 +213,10 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(lines('Modules/CalcSetup.lua', 2096, 2099)).toContain('env.modDB.multipliers.DexterityMoteSkillCount = virtuousMoteSkillCount.Dex');
     cited(83, 'Data/Skills/other.lua:19594');
     expect(lines('Data/Skills/other.lua', 19594)).toContain('loses a random Mote when you are Hit');
-    expect(read(path.join(PIN_SRC, 'Modules', 'ConfigOptions.lua'))).not.toMatch(/mote/i);
+  });
+
+  exportIt('PG-83: no config option of the pin mentions motes (its options from the PoB data export, D-530)', () => {
+    expect(JSON.stringify(exportPobData().configOptions())).not.toMatch(/mote/i);
   });
 
   it("PG-86: the curses' level cap and the two debuffs' caps are per-level stats that nothing computing reads", () => {

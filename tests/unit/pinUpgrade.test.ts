@@ -7,7 +7,7 @@
  * invented PoB tree tagged v0.0.1 (the pin), v0.0.2 and v0.0.3, with a `dev` branch and a branch named like a release.
  * Git, bash and the node scripts run for real. Only what would boot PoB or run the suite is faked, by executables
  * first on PATH that log each call (its arguments, cwd and folders) and answer from canned data: `luajit` (the probe's
- * results and the candidates' dump, by the tree's manifest version), `pnpm` (`build`, and Jest's JSON results: the
+ * results and the candidates' dump, by the tree's manifest version; the data export, D-530, from the invented tree's files), `pnpm` (`build`, and Jest's JSON results: the
  * injected gate results, in order) and `mise` (`run pob:fetch` runs the copied fetch-pob.sh; `exec --` runs the rest).
  *
  * The fixture modules hold five patches: PG-901, whose fingerprint changes at v0.0.2 and whose retirement case passes
@@ -258,6 +258,24 @@ const version = /number="([^"]+)"/.exec(fs.readFileSync(path.join(process.cwd(),
 if (args[0].endsWith('pob-internals.lua')) {
   log({ tool: 'probe', args, cwd: process.cwd(), env, version });
   fs.writeFileSync(args[2], fs.readFileSync(path.join(process.env.FAKE_DIR, 'probe-' + version + '.json')));
+} else if (args[0].endsWith('pob-export.lua')) {
+  // D-530: the data export of the tree in cwd, as scripts/pob-export.lua writes it, from the invented tree's files.
+  log({ tool: 'export', args, cwd: process.cwd(), env, version });
+  const rd = (p) => fs.readFileSync(path.join(process.cwd(), p), 'utf8');
+  const all = (re, text) => [...text.matchAll(re)].map((m) => m[1]);
+  const trees = all(/"([^"]+)"/g, rd('GameVersions.lua'));
+  const gems = all(/name = "([^"]+)"/g, rd('Data/Gems.lua'));
+  const runes = all(/\\["([^"]+)"\\] = \\{/g, rd('Data/ModRunes.lua'));
+  const sections = {
+    meta: { treeVersionList: trees },
+    ...Object.fromEntries(trees.map((v) => ['tree-' + v, { classes: [], nodes: {} }])),
+    bases: { byKey: { 'Gold Ring': { name: 'Gold Ring', kept: true } }, byName: { 'Gold Ring': ['Gold Ring'] } },
+    gems: { gems: Object.fromEntries(gems.map((g) => [g, { name: g }])) },
+    uniques: { byType: { amulet: [{ name: 'Star Clasp', base: 'Gold Amulet', text: 'Star Clasp\\nGold Amulet\\n' }] } },
+    socketables: { socketables: Object.fromEntries(runes.map((r) => [r, {}])), order: [] },
+  };
+  for (const [name, value] of Object.entries(sections)) fs.writeFileSync(path.join(args[1], name + '.json'), JSON.stringify(value));
+  fs.writeFileSync(path.join(args[1], 'sections.json'), JSON.stringify({ order: Object.keys(sections), sections: Object.fromEntries(Object.keys(sections).map((n) => [n, { status: 'ok', count: 1 }])) }));
 } else {
   log({ tool: 'candidates', args, cwd: process.cwd(), env, version });
   fs.writeFileSync(args[2], fs.readFileSync(path.join(process.env.FAKE_DIR, 'dump-' + version + '.json')));
@@ -522,6 +540,12 @@ beforeAll(() => {
     // D-523 (WU-166): league-digest.mjs imports the sidecar's module.
     'skills/game-knowledge/scripts/overlay.mjs',
     'skills/game-knowledge/scripts/rules-index.mjs',
+    // D-530 (WU-172): league-digest.mjs and the stage's tree count read the PoB data export, which the exporter writes.
+    'skills/game-knowledge/scripts/pob-data.mjs',
+    'scripts/pob-export.mjs',
+    'scripts/pob-export.json',
+    'scripts/pob-export.lua',
+    'scripts/pob-export-profile.mjs',
     'package.json',
     'data/rules/vocabulary.md',
   ]) copy(rel);

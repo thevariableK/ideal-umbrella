@@ -27,10 +27,11 @@ import { checkStageOf } from '../../src/plan/compiler';
 import type { CompileCheckResult } from '../../src/engine/schemas';
 import type { CompileRecord, Finding } from '../../src/plan/record';
 import type { Stage } from '../../src/plan/schema';
+import type { ExportTree } from '../../src/services/pobData';
+import { exportTreeAtLoad, treeLinks } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const TWO_STAGE = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
-const TREE_JSON = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData', '0_5', 'tree.json');
 const ENGINE_TIMEOUT = 600_000;
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -38,23 +39,13 @@ const read = (file: string): Json => JSON.parse(fs.readFileSync(file, 'utf8')) a
 const sorted = (xs: Iterable<number>) => [...xs].sort((a, b) => a - b);
 
 // ---------------------------------------------------------------------------------------------------
-// The pinned tree data, read here as plain JSON
+// The pinned tree data: the PoB data export's (D-530), read here as plain JSON
 
-const TREE: Json = read(TREE_JSON);
-const links = new Map<number, Set<number>>();
-for (const [id, node] of Object.entries<Json>(TREE.nodes)) {
-  for (const c of node.connections ?? []) {
-    const [a, b] = [Number(id), Number(c.id)];
-    if (!(String(b) in TREE.nodes)) continue;
-    if (!links.has(a)) links.set(a, new Set());
-    if (!links.has(b)) links.set(b, new Set());
-    links.get(a)!.add(b);
-    links.get(b)!.add(a);
-  }
-}
+const TREE: Json = exportTreeAtLoad('0_5');
+const links = treeLinks(TREE as ExportTree);
 const nodeOf = (id: number): Json => TREE.nodes[String(id)];
 const classStart = (name: string): number =>
-  Number(Object.entries<Json>(TREE.nodes).find(([, n]) => (n.classesStart ?? []).includes(name))![0]);
+  Number(Object.entries<Json>(TREE.nodes).find(([, n]) => (n.classesStart ?? []).includes(name))?.[0]);
 const isStart = (id: number) => nodeOf(id).classesStart !== undefined || nodeOf(id).isAscendancyStart === true;
 const mainLinks = (id: number) => sorted([...links.get(id)!].filter((o) => !isStart(o) && nodeOf(o).ascendancyName === undefined));
 

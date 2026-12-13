@@ -74,6 +74,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportTree } from '../helpers/export';
 import { startLuaLineClient, type Json, type LuaLineClient } from '../helpers/luaLineClient';
 import { ACTION_NAMES, replySchemas, type ActionName } from '../../src/engine/schemas';
 import { pobSourceNames, pobSourceScan } from '../../src/engine/pobSourceNames';
@@ -833,15 +834,14 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(checked.result.trees).toHaveLength(1);
       const [trees] = checked.result.trees;
       expect(trees.stage).toBe('1');
-      // The Warrior start: its node and main-tree exits, from the pinned tree data read as plain JSON.
-      const treeJson = JSON.parse(fs.readFileSync(path.join(resolvePobSrc(process.env), 'TreeData', '0_5', 'tree.json'), 'utf8'));
-      const raw = treeJson.nodes as Record<string, Json>;
+      // The Warrior start: its node and main-tree exits, from the pinned tree data (the PoB data export's, D-530).
+      const raw = exportTree('0_5').nodes as unknown as Record<string, Json>;
       const startId = Number(Object.keys(raw).find((id) => ((raw[id].classesStart ?? []) as string[]).includes('Warrior')));
       const linked = new Set<number>();
       for (const [id, n] of Object.entries(raw)) {
-        for (const c of (n.connections ?? []) as Json[]) {
-          if (Number(id) === startId) linked.add(Number(c.id));
-          if (Number(c.id) === startId) linked.add(Number(id));
+        for (const c of (n.out ?? []) as number[]) {
+          if (Number(id) === startId) linked.add(Number(c));
+          if (Number(c) === startId) linked.add(Number(id));
         }
       }
       const isMainNode = (id: number) => raw[id] !== undefined && raw[id].ascendancyName === undefined && raw[id].classesStart === undefined && raw[id].isAscendancyStart !== true;

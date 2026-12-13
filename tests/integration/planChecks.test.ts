@@ -24,6 +24,7 @@ import path from 'path';
 import { performance } from 'perf_hooks';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportDescribe, exportPobData } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { compilePlan, type CompileResult } from '../../src/plan/compiler';
 import { loadConfigBaseline } from '../../src/plan/checks/configBaseline';
@@ -120,21 +121,12 @@ const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'M' });
 const findingsOf = (record: CompileRecord, id: string, check: 'v1' | 'v2', code: string): Finding[] =>
   (record.stages[id][check]?.findings ?? []).filter((f) => f.code === code);
 
-/** Every `var = "<name>"` of the pinned ConfigOptions.lua, plus the quest-reward vars it builds from QuestRewards.lua. */
+/** Every config option var of the pin, the quest-reward ones ConfigOptions builds from QuestRewards.lua among them: the PoB data export's (D-530). */
 function configOptionVars(): Set<string> {
-  const text = fs.readFileSync(path.join(POB_SRC, 'Modules', 'ConfigOptions.lua'), 'utf8');
-  const vars = new Set([...text.matchAll(/\bvar = "([^"]+)"/g)].map((m) => m[1]));
-  const rewards = fs.readFileSync(path.join(POB_SRC, 'Data', 'QuestRewards.lua'), 'utf8');
-  for (const row of rewards.split(/\n\t\},?\n/)) {
-    const get = (k: string) => new RegExp(`\\["${k}"\\] = "([^"]*)"`).exec(row)?.[1];
-    if (/\["useConfig"\] = true/.test(row) && get('Description') !== undefined) {
-      vars.add(`quest${get('Description')}${get('Area')}${get('Info')}`);
-    }
-  }
-  return vars;
+  return new Set(exportPobData().configOptions().map((o) => o.var));
 }
 
-describe('AC-P42 (static, D-230): the committed baseline list', () => {
+exportDescribe('AC-P42 (static, D-230): the committed baseline list', () => {
   it('AC-P42: every option it names is a ConfigOptions var, and every rationale is one non-empty line', () => {
     const vars = configOptionVars();
     expect(vars.has('multiplierCurrentManaPercentage')).toBe(true);

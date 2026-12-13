@@ -17,6 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportPobData } from '../helpers/export';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { EngineKind } from '../../src/engine/session';
 import type { PoBLuaApiClient } from '../../src/pobLuaBridge';
@@ -774,17 +775,15 @@ describe('AC-K35: add_item slot enum (static)', () => {
 // ---------------------------------------------------------------------------------------------------
 // AC-K80 (WU-129, D-463): the path tools from Split Personality's start
 
-const POB_SRC = path.resolve(__dirname, '..', '..', 'vendor', 'PathOfBuilding-PoE2', 'src');
-
 /**
- * Split Personality from the pinned unique data (`Data/Uniques/jewel.lua`), with `variant` (a class name) selected,
- * as PoB writes a unique's variant (`Selected Variant: <n>`).
+ * Split Personality from the pinned unique data (the PoB data export's jewels, D-530), with `variant` (a class name)
+ * selected, as PoB writes a unique's variant (`Selected Variant: <n>`).
  */
 function splitPersonality(variant: string): string {
-  const data = fs.readFileSync(path.join(POB_SRC, 'Data', 'Uniques', 'jewel.lua'), 'utf8');
-  const block = /\[\[\s*Split Personality\n([\s\S]*?)\]\]/.exec(data);
-  expect(block).not.toBeNull();
-  const lines = block![1].split('\n').map((l) => l.trim()).filter(Boolean);
+  const unique = exportPobData().uniques().jewel.find((u) => u.name === 'Split Personality');
+  expect(unique).toBeDefined();
+  // Its text after the name: the base, then the variants and the lines.
+  const lines = unique!.text.split('\n').map((l) => l.trim()).filter(Boolean).slice(1);
   const variants = lines.filter((l) => l.startsWith('Variant: ')).map((l) => l.slice('Variant: '.length));
   const index = variants.indexOf(variant) + 1;
   expect(index).toBeGreaterThan(0);

@@ -28,10 +28,11 @@ import { checkTreeShape } from '../../src/plan/checks/v1';
 import type { StageTrees } from '../../src/engine/schemas';
 import type { Stage } from '../../src/plan/schema';
 import type { CompileRecord, Finding } from '../../src/plan/record';
+import type { ExportTree } from '../../src/services/pobData';
+import { exportTreeAtLoad, treeLinks } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'plans', 'run-a-trees', 'plan.json');
-const TREE_JSON = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData', '0_5', 'tree.json');
 const ENGINE_TIMEOUT = 300_000;
 
 type Json = Record<string, any>;
@@ -45,31 +46,21 @@ const sorted = (xs: Iterable<number>) => [...xs].sort((a, b) => a - b);
 const RUN_A_STAGE_1 = [56651, 35234, 35660, 18548, 28992, 22795, 42781];
 
 // ---------------------------------------------------------------------------------------------------
-// The pinned tree data, read here as plain JSON
+// The pinned tree data: the PoB data export's (D-530), read here as plain JSON
 
-const TREE: Json = JSON.parse(fs.readFileSync(TREE_JSON, 'utf8'));
-const links = new Map<number, Set<number>>();
-for (const [id, node] of Object.entries<Json>(TREE.nodes)) {
-  for (const c of node.connections ?? []) {
-    const [a, b] = [Number(id), Number(c.id)];
-    if (!(String(b) in TREE.nodes)) continue;
-    if (!links.has(a)) links.set(a, new Set());
-    if (!links.has(b)) links.set(b, new Set());
-    links.get(a)!.add(b);
-    links.get(b)!.add(a);
-  }
-}
+const TREE: Json = exportTreeAtLoad('0_5');
+const links = treeLinks(TREE as ExportTree);
 const nodeOf = (id: number): Json => TREE.nodes[String(id)];
 const isStart = (id: number) => nodeOf(id).classesStart !== undefined || nodeOf(id).isAscendancyStart === true;
 const classStart = (name: string): number =>
-  Number(Object.entries<Json>(TREE.nodes).find(([, n]) => (n.classesStart ?? []).includes(name))![0]);
+  Number(Object.entries<Json>(TREE.nodes).find(([, n]) => (n.classesStart ?? []).includes(name))?.[0]);
 const mainLinks = (id: number) => sorted([...links.get(id)!].filter((o) => !isStart(o) && nodeOf(o).ascendancyName === undefined));
 
 const RANGER_START = classStart('Ranger');
 const SORCERESS_START = classStart('Sorceress');
 const PATH_OF_THE_SORCERESS = 12795;
 const PATHFINDER_START = Number(
-  Object.entries<Json>(TREE.nodes).find(([, n]) => n.isAscendancyStart === true && n.ascendancyName === 'Pathfinder')![0],
+  Object.entries<Json>(TREE.nodes).find(([, n]) => n.isAscendancyStart === true && n.ascendancyName === 'Pathfinder')?.[0],
 );
 
 /** The components of `ids` over the tree's links, start nodes joining nothing; each sorted. */

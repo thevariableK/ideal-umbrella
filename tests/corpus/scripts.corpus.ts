@@ -6,8 +6,11 @@
  * - `rules-index.mjs candidates --json`: the candidates from the pinned PoB, booted headless;
  * - `check-run.mjs`'s base and unique rules: PoB's item data they read (`pobItemData`: each base's type and hands, each
  *   unique's socket count, the uniques that drop corrupted);
- * - `overlay.mjs`: the pin's rune lines (`pinRunesFromVendor`), and the statOrder of every line of the committed
- *   sidecars (`statOrderOf`).
+ * - `overlay.mjs`: the pin's rune lines, and the statOrder of every line of the committed sidecars (`statOrderOf`).
+ *
+ * Since WU-172 (D-530) the scripts read the PoB data export, not PoB's source: the rune lines come from
+ * `pinRunesFromExport`. The recorded calls keep their keys (`pinRunesFromVendor`, the fixture `vendor/PathOfBuilding-PoE2`),
+ * so the corpus compares the moved readers with the replies captured before the move.
  */
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -15,13 +18,14 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { afterAll, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
-import { POB_SRC, REPO, Recorder } from './harness';
+import { REPO, Recorder } from './harness';
 
 const LEAGUE = path.join(REPO, 'data', 'league');
 const DIGEST = path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'league-digest.mjs');
 const RULES_INDEX = path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'rules-index.mjs');
 const CHECK_RUN = path.join(REPO, 'skills', 'build-guide', 'scripts', 'check-run.mjs');
 const OVERLAY = path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs');
+const POB_DATA = path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'pob-data.mjs');
 
 const rec = new Recorder('scripts');
 /** The child's environment: the path to node and LuaJIT, the system root, nothing of the user's. */
@@ -97,17 +101,19 @@ console.log(JSON.stringify({ bases: sorted(d.bases), uniqueSockets: sorted(d.uni
   it("overlay.mjs: the pin's rune lines, and the statOrder of every committed sidecar line", () => {
     const cwd = rec.tmp('corpus-overlay-');
     const runes = evalModule(
-      `${imp(OVERLAY, 'pinRunesFromVendor')}
-const r = pinRunesFromVendor(${JSON.stringify(POB_SRC)});
+      `${imp(OVERLAY, 'pinRunesFromExport')}
+${imp(POB_DATA, 'openExport')}
+const r = pinRunesFromExport(openExport());
 console.log(JSON.stringify({ max: r.max, orders: Object.fromEntries([...r.orders].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), names: [...r.names].sort() }));`,
       cwd,
     );
     rec.add('overlay', { tool: 'overlay.mjs', args: ['pinRunesFromVendor'], fixture: 'vendor/PathOfBuilding-PoE2' }, runes);
     for (const sidecar of fs.readdirSync(LEAGUE).filter((f) => f.endsWith('.overlay.json')).sort()) {
       const orders = evalModule(
-        `${imp(OVERLAY, 'pinRunesFromVendor, statOrderOf')}
+        `${imp(OVERLAY, 'pinRunesFromExport, statOrderOf')}
+${imp(POB_DATA, 'openExport')}
 import fs from 'node:fs';
-const pin = pinRunesFromVendor(${JSON.stringify(POB_SRC)});
+const pin = pinRunesFromExport(openExport());
 const sc = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(LEAGUE, sidecar))}, 'utf8'));
 const out = [];
 for (const s of sc.socketables ?? []) for (const slot of s.slots ?? []) for (const line of slot.lines ?? []) out.push({ name: s.name, label: slot.label, line, statOrder: statOrderOf(line.replace(/^Bonded: /, ''), pin) });

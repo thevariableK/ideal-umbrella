@@ -12,6 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import { describe, expect, it } from '@jest/globals';
+import { exportIt, exportPobData } from '../helpers/export';
 import { EXCHANGE_CATEGORIES, LINEAGE_SUPPORT_GEMS, UNIQUES_NAMED_LIKE_EXCHANGE_ITEMS, exchangeKindOf, foldName } from '../../src/trade/exchange';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -30,39 +31,32 @@ function pobData(file: string): string {
   return fs.readFileSync(path.join(POB_DATA, file), 'utf8');
 }
 
-/** `ModRunes.lua`: each top-level entry's name and the `type` of its first slot. */
+/** The socketables PoB knows (the PoB data export's, D-530): each one's name and the `type` of its first slot. */
 function socketables(): Array<{ name: string; type: string }> {
+  const { socketables: all, order } = exportPobData().socketables();
   const out: Array<{ name: string; type: string }> = [];
-  let name: string | null = null;
-  for (const line of pobData('ModRunes.lua').split('\n')) {
-    const top = /^\t\["(.+)"\] = \{$/.exec(line);
-    if (top) name = top[1];
-    const type = /^\t+type = "(\w+)",$/.exec(line);
-    if (type && name) {
-      out.push({ name, type: type[1] });
-      name = null;
-    }
+  const seen = new Set<string>();
+  for (const [name, slot] of order) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const type = all[name]?.[slot]?.type;
+    if (typeof type === 'string') out.push({ name, type });
   }
   return out;
 }
 
-/** `Gems.lua`: each gem's name and whether its tags have `lineage = true`. */
+/** The gems PoB knows (the export's): each gem's name and whether its tags have `lineage`. */
 function gems(): Array<{ name: string; lineage: boolean }> {
-  const out: Array<{ name: string; lineage: boolean }> = [];
-  for (const entry of pobData('Gems.lua').split(/\n\t\["/).slice(1)) {
-    const name = /\n\t\tname = "([^"]+)",/.exec(entry)?.[1];
-    if (name) out.push({ name, lineage: /\n\t\t\tlineage = true,/.test(entry) });
-  }
-  return out;
+  return Object.values(exportPobData().gems())
+    .filter((g) => typeof g.name === 'string')
+    .map((g) => ({ name: g.name as string, lineage: (g.tags as Record<string, boolean> | undefined)?.lineage === true }));
 }
 
-/** The unique names of `Uniques/*.lua`: the first line of each `[[ … ]]` block. */
+/** The unique names of the item types' files (the export's; PoB's Special kinds left out). */
 function uniques(): string[] {
-  const dir = path.join(POB_DATA, 'Uniques');
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.lua'))
-    .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/\[\[\r?\n([^\r\n]+)/g)].map((m) => m[1].trim()));
+  return Object.entries(exportPobData().uniques())
+    .filter(([kind]) => !['generated', 'race', 'new'].includes(kind))
+    .flatMap(([, list]) => list.map((u) => String(u.name ?? '').trim()));
 }
 
 const categoryOf = (name: string) => exchangeKindOf(name)?.category ?? null;
@@ -87,7 +81,7 @@ describe("D-444: an exchange item's category, by its name", () => {
     expect(categoryOf('Wolf Idol')).toBe('Idols');
   });
 
-  it("every socketable PoB knows takes its type's category (ModRunes.lua: runes, soul cores, idols, abyssal eyes, congealed mist)", () => {
+  exportIt("every socketable PoB knows takes its type's category (ModRunes.lua: runes, soul cores, idols, abyssal eyes, congealed mist)", () => {
     const byType: Record<string, string> = { Rune: 'Runes', SoulCore: 'SoulCores', CongealedMist: 'SoulCores', Idol: 'Idols', AbyssalEye: 'Abyss' };
     const all = socketables();
     expect(new Set(all.map((s) => s.type))).toEqual(new Set(Object.keys(byType)));
@@ -105,7 +99,7 @@ describe("D-444: an exchange item's category, by its name", () => {
     expect(essences.filter((n) => categoryOf(n) !== 'Essences')).toEqual([]);
   });
 
-  it("the lineage support gems are Gems.lua's lineage gems and the two poe.ninja lists that the pin leaves untagged, matched with poe.ninja's accents too", () => {
+  exportIt("the lineage support gems are Gems.lua's lineage gems and the two poe.ninja lists that the pin leaves untagged, matched with poe.ninja's accents too", () => {
     const all = gems();
     const lineage = all.filter((g) => g.lineage).map((g) => g.name);
     expect(lineage.length).toBeGreaterThan(50);
@@ -119,7 +113,7 @@ describe("D-444: an exchange item's category, by its name", () => {
     expect(foldName('Oisín’s Oath')).toBe(foldName("Oisin's Oath"));
   });
 
-  it('no unique and no other gem PoB knows is an exchange item: they go to the trade site', () => {
+  exportIt('no unique and no other gem PoB knows is an exchange item: they go to the trade site', () => {
     const names = uniques();
     expect(names.length).toBeGreaterThan(400);
     expect(names.filter((n) => categoryOf(n) !== null).map((n) => `${n} → ${categoryOf(n)}`)).toEqual([]);
@@ -133,12 +127,8 @@ describe("D-444: an exchange item's category, by its name", () => {
     for (const name of ['Darkness Enthroned', 'Deathblow', 'Ruby Ring', 'x', '', 'Liquid Envy Ring']) expect({ name, category: categoryOf(name) }).toEqual({ name, category: null });
   });
 
-  it('no gear base PoB knows is an exchange item (Data/Bases/*.lua: Carved Greaves and Carved Targe included)', () => {
-    const dir = path.join(POB_DATA, 'Bases');
-    const bases = fs
-      .readdirSync(dir)
-      .filter((f) => f.endsWith('.lua'))
-      .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^itemBases\["([^"]+)"\] = \{/gm)].map((m) => m[1]));
+  exportIt('no gear base PoB knows is an exchange item (Data/Bases/*.lua: Carved Greaves and Carved Targe included)', () => {
+    const bases = Object.keys(exportPobData().bases().byName);
     expect(bases.length).toBeGreaterThan(500);
     expect(bases).toEqual(expect.arrayContaining(['Carved Greaves', 'Carved Targe']));
     expect(bases.filter((n) => categoryOf(n) !== null).map((n) => `${n} → ${categoryOf(n)}`)).toEqual([]);

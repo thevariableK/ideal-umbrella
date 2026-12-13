@@ -22,11 +22,11 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportSection } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
 
 const REPO = path.resolve(__dirname, '..', '..');
-const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 const PLANS = path.join(REPO, 'tests', 'fixtures', 'plans');
 const BUILDS = path.join(REPO, 'tests', 'fixtures', 'builds');
 const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
@@ -34,10 +34,14 @@ const ENGINE_TIMEOUT = 240_000;
 
 type Json = Record<string, any>;
 
-/** The pin's tree versions, oldest first, and its latest (GameVersions.lua). */
+/** The pin's tree versions, oldest first, and its latest (the PoB data export's meta, D-530; none without it). */
 function servedVersions(): { served: string[]; latest: string } {
-  const text = fs.readFileSync(path.join(POB_SRC, 'GameVersions.lua'), 'utf8');
-  const served = [.../treeVersionList = \{([^}]*)\}/.exec(text)![1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  let served: string[] = [];
+  try {
+    served = exportSection<{ treeVersionList: string[] }>('meta').treeVersionList;
+  } catch {
+    served = [];
+  }
   return { served, latest: served[served.length - 1] };
 }
 const { served: SERVED, latest: LATEST } = servedVersions();

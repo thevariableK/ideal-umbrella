@@ -166,10 +166,16 @@ describe('the sections a tool needs', () => {
     expect(failedSectionsFor('plan_from_build', report)).toEqual(['tree-0_4', 'bases', 'skills', 'uniques', 'config-options']);
     expect(failedSectionsFor('list_builds', report)).toEqual([]);
   });
-  it("list D-530's readers: the tree tools and the file reader", () => {
-    expect(Object.keys(EXPORT_READERS).sort()).toEqual(
-      ['analyze_build', 'compare_trees', 'find_path_to_node', 'get_nearby_nodes', 'plan_from_build', 'search_tree_nodes'].sort(),
-    );
+  it("list D-530's readers: the tree tools, the file reader and compile_plan's read-back labels, each with its sections", () => {
+    expect(EXPORT_READERS).toEqual({
+      search_tree_nodes: ['meta', 'tree-*'],
+      find_path_to_node: ['meta', 'tree-*'],
+      get_nearby_nodes: ['meta', 'tree-*'],
+      compare_trees: ['meta', 'tree-*'],
+      analyze_build: ['meta', 'tree-*'],
+      plan_from_build: ['meta', 'tree-*', 'bases', 'gems', 'skills', 'uniques', 'config-options'],
+      compile_plan: ['meta', 'tree-*', 'config-options'],
+    });
   });
 });
 

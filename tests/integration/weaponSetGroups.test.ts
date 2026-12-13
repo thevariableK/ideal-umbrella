@@ -36,6 +36,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportPobData } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
 
@@ -52,25 +53,17 @@ const close = (a: unknown, b: unknown) =>
   typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
 
 /**
- * The pin's gems one of whose granted effects has PoB's Travel skill type, read from the data files (not from the
- * engine): the first (`grantedEffectId`) and each additional one (`additionalGrantedEffectId<n>`).
+ * The pin's gems one of whose granted effects has PoB's Travel skill type, read from the PoB data export (D-530; not
+ * from the engine): the first (`grantedEffectId`) and each additional one (`additionalGrantedEffectId<n>`).
  */
 function travelGems(): string[] {
-  const travel = new Set<string>();
-  const dir = path.join(POB_SRC, 'Data', 'Skills');
-  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.lua'))) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    for (const m of text.matchAll(/^skills\["([^"]+)"\] = \{([\s\S]*?)^\}/gm)) {
-      const types = /^\tskillTypes = \{([^\n]*)\}/m.exec(m[2]);
-      if (types && types[1].includes('[SkillType.Travel]')) travel.add(m[1]);
-    }
-  }
-  const gems = fs.readFileSync(path.join(POB_SRC, 'Data', 'Gems.lua'), 'utf8');
+  const data = exportPobData();
+  const travel = new Set(Object.values(data.skills()).filter((s) => ((s.skillTypes as string[] | undefined) ?? []).includes('Travel')).map((s) => s.id));
   const names: string[] = [];
-  for (const m of gems.matchAll(/^\t\["Metadata\/Items\/Gems\/[^"]+"\] = \{([\s\S]*?)^\t\},/gm)) {
-    const ids = [...m[1].matchAll(/\b(?:grantedEffectId|additionalGrantedEffectId\d+) = "([^"]+)"/g)].map((x) => x[1]);
-    const name = /\n\t\tname = "([^"]+)"/.exec(m[1]);
-    if (name && ids.some((id) => travel.has(id))) names.push(name[1]);
+  for (const [key, gem] of Object.entries(data.gems())) {
+    if (!key.startsWith('Metadata/Items/Gems/') || typeof gem.name !== 'string') continue;
+    const ids = Object.entries(gem).filter(([k]) => /^(?:grantedEffectId|additionalGrantedEffectId\d+)$/.test(k)).map(([, v]) => String(v));
+    if (ids.some((id) => travel.has(id))) names.push(gem.name);
   }
   return names.sort();
 }

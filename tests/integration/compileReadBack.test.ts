@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportDescribe, exportTreeAtLoad } from '../helpers/export';
 import { startSessionFixture, writeBuild, type SessionFixture } from '../helpers/engineSession';
 import { engineKindFor } from '../../src/server/toolRouter';
 import { WRITE_LEDGER_FILE } from '../../src/plan/writeLedger';
@@ -26,9 +27,8 @@ const FIXTURES = path.join(REPO, 'tests', 'fixtures', 'plans');
 const BASE_XML = fs.readFileSync(path.join(FIXTURES, 'm27-wu138', 'readback-base.xml'), 'utf8');
 const TWO_STAGE = path.join(FIXTURES, 'two-stage', 'plan.json');
 const ENDGAME = path.join(FIXTURES, 'clear-group-granted', 'plan.json');
-const TREE = JSON.parse(fs.readFileSync(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData', '0_5', 'tree.json'), 'utf8')) as {
-  nodes: Record<string, { name?: string; ascendancyName?: string }>;
-};
+/** The pinned 0_5 tree, from the PoB data export (D-530). */
+const TREE = exportTreeAtLoad('0_5');
 const ENGINE_TIMEOUT = 240_000;
 const LOADOUT_1 = 'Act 1 Clearfell (L5) {1}';
 const LOADOUT_2 = 'Act 1 Ogham Manor (L14) {2}';
@@ -83,7 +83,8 @@ function edited(xml: string): string {
   return out;
 }
 
-describe('AC-K83: compile_plan read_back and adopt (D-479) on a draft the server wrote, with a hand-written measure-only compile', () => {
+// D-530: the read-back names nodes from the PoB data export's tree.
+exportDescribe('AC-K83: compile_plan read_back and adopt (D-479) on a draft the server wrote, with a hand-written measure-only compile', () => {
   let f: SessionFixture;
   const h = helpers(() => f);
   const events: EngineEvent[] = [];

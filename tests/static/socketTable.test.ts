@@ -17,10 +17,10 @@ import { afterEach, describe, expect, it } from '@jest/globals';
 import { DATA_FOLDERS, loadReferenceData } from '../../src/plan/referenceData';
 import { validatePlan } from '../../src/plan/schema';
 import { SOCKET_TABLE, socketFactOf } from '../../src/plan/checks/v1';
+import { exportIt, exportPobData } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const DATA = path.join(REPO, 'data');
-const BASES = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Data', 'Bases');
 const ref = loadReferenceData(DATA);
 
 interface Base {
@@ -32,22 +32,22 @@ interface Base {
   hands?: number;
 }
 
-/** Every base of the pinned `Data/Bases/*.lua`: its name, type, subType, socketLimit and hands (its onehand or twohand tag). */
+/**
+ * Every base definition PoB loads (the PoB data export's, D-530): its name, file (`Data/Bases/<file>.lua`), type,
+ * subType, socketLimit and hands (its onehand or twohand tag). Read once, when a test first asks.
+ */
+let basesRead: Base[] | undefined;
 function pinnedBases(): Base[] {
+  if (basesRead) return basesRead;
   const out: Base[] = [];
-  for (const file of fs.readdirSync(BASES).filter((n) => n.endsWith('.lua')).sort()) {
-    const text = fs.readFileSync(path.join(BASES, file), 'utf8');
-    for (const block of text.split(/^itemBases\[/m).slice(1)) {
-      const name = /^"([^"]+)"\]/.exec(block)![1];
-      const type = /^\ttype = "([^"]+)",$/m.exec(block)?.[1];
-      if (type === undefined) continue;
-      const subType = /^\tsubType = "([^"]+)",$/m.exec(block)?.[1];
-      const limit = /^\tsocketLimit = (\d+),$/m.exec(block)?.[1];
-      const tags = /^\ttags = \{([^}]*)\},$/m.exec(block)?.[1] ?? '';
-      const hands = /\btwohand = true\b/.test(tags) ? 2 : /\bonehand = true\b/.test(tags) ? 1 : undefined;
-      out.push({ name, file, type, ...(subType ? { subType } : {}), ...(limit ? { socketLimit: Number(limit) } : {}), ...(hands ? { hands } : {}) });
-    }
+  for (const b of Object.values(exportPobData().bases().byKey)) {
+    if (typeof b.type !== 'string') continue;
+    const tags = b.tags ?? {};
+    const hands = tags.twohand === true ? 2 : tags.onehand === true ? 1 : undefined;
+    const limit = typeof b.socketLimit === 'number' ? b.socketLimit : undefined;
+    out.push({ name: b.name, file: `${b.file}.lua`, type: b.type, ...(b.subType ? { subType: b.subType } : {}), ...(limit !== undefined ? { socketLimit: limit } : {}), ...(hands ? { hands } : {}) });
   }
+  basesRead = out;
   return out;
 }
 
@@ -58,7 +58,6 @@ const tableValue = (fact: string): number => {
 };
 
 describe('WU-137: the socket table (data/items/sockets.json, C-35; AC-P93)', () => {
-  const bases = pinnedBases();
 
   it('AC-P93: it loads through referenceData.ts as a C-35 fact file: one judgment source citing the user\'s ruling, every fact sourced', () => {
     expect(DATA_FOLDERS).toContain('items');
@@ -99,14 +98,16 @@ describe('WU-137: the socket table (data/items/sockets.json, C-35; AC-P93)', () 
     expect(bad.ok ? [] : bad.errors.map((e) => e.path)).toEqual(['stages[0].claims[0].source']);
   });
 
-  it('the base parser reads the pin (self-check)', () => {
+  exportIt('the base parser reads the pin (self-check)', () => {
+    const bases = pinnedBases();
     expect(bases.length).toBeGreaterThan(1000);
     expect(bases.find((b) => b.name === 'Vile Robe')).toEqual({ name: 'Vile Robe', file: 'body.lua', type: 'Body Armour', subType: 'Energy Shield', socketLimit: 4 });
     expect(bases.find((b) => b.name === 'Wooden Club')).toMatchObject({ type: 'One Hand Mace', socketLimit: 3, hands: 1 });
     expect(bases.find((b) => b.name === 'Slim Mace')).toMatchObject({ socketLimit: 3, hands: 1 });
   });
 
-  it("AC-P93: PoB's socketLimit − 2 equals the table's count on every armour and weapon base, each base read through V1's own mapping", () => {
+  exportIt("AC-P93: PoB's socketLimit − 2 equals the table's count on every armour and weapon base, each base read through V1's own mapping", () => {
+    const bases = pinnedBases();
     const limited = bases.filter((b) => b.socketLimit !== undefined);
     expect(limited.length).toBeGreaterThan(1000);
     const wrong = limited.flatMap((b) => {
@@ -123,7 +124,8 @@ describe('WU-137: the socket table (data/items/sockets.json, C-35; AC-P93)', () 
     }
   });
 
-  it('AC-P93: Corona Amulet, Grasping Ring and Stalking Belt (PoB gives no ceiling) are at 1; other amulets, rings, belts and quivers at 0', () => {
+  exportIt('AC-P93: Corona Amulet, Grasping Ring and Stalking Belt (PoB gives no ceiling) are at 1; other amulets, rings, belts and quivers at 0', () => {
+    const bases = pinnedBases();
     for (const [name, type, fact] of [
       ['Corona Amulet', 'Amulet', 'sockets.corona-amulet'],
       ['Grasping Ring', 'Ring', 'sockets.grasping-ring'],

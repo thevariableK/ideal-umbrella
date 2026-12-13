@@ -12,6 +12,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { exportIt, exportSection } from '../helpers/export';
 import ts from 'typescript';
 import { describe, expect, it } from '@jest/globals';
 import { loadReferenceData, type FactValue } from '../../src/plan/referenceData';
@@ -22,12 +23,15 @@ const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 const GROUNDING = path.join(REPO, 'docs', 'design', 'grounding', '2026-10-07-external-game-data.md');
 const ref = loadReferenceData(path.join(REPO, 'data'));
 
-/** One table line of the pinned Misc.lua: `data.<name> = { v1, v2, ..., }`, as numbers. */
-function miscTable(line: number, name: string): number[] {
-  const text = fs.readFileSync(path.join(POB_SRC, 'Data', 'Misc.lua'), 'utf8').split('\n')[line - 1];
-  const m = new RegExp(`^data\\.${name} = \\{ (.*?),? \\}\\s*$`).exec(text);
-  if (!m) throw new Error(`Misc.lua:${line} isn't data.${name}`);
-  return m[1].split(',').map((s) => Number(s.trim()));
+/** A monster table of the pin, as PoB loads it: the PoB data export's misc tables (D-530). */
+function miscTable(name: string): number[] {
+  return exportSection<{ tables: Record<string, number[]> }>('misc').tables[name];
+}
+
+/** The citation's anchor: line `line` of the pinned Misc.lua defines `data.<name>`. */
+function miscLineNames(line: number, name: string): boolean {
+  const text = fs.readFileSync(path.join(POB_SRC, 'Data', 'Misc.lua'), 'utf8').split('\n')[line - 1] ?? '';
+  return new RegExp(`^data\\.${name} = \\{`).test(text);
 }
 
 /** Every string/template literal in a TypeScript file (the PoE1-cruft scan's extraction). */
@@ -119,13 +123,19 @@ describe('AC-P14 (WU-39): the E1 monster tables are the pin\'s, and pob-data ref
     ['life.by-level', 7, 'monsterLifeTable'],
     ['damage.by-level', 9, 'monsterDamageTable'],
   ];
-  it.each(tables)('AC-P14: %s equals Data/Misc.lua:%i (data.%s) at all 100 levels', (id, line, name) => {
-    const table = miscTable(line, name);
-    expect(table).toHaveLength(100);
-    expect(table.every(Number.isFinite)).toBe(true);
+  it.each(tables)('AC-P14: %s cites Data/Misc.lua:%i, the line of data.%s', (id, line, name) => {
     const fact = monsters.facts[id];
-    expect(fact.value).toEqual(Object.fromEntries(table.map((v, i) => [String(i + 1), v])));
     expect(monsters.sources.find((s) => s.id === fact.source)).toMatchObject({ kind: 'pob-data', ref: `Data/Misc.lua:${line}` });
+    expect({ line, names: miscLineNames(line, name) }).toEqual({ line, names: true });
+  });
+
+  exportIt("AC-P14: each table equals the pin's (the PoB data export's misc tables, D-530) at all 100 levels", () => {
+    for (const [id, , name] of tables) {
+      const table = miscTable(name);
+      expect(table).toHaveLength(100);
+      expect(table.every(Number.isFinite)).toBe(true);
+      expect({ id, value: monsters.facts[id].value }).toEqual({ id, value: Object.fromEntries(table.map((v, i) => [String(i + 1), v])) });
+    }
   });
 
   it('AC-P14: every pob-data source ref names a file that exists in the pinned vendor/ tree, and lines inside it', () => {

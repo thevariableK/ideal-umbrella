@@ -11,6 +11,7 @@ import path from 'path';
 import { describe, expect, it } from '@jest/globals';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import { planSchema } from '../../src/plan/schema';
+import { exportIt, exportTree } from '../helpers/export';
 
 const REFERENCE = path.resolve(__dirname, '..', '..', 'docs', 'build-guide', 'plan-reference.md');
 
@@ -84,9 +85,12 @@ describe('AC-P9 (WU-38): plan-reference.md documents every schema field', () => 
     const text = fs.readFileSync(REFERENCE, 'utf8');
     expect(text).not.toMatch(/Legacy of /);
     expect(text).not.toContain('Raven-Touched Shard');
-    // The culling example is a notable of the pinned tree whose line gives Culling Strike.
-    const tree = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', '..', 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData', '0_5', 'tree.json'), 'utf8'));
-    const node = tree.nodes['56997'];
+  });
+
+  exportIt('AC-P89 (WU-128, amendment 13 §6): the culling example is a notable of the pinned tree whose line gives Culling Strike', () => {
+    const text = fs.readFileSync(REFERENCE, 'utf8');
+    // The pinned tree from the PoB data export (D-530).
+    const node = exportTree('0_5').nodes['56997'];
     expect(node.stats).toEqual(['Hits that Heavy Stun Enemies have Culling Strike']);
     expect(text).toContain(`"cull": "${node.name} (56997): Detonate Dead's hits that Heavy Stun cull"`);
   });

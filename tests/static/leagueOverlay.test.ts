@@ -10,7 +10,8 @@
  * - bootstrap step 5e follows 5d and reads `API/Overlay.lua` in a pcall; `guide_run`'s description names the league
  *   folder; W1 states the mark's wording; the upgrade script's reflag step lists the retired overlay entries.
  */
-import { describe, it, expect } from '@jest/globals';
+import { beforeAll, describe, it, expect } from '@jest/globals';
+import { exportDescribe, exportPobData } from '../helpers/export';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -21,20 +22,11 @@ const read = (...p: string[]) => fs.readFileSync(path.join(REPO, ...p), 'utf8');
 const folded = (t: string) => t.replace(/\s+/g, ' ');
 const SLOTS = JSON.parse(read('data', 'league', 'rune-slots.json')).labels as Record<string, string[]>;
 
-/** Data/ModRunes.lua: name → key → its lines. */
+/** The pin's socketables (the PoB data export's, D-530; Data/ModRunes.lua as PoB loads it): name → key → its lines. */
 function pinRunes(): Map<string, Map<string, string[]>> {
   const out = new Map<string, Map<string, string[]>>();
-  let entry: Map<string, string[]> | null = null;
-  let lines: string[] | null = null;
-  for (const raw of read('vendor', 'PathOfBuilding-PoE2', 'src', 'Data', 'ModRunes.lua').split(/\r?\n/)) {
-    let m: RegExpExecArray | null;
-    if ((m = /^\t\["((?:[^"\\]|\\.)*)"\] = \{$/.exec(raw))) {
-      entry = new Map();
-      out.set(m[1], entry);
-    } else if ((m = /^\t\t\["([^"]+)"\] = \{$/.exec(raw)) && entry) {
-      lines = [];
-      entry.set(m[1], lines);
-    } else if ((m = /^\t\t\t\t"((?:[^"\\]|\\.)*)",$/.exec(raw)) && lines) lines.push(m[1]);
+  for (const [name, slots] of Object.entries(exportPobData().socketables().socketables)) {
+    out.set(name, new Map(Object.entries(slots).map(([key, entry]) => [key, [...entry.lines]])));
   }
   return out;
 }
@@ -65,21 +57,17 @@ function corpus(): Map<string, { text: string; bonded: boolean }[]> {
   return out;
 }
 
-describe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the pinned corpus', () => {
-  const pin = pinRunes();
+exportDescribe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the pinned corpus', () => {
+  let pin: Map<string, Map<string, string[]>>;
   const socketables = corpus();
+  beforeAll(() => {
+    pin = pinRunes();
+  });
 
   it("the sidecar's type rule gives PoB's own type for every socketable Data/ModRunes.lua defines", () => {
     const types = new Map<string, Set<string>>();
-    let name: string | null = null;
-    for (const raw of read('vendor', 'PathOfBuilding-PoE2', 'src', 'Data', 'ModRunes.lua').split(/\r?\n/)) {
-      const n = /^\t\["((?:[^"\\]|\\.)*)"\] = \{$/.exec(raw);
-      if (n) {
-        name = n[1].replace(/\\(.)/g, '$1');
-        types.set(name, new Set());
-      }
-      const t = /^\t\t\t\ttype = "([^"]+)",$/.exec(raw);
-      if (t && name !== null) types.get(name)!.add(t[1]);
+    for (const [name, slots] of Object.entries(exportPobData().socketables().socketables)) {
+      types.set(name, new Set(Object.values(slots).map((entry) => String(entry.type))));
     }
     expect(types.size).toBe(287);
     for (const [n, ts] of types) expect({ n, types: [...ts].length }).toEqual({ n, types: 1 });

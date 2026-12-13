@@ -4,7 +4,7 @@
  * In process and engine-required, with no build loaded: the server starts over an empty builds folder and no test
  * loads one, so every call runs on the engine's own new build. Expected values come from PoB and the pinned tree,
  * never from the tool's earlier output:
- * - the tree distance: the pinned `TreeData/<version>/tree.json` read here (its `classesStart` names the starts), and
+ * - the tree distance: the pinned tree from the PoB data export (`tests/helpers/export.ts`, D-530; its `classesStart` names the starts), and
  *   `TreeService.findShortestPaths` with the start (or node) as the only allocated node, as C-43a defines it; "today's
  *   output" is the `search_nodes` action's reply rendered in the format the tool had before C-43a;
  * - gem levels: `__test_eval` reads `grantedEffect.levels[n]` and `data.costs` (PoB's resource strings and divisors);
@@ -16,6 +16,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportPobData, exportTree } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { TreeService } from '../../src/services/treeService';
 import type { BuildService } from '../../src/services/buildService';
@@ -24,7 +25,6 @@ import { renderHit } from '../../src/handlers/lookupHandlers';
 
 const ENGINE_TIMEOUT = 240_000;
 const REPO = path.resolve(__dirname, '..', '..');
-const TREE_DATA = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData');
 
 /** One hit of a `search_tree_nodes` text: its id, whether it names an ascendancy, and its distance line. */
 interface Hit {
@@ -119,12 +119,12 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
 
   beforeAll(async () => {
     f = await startSessionFixture({ testActions: true, files: {} });
-    treeService = new TreeService({} as BuildService, {});
+    treeService = new TreeService({} as BuildService, exportPobData());
     // The engine's tree, read with no build loaded (the builds folder is empty, and nothing loads one): its new
     // build's tree version.
     treeVersion = await luaQuery<string>('return build.spec.treeVersion');
     expect(f.session.loaded?.path ?? null).toBeNull();
-    rawTree = JSON.parse(fs.readFileSync(path.join(TREE_DATA, treeVersion, 'tree.json'), 'utf8'));
+    rawTree = exportTree(treeVersion);
   }, ENGINE_TIMEOUT);
 
   afterAll(async () => {

@@ -9,6 +9,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { exportIt, exportPobData } from '../helpers/export';
 import { describe, expect, it } from '@jest/globals';
 import { checkV1, SKILL_SLOT_REMEDY, SKILL_SLOTS_WARNING } from '../../src/plan/checks/v1';
 import { loadReferenceData } from '../../src/plan/referenceData';
@@ -63,11 +64,11 @@ describe('AC-W82 (WU-103): V1 reports PoB\'s skill-slot warning as `skill-slots`
     expect(SKILL_SLOTS_WARNING.test('You have too many passive points allocated')).toBe(false);
   });
 
-  it("names the Unset Ring by its implicit, the pin's line", () => {
-    const ring = fs.readFileSync(path.join(POB_SRC, 'Data', 'Bases', 'ring.lua'), 'utf8');
-    const base = /itemBases\["Unset Ring"\] = \{[\s\S]*?implicit = "([^"]+)"/.exec(ring);
-    expect(base?.[1]).toBe('Grants 1 additional Skill Slot');
-    expect(SKILL_SLOT_REMEDY).toBe(`an Unset Ring ("${base![1]}")`);
+  exportIt("names the Unset Ring by its implicit, the pin's line (the PoB data export's base, D-530)", () => {
+    const bases = exportPobData().bases();
+    const base = [bases.byKey[bases.byName['Unset Ring'].slice(-1)[0]].implicit];
+    expect(base[0]).toBe('Grants 1 additional Skill Slot');
+    expect(SKILL_SLOT_REMEDY).toBe(`an Unset Ring ("${base[0]}")`);
   });
 
   it('gives the line the code `skill-slots`, with PoB\'s counts and the Unset Ring as the remedy; the line stays kept', () => {

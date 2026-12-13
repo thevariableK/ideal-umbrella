@@ -12,6 +12,7 @@
 import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { exportIt, exportPobData } from '../helpers/export';
 import { DEFAULT_MAX_WAIT_MS } from '../../src/trade/rateLimiter';
 import { SEARCH_MAX_WAIT_MS } from '../../src/trade/findUpgrades';
 
@@ -206,7 +207,6 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     cited(102, ':113');
     expect(lines('Data/Uniques/jewel.lua', 98, 99)).toBe('Heroic Tragedy\nTimeless Jewel');
     expect(lines('Data/Uniques/jewel.lua', 113, 114)).toBe('Undying Hate\nTimeless Jewel');
-    expect(read(path.join(PIN_SRC, 'Data', 'Uniques', 'jewel.lua')).match(/^Timeless Jewel$/gm)).toHaveLength(2);
     // What does change: a keystone becomes the conqueror's; Undying Hate's (the Abyssals') small passives give Tribute.
     cited(102, `${SPEC_FILE}:1653-1660`);
     const keystone = lines(SPEC_FILE, 1653, 1660);
@@ -220,6 +220,11 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     expect(smalls).toContain('legionNodes[201] -- abyss_small_tribute');
     expect(lines('Modules/ModParser.lua', 1, 80)).toMatch(/\["kulemak"\]\s*=\s*\{ id = 2, type = "abyss" \}/);
     expect(lines('Data/Uniques/jewel.lua', 113, 130)).toContain('Passives in radius are Conquered by the Abyssals');
+  });
+
+  exportIt("PG-102: the pin's two timeless jewels are the only uniques on the Timeless Jewel base (its uniques from the PoB data export, D-530)", () => {
+    const uniques = Object.values(exportPobData().uniques()).flat();
+    expect(uniques.filter((u) => u.base === 'Timeless Jewel').map((u) => u.name).sort()).toEqual(['Heroic Tragedy', 'Undying Hate']);
   });
 
   it('says where each was seen as amendment 13 gives it', () => {
@@ -326,6 +331,11 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
       for (const c of cites) expect({ cite: c.cite, fromNothing: /fromNothingKeystone/.test(lines(c.file, c.from, c.to)) }).toEqual({ cite: c.cite, fromNothing: true });
     });
 
+    exportIt("the pin's Voices carries three variants' \"Allocates N Sinister Jewel sockets\" lines (its text from the PoB data export, D-530)", () => {
+      const voices = exportPobData().uniques().jewel.find((u) => u.name === 'Voices');
+      expect(voices?.text.match(/^\{variant:\d\}Allocates \d Sinister Jewel sockets$/gm)).toHaveLength(3);
+    });
+
     it("Voices' lines are its own: the line's parse, the Sinister sockets it resolves to, and their allocation while PoB calculates", () => {
       const cites = citesIn(voices!, SPEC_CITE);
       expect(cites.map((c) => `${c.file}:${c.from}-${c.to}`)).toEqual([
@@ -339,9 +349,6 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
       }
       // The jewel's line, as the pin's Voices carries it, parses to a granted passive of Sinister sockets.
       expect(voices).toContain('its line "Allocates N Sinister Jewel sockets" parses to a granted passive');
-      const jewels = read(path.join(PIN_SRC, 'Data', 'Uniques', 'jewel.lua'));
-      const entry = jewels.slice(jewels.indexOf('[[\nVoices\n'), jewels.indexOf(']]', jewels.indexOf('[[\nVoices\n')));
-      expect(entry.match(/^\{variant:\d\}Allocates \d Sinister Jewel sockets$/gm)).toHaveLength(3);
       expect(lines('Modules/ModParser.lua', 5870)).toContain('["allocates (%d+) sinister jewel sockets?"] = function(num) return { mod("GrantedPassive", "LIST", { type = "SinisterJewelSockets", count = num }) } end,');
       // ResolveGrantedPassiveNodes: the first N of the five aliased sockets.
       const resolve = lines('Classes/PassiveSpec.lua', 1067, 1093);

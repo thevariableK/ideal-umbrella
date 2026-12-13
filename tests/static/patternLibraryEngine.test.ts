@@ -31,6 +31,7 @@
 import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { exportIt, exportTree } from '../helpers/export';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FILE = path.join(REPO, 'skills', 'game-knowledge', 'references', 'patterns.md');
@@ -608,17 +609,16 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
       expect(A13).toContain("Lexd's Shield Wall + Rake Bleed Titan");
     });
 
-    it("a keystone that multiplies the build's ailment: Crimson Assault for bleeding, a Damage over time kit line", () => {
+    exportIt("a keystone that multiplies the build's ailment: Crimson Assault for bleeding, a Damage over time kit line", () => {
       expect(pivots).toMatch(/a keystone that multiplies the build's ailment \(Crimson Assault for bleed\)/);
       const kit = h3sUnder(h2('Standard kits')!).find((a) => a.title === 'Damage over time')!;
       const line = bullets(kit.body).find((b) => b.startsWith('- **Keystones:** '))!;
-      const tree = pinLines('TreeData/0_5/tree.lua');
-      const at = tree.findIndex((l) => l.includes('name="Crimson Assault"'));
-      const node = tree.slice(at - 5, at + 12).join('\n');
-      expect(node).toContain('isKeystone=true');
-      const more = /"(\d+)% more Magnitude of Bleeding you inflict"/.exec(node)![1];
-      expect(node).toContain('"Bleeding you inflict is Aggravated"');
-      expect(node).toContain('"Base Bleeding Duration is 1 second"');
+      // The keystone as the pinned tree has it (the PoB data export's, D-530).
+      const node = Object.values(exportTree('0_5').nodes).find((n) => n.name === 'Crimson Assault')!;
+      expect(node.isKeystone).toBe(true);
+      const more = node.stats.map((l) => /^(\d+)% more Magnitude of Bleeding you inflict$/.exec(l)?.[1]).find((x) => x !== undefined)!;
+      expect(node.stats).toContain('Bleeding you inflict is Aggravated');
+      expect(node.stats).toContain('Base Bleeding Duration is 1 second');
       const [, fig] = spec(S2, /Crimson Assault (\d+)%;/, "Crimson Assault's figure");
       expect(line).toBe(`- **Keystones:** one that multiplies the build's ailment: Crimson Assault for bleeding (${more}% more bleeding magnitude, aggravated, a 1-second base duration; pin: \`TreeData/0_5/tree.lua\`); Lexd's Titan's Shield Wall loses ${fig}% without it [amendment-13] §2.`);
     });
@@ -757,11 +757,14 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
     for (const [line, kind] of [[3105, 'Cold'], [3106, 'Fire']] as const) {
       expect(pin('Data/ModCache.lua', line)).toMatch(new RegExp(`^c\\["5% reduced Movement Speed Penalty from using ${kind} Skills while moving"\\]=\\{\\{\\[1\\]=\\{.*name="MovementSpeed",`));
     }
-    const tree = pinLines('TreeData/0_5/tree.lua');
-    for (const [name, kind] of [['Pyromancer', 'Fire'], ['Flurry', 'Cold']]) {
-      const line = tree.findIndex((l) => l.includes(`5% reduced Movement Speed Penalty from using ${kind} Skills while moving`)) + 1;
-      expect({ kind, name: nameAbove('TreeData/0_5/tree.lua', line) }).toEqual({ kind, name });
-    }
     expect(field(e!.body, 'PoB')).toContain('Messages give the regular movement figure, never this one (D-491)');
+  });
+
+  exportIt("the fire- and cold-skill movement lines are Pyromancer's and Flurry's (the pinned tree, from the PoB data export, D-530)", () => {
+    const nodes = Object.values(exportTree('0_5').nodes);
+    for (const [name, kind] of [['Pyromancer', 'Fire'], ['Flurry', 'Cold']]) {
+      const holders = nodes.filter((n) => n.stats.includes(`5% reduced Movement Speed Penalty from using ${kind} Skills while moving`)).map((n) => n.name);
+      expect({ kind, holders }).toEqual({ kind, holders: [name] });
+    }
   });
 });

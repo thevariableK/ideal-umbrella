@@ -16,6 +16,7 @@
 import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { exportIt, exportPobData } from '../helpers/export';
 import { blockProblems, configVar, creates, parseMonsterTable, pobLines, readVocabulary } from '../helpers/monsterTable';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -74,13 +75,14 @@ describe('AC-W72 (WU-86, D-402): the committed monster-modifier table', () => {
     expect(bare).toEqual([]);
   });
 
-  it("every condition row's config option is one the pin's ConfigOptions.lua defines (§4)", () => {
-    const options = fs.readFileSync(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Modules', 'ConfigOptions.lua'), 'utf8');
+  exportIt("every condition row's config option is one the pin's ConfigOptions.lua defines (§4)", () => {
+    // The pin's config options from the PoB data export (D-530).
+    const vars = new Set(exportPobData().configOptions().map((o) => o.var));
     const conditions = table.blocks.filter((b) => b.fields.get('Model') === 'condition');
     expect(conditions.length).toBeGreaterThan(10);
     for (const b of conditions) {
       const v = configVar(b);
-      expect({ name: b.name, defined: v !== null && options.includes(`var = "${v}"`) }).toEqual({ name: b.name, defined: true });
+      expect({ name: b.name, defined: v !== null && vars.has(v) }).toEqual({ name: b.name, defined: true });
     }
   });
 

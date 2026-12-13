@@ -10,6 +10,7 @@
 import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { exportIt, exportPobData } from '../helpers/export';
 import { parseDataFile } from '../../src/plan/referenceData';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -164,16 +165,19 @@ describe('AC-W107 (WU-139): data/items/item-only-skills.json is a C-35 fact file
     }
   });
 
-  it('names skills PoB has, each granted by a unique, keyed by its name', () => {
+  exportIt('names skills PoB has, each granted by a unique, keyed by its name (from the PoB data export, D-530)', () => {
     const parsed = parseDataFile(FILE, text);
     if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
-    const skills = fs.readdirSync(path.join(PIN_SRC, 'Data', 'Skills')).map((f) => read(path.join(PIN_SRC, 'Data', 'Skills', f))).join('\n');
-    const uniques = fs.readdirSync(path.join(PIN_SRC, 'Data', 'Uniques')).filter((f) => f.endsWith('.lua'))
-      .map((f) => read(path.join(PIN_SRC, 'Data', 'Uniques', f))).join('\n');
+    const data = exportPobData();
+    const skills = new Set(Object.values(data.skills()).map((s) => s.name));
+    const uniques = Object.entries(data.uniques())
+      .filter(([kind]) => !['generated', 'race', 'new'].includes(kind))
+      .flatMap(([, list]) => list.map((u) => u.text))
+      .join('\n');
     for (const [id, fact] of Object.entries(parsed.data.facts)) {
       const name = String(fact.value);
       expect({ id, key: id }).toEqual({ id, key: `item-only-skills.${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` });
-      expect({ name, skill: skills.includes(`name = "${name}",`) }).toEqual({ name, skill: true });
+      expect({ name, skill: skills.has(name) }).toEqual({ name, skill: true });
       expect({ name, granted: new RegExp(`^Grants Skill: Level \\(1-20\\) ${name}$`, 'm').test(uniques) }).toEqual({ name, granted: true });
     }
   });

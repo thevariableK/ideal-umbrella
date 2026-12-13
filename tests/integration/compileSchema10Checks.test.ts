@@ -29,6 +29,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportPobData } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord, Finding } from '../../src/plan/record';
 
@@ -40,12 +41,20 @@ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-ex
 const read = (file: string): Json => JSON.parse(fs.readFileSync(file, 'utf8')) as Json;
 const judgment = (r: string) => ({ kind: 'judgment', ref: r, confidence: 'L' });
 
-/** A base's tags from the pinned `Data/Bases/<file>.lua`. */
+/**
+ * A base's tags from the pinned `Data/Bases/<file>.lua`, as PoB loads it (the PoB data export's base, D-530). None
+ * without the export, so the module still loads (its engine tests skip or fail naming the cause).
+ */
 function baseTags(file: string, name: string): Set<string> {
-  const text = fs.readFileSync(path.join(POB, 'Data', 'Bases', `${file}.lua`), 'utf8');
-  const block = text.split(/^itemBases\[/m).find((b) => b.startsWith(`"${name}"]`));
-  if (block === undefined) throw new Error(`no base ${name} in ${file}.lua`);
-  return new Set([.../\ttags = \{([^}]*)\}/.exec(block)![1].matchAll(/(\w+) = true/g)].map((m) => m[1]));
+  let bases;
+  try {
+    bases = exportPobData().bases();
+  } catch {
+    return new Set();
+  }
+  const base = (bases.byName[name] ?? []).map((k) => bases.byKey[k]).find((b) => b.file === file);
+  if (base === undefined) throw new Error(`no base ${name} in ${file}.lua`);
+  return new Set(Object.entries(base.tags ?? {}).filter(([, on]) => on === true).map(([tag]) => tag));
 }
 
 /**
