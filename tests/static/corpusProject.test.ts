@@ -110,8 +110,12 @@ describe('AC-W165: the committed corpus holds the call set', () => {
   });
 
   it('the same read tools over every fixture build, node power with its time apart, the trade queries with their requests, and both saves', () => {
-    const builds = fs.readdirSync(path.join(REPO, 'tests', 'fixtures', 'builds')).filter((f) => f.endsWith('.xml')).sort();
+    // Fixture builds added after the capture: the corpus diff shows their entries as new, and M-31's re-capture (WU-179)
+    // takes them; then this list empties (the check below fails while it names a captured build).
+    const NOT_YET_CAPTURED = ['weapon-set-2.xml'];
+    const builds = fs.readdirSync(path.join(REPO, 'tests', 'fixtures', 'builds')).filter((f) => f.endsWith('.xml') && !NOT_YET_CAPTURED.includes(f)).sort();
     const toolsOn = (b: string) => [...new Set(calls.filter((c) => c.fixture === `builds/${b}`).map((c) => c.tool))].sort();
+    for (const b of NOT_YET_CAPTURED) expect({ b, captured: toolsOn(b) }).toEqual({ b, captured: [] });
     // The listed changes' calls (below) add a path on the golden build that the other builds don't share.
     const golden = toolsOn('grenadator.xml').filter((t) => t !== 'find_path_to_node');
     for (const t of ['analyze_build', 'get_build_stats', 'lua_get_stats', 'get_passive_upgrades', 'get_node_power', 'trade_query_options', 'find_upgrades', 'export_build', 'lua_save_build']) {

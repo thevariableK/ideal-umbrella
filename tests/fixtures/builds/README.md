@@ -146,3 +146,24 @@ differs only in its spec's tree version and nodes:
 |---|---|
 | Effect | On PoB2 `v0.23.1` the tree service serves the build with no version and `tree-3_26.xml` from its newest tree, 0_5, falling back silently, and `analyze_build` asks for `3_26` when a spec names none; the engine refuses to load `tree-3_26.xml` (PoB opens a popup). D-530 and D-531 change these answers (amendment 17 §4's listed changes). |
 | Re-check | On a PoB pin bump: whether the 0_4 tree is still served and node 5101 still absent from the newest tree. |
+
+## `weapon-set-2.xml` (a skill group bound to weapon set 2, D-535)
+
+Written by hand from the game data, not from any player's build, for the compatibility check (amendment 17 §12,
+`scripts/pin-compat.mjs`): a level-40 Witch with no ascendancy, a normal Withered Wand in Weapon 1 and a normal Crude Bow
+in Weapon 1 Swap, and two loadouts on one skill set and one config set:
+
+| Loadout | Item set | Weapon set PoB calculates |
+|---|---|---|
+| `Main {1}` | `Main {1}`, `useSecondWeaponSet="false"` | 1 |
+| `Swap {2}` | `Swap {2}`, `useSecondWeaponSet="true"` | 2 |
+
+The skill set holds an Essence Drain group with no slot and a plain Lightning Arrow group (no `source`) with
+`slot="Weapon 1 Swap"`: bound to weapon set 2, the binding a plain group's `slot` carries on v0.23.1 and loses on v0.25.0
+(D-426, S-6 S1 §3, S-8 K7). The config set has an enemy condition and two custom modifier lines.
+
+| | |
+|---|---|
+| Effect | On PoB2 `v0.23.1` the calculation includes the Lightning Arrow group on `Swap {2}` only; `pin-compat.mjs check` records it per loadout (`includedInCalc`), so a pin that drops the binding is named by fixture and loadout (`tests/integration/pinCompat.test.ts`). |
+| Corpus | Added after the corpus's capture: `tests/static/corpusProject.test.ts` lists it as not yet captured, and M-31's re-capture (WU-179) takes it. |
+| Re-check | On a PoB pin bump: the compatibility check's report on it, and whether the bases and gems are still in the pin. |

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+	<Build level="40" targetVersion="0_1" className="Witch" ascendClassName="None" mainSocketGroup="1" viewMode="TREE" characterLevelAutoMode="false">
+	</Build>
+	<Tree activeSpec="1">
+		<Spec title="Main {1}" classInternalId="1" classId="1" ascendClassId="0" secondaryAscendClassId="nil" masteryEffects="" treeVersion="0_5" nodes="54447,4739,18845,23710">
+		</Spec>
+		<Spec title="Swap {2}" classInternalId="1" classId="1" ascendClassId="0" secondaryAscendClassId="nil" masteryEffects="" treeVersion="0_5" nodes="54447,4739,18845,23710">
+		</Spec>
+	</Tree>
+	<Skills activeSkillSet="1" defaultGemLevel="normalMaximum" defaultGemQuality="0" sortGemsByDPS="true" showSupportGemTypes="ALL" showLegacyGems="false" sortGemsByDPSField="CombinedDPS">
+		<SkillSet id="1" title="Default">
+			<Skill label="" enabled="true" includeInFullDPS="true" mainActiveSkill="1" mainActiveSkillCalcs="1">
+				<Gem quality="0" enabled="true" variantId="EssenceDrain" level="10" gemId="Metadata/Items/Gems/SkillGemEssenceDrain" enableGlobal1="true" enableGlobal2="true" nameSpec="Essence Drain" skillId="EssenceDrainPlayer" count="1"/>
+			</Skill>
+			<Skill label="" enabled="true" includeInFullDPS="false" mainActiveSkill="1" mainActiveSkillCalcs="1" slot="Weapon 1 Swap">
+				<Gem quality="0" enabled="true" variantId="LightningArrow" level="10" gemId="Metadata/Items/Gems/SkillGemLightningArrow" enableGlobal1="true" enableGlobal2="true" nameSpec="Lightning Arrow" skillId="LightningArrowPlayer" count="1"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Items activeItemSet="1" useSecondWeaponSet="false" showStatDifferences="true">
+		<Item id="1">
+Rarity: NORMAL
+Withered Wand
+Item Level: 40
+		</Item>
+		<Item id="2">
+Rarity: NORMAL
+Crude Bow
+Item Level: 40
+		</Item>
+		<ItemSet id="1" title="Main {1}" useSecondWeaponSet="false">
+			<Slot itemPbURL="" itemId="1" name="Weapon 1"/>
+			<Slot itemPbURL="" itemId="2" name="Weapon 1 Swap"/>
+		</ItemSet>
+		<ItemSet id="2" title="Swap {2}" useSecondWeaponSet="true">
+			<Slot itemPbURL="" itemId="1" name="Weapon 1"/>
+			<Slot itemPbURL="" itemId="2" name="Weapon 1 Swap"/>
+		</ItemSet>
+	</Items>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="conditionEnemyPoisoned" boolean="true"/>
+			<Input name="customMods" string="+10 to Dexterity
++5% to Fire Resistance"/>
+		</ConfigSet>
+	</Config>
+	<Notes>
+	</Notes>
+</PathOfBuilding2>

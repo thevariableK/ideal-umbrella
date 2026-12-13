@@ -143,7 +143,10 @@ what the script does and what is left:
    `scripts/pob-internals.symbols.json`) on both trees and lists each symbol missing or changed and each shape probe
    (D-533: the bases' keys, the config options we write, the rune fields, the upvalue reads, `FinishQuery`'s callback)
    that fails on the new tree, then the gate, listing each golden figure that moved, old and new, and every other
-   failure.
+   failure. Not yet in the script (D-535): run the compatibility check,
+   `node scripts/pin-compat.mjs check --old <old tree> --new <new tree>`, and the ignored-attribute list's difference,
+   `node scripts/pin-compat.mjs ignored --against data/pob/ignored-attributes.json` on the new pin. Each difference they
+   report (the check's by fixture and loadout) is judgment.
 4. Update the recorded values where the new release legitimately changed them, and re-check the bridge's
    `construct()` helper and `pob-api/API/Trade.lua` against the new release. Left to judgment: the report names
    `scripts/check-construct.lua` and `Trade.lua`'s lines when a PoB file they mirror changed, and the tree version

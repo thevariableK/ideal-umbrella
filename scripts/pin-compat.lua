@@ -1,0 +1,443 @@
+-- scripts/pin-compat.lua: the file dialect's re-saves and the compatibility state (amendment 17 §12, D-535, C-74).
+--
+-- Run with cwd = a PoB checkout's src/, as the engine runs, with LUA_PATH and LUA_CPATH pointing at that checkout's
+-- runtime/ as the bridge sets them:
+--   luajit <repo>/scripts/pin-compat.lua resave <listFile> <outDir>
+--   luajit <repo>/scripts/pin-compat.lua dump <listFile> <outFile>
+-- <listFile> names one build file per line: `<name>\t<path>`. scripts/pin-compat.mjs runs it as a one-shot child process
+-- from temporary POB_DIRECTORY, XDG_STATE_HOME and TMPDIR folders. It is not the engine (D-59): like
+-- scripts/pob-export.lua it boots the vanilla HeadlessWrapper on its own path, with none of the bridge's parse fixes or
+-- patches, so it reads PoB as PoB is.
+--
+-- resave: each file through PoB's own load and save (`loadBuildFromXML`, then `buildMode:SaveDB`), written to
+--   <outDir>/<name>; <outDir>/status.json is { <name>: { "status": "ok" } | { "status": "refused", "error": "<why>" } }.
+-- dump: each file loaded with PoB's own load, then for each loadout PoB lists (the file's own pairing of spec, item,
+--   skill and config sets), selected and calculated, its observable state (Appendix A.8):
+--     weaponSet       the weapon set PoB's calculation uses (its `Condition:WeaponSet<n>` flag);
+--     groups          every skill group after the calculation, in order: label (its label, else its gems' names),
+--                     enabled, includedInCalc (an active skill of the calculation comes from it), source when granted;
+--     configPresent   the config set's inputs as loaded; configConsumed, those PoB read while building the config's
+--                     modifiers and calculating (an input no option reads any more is present and not consumed);
+--     customLines     the custom modifier lines PoB parsed and applied;
+--     specs           each spec's title, tree version and allocated node count;
+--     slots           each item slot holding an item: the item's name (null when the id names no item).
+--   No figures: the golden tests hold them. <outFile> is { "pob": "<version>", "fixtures": { <name>: { "load": "ok" |
+--   "refused: <why>", "loadouts": { <loadout>: <state> } } } }. A file whose sets pair into no loadout is measured once,
+--   as loaded, under "(as loaded)".
+--
+-- Its PoB reads are fingerprinted below (READS, D-509's form), checked on the pin by tests/static/pinCompat.test.ts
+-- through `node scripts/pin-compat.mjs fingerprints`, which uses scripts/patch-fingerprints.mjs's reader and cutter. A
+-- changed fingerprint means re-check that the read below still means the same on the new PoB, then update its sha1.
+--
+-- Exit codes: 0 done (a refused file is reported, not fatal); 1 the boot failed or the arguments are wrong, with
+-- `FAIL: <why>` on stdout.
+
+local READS = {
+  pg = 'pin-compat',
+  fingerprints = {
+    -- The load: PoB's own, as the engine's load handler calls it.
+    { file = 'HeadlessWrapper.lua',
+      func = 'function loadBuildFromXML(xmlText, name)',
+      sha1 = 'e09ad23a60246317974b99575bdfbace50ac2b76' },
+    -- The re-save.
+    { file = 'Modules/Build.lua',
+      func = 'function buildMode:SaveDB(fileName)',
+      sha1 = '1fa9e51589e02cf4d41b0d86b6000003a50972fb' },
+    -- The loadouts: the list's names, a name's sets, and selecting them.
+    { file = 'Modules/Build.lua',
+      func = 'function buildMode:SyncLoadouts()',
+      sha1 = '61b8f2793e1e6753d5159e691c52162623655126' },
+    { file = 'Modules/Build.lua',
+      func = 'function buildMode:GetLoadoutByName(loadoutName)',
+      sha1 = 'ae264cbfe75fb2011aa75468898366e07b847ee5' },
+    { file = 'Modules/Build.lua',
+      func = 'function buildMode:SetActiveLoadout(loadout)',
+      sha1 = '838c2ba764442f8e403fa8c139ae38c5b332ba6c' },
+    -- The weapon set: the calculation's flag.
+    { file = 'Modules/CalcSetup.lua',
+      line = 'modDB:NewMod("Condition:WeaponSet"',
+      sha1 = 'de17af99e6b7faa213b928190f8d1cf3891bab1a' },
+    -- The groups: each active skill keeps the group it came from; the calculation's environment.
+    { file = 'Modules/CalcActiveSkill.lua',
+      func = 'function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGroup, summonSkill)',
+      sha1 = '11a7c4e82b373bd6c49a3101fb51ba30762bcb5d' },
+    { file = 'Classes/CalcsTab.lua',
+      line = 'self.mainEnv = self.calcs.buildOutput(self.build, "MAIN")',
+      sha1 = '591a99f72bf6d4d3d54c330bf4ec3df2884d25f9' },
+    { file = 'Classes/SkillsTab.lua',
+      func = 'function SkillsTabClass:LoadSkill(node, skillSetId)',
+      sha1 = 'f5ea87f1e3f2b9658ba272f5cb48cc63c678fd63' },
+    -- The config: its inputs, the modifiers built from them, the calculation's read of them, the custom lines.
+    { file = 'Classes/ConfigTab.lua',
+      func = 'function ConfigTabClass:BuildModList()',
+      sha1 = 'b512049fcd3b610812392fd3fd8934b263f84d3d' },
+    { file = 'Modules/CalcSetup.lua',
+      line = 'env.configInput = build.configTab.input',
+      sha1 = '33a697a6c63f509e77f0cdfcc1f45b94e367ef32' },
+    { file = 'Modules/ConfigOptions.lua',
+      from = '{ var = "customMods", type = "text"',
+      to = 'inactiveText = function(val)',
+      sha1 = 'c279efeeb1a1016548ab9ca14d2cc1c2dd4b57af' },
+    -- The specs and the slots.
+    { file = 'Classes/PassiveSpec.lua',
+      func = 'function PassiveSpecClass:Load(xml, dbFileName)',
+      sha1 = '8bdb1cc8e59da5bfaa42c5d4bf2e92a4c2fefdaf' },
+    { file = 'Classes/ItemsTab.lua',
+      func = 'function ItemsTabClass:SetActiveItemSet(itemSetId, deferSync)',
+      sha1 = '8604848c03b1a6956e271416182d35e6c32b241a' },
+  },
+  test = { file = 'tests/static/pinCompat.test.ts',
+    case = "pin-compat.lua's PoB reads match the pin's fingerprints" },
+}
+
+local mode, listFile, outPath = arg[1], arg[2], arg[3]
+
+-- PoB is chatty on stdout during init; keep stdout for this script's own lines.
+do
+  local stderr = io.stderr
+  print = function(...)
+    local parts = {}
+    for i = 1, select('#', ...) do parts[i] = tostring((select(i, ...))) end
+    stderr:write(table.concat(parts, '\t') .. '\n')
+  end
+end
+
+local function fail(msg)
+  io.stdout:write('FAIL: ' .. msg .. '\n')
+  io.stdout:flush()
+  os.exit(1)
+end
+
+if (mode ~= 'resave' and mode ~= 'dump') or not listFile or not outPath then
+  fail('usage: luajit pin-compat.lua resave <listFile> <outDir> | dump <listFile> <outFile>')
+end
+
+local function script_dir()
+  local src = debug.getinfo(1, 'S').source
+  if src:sub(1, 1) == '@' then
+    local dir = src:sub(2):gsub('[^/\\]+$', ''):gsub('[/\\]$', '')
+    if dir == '' then return '.' end
+    return dir
+  end
+  return '.'
+end
+
+local REPO = script_dir() .. '/..'
+package.path = '../runtime/lua/?.lua;../runtime/lua/?/init.lua;' .. package.path
+
+local function read_file(p)
+  local f = io.open(p, 'rb')
+  if not f then return nil end
+  local text = f:read('*a')
+  f:close()
+  return text
+end
+
+local function write_file(p, text)
+  local f = io.open(p, 'wb')
+  if not f then fail('cannot write ' .. p) end
+  f:write(text)
+  f:close()
+end
+
+-- The build list: `<name>\t<path>` per line.
+local files = {}
+do
+  local text = read_file(listFile)
+  if not text then fail('cannot read the list ' .. listFile) end
+  for line in text:gmatch('[^\r\n]+') do
+    local name, p = line:match('^([^\t]+)\t(.+)$')
+    if name then files[#files + 1] = { name = name, path = p } end
+  end
+end
+
+-- The utf8 fallback the bridge provides (pob-api/bootstrap.lua, step 4).
+if type(_G.utf8) ~= 'table' then
+  local ok, mod = pcall(require, 'utf8')
+  if ok and type(mod) == 'table' then
+    _G.utf8 = mod
+  else
+    local ok2, stub = pcall(dofile, REPO .. '/pob-api/utf8.lua')
+    if ok2 and type(stub) == 'table' then _G.utf8 = stub end
+  end
+end
+
+local okBoot, bootErr = pcall(dofile, 'HeadlessWrapper.lua')
+if not okBoot then fail('HeadlessWrapper.lua did not boot: ' .. tostring(bootErr)) end
+if type(_G.main) ~= 'table' then fail('PoB did not leave a global main') end
+if type(_G.loadBuildFromXML) ~= 'function' then fail('PoB did not leave a global loadBuildFromXML') end
+-- Dev mode's autosave on a mode switch opens an error popup per load headless (pob-api/bootstrap.lua, step 5b).
+main.disableDevAutoSave = true
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- JSON: objects with sorted keys, arrays, strings, integers, booleans and NULL.
+
+local NULL = setmetatable({}, { __tostring = function() return 'null' end })
+local ARRAY_MT = {}
+local function array(t) return setmetatable(t or {}, ARRAY_MT) end
+
+local ESCAPES = { ['"'] = '\\"', ['\\'] = '\\\\', ['\b'] = '\\b', ['\f'] = '\\f', ['\n'] = '\\n', ['\r'] = '\\r', ['\t'] = '\\t' }
+local function encode_string(s)
+  return '"' .. s:gsub('[%c"\\]', function(c) return ESCAPES[c] or string.format('\\u%04x', c:byte()) end) .. '"'
+end
+
+local encode
+encode = function(v, out)
+  local t = type(v)
+  if v == nil or v == NULL then out[#out + 1] = 'null'
+  elseif t == 'boolean' then out[#out + 1] = v and 'true' or 'false'
+  elseif t == 'number' then
+    if v ~= v or v == math.huge or v == -math.huge then out[#out + 1] = 'null'
+    elseif v == math.floor(v) then out[#out + 1] = string.format('%d', v)
+    else out[#out + 1] = string.format('%.17g', v) end
+  elseif t == 'string' then out[#out + 1] = encode_string(v)
+  elseif t == 'table' then
+    if getmetatable(v) == ARRAY_MT then
+      out[#out + 1] = '['
+      for i = 1, #v do
+        if i > 1 then out[#out + 1] = ',' end
+        encode(v[i], out)
+      end
+      out[#out + 1] = ']'
+    else
+      local keys = {}
+      for k in pairs(v) do keys[#keys + 1] = tostring(k) end
+      table.sort(keys)
+      out[#out + 1] = '{'
+      for i, k in ipairs(keys) do
+        if i > 1 then out[#out + 1] = ',' end
+        out[#out + 1] = encode_string(k)
+        out[#out + 1] = ':'
+        encode(v[k], out)
+      end
+      out[#out + 1] = '}'
+    end
+  else
+    out[#out + 1] = 'null'
+  end
+end
+
+local function to_json(v)
+  local out = {}
+  encode(v, out)
+  return table.concat(out)
+end
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- The load, as the engine's load handler checks it (pob-api/API/Handlers.lua, load_build_xml).
+
+local function strip_colours(s)
+  return (tostring(s):gsub('%^x%x%x%x%x%x%x', ''):gsub('%^%d', ''))
+end
+
+-- Load `xml` as `name`; nil when PoB took it, else why not.
+local function load(xml, name)
+  launch.promptMsg = nil
+  local popupsBefore = main.popups and #main.popups or 0
+  local ok, err = pcall(loadBuildFromXML, xml, name)
+  local problems = {}
+  if not ok then problems[#problems + 1] = 'the load raised: ' .. tostring(err) end
+  if main.mode ~= 'BUILD' then problems[#problems + 1] = 'the mode is ' .. tostring(main.mode) .. ', not BUILD' end
+  if not _G.build or build.buildName ~= name then problems[#problems + 1] = 'the loaded build is not the one asked for' end
+  if launch.promptMsg ~= nil then problems[#problems + 1] = 'PoB raised while loading: ' .. strip_colours(launch.promptMsg) end
+  if _G.build and build.targetVersion == nil then problems[#problems + 1] = 'the game-version conversion popup opened' end
+  local popupsAfter = main.popups and #main.popups or 0
+  if popupsAfter > popupsBefore then
+    problems[#problems + 1] = 'PoB opened ' .. (popupsAfter - popupsBefore) .. ' popup(s)'
+    while #main.popups > popupsBefore do main:ClosePopup() end
+  end
+  launch.promptMsg = nil
+  if #problems > 0 then return table.concat(problems, '; ') end
+  return nil
+end
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- resave
+
+local function resave()
+  local status = {}
+  for _, f in ipairs(files) do
+    local xml = read_file(f.path)
+    if not xml then
+      status[f.name] = { status = 'refused', error = 'cannot read the file' }
+    else
+      local why = load(xml, f.name)
+      if why then
+        status[f.name] = { status = 'refused', error = why }
+      else
+        local ok, saved = pcall(build.SaveDB, build, f.name)
+        if ok and type(saved) == 'string' then
+          write_file(outPath .. '/' .. f.name, saved)
+          status[f.name] = { status = 'ok' }
+        else
+          status[f.name] = { status = 'refused', error = 'the save failed: ' .. tostring(saved) }
+        end
+      end
+    end
+    io.stderr:write('[pin-compat] resave ' .. f.name .. ': ' .. status[f.name].status .. '\n')
+  end
+  write_file(outPath .. '/status.json', to_json(status))
+end
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- dump
+
+-- The loadouts PoB lists for the loaded build, in its order.
+local function loadout_names()
+  build:SyncLoadouts()
+  local names = {}
+  local control = build.controls and build.controls.buildLoadouts
+  for _, entry in ipairs(control and control.list or {}) do
+    if type(entry) == 'string' and entry:sub(1, 4) ~= '^7^7' and entry ~= 'No Loadouts' then names[#names + 1] = entry end
+  end
+  return names
+end
+
+local function sorted_keys(t)
+  local keys = array()
+  for k in pairs(t) do keys[#keys + 1] = k end
+  table.sort(keys)
+  return keys
+end
+
+local function group_label(group)
+  if type(group.label) == 'string' and group.label ~= '' then return group.label end
+  local names = {}
+  for _, gem in ipairs(group.gemList or {}) do
+    local name = (gem.gemData and gem.gemData.name) or gem.nameSpec
+    if type(name) == 'string' and name ~= '' then names[#names + 1] = name end
+  end
+  return table.concat(names, ', ')
+end
+
+-- Select nothing new; calculate the current sets and read their state.
+local function measure()
+  local configTab = build.configTab
+  local setId = configTab.activeConfigSetId
+  local raw = configTab.configSets[setId].input
+  local consumed = {}
+  -- The config's inputs, watched while PoB builds the config's modifiers and calculates: what it reads is consumed.
+  local watched = setmetatable({}, {
+    __index = function(_, k)
+      if raw[k] ~= nil then consumed[k] = true end
+      return raw[k]
+    end,
+    __newindex = function(_, k, v) raw[k] = v end,
+  })
+  -- The custom lines: each line PoB's own modifier parser took whole while the config's modifiers were built, and whose
+  -- modifiers were then given a custom source (the quest options parse their rewards the same way, under other sources).
+  local applied = array()
+  local parseMod, setSource = modLib.parseMod, modLib.setSource
+  local lastLine
+  modLib.parseMod = function(line, ...)
+    local mods, extra = parseMod(line, ...)
+    lastLine = (mods and not extra and type(line) == 'string' and line ~= '') and line or nil
+    return mods, extra
+  end
+  modLib.setSource = function(mod, source, ...)
+    if lastLine and type(source) == 'string' and source:match('^Custom') then
+      applied[#applied + 1] = lastLine
+      lastLine = nil
+    end
+    return setSource(mod, source, ...)
+  end
+  configTab.configSets[setId].input = watched
+  configTab.input = watched
+  local ok, err = pcall(function()
+    configTab:BuildModList()
+    modLib.parseMod, modLib.setSource = parseMod, setSource
+    build.calcsTab:BuildOutput()
+  end)
+  modLib.parseMod, modLib.setSource = parseMod, setSource
+  configTab.configSets[setId].input = raw
+  configTab.input = raw
+  if not ok then error('the calculation raised: ' .. tostring(err), 0) end
+
+  local env = build.calcsTab.mainEnv
+  local state = {}
+
+  -- The weapon set the calculation uses.
+  local modDB = env and env.player and env.player.modDB
+  state.weaponSet = NULL
+  if modDB then
+    for n = 1, 3 do
+      if modDB:Flag(nil, 'Condition:WeaponSet' .. n) then state.weaponSet = n break end
+    end
+  end
+
+  -- The groups, and whether the calculation includes each.
+  local included = {}
+  for _, skill in ipairs(env and env.player and env.player.activeSkillList or {}) do
+    if skill.socketGroup then included[skill.socketGroup] = true end
+  end
+  state.groups = array()
+  for _, group in ipairs(build.skillsTab.socketGroupList or {}) do
+    local g = { label = group_label(group), enabled = group.enabled == true, includedInCalc = included[group] == true }
+    if type(group.source) == 'string' then g.source = group.source end
+    state.groups[#state.groups + 1] = g
+  end
+
+  -- The config.
+  state.configPresent = sorted_keys(raw)
+  state.configConsumed = sorted_keys(consumed)
+  state.customLines = applied
+
+  -- The specs.
+  state.specs = array()
+  for _, spec in ipairs(build.treeTab.specList or {}) do
+    local n = 0
+    for _ in pairs(spec.allocNodes or {}) do n = n + 1 end
+    state.specs[#state.specs + 1] = { title = spec.title or 'Default', treeVersion = spec.treeVersion or NULL, nodeCount = n }
+  end
+
+  -- The slots: each item slot (not a tree socket) holding an item.
+  state.slots = {}
+  for slotName, slot in pairs(build.itemsTab.slots or {}) do
+    if not slot.nodeId and slot.selItemId and slot.selItemId ~= 0 then
+      local item = build.itemsTab.items[slot.selItemId]
+      state.slots[slotName] = item and item.name or NULL
+    end
+  end
+  return state
+end
+
+local function dump()
+  local result = { pob = tostring(launch.versionNumber or '?'), fixtures = {} }
+  for _, f in ipairs(files) do
+    local entry = {}
+    result.fixtures[f.name] = entry
+    local xml = read_file(f.path)
+    local why = 'cannot read the file'
+    if xml then why = load(xml, f.name) end
+    if why then
+      entry.load = 'refused: ' .. why
+    else
+      entry.load = 'ok'
+      entry.loadouts = {}
+      local ok, err = pcall(function()
+        local names = loadout_names()
+        if #names == 0 then
+          entry.loadouts['(as loaded)'] = measure()
+        else
+          for _, name in ipairs(names) do
+            local loadout = build:GetLoadoutByName(name)
+            if loadout then
+              build:SetActiveLoadout(loadout)
+              entry.loadouts[name] = measure()
+            else
+              entry.loadouts[name] = { error = 'PoB lists it but finds no sets for it' }
+            end
+          end
+        end
+      end)
+      if not ok then entry.error = tostring(err) end
+    end
+    io.stderr:write('[pin-compat] dump ' .. f.name .. ': ' .. entry.load .. '\n')
+  end
+  write_file(outPath, to_json(result))
+end
+
+if mode == 'resave' then resave() else dump() end
+io.stdout:write('OK\n')
+io.stdout:flush()
+os.exit(0)

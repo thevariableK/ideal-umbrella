@@ -1,0 +1,293 @@
+/**
+ * The file dialect and the compatibility check on the pin (amendment 17 §12, D-535, C-74; AC-W178, AC-W179). They need
+ * LuaJIT, the pinned checkout and the export, as the export's tests do: registered with `exportDescribe`, skipped under
+ * `POB_SKIP_ENGINE=1`. Every run of `scripts/pin-compat.mjs` is from a temporary cwd, its PoB children from temporary
+ * builds and state folders.
+ *
+ * - the re-saves: PoB's own load and save of each fixture build, kept beside the export under its key and the fixtures'
+ *   hash (Appendix A.2);
+ * - the dialect (AC-W178): each fixture and its re-save give our readers the same model (tests/helpers/dialect.ts, its
+ *   layout rules named there), but for the changes PoB's own load makes to a file's content, each named below;
+ * - the ignored-attribute list: the committed list is the pin's, and its difference from another list is what the
+ *   report shows;
+ * - the check (AC-W179): the pin against itself reports nothing; it sees the weapon-set-2 fixture's swap-bound group;
+ * - the idempotence test: each fixture against its own re-save on the pin, `slot`'s lost meaning its known miss.
+ */
+import { expect, it, beforeAll, afterAll } from '@jest/globals';
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { exportDescribe, exportDir, REPO } from '../helpers/export';
+import { dialectModel, modelDiff, DIALECT_RULES } from '../helpers/dialect';
+import { loadReaderGameData } from '../../src/services/fileReader';
+import { parsePobXml, loadoutsOf } from '../../src/services/readBack';
+import { TreeService } from '../../src/services/treeService';
+import type { BuildService } from '../../src/services/buildService';
+
+const MJS = path.join(REPO, 'scripts', 'pin-compat.mjs');
+const BUILDS = path.join(REPO, 'tests', 'fixtures', 'builds');
+const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-compat-int-'));
+afterAll(() => fs.rmSync(TMP, { recursive: true, force: true }));
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Json = any;
+
+/** `node scripts/pin-compat.mjs <args> --json` from a temporary cwd: its exit code and its JSON. */
+function run(args: string[]): { status: number | null; result: Json; stderr: string } {
+  const r = spawnSync(process.execPath, [MJS, ...args, '--json'], { cwd: TMP, env: process.env, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024 });
+  let result: Json = null;
+  try {
+    result = JSON.parse(r.stdout);
+  } catch {
+    throw new Error(`pin-compat ${args.join(' ')} exited ${r.status} without JSON: ${r.stderr.slice(-2000)}`);
+  }
+  return { status: r.status, result, stderr: r.stderr };
+}
+
+const FIXTURES = fs.readdirSync(BUILDS).filter((f) => f.endsWith('.xml')).sort();
+
+/**
+ * The changes PoB's own load and save make to a fixture's content, by fixture: each a model path (a prefix) and why.
+ * They are not the dialect: PoB reads the file as written and saves what it then holds. Any other difference fails.
+ */
+const CONTENT_CHANGES: Record<string, Array<{ path: string; why: string }>> = {
+  'imported-character.xml': [
+    { path: 'loadouts.Endgame.itemSet.slots.Gloves', why: "PG-110: PoB's load drops an item on a base the pin lacks (Runemastered Plated Mitts); the file reader puts it in `left`" },
+    { path: 'loadouts.Endgame.itemSet.active.Gloves', why: 'the same dropped item' },
+    { path: 'loadouts.Endgame.itemSet.slots.Boots.rolls', why: "PG-109: PoB's load misnumbers the <ModRange> copies of an item with a rune line (the soul core), so the saved rolls move" },
+    { path: 'loadouts.Endgame.skillSet.groups.4.gems.0.level', why: "PoB clamps a gem's level to the levels its data holds: the plain Parry copy's 20 is saved as 1, Parry's one level" },
+  ],
+  'no-tree-version.xml': [
+    {
+      path: 'loadouts.Default.spec.treeVersion',
+      why:
+        "a finding: PoB reads a spec with no treeVersion as its default tree, 0_1 (Classes/TreeTab.lua, `node.attrib.treeVersion or defaultTreeVersion`), and saves 0_1; our readers read none (read-back's '', the file reader refuses it, the tree service served the newest). Left to D-530/D-531's readers, not changed here",
+    },
+  ],
+  'pg109-pob-copies.xml': [
+    { path: 'loadouts.Default.itemSet.slots.Weapon 1.rolls', why: "PG-109: PoB's load misnumbers the wand's <ModRange> copies across its rune lines, so the saved rolls move (the bridge's patch fixes it; the re-save is vanilla PoB's)" },
+  ],
+};
+
+/** The start nodes of every tree the pin serves, as the file reader finds them (the `starts` rule). */
+async function startNodes(versions: readonly string[]): Promise<Set<number>> {
+  const trees = new TreeService({} as BuildService, { POB_FORK_PATH: POB_SRC });
+  const out = new Set<number>();
+  for (const v of versions) {
+    const tree = await trees.getTreeData(v);
+    for (const [id, node] of tree.nodes) if (node.isClassStart || node.isAscendancyStart) out.add(Number(id));
+  }
+  return out;
+}
+
+exportDescribe('the re-saves (amendment 17 §12, Appendix A.2)', () => {
+  let resave: Json;
+  beforeAll(() => {
+    const r = run(['resave']);
+    expect(r.status).toBe(0);
+    resave = r.result;
+  }, 900000);
+
+  it("live under the export's key and the fixtures' hash, one per fixture PoB takes", () => {
+    const m = resave.manifest;
+    expect(path.dirname(path.dirname(resave.dir))).toBe(exportDir());
+    expect(path.basename(path.dirname(resave.dir))).toBe('resaves');
+    expect(path.basename(resave.dir)).toBe(m.fixturesSha1);
+    expect(m.exportKey).toBe(path.basename(exportDir()));
+    expect(Object.keys(m.fixtures).sort()).toEqual(FIXTURES);
+    // PoB refuses only the build on a tree version it doesn't ship (its conversion popup, D-531's listed change).
+    const refused = Object.entries(m.fixtures as Record<string, Json>).filter(([, f]) => f.status !== 'ok').map(([n]) => n);
+    expect(refused).toEqual(['tree-3_26.xml']);
+    for (const name of FIXTURES.filter((f) => !refused.includes(f))) {
+      expect({ name, saved: fs.readFileSync(path.join(resave.dir, name), 'utf8').startsWith('<?xml') }).toEqual({ name, saved: true });
+    }
+  });
+
+  it('a second run finds them fresh', () => {
+    const r = run(['resave']);
+    expect(r.result.state).toBe('fresh');
+    expect(r.result.dir).toBe(resave.dir);
+  });
+});
+
+exportDescribe('AC-W178: each fixture and its re-save give our readers the same model (D-535)', () => {
+  let dir: string;
+  let manifest: Json;
+  let starts: Set<number>;
+  beforeAll(async () => {
+    const r = run(['resave']);
+    dir = r.result.dir;
+    manifest = r.result.manifest;
+    starts = await startNodes(loadReaderGameData(POB_SRC).treeVersions);
+  }, 900000);
+
+  it('the layout rules are named', () => {
+    expect([...DIALECT_RULES]).toEqual(['nodes', 'starts', 'item', 'granted', 'gem', 'defaults']);
+  });
+
+  it.each(FIXTURES.filter((f) => f !== 'tree-3_26.xml'))('%s', (name) => {
+    expect(manifest.fixtures[name].status).toBe('ok');
+    const data = loadReaderGameData(POB_SRC);
+    const a = dialectModel(fs.readFileSync(path.join(BUILDS, name), 'utf8'), data, starts);
+    const b = dialectModel(fs.readFileSync(path.join(dir, name), 'utf8'), data, starts);
+    const known = CONTENT_CHANGES[name] ?? [];
+    const diffs = modelDiff(a, b);
+    const unexplained = diffs.filter((d) => !known.some((k) => d.path === k.path || d.path.startsWith(`${k.path}.`)));
+    expect(unexplained).toEqual([]);
+    // Each named change still happens: when PoB stops making it, its entry goes.
+    for (const k of known) expect({ change: k.path, seen: diffs.some((d) => d.path === k.path || d.path.startsWith(`${k.path}.`)) }).toEqual({ change: k.path, seen: true });
+  });
+
+  it("the weapon-set-2 fixture's swap-bound group reads the same from the re-save: its slot and both item sets' weapon flags", () => {
+    const loadouts = loadoutsOf(parsePobXml(fs.readFileSync(path.join(dir, 'weapon-set-2.xml'), 'utf8')));
+    expect([...loadouts.keys()]).toEqual(['Main {1}', 'Swap {2}']);
+    expect(loadouts.get('Main {1}')!.itemSet!.useSecondWeaponSet).toBe(false);
+    expect(loadouts.get('Swap {2}')!.itemSet!.useSecondWeaponSet).toBe(true);
+    const plain = loadouts.get('Swap {2}')!.skillSet!.groups.filter((g) => g.source === '');
+    expect(plain.map((g) => [g.gems[0].name, g.slot])).toEqual([['Essence Drain', ''], ['Lightning Arrow', 'Weapon 1 Swap']]);
+  });
+});
+
+exportDescribe('the ignored-attribute list (D-535)', () => {
+  let list: Json;
+  beforeAll(() => {
+    const r = run(['ignored']);
+    expect(r.status).toBe(0);
+    list = r.result;
+  }, 900000);
+
+  it('the committed list, data/pob/ignored-attributes.json, is the pin\'s', () => {
+    const committed = JSON.parse(fs.readFileSync(path.join(REPO, 'data', 'pob', 'ignored-attributes.json'), 'utf8'));
+    expect(list).toEqual(committed);
+    const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8'));
+    expect(list.pin).toEqual({ tag: pin.tag, commit: pin.commit });
+  });
+
+  it('lists what PoB writes that the readers never read, and not what they read', () => {
+    expect(list.ignored).toEqual(expect.arrayContaining(['PathOfBuilding2/Notes', 'PathOfBuilding2/Build/PlayerStat@stat', 'PathOfBuilding2/Tree/Spec@classId']));
+    for (const read of ['PathOfBuilding2/Items/ItemSet@useSecondWeaponSet', 'PathOfBuilding2/Skills/SkillSet/Skill@slot', 'PathOfBuilding2/Tree/Spec@nodes', 'PathOfBuilding2/Items/Item@#text']) {
+      expect(list.ignored).not.toContain(read);
+    }
+  });
+
+  it('against another list it shows only the difference, and exits 1', () => {
+    const other = path.join(TMP, 'old-ignored.json');
+    const changed = { ...list, ignored: [...list.ignored.filter((e: string) => e !== 'PathOfBuilding2/Notes'), 'PathOfBuilding2/Items@weaponSet'] };
+    fs.writeFileSync(other, JSON.stringify(changed));
+    const r = run(['ignored', '--against', other]);
+    expect(r.status).toBe(1);
+    expect({ removed: r.result.removed, added: r.result.added }).toEqual({ removed: ['PathOfBuilding2/Items@weaponSet'], added: ['PathOfBuilding2/Notes'] });
+    const same = path.join(TMP, 'same-ignored.json');
+    fs.writeFileSync(same, JSON.stringify(list));
+    expect(run(['ignored', '--against', same]).status).toBe(0);
+  });
+});
+
+exportDescribe('AC-W179: the compatibility check on the pin against itself (D-535)', () => {
+  let report: Json;
+  let status: number | null;
+  beforeAll(() => {
+    const r = run(['check']);
+    status = r.status;
+    report = r.result;
+  }, 900000);
+
+  it('reports nothing, over every fixture', () => {
+    expect({ status, items: report.items }).toEqual({ status: 0, items: [] });
+    expect(report.fixtures).toEqual(FIXTURES);
+    expect(report.old.pob).toBe(report.new.pob);
+  });
+});
+
+exportDescribe("AC-W179: the check sees a group's weapon-set binding lost, by fixture and loadout (S-8 K7)", () => {
+  // v0.25.0 still writes a plain group's `slot` but no longer binds the group to that slot's weapon set (D-426). A copy of
+  // the pin whose calculation ignores the binding stands in for it: the old pin against it must name the weapon-set-2
+  // fixture's swap-bound group on the loadout that leaves set 2 unused.
+  let report: Json;
+  let status: number | null;
+  beforeAll(() => {
+    const pin = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2');
+    const lost = path.join(TMP, 'lost-slot', 'PathOfBuilding-PoE2');
+    fs.cpSync(pin, lost, { recursive: true, filter: (src) => path.basename(src) !== '.git' && path.basename(src) !== '.pob-export' });
+    const calcSetup = path.join(lost, 'src', 'Modules', 'CalcSetup.lua');
+    const text = fs.readFileSync(calcSetup, 'utf8');
+    const edited = text.replace('group.slotEnabled = not slot or not slot.weaponSet', 'group.slotEnabled = true or not slot or not slot.weaponSet');
+    expect(edited).not.toBe(text);
+    fs.writeFileSync(calcSetup, edited);
+    const r = run(['check', '--new', lost]);
+    status = r.status;
+    report = r.result;
+  }, 900000);
+
+  it("names the swap-bound group on the set-1 loadout: included in the calculation now, by fixture and loadout", () => {
+    expect(status).toBe(1);
+    expect(report.items).toContainEqual({
+      fixture: 'weapon-set-2.xml',
+      loadout: 'Main {1}',
+      field: 'groups',
+      group: 'Lightning Arrow',
+      old: { enabled: true, includedInCalc: false },
+      new: { enabled: true, includedInCalc: true },
+    });
+    expect(report.items.filter((i: Json) => i.fixture === 'weapon-set-2.xml' && i.loadout === 'Swap {2}')).toEqual([]);
+    for (const item of report.items) expect({ fixture: typeof item.fixture, loadout: typeof item.loadout }).toEqual({ fixture: 'string', loadout: 'string' });
+    expect(report.new.tree).toBe('a staged tree, .../PathOfBuilding-PoE2');
+  });
+});
+
+exportDescribe('the compatibility state (Appendix A.8)', () => {
+  let state: Json;
+  beforeAll(() => {
+    const code = `import { dump } from ${JSON.stringify(new URL(`file:///${MJS.replace(/\\/g, '/')}`).href)};
+      process.stdout.write(JSON.stringify(dump([{ name: 'weapon-set-2.xml', file: ${JSON.stringify(path.join(BUILDS, 'weapon-set-2.xml'))} }])));`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: TMP, env: process.env, encoding: 'utf8', timeout: 600000 });
+    if (r.status !== 0) throw new Error(r.stderr);
+    state = JSON.parse(r.stdout).fixtures['weapon-set-2.xml'];
+  }, 600000);
+
+  it('per loadout: the weapon set the calculation uses, and the swap-bound group included only on set 2', () => {
+    expect(state.load).toBe('ok');
+    expect(Object.keys(state.loadouts)).toEqual(['Main {1}', 'Swap {2}']);
+    const main = state.loadouts['Main {1}'];
+    const swap = state.loadouts['Swap {2}'];
+    expect([main.weaponSet, swap.weaponSet]).toEqual([1, 2]);
+    const flags = (s: Json) => s.groups.map((g: Json) => [g.label, g.enabled, g.includedInCalc]);
+    expect(flags(main)).toEqual([['Essence Drain', true, true], ['Lightning Arrow', true, false]]);
+    expect(flags(swap)).toEqual([['Essence Drain', true, true], ['Lightning Arrow', true, true]]);
+  });
+
+  it("the config consumed against present, the custom lines, the specs and the slots; no figures", () => {
+    const s = state.loadouts['Swap {2}'];
+    expect(Object.keys(s).sort()).toEqual(['configConsumed', 'configPresent', 'customLines', 'groups', 'slots', 'specs', 'weaponSet']);
+    expect(s.configPresent).toEqual(expect.arrayContaining(['conditionEnemyPoisoned', 'customMods']));
+    expect(s.configConsumed).toEqual(expect.arrayContaining(['conditionEnemyPoisoned', 'customMods']));
+    expect(s.configConsumed.every((k: string) => s.configPresent.includes(k))).toBe(true);
+    expect(s.customLines).toEqual(['+10 to Dexterity', '+5% to Fire Resistance']);
+    expect(s.specs).toEqual([{ title: 'Main {1}', treeVersion: '0_5', nodeCount: 4 }, { title: 'Swap {2}', treeVersion: '0_5', nodeCount: 4 }]);
+    expect(s.slots).toEqual({ 'Weapon 1': 'Withered Wand', 'Weapon 1 Swap': 'Crude Bow' });
+  });
+});
+
+exportDescribe("the idempotence test: each fixture against its re-save on the pin, `slot`'s lost meaning its known miss (D-535)", () => {
+  // Revision 0's form, kept only as this test. Both sides load on one pin, so a form that pin reads differently compares
+  // equal by construction: its known miss is `slot`. A plain group's `slot` bound it to a weapon set until v0.25.0,
+  // which still writes `slot` but no longer gives it that meaning (D-426), while this comparison stayed empty (S-6 S1 §3,
+  // S-8 K7). The check, old pin against new, is what sees it: the weapon-set-2 fixture's swap-bound group.
+  let r: Json;
+  beforeAll(() => {
+    r = run(['idempotence']).result;
+  }, 900000);
+
+  it('no fixture changes state through its own re-save', () => {
+    expect(r.items).toEqual([]);
+    expect(r.fixtures).toEqual(FIXTURES.filter((f) => f !== 'tree-3_26.xml'));
+    expect(r.refused.map((f: Json) => f.name)).toEqual(['tree-3_26.xml']);
+  });
+
+  it("the known miss: the re-save still writes the swap-bound group's `slot`, which this comparison can't tell the meaning of", () => {
+    const saved = fs.readFileSync(path.join(r.dir, 'weapon-set-2.xml'), 'utf8');
+    expect(saved).toMatch(/<Skill [^>]*slot="Weapon 1 Swap"/);
+  });
+});
