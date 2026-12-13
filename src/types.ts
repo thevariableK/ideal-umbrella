@@ -26,14 +26,9 @@ export interface PassiveTreeNode {
 export interface PassiveTreeData {
   nodes: Map<string, PassiveTreeNode>;
   version: string;
-  /** C-43a: tree.json's classes, each with its ascendancies' names. */
+  /** C-43a: the tree's classes (the export's tree section), each with its ascendancies' names. */
   classes?: Array<{ name: string; ascendancies: string[] }>;
   groups?: any[];
-}
-
-export interface TreeDataCache {
-  data: PassiveTreeData;
-  timestamp: number;
 }
 
 // Path of Building build interface

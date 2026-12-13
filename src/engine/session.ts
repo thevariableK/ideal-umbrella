@@ -31,6 +31,7 @@ import { resolvePobApiDir, resolvePobSrc } from "./pobPath.js";
 import { readPin } from "./pinCheck.js";
 import { canonicalBuildPath, sanitizeBuildName } from "../utils/pathSanitizer.js";
 import type { DroppedSupportGroup } from "./schemas.js";
+import type { PobData } from "../services/pobData.js";
 import { OVERLAY_ENV, overlayEnvValue, overlayItemNames, sidecarKey, type Sidecar } from "../services/leagueOverlay.js";
 
 export type EngineKind = "read" | "mutate" | "load" | "lifecycle";
@@ -149,6 +150,11 @@ export interface EngineSessionOptions {
    * from its snapshot into the new engine, as after a crash; the revision moves, since the numbers may.
    */
   overlaySidecars?: () => readonly Sidecar[];
+  /**
+   * D-530: the PoB data export, whose base, socketable and unique names tell the overlay's names from the pin's (the
+   * marks). Left out, or with no export, no mark is made.
+   */
+  pobData?: PobData;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -421,7 +427,7 @@ class Session implements EngineSession {
     const list = this.opts.overlaySidecars();
     this.overlayStarted = sidecarKey(list);
     this.overlayStartRevision = this.revisionValue;
-    this.overlayNamesLoaded = overlayItemNames(list, resolvePobSrc(this.opts.env));
+    this.overlayNamesLoaded = this.opts.pobData ? overlayItemNames(list, this.opts.pobData) : new Set();
     return { [OVERLAY_ENV]: overlayEnvValue(list) };
   }
 

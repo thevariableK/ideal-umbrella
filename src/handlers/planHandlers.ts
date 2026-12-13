@@ -56,7 +56,8 @@ import {
 } from '../plan/compiler.js';
 import { buildSha1 } from '../plan/buildHash.js';
 import { RECORD_FILE, RECORD_VERSION, type CompileRecord, type Verdict } from '../plan/record.js';
-import { configLabelsOf, type ReadBackNames } from '../services/readBack.js';
+import type { ReadBackNames } from '../services/readBack.js';
+import { configLabels, type ExportConfigOption } from '../services/pobData.js';
 import type { PassiveTreeData } from '../types.js';
 import type { Stage } from '../plan/schema.js';
 import { loadReferenceData, type ReferenceData } from '../plan/referenceData.js';
@@ -85,8 +86,8 @@ export interface PlanContext {
   wallClock?: () => Date;
   /** D-479: the read-back's passive tree, by version (the tree service's); without it, nodes are named by id. */
   treeData?: (version: string) => Promise<PassiveTreeData>;
-  /** D-479: PoB's source folder (`resolvePobSrc`), whose `Modules/ConfigOptions.lua` labels config inputs. */
-  pobSrc?: () => string;
+  /** D-479, D-530: PoB's config options (the export's `config-options`), whose labels name config inputs. */
+  configOptions?: () => readonly ExportConfigOption[];
   /**
    * D-488: the server's cached trade stat list as a lookup, or null when none is cached (the links then say `ids
    * unchecked`). Default: none cached.
@@ -307,12 +308,13 @@ export function renderReadBackText(r: { readBack: { file: string; base: string }
     : `Read back: ${r.readBack.file} against ${r.readBack.base}: ${r.changes} change${r.changes === 1 ? '' : 's'} (${r.summary})`;
 }
 
-/** Config labels per PoB source folder, parsed once per process. */
-const configLabelCache = new Map<string, Map<string, string>>();
+/** Config labels per config-options list (one per export), made once. */
+const configLabelCache = new WeakMap<readonly ExportConfigOption[], Map<string, string>>();
 
 /**
- * The read-back's names (D-479): the passive tree of each version the two files use (the tree service's, which falls
- * back to the newest version it has), and PoB's config labels; a node the tree lacks is named by its id.
+ * The read-back's names (D-479): the passive tree of each version the two files use (the tree service's, from the PoB
+ * data export; a version it doesn't serve is named from the other file's tree, D-530), and PoB's config labels (the
+ * export's config options); a node the tree lacks is named by its id.
  */
 async function readBackNamesOf(context: PlanContext, versions: readonly string[]): Promise<ReadBackNames> {
   const trees = new Map<string, PassiveTreeData | null>();
@@ -325,17 +327,17 @@ async function readBackNamesOf(context: PlanContext, versions: readonly string[]
     }
   }
   let labels = new Map<string, string>();
-  const src = context.pobSrc?.();
-  if (src !== undefined) {
-    const cached = configLabelCache.get(src);
-    if (cached !== undefined) labels = cached;
-    else {
-      try {
-        labels = configLabelsOf(await fs.readFile(path.join(src, 'Modules', 'ConfigOptions.lua'), 'utf8'));
-        configLabelCache.set(src, labels);
-      } catch (error) {
-        console.error(`[Plan Tools] PoB's config labels could not be read for the read-back: ${(error as Error).message}`);
+  if (context.configOptions !== undefined) {
+    try {
+      const options = context.configOptions();
+      const cached = configLabelCache.get(options);
+      if (cached !== undefined) labels = cached;
+      else {
+        labels = configLabels(options);
+        configLabelCache.set(options, labels);
       }
+    } catch (error) {
+      console.error(`[Plan Tools] PoB's config labels could not be read for the read-back: ${(error as Error).message}`);
     }
   }
   return {

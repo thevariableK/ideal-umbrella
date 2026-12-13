@@ -1,9 +1,6 @@
-import fs from "fs";
-import path from "path";
 import type {
   PassiveTreeNode,
   PassiveTreeData,
-  TreeDataCache,
   PoBBuild,
   TreeAnalysisResult,
   PathOptimization,
@@ -11,37 +8,73 @@ import type {
   OptimizationSuggestion,
 } from "../types.js";
 import { BuildService } from "./buildService.js";
-import { resolvePobSrc, type PobPathEnv } from "../engine/pobPath.js";
+import type { ExportTree, PobData } from "./pobData.js";
+
+/**
+ * D-530 (amendment 17 §7): a passive tree version the export doesn't serve, refused by name with the versions it serves
+ * (the tree tools used to fall back to the newest version silently).
+ */
+export class UnservedTreeVersionError extends Error {
+  constructor(
+    readonly version: string,
+    readonly served: readonly string[],
+  ) {
+    super(`the passive tree version "${version}" isn't one the pin serves; the versions served: ${served.join(", ")}`);
+    this.name = "UnservedTreeVersionError";
+  }
+}
+
+/** A build's tree version that names none: absent, empty or the build service's "Unknown". */
+const namesNoVersion = (version: string | undefined): boolean => version === undefined || version.trim() === "" || version === "Unknown";
 
 export class TreeService {
-  private treeDataCache: Map<string, TreeDataCache> = new Map();
+  /** Each version's graph, with the export section it was built from (a regenerated export is read afresh). */
+  private treeDataCache: Map<string, { source: ExportTree; data: PassiveTreeData }> = new Map();
   private buildService: BuildService;
-  private env: PobPathEnv;
+  private data: PobData;
 
-  constructor(buildService: BuildService, env: PobPathEnv) {
+  constructor(buildService: BuildService, data: PobData) {
     this.buildService = buildService;
-    this.env = env;
+    this.data = data;
+  }
+
+  /** D-530: the tree versions served, oldest first: the export's tree sections (its `meta`'s `treeVersionList`). */
+  servedVersions(): string[] {
+    return this.data.treeVersions();
+  }
+
+  /** D-530: the pin's latest tree version, which a build naming none is read on. */
+  latestVersion(): string {
+    return this.data.latestTreeVersion();
   }
 
   /**
-   * Load the PoE2 passive tree graph for the given version.
-   *
-   * Tree data is read from the local PathOfBuilding-PoE2 checkout
-   * (<resolvePobSrc>/TreeData/<version>/tree.json) so the pathing/optimization
-   * tools use the EXACT same tree the live engine does. If the requested
-   * version isn't present locally (e.g. 'Unknown', or a PoE1 version string
-   * from an older build), we fall back to the newest version in the checkout.
+   * D-530: the version a request is served on: the pin's latest when it names none (absent, empty or "Unknown"), the
+   * version itself when the export serves it, else refused by name (`UnservedTreeVersionError`), never another version.
+   */
+  resolveVersion(version?: string): string {
+    if (namesNoVersion(version)) return this.latestVersion();
+    const served = this.servedVersions();
+    if (!served.includes(version as string)) throw new UnservedTreeVersionError(version as string, served);
+    return version as string;
+  }
+
+  /**
+   * The PoE2 passive tree graph of a version (D-530): the export's `tree-<v>` section, PoB's tree through its own
+   * loader, so the path tools use the tree the engine does. A version the export doesn't serve is refused by name.
    */
   async getTreeData(version?: string): Promise<PassiveTreeData> {
     const effective = this.resolveVersion(version);
+    const source = this.data.tree(effective);
     const cached = this.treeDataCache.get(effective);
-    if (cached) {
+    if (cached && cached.source === source) {
       console.error(`[Tree Cache] Hit for version ${effective}`);
       return cached.data;
     }
     console.error(`[Tree Cache] Miss for version ${effective}`);
-    const treeData = this.loadTreeDataFromLocal(effective);
-    this.treeDataCache.set(effective, { data: treeData, timestamp: Date.now() });
+    const treeData = this.buildTreeDataFromExport(source, effective);
+    console.error(`[Tree Data] Loaded ${treeData.nodes.size} nodes for version ${effective} from the PoB data export`);
+    this.treeDataCache.set(effective, { source, data: treeData });
     return treeData;
   }
 
@@ -55,70 +88,20 @@ export class TreeService {
     }
   }
 
-  /** Directory holding per-version PoE2 tree data in the PoB checkout. */
-  private getForkTreeDataDir(): string {
-    return path.join(resolvePobSrc(this.env), "TreeData");
-  }
-
-  private hasLocalVersion(version: string): boolean {
-    if (!version || !/^\d+_\d+$/.test(version)) return false;
-    return fs.existsSync(path.join(this.getForkTreeDataDir(), version, "tree.json"));
-  }
-
-  /** Newest PoE2 tree version present in the checkout (e.g. '0_5'). */
-  private resolveDefaultVersion(): string {
-    try {
-      const dir = this.getForkTreeDataDir();
-      const versions = fs
-        .readdirSync(dir)
-        .filter((v) => /^\d+_\d+$/.test(v) && fs.existsSync(path.join(dir, v, "tree.json")))
-        .sort((a, b) => {
-          const [am, an] = a.split("_").map(Number);
-          const [bm, bn] = b.split("_").map(Number);
-          return am - bm || an - bn;
-        });
-      if (versions.length) return versions[versions.length - 1];
-    } catch {
-      // fall through to default
-    }
-    return "0_5";
-  }
-
-  /** Use the requested version if present locally; otherwise the newest available. */
-  private resolveVersion(version?: string): string {
-    return version && this.hasLocalVersion(version) ? version : this.resolveDefaultVersion();
-  }
-
-  private loadTreeDataFromLocal(version: string): PassiveTreeData {
-    const file = path.join(this.getForkTreeDataDir(), version, "tree.json");
-    if (!fs.existsSync(file)) {
-      throw new Error(
-        `PoE2 passive tree data not found at ${file}. ` +
-          "Run `mise run pob:fetch` to fetch the pinned PathOfBuilding-PoE2 checkout."
-      );
-    }
-    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
-    const treeData = this.buildTreeDataFromJson(raw, version);
-    console.error(
-      `[Tree Data] Loaded ${treeData.nodes.size} nodes for version ${version} from local checkout`
-    );
-    return treeData;
-  }
-
   /**
-   * Convert a parsed PoE2 tree.json into our PassiveTreeData graph.
+   * An export's tree section as our PassiveTreeData graph.
    *
-   * PoE2 stores each edge on ONE endpoint only (node A lists B in
-   * `connections`, but B may not list A). Pathfinding needs an undirected
-   * graph, so we symmetrize: every connection A->B populates both A and B's
-   * adjacency (`out`, which the BFS treats as neighbors).
+   * PoE2 stores each edge on ONE endpoint only (node A lists B in its connections, `out`, but B may not list A).
+   * Pathfinding needs an undirected graph, so we symmetrize: every connection A->B populates both A and B's adjacency
+   * (`out`, which the BFS treats as neighbors), in the nodes' id order and each node's connection order, so a search's
+   * choice between equal paths is stable. A connection to a node the tree lacks is dropped.
    */
-  buildTreeDataFromJson(raw: any, version: string): PassiveTreeData {
+  buildTreeDataFromExport(raw: Pick<ExportTree, "nodes"> & Partial<Pick<ExportTree, "classes">>, version: string): PassiveTreeData {
     const nodes = new Map<string, PassiveTreeNode>();
     const rawNodes = (raw && raw.nodes) || {};
 
     for (const id of Object.keys(rawNodes)) {
-      const rn = rawNodes[id] || {};
+      const rn = rawNodes[id];
       const node: PassiveTreeNode = { skill: parseInt(id, 10) };
       if (rn.name) node.name = rn.name;
       if (rn.icon) node.icon = rn.icon;
@@ -143,10 +126,10 @@ export class TreeService {
       if (from && from.out && !from.out.includes(toId)) from.out.push(toId);
     };
     for (const id of Object.keys(rawNodes)) {
-      const conns = rawNodes[id] && rawNodes[id].connections;
+      const conns = rawNodes[id].out;
       if (!Array.isArray(conns)) continue;
       for (const c of conns) {
-        const toId = String(c && typeof c === "object" && c.id != null ? c.id : c);
+        const toId = String(c);
         if (!nodes.has(toId)) continue;
         addEdge(id, toId); // A -> B
         addEdge(toId, id); // B -> A (symmetrize)
@@ -154,11 +137,11 @@ export class TreeService {
     }
 
     const classes = (Array.isArray(raw?.classes) ? raw.classes : [])
-      .filter((c: any) => c && typeof c.name === "string")
-      .map((c: any) => ({
+      .filter((c) => c && typeof c.name === "string")
+      .map((c) => ({
         name: String(c.name),
         ascendancies: (Array.isArray(c.ascendancies) ? c.ascendancies : [])
-          .map((a: any) => (a && (a.name ?? a.id)) as unknown)
+          .map((a) => (a && (a.name ?? a.id)) as unknown)
           .filter((n: unknown): n is string => typeof n === "string" && n.length > 0),
       }));
 
@@ -829,10 +812,11 @@ export class TreeService {
         return null; // No tree data in build
       }
 
-      // Determine tree version from build
+      // Determine tree version from build: D-530, one naming none is read on the pin's latest, and one the export
+      // doesn't serve is refused by name.
       let treeVersion = this.buildService.extractBuildVersion(build);
-      if (treeVersion === "Unknown") {
-        treeVersion = "3_26";
+      if (namesNoVersion(treeVersion)) {
+        treeVersion = this.latestVersion();
       }
 
       // Get tree data (with caching)
@@ -843,22 +827,9 @@ export class TreeService {
 
       // If there are invalid nodes, fail with error
       if (invalidIds.length > 0) {
-        const requestedVersion = treeVersion;
-        const actualVersion = treeData.version;
+        // D-530: the tree is the version the build names (or the pin's latest), never another one fallen back to.
         let errorMsg = `Invalid passive tree data detected.\n\nThe following node IDs could not be found in the passive tree data:\n${invalidIds.map(id => `- Node ID: ${id}`).join('\n')}\n\n`;
-
-        if (requestedVersion !== actualVersion) {
-          errorMsg += `Build tree version: ${requestedVersion}\n`;
-          errorMsg += `Available tree data: ${actualVersion} (fell back because ${requestedVersion} data not available yet)\n\n`;
-          errorMsg += `This means your build uses passive tree nodes from PoE ${requestedVersion} that don't exist in ${actualVersion}.\n`;
-          errorMsg += `Path of Building Community hasn't released tree data for ${requestedVersion} yet.\n\n`;
-          errorMsg += `Options:\n`;
-          errorMsg += `1. Wait for PoB to release ${requestedVersion} tree data\n`;
-          errorMsg += `2. Use a build from an earlier patch (${actualVersion} or earlier)\n`;
-          errorMsg += `3. The analysis may work partially - some stats will be shown but tree analysis will fail\n`;
-        } else {
-          errorMsg += `This usually means:\n1. The build is from an outdated league/patch\n2. The build file is corrupted\n3. The passive tree data needs to be refreshed\n\nPlease verify the build is from the current league or use a build from the active league.`;
-        }
+        errorMsg += `This usually means:\n1. The build is from an outdated league/patch\n2. The build file is corrupted\n3. The passive tree data needs to be refreshed\n\nPlease verify the build is from the current league or use a build from the active league.`;
 
         throw new Error(errorMsg);
       }

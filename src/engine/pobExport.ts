@@ -141,9 +141,13 @@ export function exportStaleNote(opts: { root: string; commit: string; exportDir?
 // The readers
 
 /**
- * The tools that read the export (D-530's readers: the tree service's tools and the file reader), each with the
- * sections it needs (`tree-*`: every tree version `meta` lists). They are refused with a hint while the export can't be
- * generated. `add_item`'s jewel slots come from the committed profile, not the export, so it isn't here.
+ * The tools that read the export at call time (D-530), each with the sections it reads (`tree-*`: every tree version
+ * `meta` lists): the tree service's tools (`search_tree_nodes` for its `from` distances; `analyze_build` and
+ * `compare_trees` for the tree analysis), the file reader's `plan_from_build` (its game data and trees) and
+ * `compile_plan` (its read-back names nodes from the trees and config inputs by the config options' labels). They are
+ * refused with a hint while the export can't be generated. Not here: `add_item`, whose jewel slots come from the
+ * committed profile, not the export; and the engine tools, whose session reads the export's names only to mark the
+ * overlay's items, leaving the marks out when it can't.
  */
 export const EXPORT_READERS: Readonly<Record<string, readonly string[]>> = {
   search_tree_nodes: ["meta", "tree-*"],
@@ -152,6 +156,7 @@ export const EXPORT_READERS: Readonly<Record<string, readonly string[]>> = {
   compare_trees: ["meta", "tree-*"],
   analyze_build: ["meta", "tree-*"],
   plan_from_build: ["meta", "tree-*", "bases", "gems", "skills", "uniques", "config-options"],
+  compile_plan: ["meta", "tree-*", "config-options"],
 };
 
 /** The refusal's hint. */

@@ -14,6 +14,7 @@ import { errorResponse, type ToolResponse } from "./responseUtils.js";
 import { noticesOf, EngineBusyError, EngineDeadlineError, type EngineSession, type EngineKind } from "../engine/session.js";
 import { engineBusyStopText, engineDeadlineStopText } from "../trade/findUpgrades.js";
 import { EXPORT_READERS, type ExportGate } from "../engine/pobExport.js";
+import type { PobData } from "../services/pobData.js";
 
 // Import handlers
 import { handleListBuilds, handleAnalyzeBuild, handleCompareBuilds, handleGetBuildStats, handleGetBuildNotes, handleSetBuildNotes } from "../handlers/buildHandlers.js";
@@ -74,6 +75,8 @@ export interface ToolRouterDependencies {
    * with a hint when the export (or a section it needs) can't be generated. Left out, no tool waits.
    */
   pobExport?: Pick<ExportGate, "ready">;
+  /** D-530: the PoB data export's reader (the file reader's game data, the read-back's config labels). */
+  pobData: PobData;
 }
 
 /**
@@ -853,7 +856,7 @@ async function dispatch(
           ...deps.contextBuilder.buildPlanContext(),
           isDirty: () => deps.session.isDirty(),
           treeData: (version) => treeService.getTreeData(version),
-          pobSrc: () => resolvePobSrc(deps.env),
+          configOptions: () => deps.pobData.configOptions(),
           tradeStats: () => (deps.statMapper.isLoaded() ? (id: string) => deps.statMapper.getById(id) !== null : null),
         },
         args,
@@ -871,7 +874,7 @@ async function dispatch(
           guidesDirectory: deps.contextBuilder.buildPlanContext().guidesDirectory,
           buildService: handlerContext.buildService,
           treeData: (version) => handlerContext.treeService.getTreeData(version),
-          pobSrc: () => resolvePobSrc(deps.env),
+          pobData: deps.pobData,
         },
         args,
       );

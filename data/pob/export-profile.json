@@ -24,7 +24,7 @@
     "commit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
     "tag": "v0.23.1"
   },
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sections": {
     "bases": {
       "count": 1820,
@@ -486,7 +486,7 @@
         "tradeHashes",
         "type"
       ],
-      "schemaSha1": "8f7a511c04f7f44b199e7a5167034b92b2c65c00"
+      "schemaSha1": "1ec4c5fb8bcaaea0400db6745aa18e04895d7fac"
     },
     "tree-0_1": {
       "count": 3149,

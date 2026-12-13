@@ -599,20 +599,5 @@ export function readBackSummary(r: ReadBackFile): { changes: number; text: strin
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Config labels (PoB's Modules/ConfigOptions.lua)
-
-/** PoB's colour codes (`^x<rrggbb>`, `^<digit>`). */
-const COLOUR = /\^x[0-9A-Fa-f]{6}|\^[0-9]/g;
-
-/** Each config option's label from `ConfigOptions.lua`'s text: `{ var = "<name>", …, label = "<label>", … }`, colour codes and a trailing colon removed. */
-export function configLabelsOf(luaText: string): Map<string, string> {
-  const labels = new Map<string, string>();
-  const entry = /\{\s*var\s*=\s*"([^"]+)"([^\n]*)/g;
-  for (const m of luaText.matchAll(entry)) {
-    const label = /\blabel\s*=\s*"((?:[^"\\]|\\.)*)"/.exec(m[2])?.[1];
-    if (label === undefined) continue;
-    const clean = label.replace(COLOUR, '').replace(/\\(.)/g, '$1').trim().replace(/:$/, '').trim();
-    if (clean !== '' && !labels.has(m[1])) labels.set(m[1], clean);
-  }
-  return labels;
-}
+// Config labels: PoB's config options' labels come from the PoB data export (D-530), `configLabels` in
+// `src/services/pobData.ts`; the read-back's names take them through `ReadBackNames.configLabel`.

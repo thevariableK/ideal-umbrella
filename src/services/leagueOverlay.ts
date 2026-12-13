@@ -17,6 +17,7 @@
 import fs from 'fs';
 import path from 'path';
 import { packageRoot } from '../utils/packageRoot.js';
+import type { PobData } from './pobData.js';
 
 /**
  * D-523 (amendment 16 §19): the overlay's limits, stated wherever an overlay item is shown (the lookups once per reply;
@@ -136,74 +137,48 @@ function namesIn(file: string, bases: ReadonlySet<string>): string[] {
   }
 }
 
-const pinNamesMemo = new Map<string, Set<string>>();
-const pinBasesMemo = new Map<string, Set<string>>();
+const pinNamesMemo = new WeakMap<object, Set<string>>();
+const pinBasesMemo = new WeakMap<object, Set<string>>();
 
-/** The base names the pin defines, `Data/Bases/*.lua`'s `itemBases["<name>"]`. Memoized by the PoB source folder. */
-export function pinBaseNames(pobSrc: string): Set<string> {
-  const memo = pinBasesMemo.get(pobSrc);
+/** The base names the pin defines (D-530: the export's `bases`, every name PoB loads). Memoized by the export's section. */
+export function pinBaseNames(data: PobData): Set<string> {
+  const bases = data.bases();
+  const memo = pinBasesMemo.get(bases);
   if (memo) return memo;
-  const bases = new Set<string>();
-  let files: string[] = [];
-  try {
-    files = fs.readdirSync(path.join(pobSrc, 'Data', 'Bases')).filter((f) => f.endsWith('.lua'));
-  } catch {
-    files = [];
-  }
-  for (const f of files) {
-    let text = '';
-    try {
-      text = fs.readFileSync(path.join(pobSrc, 'Data', 'Bases', f), 'utf8');
-    } catch {
-      text = '';
-    }
-    for (const m of text.matchAll(/^itemBases\["((?:[^"\\]|\\.)*)"\]/gm)) bases.add(m[1].replace(/\\(.)/g, '$1'));
-  }
-  pinBasesMemo.set(pobSrc, bases);
-  return bases;
-}
-
-/**
- * The socketable and unique names the pin defines: `Data/ModRunes.lua`'s entries and the unique texts' first lines in
- * `Data/Uniques/` (as `league-digest.mjs`'s pin check reads them). Memoized by the PoB source folder.
- */
-export function pinItemNames(pobSrc: string): Set<string> {
-  const memo = pinNamesMemo.get(pobSrc);
-  if (memo) return memo;
-  const names = new Set<string>();
-  const read = (...p: string[]) => {
-    try {
-      return fs.readFileSync(path.join(pobSrc, ...p), 'utf8');
-    } catch {
-      return '';
-    }
-  };
-  for (const m of read('Data', 'ModRunes.lua').matchAll(/^\t\["((?:[^"\\]|\\.)*)"\] = \{/gm)) names.add(m[1].replace(/\\(.)/g, '$1'));
-  for (const dir of [path.join('Data', 'Uniques'), path.join('Data', 'Uniques', 'Special')]) {
-    let files: string[] = [];
-    try {
-      files = fs.readdirSync(path.join(pobSrc, dir)).filter((f) => f.endsWith('.lua'));
-    } catch {
-      files = [];
-    }
-    for (const f of files) for (const m of read(dir, f).matchAll(/\[\[[ \t]*\r?\n[ \t]*([^\r\n]+?)[ \t]*\r?\n/g)) names.add(m[1]);
-  }
-  pinNamesMemo.set(pobSrc, names);
+  const names = new Set(Object.keys(bases.byName));
+  pinBasesMemo.set(bases, names);
   return names;
 }
 
-/** The pinned checkout's `src/` the server runs by default (C-6). */
-export function pinnedPobSrc(root: string = packageRoot()): string {
-  return path.join(root, 'vendor', 'PathOfBuilding-PoE2', 'src');
+/**
+ * The socketable and unique names the pin defines (D-530: the export's `socketables` and every unique PoB loads, its
+ * built ones among them, as `league-digest.mjs`'s pin check reads them). Memoized by the export's section.
+ */
+export function pinItemNames(data: PobData): Set<string> {
+  const uniques = data.uniques();
+  const memo = pinNamesMemo.get(uniques);
+  if (memo) return memo;
+  const names = new Set<string>(Object.keys(data.socketables().socketables));
+  for (const list of Object.values(uniques)) for (const u of list) if (typeof u.name === 'string' && u.name !== '') names.add(u.name);
+  pinNamesMemo.set(uniques, names);
+  return names;
 }
 
 /**
  * The overlay's names now: every sidecar's entries the engine loads (Overlay.lua refuses a malformed socketable and a
- * unique on a base the pin lacks), less those the pin defines (retired).
+ * unique on a base the pin lacks), less those the pin defines (retired). The pin's names come from the PoB data export
+ * (D-530); with none, the marks can't be told from the pin's names, so none is made (said on stderr).
  */
-export function overlayItemNames(list: readonly Sidecar[], pobSrc: string = pinnedPobSrc()): Set<string> {
-  const pin = pinItemNames(pobSrc);
-  const bases = pinBaseNames(pobSrc);
+export function overlayItemNames(list: readonly Sidecar[], data: PobData): Set<string> {
+  let pin: Set<string>;
+  let bases: Set<string>;
+  try {
+    pin = pinItemNames(data);
+    bases = pinBaseNames(data);
+  } catch (error) {
+    if (list.length > 0) console.error(`[League Overlay] the overlay's marks are left out: ${(error as Error).message}`);
+    return new Set();
+  }
   const out = new Set<string>();
   for (const s of list) for (const n of namesIn(s.path, bases)) if (!pin.has(n)) out.add(n);
   return out;

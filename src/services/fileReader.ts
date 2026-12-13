@@ -5,8 +5,8 @@
  * `source.xml` in the run folder and calls `readBuildIntoPlan`, which reads one loadout of the file into a schema-11
  * plan with one read stage (`f`, `progress: "endgame"`, no variant) and the `read.json` beside it (Appendix A.5, A.7).
  * Nothing here touches the engine: the file is parsed with read-back's parser (`parsePobXml`), node data comes from the
- * tree service's passive tree, and bases, gems and skills from the pin's own data files read as text
- * (`loadReaderGameData`), matched as PoB matches them.
+ * tree service's passive tree, and bases, gems and skills from the PoB data export (`loadReaderGameData`, D-530), PoB's
+ * own data through its own loaders, matched as PoB matches them.
  *
  * What it reads, and how each PoB gap is handled (§13):
  * - the tree: nodes split into `nodes` and `ascendancyNodes` by the tree data, the class and ascendancy starts left out
@@ -27,15 +27,14 @@
  *   each with the `off` list `switch_off` gives it (the user's confirmed list from the measure's proposal, §14, §15);
  * - the configuration as set, in `config.file`, `enemyIsBoss` the scenario's one entry.
  */
-import fs from 'fs';
-import path from 'path';
 import { ITEM_SLOTS, ACTIVATABLE_SLOTS } from '../server/toolSchemas.js';
 import type { PassiveTreeData } from '../types.js';
 import { assertPoe2BuildXml } from '../utils/buildCode.js';
+import { ExportMissingError, keptBases, type PobData } from './pobData.js';
 import { loadoutsOf, parsePobXml, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
 
 // ---------------------------------------------------------------------------------------------------
-// The pin's game data, read as text
+// The pin's game data, from the PoB data export (D-530)
 
 export interface BaseInfo {
   name: string;
@@ -75,59 +74,46 @@ export interface ReaderGameData {
   skills: Map<string, SkillInfo>;
   /** Lowercased unique name → whether PoB says it is no longer obtainable (its `Source:` or a Race Events league). */
   unobtainableUniques: Set<string>;
-  /** The pin's passive tree versions, oldest first (`GameVersions.lua`'s `treeVersionList`). */
+  /** The pin's passive tree versions, oldest first (the export's `meta`: PoB's `treeVersionList`). */
   treeVersions: string[];
-  /** PoB's default for `enemyIsBoss` (`Modules/ConfigOptions.lua`). */
+  /** PoB's default for `enemyIsBoss` (the export's `config-options`). */
   enemyIsBossDefault: string;
 }
 
 const dataCache = new Map<string, ReaderGameData>();
 
-const luaString = (body: string, key: string, indent: string): string | undefined => {
-  const m = new RegExp(`^${indent}${key} = "((?:[^"\\\\]|\\\\.)*)"`, 'm').exec(body);
-  return m === null ? undefined : m[1].replace(/\\(.)/g, '$1');
-};
-
-function readBases(src: string): { bases: Map<string, BaseInfo>; doubleDefined: Set<string> } {
-  const dir = path.join(src, 'Data', 'Bases');
+/** Each base name PoB loads (D-530: the export's `bases`), and PG-111's: those defined more than once with differing implicits. */
+function readBases(data: PobData): { bases: Map<string, BaseInfo>; doubleDefined: Set<string> } {
+  const exported = data.bases();
   const bases = new Map<string, BaseInfo>();
-  const implicits = new Map<string, Set<string>>();
-  const counts = new Map<string, number>();
-  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.lua')).sort()) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    for (const m of text.matchAll(/^itemBases\["((?:[^"\\]|\\.)*)"\] = \{\n([\s\S]*?)^\}/gm)) {
-      const name = m[1].replace(/\\(.)/g, '$1');
-      const body = m[2];
-      const buff = /^\t(?:flask|charm) = \{.*\bbuff = \{([^}]*)\}/m.exec(body);
-      bases.set(name, {
-        name,
-        type: luaString(body, 'type', '\\t') ?? '',
-        ...(luaString(body, 'subType', '\\t') !== undefined ? { subType: luaString(body, 'subType', '\\t') } : {}),
-        buffLines: buff === null ? 0 : (buff[1].match(/"(?:[^"\\]|\\.)*"/g) ?? []).length,
-      });
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-      if (!implicits.has(name)) implicits.set(name, new Set());
-      implicits.get(name)!.add(luaString(body, 'implicit', '\\t') ?? '');
-    }
+  const doubleDefined = new Set<string>();
+  for (const [name, base] of keptBases(exported)) {
+    const buff = base.flask?.buff ?? base.charm?.buff;
+    bases.set(name, {
+      name,
+      type: typeof base.type === 'string' ? base.type : '',
+      ...(typeof base.subType === 'string' ? { subType: base.subType } : {}),
+      buffLines: Array.isArray(buff) ? buff.length : 0,
+    });
+    const keys = exported.byName[name] ?? [];
+    if (keys.length > 1 && new Set(keys.map((k) => exported.byKey[k]?.implicit ?? '')).size > 1) doubleDefined.add(name);
   }
-  const doubleDefined = new Set([...counts].filter(([name, n]) => n > 1 && (implicits.get(name)?.size ?? 0) > 1).map(([name]) => name));
   return { bases, doubleDefined };
 }
 
-function readGems(src: string): Pick<ReaderGameData, 'gemsByGameId' | 'gemsBySkillId' | 'gemsByName'> {
-  const text = fs.readFileSync(path.join(src, 'Data', 'Gems.lua'), 'utf8');
+/** The gems (D-530: the export's `gems`), by game id, skill id and lowercased name, in the export's (id) order. */
+function readGems(data: PobData): Pick<ReaderGameData, 'gemsByGameId' | 'gemsBySkillId' | 'gemsByName'> {
   const gemsByGameId = new Map<string, GemInfo[]>();
   const gemsBySkillId = new Map<string, GemInfo>();
   const gemsByName = new Map<string, GemInfo>();
-  for (const m of text.matchAll(/^\t\["((?:[^"\\]|\\.)*)"\] = \{\n([\s\S]*?)^\t\},?$/gm)) {
-    const body = m[2];
+  for (const [id, g] of Object.entries(data.gems())) {
     const gem: GemInfo = {
-      id: m[1],
-      name: luaString(body, 'name', '\\t\\t') ?? m[1],
-      gameId: luaString(body, 'gameId', '\\t\\t') ?? '',
-      variantId: luaString(body, 'variantId', '\\t\\t') ?? '',
-      skillId: luaString(body, 'grantedEffectId', '\\t\\t') ?? '',
-      support: /^\t\t\tsupport = true,/m.test(body) || luaString(body, 'gemType', '\\t\\t') === 'Support',
+      id,
+      name: typeof g.name === 'string' ? g.name : id,
+      gameId: typeof g.gameId === 'string' ? g.gameId : '',
+      variantId: typeof g.variantId === 'string' ? g.variantId : '',
+      skillId: typeof g.grantedEffectId === 'string' ? g.grantedEffectId : '',
+      support: g.support === true || g.gemType === 'Support',
     };
     if (!gemsByGameId.has(gem.gameId)) gemsByGameId.set(gem.gameId, []);
     gemsByGameId.get(gem.gameId)!.push(gem);
@@ -137,69 +123,62 @@ function readGems(src: string): Pick<ReaderGameData, 'gemsByGameId' | 'gemsBySki
   return { gemsByGameId, gemsBySkillId, gemsByName };
 }
 
-function readSkills(src: string): Map<string, SkillInfo> {
-  const dir = path.join(src, 'Data', 'Skills');
+/** The skills (D-530: the export's `skills`): name, support, legacy, and whether it reserves Spirit as PoB's data says. */
+function readSkills(data: PobData): Map<string, SkillInfo> {
   const skills = new Map<string, SkillInfo>();
-  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.lua')).sort()) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    const starts = [...text.matchAll(/^skills\["((?:[^"\\]|\\.)*)"\] = \{$/gm)];
-    starts.forEach((m, i) => {
-      const body = text.slice(m.index ?? 0, i + 1 < starts.length ? starts[i + 1].index : text.length);
-      skills.set(m[1], {
-        id: m[1],
-        name: luaString(body, 'name', '\\t') ?? m[1],
-        support: /^\tsupport = true,/m.test(body),
-        legacy: /^\tlegacy = true,/m.test(body),
-        // A level's own Spirit cost, or a reserving skill (`HasReservation`) PoB doesn't make free (`reservationMultiplier =
-        // -100`, a sceptre's Purity): Blasphemy reserves per socketed curse.
-        reservesSpirit:
-          /spiritReservation(?:Flat|Percent) = /.test(body) ||
-          (/\[SkillType\.HasReservation\] = true/.test(body) && !/reservationMultiplier = -100,/.test(body)),
-      });
+  for (const [id, s] of Object.entries(data.skills())) {
+    skills.set(id, {
+      id,
+      name: typeof s.name === 'string' ? s.name : id,
+      support: s.support === true,
+      legacy: s.legacy === true,
+      // A level's own Spirit cost, or a reserving skill (`HasReservation`) PoB doesn't make free (`reservationMultiplier =
+      // -100`, a sceptre's Purity): Blasphemy reserves per socketed curse. The exporter works it out from PoB's tables.
+      reservesSpirit: s.reservesSpirit === true,
     });
   }
   return skills;
 }
 
-function readUnobtainable(src: string): Set<string> {
-  const dir = path.join(src, 'Data', 'Uniques');
+/** The uniques PoB says are no longer obtainable (D-530: the export's `uniques`): its `Source:` or a Race Events league. */
+function readUnobtainable(data: PobData): Set<string> {
   const out = new Set<string>();
-  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.lua'))) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    for (const m of text.matchAll(/\[\[\n([\s\S]*?)\]\]/g)) {
-      const lines = m[1].split('\n');
-      if (lines.some((l) => l === 'Source: No longer obtainable' || l === 'League: Race Events')) out.add(lines[0].trim().toLowerCase());
+  for (const list of Object.values(data.uniques())) {
+    for (const u of list) {
+      const lines = u.text.split(/\r?\n/).map((l) => l.trim());
+      if (lines.some((l) => l === 'Source: No longer obtainable' || l === 'League: Race Events')) out.add((u.name ?? lines[0] ?? '').trim().toLowerCase());
     }
   }
   return out;
 }
 
-/** The pin's game data the reader needs, read once per PoB source folder. */
-export function loadReaderGameData(src: string): ReaderGameData {
-  const cached = dataCache.get(src);
+/** PoB's default for `enemyIsBoss` (D-530: the export's `config-options`, its list at its `defaultIndex`). */
+function readEnemyIsBossDefault(data: PobData): string {
+  const option = data.configOptions().find((o) => o.var === 'enemyIsBoss');
+  const value = option?.list?.[(option.defaultIndex ?? 0) - 1]?.val;
+  if (typeof value !== 'string') throw new ExportMissingError("its config-options section has no enemyIsBoss default");
+  return value;
+}
+
+/**
+ * The pin's game data the reader needs (D-530), from the PoB data export, read once per export: its bases, gems, skills,
+ * uniques, tree versions and config options. With no export it throws (`ExportMissingError`), never reading PoB's source.
+ */
+export function loadReaderGameData(data: PobData): ReaderGameData {
+  const dir = data.dir();
+  const cached = dataCache.get(dir);
   if (cached !== undefined) return cached;
-  const versions = /treeVersionList = \{([^}]*)\}/.exec(fs.readFileSync(path.join(src, 'GameVersions.lua'), 'utf8'));
-  const treeVersions = versions === null ? [] : [...versions[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  let enemyIsBossDefault = 'Pinnacle';
-  try {
-    const options = fs.readFileSync(path.join(src, 'Modules', 'ConfigOptions.lua'), 'utf8');
-    const line = /\{ var = "enemyIsBoss",[^\n]*/.exec(options)?.[0] ?? '';
-    const index = Number(/defaultIndex = (\d+)/.exec(line)?.[1]);
-    const vals = [...line.matchAll(/\{val="([^"]*)"/g)].map((m) => m[1]);
-    if (Number.isInteger(index) && vals[index - 1] !== undefined) enemyIsBossDefault = vals[index - 1];
-  } catch {
-    // keep PoB's default as of the pin
-  }
-  const data: ReaderGameData = {
-    ...readBases(src),
-    ...readGems(src),
-    skills: readSkills(src),
-    unobtainableUniques: readUnobtainable(src),
-    treeVersions,
-    enemyIsBossDefault,
+  const result: ReaderGameData = {
+    ...readBases(data),
+    ...readGems(data),
+    skills: readSkills(data),
+    unobtainableUniques: readUnobtainable(data),
+    treeVersions: data.treeVersions(),
+    enemyIsBossDefault: readEnemyIsBossDefault(data),
   };
-  dataCache.set(src, data);
-  return data;
+  dataCache.clear();
+  dataCache.set(dir, result);
+  return result;
 }
 
 // ---------------------------------------------------------------------------------------------------

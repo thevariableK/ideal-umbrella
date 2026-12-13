@@ -28,6 +28,7 @@ import { validatePlan } from '../plan/schema.js';
 import type { BuildService } from '../services/buildService.js';
 import { loadReaderGameData, readBuildIntoPlan, readReplyText, ReadRefused, type ReadAnswers, type SourceKind } from '../services/fileReader.js';
 import type { PassiveTreeData } from '../types.js';
+import type { PobData } from '../services/pobData.js';
 import { decodePobCode } from '../utils/buildCode.js';
 import { wrapHandler } from '../utils/errorHandling.js';
 import { checkGuidesRoot, resolveInGuidesRoot } from '../utils/guidesPath.js';
@@ -41,8 +42,8 @@ export interface PlanFromBuildContext {
   buildService: Pick<BuildService, 'readBuildFile'>;
   /** The tree service's passive tree of a version (the reader asks only for versions the pin holds). */
   treeData: (version: string) => Promise<PassiveTreeData>;
-  /** PoB's source folder (`resolvePobSrc`), whose data files the reader reads as text. */
-  pobSrc: () => string;
+  /** D-530: the PoB data export, whose bases, gems, skills, uniques and config options the reader reads. */
+  pobData: PobData;
   /** The C1/E1 data (the patches the plan's `versions` record); default `loadReferenceData()`. */
   referenceData?: () => ReferenceData;
 }
@@ -257,7 +258,7 @@ export async function handlePlanFromBuild(context: PlanFromBuildContext, args: R
         xml: bytes.toString('utf8'),
         source,
         answers,
-        data: loadReaderGameData(context.pobSrc()),
+        data: loadReaderGameData(context.pobData),
         tree: (version) => context.treeData(version),
         versions: { pobTag: pin.tag, pobCommit: pin.commit, ...patchesOf(refData) },
       });

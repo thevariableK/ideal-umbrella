@@ -348,6 +348,8 @@ local function node_entry(node)
     n.options = opts
   end
   if type(node.unlockConstraint) == 'table' then n.unlockConstraint = plain(node.unlockConstraint) end
+  -- `out` keeps the tree data's order (PoB's node.connections, each id once): the tree service builds its adjacency
+  -- from it, and a path search's choice between equal paths follows that order.
   local out, seen = array(), {}
   for _, c in ipairs(node.connections or {}) do
     local id = type(c) == 'table' and c.id or c
@@ -356,7 +358,6 @@ local function node_entry(node)
       out[#out + 1] = id
     end
   end
-  table.sort(out)
   n.out = out
   local linked, seenL = array(), {}
   for _, id in ipairs(node.linkedId or {}) do
@@ -578,7 +579,13 @@ section('uniques', function()
 end)
 
 -- socketables: Data/ModRunes.lua as PoB loads it: name -> slot key -> every field PoB's rune entry carries, the mod
--- lines (the entry's array part) as `lines`.
+-- lines (the entry's array part) as `lines`. `order` lists each [name, slot key] in the file's order, which the loaded
+-- table loses: the overlay's statOrder of a rune line is the first one the file gives it (overlay.mjs). The file's
+-- entries are found by their lines (`\t["<name>"] = {`, `\t\t["<slot>"] = {`); an entry the scan misses goes after
+-- them, sorted.
+local function lua_unescape(s)
+  return (s:gsub('\\(.)', '%1'))
+end
 section('socketables', function()
   local raw = LoadModule('Data/ModRunes')
   local out, count = {}, 0
@@ -600,7 +607,29 @@ section('socketables', function()
     out[name] = entry
     count = count + 1
   end
-  return { socketables = out }, count
+  local order, listed = array(), {}
+  local text = read_file('Data/ModRunes.lua') or ''
+  local current
+  for line in text:gmatch('[^\r\n]+') do
+    local name = line:match('^\t%["(.-)"%] = {$')
+    local slot = line:match('^\t\t%["(.-)"%] = {$')
+    if name then
+      current = lua_unescape(name)
+    elseif slot and current then
+      slot = lua_unescape(slot)
+      local key = current .. '\0' .. slot
+      if out[current] and out[current][slot] and not listed[key] then
+        listed[key] = true
+        order[#order + 1] = array({ current, slot })
+      end
+    end
+  end
+  for _, name in ipairs(sorted_keys(out)) do
+    for _, slot in ipairs(sorted_keys(out[name])) do
+      if not listed[name .. '\0' .. slot] then order[#order + 1] = array({ name, slot }) end
+    end
+  end
+  return { socketables = out, order = order }, count
 end)
 
 -- config-options: Modules/ConfigOptions.lua as ConfigTab loads it, in its order: each option's var, type, label, list,

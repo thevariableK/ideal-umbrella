@@ -4,6 +4,9 @@
  * Defines all MCP tool schemas for the PoB server.
  * These schemas describe the available tools, their parameters, and documentation.
  */
+import fs from "fs";
+import path from "path";
+import { packageRoot } from "../utils/packageRoot.js";
 
 export interface ToolSchema {
   name: string;
@@ -25,14 +28,27 @@ export const ITEM_SLOTS = [
   "Charm 1", "Charm 2", "Charm 3", "Flask 1", "Flask 2",
 ] as const;
 
+/** The committed profile of the PoB data export (C-67, Appendix A.3), at the package root. */
+export const EXPORT_PROFILE_FILE = ["data", "pob", "export-profile.json"] as const;
+
 /**
- * The pinned passive tree's jewel sockets (C-46): every node with `type == "Socket"` or `containJewelSocket`
- * in `build.latestTree.nodes`, ascending, as PoB's ItemsTab orders their `Jewel <id>` slots (19 at the pin).
+ * The pin's latest passive tree's jewel sockets as the committed export profile records them (D-530, C-46): PoB's
+ * `sockets` of the latest tree (every node with `type == "Socket"` or `containJewelSocket`), ascending, as PoB's
+ * ItemsTab orders their `Jewel <id>` slots. Read from the profile, not the export, so the tool schema, `pnpm docs:tools`,
+ * the README table and the hygiene tests stay the same whether or not an export was generated; the profile changes
+ * with the pin (`node scripts/pob-export-profile.mjs --write`).
  */
-export const TREE_JEWEL_SOCKETS = [
-  2491, 3367, 7960, 11184, 17788, 21984, 23960, 26178, 26196, 26725,
-  32763, 39087, 46882, 54127, 55190, 60735, 61419, 61834, 62152,
-] as const;
+export function profileJewelSockets(root: string = packageRoot()): number[] {
+  const file = path.join(root, ...EXPORT_PROFILE_FILE);
+  const list = (JSON.parse(fs.readFileSync(file, "utf8")) as { jewelSockets?: unknown }).jewelSockets;
+  if (!Array.isArray(list) || list.length === 0 || !list.every((n) => Number.isInteger(n))) {
+    throw new Error(`${file} records no jewelSockets list (regenerate it: node scripts/pob-export-profile.mjs --write)`);
+  }
+  return [...(list as number[])].sort((x, y) => x - y);
+}
+
+/** The pinned passive tree's jewel sockets (C-46, D-530): the committed export profile's (19 at the pin). */
+export const TREE_JEWEL_SOCKETS: readonly number[] = profileJewelSockets();
 
 /**
  * `add_item`'s slots (C-46, D-223): `ITEM_SLOTS`, then a `Jewel <id>` slot per tree jewel socket. Only

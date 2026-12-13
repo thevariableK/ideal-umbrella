@@ -32,6 +32,7 @@ import { CurrencyService } from "../trade/currency.js";
 import { ContextBuilder, sessionScopedEngine, type EngineAccess } from "../utils/contextBuilder.js";
 import { createEngineSession, type EngineSession } from "../engine/session.js";
 import type { ExportGate } from "../engine/pobExport.js";
+import { defaultPobData, type PobData } from "../services/pobData.js";
 import {
   getToolSchemas,
   getLuaToolSchemas,
@@ -91,6 +92,11 @@ export interface ServerDeps {
    * be generated. The entry passes it (unless `POB_EXPORT_CHECK=off`); left out, those tools run as before it existed.
    */
   pobExport?: ExportGate;
+  /**
+   * D-530: the PoB data export's reader, which every reader of PoB's data reads (default: the package's
+   * `vendor/.pob-export`, through its `current.json`). Tests pass one over a fixture export.
+   */
+  pobData?: PobData;
 }
 
 /** C-16 (D-461): the 429 log in the state dir, one JSON line per 429 the trade site sent. */
@@ -255,7 +261,9 @@ export function createServer(deps: ServerDeps): {
 
   // Services. None of these does I/O when constructed.
   const buildService = new BuildService(deps.pobDirectory);
-  const treeService = new TreeService(buildService, env);
+  // D-530: the PoB data export, read by the tree service, the file reader, the overlay's names and the config labels.
+  const pobData = deps.pobData ?? defaultPobData();
+  const treeService = new TreeService(buildService, pobData);
   const watchService = new WatchService(deps.pobDirectory, buildService);
   // C-12: poe.ninja rates, read lazily and cached per league.
   // Cache ages are wall-clock times.
@@ -290,6 +298,8 @@ export function createServer(deps: ServerDeps): {
     onFileFingerprint: (rel, fp) => buildFileWriter.noteEngineFingerprint(rel, fp),
     // D-523: the league overlay's sidecars, committed and in the league folder, read at each engine start.
     overlaySidecars: () => listSidecars(overlayFolders(deps.stateDir)),
+    // D-530: the pin's base, socketable and unique names the overlay's marks are told from, from the export.
+    pobData,
   });
   const engineAccess = sessionScopedEngine(session);
   // C-17: the only path for server writes into the builds folder (backups go to the state dir, C-16).
@@ -339,6 +349,7 @@ export function createServer(deps: ServerDeps): {
     wallClock: deps.now ?? Date.now,
     // D-474: the trade tools' pace line reports the limiter's pace.
     tradePace,
+    pobData,
     // C-67: the export-reading tools wait for the export's check, and are refused when it can't be generated.
     ...(deps.pobExport ? { pobExport: deps.pobExport } : {}),
   };
