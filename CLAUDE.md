@@ -38,11 +38,20 @@ Jest suite and then the timing NFR tests, as `mise run test` does, and passes wh
 (`scripts/gate-compare.mjs`). It prints each new failure, and each baseline entry that now passes: remove that entry in
 the same commit. Fixing the baseline's failures themselves is a separate decision, not part of the gate.
 
-**The gate lock.** `pnpm run gate` and `scripts/pin-upgrade.mjs` (and, once built, the corpus and the canary) take
+**The gate lock.** `pnpm run gate`, `scripts/pin-upgrade.mjs` and the corpus (and, once built, the canary) take
 one lock per machine, `%LOCALAPPDATA%\ideal-umbrella\gate.lock` (`~/.local/state/ideal-umbrella/gate.lock` elsewhere),
 outside every checkout (`scripts/gate-lock.mjs`). A second gate from any checkout or worktree is refused, naming the holder's process
 and folder; wait for it rather than deleting the lock. A lock whose process is dead is replaced. The holder's children
 inherit it through `IDEAL_UMBRELLA_GATE_LOCK`, so a gate run inside an upgrade proceeds.
+
+**The corpus** (D-527): what every tool and four scripts answer over the fixtures, recorded on the pin in
+`tests/fixtures/corpus/<tool or script>/<n>.json`. `node scripts/corpus.mjs capture` records it, `node scripts/corpus.mjs diff`
+runs it again and prints each call whose reply differs (exit 0 when none does, but a difference it labels PG-116). It
+is its own Jest project, `jest.corpus.config.cjs` (`tests/corpus/*.corpus.ts`), outside the default run, so neither the
+gate nor `pnpm test` runs it; both commands take the gate lock and need the engine, and run like the gate: in the
+background, one at a time (about 10 minutes). Its normalization rules are `scripts/corpus-normalize.mjs`, each named
+(`pob-table-order` among them: LuaJIT seeds its string hash per process, so PoB's `pairs` loops write in another order
+each run); a figure that moves is a finding, never a new rule.
 
 ## Cautions
 

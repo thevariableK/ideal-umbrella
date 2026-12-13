@@ -129,3 +129,20 @@ price.md takes when trade lists it), one skill group (Essence Drain) and three i
 | | |
 |---|---|
 | Re-check | On a PoB pin bump: whether the bases, the unique, the rune, the gems and the nodes are still in the pin, and the tiers. |
+
+## `tree-0_4.xml`, `no-tree-version.xml` and `tree-3_26.xml` (the corpus's tree versions, D-527)
+
+Written by hand, not from any player's build: a level-20 Witch with no ascendancy, one Essence Drain group and a normal
+Withered Wand, for the characterization corpus's listed changes (amendment 17 §4; `tests/corpus/listed.corpus.ts`). Each
+differs only in its spec's tree version and nodes:
+
+| File | Spec | Nodes |
+|---|---|---|
+| `tree-0_4.xml` | `treeVersion="0_4"` | the Witch's start to node 5101 (Minion Revive Speed and Energy Shield Recharge), through eight nodes both trees hold; 5101 is in the 0_4 tree only, so `plan_from_build`'s "newest" leaves it out |
+| `no-tree-version.xml` | no `treeVersion` | the start, 4739, 18845 and 23710, as `imported-ninja.xml` |
+| `tree-3_26.xml` | `treeVersion="3_26"`, a version the pin doesn't serve | the same four |
+
+| | |
+|---|---|
+| Effect | On PoB2 `v0.23.1` the tree service serves the build with no version and `tree-3_26.xml` from its newest tree, 0_5, falling back silently, and `analyze_build` asks for `3_26` when a spec names none; the engine refuses to load `tree-3_26.xml` (PoB opens a popup). D-530 and D-531 change these answers (amendment 17 §4's listed changes). |
+| Re-check | On a PoB pin bump: whether the 0_4 tree is still served and node 5101 still absent from the newest tree. |

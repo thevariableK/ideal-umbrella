@@ -7216,10 +7216,11 @@ function checkCorruption({ plan, planStages, gate, guide, offline, fail, a14 = f
  * PoB's own item data, read from the pinned checkout (`vendor/PathOfBuilding-PoE2/src/Data/`), as the corruption rule needs
  * it (D-484): each base's item type and hands (`Bases/*.lua`'s `type` and its `twohand` or `onehand` tag, as
  * `pob-api/API/Compile.lua` reads them for V1), each unique's `Sockets:` count, and the uniques whose text ends `Corrupted`
- * (they drop corrupted: Split Personality, Voices). Empty maps when the checkout isn't there.
+ * (they drop corrupted: Split Personality, Voices). Empty maps when the checkout isn't there. Exported for the corpus, which
+ * records it (D-527).
  */
 let pobItems;
-function pobItemData() {
+export function pobItemData() {
   if (pobItems !== undefined) return pobItems;
   pobItems = { bases: new Map(), uniqueSockets: new Map(), alwaysCorrupted: new Set() };
   const dataDir = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Data');

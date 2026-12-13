@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+	<Build level="20" targetVersion="0_1" className="Witch" ascendClassName="None" mainSocketGroup="1" viewMode="TREE" characterLevelAutoMode="false">
+	</Build>
+	<Tree activeSpec="1">
+		<Spec title="Default" classInternalId="1" classId="1" ascendClassId="0" secondaryAscendClassId="nil" masteryEffects="" treeVersion="3_26" nodes="54447,4739,18845,23710">
+		</Spec>
+	</Tree>
+	<Skills activeSkillSet="1" defaultGemLevel="normalMaximum" defaultGemQuality="0" sortGemsByDPS="true" showSupportGemTypes="ALL" showLegacyGems="false" sortGemsByDPSField="CombinedDPS">
+		<SkillSet id="1" title="Default">
+			<Skill label="" enabled="true" includeInFullDPS="true" mainActiveSkill="1" mainActiveSkillCalcs="1">
+				<Gem quality="0" enabled="true" variantId="EssenceDrain" level="6" gemId="Metadata/Items/Gems/SkillGemEssenceDrain" enableGlobal1="true" enableGlobal2="true" nameSpec="Essence Drain" skillId="EssenceDrainPlayer" count="1"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Items activeItemSet="1" useSecondWeaponSet="nil" showStatDifferences="true">
+		<Item id="1">
+Rarity: NORMAL
+Withered Wand
+Item Level: 20
+		</Item>
+		<ItemSet id="1" title="Default" useSecondWeaponSet="nil">
+			<Slot itemPbURL="" itemId="1" name="Weapon 1"/>
+		</ItemSet>
+	</Items>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+		</ConfigSet>
+	</Config>
+	<Notes>
+	</Notes>
+</PathOfBuilding2>
