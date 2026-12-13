@@ -1,0 +1,6 @@
+{
+  "stamp": "Read at PoB2 <tag> (<commit>); its PoB citations are not maintained.",
+  "maintained": ["docs/maintained.md", "docs/both.md"],
+  "history": ["docs/history*.md", "docs/both.md"],
+  "outside": [{ "path": "docs/outside/", "why": "a fixture's own" }]
+}
