@@ -75,6 +75,22 @@ export type ActionName = (typeof ACTION_NAMES)[number];
 /** The test actions (C-2): only with `POB_API_TEST_ACTIONS=1`; replies pass through unvalidated. */
 export type TestActionName = `__test_${string}`;
 
+/**
+ * TestOps' operations (D-534, C-72; `pob-api/API/TestOps.lua`): the test-only surface, sent as the test action
+ * `__test_ops` {op, query, args?} (or {op, list: true} for the op's query names), so it exists only with
+ * `POB_API_TEST_ACTIONS=1` and its replies pass through unvalidated like every test action's. Each op is a family of
+ * named queries, one module under `pob-api/API/TestOps/`; each has a contract test, `testops.<op>: ...`, in
+ * `tests/integration/contract.testops.test.ts`.
+ */
+export const TEST_OPS = ['build', 'data', 'item', 'skills', 'tree'] as const;
+
+export type TestOpName = (typeof TEST_OPS)[number];
+
+/** `__test_ops`' params: a query of an op, with its args; or, with `list`, the op's query names. */
+export type TestOpsParams =
+  | { op: TestOpName; query: string; args?: Record<string, unknown> }
+  | { op: TestOpName; list: true };
+
 /** The base every reply schema extends (C-5). */
 export const baseReply = z.object({ id: z.number().int(), ok: z.literal(true) }).passthrough();
 export type BaseReply = z.infer<typeof baseReply>;
@@ -2548,3 +2564,69 @@ export type Loose<T> = T & { [key: string]: any };
 
 /** A test action's reply (unvalidated). */
 export type TestReply = { id: number; ok: true; [key: string]: unknown };
+
+/** `__test_ops`' reply (unvalidated, like every test action's): the query's value, absent when it returned nothing. */
+export type TestOpsReply<T = unknown> = { id: number; ok: true; result?: T };
+
+/**
+ * The shapes of TestOps' general queries (D-534, C-72), one or more per op, which `tests/integration/contract.testops.test.ts`
+ * checks on synthetic builds. Never registered in `replySchemas`: test replies pass through unvalidated (C-4). Each is
+ * the `result` of `__test_ops {op, query, args}`.
+ */
+export const testOpsShapes = {
+  /** build.level_state {refresh?} */
+  'build.level_state': z.object({ level: z.number(), auto: z.boolean() }),
+  /** build.set_titles {} */
+  'build.set_titles': z.object({
+    active: z.object({ tree: z.string(), item: z.string(), skill: z.string(), config: z.string() }),
+    tree: z.array(z.object({ id: z.number(), title: z.string() })),
+    item: z.array(z.object({ id: z.number(), title: z.string() })),
+    skill: z.array(z.object({ id: z.number(), title: z.string() })),
+    config: z.array(z.object({ id: z.number(), title: z.string() })),
+    autoMode: z.boolean(),
+  }),
+  /** build.config_set_input {set?} */
+  'build.config_set_input': luaMap(z.union([z.string(), z.number(), z.boolean()])),
+  /** data.base {name} */
+  'data.base': z
+    .object({ type: z.string(), subType: z.string().optional(), implicit: z.string().optional(), tags: z.unknown(), req: z.unknown() })
+    .passthrough(),
+  /** data.gems_named {name} */
+  'data.gems_named': z.array(z.object({ id: z.string(), support: z.boolean() })),
+  /** item.facts {text} | {loadout, slot} | {craft} */
+  'item.facts': z.object({
+    rarity: z.string(),
+    base: z.string(),
+    implicits: luaArray(z.object({ line: z.string(), range: z.number().optional() })),
+    explicits: luaArray(z.object({ line: z.string(), range: z.number().optional() })),
+    granted: luaArray(z.object({ skillId: z.string(), level: z.number() })),
+    mods: luaArray(z.object({ name: z.string(), type: z.string(), value: z.number() })),
+  }),
+  /** item.count {} */
+  'item.count': z.number().int().nonnegative(),
+  /** skills.groups {set?} */
+  'skills.groups': z.object({
+    mainSocketGroup: z.number(),
+    groups: luaArray(
+      z
+        .object({
+          index: z.number().int(),
+          enabled: z.boolean(),
+          gemCount: z.number().int(),
+          skillIds: luaArray(z.string()),
+          gems: luaArray(z.object({ nameSpec: z.string().optional(), skillId: z.string().optional(), id: z.string().optional(), name: z.string().optional() })),
+          displaySkillCount: z.number().int().optional(),
+          activeSkills: luaArray(z.string()).optional(),
+        })
+        .passthrough(),
+    ),
+  }),
+  /** skills.group_gem_count {group} */
+  'skills.group_gem_count': z.number().int().nonnegative(),
+  /** tree.allocated_ids {loadout?} */
+  'tree.allocated_ids': luaArray(z.number().int()),
+  /** tree.node_fields {ids, fields, loadout?} */
+  'tree.node_fields': luaArray(luaMap(z.union([z.string(), z.number(), z.boolean()]))),
+  /** tree.leaf_nodes {n} */
+  'tree.leaf_nodes': luaArray(z.number().int()),
+} as const;

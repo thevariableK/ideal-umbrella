@@ -365,6 +365,10 @@
         {
           "file": "pob-api/API/Overlay.lua",
           "anchor": "local function runeList()"
+        },
+        {
+          "file": "pob-api/API/TestOps/Item.lua",
+          "anchor": "debug.getupvalue(itemsTab.GetValidRunesForItem, i)"
         }
       ],
       "fingerprints": [

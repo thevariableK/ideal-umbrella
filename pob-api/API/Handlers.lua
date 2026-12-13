@@ -618,7 +618,8 @@ if TEST_ACTIONS then
     } }
   end
 
-  -- Run `code` in the live engine state and reply with its (first) return value.
+  -- Run `code` in the live engine state and reply with its (first) return value. Tests use TestOps instead (D-534);
+  -- only the files tests/static/testEval.test.ts lists use this, each for its reason.
   handlers.__test_eval = function(params)
     if type(params.code) ~= 'string' then
       return { ok = false, error = 'code must be a string' }
@@ -628,6 +629,12 @@ if TEST_ACTIONS then
       return { ok = false, error = 'compile error: ' .. tostring(err) }
     end
     return { ok = true, result = chunk() }
+  end
+
+  -- TestOps (D-534, C-72): the test-only surface, {op, query, args?} or {op, list = true}.
+  local TestOps = require('API.TestOps')
+  handlers.__test_ops = function(params)
+    return TestOps.handle(params)
   end
 end
 

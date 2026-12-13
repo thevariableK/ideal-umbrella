@@ -86,11 +86,12 @@ const appendRead = (lua: string) => (text: string | null) => text!.replace(/\nre
 
 const UTIL = 'pob-api/API/Util.lua';
 
-/** The committed file with `module`'s `count` changed by `delta` (as the file stood before a read was added or removed). */
+/** The committed file with `module`'s `count` changed by `delta` (as the file stood before a read was added or removed), and
+ * `reasons` after the committed ones. */
 function shifted(module: string, count: 'globals' | '_G', delta: number, reasons: Ratchet['reasons'] = []): Ratchet {
   const r = committed();
   r.modules[module] = { ...r.modules[module], [count]: r.modules[module][count] + delta };
-  r.reasons = reasons;
+  r.reasons = [...r.reasons, ...reasons];
   return r;
 }
 
@@ -113,8 +114,15 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     };
     walk('pob-api');
     expect(modules).toEqual(onDisk.sort());
+    // Each count is the module's entry carried up by its reasons, in order (a new module's entry is 0, 0).
+    const carried: Record<string, { globals: number; _G: number }> = {};
+    for (const [m, c] of Object.entries(file.modules)) carried[m] = { ...c };
+    for (const x of file.reasons) {
+      expect({ x, from: carried[x.module][x.count] }).toEqual({ x, from: x.from });
+      carried[x.module][x.count] = x.to;
+    }
     for (const m of modules) {
-      expect({ m, globals: r.report!.modules[m].globals, _G: r.report!.modules[m]._G }).toEqual({ m, ...file.modules[m] });
+      expect({ m, globals: r.report!.modules[m].globals, _G: r.report!.modules[m]._G }).toEqual({ m, ...carried[m] });
     }
     // The form --write writes: modules sorted, `globals` before `_G`, reasons sorted.
     expect(fs.readFileSync(FILE, 'utf8')).toBe(`${JSON.stringify({ pin: file.pin, modules: file.modules, reasons: file.reasons }, null, 2)}\n`);
@@ -146,7 +154,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     expect(reads(['--repo', repo]).stdout).toContain(`${UTIL}: its globals reads rose from ${was} to ${was + 1}`);
 
     const reason = { module: UTIL, count: 'globals' as const, from: was, to: was + 1, why: 'the tree version policy reads the latest tree' };
-    writeRatchet(repo, { ...committed(), reasons: [reason] });
+    writeRatchet(repo, { ...committed(), reasons: [...committed().reasons, reason] });
     expect(reads(['--json', '--repo', repo])).toEqual(expect.objectContaining({ status: 0, report: expect.objectContaining({ ok: true, messages: [] }) }));
     // --write leaves a passing file as it is, and never writes a reason.
     const before = fs.readFileSync(ratchetPath(repo), 'utf8');
@@ -154,7 +162,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     expect(fs.readFileSync(ratchetPath(repo), 'utf8')).toBe(before);
     writeRatchet(repo, committed());
     expect(reads(['--write', '--repo', repo]).status).toBe(1);
-    expect(JSON.parse(fs.readFileSync(ratchetPath(repo), 'utf8')).reasons).toEqual([]);
+    expect(JSON.parse(fs.readFileSync(ratchetPath(repo), 'utf8')).reasons).toEqual(committed().reasons);
   });
 
   it('a reason that does not start from the file\'s count, does not rise, or has no why is refused, exit 2', () => {
@@ -166,7 +174,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
       [{ module: UTIL, count: 'globals', from: was, to: was + 1, why: '' }, 'a one-line why'],
       [{ module: UTIL, count: 'reads', from: was, to: was + 1, why: 'x' }, 'a count (globals or _G)'],
     ] as const) {
-      writeRatchet(repo, { ...committed(), reasons: [bad as unknown as Ratchet['reasons'][number]] });
+      writeRatchet(repo, { ...committed(), reasons: [...committed().reasons, bad as unknown as Ratchet['reasons'][number]] });
       const r = reads(['--json', '--repo', repo]);
       expect({ bad, status: r.status }).toEqual({ bad, status: 2 });
       expect(r.report!.problems.join('\n')).toContain(says);
@@ -183,7 +191,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     const r = reads(['--json', '--repo', repo]);
     expect(r.status).toBe(1);
     expect(r.report!.differences).toEqual([{ module: UTIL, count, file: was[count], actual: was[count] + 1, change: 'rise' }]);
-    writeRatchet(repo, { ...committed(), reasons: [{ module: UTIL, count, from: was[count], to: was[count] + 1, why: 'a test of the _G count' }] });
+    writeRatchet(repo, { ...committed(), reasons: [...committed().reasons, { module: UTIL, count, from: was[count], to: was[count] + 1, why: 'a test of the _G count' }] });
     expect(reads(['--json', '--repo', repo]).status).toBe(0);
   });
 
@@ -211,6 +219,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     writeRatchet(repo, withReasons);
     expect(reads(['--write', '--repo', repo]).status).toBe(0);
     expect((JSON.parse(fs.readFileSync(ratchetPath(repo), 'utf8')) as Ratchet).reasons).toEqual([
+      ...committed().reasons,
       { module: UTIL, count: 'globals', from: was - 2, to: was - 1, why: 'first' },
       { module: UTIL, count: 'globals', from: was - 1, to: was, why: 'second' },
     ]);
@@ -218,7 +227,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     const repo2 = bridgeWith(dropped, { [UTIL]: (t) => t!.replace("if type(new) ~= 'function' then", "if type(rawequal) ~= 'function' then") });
     expect(reads(['--write', '--repo', repo2]).status).toBe(0);
     const after = JSON.parse(fs.readFileSync(ratchetPath(repo2), 'utf8')) as Ratchet;
-    expect({ util: after.modules[UTIL].globals, reasons: after.reasons }).toEqual({ util: was - 1, reasons: [] });
+    expect({ util: after.modules[UTIL].globals, reasons: after.reasons }).toEqual({ util: was - 1, reasons: committed().reasons });
   });
 
   it("a new module's reads are a rise from 0: --write adds its entry, and a reason passes it", () => {
@@ -236,6 +245,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     expect(written.modules[NEW]).toEqual({ globals: 0, _G: 0 });
     expect(Object.keys(written.modules)).toEqual(Object.keys(written.modules).sort());
     written.reasons = [
+      ...written.reasons,
       { module: NEW, count: '_G', from: 0, to: 1, why: 'a new module (a test)' },
       { module: NEW, count: 'globals', from: 0, to: 1, why: 'a new module (a test)' },
     ];
@@ -243,7 +253,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     expect(reads(['--json', '--repo', repo]).status).toBe(0);
     // --write sorts the reasons: by module, then globals before _G.
     expect(reads(['--write', '--repo', repo]).status).toBe(0);
-    expect((JSON.parse(fs.readFileSync(ratchetPath(repo), 'utf8')) as Ratchet).reasons.map((x) => x.count)).toEqual(['globals', '_G']);
+    expect((JSON.parse(fs.readFileSync(ratchetPath(repo), 'utf8')) as Ratchet).reasons.filter((x) => x.module === NEW).map((x) => x.count)).toEqual(['globals', '_G']);
   });
 
   it("a removed module is a fall: --write drops its entry", () => {

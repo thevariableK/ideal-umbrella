@@ -45,6 +45,34 @@
       "globals": 19,
       "_G": 1
     },
+    "pob-api/API/TestOps.lua": {
+      "globals": 0,
+      "_G": 0
+    },
+    "pob-api/API/TestOps/Build.lua": {
+      "globals": 0,
+      "_G": 0
+    },
+    "pob-api/API/TestOps/Common.lua": {
+      "globals": 0,
+      "_G": 0
+    },
+    "pob-api/API/TestOps/Data.lua": {
+      "globals": 0,
+      "_G": 0
+    },
+    "pob-api/API/TestOps/Item.lua": {
+      "globals": 0,
+      "_G": 0
+    },
+    "pob-api/API/TestOps/Skills.lua": {
+      "globals": 0,
+      "_G": 0
+    },
+    "pob-api/API/TestOps/Tree.lua": {
+      "globals": 0,
+      "_G": 0
+    },
     "pob-api/API/Trade.lua": {
       "globals": 22,
       "_G": 3
@@ -62,5 +90,48 @@
       "_G": 0
     }
   },
-  "reasons": []
+  "reasons": [
+    {
+      "module": "pob-api/API/TestOps/Build.lua",
+      "count": "globals",
+      "from": 0,
+      "to": 70,
+      "why": "D-534: TestOps build op, a new test-only module: the tests' reads of the build, its sets, config and output, moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Common.lua",
+      "count": "globals",
+      "from": 0,
+      "to": 8,
+      "why": "D-534: TestOps helpers, a new test-only module: the rebuild, loadout, gem and unique lookups the query modules share"
+    },
+    {
+      "module": "pob-api/API/TestOps/Data.lua",
+      "count": "globals",
+      "from": 0,
+      "to": 117,
+      "why": "D-534: TestOps data op, a new test-only module: the tests' reads of game data (gems, skills, mods, bases, uniques), moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Item.lua",
+      "count": "globals",
+      "from": 0,
+      "to": 50,
+      "why": "D-534: TestOps item op, a new test-only module: the tests' item builds and reads, moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Skills.lua",
+      "count": "globals",
+      "from": 0,
+      "to": 101,
+      "why": "D-534: TestOps skills op, a new test-only module: the tests' reads of socket groups, gems and minions, moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Tree.lua",
+      "count": "globals",
+      "from": 0,
+      "to": 80,
+      "why": "D-534: TestOps tree op, a new test-only module: the tests' reads of the passive tree and node power pools, moved from __test_eval snippets"
+    }
+  ]
 }

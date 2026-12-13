@@ -117,12 +117,21 @@ describe('AC-W174 (WU-175): the coupling registry names every mirror, upvalue re
     expect(body(overlay, ours('upvalue-runeModLines').anchor)).toContain("if name == 'runeModLines' and type(value) == 'table' then");
     expect(ours('override-deflectChance').file).toBe('pob-api/API/Compile.lua');
     expect(body(compile, ours('override-deflectChance').anchor)).toContain('calcs.deflectChance = function(deflection) return own(deflection, 0) end');
-    // Every debug.getupvalue call of the bridge is one of the two.
-    const calls = fs.readdirSync(path.join(REPO, 'pob-api', 'API')).flatMap((f) => {
+    // Every debug.getupvalue call of the bridge is one of the two, or one of TestOps' two (D-534, test-only): its read of
+    // the same rune list, registered as the entry's second copy, and trade's read of our own API/Trade.lua's upvalues.
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(path.join(REPO, 'pob-api', 'API', dir), { withFileTypes: true }).flatMap((d) =>
+        d.isDirectory() ? walk(path.posix.join(dir, d.name)) : d.name.endsWith('.lua') ? [path.posix.join(dir, d.name)] : [],
+      );
+    const calls = walk('').flatMap((f) => {
       const lines = fs.readFileSync(path.join(REPO, 'pob-api', 'API', f), 'utf8').split('\n');
       return lines.filter((l) => /debug\.getupvalue\(/.test(l) && !/^\s*--/.test(l)).map(() => f);
     });
-    expect(calls.sort()).toEqual(['Compile.lua', 'Overlay.lua']);
+    expect(calls.sort()).toEqual(['Compile.lua', 'Overlay.lua', 'TestOps/Item.lua', 'TestOps/Item.lua']);
+    expect(onPin.result.mirrors.find((e) => e.id === 'upvalue-runeModLines')!.ours[1]).toEqual({
+      file: 'pob-api/API/TestOps/Item.lua',
+      anchor: 'debug.getupvalue(itemsTab.GetValidRunesForItem, i)',
+    });
   });
 
   it('each entry has fingerprints of a known form with a sha1, the three forms all in use', () => {
