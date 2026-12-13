@@ -1,8 +1,9 @@
 # Amendment 17: cheap PoB2 upgrades, and the 1.0 pin
 
-**Status: DRAFT, revision 1, 2026-12-12.** Not approved. Revision 1 folds the light review of revision 0 (§32): three
+**Status: DRAFT, revision 2, 2026-12-12.** Not approved. Revision 1 folded the light review of revision 0 (§32): three
 lenses, 69 findings, one skeptical verifier, 35 confirmed, 8 partly confirmed, none refuted; and the user's seven
-answers to the decisions it raised (§1). §31 lists the choices left for approval and the drafter's proceed-ons.
+answers to the decisions it raised (§1). Revision 2 folds a targeted re-check of revision 1 (§32): no high, 4 medium,
+13 low. §31 lists the choices left for approval and the drafter's proceed-ons.
 
 This amendment turns the accepted design `docs/design/2026-12-12-pob-upgrades.md` (cited [design]) into decisions, work
 units and criteria. Its aim is the user's: "PoB updates for every season, about every 3 months, we need to be able to
@@ -54,7 +55,8 @@ its own numbering as a record.
 - **The file dialect** is the set of elements and attributes PoB writes in a saved build, as our readers of those files
   understand it (§12).
 - **An upgrade record** is the spine's account of one upgrade: its gates, its measures and its judgment (§13).
-- **The gate lock** is the repository's lock file that serializes gates, upgrades, captures and the canary (§5).
+- **The gate lock** is one lock file per machine, outside every checkout, that serializes gates, upgrades, captures
+  and the canary across the main checkout, its worktrees and the isolated repositories (§5).
 - **The shake-down** is Phase 2: the v0.24.0 and v0.25.0 ports, measured (§15). **Blind** porting agents work in an
   **isolated repository** that holds the code and the procedure, not the evidence. **The scoring key** is the list of
   root causes their work is scored against (§15).
@@ -208,7 +210,9 @@ Records the user's direction (2026-12-12) and the accepted design. Amends D-506 
 - the outputs, on the committed data, of the four scripts §7 moves to the export: `league-digest.mjs --reflag` (on a
   temporary copy), `rules-index.mjs candidates`, `check-run.mjs`'s base and unique rules, `overlay.mjs`;
 - the calls each listed change needs: a 0_4 plan and a new 0_4 **build** fixture, a plan naming a tree version the pin
-  doesn't ship, `plan_from_build` on the 0_4 build with "newest" (and, after D-531, "keep").
+  doesn't ship, `plan_from_build` on the 0_4 build with "newest" (and, after D-531, "keep"); `search_tree_nodes` for
+  the Ritualist ascendancy (nodes 30100 and 38813 are Ritualist's); a new fixture build whose spec names no tree
+  version, through `analyze_build` and a tree tool; and a tree tool asked for an unserved version (`3_26`).
 
 **How it runs.** The capture is a Jest project outside the default run, started by `scripts/corpus.mjs capture` (or
 `diff`). Each call goes in-process through `startTestServer`; every HTTP request goes through `fixtureFetch` and the
@@ -218,6 +222,12 @@ committed fixtures (the trade tools `search_trade_items`, `get_item_price`, `get
 
 **Normalized:** timings, temporary paths, dates, snapshot and backup names, PoB's item ids. Nothing else: a figure that
 moves is a finding. The rules are in one module, each named (Appendix A.1).
+
+**PoB's layout-dependent figure (PG-116).** One compile figure moves with the engine's memory layout, not with the code:
+the fifteen-stage plan's Earthquake Aftershock area figure (`pob-gaps.md`, PG-116). A difference confined to PG-116's
+figures, shown to follow layout by PG-116's own probe (a line that never runs moves it), is recorded in the diff's
+reading as PG-116 and accepted at the user's word. It is neither a parity failure nor a cause for the stop rule. **An
+empty diff**, here and below, means empty but for such a recorded PG-116 difference.
 
 **When.** WU-170 captures it on the old pin before any M-31 change to a tool's behaviour merges. The diff runs at
 M-31's acceptance, after each M-33 slice and at each upgrade; its output is kept in the upgrade record. **The baseline
@@ -233,7 +243,8 @@ re-captures after its diff is read call by call (AC-W186), committed with its re
   (D-530);
 - `plan_from_build`'s new "keep" (D-531).
 
-Any other difference fails the acceptance until it is fixed or added to this list at the user's word.
+Any other difference fails the acceptance until it is fixed or added to this list at the user's word, but a recorded
+PG-116 difference (below).
 
 New contract C-68 (§23).
 
@@ -250,15 +261,22 @@ New contract C-68 (§23).
 - `mise run test` on Linux stays the reference gate when a Linux machine is at hand. Fixing the Windows failures
   themselves is not this amendment's (D-506 names native Windows as designed for, not built).
 
-**The gate lock.** `scripts/gate-lock.mjs` creates `.gate.lock` at the repository root exclusively (ignored by git),
-holding its process id; a lock whose process is dead is stale and is replaced. `pnpm run gate`, `pin-upgrade.mjs`,
-`corpus.mjs` and `pob-canary.mjs` take it, and each refuses to start while a live lock is held, naming the holder. It
-replaces the WSL-era session `flock`.
+**The gate lock.** `scripts/gate-lock.mjs` creates one lock file per machine, outside every checkout, exclusively:
+`%LOCALAPPDATA%\ideal-umbrella\gate.lock` on Windows, `~/.local/state/ideal-umbrella/gate.lock` elsewhere, resolved
+from the user's home and never from `XDG_STATE_HOME` (which Jest points at a temporary folder). It holds the holder's
+process id and the folder it runs in; a lock whose process is dead is stale and is replaced. `pnpm run gate`,
+`pin-upgrade.mjs`, `corpus.mjs` and `pob-canary.mjs` take it, and each refuses to start while a live lock is held,
+naming the holder and its folder. **It is re-entrant for the holder's children:** the holder passes its process id to
+its children in `IDEAL_UMBRELLA_GATE_LOCK`, and a child whose variable names the live holder proceeds without taking
+it, so `pin-upgrade.mjs`'s gate step runs `pnpm run gate` inside the script's lock. The module takes the lock's path as
+a parameter, so its tests never touch the real one. It replaces the WSL-era session `flock`, one shared path for every
+lane as this is (spine:3336).
 
 **Phase 0's repairs:**
-- The upgrade script's mise-free path, taken from the stash with its tests: its tools run directly, and the pin is
-  fetched with `node scripts/fetch-pob.mjs` when there is no mise. **Only `scripts/pin-upgrade.mjs`:** `pob-pin.json`
-  and the pin literals in the tests stay at v0.23.1 (HG-11).
+- The upgrade script's mise-free path: `scripts/pin-upgrade.mjs`'s change taken from the stash, with new tests. Its
+  tools run directly, and the pin is fetched with `node scripts/fetch-pob.mjs` when there is no mise. **Only
+  `scripts/pin-upgrade.mjs`:** the stash's other changes (`pob-pin.json` and the pin literals in the tests) are left
+  out; they stay at v0.23.1 (HG-11).
 - `tests/unit/leagueDigest.test.ts`:611 passes an explicit `env`, so `testSpawnEnv.test.ts` passes again.
 
 Amends `CLAUDE.md`'s native-Windows gate note (and its gate-lock wording) and every milestone gate after M-30. New
@@ -339,8 +357,8 @@ plugin, D-499) through one small module in `skills/game-knowledge/scripts/`. Wit
 unique rules are skipped with a stated line, as they are today without PoB's files; the other scripts stop, naming the
 missing export. None falls back to PoB's source.
 
-Amends C-43 and the tree tools' rows (the versions served, the refusal), C-46 (`add_item`'s slots from the profile).
-Its corpus changes are listed in §4.
+Amends C-43, the path tools' block (D-360, D-364) and D-81 for `compare_trees` and `analyze_build` (the versions
+served, the refusal, the default), C-46 (`add_item`'s slots from the profile). Its corpus changes are listed in §4.
 
 ## 8. D-531: the tree-version policy
 
@@ -376,10 +394,13 @@ Amends C-2 (the two actions' parameter), C-33 (`versionNotes`), C-41 (the compil
 - **The two lists,** by path in C-70:
   - **maintained:** the spine; the slice specs (`docs/build-guide/spec/0*.md`, `docs/stabilization/spec/`'s slices);
     amendments 8 to 17 until slices 01 to 03 fold (amendment 19), then stamped; `pob-gaps.md`, `pob-upstream.md`, game
-    knowledge's references, `patterns.md`; the `data/` files that cite PoB; the bridge's and `src/`'s comments. About
-    750 cites;
+    knowledge's references, `patterns.md`; `docs/stabilization/grounding/`; the `data/` files that cite PoB; the
+    comments in the bridge, `src/`, `scripts/` and the skills' scripts. About 750 cites;
   - **history,** stamped with the pin it read and no longer checked: the work-log, `docs/stabilization/spikes/`, the
-    studies, amendments 1 to 7. A file gains one stamp line at its top.
+    studies, the design notes in `docs/design/`, the handoffs, amendments 1 to 7. A file gains one stamp line at its
+    top.
+  - **Any other file** that cites PoB is history: a static test fails on a PoB cite in a file on neither list that has
+    no stamp.
 - **Tests** that quote PoB use `pobAnchor(file, anchor)` from `tests/helpers/`, which returns the line; the 22 test files
   that index PoB by line move to it [S-6 S3 §3].
 - `check` runs in the static tests; `render --write` runs at each upgrade.
@@ -450,6 +471,9 @@ Amends C-2 (TestOps under its test gate). New contract C-72 (§23).
   the file; custom modifier lines applied; each spec's tree version and node count; each slot's item (Appendix A.8).
   Figures are left out: the golden tests hold them.
 - `scripts/pin-compat.mjs` runs it on both trees and diffs. Each difference is a judgment item.
+- The state records the active set per loadout and whether each group is included, so it sees a group's binding to a
+  weapon set only through a fixture that has one: the fixtures hold a build with a skill group bound to weapon set 2
+  (WU-177 adds one if none does).
 - Revision 0's form, a file against its re-save on the same pin, stays only as an idempotence test, with `slot`'s lost
   meaning named as its known miss.
 
@@ -463,7 +487,8 @@ Otherwise it is run by this procedure and recorded in an **upgrade record**:
   `main`, its gates recorded), or **not merged (shake-down)** (a branch kept as a tagged ref, gated by HG-11 only);
 - the full record in `docs/upgrades/<tag>.md` (Appendix A.7), carrying:
   - the HG-11 decision, with the user's words;
-  - the HG-12 grant for that upgrade's tool-contract changes, each listed, granted before any unit using them merges;
+  - the HG-12 grant for that upgrade's tool-contract changes, each listed, granted before any unit using them lands on
+    `main`;
   - the HG-40 table of moved golden figures, each with its reading, and the user's acceptance;
   - the HG-8 signing;
   - the spine rows it updates;
@@ -471,6 +496,12 @@ Otherwise it is run by this procedure and recorded in an **upgrade record**:
     the tag to `main`.
   The record of the upgrade that lands on `main` carries HG-12 and HG-40 for everything since `main`'s pin, a
   shake-down branch's included.
+
+**HG-12 and HG-40 gate what reaches `main`.** On a port branch (`upgrade/<tag>`), a unit may change a tool contract or a
+golden value to land green there; each change is recorded in the branch's upgrade record as it lands, and the landing
+record's grant and table cover all of them before WU-183 lands anything on `main`. A shake-down branch that never
+merges needs HG-11 only. This is how the standing gates' "stop work whenever their condition arises" (spine:242)
+applies to an upgrade: the condition is a change reaching `main`.
 
 **On the day a release lands:** the coordinator reads the canary's latest report (§21), tells the user what the release
 holds and what the canary already listed, and on the user's HG-11 commits the predictions and runs the script.
@@ -486,11 +517,11 @@ holds and what the canary already listed, and on the user's HG-11 commits the pr
 - **Gated by the user, by id:** HG-11 (the pin), HG-12 (tool contracts), HG-40 (the golden figures), HG-8 (signing),
   HG-10 (dependencies), C-53 (a new vocabulary family), and any game fact.
 
-**HG-40, the golden figures, is a standing gate:** before `tests/integration/golden.test.ts`'s values change, the user
-accepts the table of moved figures, each traced to the PoB code or data that moved it. A figure traced to a PoB bug
-follows D-509 (U3): a bridge patch with its retirement test comes first, the golden value is the patched one, and the
-table shows both. Where a patch isn't feasible in the port, the user may accept PoB's figure in the table as a named
-D-509 exception, with a PG entry named in the test.
+**HG-40, the golden figures, is a standing gate:** before `tests/integration/golden.test.ts`'s changed values reach
+`main`, the user accepts the table of moved figures, each traced to the PoB code or data that moved it. A figure traced
+to a PoB bug follows D-509 (U3): a bridge patch with its retirement test comes first, the golden value is the patched
+one, and the table shows both. Where a patch isn't feasible in the port, the user may accept PoB's figure in the table
+as a named D-509 exception, with a PG entry named in the test.
 
 **The acceptance release.** The first release nobody studied that lands by this procedure is scored against §3's
 targets in its record, and the result goes to the user, the stop rule applying. This is a standing duty: it may come
@@ -507,12 +538,14 @@ after this amendment closes.
   `U-<tag>` row's file exists, and that every "done" row names its four gates.
 
 **The texts:** the fold rule's three texts (the spine's front matter, `CLAUDE.md`'s "The spine never falls behind"
-caution, and the spine's handoff section's "Every amendment build") say so. `CLAUDE.md`'s "Upgrading the PoB2 pin"
-becomes this procedure's short form: the script first, then the kinds of work and their gates, citing the standing rules
-as they are, and naming no v0.24.0 or v0.25.0 break, since it is what blind agents read (§15).
+caution, and the handoff's "Every amendment build", `docs/build-guide/build-handoff-amendments.md`) say so.
+`CLAUDE.md`'s "Upgrading the PoB2 pin" becomes this procedure's short form: the script first, then the kinds of work and
+their gates, citing the standing rules as they are, and naming no v0.24.0 or v0.25.0 break, since it is what blind
+agents read (§15).
 
 Amends D-508 (the procedure around the script), D-509 (HG-40's exception route), HG-12 and the spine's standing-gates
-paragraph (an upgrade's contract changes are granted in its record), the fold rule (D-504's and D-525's parts), C-6.
+paragraph (an upgrade's contract changes and golden values are granted in its record, before they reach `main`), the
+fold rule (D-504's and D-525's parts), C-6.
 New contract C-73 (§23).
 
 ## 14. D-537: the upgrade script's new steps
@@ -526,7 +559,7 @@ New contract C-73 (§23).
 - the dialect check and the compatibility check (§12);
 - `scripts/pob-anchors.mjs render --write` and `check`, the anchors that no longer resolve listed;
 - the tree count from the export's `meta` (the latest tree is the last of `treeVersionList`), so a new tree version is a
-  judgment item whichever files it ships;
+  judgment item;
 - on native Windows, the gate step through `gate-compare.mjs`: only failures outside the Windows baseline are judgment.
 
 Its report (amendment 16 Appendix A.4) gains a section per new step. It still commits nothing.
@@ -556,25 +589,31 @@ the last port lands on `main`, squashed.
 The port draft's branch `pin/v0.25.0` stays as it is.
 
 **The scoring key,** committed by the coordinator before the first port starts, in `docs/upgrades/scoring-key.md`: the
-root causes of the port draft's breaks (its §2 table and §3–§17) and S-5's clusters, each tagged v0.24.0, v0.25.0 or
-either [S-7 §1.5], non-breaks removed, and those M-31's structure absorbed marked "absorbed by M-31". A root cause is
-**named by a check** when an item of that check's report points at it; a tie between a check and the gate goes to the
-check.
+code root causes of the port draft's breaks (its §3–§14) and S-5's clusters, each tagged v0.24.0, v0.25.0 or either
+[S-7 §1.5], non-breaks removed, and those M-31's structure absorbed marked "absorbed by M-31". The port draft's §15–§17
+(the rule-changer index, the digests, `pob-gaps.md`) are listed apart, tagged "content", and not counted in the code
+measure. A root cause is **named by a check** when an item of that check's report points at it; a tie between a check
+and the gate goes to the check.
 
 **Predictions first.** Before each port, the coordinator commits to `docs/upgrades/<tag>.md` which checks it expects to
 flag what, and the expected hours and tokens. They are scored after.
 
 **Blind porting agents** (U2):
 - They work in an **isolated repository**: a folder outside the checkout, made by `git init` from an archive of the port
-  branch's tree, with no shared objects or history. It leaves out the design, S-5 to S-8, this amendment, the work-log's
-  entry for it, `docs/upgrades/` and the port draft, and its spine replaces every row of this amendment but D-536's and
-  D-537's with "held back during the shake-down". It holds the code, `CLAUDE.md`'s procedure and the upgrade report.
-- Their brief forbids reading outside that folder. Each agent's tool log is checked after for any path outside it,
-  another repository, or a git command reaching one; a contaminated agent's work is scored as not blind.
+  branch's tree, with no shared objects or history. It leaves out the design, S-5 to S-8, this amendment, the work-log
+  from this amendment's approval on, `docs/upgrades/` and the port draft. Its spine holds back every passage this
+  amendment added (its rows, its guardrail, migration, criteria and constraint bullets, its state lines) but D-536's and
+  D-537's rows, each replaced by "held back during the shake-down". It holds the code, `CLAUDE.md`'s procedure and the
+  upgrade report.
+- **Its mechanics:** the folder's first commit is the import. The agents commit on top of it and never edit the spine,
+  which is the coordinator's; the coordinator replays their commits onto `upgrade/<tag>` (`git format-patch` from the
+  import, `git am`), so the redacted spine never reaches the branch. The toolchain is the main checkout's `tools\`
+  folder, read-only, on `PATH`: the one path outside the folder the log check allows.
+- Their brief forbids reading outside that folder. Each agent's tool log is checked after for any other path outside
+  it, another repository, or a git command reaching one; a contaminated agent's work is scored as not blind.
 - **Who cuts the units:** blind triage agents propose them from the triage; the coordinator approves them and records
   every edit it makes to a brief, in the upgrade record. A root cause first named in the coordinator's edit scores
   "coordinator", not a check.
-- The coordinator fetches their commits into `upgrade/<tag>`.
 
 **What is measured,** per port, in the upgrade record:
 - every file changed, tagged model, vocabulary, content, policy or coupling;
@@ -702,7 +741,8 @@ It changes no tool. Its rows can reach the user only through C-53 and game facts
     checkout, at a recorded commit, and writes that tree's export there too;
   - it runs the shape probes, the export with its diff and vocabulary diff, and the contract tests against that tree
     (the engine started with `POB_ALLOW_UNPINNED`, `src/engine/pinCheck.ts`:23); and, beyond the design's list, the
-    symbol probe, the fingerprints and the compatibility check, which cost nothing more;
+    symbol probe, the fingerprints and the compatibility check, which cost nothing more. Its Jest run reads and writes
+    the clone's export folder under `<stateDir>/canary/`, never `vendor/.pob-export/`;
   - every child process runs from a temporary cwd with `spawnServer`'s safe env: trade and poe.ninja off, temporary
     `POB_DIRECTORY` and `XDG_STATE_HOME`, no `.env`;
   - it never touches `vendor/`, `pob-pin.json` or any file in the checkout;
@@ -726,15 +766,18 @@ C-75 (§23).
 
 **The roadmap** (choice H): this amendment is 17. D-506's 17 (review, discovery and research) becomes 18, and its 18
 (the server in the plugin, its setup, the slice folds and the live test) becomes 19. The approval commit rewrites every
-spine row and slice that names them, each marked "amended by D-545" (D-496): D-499, D-504, D-506, D-525, HG-15, HG-37,
-R-114, R-115, the spine's §4 slice lines, amendment 15's non-goals line and the constraint lines, and the slices' seven
-mentions. D-525's "notes in 01 and 02, folded at amendment 18" reads 19; the notes this amendment adds to 01 and 02 are
+spine passage and slice line that names them, each row marked "amended by D-545" (D-496). Found at drafting: D-136,
+D-185, D-499, D-504, D-506, D-525, C-57's block, HG-15, HG-37, R-114, R-115, R-129, the spine's §4 slice lines, its
+state and next-step lines, amendment 15's non-goals line and the constraint lines; and eleven lines in five slices
+(01, 02, 03, 04, 05). The approval commit searches again and takes every mention of D-506's 17 or 18, not only these.
+D-525's "notes in 01 and 02, folded at amendment 18" reads 19; the notes this amendment adds to 01 and 02 are
 notes too, folded with the rest at amendment 19. Nothing else in the roadmap moves.
 
 **The documents,** each milestone's docs unit:
 - the spine: this amendment's rows as built, the upgrade-record table, the fold rule's forms and its three texts;
 - `CLAUDE.md`: the gate note and the gate lock (D-528), the engine-tests caution (D-529), the procedure (D-536), the
   canary's report (D-544), the fold-rule caution;
+- the handoff, `docs/build-guide/build-handoff-amendments.md`: its "Every amendment build" text (D-536);
 - the slices: notes in 01 (the export, the readers, the tree policy, the tree tools' refusal) and 02 (the compile's tree
   version, the corpus);
 - `docs/stabilization/grounding/`'s PoB internals sheet: the coupling checks and, if built, the adapter.
@@ -751,7 +794,7 @@ Amends D-506, D-525.
 |---|---|---|---|
 | C-67 | **The export:** `scripts/pob-export.lua` and `.mjs`; its sections and `schemaVersion`; the key (commit, sources hash, schema); `vendor/.pob-export/<key>/` and `current.json`; the check after the handshake, in Jest's setup and in `pinCheck`; the export-reading tools disabled with a hint on failure; the committed profile `data/pob/export-profile.json` with the vocabulary inventory and the jewel sockets | M-31 | §6, Appendix A.2, A.3 |
 | C-68 | **The corpus:** `scripts/corpus.mjs capture` and `diff`, a Jest project outside the default run; `tests/fixtures/corpus/`; the normalization rules, each named; the listed changes; the baseline capture | M-31 | §4, Appendix A.1 |
-| C-69 | **The Windows gate and the gate lock:** `tests/fixtures/windows-baseline.json`; `scripts/gate-compare.mjs`; `pnpm run gate`; `scripts/gate-lock.mjs` and `.gate.lock` | M-31 | §5, Appendix A.4 |
+| C-69 | **The Windows gate and the gate lock:** `tests/fixtures/windows-baseline.json`; `scripts/gate-compare.mjs`; `pnpm run gate`; `scripts/gate-lock.mjs`, its one path per machine outside every checkout, and its re-entry for a holder's children through `IDEAL_UMBRELLA_GATE_LOCK` | M-31 | §5, Appendix A.4 |
 | C-70 | **Anchors:** the anchor grammar; `scripts/pob-anchors.mjs check` and `render`; the maintained and history lists by path; the stamp; `pobAnchor` | M-31 | §9, Appendix A.5 |
 | C-71 | **The coupling checks:** the shape probes; `scripts/pob-mirrors.json` and the fingerprints on mirrors, upvalue reads and the override; `scripts/pob-reads.lua` and `tests/fixtures/pob-reads.json` with its reason entries | M-31 | §10, Appendix A.6 |
 | C-72 | **The test surface:** `pob-api/API/TestOps.lua` under `POB_API_TEST_ACTIONS=1`; `__test_eval`'s exception list; the contract tests and their coverage test | M-31 | §11 |
@@ -762,10 +805,10 @@ Amends D-506, D-525.
 
 **Modified** (each delta in its section): C-2 (`new_build`'s and `create_spec`'s tree-version parameter, TestOps under
 the test gate, §8, §11); C-6 (the procedure, the probe's shape section, the script's new steps, §10, §13, §14); C-33
-(`versionNotes`, §8); C-41 (the compile honours the plan's tree version, §8); C-43 and the rows of `find_path_to_node`,
-`get_nearby_nodes`, `compare_trees` and `analyze_build` (the versions served and the refusal, §7); C-46 (`add_item`'s
-jewel slots from the profile, §7); C-60 (fingerprints beyond patches, §10); C-62 (`plan_from_build`'s "keep", §8).
-Phase 2's contract changes are each upgrade record's, under its HG-12 grant.
+(`versionNotes`, §8); C-41 (the compile honours the plan's tree version, §8); C-43, the path tools' block (D-360,
+D-364) and D-81 for `compare_trees` and `analyze_build` (the versions served, the refusal and the default, §7); C-46
+(`add_item`'s jewel slots from the profile, §7); C-60 (fingerprints beyond patches, §10); C-62 (`plan_from_build`'s
+"keep", §8). Phase 2's contract changes are each upgrade record's, under its HG-12 grant.
 
 **Relied on unchanged:** C-17 (`buildFileWriter`), C-49 (the price tools), C-53 (the vocabulary and the pattern
 library, at the user's approval).
@@ -801,21 +844,23 @@ the user's registered server keeps working.
 
 | Unit | Kind | What | Depends on | Decisions | Criteria |
 |---|---|---|---|---|---|
-| WU-169 | build | Phase 0's repairs and the gate: the Windows baseline, `gate-compare.mjs`, `pnpm run gate`, the gate lock, `.gitignore`, `CLAUDE.md`'s gate note; the mise-free path only, from the stash, with tests; `leagueDigest.test.ts`:611's env | — | D-528 | AC-W163, AC-W164 |
-| WU-170 | build | The corpus: the Jest project, `corpus.mjs`, the normalization rules, the 0_4 plan and build fixtures, the listed changes' calls, the scripts' outputs; captured on the old pin and committed | WU-169 | D-527 | AC-W165, AC-W166 |
+| WU-169 | build | Phase 0's repairs and the gate: the Windows baseline, `gate-compare.mjs`, `pnpm run gate`, the gate lock, `CLAUDE.md`'s gate note; `pin-upgrade.mjs`'s mise-free change from the stash, with new tests; `leagueDigest.test.ts`:611's env | — | D-528 | AC-W163, AC-W164 |
+| WU-170 | build | The corpus: the Jest project, `corpus.mjs`, the normalization rules and PG-116's reading, the 0_4 plan and build fixtures, the build with no tree version, the listed changes' calls, the scripts' outputs; captured on the old pin and committed | WU-169 | D-527 | AC-W165, AC-W166 |
 | WU-171 | build | The export: `pob-export.lua` and `.mjs`, its sections, key and regeneration, the failure route, determinism, shape checks, vocabulary inventory, the profile; `CLAUDE.md`'s engine-tests caution | WU-170 | D-529 | AC-W167, AC-W168 |
-| WU-172 | build | The readers on the export: the tree service and its tools, `fileReader`, `leagueOverlay`, the label readers, the jewel slots, the scripts, the tests that parse PoB source | WU-171 | D-530 | AC-W169, AC-W170 |
+| WU-172 | build | The readers on the export: the tree service and its tools, `fileReader`, `leagueOverlay`, the label readers, the jewel slots, the scripts, the tests that parse PoB source | WU-171, WU-173 | D-530 | AC-W169, AC-W170 |
 | WU-173 | build | The tree-version policy: the sites and the bridge parameter, the unserved-version defect, `versionNotes`, `plan_from_build`'s "keep", R1b's and `plan-reference.md`'s wording | WU-170 | D-531 | AC-W171 |
 | WU-174 | build | Anchors: the grammar, `pob-anchors.mjs`, the maintained cites rewritten, the history stamped, `pobAnchor` and the 22 test files | WU-172, WU-176 | D-532 | AC-W172, AC-W173 |
 | WU-175 | build | The coupling checks: the shape probes, `pob-mirrors.json` and the new fingerprints, the ratchet's scanner, counts, reasons and test | WU-173 | D-533 | AC-W174, AC-W175 |
-| WU-176 | build | The test surface: `TestOps.lua`, the 47 files moved off `__test_eval` but the exceptions, the static test; the contract tests and their coverage test | WU-175 | D-534 | AC-W176, AC-W177 |
+| WU-176 | build | The test surface: `TestOps.lua`, the 47 files moved off `__test_eval` but the exceptions, the static test; the contract tests and their coverage test | WU-172, WU-175 | D-534 | AC-W176, AC-W177 |
 | WU-177 | build | The dialect and compatibility check: `pin-compat.lua` and `.mjs`, the re-saves and their key, the dialect test, the ignored-attribute list, the idempotence test; v0.23.0 staged with `fetch-pob.mjs <tag> <commit> <dest>` | WU-171 | D-535 | AC-W178, AC-W179 |
 | WU-178 | build | The procedure and the script: the upgrade record's form, statuses and table, the scoring key's form, the fold rule's forms and three texts, `specSpine.test.ts`, `CLAUDE.md`'s procedure; `pin-upgrade.mjs`'s new steps; the run to itself and the rehearsal | WU-169…WU-177 | D-536, D-537 | AC-W180, AC-W181 |
 | WU-179 | docs | M-31's acceptance and documents: the corpus diff with only §4's listed changes, then the re-capture committed; the fresh-clone check; the spine's M-31 rows as built, the status line's middle step | WU-169…WU-178 | D-545 | AC-W182 |
 
-WU-169 goes first, then WU-170. WU-171 and WU-173 then run in parallel; WU-172 and WU-177 follow WU-171. WU-175
-follows WU-173, so the ratchet's counts include the policy's bridge changes; WU-176 follows WU-175. WU-174 runs last of
-the build units but WU-178, after WU-172's and WU-176's test rewrites, and each test file is rewritten by one unit only.
+WU-169 goes first, then WU-170. WU-171 and WU-173 then run in parallel; WU-177 follows WU-171, and WU-172 follows both
+WU-171 and WU-173, since both edit `src/services/fileReader.ts` and `src/server/toolSchemas.ts`. WU-175 follows WU-173,
+so the ratchet's counts include the policy's bridge changes; WU-176 follows WU-172 and WU-175, so a test file that both
+parses PoB source and calls `__test_eval` is rewritten by WU-172 first and by WU-176 after it merges. WU-174 runs last
+of the build units but WU-178, after WU-172's and WU-176's test rewrites.
 **M-31's gate** passes when AC-W163 to AC-W182 hold, `pnpm build` exits 0 and `pnpm run gate` exits 0 (or `mise run
 test` exits 0 on Linux), the corpus diff shows only §4's listed changes, and a clean clone sets up and serves:
 `scripts/fresh-clone-check.sh` on Linux, or on native Windows a fresh worktree through `pnpm run setup:windows` then
@@ -871,16 +916,20 @@ Each slice lands on its own, signed (HG-8), when the corpus diff is empty and th
 
 - **AC-W163 (the Windows gate and the lock; WU-169).** `windows-baseline.json` lists each platform failure on `main` by
   suite and test name with a reason; `gate-compare.mjs` exits 0 on the full run, exits 1 naming a failure not in the
-  baseline (a fixture Jest JSON with one added), and lists a baseline entry that passed. `gate-lock.mjs` refuses while
-  a live lock is held, naming its process, and replaces a lock whose process is dead; `.gate.lock` is ignored by git.
-  `CLAUDE.md`'s gate note names `pnpm run gate`. Unit tests.
+  baseline (a fixture Jest JSON with one added), and lists a baseline entry that passed. `gate-lock.mjs`, on a
+  temporary lock path, refuses a second holder started from another folder while a live lock is held, naming its
+  process and folder; lets a child whose `IDEAL_UMBRELLA_GATE_LOCK` names the live holder proceed; and replaces a lock
+  whose process is dead. Its default path is outside the checkout and doesn't follow `XDG_STATE_HOME`. `CLAUDE.md`'s
+  gate note names `pnpm run gate` and the lock. Unit tests.
 - **AC-W164 (Phase 0's repairs; WU-169).** `pin-upgrade.mjs` runs its steps with no mise on `PATH` (its tests, with a
   fake `PATH`); `pob-pin.json` and the pin literals in `tests/unit/pobPin.test.ts` and
   `tests/integration/protocol.lua.test.ts` still name v0.23.1; `testSpawnEnv.test.ts` passes.
 - **AC-W165 (the capture; WU-170).** `corpus.mjs capture` records every call of `tool-calls.json`, each read tool over
   each fixture build, the compile records, node power's ranks, the trade queries, the saved builds, the four scripts'
-  outputs and the listed changes' calls; every HTTP request goes through `fixtureFetch` (a test with a request missing
-  from the fixtures fails), the cwd and state folders are temporary, and the user's builds folder isn't read.
+  outputs and the listed changes' calls (the Ritualist search, the build with no tree version and the unserved version
+  among them), so each of §4's listed changes has a call that shows it; every HTTP request goes through `fixtureFetch`
+  (a test with a request missing from the fixtures fails), the cwd and state folders are temporary, and the user's
+  builds folder isn't read.
 - **AC-W166 (the diff; WU-170).** On the old pin, `diff` right after `capture` is empty; a fixture change to one tool's
   reply shows as that call's difference; each normalization rule has a test showing what it hides and that a figure is
   not hidden.
@@ -888,7 +937,7 @@ Each slice lands on its own, signed (HG-8), when the corpus diff is empty and th
   changes with the commit, the sources and the schema; a stale export is regenerated after the handshake (the handshake
   not waiting on it) and in Jest's setup, and `pinCheck` reports it; a section made to fail is reported and the others
   written; with the exporter made to fail, the export-reading tools are disabled with a hint and the rest serve; the
-  export's tests skip under `POB_SKIP_ENGINE=1`.
+  export's tests skip under `POB_SKIP_ENGINE=1`, and `CLAUDE.md`'s engine-tests caution says so.
 - **AC-W168 (the export's checks; WU-171).** The shape checks pass on the old pin and each fails naming its section when
   a fixture breaks it (an unknown base name, an option the bridge writes removed, a config var in a plan that doesn't
   exist, a socketable field gone); the profile is committed and regenerates identically; the vocabulary diff of two
@@ -926,7 +975,9 @@ Each slice lands on its own, signed (HG-8), when the corpus diff is empty and th
   list is what the report shows.
 - **AC-W179 (the compatibility check; WU-177).** `pin-compat.mjs` on the old pin against itself reports nothing; against
   v0.23.0, staged with `fetch-pob.mjs`, it runs and reports each difference by fixture and loadout, the active weapon
-  set and the groups included among the fields; the idempotence test names `slot` as its known miss.
+  set and the groups included among the fields. That half fetches from GitHub, so it is a recorded run outside Jest
+  (D-34), its output kept in WU-177's commit. The fixtures hold a build with a skill group bound to weapon set 2; the
+  idempotence test names `slot` as its known miss.
 - **AC-W180 (the procedure; WU-178).** `specSpine.test.ts` accepts the status line's milestone list, "declined",
   "deferred" and the three record statuses, and fails on a `U-<tag>` row without its file or, when done, without its
   four gates; the fold rule's three texts say the same; `CLAUDE.md`'s procedure names the script, the release-day step,
@@ -989,8 +1040,9 @@ Each slice lands on its own, signed (HG-8), when the corpus diff is empty and th
 ### M-35
 
 - **AC-W198 (the canary; WU-195).** On a fixture ref (a `file://` clone of `vendor/`'s checkout, so no test reaches the
-  network), the canary runs every check, writes both report files under the state folder, leaves `vendor/`,
-  `pob-pin.json` and every file in the checkout unchanged (by `git status`), starts its children with the safe env, and
+  network), the canary runs every check, writes both report files under the state folder, and leaves the checkout
+  unchanged: `git status` clean, `git -C vendor/PathOfBuilding-PoE2 status` clean, and `vendor/.pob-export/`'s hash
+  the same before and after (`vendor/` is ignored by the checkout's git); starts its children with the safe env, and
   refuses to start while the gate lock is held; `CLAUDE.md` carries the read note.
 - **AC-W199 (the host; WU-196).** The user's scheduled task ran once on `beta`; its report was read in a coordinator
   session and its findings recorded.
@@ -1021,7 +1073,7 @@ Each slice lands on its own, signed (HG-8), when the corpus diff is empty and th
 
 | Id | Risk | Rating | Mitigation |
 |---|---|---|---|
-| R-131 | The corpus can't be normalized well enough to diff, so parity is argued, not shown | medium | Only timings, paths, dates and ids are normalized, each rule tested (AC-W166); a moving figure is a finding; the gate and the golden tests stay beside it |
+| R-131 | The corpus can't be normalized well enough to diff, so parity is argued, not shown; PoB's layout-dependent figure (PG-116) moves under a refactor that changes nothing | medium | Only timings, paths, dates and ids are normalized, each rule tested (AC-W166); a moving figure is a finding, but a difference confined to PG-116's figures, shown by its probe to follow layout, is recorded and accepted at the user's word, not a stop-rule cause (§4); the gate and the golden tests stay beside it |
 | R-132 | The export becomes the new thing that breaks at an upgrade | medium | Its own minimal boot; independent sections, reported, not fatal; the key check; the canary runs it weekly on `beta` |
 | R-133 | The checks miss a class of change, as revision 0's compatibility check missed `slot` | medium | The held-out measures (D-540's release, the replay, the acceptance release) count the root causes a check named first |
 | R-134 | The adapter decision is argued from contaminated evidence | medium | The replay of an interval no survey scored, by a scorer who hasn't seen the operation list; D-540's release |
@@ -1034,19 +1086,19 @@ Each slice lands on its own, signed (HG-8), when the corpus diff is empty and th
 | R-141 | The Windows baseline hides a new failure in a suite that already fails | low | Keyed by test name, not suite; a passing entry must be removed (AC-W163) |
 | R-142 | Five milestones, one conditional, and the new fold forms leave the spine out of step | low | `specSpine.test.ts` learns the list form, "declined" and "deferred" (AC-W180) |
 | R-143 | The content work (about 68 h of this upgrade) stays slow whatever the structure | high (accepted) | The procedure hands it to agents with reviewed output behind the user's gates; §3 states the limit |
-| R-144 | The export can't be generated on a user's machine, so tools that were engine-free stop working | medium | They are disabled with a hint, not broken (U6); the clean-clone check proves setup on both platforms (M-31's gate) |
+| R-144 | The export can't be generated on a user's machine, so tools that were engine-free stop working | medium | They are disabled with a hint, not broken (U6); the clean-clone check proves setup on the platform M-31's gate runs on, and the other platform's setup is checked the first time a machine with it is at hand |
 
 ## 29. Operational guardrails and human-decision gates
 
 - **HG-11:** answered for v0.25.0 (2026-12-12) and for v0.24.0 on a branch, never merged (choice G, U1). D-540's
   release, if any, needs its own.
 - **HG-40, the golden figures, a standing gate** (D-536): the user accepts the table of moved figures, each traced,
-  before `golden.test.ts`'s values change, at every upgrade; a PoB bug behind a figure is patched first (D-509) or
-  accepted as a named exception.
+  before `golden.test.ts`'s changed values reach `main`, at every upgrade (a port branch records them as they land); a
+  PoB bug behind a figure is patched first (D-509) or accepted as a named exception.
 - **HG-41, the adapter** (D-541): the user decides on the coordinator's costed case.
 - **HG-42, the tool cut** (choice D, deferred): answered before M-33's slice 3; until then the slice is deferred.
-- **HG-43, the canary's host** (D-544): the user creates the weekly scheduled task, or tells the coordinator to, on this
-  machine only.
+- **HG-43, the canary's host** (D-544): the user creates the weekly scheduled task on this machine (choice E at approval
+  may let the coordinator create it instead).
 - **HG-12, the grant for M-31's build:** the tree tools (`search_tree_nodes`, `find_path_to_node`, `get_nearby_nodes`,
   `compare_trees`, `analyze_build`) serving the export's versions, refusing another by name, and answering from the
   engine's 0_5 graph (nodes 30100 and 38813 leave their answers); `analyze_build`'s default; `add_item`'s jewel slots
@@ -1099,9 +1151,10 @@ done; M §18; N §3. The review's: U1 §15; U2 §15; U3 §13; U4 §13, §20; U5 
 
 **The drafter's proceed-on assumptions** (each open to change at approval):
 - names and places: `corpus.mjs`, `pob-export.lua`/`.mjs`, `vendor/.pob-export/` and `current.json`,
-  `data/pob/export-profile.json`, `gate-lock.mjs` and `.gate.lock`, `pnpm run gate`, `pob-anchors.mjs`,
-  `pob-reads.lua`, `pob-mirrors.json`, `TestOps.lua`, `pin-compat.lua`/`.mjs`, `pob-canary.mjs`, `<stateDir>/canary/`,
-  `docs/upgrades/` and `scoring-key.md`, the branch names `upgrade/<tag>` and the tags `shakedown/<tag>`;
+  `data/pob/export-profile.json`, `gate-lock.mjs`, its per-machine path and `IDEAL_UMBRELLA_GATE_LOCK`,
+  `pnpm run gate`, `pob-anchors.mjs`, `pob-reads.lua`, `pob-mirrors.json`, `TestOps.lua`, `pin-compat.lua`/`.mjs`,
+  `pob-canary.mjs`, `<stateDir>/canary/`, `docs/upgrades/` and `scoring-key.md`, the branch names `upgrade/<tag>` and
+  the tags `shakedown/<tag>`;
 - the corpus's call set and its normalization list;
 - the export's sections, its regeneration after the handshake, the jewel sockets in the profile;
 - the skills' scripts finding the export through `current.json`;
@@ -1157,8 +1210,21 @@ clusters needed the user (U1 to U7, §1), answered as recommended.
 **Not folded:** none of the confirmed findings. The verifier's note that `trade_generate_query` is a bridge action, not a
 tool, is folded in §4's wording.
 
-**Before approval,** a targeted re-check of revision 1's changed sections is possible (about 0.2M, one verifier), or the
-user may approve as revised.
+**The re-check of revision 1** (2026-12-12, at the user's word; one verifier, about 0.24M tokens) re-derived every line
+citation, spine row, count and id range revision 1 cites, and all held. Of revision 0's 25 clusters, 22 had landed in
+full and 3 in part. It found no high, 4 medium and 13 low, all folded in revision 2:
+- **the mediums:** the gate lock moves to one path per machine, outside every checkout, re-entrant for a holder's
+  children (§5, C-69, AC-W163); HG-12 and HG-40 gate what reaches `main`, and a port branch records its changes (§13,
+  §29, A.7); the corpus gains the calls three listed changes lacked (§4, AC-W165); PoB's layout-dependent figure, PG-116,
+  is recorded and accepted, not a parity failure (§4, R-131);
+- **the lows:** the handoff file's fold text (§13, §22); the renumbering's fuller list and a fresh search (§22); the
+  scoring key's sources (§15); R-144's platform; HG-43 against choice E; AC-W198's checks of `vendor/`; the stash's
+  contents (§5, WU-169); the path tools' block and D-81 (§7, §23); WU-172 after WU-173 and WU-176 after WU-172 (§25);
+  the isolated repository's commits, spine and toolchain, and every amendment passage held back (§15); D-537's
+  tree-count line; the catch-all for citation lists (§9); AC-W167's `CLAUDE.md` clause and AC-W179's run outside Jest;
+  and, from its notes, the weapon-set fixture the compatibility check needs (§12).
+
+It judged a check of the touched lines enough, with no new review round.
 
 # Appendix A. Formats
 
@@ -1209,7 +1275,8 @@ of `globals` and `_G` is compared on its own; a rise in either needs a reason en
 
 `docs/upgrades/<tag>.md`: the header (from and to, branch, status: open, done, or not merged (shake-down)); **Gates**
 (HG-11 with the user's words; HG-12's list; HG-40's table and acceptance; HG-8's commit; an unmerged record has HG-11
-only); **Predictions** (committed first); **The script's report** (summarized, by kind); **Triage** (clusters, units,
+only, and lists the contract changes and moved golden figures its branch landed, for the landing record's grant and
+table); **Predictions** (committed first); **The script's report** (summarized, by kind); **Triage** (clusters, units,
 the coordinator's edits); **Measures** (files by tag, root causes by first finder, hours, tokens, judgment items, the
 corpus diff read, the ratchet's rises, the elapsed time from tag to `main`); **Questions** (asked, answered, open);
 **Spine rows updated**. The spine's table row: `| U-<tag> | <from> → <to> | <status> | docs/upgrades/<tag>.md |`.
