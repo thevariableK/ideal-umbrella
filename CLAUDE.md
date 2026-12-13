@@ -140,8 +140,10 @@ what the script does and what is left:
    <dest>`.
 3. Re-run the PoB internals probe and the golden tests (`mise run test`). The golden build's recorded
    stats must equal the engine's. The script runs the probe (`scripts/pob-internals.lua`, its list
-   `scripts/pob-internals.symbols.json`) on both trees and lists each symbol missing or changed, then the gate, listing
-   each golden figure that moved, old and new, and every other failure.
+   `scripts/pob-internals.symbols.json`) on both trees and lists each symbol missing or changed and each shape probe
+   (D-533: the bases' keys, the config options we write, the rune fields, the upvalue reads, `FinishQuery`'s callback)
+   that fails on the new tree, then the gate, listing each golden figure that moved, old and new, and every other
+   failure.
 4. Update the recorded values where the new release legitimately changed them, and re-check the bridge's
    `construct()` helper and `pob-api/API/Trade.lua` against the new release. Left to judgment: the report names
    `scripts/check-construct.lua` and `Trade.lua`'s lines when a PoB file they mirror changed, and the tree version
@@ -171,7 +173,13 @@ what the script does and what is left:
    new code and then update its `sha1`, never retire it on that alone. Also re-check `invalid_options` in
    `pob-api/API/Compile.lua`: a read plan's configuration callout reads PoB's option gate in `Classes/ConfigTab.lua`
    through `debug.getupvalue` (D-519). If a release renames that upvalue, the callout reports nothing, and
-   `tests/integration/compileReadPlan.test.ts` fails.
+   `tests/integration/compileReadPlan.test.ts` fails. The same check covers `scripts/pob-mirrors.json` (D-533): our 14
+   mirrors of PoB code or constants (Lua and TypeScript), both upvalue reads and the `calcs.deflectChance` override, each
+   with fingerprints in the same form (`tests/static/pobMirrors.test.ts`); a changed one means re-check our copy against
+   PoB's diff, with a reading in the upgrade record, then update its `sha1`, never only update it. The ratchet,
+   `scripts/pob-reads.mjs` over `tests/fixtures/pob-reads.json` (`tests/static/pobReads.test.ts`), counts each bridge
+   module's PoB global and `_G` reads: a fall is lowered with `--write`, a rise needs a reason entry in the same commit,
+   and the upgrade record lists its port's rises.
 
 **League launch.** Commit the new league's digest before or at its launch: the readers take only running leagues, so
 an early digest waits for its start (D-507). Re-run the digest script when poe2db's dates move; it rewrites the other

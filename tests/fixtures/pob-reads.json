@@ -1,0 +1,66 @@
+{
+  "pin": "v0.23.1",
+  "modules": {
+    "pob-api/API/BuildOps.lua": {
+      "globals": 308,
+      "_G": 4
+    },
+    "pob-api/API/Compile.lua": {
+      "globals": 136,
+      "_G": 3
+    },
+    "pob-api/API/Coverage.lua": {
+      "globals": 26,
+      "_G": 4
+    },
+    "pob-api/API/Handlers.lua": {
+      "globals": 26,
+      "_G": 16
+    },
+    "pob-api/API/Lookup.lua": {
+      "globals": 32,
+      "_G": 7
+    },
+    "pob-api/API/NodePower.lua": {
+      "globals": 100,
+      "_G": 0
+    },
+    "pob-api/API/Overlay.lua": {
+      "globals": 12,
+      "_G": 3
+    },
+    "pob-api/API/ParseFixes.lua": {
+      "globals": 3,
+      "_G": 2
+    },
+    "pob-api/API/Patches.lua": {
+      "globals": 4,
+      "_G": 0
+    },
+    "pob-api/API/Server.lua": {
+      "globals": 0,
+      "_G": 1
+    },
+    "pob-api/API/Sets.lua": {
+      "globals": 19,
+      "_G": 1
+    },
+    "pob-api/API/Trade.lua": {
+      "globals": 22,
+      "_G": 3
+    },
+    "pob-api/API/Util.lua": {
+      "globals": 4,
+      "_G": 0
+    },
+    "pob-api/bootstrap.lua": {
+      "globals": 12,
+      "_G": 11
+    },
+    "pob-api/utf8.lua": {
+      "globals": 0,
+      "_G": 0
+    }
+  },
+  "reasons": []
+}
