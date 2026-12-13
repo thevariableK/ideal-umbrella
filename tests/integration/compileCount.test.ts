@@ -2,9 +2,9 @@
  * WU-55 (amendment 3's N-4; D-293, D-321, D-337): Count and custom modifiers through `compile_plan`,
  * in process and engine-required.
  *
- * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private
+ * The real server runs in process (`startSessionFixture`, test actions on for TestOps queries) over private
  * builds, state and guides folders. Every plan is the committed two-stage fixture with a change, written into
- * a run folder that `guide_run {new_run}` made. Expectations come from PoB itself (Lua queries, the saved
+ * a run folder that `guide_run {new_run}` made. Expectations come from PoB itself (TestOps queries, the saved
  * file) and from a compile of the same plan without the change, never from the record alone.
  *
  * - AC-P53: a group with count n records its hit figure × n and a stacking damage-over-time figure × n; a
@@ -31,6 +31,8 @@ import path from 'path';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { testOp } from '../helpers/testOps';
+import type { TestOpName } from '../../src/engine/schemas';
 import { COUNT_RULE, type CompileRecord } from '../../src/plan/record';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -115,11 +117,8 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     return { abs: r.abs, record: recordOf(r) };
   }
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:count-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:count-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -191,31 +190,15 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     // a duration, which a stacking DoT is multiplied by) carries a DotCanStack FLAG mod. It reaches the skill's mod
     // list (Modules/CalcActiveSkill.lua:124-126); CalcOffence then sets the flag (Modules/CalcOffence.lua:5964-5965)
     // and computes the DoT as stacking.
-    const EACH_SET = "for _, set in ipairs(data.skills.EssenceDrainPlayer.statSets) do if set.label == 'Damage over Time' then";
-    expect(
-      await lua<number>(`
-        __wu55Mod = __wu55Mod or modLib.createMod('DotCanStack', 'FLAG', true, 'Test')
-        local n = 0
-        ${EACH_SET}
-          set.baseMods = set.baseMods or {}
-          table.insert(set.baseMods, __wu55Mod)
-          n = n + 1
-        end end
-        return n`),
-    ).toBe(1);
+    const STACKING = { skill: 'EssenceDrainPlayer', label: 'Damage over Time', flag: 'DotCanStack' };
+    expect(await query<number>('data', 'stat_set_flag', { ...STACKING, action: 'add' })).toBe(1);
     let stacking: CompileRecord;
     try {
       const plan = plainPlan();
       Object.assign(plan.stages[0].skills.groups[2], { count: 4 }); // no countReason: D-322's finding, below
       stacking = (await measure('count-stacking', plan)).record;
     } finally {
-      await lua<boolean>(`
-        ${EACH_SET}
-          for i = #set.baseMods, 1, -1 do
-            if set.baseMods[i] == __wu55Mod then table.remove(set.baseMods, i) end
-          end
-        end end
-        return true`);
+      await query<boolean>('data', 'stat_set_flag', { ...STACKING, action: 'remove' });
     }
     const s1 = stacking!.stages['1'];
     const ed = Object.keys(s1.skillOutputs).find(
@@ -243,25 +226,14 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
 
   it('AC-P54 (D-293): each custom modifier reaches PoB\'s customMods option, one line per entry, written after the stage\'s config options', async () => {
     // Every set_config call of the compile, as the keys it writes, in order.
-    await lua<boolean>(`
-      local B = require('API.BuildOps')
-      __wu55OwnSetConfig = __wu55OwnSetConfig or B.set_config
-      __wu55Writes = {}
-      B.set_config = function(params)
-        local keys = {}
-        for k in pairs(params) do keys[#keys + 1] = k end
-        table.sort(keys)
-        __wu55Writes[#__wu55Writes + 1] = table.concat(keys, ',')
-        return __wu55OwnSetConfig(params)
-      end
-      return true`);
+    await query<boolean>('build', 'set_config_recorder', { action: 'install' });
     let r: { abs: string; record: CompileRecord };
     let writes: string[];
     try {
       r = await measure('count-custom-mods', countedPlan());
-      writes = await lua<string[]>('return __wu55Writes');
+      writes = await query<string[]>('build', 'set_config_recorder', { action: 'read' });
     } finally {
-      await lua<boolean>("require('API.BuildOps').set_config = __wu55OwnSetConfig return true");
+      await query<boolean>('build', 'set_config_recorder', { action: 'remove' });
     }
     const plan = countedPlan();
     const listed = (i: number) =>
@@ -273,16 +245,11 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     expect(r!.record.stages['1'].customModsWritten).toEqual([]);
     // PoB holds them in stage 2's config set, one line per entry, and stage 1's set has none.
     const setOf = (id: string) => r!.record.sets.find((s) => s.kind === 'config' && s.stages.includes(id))!.id;
-    expect(await lua<string>(`return build.configTab.configSets[${setOf('2')}].input.customMods`)).toBe(lines.join('\n'));
-    expect(await lua<string | null>(`return build.configTab.configSets[${setOf('1')}].input.customMods or 'none'`)).toBe('none');
+    const inputOf = (id: string) => query<Record<string, unknown>>('build', 'config_set_input', { set: setOf(id) });
+    expect((await inputOf('2')).customMods).toBe(lines.join('\n'));
+    expect((await inputOf('1')).customMods ?? 'none').toBe('none');
     // PoB applies each line: both are Custom modifiers of the stage's config.
-    const custom = await lua<string[]>(`
-      local out = {}
-      for _, mod in ipairs(build.configTab.modList) do
-        if mod.source == 'Custom' then out[#out + 1] = mod.name end
-      end
-      table.sort(out)
-      return out`);
+    const custom = await query<string[]>('build', 'custom_mod_names');
     expect(custom).toEqual(['Life', 'Speed'].sort());
     // The saved XML keeps the option in stage 2's config set, so a reload reproduces the record.
     // PoB's SaveDB writes attributes in any order, so each <Input> is read attribute by attribute.

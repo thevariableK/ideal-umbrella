@@ -2,9 +2,9 @@
  * P2, the plan compiler (WU-41, C-41, C-33, D-211): `compile_plan`, in process and engine-required.
  *
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handler, session, bridge and
- * luajit, with test actions on for Lua queries), over private builds, state and guides folders. Every plan is
+ * luajit, with test actions on for TestOps queries), over private builds, state and guides folders. Every plan is
  * the committed two-stage fixture (or a variant of it), copied into a run folder that `guide_run {new_run}`
- * made. Expectations are read from PoB itself (Lua queries, the saved file, the existing read tools) and from
+ * made. Expectations are read from PoB itself (TestOps queries, the saved file, the existing read tools) and from
  * the files on disk, never from the tool's own text alone.
  *
  * - AC-P21…AC-P27, AC-P29, AC-P31…AC-P36, AC-P45, AC-P46, AC-P47 (the compile and validate parts) and
@@ -33,6 +33,8 @@ import {
   type SessionFixture,
 } from '../helpers/engineSession';
 import { startTestServer } from '../helpers/server';
+import { testOp } from '../helpers/testOps';
+import type { TestOpName } from '../../src/engine/schemas';
 import { PoBLuaApiClient } from '../../src/pobLuaBridge';
 import { decodePobCode } from '../../src/utils/buildCode';
 import { TOOL_META } from '../../src/server/toolMeta';
@@ -98,11 +100,8 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
     return out;
   }
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:compile-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:compile-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -112,28 +111,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
     if (out.isError) throw new Error(`loading the golden build failed: ${out.text}`);
   }
 
-  /** The active tree spec's and item, skill and config sets' titles, and every spec's and set's title. */
-  const TITLES_QUERY = String.raw`
-    local function titles(tab, sets, order)
-      local out = {}
-      for _, id in ipairs(tab[order]) do out[#out + 1] = { id = id, title = tab[sets][id].title or 'Default' } end
-      return out
-    end
-    local specs = {}
-    for i, s in ipairs(build.treeTab.specList) do specs[#specs + 1] = { id = i, title = s.title or 'Default' } end
-    return {
-      active = {
-        tree = build.spec.title or 'Default',
-        item = build.itemsTab.activeItemSet.title or 'Default',
-        skill = build.skillsTab.skillSets[build.skillsTab.activeSkillSetId].title or 'Default',
-        config = build.configTab.configSets[build.configTab.activeConfigSetId].title or 'Default',
-      },
-      tree = specs,
-      item = titles(build.itemsTab, 'itemSets', 'itemSetOrderList'),
-      skill = titles(build.skillsTab, 'skillSets', 'skillSetOrderList'),
-      config = titles(build.configTab, 'configSets', 'configSetOrderList'),
-      autoMode = build.characterLevelAutoMode == true,
-    }`;
+  /** The active tree spec's and item, skill and config sets' titles, and every spec's and set's title (TestOps build.set_titles). */
   interface Titles {
     active: Record<'tree' | 'item' | 'skill' | 'config', string>;
     tree: { id: number; title: string }[];
@@ -238,7 +216,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
     const names = await listedLoadouts();
     expect(names).toEqual(['Act 1 Clearfell (L5) {1}', 'Act 1 Ogham Manor (L14) {2}']);
 
-    const titles = await luaQuery<Titles>(TITLES_QUERY);
+    const titles = await query<Titles>('build', 'set_titles');
     for (const kind of ['tree', 'item', 'skill', 'config'] as const) {
       expect(titles[kind].map((t) => t.title)).not.toContain('Default');
       // Spec 1 and set 1 of each type carry stage 1's titles.
@@ -258,7 +236,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
       const id = String(i + 1);
       const sel = await f.call('manage_sets', { set_type: 'loadout', action: 'select', title: name });
       expect(sel.isError).toBe(false);
-      const active = (await luaQuery<Titles>(TITLES_QUERY)).active;
+      const active = (await query<Titles>('build', 'set_titles')).active;
       for (const kind of ['tree', 'item', 'skill', 'config'] as const) {
         const entry = record.sets.find((s) => s.kind === kind && s.stages.includes(id))!;
         expect({ stage: id, kind, title: active[kind] }).toEqual({ stage: id, kind, title: entry.title });
@@ -299,12 +277,12 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
 
     const load = await f.call('lua_load_build', { build_name: 'm11-two-stage' });
     expect(load.isError).toBe(false);
-    const fromFile = await luaQuery<Titles>(TITLES_QUERY);
+    const fromFile = await query<Titles>('build', 'set_titles');
     const fileLoadouts = await listedLoadouts();
 
     const imported = await f.call('import_build', { source: record.importCode });
     expect(imported.isError).toBe(false);
-    const titles = await luaQuery<Titles>(TITLES_QUERY);
+    const titles = await query<Titles>('build', 'set_titles');
     const loadouts = await listedLoadouts();
     expect(loadouts).toEqual(fileLoadouts);
     expect(loadouts).toHaveLength(2);
@@ -324,9 +302,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
     const plan = fixturePlan();
     for (const stage of plan.stages) {
       const set = record.sets.find((s) => s.kind === 'config' && s.stages.includes(stage.id))!;
-      const input = await luaQuery<Record<string, unknown>>(
-        `local out = {} for k, v in pairs(build.configTab.configSets[${set.id}].input) do if type(v) ~= 'table' then out[k] = v end end return out`,
-      );
+      const input = await query<Record<string, unknown>>('build', 'config_set_input', { set: set.id });
       for (const e of [...stage.config.earned, ...stage.config.scenario]) {
         expect({ stage: stage.id, option: e.option, value: input[e.option] }).toEqual({ stage: stage.id, option: e.option, value: e.value });
       }
@@ -838,16 +814,6 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
   const PLANS = path.join(REPO, 'tests', 'fixtures', 'plans');
   const planOf = (name: string): Json => JSON.parse(fs.readFileSync(path.join(PLANS, name, 'plan.json'), 'utf8'));
 
-  /** Every finite number of the main output, Weapon 2's item and the active loadout's sets, by Lua query. */
-  const STATE_QUERY = String.raw`
-    local o = {}
-    for k, v in pairs(build.calcsTab.mainOutput) do
-      if type(k) == 'string' and type(v) == 'number' and v == v and v ~= math.huge and v ~= -math.huge then o[k] = v end
-    end
-    local set = build.itemsTab.activeItemSet
-    local w2 = build.itemsTab.items[set['Weapon 2'].selItemId]
-    return { outputs = o, weapon2 = w2 and w2.name or '' }`;
-
   /** Each stage of a saved build, from a fresh load: its loadout selected at its level, its outputs and Weapon 2. */
   async function reloadedStages(buildName: string, record: CompileRecord): Promise<Record<string, { outputs: Record<string, number>; weapon2: string }>> {
     const out: Record<string, { outputs: Record<string, number>; weapon2: string }> = {};
@@ -857,7 +823,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
       const sel = await f.call('manage_sets', { set_type: 'loadout', action: 'select', title: record.stages[id].loadoutName });
       expect(sel.isError).toBe(false);
       expect((await f.call('set_character_level', { level: record.stages[id].level })).isError).toBe(false);
-      out[id] = await luaQuery(STATE_QUERY);
+      out[id] = await query('build', 'finite_output_and_weapon2');
     }
     return out;
   }
@@ -913,14 +879,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
         const record = recordOf(r);
 
         // The saved item sets hold exactly the planned off-hands.
-        const sets = await luaQuery<Array<{ id: number; weapon2: string }>>(String.raw`
-          local o = {}
-          for _, id in ipairs(build.itemsTab.itemSetOrderList) do
-            local s = build.itemsTab.itemSets[id]
-            local it = build.itemsTab.items[s['Weapon 2'].selItemId]
-            o[#o + 1] = { id = id, weapon2 = it and it.name or '' }
-          end
-          return o`);
+        const sets = await query<Array<{ id: number; weapon2: string }>>('item', 'item_sets_weapon2');
         for (const s of sets) {
           const owner = record.sets.find((x) => x.kind === 'item' && x.id === s.id)!.stages[0];
           const want = plannedWeapon2(plan.stages.find((x: Json) => x.id === owner));

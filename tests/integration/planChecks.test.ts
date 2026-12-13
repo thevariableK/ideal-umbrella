@@ -1,9 +1,9 @@
 /**
  * V1 and V2 inside the compile (WU-42, slice 2 §3.7, D-192): engine-required, in process.
  *
- * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private
+ * The real server runs in process (`startSessionFixture`, test actions on for TestOps queries) over private
  * builds, state and guides folders; every plan is the committed two-stage fixture or a variant of it, in a
- * run folder `guide_run {new_run}` made. Expectations come from PoB itself (Lua queries of the compiled
+ * run folder `guide_run {new_run}` made. Expectations come from PoB itself (TestOps queries of the compiled
  * build, the pinned source's text), from the C1 data files read here as plain JSON, and from the plan:
  * never from the checks' own output.
  *
@@ -11,8 +11,8 @@
  * - AC-P40, AC-P41: each row is a measure-only compile of a variant; the stage's findings hold the code.
  *   D-259 adds V1's tier floor (`gem-below-tier`).
  * - AC-P42: the default audit's `default-unlisted` set, with an empty baseline list injected, equals the
- *   default-on options (a Lua query of PoB's option list) plus the stage's placeholder-driven options (a Lua
- *   query of its config set); listing them, or the committed baseline list, clears them. Static: the
+ *   default-on options (a TestOps query of PoB's option list) plus the stage's placeholder-driven options (a
+ *   TestOps query of its config set); listing them, or the committed baseline list, clears them. Static: the
  *   committed list names only `ConfigOptions` vars, each with a one-line rationale.
  * - AC-P43: reliance on an M fact (trial 3, the Martyr point) is a note, not a finding.
  * - AC-P44: a V1 finding doesn't stop a final compile.
@@ -26,6 +26,8 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { exportDescribe, exportPobData } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { testOp } from '../helpers/testOps';
+import type { TestOpName } from '../../src/engine/schemas';
 import { compilePlan, type CompileResult } from '../../src/plan/compiler';
 import { loadConfigBaseline } from '../../src/plan/checks/configBaseline';
 import { loadReferenceData } from '../../src/plan/referenceData';
@@ -171,11 +173,8 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     return { text: out.text, record: recordOf(r) };
   }
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:checks-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:checks-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -210,26 +209,8 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
   }
 
   /** PoB's option list, as a new config set gets its values (ConfigTab.lua:979-987): the default-on options. */
-  const DEFAULT_ON_QUERY = String.raw`
-    local varList = LoadModule('Modules/ConfigOptions')
-    local on = {}
-    for _, v in ipairs(varList) do
-      if v.var then
-        local d = v.defaultState
-        if v.defaultIndex then d = v.list[v.defaultIndex].val end
-        local first = v.list and v.list[1] and v.list[1].val
-        local isOn
-        if v.type == 'list' then isOn = d ~= nil and d ~= first
-        else isOn = d == true or (type(d) == 'number' and d ~= 0) end
-        on[v.var] = isOn and { value = d } or false
-      end
-    end
-    local out = {}
-    for var, e in pairs(on) do if e then out[#out + 1] = { option = var, value = e.value } end end
-    return out`;
-
   async function defaultOn(): Promise<Map<string, unknown>> {
-    const rows = await luaQuery<{ option: string; value: unknown }[]>(DEFAULT_ON_QUERY);
+    const rows = await query<{ option: string; value: unknown }[]>('build', 'config_default_on');
     return new Map(rows.map((r) => [r.option, r.value]));
   }
 
@@ -239,24 +220,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
    * when its input isn't above 0 and its placeholder is (ConfigTab.lua:870-900). Option → placeholder.
    */
   async function placeholderDriven(id: number): Promise<Map<string, unknown>> {
-    const rows = await luaQuery<{ option: string; value: unknown }[]>(String.raw`
-      local cs = build.configTab.configSets[${id}]
-      local types = {}
-      for _, v in ipairs(LoadModule('Modules/ConfigOptions')) do if v.var then types[v.var] = v.type end end
-      local out = {}
-      for var, t in pairs(types) do
-        local i, p = cs.input[var], cs.placeholder[var]
-        local driven = false
-        if var == 'enemyLevel' then
-          driven = not (type(i) == 'number' and i > 0) and type(p) == 'number' and p > 0
-        elseif t == 'count' or t == 'integer' or t == 'countAllowZero' or t == 'float' then
-          local hasInput = i ~= nil and (i ~= 0 or t ~= 'count')
-          local set = p ~= nil and (p ~= 0 or t ~= 'count')
-          driven = (not hasInput) and set
-        end
-        if driven then out[#out + 1] = { option = var, value = p } end
-      end
-      return out`);
+    const rows = await query<{ option: string; value: unknown }[]>('build', 'config_placeholder_driven', { set: id });
     return new Map(rows.map((r) => [r.option, r.value]));
   }
 
@@ -275,20 +239,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
    */
   async function shownConditional(): Promise<Set<string>> {
     expect(SHOW_GATES).toEqual(expect.arrayContaining(['ifSkill', 'ifCond', 'ifFlag', 'ifOption']));
-    const vars = await luaQuery<string[]>(String.raw`
-      local gates = { ${SHOW_GATES.map((g) => `'${g}'`).join(', ')} }
-      local out = {}
-      for _, v in ipairs(LoadModule('Modules/ConfigOptions')) do
-        local gated = false
-        for _, g in ipairs(gates) do if v.var and v[g] ~= nil then gated = true end end
-        local control = gated and build.configTab.varControls[v.var]
-        if control then
-          local shown = control.shown
-          if type(shown) == 'function' then shown = shown() end
-          if shown then out[#out + 1] = v.var end
-        end
-      end
-      return out`);
+    const vars = await query<string[]>('build', 'config_shown_conditional', { gates: SHOW_GATES });
     return new Set(vars);
   }
 
@@ -374,7 +325,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
       const set = new RegExp(`<ConfigSet\\b[^>]*\\bid="${setId}"[^>]*>([\\s\\S]*?)</ConfigSet>`).exec(xml)?.[1] ?? '';
       return /<Input\b[^>]*name="enemyLevel"[^>]*\/>/.exec(set)?.[0] ?? null;
     };
-    const pobSave = await luaQuery<string>(`return build:SaveDB('checks')`);
+    const pobSave = await query<string>('build', 'save_db', { name: 'checks' });
     expect(inputLine(pobSave)).toBeNull();
     expect(inputLine(fs.readFileSync(path.join(f.builds, 'checks-enemy-level.xml'), 'utf8'))).toMatch(new RegExp(`number="${placeholderLevel}"`));
   }, ENGINE_TIMEOUT);
@@ -387,7 +338,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     const s = plan.stages[0];
     setLevel(s, s.tree.nodes.length - questPoints(s.progress, 'passive-points'));
     const { record } = await measure(plan, ['1']);
-    const [used, , , , ws1, ws2] = await luaQuery<number[]>('return { build.spec:CountAllocNodes() }');
+    const [used, , , , ws1, ws2] = await query<number[]>('tree', 'count_alloc_nodes');
     const regular = used - Math.min(ws1, ws2);
     const allowed = s.level - 1 + questPoints(s.progress, 'passive-points') + (record.stages['1'].outputs.ExtraPoints ?? 0);
     expect(regular).toBe(allowed + 1);
@@ -401,7 +352,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     // 33556, a leaf of stage 1's tree.
     s.tree.weaponSetNodes.set1 = [33556];
     const { record } = await measure(plan, ['1']);
-    const [, , , , ws1] = await luaQuery<number[]>('return { build.spec:CountAllocNodes() }');
+    const [, , , , ws1] = await query<number[]>('tree', 'count_alloc_nodes');
     expect(ws1).toBe(1);
     const allowed = questPoints(s.progress, 'weapon-set-points') + (record.stages['1'].outputs.PassivePointsToWeaponSetPoints ?? 0);
     expect(allowed).toBeLessThan(1);
@@ -409,7 +360,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
   }, ENGINE_TIMEOUT);
 
   it('AC-P40 ascendancy-points: 4 ascendancy nodes before trial 2; and trial 1\'s key allows 2 at the end of Act 1', async () => {
-    const usedOf = () => luaQuery<number>('local _, asc = build.spec:CountAllocNodes() return asc');
+    const usedOf = async () => (await query<number[]>('tree', 'count_alloc_nodes'))[1];
     // Stage 1, before any trial; stage 2 at the end of Act 1, where trial 1 is available and trial 2 isn't.
     for (const [index, id] of [[0, '1'], [1, '2']] as const) {
       const plan = fixturePlan();
@@ -446,7 +397,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     s.variantBasis = { level: judgment('test level'), gemLevels: judgment('test gem levels'), ascendancyPoints: judgment('test points') };
     s.tree.ascendancyNodes = [...TITAN_CHAIN];
     const { record } = await measure(plan, ['2']);
-    expect(await luaQuery<number>('local _, asc = build.spec:CountAllocNodes() return asc')).toBe(8);
+    expect((await query<number[]>('tree', 'count_alloc_nodes'))[1]).toBe(8);
     expect(trialPoints(s.progress)).toBe(8);
     expect(findingsOf(record, '2', 'v1', 'ascendancy-points').map((x) => x.data)).toEqual([{ used: 8, declared: 6 }]);
   }, ENGINE_TIMEOUT);
@@ -456,9 +407,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     const s = plan.stages[0];
     s.skills.groups.push({ label: 'Blood Hunt', enabled: true, role: 'clear', gems: [{ name: 'Blood Hunt', level: 1, quality: 0, enabled: true }] });
     const { record } = await measure(plan, ['1']);
-    const tier = await luaQuery<number>(
-      `for _, g in pairs(data.gems) do if g.name == 'Blood Hunt' then return g.Tier end end`,
-    );
+    const tier = (await query<{ tier: number }>('data', 'gem_first_named', { name: 'Blood Hunt' })).tier;
     expect(tier).toBe(7);
     const max = uncutMax('uncut-skill', s.progress);
     expect(max).toBeLessThan(tier);
@@ -466,9 +415,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
   }, ENGINE_TIMEOUT);
 
   it('AC-P40 gem-availability (review): a persistent minion gem with a skill tier is checked as a skill gem, not noted as Spirit', async () => {
-    const gem = await luaQuery<{ tier: number; persistent: boolean }>(
-      `for _, g in pairs(data.gems) do if g.name == 'Skeletal Brute' then return { tier = g.Tier, persistent = g.tags.persistent == true } end end`,
-    );
+    const gem = await query<{ tier: number; persistent: boolean }>('data', 'gem_first_named', { name: 'Skeletal Brute' });
     // A persistent (Spirit-reserving) gem whose tier is one of C1's skill tiers, not its Spirit tiers.
     expect(gem.persistent).toBe(true);
     expect(fact(GEMS, 'skill-tiers').value).toContain(String(gem.tier));
@@ -483,7 +430,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     expect(record.stages['1'].v1?.notes.filter((n) => n.data?.gem === 'Skeletal Brute')).toEqual([]);
 
     // A Spirit gem at a Spirit tier is still noted, not checked (A-31).
-    const herald = await luaQuery<number>(`for _, g in pairs(data.gems) do if g.name == 'Herald of Ice' then return g.Tier end end`);
+    const herald = (await query<{ tier: number }>('data', 'gem_first_named', { name: 'Herald of Ice' })).tier;
     expect(fact(GEMS, 'spirit-tiers').value).toContain(String(herald));
     const p2 = fixturePlan();
     p2.stages[0].skills.groups.push({ label: 'Herald', enabled: true, role: 'utility', gems: [{ name: 'Herald of Ice', level: 1, quality: 0, enabled: true }] });
@@ -493,7 +440,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
   }, ENGINE_TIMEOUT);
 
   it('AC-P40 gem-below-tier (D-259): stage 2 holds Blood Hunt (tier 7) at gem level 5, where uncut level 7 is available: a finding citing C1\'s tier-rule; at gem level 7, none', async () => {
-    const tier = await luaQuery<number>(`for _, g in pairs(data.gems) do if g.name == 'Blood Hunt' then return g.Tier end end`);
+    const tier = (await query<{ tier: number }>('data', 'gem_first_named', { name: 'Blood Hunt' })).tier;
     expect(tier).toBe(7);
     expect(fact(GEMS, 'tier-rule')).toMatchObject({ value: 'An uncut gem of level N engraves a skill of tier N or lower, at gem level N', confidence: 'H' });
     const at = async (level: number) => {
@@ -532,7 +479,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     const s = plan.stages[0];
     s.items.slots.find((x: Json) => x.slot === 'Body Armour').text = 'Rarity: Normal\nIron Cuirass';
     const { record } = await measure(plan, ['1']);
-    const required = await luaQuery<number>(`return data.itemBases['Iron Cuirass'].req.level`);
+    const required = (await query<{ level: number }>('data', 'base_requirements', { name: 'Iron Cuirass' })).level;
     expect(required).toBeGreaterThan(s.level);
     expect(findingsOf(record, '1', 'v1', 'item-level-requirement').map((x) => x.data)).toEqual([
       { slot: 'Body Armour', item: 'Iron Cuirass', levelRequirement: required, stageLevel: s.level },
@@ -544,9 +491,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     const s = plan.stages[0];
     s.skills.groups[0].gems[0].level = 12;
     const { record } = await measure(plan, ['1']);
-    const pob = await luaQuery<{ str: number; req: number; source: string }>(
-      `local o = build.calcsTab.mainOutput return { str = o.Str, req = o.ReqStr, source = o.ReqStrItem.sourceGem.nameSpec }`,
-    );
+    const pob = await query<{ str: number; req: number; source: string }>('build', 'str_requirement');
     expect(pob.req).toBeGreaterThan(pob.str);
     expect(findingsOf(record, '1', 'v1', 'attributes').map((x) => x.data)).toEqual([
       { attribute: 'Str', have: pob.str, required: pob.req, source: pob.source, sourceKind: 'gem' },
@@ -591,7 +536,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     // 32416 (Sturdy Metal), a leaf of stage 2's tree.
     s.tree.weaponSetNodes.set1 = [32416];
     const { record } = await measure(plan, ['2']);
-    const [, , , , ws1, ws2] = await luaQuery<number[]>('return { build.spec:CountAllocNodes() }');
+    const [, , , , ws1, ws2] = await query<number[]>('tree', 'count_alloc_nodes');
     expect([ws1, ws2]).toEqual([1, 0]);
     // Build.lua:1051-1055's format.
     const line = `You have ${Math.abs(ws2 - ws1)} Weapon set 2 passives available`;
@@ -617,7 +562,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
 
   it('AC-P41 producer-absent, producer-unknown, and an entry that is off', async () => {
     const absent = await measure(onslaught(true, { kind: 'gem', name: 'Herald of Ice' }), ['1']);
-    expect(await luaQuery<boolean>(`for _, g in pairs(data.gems) do if g.name == 'Herald of Ice' then return true end end return false`)).toBe(true);
+    expect((await query<{ tier: number } | undefined>('data', 'gem_first_named', { name: 'Herald of Ice' })) !== undefined).toBe(true);
     expect(findingsOf(absent.record, '1', 'v2', 'producer-absent').map((x) => x.data)).toEqual([
       { option: 'buffOnslaught', kind: 'gem', name: 'Herald of Ice' },
     ]);
@@ -854,31 +799,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     // nodes, masteries, jewel sockets and the start's other exits left out, so the tree leaves its start by one
     // exit, D-360; and the nodes an unlock constraint locks, the Oracle's among them, which compile_plan refuses,
     // D-383).
-    const tree = await luaQuery<{ nodes: number[]; attributes: number[] }>(String.raw`
-      local tree = main:LoadTree(latestTreeVersion)
-      local nodes, start = tree.nodes, nil
-      for _, c in pairs(tree.classes) do if c.name == 'Warrior' then start = c.startNodeId end end
-      local seen = { [start] = true }
-      for _, o in ipairs(nodes[start].linkedId) do seen[o] = true end
-      local picked, attributes, queue, qi = { 3936 }, {}, { 3936 }, 1
-      while qi <= #queue and #picked < 124 do
-        local id = queue[qi]; qi = qi + 1
-        local links = {}
-        for _, o in ipairs(nodes[id].linkedId or {}) do links[#links + 1] = o end
-        table.sort(links)
-        for _, o in ipairs(links) do
-          local n = nodes[o]
-          if n and not seen[o] and #picked < 124 and not n.ascendancyName and n.type ~= 'ClassStart'
-              and n.type ~= 'AscendClassStart' and n.type ~= 'Mastery' and not n.isMultipleChoiceOption and n.type ~= 'Socket'
-              and not n.containJewelSocket and not n.unlockConstraint then
-            seen[o] = true
-            queue[#queue + 1] = o
-            picked[#picked + 1] = o
-            if n.isAttribute then attributes[#attributes + 1] = o end
-          end
-        end
-      end
-      return { nodes = picked, attributes = attributes }`);
+    const tree = await query<{ nodes: number[]; attributes: number[] }>('tree', 'regular_nodes_from', { className: 'Warrior', from: 3936, count: 124 });
     expect(tree.nodes).toHaveLength(124);
     const plan = fixturePlan();
     const s = plan.stages[1];
@@ -890,7 +811,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     s.tree.nodes = tree.nodes;
     s.tree.attributeChoices = tree.attributes.map((node) => ({ node, attribute: 'strength' }));
     const { record } = await measure(plan, ['2']);
-    const [used, , , , ws1, ws2] = await luaQuery<number[]>('return { build.spec:CountAllocNodes() }');
+    const [used, , , , ws1, ws2] = await query<number[]>('tree', 'count_alloc_nodes');
     expect(used - Math.min(ws1, ws2)).toBe(124);
     const martyr = fact(LIMITS, 'passive-points.martyr');
     expect(99 + questPoints(s.progress, 'passive-points') + martyr.value).toBe(124);

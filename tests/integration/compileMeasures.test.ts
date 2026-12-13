@@ -2,9 +2,9 @@
  * WU-65 (amendment 4; D-353, D-356, D-358): the anoint, the record's `measures`, the reference hits from the data
  * and the key-figure lines, through `compile_plan`, in process and engine-required.
  *
- * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private builds,
+ * The real server runs in process (`startSessionFixture`, test actions on for TestOps queries) over private builds,
  * state and guides folders. Every plan is the committed two-stage fixture with endgame stages added, written into
- * a run folder that `guide_run {new_run}` made. Expectations come from PoB itself (Lua queries, the saved file),
+ * a run folder that `guide_run {new_run}` made. Expectations come from PoB itself (TestOps queries, the saved file),
  * the committed data files read here, and a stage compiled without the change, never from the record alone.
  *
  * - AC-P61 (D-358): a recipe notable's anoint compiles: the amulet carries `{enchant}Allocates <notable>`, PoB
@@ -32,6 +32,8 @@ import os from 'os';
 import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { testOp } from '../helpers/testOps';
+import type { TestOpName } from '../../src/engine/schemas';
 import { compilePlan, type CompileResult } from '../../src/plan/compiler';
 import { loadReferenceData } from '../../src/plan/referenceData';
 import { readPin } from '../../src/engine/pinCheck';
@@ -137,11 +139,8 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
     return { abs, plan: planPath };
   }
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:measures-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:measures-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -172,7 +171,7 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
     expect(anointed).toHaveLength(1);
     expect(anointed[0]).toMatch(/Crimson Amulet/);
     expect(anointed[0]).toMatch(new RegExp(`^\\{enchant\\}Allocates ${NOTABLE}$`, 'm'));
-    const node = await lua<number>(`return main:LoadTree(latestTreeVersion).notableMap['${NOTABLE.toLowerCase()}'].id`);
+    const node = (await query<{ id: number }>('tree', 'notable', { key: NOTABLE.toLowerCase() })).id;
     expect(record.stages.b.anoint?.node).toBe(node);
     // No path and no point: the compile held PoB's allocation to the plan's tree (D-213), which doesn't list it.
     expect(ladderPlan().stages.find((s: Json) => s.id === 'b').tree.nodes).not.toContain(node);
@@ -183,14 +182,12 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
   }, ENGINE_TIMEOUT);
 
   it("AC-P61 (D-358): the record gives the notable's recipe of three emotions, as the tree holds it, with PoB's item names", async () => {
-    const recipe = await lua<string[]>(`return main:LoadTree(latestTreeVersion).notableMap['${NOTABLE.toLowerCase()}'].recipe`);
+    const recipe = (await query<{ recipe: string[] }>('tree', 'notable', { key: NOTABLE.toLowerCase() })).recipe;
     expect(recipe).toHaveLength(3);
     const a = record.stages.b.anoint!;
     expect(a.notable).toBe(NOTABLE);
     expect(a.recipe).toEqual(recipe);
-    const names = await lua<string[]>(
-      `local out = {} for _, e in pairs(data.emotions) do if not e.radiusJewel then out[#out + 1] = e.name end end return out`,
-    );
+    const names = await query<string[]>('data', 'emotion_names');
     expect(a.emotions).toHaveLength(3);
     a.emotions.forEach((name, i) => {
       expect({ name, known: names.includes(name), word: name.endsWith(` ${recipe[i]}`) }).toEqual({ name, known: true, word: true });
@@ -538,29 +535,21 @@ engineDescribe('WU-120: the toughness reading, the Arbiter on the Pinnacle pass 
     return value.record;
   }
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:toughness-query', kind: 'read' }, async (ctx) => (await ctx.client.request('__test_eval', { code })).result as T);
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:toughness-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
-
-  const MISC = String.raw`
-    local t = {}
-    for k, v in pairs(data.misc) do
-      if type(v) == 'number' and (v ~= v or v == math.huge or v == -math.huge) then t[k] = tostring(v)
-      elseif type(v) ~= 'table' and type(v) ~= 'function' then t[k] = v end
-    end
-    return t`;
 
   beforeAll(async () => {
     f = await startSessionFixture({ testActions: true });
     // The engine is running before the first compile, so data.misc is read as PoB loaded it.
     const info = await f.call('lua_get_build_info');
     if (info.isError) throw new Error(info.text);
-    miscBefore = await lua<Json>(MISC);
+    miscBefore = await query<Json>('data', 'misc_scalars');
     const main = await compiled('toughness', toughnessPlan());
     [rec, recText, recXml] = [main.record, main.text, main.xml];
-    miscAfter = await lua<Json>(MISC);
-    deflectAfter = await lua<number>('return build.calcsTab.calcs.deflectChance(3000, 3786)');
+    miscAfter = await query<Json>('data', 'misc_scalars');
+    deflectAfter = await query<number>('build', 'deflect_chance', { deflection: 3000, accuracy: 3786 });
     twin = (await compiled('toughness-pinnacle', subset(['nE', 'nA', 'nCI', 'bP'], (s) => {
       s.config.scenario.find((e: Json) => e.option === 'enemyIsBoss').value = 'Pinnacle';
     }))).record;

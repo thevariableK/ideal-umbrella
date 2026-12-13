@@ -5,7 +5,7 @@
  * The real server runs in process (`startTestServer`: real `Client`, router, handlers, session, bridge
  * and luajit) over a private builds folder holding the golden build, with `POB_DIRECTORY` and
  * `XDG_STATE_HOME` pointed at temp dirs, so the state dir is the entry's own `<XDG_STATE_HOME>/ideal-umbrella`
- * (C-16). Tool outputs are read through MCP; the independent checks are Lua queries (`__test_eval`)
+ * (C-16). Tool outputs are read through MCP; the independent checks are TestOps queries (`build` op)
  * against PoB's own config state (`build.configTab`) and PoB's own option list (`Modules/ConfigOptions`).
  */
 import fs from 'fs';
@@ -15,6 +15,8 @@ import { afterAll, beforeAll, beforeEach, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { CALL_TIMEOUT_MS, GOLDEN_XML, type ToolOutcome } from '../helpers/engineSession';
 import { startTestServer, type TestServer } from '../helpers/server';
+import { testOp } from '../helpers/testOps';
+import type { TestOpName } from '../../src/engine/schemas';
 
 const ENGINE_TIMEOUT = 240_000;
 
@@ -57,22 +59,13 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
     return { isError: result.isError === true, text: (result.content ?? []).map((c) => c.text ?? '').join('\n') };
   };
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await server.session.run({ tool: 'test:engine-config', kind: 'read' }, async (ctx) => {
-      return (await ctx.client.request('__test_eval', { code })).result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await server.session.run({ tool: 'test:engine-config', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
   /** The active config set's input, scalars only, straight from PoB. */
-  const engineInput = () =>
-    luaQuery<Record<string, string | number | boolean>>(`
-      local out = {}
-      for k, v in pairs(build.configTab.configSets[build.configTab.activeConfigSetId].input) do
-        local t = type(v)
-        if t == 'string' or t == 'number' or t == 'boolean' then out[k] = v end
-      end
-      return out`);
+  const engineInput = () => query<Record<string, string | number | boolean>>('build', 'config_set_input');
 
   beforeAll(async () => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-config-'));
@@ -111,13 +104,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
       expect(notScalar).toEqual([]);
 
       // The keys are exactly PoB2's own config options (Modules/ConfigOptions, as ConfigTab loads them).
-      const pobKeys = await luaQuery<string[]>(`
-        local seen, keys = {}, {}
-        for _, varData in ipairs(LoadModule('Modules/ConfigOptions')) do
-          if varData.var and not seen[varData.var] then seen[varData.var] = true; keys[#keys + 1] = varData.var end
-        end
-        table.sort(keys)
-        return keys`);
+      const pobKeys = await query<string[]>('build', 'config_option_vars');
       expect(pobKeys.length).toBeGreaterThan(400);
       expect([...lines.keys()].sort()).toEqual([...pobKeys].sort());
 
@@ -177,20 +164,13 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
   );
 
   /** The engine's TotalDPS now, straight from PoB's main output. */
-  const engineDps = () => luaQuery<number>(`return build.calcsTab.mainOutput.TotalDPS`);
+  const engineDps = async () => (await query<{ TotalDPS: number }>('build', 'main_output_fields', { fields: ['TotalDPS'] })).TotalDPS;
 
   /**
    * What PoB itself holds for each key in a brand-new config set (ConfigTab:CreateConfigSet, the state
    * ConfigTab:Load starts from before a save's own values), read from a throwaway set PoB creates.
    */
-  const freshConfigValues = (keys: string[]) =>
-    luaQuery<Record<string, string | number | boolean>>(`
-      local ct = build.configTab
-      local set = ct:CreateConfigSet(9999, 'probe')
-      ct.configSets[9999] = nil
-      local out = {}
-      for _, k in ipairs(${JSON.stringify(keys).replace('[', '{').replace(/\]$/, '}')}) do out[k] = set.input[k] end
-      return out`);
+  const freshConfigValues = (keys: string[]) => query<Record<string, string | number | boolean>>('build', 'fresh_config_values', { keys });
 
   /** Save the build (build:SaveDB, what a C-3 snapshot and lua_save_build write) and load it back. */
   const saveAndReload = () =>
@@ -276,16 +256,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
     'AC-K73 (D-460 B6): load_config_preset with a preset lacking a checkbox PoB defaults to on leaves it on, and a checkbox the build set on that PoB defaults to off goes off; set_config "" on a checkbox is still refused',
     async () => {
       // PoB's own option list (Modules/ConfigOptions): each checkbox and its defaultState.
-      const checks = await luaQuery<{ on: string[]; off: string[] }>(`
-        local on, off = {}, {}
-        for _, v in ipairs(LoadModule('Modules/ConfigOptions')) do
-          if v.var and v.type == 'check' then
-            if v.defaultState == true then on[#on + 1] = v.var elseif v.defaultState == nil then off[#off + 1] = v.var end
-          end
-        end
-        table.sort(on)
-        table.sort(off)
-        return { on = on, off = off }`);
+      const checks = await query<{ on: string[]; off: string[] }>('build', 'config_check_defaults');
       const goldenInput = await engineInput();
       // A default-on checkbox the build holds on (a new config set holds every defaultState, ConfigTab.lua:981).
       const onKey = checks.on.find((k) => goldenInput[k] === true);
@@ -326,9 +297,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
   it(
     'AC-E44: set_enemy_stats {level: 85} -> get_config shows enemy level 85, and build.configTab.input.enemyLevel == 85',
     async () => {
-      const before = await luaQuery<{ input: number | null; level: number }>(
-        `return { input = build.configTab.input.enemyLevel, level = build.configTab.enemyLevel }`,
-      );
+      const before = await query<{ input: number | null; level: number }>('build', 'enemy_level');
       expect(before.level).not.toBe(85);
 
       const set = await call('set_enemy_stats', { level: 85 });
@@ -340,9 +309,8 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
       expect(shown.text).toContain('Enemy level in effect: 85\n');
       expect(optionLines(shown.text).get('enemyLevel')).toBe('85');
 
-      const after = await luaQuery<{ isInput85: boolean; level: number }>(
-        `return { isInput85 = build.configTab.input.enemyLevel == 85, level = build.configTab.enemyLevel }`,
-      );
+      const read = await query<{ input?: number; level: number }>('build', 'enemy_level');
+      const after = { isInput85: read.input === 85, level: read.level };
       expect(after).toEqual({ isInput85: true, level: 85 });
     },
     ENGINE_TIMEOUT,

@@ -3,7 +3,7 @@
  * the generation-time NFR, runs alone in `tradeQueryNfr.test.ts`.
  *
  * Bridge-level: a real `PoBLuaApiClient` against real luajit, the pinned PoB checkout and the golden
- * build, with the test actions on. Independent checks are Lua queries through `__test_eval`. Trade
+ * build, with the test actions on. Independent checks are TestOps queries (`item` and `build` ops). Trade
  * listings come from the committed `tests/fixtures/trade2/fetch-*.response.json` fixtures; no network.
  */
 import fs from 'fs';
@@ -16,6 +16,7 @@ import { EngineActionError, PoBLuaApiClient } from '../../src/pobLuaBridge';
 import type { TradeGenerateQueryResult } from '../../src/engine/schemas';
 import { resolvePobApiDir, resolvePobSrc } from '../../src/engine/pobPath';
 import { readPin } from '../../src/engine/pinCheck';
+import { testOp } from '../helpers/testOps';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURES = path.join(REPO, 'tests', 'fixtures');
@@ -60,26 +61,6 @@ function makeClient(): PoBLuaApiClient {
     pobApiDir: resolvePobApiDir(),
     pin: readPin(),
   });
-}
-
-/** Run Lua in the live engine (`__test_eval`) and return its value. */
-async function luaEval<T>(client: PoBLuaApiClient, code: string): Promise<T> {
-  const reply = await client.request('__test_eval', { code });
-  return reply.result as T;
-}
-
-/** A string as a Lua long-string literal, at a bracket level the text does not contain. */
-function luaLongString(text: string): string {
-  let eq = '=';
-  while (text.includes(`]${eq}]`)) eq += '=';
-  // A newline right after the opening bracket would be dropped by Lua; JSON never starts with one.
-  if (text.startsWith('\n') || text.startsWith('\r')) throw new Error('text cannot start with a newline');
-  return `[${eq}[${text}]${eq}]`;
-}
-
-/** A JSON value as a Lua expression (decoded by dkjson inside the engine). */
-function luaJson(value: unknown): string {
-  return `require('dkjson').decode(${luaLongString(JSON.stringify(value))})`;
 }
 
 /** The engine's error for a request that must fail. */
@@ -127,34 +108,6 @@ function listFiles(dir: string): string[] {
       return `${rel} size=${st.size} mtime=${st.mtimeMs}`;
     });
 }
-
-const EQUIPPED_BODY_TEXT = `
-local slot = build.itemsTab.slots['Body Armour']
-return build.itemsTab.items[slot.selItemId]:BuildRaw()`;
-
-/**
- * The trade module's cached PoB instances (C-13 "Caching"), read from Trade.lua's upvalues, compared
- * with the loaded build's current itemsTab.
- */
-const CACHED_INSTANCES_BOUND = `
-local T = require('API.Trade')
-local function upvalue(fn, name)
-  local i = 1
-  while true do
-    local n, v = debug.getupvalue(fn, i)
-    if n == nil then error('no upvalue ' .. name) end
-    if n == name then return v end
-    i = i + 1
-  end
-end
-local gen = upvalue(upvalue(T.generate_query, 'getGenerator'), 'generator')
-local tq = upvalue(upvalue(T.evaluate_items, 'getTradeQuery'), 'tradeQuery')
-return {
-  generator = gen.itemsTab == build.itemsTab,
-  generatorQueryTab = gen.queryTab.itemsTab == build.itemsTab,
-  tradeQuery = tq.itemsTab == build.itemsTab,
-  tradeQueryGenerator = tq.tradeQueryGenerator == gen,
-}`;
 
 engineDescribe('Lua trade actions on the golden build (C-13)', () => {
   const clients: PoBLuaApiClient[] = [];
@@ -231,16 +184,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       }
 
       // An allocated tree jewel socket of the golden build.
-      const treeSlot = await luaEval<string>(
-        engine,
-        `local names = {}
-         for name in pairs(build.itemsTab.slots) do
-           local id = name:match('^Jewel (%d+)$')
-           if id and build.spec.allocNodes[tonumber(id)] then names[#names + 1] = name end
-         end
-         table.sort(names)
-         return names[1]`,
-      );
+      const treeSlot = (await testOp<string[]>(engine, 'item', 'allocated_tree_jewel_slots'))[0];
       expect(treeSlot).toMatch(/^Jewel \d+$/);
 
       const noType = await failure(engine.tradeGenerateQuery({ slot: treeSlot }));
@@ -275,43 +219,9 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       // trader pane's "Find best" does it (TradeQuery.lua:1030-1068): FetchResultBlock over the whole
       // response, FilterToSafeItems, "Copy Current" (CopyAnointsAndAugments then BuildRaw), then
       // GetResultEvaluation with the default weights.
-      const reference = await luaEval<Array<{ id: string; score: number; itemText: string }>>(
-        engine,
-        `local construct = require('API.Util').construct
-         build.calcsTab:BuildOutput()
-         local parser = construct('TradeQueryRequests')
-         local parsed, perr
-         parser:FetchResultBlock('reference://', function(items, errMsg) parsed, perr = items, errMsg end)
-         local queued = table.remove(parser.requestQueue.fetch)
-         queued.callback(${luaLongString(fetchFixtureText('fetch-weighted-session'))}, nil)
-         if perr then error(perr) end
-         local tq = construct('TradeQuery', build.itemsTab)
-         tq.tradeQueryGenerator = construct('TradeQueryGenerator', { itemsTab = build.itemsTab })
-         tq.statSortSelectionList = {
-           { stat = 'FullDPS', label = 'Full DPS', weightMult = 1.0 },
-           { stat = 'TotalEHP', label = 'Effective Hit Pool', weightMult = 0.5 },
-         }
-         local safe = tq:FilterToSafeItems(parsed, 'Body Armour')
-         for i in ipairs(safe) do
-           local item = construct('Item', safe[i].item_string)
-           if item.base and item.type then
-             build.itemsTab:CopyAnointsAndAugments(item, true, true, 'Body Armour')
-             safe[i].item_string = item:BuildRaw()
-           end
-         end
-         tq.slotTables[1] = { slotName = 'Body Armour' }
-         tq.resultTbl[1] = safe
-         local calcFunc, baseOutput = build.calcsTab:GetMiscCalculator()
-         local out = {}
-         for i, entry in ipairs(safe) do
-           out[i] = {
-             id = entry.id,
-             score = tq:GetResultEvaluation(1, i, calcFunc, baseOutput)[1].weight,
-             itemText = entry.item_string,
-           }
-         end
-         return out`,
-      );
+      const reference = await testOp<Array<{ id: string; score: number; itemText: string }>>(engine, 'item', 'trade_reference_scores', {
+        response: fetchFixtureText('fetch-weighted-session'),
+      });
       expect(reference.map((r) => r.id).sort()).toEqual(entries.map((e) => e.id).sort());
       const referenceById = new Map(reference.map((r) => [r.id, r]));
       result.items.forEach((item) => {
@@ -330,15 +240,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
         }
       });
 
-      const parsedBack = await luaEval<boolean[]>(
-        engine,
-        `local construct = require('API.Util').construct
-         local out = {}
-         for i, text in ipairs(${luaJson(result.items.map((i) => i.itemText))}) do
-           out[i] = construct('Item', text).base ~= nil
-         end
-         return out`,
-      );
+      const parsedBack = await testOp<boolean[]>(engine, 'item', 'items_have_base', { texts: result.items.map((i) => i.itemText) });
       expect(parsedBack).toEqual(Array(10).fill(true));
 
       // A malformed entry (no listing, no item fields) in the middle: rejected with a reason; the other
@@ -359,7 +261,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       );
       expect(socketed).toBeDefined();
 
-      const equippedRuneLines = (await luaEval<string>(engine, EQUIPPED_BODY_TEXT))
+      const equippedRuneLines = (await testOp<string>(engine, 'item', 'equipped_raw', { slot: 'Body Armour' }))
         .split('\n')
         .filter((line) => line.includes('{rune}'));
       expect(equippedRuneLines.length).toBeGreaterThan(0);
@@ -374,21 +276,9 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
 
       // Every rune left after "remove" is socket-bound (PoB's own check), and every {rune} line the
       // text still has comes from such a rune.
-      const removeCheck = await luaEval<{ unbound: number; boundRuneLines: number; runeLines: number }>(
-        engine,
-        `local construct = require('API.Util').construct
-         local item = construct('Item', ${luaJson(remove.items[0].itemText)})
-         local valid = build.itemsTab:GetValidRunesForItem(item)
-         local unbound, bound = 0, 0
-         for _, rune in ipairs(item.runes or {}) do
-           if rune ~= 'None' then
-             if build.itemsTab:IsSocketBoundRune(item, rune, valid) then bound = bound + 1 else unbound = unbound + 1 end
-           end
-         end
-         local runeLines = 0
-         for _, line in ipairs(item.runeModLines or {}) do runeLines = runeLines + 1 end
-         return { unbound = unbound, boundRuneLines = bound, runeLines = runeLines }`,
-      );
+      const removeCheck = await testOp<{ unbound: number; boundRuneLines: number; runeLines: number }>(engine, 'item', 'rune_binding', {
+        text: remove.items[0].itemText,
+      });
       expect(removeCheck.unbound).toBe(0);
       if (removeCheck.boundRuneLines === 0) {
         expect(remove.items[0].itemText.split('\n').filter((l) => l.includes('{rune}'))).toEqual([]);
@@ -445,7 +335,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       await engine.loadBuildXml(GOLDEN_NO_BODY, 'grenadator-no-body');
       // The cached instances still point at the previous build's tabs until an action re-binds them,
       // so the check below can tell a re-bound generator from a stale one.
-      expect(await luaEval(engine, CACHED_INSTANCES_BOUND)).toEqual({
+      expect(await testOp(engine, 'item', 'trade_cache_bound')).toEqual({
         generator: false,
         generatorQueryTab: false,
         tradeQuery: false,
@@ -455,7 +345,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       // C-13 "Caching": the generator and the TradeQuery now use the loaded build's itemsTab. (A stale
       // generator still reaches the new calcsTab through the shared build object, and the old items
       // table holds the same helmet, so rankedWeights alone cannot show the re-bind.)
-      expect(await luaEval(engine, CACHED_INSTANCES_BOUND)).toEqual({
+      expect(await testOp(engine, 'item', 'trade_cache_bound')).toEqual({
         generator: true,
         generatorQueryTab: true,
         tradeQuery: true,
@@ -486,11 +376,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       const generated = await engine.tradeGenerateQuery({ slot: 'Body Armour', statWeights: dpsEhp });
       expect(generated.baselineScore).toBe(1.5);
 
-      const block = await luaEval<number>(
-        engine,
-        `local _, baseOutput = build.calcsTab:GetMiscCalculator()
-         return baseOutput.BlockChance`,
-      );
+      const block = (await testOp<{ BlockChance: number }>(engine, 'build', 'misc_calculator_fields', { fields: ['BlockChance'] })).BlockChance;
       expect(block).toBe(0);
       const dpsBlock = await engine.tradeEvaluateItems({
         slot: 'Body Armour',
@@ -502,7 +388,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       });
       expect(dpsBlock.baselineScore).toBe(1.0);
 
-      const equippedText = await luaEval<string>(engine, EQUIPPED_BODY_TEXT);
+      const equippedText = await testOp<string>(engine, 'item', 'equipped_raw', { slot: 'Body Armour' });
       const own = await engine.tradeEvaluateItems({
         slot: 'Body Armour',
         items: [{ id: 'equipped', itemText: equippedText }],

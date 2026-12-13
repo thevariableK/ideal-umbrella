@@ -24,6 +24,8 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { startTestServer, type TestServer } from '../helpers/server';
+import { testOp } from '../helpers/testOps';
+import type { TestOpName } from '../../src/engine/schemas';
 import { localDateStamp } from '../../src/utils/guidesPath';
 import { engineKindFor } from '../../src/server/toolRouter';
 import { VIEW_MAX_CHARS } from '../../src/handlers/planHandlers';
@@ -233,11 +235,8 @@ engineDescribe('WU-41: guide_run (C-50)', () => {
 
   afterAll(async () => f?.close(), 60_000);
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:guide-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:guide-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -296,7 +295,7 @@ engineDescribe('WU-41: guide_run (C-50)', () => {
     const runDir = path.join(f.guides, path.dirname(planPath));
     fs.copyFileSync(FIXTURE, path.join(f.guides, planPath));
 
-    const configSets = () => luaQuery<number>('return #build.configTab.configSetOrderList');
+    const configSets = async () => (await query<{ config: unknown[] }>('build', 'set_titles')).config.length;
     const before = { export: await canonicalExport(f.session), revision: f.session.revision, configSets: await configSets() };
     const out = await f.call('guide_run', { validate: planPath });
     expect(out.isError).toBe(false);
