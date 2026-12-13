@@ -608,7 +608,7 @@ describe("the gem list in 1.0's pages (2026-12-11): tags as KeywordPopups spans,
     const code =
       `import { parseGems } from ${JSON.stringify(pathToFileURL(SCRIPT).href)};` +
       `process.stdout.write(JSON.stringify(parseGems(${JSON.stringify(page)}, 'https://poe2db.tw/us/')));`;
-    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { env: { PATH: '/usr/bin:/bin', LANG: 'C' }, encoding: 'utf8' });
     expect(r.stderr).toBe('');
     const gems = JSON.parse(r.stdout) as Array<{ name: string; tags: string[]; variants: Array<Array<{ type: string; text: string; wrapped?: boolean }>> }>;
     expect(gems.map((g) => ({ name: g.name, tags: g.tags, lines: g.variants[0] }))).toEqual([

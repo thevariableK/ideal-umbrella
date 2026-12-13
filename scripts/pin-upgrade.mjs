@@ -14,7 +14,7 @@
 // It starts only from a tree whose upgrade files are as HEAD has them (GUARDED: pob-pin.json, the pin's literal test
 // files, the patch modules and their retirement tests, data/league/), so a half-written upgrade is never read as the
 // current pin; when a step fails, it prints the files it changed and how to restore them (`git checkout HEAD --
-// <paths>`, then `mise run pob:fetch`).
+// <paths>`, then the pin's fetch: `mise run pob:fetch`, or `node scripts/fetch-pob.mjs` without mise).
 //
 // The steps, in order (each recorded in the report's `steps` with its result and elapsed time):
 //   stage            pob:fetch makes sure vendor/ is the current pin; `pnpm build`; the tag's commit from
@@ -26,9 +26,10 @@
 //   fingerprints     every bridge patch's fingerprints on the new tree (scripts/patch-fingerprints.mjs); the PoB files
 //                    pob-api/API/Trade.lua and construct()'s check mirror, compared between the trees.
 //   pin              pob-pin.json and the pin's literal values in the tests (PIN_LITERAL_FILES).
-//   fetch            `mise run pob:fetch`: vendor/ becomes the new tree.
+//   fetch            the pin's fetch (`mise run pob:fetch`, without mise `node scripts/fetch-pob.mjs`): vendor/ becomes
+//                    the new tree.
 //   skillSlotMethod  SkillsTabClass:UpdateGlobalGemCountAssignments and PoB's skill-slot warning, still in the tree.
-//   gate             mise.toml's test task (GATE_TASK), with Jest's JSON results, at nice 19. A patch retires only when
+//   gate             mise.toml's test task (GATE_TASK), with Jest's JSON results, at nice 19 under mise. A patch retires only when
 //                    its retirement test fails on its "bug still present" case: its entry and that case are removed
 //                    and the failed suites re-run once. Any other failure of a retirement test is judgment; a golden
 //                    test's failure lists each figure, old and new; any other failure is listed as it is.
@@ -41,9 +42,12 @@
 // at temporary folders, the candidates from a temporary cwd, the probe from the tree's src/ (PoB loads its modules
 // relative to it, as the engine's cwd is), never the repository root.
 //
+// It runs under the gate lock (scripts/gate-lock.mjs, D-528), refused while another gate or upgrade on this machine
+// holds it; its children inherit the lock through IDEAL_UMBRELLA_GATE_LOCK.
+//
 // Exit 0 when every step ran (the gate's failures listed as judgment); 1 when a step failed, the report naming it
-// (`failed`) and the restore (`restore`); 2 a usage error, a ref that isn't a release tag or upgrade files that differ
-// from HEAD (no report).
+// (`failed`) and the restore (`restore`); 2 a usage error, a ref that isn't a release tag, upgrade files that differ
+// from HEAD, or the gate lock held (no report).
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -52,6 +56,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { MODULES, readEntries, checkPatches } from './patch-fingerprints.mjs';
+import { LOCK_ENV, acquire, defaultLockPath } from './gate-lock.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VENDOR = path.join('vendor', 'PathOfBuilding-PoE2');
@@ -106,9 +111,9 @@ function baseEnv(extra = {}) {
 }
 
 /** Run a command; returns {status, stdout, stderr}. Throws when it can't start. */
-function run(cmd, args, { cwd = REPO, env = baseEnv(), input = '', timeout = 0 } = {}) {
+function run(cmd, args, { cwd = REPO, env = baseEnv(), input = '', timeout = 0, shell = false } = {}) {
   log(`$ ${[cmd, ...args].join(' ')}${cwd !== REPO ? `   (cwd ${cwd})` : ''}`);
-  const r = spawnSync(cmd, args, { cwd, env, input, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, timeout: timeout || undefined });
+  const r = spawnSync(cmd, args, { cwd, env, input, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, timeout: timeout || undefined, shell });
   if (r.error) throw new Error(`${cmd} could not run: ${r.error.message}`);
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
@@ -162,6 +167,45 @@ function luajit() {
   if (!luajitPath) throw new Error('luajit not found (on PATH or through `mise which luajit`)');
   return luajitPath;
 }
+
+/**
+ * Without mise (native Windows, the README's setup) the steps run mise's commands themselves: the pin's fetch is
+ * `node scripts/fetch-pob.mjs` (package.json's pob:fetch), a tool runs from PATH (pnpm through a shell, since Windows
+ * runs its .cmd shim only so), and the gate runs at normal priority, as there is no `nice`.
+ */
+/** Whether mise is on the PATH of `env`. */
+export function miseOnPath(env = process.env, platform = process.platform) {
+  return onPath(platform === 'win32' ? 'mise.exe' : 'mise', env) !== null;
+}
+
+/** The pin's fetch: `mise run pob:fetch`, or without mise package.json's pob:fetch, `node scripts/fetch-pob.mjs`. */
+export function fetchPinCommand({ mise, execPath = process.execPath, repo = REPO }) {
+  return mise
+    ? { cmd: 'mise', args: ['run', 'pob:fetch'], shown: 'mise run pob:fetch' }
+    : { cmd: execPath, args: [path.join(repo, 'scripts', 'fetch-pob.mjs')], shown: 'node scripts/fetch-pob.mjs' };
+}
+
+/** One argument on cmd.exe's command line. */
+const cmdQuote = (a) => (/^[\w@%+=:,./\\-]+$/.test(a) ? a : `"${a.replace(/"/g, '""')}"`);
+
+/**
+ * A tool's command line: under `mise exec` (and `nice -n 19` for the gate) when mise is there; otherwise from PATH,
+ * on Windows as one command line through a shell, since Windows runs a .cmd shim (pnpm's) only so.
+ */
+export function toolCommand(args, { nice = false, mise, platform = process.platform }) {
+  if (mise) return nice ? { cmd: 'nice', args: ['-n', '19', 'mise', 'exec', '--', ...args], shell: false } : { cmd: 'mise', args: ['exec', '--', ...args], shell: false };
+  if (platform === 'win32') return { cmd: args.map(cmdQuote).join(' '), args: [], shell: true };
+  return { cmd: args[0], args: args.slice(1), shell: false };
+}
+
+let miseFound = null;
+const hasMise = () => (miseFound ??= miseOnPath());
+const FETCH_PIN = () => fetchPinCommand({ mise: hasMise() }).shown;
+function fetchPin() {
+  const f = fetchPinCommand({ mise: hasMise() });
+  return runOk(f.cmd, f.args);
+}
+const tool = (args, { nice = false } = {}) => toolCommand(args, { nice, mise: hasMise() });
 
 /** A temporary folder set for a step that boots PoB: its builds, state, guides and temp folders, none in the repository. */
 function tempFolders(label) {
@@ -630,7 +674,7 @@ function restoreOf(lines) {
   const commands = [];
   if (tracked.length > 0) commands.push(`git checkout HEAD -- ${tracked.join(' ')}`);
   if (untracked.length > 0) commands.push(`rm -r -- ${untracked.join(' ')}`);
-  commands.push('mise run pob:fetch');
+  commands.push(FETCH_PIN());
   return { paths, commands };
 }
 
@@ -658,8 +702,9 @@ export async function pinUpgrade(tag) {
   const steps = {
     // 1. The new tree, staged; its version and wrapper sha1.
     async stage() {
-      runOk('mise', ['run', 'pob:fetch']);
-      runOk('mise', ['exec', '--', 'pnpm', 'build']);
+      fetchPin();
+      const build = tool(['pnpm', 'build']);
+      runOk(build.cmd, build.args, { shell: build.shell });
       const { parseManifest, manifestSha1 } = await import(pathToFileURL(path.join(REPO, 'build', 'engine', 'pinCheck.js')).href);
       if (typeof parseManifest !== 'function' || typeof manifestSha1 !== 'function') throw new Error('build/engine/pinCheck.js exports no parseManifest or manifestSha1');
       const tags = parseLsRemote(runOk('git', ['ls-remote', '--tags', pin.repo], { env: baseEnv({ GIT_TERMINAL_PROMPT: '0' }) }).stdout);
@@ -767,7 +812,7 @@ export async function pinUpgrade(tag) {
 
     // 5. vendor/ becomes the new tree.
     async fetch() {
-      runOk('mise', ['run', 'pob:fetch']);
+      fetchPin();
       const head = runOk('git', ['-C', ctx.vendor, 'rev-parse', 'HEAD']).stdout.trim();
       if (head !== ctx.newPin.commit) throw new Error(`vendor/ is at ${head} after the fetch, not ${ctx.newPin.commit}`);
       return { head };
@@ -794,7 +839,8 @@ export async function pinUpgrade(tag) {
           const out = path.join(stage, `gate-${label}-${n}.json`);
           fs.rmSync(out, { force: true });
           const cmd = gateCommand(line, out);
-          const r = run('nice', ['-n', '19', 'mise', 'exec', '--', ...cmd.args]);
+          const t = tool(cmd.args, { nice: true });
+          const r = run(t.cmd, t.args, { shell: t.shell });
           if (!cmd.outputFile) {
             if (r.status !== 0) return { suites, build: brief(`${r.stdout}\n${r.stderr}`, 1200) };
             continue;
@@ -1036,9 +1082,20 @@ export async function main(argv) {
     process.stderr.write(`pin-upgrade: refused: ${e.message}\nusage: node scripts/pin-upgrade.mjs <v<n>.<n>.<n>>\n`);
     return 2;
   }
-  const { report, reportFile } = await pinUpgrade(opts.tag);
-  process.stdout.write(summary(report, reportFile));
-  return report.failed ? 1 : 0;
+  // The gate lock (D-528): one upgrade or gate per machine. Its children (the gate step) inherit it.
+  const lock = acquire(defaultLockPath());
+  if (lock.status === 'held') {
+    process.stderr.write(`pin-upgrade: refused: ${lock.message}\n`);
+    return 2;
+  }
+  process.env[LOCK_ENV] = String(lock.status === 'reentrant' ? lock.holder.pid : process.pid);
+  try {
+    const { report, reportFile } = await pinUpgrade(opts.tag);
+    process.stdout.write(summary(report, reportFile));
+    return report.failed ? 1 : 0;
+  } finally {
+    lock.release();
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

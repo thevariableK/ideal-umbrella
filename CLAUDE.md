@@ -32,7 +32,17 @@ pnpm build; echo "build rc=$?"
 ```
 
 Both must exit 0. `mise run test` fetches the pin if needed, builds, and runs the full Jest suite. On native Windows
-the gate is `pnpm run pob:fetch; pnpm build; pnpm test`, each exiting 0.
+the gate is `pnpm run pob:fetch; pnpm build; pnpm run gate`, each exiting 0 (D-528). `pnpm run gate` runs the full
+Jest suite and then the timing NFR tests, as `mise run test` does, and passes when every failure is in
+`tests/fixtures/windows-baseline.json`, the tests that fail on Windows for the platform's reasons
+(`scripts/gate-compare.mjs`). It prints each new failure, and each baseline entry that now passes: remove that entry in
+the same commit. Fixing the baseline's failures themselves is a separate decision, not part of the gate.
+
+**The gate lock.** `pnpm run gate` and `scripts/pin-upgrade.mjs` (and, once built, the corpus and the canary) take
+one lock per machine, `%LOCALAPPDATA%\ideal-umbrella\gate.lock` (`~/.local/state/ideal-umbrella/gate.lock` elsewhere),
+outside every checkout (`scripts/gate-lock.mjs`). A second gate from any checkout or worktree is refused, naming the holder's process
+and folder; wait for it rather than deleting the lock. A lock whose process is dead is replaced. The holder's children
+inherit it through `IDEAL_UMBRELLA_GATE_LOCK`, so a gate run inside an upgrade proceeds.
 
 ## Cautions
 

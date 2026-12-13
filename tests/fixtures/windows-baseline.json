@@ -1,0 +1,265 @@
+{
+  "about": "The tests that fail on native Windows on main for the platform's reasons (amendment 17 §5, D-528, Appendix A.4): `pnpm run gate` passes when every failure is listed here (scripts/gate-compare.mjs). A null test lists a suite as a whole. Remove an entry in the commit that makes it pass. Recorded 2026-12-13 at PoB2 v0.23.1.",
+  "entries": [
+    {
+      "suite": "tests/e2e/stdinEof.test.ts",
+      "test": "stdio e2e: stdin EOF shuts the server down (C-7, D-28) AC-F12: after lua_load_build, closing stdin exits 0 within 5 s, luajit is gone 1 s later, stdout is pure JSON-RPC",
+      "reason": "finds the server's child processes through /proc, which Windows lacks"
+    },
+    {
+      "suite": "tests/integration/compilePlan.test.ts",
+      "test": "WU-41: compile_plan (C-41) on the two-stage fixture D-211 (WU-41 review): a plan in a folder whose name holds a backslash is refused, never keyed to another run",
+      "reason": "a backslash is a path separator on Windows, so no folder name can hold one"
+    },
+    {
+      "suite": "tests/integration/guideRunResume.test.ts",
+      "test": "D-415: guide_run {resume} without the engine AC-P74: resume refuses a folder with no run log, and anything that is no run folder inside the guides root, changing nothing",
+      "reason": "creating a symbolic link needs a privilege Windows withholds by default (EPERM)"
+    },
+    {
+      "suite": "tests/static/amendment15Layout.test.ts",
+      "test": "AC-W114 (WU-145, D-499): the repository is the plugin ideal-umbrella bin/ holds the four run commands, each executable, each Appendix A's form running its script from the plugin root, and amendment 16's fifth",
+      "reason": "checks the executable bit, which Windows files lack"
+    },
+    {
+      "suite": "tests/static/leagueOverlay.test.ts",
+      "test": "AC-W159 (WU-166, D-523, C-57): the fifth command and the runner's lines bin/ holds five executable commands; ideal-umbrella-league-digest runs game knowledge's league-digest.mjs from the plugin root, in its one mode",
+      "reason": "checks the executable bit, which Windows files lack"
+    },
+    {
+      "suite": "tests/static/readme.test.ts",
+      "test": "WU-19: fresh-clone check script (AC-G4, static part) AC-G4: scripts/fresh-clone-check.sh and its MCP client exist, the shell script is executable and contains no pipes",
+      "reason": "checks the executable bit, which Windows files lack"
+    },
+    {
+      "suite": "tests/static/runSettingsExample.test.ts",
+      "test": null,
+      "reason": "runs scripts/compact-reminder.sh through /bin/sh and checks its executable bit; Windows has neither"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W117 (WU-145, D-499): each bin/ command gives what node on its script gives ideal-umbrella-check-run on a passing and a failing fixture",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W117 (WU-145, D-499): each bin/ command gives what node on its script gives ideal-umbrella-check-run through a symbolic link to the bin/ folder gives the same result",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W117 (WU-145, D-499): each bin/ command gives what node on its script gives ideal-umbrella-render-audit <copy> --build <id>",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W117 (WU-145, D-499): each bin/ command gives what node on its script gives ideal-umbrella-render-notes <copy> --build <id>",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W117 (WU-145, D-499): each bin/ command gives what node on its script gives ideal-umbrella-run-log <copy> display <gate>",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W117 (WU-145, D-500): the checker's messages name the bin/ commands, with the arguments they take a schema-4 run missing a display and its audit.md is told the ideal-umbrella-run-log and ideal-umbrella-render-audit command lines, and the render named fixes its part",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W117 (WU-145, D-500): the render's withdrawal refusal names the bin/ command ideal-umbrella-render-audit <copy> --withdraw <id> on a build with no answer change names ideal-umbrella-run-log <runFolder> answer-change '<json>', and node on the script says the same",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Commands.test.ts",
+      "test": "AC-W118 (WU-145, D-500): an old run resumes unchanged a copy of the revision-14 fixture resumes with ideal-umbrella-run-log, then passes the checker; its skillRevision becomes 16 (amendment 16's M-30)",
+      "reason": "runs the bin/ commands, POSIX shell scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Reminder.test.ts",
+      "test": "AC-W122 (WU-146, D-501): the reminder prints the plugin root takes the root as text: a trailing slash dropped, and &, \\ and the placeholder itself kept as they are",
+      "reason": "runs scripts/compact-reminder.sh, a POSIX shell script Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Reminder.test.ts",
+      "test": "AC-W122 (WU-146, D-501): the reminder prints the plugin root unset, started through a symbolic link to the repository, it still names the real root",
+      "reason": "runs scripts/compact-reminder.sh, a POSIX shell script Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Reminder.test.ts",
+      "test": "AC-W122 (WU-146, D-501): the reminder prints the plugin root with CLAUDE_PLUGIN_ROOT unset: the repository's absolute root in its place",
+      "reason": "runs scripts/compact-reminder.sh, a POSIX shell script Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/amendment15Reminder.test.ts",
+      "test": "AC-W122 (WU-146, D-501): the reminder prints the plugin root with CLAUDE_PLUGIN_ROOT=/x: the two files under /x, /ideal-umbrella:build-guide and ideal-umbrella-run-log, no literal placeholder",
+      "reason": "runs scripts/compact-reminder.sh, a POSIX shell script Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/buildGuideAmendment13.test.ts",
+      "test": "AC-W100 (D-466): the files named by the session name, the draft, one file per build the checker cleans a name as the server's cleanBuildName does: .xml, refused characters, spaces, trailing dots, device names, nothing left",
+      "reason": "imports a module by its absolute path, which Windows ESM refuses without a file:// URL"
+    },
+    {
+      "suite": "tests/unit/buildGuideAmendment13.test.ts",
+      "test": "AC-W100 (D-472, D-464): flasks unpriced, charm slots empty, the pinned weapon priced once a sameAs slot maps to its set-1 slot's entry, and rungBudget counts it once",
+      "reason": "imports a module by its absolute path, which Windows ESM refuses without a file:// URL"
+    },
+    {
+      "suite": "tests/unit/buildGuideCheckRun.test.ts",
+      "test": "AC-W54 (WU-71, D-352, A-34): --snapshot makes the round copy, and --changed lists exactly what changed since it --snapshot fails cleanly (exit 1, one line, no stack): rounds a file, or a copy failing midway, which leaves no round and can be made again",
+      "reason": "Windows reports EPERM, not EISDIR, for a copy over a folder"
+    },
+    {
+      "suite": "tests/unit/buildGuideScripts.test.ts",
+      "test": "run-log.mjs (WU-71, D-356): the runner writes the run log through it, in references/run-log.md's entry form reads the entry from stdin for -, as a quoted heredoc gives it: a text with an apostrophe needs no shell quoting",
+      "reason": "runs a POSIX shell heredoc, which Windows has no shell for"
+    },
+    {
+      "suite": "tests/unit/guidesPath.test.ts",
+      "test": "createRunFolder (C-34, D-153, A-P7) AC-P6: <root>/<slug> as a dangling symlink to outside is rejected, creating nothing outside",
+      "reason": "creating a symbolic link needs a privilege Windows withholds by default (EPERM)"
+    },
+    {
+      "suite": "tests/unit/guidesPath.test.ts",
+      "test": "resolveInGuidesRoot (C-34, R-30) AC-P5: accepts a symlink inside the root that points inside it",
+      "reason": "creating a symbolic link needs a privilege Windows withholds by default (EPERM)"
+    },
+    {
+      "suite": "tests/unit/guidesPath.test.ts",
+      "test": "resolveInGuidesRoot (C-34, R-30) AC-P5: rejects a dangling symlink whose target is outside the root (a write through it would land outside)",
+      "reason": "creating a symbolic link needs a privilege Windows withholds by default (EPERM)"
+    },
+    {
+      "suite": "tests/unit/guidesPath.test.ts",
+      "test": "resolveInGuidesRoot (C-34, R-30) AC-P5: rejects a file symlink that points outside the root",
+      "reason": "creating a symbolic link needs a privilege Windows withholds by default (EPERM)"
+    },
+    {
+      "suite": "tests/unit/leagueOverlay.test.ts",
+      "test": "AC-W159: bin/ideal-umbrella-league-digest runs --running --out <league folder> only (D-523) refuses an --out that doesn't exist, isn't a folder, isn't named league, or lies inside the plugin root (the committed data/league/)",
+      "reason": "runs the bin/ POSIX shell command, and resolves a POSIX root to a drive-letter path"
+    },
+    {
+      "suite": "tests/unit/leagueOverlay.test.ts",
+      "test": "AC-W159: bin/ideal-umbrella-league-digest runs --running --out <league folder> only (D-523) refuses every other mode with a usage error: a slug, --reflag, --from, --save, --pin-names, and --running without its folder",
+      "reason": "runs the bin/ POSIX shell command, and resolves a POSIX root to a drive-letter path"
+    },
+    {
+      "suite": "tests/unit/leagueOverlay.test.ts",
+      "test": "AC-W159: bin/ideal-umbrella-league-digest runs --running --out <league folder> only (D-523) runs --running into the league folder: with the committed digests running and the newest dated, nothing is read",
+      "reason": "runs the bin/ POSIX shell command, and resolves a POSIX root to a drive-letter path"
+    },
+    {
+      "suite": "tests/unit/leagueOverlay.test.ts",
+      "test": "AC-W159: the server's sidecar list (src/services/leagueOverlay.ts) the folders are data/league/ and <stateDir>/league; a stage's overlay names come from its Rune: lines and its uniques' names",
+      "reason": "runs the bin/ POSIX shell command, and resolves a POSIX root to a drive-letter path"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) a half-written upgrade names the files it changed and the restore when a step fails after the pin step; the restore puts HEAD back",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) a half-written upgrade refuses to start while an upgrade file differs from HEAD, naming it and how to restore it",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) refuses a branch, a commit and any option, before any step and without writing anything",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.1, the dry run exits 0, lists no judgment item, and leaves every file as HEAD has it",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 exits 0 with every step done, and the report has Appendix A.4's shape",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 its probe and candidates steps get temporary folders, never the repository; no cookie and no POB_SKIP_ENGINE reach a child",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 lists Trade.lua's mirrored range and its citing lines when TradeQuery.lua differs, and not construct()'s check while Common.lua doesn't",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 lists a changed fingerprint and retires nothing for it",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 lists a golden test's figures, old and new, and any other failure as it is",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 lists the probe's changed symbols: a body, a missing symbol and a changed type",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 re-flags each digest offline and lists its changed flags",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 removes a patch's entry and its retirement case when that case fails on its assertion, and re-runs the failed suites once",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 retires nothing when the retirement case fails on a thrown error or on its beforeAll hook, and lists each failure",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 writes the new pin and its literal values in the tests, and fetches it into vendor/",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.1 to v0.0.2 writes the new pin's candidates for the agents and lists the entries that differ from the old pin's",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.2 to v0.0.3 lists a missing skill-slot method, its warning gone, and the newer tree",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.2 to v0.0.3 lists a skipped retirement case, and leaves a retirement it can't cut to judgment, its entry and test file untouched, re-running nothing",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.2 to v0.0.3 lists construct()'s check when Common.lua differs, and not Trade.lua while its files don't",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/pinUpgrade.test.ts",
+      "test": "AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and no engine (D-508) v0.0.2 to v0.0.3 retires nothing when a hook's failed expect() fails every case of the file, the retirement case's assertion included, and lists each",
+      "reason": "its fake PATH holds no git on Windows, and its fakes are shebang scripts Windows cannot run"
+    },
+    {
+      "suite": "tests/unit/runningLeagues.test.ts",
+      "test": null,
+      "reason": "creating a symbolic link needs a privilege Windows withholds by default (EPERM)"
+    },
+    {
+      "suite": "tests/unit/wordsLoaded.test.ts",
+      "test": null,
+      "reason": "its child gets a PATH without git on Windows, and a symbolic link needs a privilege (EPERM)"
+    }
+  ]
+}

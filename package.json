@@ -18,6 +18,7 @@
     "luajit:build": "node scripts/build-luajit.mjs",
     "setup:windows": "pnpm install --frozen-lockfile && pnpm run luajit:build && pnpm run pob:fetch && pnpm build",
     "smoke": "node scripts/smoke.mjs",
+    "gate": "node scripts/gate-compare.mjs --run",
     "docs:tools": "node scripts/gen-tool-table.mjs"
   },
   "dependencies": {

@@ -456,6 +456,8 @@ function upgradeWith(extra: Record<string, string>, ...args: string[]) {
       ...env,
       PATH: [BIN, path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter),
       HOME: path.join(TMP, 'home'),
+      // The gate lock's folder on Windows (D-528): the temporary home's, never the machine's.
+      LOCALAPPDATA: path.join(TMP, 'home', 'AppData', 'Local'),
       FAKE_LOG: LOG,
       FAKE_DIR: FAKE,
       FAKE_REPO: REPO,
@@ -499,6 +501,9 @@ beforeAll(() => {
   };
   for (const rel of [
     'scripts/pin-upgrade.mjs',
+    // D-528 (WU-169): the script takes the gate lock.
+    'scripts/gate-lock.mjs',
+    'scripts/fetch-pob.mjs',
     'scripts/fetch-pob.sh',
     'scripts/patch-fingerprints.mjs',
     'scripts/pob-internals.lua',
