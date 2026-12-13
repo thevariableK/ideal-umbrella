@@ -18,7 +18,7 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { exportDescribe, exportDir, REPO } from '../helpers/export';
+import { exportDescribe, exportDir, exportPobData, REPO } from '../helpers/export';
 import { dialectModel, modelDiff, DIALECT_RULES } from '../helpers/dialect';
 import { loadReaderGameData } from '../../src/services/fileReader';
 import { parsePobXml, loadoutsOf } from '../../src/services/readBack';
@@ -27,7 +27,6 @@ import type { BuildService } from '../../src/services/buildService';
 
 const MJS = path.join(REPO, 'scripts', 'pin-compat.mjs');
 const BUILDS = path.join(REPO, 'tests', 'fixtures', 'builds');
-const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-compat-int-'));
 afterAll(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
@@ -73,7 +72,7 @@ const CONTENT_CHANGES: Record<string, Array<{ path: string; why: string }>> = {
 
 /** The start nodes of every tree the pin serves, as the file reader finds them (the `starts` rule). */
 async function startNodes(versions: readonly string[]): Promise<Set<number>> {
-  const trees = new TreeService({} as BuildService, { POB_FORK_PATH: POB_SRC });
+  const trees = new TreeService({} as BuildService, exportPobData());
   const out = new Set<number>();
   for (const v of versions) {
     const tree = await trees.getTreeData(v);
@@ -120,7 +119,7 @@ exportDescribe('AC-W178: each fixture and its re-save give our readers the same 
     const r = run(['resave']);
     dir = r.result.dir;
     manifest = r.result.manifest;
-    starts = await startNodes(loadReaderGameData(POB_SRC).treeVersions);
+    starts = await startNodes(loadReaderGameData(exportPobData()).treeVersions);
   }, 900000);
 
   it('the layout rules are named', () => {
@@ -129,7 +128,7 @@ exportDescribe('AC-W178: each fixture and its re-save give our readers the same 
 
   it.each(FIXTURES.filter((f) => f !== 'tree-3_26.xml'))('%s', (name) => {
     expect(manifest.fixtures[name].status).toBe('ok');
-    const data = loadReaderGameData(POB_SRC);
+    const data = loadReaderGameData(exportPobData());
     const a = dialectModel(fs.readFileSync(path.join(BUILDS, name), 'utf8'), data, starts);
     const b = dialectModel(fs.readFileSync(path.join(dir, name), 'utf8'), data, starts);
     const known = CONTENT_CHANGES[name] ?? [];
