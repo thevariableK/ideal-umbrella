@@ -176,5 +176,194 @@
       "common.classes.TradeQueryGenerator.WeightedRatioOutputs",
       "common.classes.TradeQueryRequests:FetchResultBlock"
     ]
+  },
+  "shapes": {
+    "note": "The shape probes (D-533, amendment 17 §10): facts about the shape of PoB's data and code the bridge relies on, which a symbol's body hash can't see. scripts/pob-internals.lua runs each inside the loaded build and writes { ok, detail } per id under \"shapes\"; at an upgrade each one that fails on the new tree is a judgment item (scripts/pin-upgrade.mjs). Add an entry when bridge code starts relying on one.",
+    "itemBasesByName": {
+      "note": "data.itemBases is keyed by a base's display name: pob-api/API/Overlay.lua (a unique's base) and Compile.lua's item_exists (a plan's base) look a base up by its name. Each base here must be a key, with its type.",
+      "bases": [
+        {
+          "name": "Gold Amulet",
+          "type": "Amulet"
+        },
+        {
+          "name": "Gold Ring",
+          "type": "Ring"
+        },
+        {
+          "name": "Death Mail",
+          "type": "Body Armour"
+        },
+        {
+          "name": "Rawhide Belt",
+          "type": "Belt"
+        }
+      ]
+    },
+    "configOptions": {
+      "note": "Every config option the bridge writes by name, with the file that writes it: each must be one of Modules/ConfigOptions' vars, of its type; a list option must offer the value written.",
+      "options": [
+        {
+          "var": "customMods",
+          "type": "text",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "enemyIsBoss",
+          "type": "list",
+          "value": "Pinnacle",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "enemyFireResist",
+          "type": "integer",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "enemyColdResist",
+          "type": "integer",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "enemyLightningResist",
+          "type": "integer",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "EHPUnluckyWorstOf",
+          "type": "list",
+          "value": 2,
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "conditionBeenHitRecently",
+          "type": "check",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "windDancerStacks",
+          "type": "countAllowZero",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "conditionEnemyBlinded",
+          "type": "check",
+          "writer": "pob-api/API/Compile.lua"
+        },
+        {
+          "var": "enemyLevel",
+          "type": "count",
+          "writer": "src/handlers/configHandlers.ts"
+        },
+        {
+          "var": "enemyChaosResist",
+          "type": "integer",
+          "writer": "src/handlers/configHandlers.ts"
+        },
+        {
+          "var": "enemyArmour",
+          "type": "countAllowZero",
+          "writer": "src/handlers/configHandlers.ts"
+        },
+        {
+          "var": "enemyEvasion",
+          "type": "countAllowZero",
+          "writer": "src/handlers/configHandlers.ts"
+        },
+        {
+          "var": "enemyPhysicalDamage",
+          "type": "countAllowZero",
+          "writer": "src/plan/compiler.ts"
+        },
+        {
+          "var": "enemyFireDamage",
+          "type": "countAllowZero",
+          "writer": "src/plan/compiler.ts"
+        },
+        {
+          "var": "enemyColdDamage",
+          "type": "countAllowZero",
+          "writer": "src/plan/compiler.ts"
+        },
+        {
+          "var": "enemyLightningDamage",
+          "type": "countAllowZero",
+          "writer": "src/plan/compiler.ts"
+        },
+        {
+          "var": "enemyChaosDamage",
+          "type": "countAllowZero",
+          "writer": "src/plan/compiler.ts"
+        },
+        {
+          "var": "companionInPresence",
+          "type": "check",
+          "writer": "src/plan/companion.ts"
+        },
+        {
+          "var": "summonCompanionEnableBuffs",
+          "type": "check",
+          "writer": "src/plan/companion.ts"
+        },
+        {
+          "var": "summonCompanionEnableCurses",
+          "type": "check",
+          "writer": "src/plan/companion.ts"
+        },
+        {
+          "var": "resistancePenalty",
+          "type": "list",
+          "value": -60,
+          "writer": "src/plan/checks/v1.ts"
+        }
+      ]
+    },
+    "runeFields": {
+      "note": "The fields pob-api/API/Overlay.lua writes on a socketable's entry in data.itemMods.Runes (per slot key: its lines as the array part, and these fields), and on an entry of the items tab's rune list: each of PoB's own entries must carry them, of these types, and no other field the overlay doesn't write.",
+      "entry": {
+        "type": "string",
+        "statOrder": "table",
+        "tradeHashes": "table",
+        "isSocketBound": "boolean",
+        "rank": "table"
+      },
+      "listEntry": {
+        "name": "string",
+        "label": "string",
+        "lines": "table",
+        "req": "number",
+        "order": "number",
+        "slot": "string",
+        "type": "string",
+        "group": "number",
+        "isSocketBound": "boolean"
+      }
+    },
+    "upvalues": {
+      "note": "Each debug.getupvalue read of the bridge: the function it reads, the upvalue's name and the types the bridge takes.",
+      "reads": [
+        {
+          "id": "innerShown",
+          "reader": "pob-api/API/Compile.lua",
+          "of": "each conditional config option's control.shown (build.configTab.varControls)",
+          "types": [
+            "function",
+            "boolean"
+          ]
+        },
+        {
+          "id": "runeModLines",
+          "reader": "pob-api/API/Overlay.lua",
+          "of": "common.classes.ItemsTab.GetValidRunesForItem",
+          "types": [
+            "table"
+          ]
+        }
+      ]
+    },
+    "finishQuery": {
+      "note": "TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it on this slot of the build: it must receive (context, the query as a JSON string, nil or an error string), the JSON a table with query.filters and query.stats[1].",
+      "slot": "Amulet"
+    }
   }
 }

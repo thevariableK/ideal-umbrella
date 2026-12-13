@@ -1,0 +1,412 @@
+{
+  "note": "The coupling registry (D-533, C-71, amendment 17 §10): our hand copies of PoB code or constants (mirrors, in Lua or TypeScript), the bridge's debug.getupvalue reads, and its override of a PoB function, each with the fingerprints of the PoB code it relies on, in the form D-509 gives patches (amendment 16 Appendix A.3): { file, func, sha1 } a function to its unindented `end`, { file, line, sha1 } a line, { file, from, to, sha1 } a block; `file` relative to PoB's src/, `sha1` manifestSha1 of the cut lines. `ours` names our copy: a file and a text in it. scripts/patch-fingerprints.mjs checks every fingerprint, tests/static/pobMirrors.test.ts on the pin and scripts/pin-upgrade.mjs on a new tree. A changed fingerprint means re-check our copy against PoB's diff, with a written reading in the upgrade record, then update the sha1: never only update it.",
+  "entries": [
+    {
+      "id": "trade-query-driver",
+      "kind": "mirror",
+      "copies": "PoB's weighted-query request flow, driven headless: the generator's constructor (queryTab.itemsTab), StartQuery's sticky last* values, OnFrame's coroutine drive, and the callback FinishQuery calls with the query",
+      "ours": [
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "gen.requesterCallback = function(_, queryJson, errMsg)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "from": "local TradeQueryGeneratorClass = newClass(\"TradeQueryGenerator\", function(self, queryTab)",
+          "to": "end)",
+          "sha1": "3b19ea2241859ed1dd24c57a18e25b81a4ba109b"
+        },
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "func": "function TradeQueryGeneratorClass:OnFrame()",
+          "sha1": "c5d593a95352b5f2ee798e66c182f1fe333f8d98"
+        },
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "from": "function TradeQueryGeneratorClass:StartQuery(slot, options)",
+          "to": "options.maxLevel = self.lastMaxLevel",
+          "sha1": "9aeb0891f0f6d6815181437e58b449610cdbf02b"
+        },
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "line": "self.requesterCallback(",
+          "sha1": "1ef771597edc4d6536fa6819b3bb1b33bb1d8880"
+        }
+      ]
+    },
+    {
+      "id": "trade-filter-budget",
+      "kind": "mirror",
+      "copies": "FinishQuery's filter budget: MAX_FILTERS and the extra filters it reserves (mirrored items, a price, a max level, a rune-socket minimum, the required mods), which the prefit's complexity estimate models",
+      "ours": [
+        {
+          "file": "src/trade/prefit.ts",
+          "anchor": "export const COMPLEXITY_BUDGET = 200;"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "line": "local MAX_FILTERS =",
+          "sha1": "3ed63cfaf010f498395796f626c3aa3c04c90087"
+        },
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "from": "local num_extra = 2",
+          "to": "local effective_max = MAX_FILTERS - num_extra",
+          "sha1": "18506688eda51bea1c86f55515e35dd5117f3e51"
+        }
+      ]
+    },
+    {
+      "id": "config-show-gates",
+      "kind": "mirror",
+      "copies": "ConfigTab's show gates, the `if…` fields by which it shows an option only for some builds: an option with any is conditional (D-250)",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local SHOW_GATES = {"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "if varData.ifNode then",
+          "to": "if varData.tooltipFunc then",
+          "sha1": "d63c0d90c1b17bd062792d1d9181792cd7488be7"
+        }
+      ]
+    },
+    {
+      "id": "config-condition-keys",
+      "kind": "mirror",
+      "copies": "ConfigTab's show gates again, as the order the config lookup lists an option's conditions in",
+      "ours": [
+        {
+          "file": "pob-api/API/Lookup.lua",
+          "anchor": "local CONDITION_KEYS = {"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "if varData.ifNode then",
+          "to": "if varData.tooltipFunc then",
+          "sha1": "d63c0d90c1b17bd062792d1d9181792cd7488be7"
+        }
+      ]
+    },
+    {
+      "id": "custom-mod-lines",
+      "kind": "mirror",
+      "copies": "the customMods option's apply: each line stripped of colour codes and of spaces and '?' at either end, then kept only when modLib.parseMod parses all of it (D-293)",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function parse_custom_line(line)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/ConfigOptions.lua",
+          "from": "{ var = \"customMods\", type = \"text\"",
+          "to": "if mods and not extra then",
+          "sha1": "92efb488ed4486d30fb1e711ffc754f7c06edd0e"
+        }
+      ]
+    },
+    {
+      "id": "unique-loading",
+      "kind": "mirror",
+      "copies": "how PoB loads its uniques: data.uniques by type, each raw text made an Item ('UNIQUE') and put into main.uniqueDB.list by name; the overlay adds a league's uniques the same way (D-523)",
+      "ours": [
+        {
+          "file": "pob-api/API/Overlay.lua",
+          "anchor": "local item = new('Item', raw, 'UNIQUE', true)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/Main.lua",
+          "from": "for type, typeList in pairsYield(data.uniques) do",
+          "to": "self.uniqueDB.loading = nil",
+          "sha1": "ea126d946f78c4e213c16c18577b3d8a74464157"
+        },
+        {
+          "file": "Modules/Data.lua",
+          "from": "data.uniques = { }",
+          "to": "data.uniques['race'] = LoadModule(\"Data/Uniques/Special/race\")",
+          "sha1": "e2d3adb665979d8b79f9ae76259c1bfb612b78f2"
+        }
+      ]
+    },
+    {
+      "id": "rune-list-entries",
+      "kind": "mirror",
+      "copies": "the items tab's rune list: an entry per rune and slot type, its fields, and PoB's sort; the overlay adds a league's socketables to it the same way (D-523)",
+      "ours": [
+        {
+          "file": "pob-api/API/Overlay.lua",
+          "anchor": "local function sortRunes(list)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/ItemsTab.lua",
+          "from": "local runeModLines = {",
+          "to": "end)",
+          "sha1": "b95e9a02ef88d3abc9fca6a3310d4882cf89fee3"
+        }
+      ]
+    },
+    {
+      "id": "variant-filter",
+      "kind": "mirror",
+      "copies": "ItemClass:CheckModLineVariant, whether an item's selected variants have a mod line; the lookups' fallback reads variantList[item.variant] as it does",
+      "ours": [
+        {
+          "file": "pob-api/API/Lookup.lua",
+          "anchor": "local function lineIsSelected(item, modLine)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/Item.lua",
+          "func": "function ItemClass:CheckModLineVariant(modLine)",
+          "sha1": "05bc8dffbc184cac189f3d4d6443d515b4ea23b2"
+        }
+      ]
+    },
+    {
+      "id": "gem-group-count",
+      "kind": "mirror",
+      "copies": "PoB's count of the socket groups that take a skill slot, and the warning that reads it; PG-106's recount (D-510) keeps PoB's test of an item's or the tree's gem",
+      "ours": [
+        {
+          "file": "pob-api/API/Patches.lua",
+          "anchor": "function M.gem_group_count(groups)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/SkillsTab.lua",
+          "from": "local countSocketGroups = 0",
+          "to": "countGroup = not provided",
+          "sha1": "777d2bdfb16af9dd1d03a6a607c8162adad4bf37"
+        },
+        {
+          "file": "Modules/CalcPerform.lua",
+          "line": "if gemName == \"GemGroupCount\" then",
+          "sha1": "164b9e937bef3f3169545ab257a4c84864535dfe"
+        }
+      ]
+    },
+    {
+      "id": "trade-currencies",
+      "kind": "mirror",
+      "copies": "the trade dialog's currencies (currencyTable): the max-price currency ids and their labels, in PoB's order",
+      "ours": [
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local CURRENCIES = {"
+        },
+        {
+          "file": "src/trade/findUpgrades.ts",
+          "anchor": "'exalted_equivalent',"
+        },
+        {
+          "file": "src/server/toolSchemas.ts",
+          "anchor": "\"exalted_equivalent\", \"exalted\", \"chaos\", \"divine\", \"aug\", \"transmute\", \"regal\", \"vaal\", \"annul\", \"alch\", \"mirror\""
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "from": "local currencyTable = {",
+          "to": "}",
+          "sha1": "b007c92229af9ade1e065210bb054c6e988a203e"
+        }
+      ]
+    },
+    {
+      "id": "trade-types",
+      "kind": "mirror",
+      "copies": "the trade types (the listing statuses the trade site takes, by the generator's tradeTypeIndex) and the trader pane's labels for them, in PoB's order",
+      "ours": [
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local STATUSES = {"
+        },
+        {
+          "file": "src/trade/findUpgrades.ts",
+          "anchor": "export const FIND_UPGRADES_STATUSES = ['securable', 'available', 'onlineleague', 'online', 'any'] as const;"
+        },
+        {
+          "file": "src/server/toolSchemas.ts",
+          "anchor": "enum: [\"securable\", \"available\", \"onlineleague\", \"online\", \"any\"]"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "from": "self.tradeTypes = {",
+          "to": "}",
+          "sha1": "00f4667aac515cf5e500063fa93603d31fc2e8a0"
+        },
+        {
+          "file": "Classes/TradeQuery.lua",
+          "from": "self.tradeTypes = {",
+          "to": "}",
+          "sha1": "f048854279b8158a411d41ff81032fbbaf292d37"
+        }
+      ]
+    },
+    {
+      "id": "trade-sort-weights",
+      "kind": "mirror",
+      "copies": "the trade dialog's default sort weights when the build has none saved: FullDPS 1, TotalEHP 0.5",
+      "ours": [
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local DEFAULT_WEIGHTS = {"
+        },
+        {
+          "file": "src/server/toolSchemas.ts",
+          "anchor": "else FullDPS 1 + TotalEHP 0.5"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/TradeQuery.lua",
+          "func": "local function initStatSortSelectionList(list)",
+          "sha1": "280577aa17902efb3cbf105f01997fcb7f667e4c"
+        }
+      ]
+    },
+    {
+      "id": "trade-dialog-defaults",
+      "kind": "mirror",
+      "copies": "the weighted-search dialog: which options it shows for a slot, and its defaults (corrupted mods unless the item is corrupted, mirrored items on, runes weighted only on Keep)",
+      "ours": [
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local function slotShows(slotName)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/TradeQueryGenerator.lua",
+          "func": "function TradeQueryGeneratorClass:RequestQuery(slot, context, statWeights, callback)",
+          "sha1": "96b5207683decbf16c9e5453a42da5a832cd471d"
+        }
+      ]
+    },
+    {
+      "id": "arbiter-evade",
+      "kind": "mirror",
+      "copies": "PoB's melee evade chance (monsterHitChance on the melee evasion, the evade base, the enemy's hit chance and the cap), unlucky evasion and lucky deflection, which the Arbiter's chances compute at another accuracy (WU-120, D-449)",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function arbiter_chances(output, accuracy)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcDefence.lua",
+          "func": "function calcs.monsterHitChance(evasion, accuracy)",
+          "sha1": "7dd9cc9ff4a149c012c1d285f6f8f9b31a1bbe33"
+        },
+        {
+          "file": "Modules/CalcDefence.lua",
+          "from": "local evadeChance = modDB:Sum(\"BASE\", nil, \"EvadeChance\")",
+          "to": "output.MeleeEvadeChance = m_max(0, m_min(evadeMax",
+          "sha1": "11561c72f0a1e6da6d0cc5d3dd4706d2de1e5288"
+        },
+        {
+          "file": "Modules/CalcDefence.lua",
+          "line": "output.MeleeEvadeChance = output.MeleeEvadeChance * output.MeleeEvadeChance / 100",
+          "sha1": "de8161b67b51c0af30ae5785d5a929dee61d1c85"
+        },
+        {
+          "file": "Modules/CalcDefence.lua",
+          "from": "if modDB:Flag(nil, \"DeflectIsLucky\") then",
+          "to": "output.DeflectChance = (1 - notDeflect * notDeflect) * 100",
+          "sha1": "ed867df154250231de2fea3c14dad2eb85bc0f4d"
+        }
+      ]
+    },
+    {
+      "id": "upvalue-innerShown",
+      "kind": "upvalue",
+      "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519)",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function invalid_options(cs)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "local innerShown = control.shown",
+          "to": "return not shown and cur ~= nil and cur ~= def or shown",
+          "sha1": "58424776da61579d21c0c994557f2f718bd4e11c"
+        }
+      ]
+    },
+    {
+      "id": "upvalue-runeModLines",
+      "kind": "upvalue",
+      "copies": "debug.getupvalue(ItemsTabClass.GetValidRunesForItem, …) 'runeModLines': the rune list the items tab builds once, which the overlay adds a league's socketables to (D-523)",
+      "ours": [
+        {
+          "file": "pob-api/API/Overlay.lua",
+          "anchor": "local function runeList()"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/ItemsTab.lua",
+          "line": "local runeModLines = {",
+          "sha1": "dd7f90dd6580dac357eb66f5bfa9db68677bf0eb"
+        },
+        {
+          "file": "Classes/ItemsTab.lua",
+          "func": "function ItemsTabClass:GetValidRunesForItem(item)",
+          "sha1": "ec325fea759b1fe9fa6c6619b651aa78cffebe25"
+        }
+      ]
+    },
+    {
+      "id": "override-deflectChance",
+      "kind": "override",
+      "copies": "the deflected pass's swap of calcs.deflectChance (an enemy accuracy of 0) and of data.misc.DeflectionChanceCap (100), put back however the pass ends: PoB's formula, its call through calcs, and the cap (WU-120, D-449)",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function deflected_pass()"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcDefence.lua",
+          "func": "function calcs.deflectChance(deflection, accuracy)",
+          "sha1": "4e0cd5fc4815384a9dc3546371f6f81e0c1a5566"
+        },
+        {
+          "file": "Modules/CalcDefence.lua",
+          "line": "output.DeflectChance = calcs.deflectChance(",
+          "sha1": "9775b886d2d3ec06584c906a635ec2f2b40cb008"
+        },
+        {
+          "file": "Modules/Data.lua",
+          "line": "DeflectionChanceCap =",
+          "sha1": "e61825dd8687079e23547e8386a6cf4e1c40a63f"
+        }
+      ]
+    }
+  ]
+}

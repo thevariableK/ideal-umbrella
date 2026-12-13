@@ -337,6 +337,11 @@ const failed = (title: string, message: string) => ({ title, status: 'failed' as
 const threw = (title: string, message: string) => ({ title, status: 'failed' as const, message, assertion: false });
 const HOOK = 'Error: the engine did not start\n    at beforeAll (tests/integration/pg903.test.ts:3:9)';
 
+/** D-533 (WU-175): the shape probes the real list asks for (scripts/pob-internals.symbols.json), each passing. */
+const SHAPES_OK = Object.fromEntries(
+  ['itemBasesByName', 'configOptions', 'runeFields', 'upvalue.innerShown', 'upvalue.runeModLines', 'finishQuery'].map((id) => [id, { ok: true, detail: 'fine' }]),
+);
+
 function writeFakeData(): void {
   fs.mkdirSync(FAKE, { recursive: true });
   const fn = (file: string, line: number, sha1: string) => ({ type: 'function', file, line, lastLine: line + 3, sha1 });
@@ -349,6 +354,7 @@ function writeFakeData(): void {
       'build.spec': { type: 'table' },
       'build.characterLevel': { type: 'number' },
     },
+    shapes: SHAPES_OK,
   };
   const probe2 = {
     version: '0.0.2',
@@ -359,6 +365,8 @@ function writeFakeData(): void {
       'build.spec': { type: 'function', file: 'Modules/Build.lua', line: 1, lastLine: 2, sha1: 'ddd' },
       'build.characterLevel': { type: 'number' },
     },
+    // D-533 (WU-175): a config option the bridge writes is gone at v0.0.2.
+    shapes: { ...SHAPES_OK, configOptions: { ok: false, detail: 'enemyIsBoss (pob-api/API/Compile.lua) is not an option' } },
   };
   write(path.join(FAKE, 'probe-0.0.1.json'), JSON.stringify(probe1));
   write(path.join(FAKE, 'probe-0.0.2.json'), JSON.stringify(probe2));
@@ -521,6 +529,8 @@ beforeAll(() => {
   const p1 = PINS['v0.0.1'];
   write(path.join(REPO, 'pob-pin.json'), `${JSON.stringify({ repo: `file://${ORIGIN}`, ...p1 }, null, 2)}\n`);
   write(path.join(REPO, 'tests/fixtures/builds/grenadator.xml'), '<PathOfBuilding2/>\n');
+  // D-533 (WU-175): the coupling registry, with no entry here (the real one fingerprints PoB files this tree lacks).
+  write(path.join(REPO, 'scripts/pob-mirrors.json'), `${JSON.stringify({ note: 'fixture', entries: [] }, null, 2)}\n`);
   write(path.join(REPO, 'pob-api/API/Patches.lua'), patchesLua());
   write(path.join(REPO, 'pob-api/API/ParseFixes.lua'), parseFixesLua());
   write(
@@ -711,6 +721,13 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
         { kind: 'symbol', symbol: 'data.gems', change: 'missing', old: 'table' },
         { kind: 'symbol', symbol: 'build.skillsTab:ProcessSocketGroup', change: 'body', old: 'Classes/SkillsTab.lua:5', new: 'Classes/SkillsTab.lua:9' },
       ].sort((a, b) => order(a.symbol) - order(b.symbol)));
+      // D-533 (WU-175): beside the symbols, a shape probe that fails on the new tree, with its result on the old pin; and
+      // the coupling registry's fingerprints (none in this fixture).
+      expect(ofKind(report, 'shape')).toEqual([
+        { kind: 'shape', id: 'configOptions', detail: 'enemyIsBoss (pob-api/API/Compile.lua) is not an option', oldPin: 'passed' },
+      ]);
+      expect((report.steps as Json).probe).toEqual(expect.objectContaining({ shapes: 6, shapesFailed: 1 }));
+      expect((report.steps as Json).fingerprints).toEqual(expect.objectContaining({ registry: 0, registryChanged: 0 }));
     });
 
     it('its probe and candidates steps get temporary folders, never the repository; no cookie and no POB_SKIP_ENGINE reach a child', () => {

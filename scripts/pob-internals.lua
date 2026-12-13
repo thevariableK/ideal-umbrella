@@ -2,9 +2,9 @@
 --
 -- Run with cwd = a PoB checkout's src/, as the engine runs (HeadlessWrapper.lua loads Launch.lua and PoB's modules
 -- relative to it), with LUA_PATH and LUA_CPATH pointing at that checkout's runtime/ as the bridge sets them:
---   luajit <repo>/scripts/pob-internals.lua <symbols.json> <out.json> [<build.xml>]
+--   luajit <repo>/scripts/pob-internals.lua <symbols.json> <out.json> [<build.xml>] [--inject <file.lua>]
 -- scripts/pin-upgrade.mjs runs it on the pin's tree and on the new release's, from temporary POB_DIRECTORY,
--- XDG_STATE_HOME and TMPDIR folders, and lists every symbol whose result differs.
+-- XDG_STATE_HOME and TMPDIR folders, and lists every symbol whose result differs and every shape probe that fails.
 --
 -- It boots the vanilla HeadlessWrapper (none of the bridge's parse fixes or patches, so a patched method reads as
 -- PoB's own), loads the build, and resolves each symbol of the list inside it. A symbol is a path from the globals:
@@ -17,8 +17,39 @@
 -- <out.json>: { "version": <launch.versionNumber>, "build": <the build's file name or null>, "symbols": { <symbol>:
 --   { "type": <Lua type>, "file", "line", "lastLine", "sha1" } } }; a path that stops at a nil reads
 --   { "type": "nil", "at": <the part that was nil> }. Exit 0 written, 1 a failure (on stdout as `FAIL: <why>`).
+--
+-- The shape probes (D-533, amendment 17 §10), when the list has a "shapes" section: facts about the shape of PoB's data
+-- and code the bridge relies on, which a body hash can't see, each run in its own pcall after the symbols, inside the
+-- loaded build. <out.json> gains "shapes": { <id>: { "ok": <boolean>, "detail": <what was found> } }, the ids:
+--   itemBasesByName   data.itemBases is keyed by a base's display name (each listed base is a key, of its type);
+--   configOptions     every config option the bridge writes is one of Modules/ConfigOptions' vars, of its type, a list
+--                     offering the value written;
+--   runeFields        every entry of data.itemMods.Runes, and of the items tab's rune list, carries the fields
+--                     pob-api/API/Overlay.lua writes, of their types, and no field it doesn't write;
+--   upvalue.<id>      each debug.getupvalue read resolves to a value of a type the bridge takes (innerShown on a
+--                     conditional config option's control.shown, pob-api/API/Compile.lua; runeModLines on
+--                     ItemsTabClass.GetValidRunesForItem, pob-api/API/Overlay.lua);
+--   finishQuery       TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it, receives
+--                     (context, the query as a JSON string, nil or an error string), the JSON holding what Trade.lua
+--                     decodes.
+-- `--inject <file.lua>` runs that file after the build loads and before the shape probes: the tests' way to give a probe
+-- the PoB it must fail on (tests/integration/pobInternals.test.ts). The upgrade script never passes it.
 
-local symbolsPath, outPath, buildPath = arg[1], arg[2], arg[3]
+local symbolsPath, outPath, buildPath, injectPath
+do
+  local positional = {}
+  local i = 1
+  while i <= #arg do
+    if arg[i] == '--inject' then
+      injectPath = arg[i + 1]
+      i = i + 2
+    else
+      positional[#positional + 1] = arg[i]
+      i = i + 1
+    end
+  end
+  symbolsPath, outPath, buildPath = positional[1], positional[2], positional[3]
+end
 
 local function script_dir()
   local src = debug.getinfo(1, 'S').source
@@ -48,7 +79,7 @@ local function fail(msg)
   os.exit(1)
 end
 
-if not symbolsPath or not outPath then fail('usage: luajit pob-internals.lua <symbols.json> <out.json> [<build.xml>]') end
+if not symbolsPath or not outPath then fail('usage: luajit pob-internals.lua <symbols.json> <out.json> [<build.xml>] [--inject <file.lua>]') end
 
 local function read_file(p)
   local f = io.open(p, 'rb')
@@ -179,10 +210,300 @@ for _, group in pairs(list.groups) do
   end
 end
 
+-- ---------------------------------------------------------------------------------------------------------------
+-- The shape probes (D-533)
+
+if injectPath then
+  local okInject, injectErr = pcall(dofile, injectPath)
+  if not okInject then fail('the injected file failed: ' .. tostring(injectErr)) end
+end
+
+local SHAPES = type(list.shapes) == 'table' and list.shapes or nil
+
+-- The value's keys, sorted, as text.
+local function sorted_keys(set)
+  local out = {}
+  for k in pairs(set) do out[#out + 1] = tostring(k) end
+  table.sort(out)
+  return out
+end
+
+-- A table's string-keyed fields (its array part left out).
+local function named_fields(t)
+  local out = {}
+  for k, v in pairs(t) do
+    if type(k) == 'string' then out[k] = type(v) end
+  end
+  return out
+end
+
+-- Each of the entry's fields against `want` (field -> type): the missing or mistyped ones, and the fields it has that
+-- `want` doesn't name, each counted into `tally`.
+local function tally_fields(entry, want, tally)
+  local have = named_fields(entry)
+  for field, ty in pairs(want) do
+    if have[field] ~= ty then
+      local key = have[field] == nil and (field .. ' missing') or (field .. ' a ' .. have[field] .. ', not a ' .. ty)
+      tally[key] = (tally[key] or 0) + 1
+    end
+  end
+  for field, ty in pairs(have) do
+    if want[field] == nil then
+      local key = 'an unwritten field ' .. field .. ' (a ' .. ty .. ')'
+      tally[key] = (tally[key] or 0) + 1
+    end
+  end
+end
+
+local function tally_text(tally)
+  local out = {}
+  for _, k in ipairs(sorted_keys(tally)) do out[#out + 1] = k .. ' (' .. tally[k] .. ')' end
+  return table.concat(out, '; ')
+end
+
+-- The named upvalue of `fn`: found, value.
+local function upvalue(fn, wanted)
+  if type(fn) ~= 'function' then return false, nil end
+  local i = 1
+  while true do
+    local name, value = debug.getupvalue(fn, i)
+    if name == nil then return false, nil end
+    if name == wanted then return true, value end
+    i = i + 1
+  end
+end
+
+local function type_in(value, types)
+  for _, t in ipairs(types or {}) do
+    if type(value) == t then return true end
+  end
+  return false
+end
+
+local function game_data()
+  return (build and build.data) or data
+end
+
+local probes = {}
+
+-- data.itemBases is keyed by a base's display name.
+function probes.itemBasesByName(spec)
+  local bases = game_data().itemBases
+  if type(bases) ~= 'table' then return false, 'data.itemBases is a ' .. type(bases) end
+  local bad = {}
+  for _, b in ipairs(spec.bases or {}) do
+    local entry = bases[b.name]
+    if type(entry) ~= 'table' then
+      bad[#bad + 1] = b.name .. ' is not a key'
+    elseif entry.type ~= b.type then
+      bad[#bad + 1] = b.name .. "'s type is " .. tostring(entry.type) .. ', not ' .. b.type
+    end
+  end
+  if #bad > 0 then return false, table.concat(bad, '; ') end
+  return true, #(spec.bases or {}) .. ' bases found by name'
+end
+
+-- Every config option the bridge writes is one of ConfigOptions' vars, of its type, a list offering the value written.
+function probes.configOptions(spec)
+  local okList, varList = pcall(LoadModule, 'Modules/ConfigOptions')
+  if not okList or type(varList) ~= 'table' then return false, 'Modules/ConfigOptions did not load: ' .. tostring(varList) end
+  local byVar = {}
+  for _, varData in ipairs(varList) do
+    if type(varData) == 'table' and varData.var ~= nil then byVar[varData.var] = varData end
+  end
+  local bad = {}
+  for _, o in ipairs(spec.options or {}) do
+    local varData = byVar[o.var]
+    if not varData then
+      bad[#bad + 1] = o.var .. ' (' .. tostring(o.writer) .. ') is not an option'
+    elseif o.type and varData.type ~= o.type then
+      bad[#bad + 1] = o.var .. ' is a ' .. tostring(varData.type) .. ', not a ' .. o.type
+    elseif o.value ~= nil then
+      local offered = false
+      for _, entry in ipairs(type(varData.list) == 'table' and varData.list or {}) do
+        if entry.val == o.value then offered = true end
+      end
+      if not offered then bad[#bad + 1] = o.var .. "'s list doesn't offer " .. tostring(o.value) end
+    end
+  end
+  if #bad > 0 then return false, table.concat(bad, '; ') end
+  return true, #(spec.options or {}) .. ' options found'
+end
+
+-- The rune list the items tab builds once (the upvalue the overlay reads), or nil.
+local function rune_list()
+  local classes = _G.common and common.classes
+  local itemsTab = classes and rawget(classes, 'ItemsTab')
+  if type(itemsTab) ~= 'table' then
+    pcall(LoadModule, 'Classes/ItemsTab')
+    itemsTab = classes and rawget(classes, 'ItemsTab')
+  end
+  local fn = type(itemsTab) == 'table' and rawget(itemsTab, 'GetValidRunesForItem') or nil
+  local found, value = upvalue(fn, 'runeModLines')
+  return found and value or nil, fn
+end
+
+-- Every rune entry, and every entry of the items tab's rune list, carries the overlay's fields and no other.
+function probes.runeFields(spec)
+  local runes = game_data().itemMods and game_data().itemMods.Runes
+  if type(runes) ~= 'table' then return false, 'data.itemMods.Runes is a ' .. type(runes) end
+  local tally, count = {}, 0
+  for name, slots in pairs(runes) do
+    if type(slots) ~= 'table' then
+      tally['a rune that is a ' .. type(slots)] = (tally['a rune that is a ' .. type(slots)] or 0) + 1
+    else
+      for _, mod in pairs(slots) do
+        count = count + 1
+        if type(mod) ~= 'table' then
+          tally['a slot entry that is a ' .. type(mod)] = (tally['a slot entry that is a ' .. type(mod)] or 0) + 1
+        else
+          if type(mod[1]) ~= 'string' then tally['no line'] = (tally['no line'] or 0) + 1 end
+          tally_fields(mod, spec.entry or {}, tally)
+        end
+      end
+    end
+  end
+  if count == 0 then return false, 'data.itemMods.Runes has no entry' end
+  local listTally, listCount = {}, 0
+  local list = rune_list()
+  if type(list) == 'table' then
+    for _, e in ipairs(list) do
+      -- PoB's first entry is its "None" choice, which carries no rune.
+      if type(e) == 'table' and e.name ~= 'None' then
+        listCount = listCount + 1
+        tally_fields(e, spec.listEntry or {}, listTally)
+      end
+    end
+  end
+  local problems = {}
+  if next(tally) then problems[#problems + 1] = 'Runes entries: ' .. tally_text(tally) end
+  -- A list the probe can't reach is upvalue.runeModLines' failure, not this one's.
+  if type(list) == 'table' and listCount == 0 then
+    problems[#problems + 1] = 'the rune list has no entry'
+  elseif next(listTally) then
+    problems[#problems + 1] = 'rune list entries: ' .. tally_text(listTally)
+  end
+  if #problems > 0 then return false, table.concat(problems, '; ') end
+  if type(list) ~= 'table' then return true, count .. ' Runes entries carry the overlay\'s fields (the rune list not reached: upvalue.runeModLines)' end
+  return true, count .. ' Runes entries and ' .. listCount .. ' rune list entries carry the overlay\'s fields'
+end
+
+-- Each debug.getupvalue read resolves to a value of a type the bridge takes.
+local upvalueReads = {}
+
+-- Compile.lua's invalid_options: `innerShown` on each conditional option's control.shown.
+function upvalueReads.innerShown(read)
+  local ct = build.configTab
+  if type(ct) ~= 'table' or type(ct.varControls) ~= 'table' then return false, 'build.configTab.varControls is missing' end
+  local okList, varList = pcall(LoadModule, 'Modules/ConfigOptions')
+  if not okList or type(varList) ~= 'table' then return false, 'Modules/ConfigOptions did not load' end
+  local conditional, found, missing = 0, 0, {}
+  local seen = {}
+  for _, varData in ipairs(varList) do
+    local gated = false
+    for k in pairs(type(varData) == 'table' and varData or {}) do
+      if type(k) == 'string' and k:match('^if%u') then gated = true end
+    end
+    -- PoB wraps `shown` (keeping the gate as innerShown) on every option but those hidden when invalid.
+    if gated and varData.var and not varData.hideIfInvalid and not seen[varData.var] and ct.varControls[varData.var] then
+      seen[varData.var] = true
+      conditional = conditional + 1
+      local ok, value = upvalue(ct.varControls[varData.var].shown, read.id)
+      if ok and type_in(value, read.types) then found = found + 1 else missing[#missing + 1] = varData.var end
+    end
+  end
+  if conditional == 0 then return false, 'no conditional option has a control' end
+  if #missing > 0 then
+    table.sort(missing)
+    return false, #missing .. ' of ' .. conditional .. ' conditional options have no ' .. read.id .. ' upvalue of type '
+      .. table.concat(read.types, ' or ') .. ' (' .. table.concat(missing, ', ', 1, math.min(5, #missing)) .. (#missing > 5 and ', …' or '') .. ')'
+  end
+  return true, found .. ' conditional options read ' .. read.id
+end
+
+-- Overlay.lua's runeList: `runeModLines` on ItemsTabClass.GetValidRunesForItem.
+function upvalueReads.runeModLines(read)
+  local _, fn = rune_list()
+  if type(fn) ~= 'function' then return false, 'ItemsTabClass.GetValidRunesForItem is missing' end
+  local ok, value = upvalue(fn, read.id)
+  if not ok then return false, 'GetValidRunesForItem has no ' .. read.id .. ' upvalue' end
+  if not type_in(value, read.types) then return false, read.id .. ' is a ' .. type(value) .. ', not a ' .. table.concat(read.types, ' or ') end
+  return true, read.id .. ' is a ' .. type(value) .. ' of ' .. #value .. ' entries'
+end
+
+-- FinishQuery's callback receives the shape Trade.lua decodes.
+function probes.finishQuery(spec)
+  local Util = dofile(REPO .. '/pob-api/API/Util.lua')
+  local slot = build.itemsTab.slots[spec.slot]
+  if not slot then return false, 'the build has no slot ' .. tostring(spec.slot) end
+  local weight
+  for _, entry in ipairs(data.powerStatList or {}) do
+    if entry.stat == 'FullDPS' then weight = { stat = entry.stat, label = entry.label, transform = entry.transform, weightMult = 1 } end
+  end
+  if not weight then return false, "data.powerStatList has no FullDPS" end
+  build.calcsTab:BuildOutput()
+  local gen = Util.construct('TradeQueryGenerator', { itemsTab = build.itemsTab })
+  gen.lastMaxPrice, gen.lastMaxPriceTypeIndex, gen.lastMaxLevel = nil, nil, nil
+  gen.tradeTypeIndex = 1
+  local got
+  gen.requesterContext = {}
+  gen.requesterCallback = function(...)
+    got = { n = select('#', ...), ... }
+  end
+  gen.calcContext = {}
+  gen:StartQuery(slot, { statWeights = { weight }, includeCorrupted = true, includeMirrored = true, includeRunes = false })
+  local co = gen.calcContext.co
+  if not co then return false, 'StartQuery started no generation for ' .. spec.slot end
+  while coroutine.status(co) ~= 'dead' do
+    local okResume, err = coroutine.resume(co, gen)
+    if not okResume then return false, 'the generation failed: ' .. tostring(err) end
+  end
+  gen.calcContext.co = nil
+  gen:FinishQuery()
+  if not got then return false, 'the callback was not called' end
+  local queryJson, errMsg = got[2], got[3]
+  if type(queryJson) ~= 'string' then return false, 'the callback received a ' .. type(queryJson) .. ' for the query, not a JSON string' end
+  if errMsg ~= nil and type(errMsg) ~= 'string' then return false, 'the callback received a ' .. type(errMsg) .. ' for the error' end
+  local query = json.decode(queryJson)
+  if type(query) ~= 'table' or type(query.query) ~= 'table' then return false, 'the JSON holds no query table' end
+  if type(query.query.filters) ~= 'table' then return false, 'the query has no filters table' end
+  local stats = query.query.stats
+  if type(stats) ~= 'table' or type(stats[1]) ~= 'table' or type(stats[1].filters) ~= 'table' then return false, 'the query has no stats[1] with filters' end
+  if type(stats[1].value) ~= 'table' or type(stats[1].value.min) ~= 'number' then return false, 'the query\'s stats[1] has no value.min' end
+  -- No filter count: the generator's order over pairs() isn't stable between processes (D-55), and two runs agree.
+  return true, 'a JSON query with a weighted stats group' .. (errMsg and (', and the error ' .. errMsg) or '')
+end
+
+local shapes = nil
+if SHAPES then
+  shapes = {}
+  local function record(id, fn, spec)
+    local okRun, ok, detail = pcall(fn, spec)
+    if not okRun then
+      shapes[id] = { ok = false, detail = 'the probe failed: ' .. tostring(ok) }
+    else
+      shapes[id] = { ok = ok == true, detail = tostring(detail) }
+    end
+  end
+  for _, id in ipairs({ 'itemBasesByName', 'configOptions', 'runeFields' }) do
+    if type(SHAPES[id]) == 'table' then record(id, probes[id], SHAPES[id]) end
+  end
+  for _, read in ipairs(type(SHAPES.upvalues) == 'table' and SHAPES.upvalues.reads or {}) do
+    local fn = upvalueReads[read.id]
+    if fn then
+      record('upvalue.' .. read.id, fn, read)
+    else
+      shapes['upvalue.' .. tostring(read.id)] = { ok = false, detail = 'the probe has no check for this upvalue' }
+    end
+  end
+  if type(SHAPES.finishQuery) == 'table' then record('finishQuery', probes.finishQuery, SHAPES.finishQuery) end
+end
+
 local out = {
   version = _G.launch and launch.versionNumber or json.null,
   build = buildName or json.null,
   symbols = results,
+  shapes = shapes,
 }
 local f = io.open(outPath, 'wb')
 if not f then fail('cannot write ' .. outPath) end

@@ -22,9 +22,12 @@
 //                    <stage>/pob; its manifest version (pinCheck's parseManifest) and HeadlessWrapper sha1
 //                    (manifestSha1), from the compiled build/; the newest tree of each tree.
 //   probe            scripts/pob-internals.lua on both trees (scripts/pob-internals.symbols.json): every symbol that
-//                    is missing, changed type or changed body; and the current pin's rule-index candidates.
-//   fingerprints     every bridge patch's fingerprints on the new tree (scripts/patch-fingerprints.mjs); the PoB files
-//                    pob-api/API/Trade.lua and construct()'s check mirror, compared between the trees.
+//                    is missing, changed type or changed body; every shape probe (D-533) that fails on the new tree
+//                    (`shape`); and the current pin's rule-index candidates.
+//   fingerprints     every bridge patch's fingerprints on the new tree (scripts/patch-fingerprints.mjs), and every
+//                    entry's of scripts/pob-mirrors.json, the mirrors, upvalue reads and override (D-533,
+//                    `mirrorFingerprint`); the PoB files pob-api/API/Trade.lua and construct()'s check mirror, compared
+//                    between the trees.
 //   pin              pob-pin.json and the pin's literal values in the tests (PIN_LITERAL_FILES).
 //   fetch            the pin's fetch (`mise run pob:fetch`, without mise `node scripts/fetch-pob.mjs`): vendor/ becomes
 //                    the new tree.
@@ -55,7 +58,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
-import { MODULES, readEntries, checkPatches } from './patch-fingerprints.mjs';
+import { MODULES, readEntries, checkPatches, checkMirrors } from './patch-fingerprints.mjs';
 import { LOCK_ENV, acquire, defaultLockPath } from './gate-lock.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -272,6 +275,33 @@ export function diffProbe(oldOut, newOut, symbols) {
 /** The list's symbols, in order. */
 export function symbolList(list) {
   return Object.values(list.groups ?? {}).flat();
+}
+
+/** D-533: the shape probes' ids the list asks for, in the probe's order (scripts/pob-internals.lua). */
+export function shapeIds(list) {
+  const s = list.shapes ?? {};
+  const ids = ['itemBasesByName', 'configOptions', 'runeFields'].filter((id) => s[id] && typeof s[id] === 'object');
+  for (const read of s.upvalues?.reads ?? []) ids.push(`upvalue.${read.id}`);
+  if (s.finishQuery && typeof s.finishQuery === 'object') ids.push('finishQuery');
+  return ids;
+}
+
+/**
+ * D-533: each shape probe that fails on the new tree, or that the probe didn't report: [{id, detail, oldPin}], `oldPin`
+ * its result on the current pin ('passed', 'failed' or 'not run'). Every one is a judgment item.
+ */
+export function failedShapes(oldOut, newOut, ids) {
+  const out = [];
+  const oldResult = (id) => {
+    const o = oldOut?.shapes?.[id];
+    return !o ? 'not run' : o.ok === true ? 'passed' : 'failed';
+  };
+  for (const id of ids) {
+    const n = newOut?.shapes?.[id];
+    if (!n) out.push({ id, detail: 'the probe reported nothing for it', oldPin: oldResult(id) });
+    else if (n.ok !== true) out.push({ id, detail: String(n.detail ?? ''), oldPin: oldResult(id) });
+  }
+  return out;
 }
 
 /** A candidates dump's entries by kind and key, with PoB's raw item text left out (its variant lines' order varies). */
@@ -745,8 +775,12 @@ export async function pinUpgrade(tag) {
       const newOut = probeTree(ctx.pob, path.join(stage, 'probe-new.json'));
       const changes = diffProbe(oldOut, newOut, symbols);
       for (const c of changes) report.judgment.push({ kind: 'symbol', ...c });
+      // D-533: the shape probes, each a judgment item when it fails on the new tree.
+      const shapes = shapeIds(list);
+      const failed = failedShapes(oldOut, newOut, shapes);
+      for (const s of failed) report.judgment.push({ kind: 'shape', ...s });
       ctx.oldCandidates = candidates(path.join(stage, 'candidates-old.json'));
-      return { symbols: symbols.length, changed: changes.length, old: rel(path.join(stage, 'probe-old.json')), new: rel(path.join(stage, 'probe-new.json')), oldCandidates: rel(path.join(stage, 'candidates-old.json')) };
+      return { symbols: symbols.length, changed: changes.length, shapes: shapes.length, shapesFailed: failed.length, old: rel(path.join(stage, 'probe-old.json')), new: rel(path.join(stage, 'probe-new.json')), oldCandidates: rel(path.join(stage, 'candidates-old.json')) };
     },
 
     // 3. Every bridge patch's fingerprints on the new tree; the mirrored PoB files.
@@ -759,6 +793,17 @@ export async function pinUpgrade(tag) {
           changed += 1;
           const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
           report.judgment.push({ kind: 'fingerprint', pg: entry.pg, file: fp.file, ...anchor, problem: fp.problem });
+        }
+      }
+      // D-533: the registry's mirrors, upvalue reads and override; each changed one is re-checked against PoB's diff.
+      const registry = checkMirrors({ repo: REPO, src: path.join(ctx.pob, 'src') });
+      let mirrorChanged = 0;
+      for (const entry of registry.entries) {
+        for (const fp of entry.fingerprints) {
+          if (fp.ok) continue;
+          mirrorChanged += 1;
+          const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
+          report.judgment.push({ kind: 'mirrorFingerprint', id: entry.id, entry: entry.kind, ours: entry.ours.map((o) => o.file).join(', '), file: fp.file, ...anchor, problem: fp.problem });
         }
       }
       const mirrored = [];
@@ -783,7 +828,7 @@ export async function pinUpgrade(tag) {
         item.mirrors = differ;
         report.judgment.push(item);
       }
-      return { patches: result.entries.length, fingerprints: result.entries.reduce((n, e) => n + e.fingerprints.length, 0), changed, reread: mirrored };
+      return { patches: result.entries.length, fingerprints: result.entries.reduce((n, e) => n + e.fingerprints.length, 0), changed, registry: registry.entries.length, registryFingerprints: registry.entries.reduce((n, e) => n + e.fingerprints.length, 0), registryChanged: mirrorChanged, reread: mirrored };
     },
 
     // 4. pob-pin.json and the tests' literal values.

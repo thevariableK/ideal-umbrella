@@ -17,13 +17,21 @@
 // tree. A changed fingerprint means the patch's PoB code changed: re-check the patch, never retire it on that alone
 // (amendment 16 §4, step 7).
 //
+// The same check covers the coupling registry, scripts/pob-mirrors.json (D-533, C-71, amendment 17 §10): our mirrors of
+// PoB code or constants (Lua or TypeScript), the bridge's debug.getupvalue reads and its override of calcs.deflectChance,
+// each entry with an id, a kind, `ours` (the file and a text of our copy) and fingerprints in the three forms above. A
+// changed one fails naming the entry and the PoB file (tests/static/pobMirrors.test.ts); it means re-check our copy
+// against PoB's diff, with a written reading in the upgrade record, then update the sha1: never only update it.
+//
 // Usage: node scripts/patch-fingerprints.mjs [--src <PoB src dir>] [--repo <repository root>] [--json]
 //   --src   the PoB checkout's src/ (default: <repo>/vendor/PathOfBuilding-PoE2/src)
-//   --json  print the full result as JSON instead of one line per fingerprint
-// Exit codes: 0 every fingerprint matches; 1 one or more differ, each named with its patch and file; 2 a module can't
-// be read or an entry is malformed.
+//   --json  print the full result as JSON instead of one line per fingerprint: the patches' {src, entries, failures},
+//           and the registry's `mirrors` (its entries, checked) and `mirrorFailures`
+// Exit codes: 0 every fingerprint matches; 1 one or more differ, each named with its patch or entry and file; 2 a module
+// or the registry can't be read, or an entry is malformed.
 //
-// Exports, for the upgrade script: MODULES, readEntries(text, module), cutFingerprint(src, fp), checkPatches(opts).
+// Exports, for the upgrade script: MODULES, readEntries(text, module), cutFingerprint(src, fp), checkPatches(opts),
+// MIRRORS_FILE, MIRROR_KINDS, readMirrors(repo), checkMirrors(opts).
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -222,6 +230,54 @@ export function checkPatches({ repo = SCRIPT_REPO, src } = {}) {
   return { src: pobSrc, entries, failures };
 }
 
+/** D-533 (C-71): the registry of mirrors, upvalue reads and overrides, root-relative. */
+export const MIRRORS_FILE = 'scripts/pob-mirrors.json';
+/** Its entries' kinds. */
+export const MIRROR_KINDS = ['mirror', 'upvalue', 'override'];
+
+/** The registry's entries: [{id, kind, copies, ours: [{file, anchor}], fingerprints}]. Throws on a malformed file. */
+export function readMirrors(repo = SCRIPT_REPO) {
+  const file = path.join(repo, MIRRORS_FILE);
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new Error(`${MIRRORS_FILE} can't be read: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (!parsed || !Array.isArray(parsed.entries)) throw new Error(`${MIRRORS_FILE} has no "entries" list`);
+  return parsed.entries.map((e, i) => {
+    if (!e || typeof e.id !== 'string' || !MIRROR_KINDS.includes(e.kind) || !Array.isArray(e.ours) || !Array.isArray(e.fingerprints)) {
+      throw new Error(`${MIRRORS_FILE}: entry ${i} needs an id, a kind (${MIRROR_KINDS.join(', ')}), ours and fingerprints`);
+    }
+    return e;
+  });
+}
+
+/** Where an entry's message names our copy. */
+function oursOf(entry) {
+  return entry.ours.map((o) => o.file).join(', ');
+}
+
+/**
+ * Every registry entry, with each fingerprint checked against `src`, as checkPatches checks the patches': {src,
+ * entries, failures}; each failure names the entry, its kind, our copy, the PoB file and what changed.
+ */
+export function checkMirrors({ repo = SCRIPT_REPO, src } = {}) {
+  const pobSrc = src ?? path.join(repo, 'vendor', 'PathOfBuilding-PoE2', 'src');
+  const entries = [];
+  const failures = [];
+  for (const entry of readMirrors(repo)) {
+    const fingerprints = entry.fingerprints.map((fp) => {
+      const cut = cutFingerprint(pobSrc, fp);
+      const problem = cut.problem ?? (cut.sha1 === fp.sha1 ? null : `the code changed (sha1 ${fp.sha1 || '(none)'} recorded, ${cut.sha1} here, lines ${cut.at[0]}-${cut.at[1]})`);
+      if (problem) failures.push(`${entry.id} (${entry.kind}, ${MIRRORS_FILE}; ours: ${oursOf(entry)}): ${fp.file ?? '(no file)'}, ${anchorOf(fp)}: ${problem}`);
+      return { ...fp, form: cut.form, at: cut.at ?? null, actual: cut.sha1 ?? null, ok: !problem, problem };
+    });
+    entries.push({ ...entry, fingerprints });
+  }
+  return { src: pobSrc, entries, failures };
+}
+
 function main(argv) {
   const opts = {};
   let json = false;
@@ -235,23 +291,31 @@ function main(argv) {
     }
   }
   let result;
+  let mirrors;
   try {
     result = checkPatches(opts);
+    mirrors = checkMirrors(opts);
   } catch (err) {
     process.stderr.write(`[patch-fingerprints] ${err instanceof Error ? err.message : String(err)}\n`);
     return 2;
   }
   if (json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    // The patches' result as before; the registry's apart, so a patch's failures stay its own.
+    process.stdout.write(`${JSON.stringify({ ...result, mirrors: mirrors.entries, mirrorFailures: mirrors.failures }, null, 2)}\n`);
   } else {
     for (const entry of result.entries) {
       for (const fp of entry.fingerprints) {
         process.stdout.write(`${fp.ok ? 'ok     ' : 'CHANGED'} ${entry.pg} ${fp.file}: ${anchorOf(fp)}${fp.actual ? ` (${fp.actual})` : ''}\n`);
       }
     }
-    for (const f of result.failures) process.stdout.write(`${f}\n`);
+    for (const entry of mirrors.entries) {
+      for (const fp of entry.fingerprints) {
+        process.stdout.write(`${fp.ok ? 'ok     ' : 'CHANGED'} ${entry.id} ${fp.file}: ${anchorOf(fp)}${fp.actual ? ` (${fp.actual})` : ''}\n`);
+      }
+    }
+    for (const f of [...result.failures, ...mirrors.failures]) process.stdout.write(`${f}\n`);
   }
-  return result.failures.length === 0 ? 0 : 1;
+  return result.failures.length === 0 && mirrors.failures.length === 0 ? 0 : 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
