@@ -325,7 +325,7 @@ export function priceRows(rows: ListingRow[], opts: { display: string; maxPrice?
 
 const byId = (a: ListingRow, b: ListingRow) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** `score − 0.1 × log10(price in divine)` (PoB `TradeQuery.lua:960-963`). */
+/** `score − 0.1 × log10(price in divine)` (PoB `pob:Classes/TradeQuery.lua#"local k = 0.1"`[:960-963]). */
 export function scorePerPrice(row: ListingRow): number | null {
   if (row.divine === null || !(row.divine > 0)) return null;
   return row.score - 0.1 * Math.log10(row.divine);

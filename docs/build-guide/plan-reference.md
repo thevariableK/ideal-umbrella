@@ -121,7 +121,7 @@ rules depend on its `kind`:
 | `kind` | `ref` | Also required |
 |---|---|---|
 | `pob-computed` | A compile-record field: `<stageId>.<Field>` (a main output, e.g. `1.Life`) or `<stageId>.g<group>s<skill>p<statSet>.<Field>` (a per-skill breakdown field, C-45). A minion's numbers are ordinary fields named `Minion<Field>`: `b.g1s1p1.MinionTotalDPS` (D-376) | — |
-| `pob-data` | A pinned PoB file and line (`Data/QuestRewards.lua:7`) or a lookup-tool result | — |
+| `pob-data` | A pinned PoB file and line (`pob:Data/QuestRewards.lua#"["Stat"] = "+10% to Cold"`[:7]) or a lookup-tool result | — |
 | `external` | An `http` or `https` URL | `accessed` (`YYYY-MM-DD`) and `confidence` |
 | `judgment` | The reasoning, in a few words | `confidence` |
 | `external-unavailable` | Exactly `external source unavailable (offline run)`, for a claim that would need an external source in an offline run (D-201) | `confidence` |
@@ -412,8 +412,8 @@ writes each kept modifier as its row in `data/monsters/monster-mods.md` says.
 The game gives every item its base's implicit (a spear's Spear Throw, a ring's resistance, an amulet's attribute),
 but PoB reads only the lines an item's text holds, so a bare base would have none. **An item whose text has no
 `Implicits:` line gets its base's implicits:** the compile writes the base's implicit lines (`Data/Bases/*.lua`'s
-`implicit`) into the item as PoB's own rare list and crafting window fill a base's (`Modules/Main.lua:170-176`), a
-range at PoB's default roll, its middle (0.5, `Modules/Main.lua:105`). So `Rarity: Normal` and `Ruby Ring` is a ring
+`implicit`) into the item as PoB's own rare list and crafting window fill a base's (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:170-176]), a
+range at PoB's default roll, its middle (0.5, `pob:Modules/Main.lua#"self.decimalSeparator = ".""`[:104-105]). So `Rarity: Normal` and `Ruby Ring` is a ring
 with +25% to Fire Resistance, and a bare Hardwood Spear grants Spear Throw, which PoB measures in a group of its own.
 The compile lists PoB's own groups after the plan's, so a plan group's number in PoB is its number in the plan and the
 record, in every loadout. The saved build holds the filled item. Kept as written:
@@ -515,7 +515,7 @@ own weapon set: a group with `weaponSet: 2` from set 2's measure. The record's `
 - **`bossGroups[]`** (variant stages): each rotation entry against a Pinnacle boss, `{group, activeSkill, statSet,
   figure, usesPerSecond, triggered, triggeredBy, turns, ignite, bleed, poison}`: `figure` its damage figure,
   `usesPerSecond` its `Speed` (a minion's `MinionSpeed`), `triggered` PoB's own trigger test (`isTriggered`,
-  `Modules/CalcTriggers.lua:40-41`: a triggered skill type or flag, an inbuilt trigger, an item's trigger) and
+  `pob:Modules/CalcTriggers.lua#isTriggered`[:40-41]: a triggered skill type or flag, an inbuilt trigger, an item's trigger) and
   `triggeredBy` the meta gem that triggers it (null for an inbuilt or item trigger), `turns` the plan's, and `ignite`,
   `bleed` and `poison` its ailment figures when PoB doesn't let that ailment stack (no `<Ailment>CanStack`; each stacks to
   1 by default), else 0. A spell a totem casts isn't triggered. A minion's ailments (`MinionIgniteDPS` and so on) are
@@ -685,7 +685,7 @@ clear measure's chains and projectiles hold on any schema.
   `node`. The compile sockets the jewel before the tree goes in, and its stats reach the record at their face value
   (PoB parses the node's "100% increased Effect of bonuses gained from Socketed Jewel" only partly; the bridge's parse
   fix, WU-139, doubles them). PoB refuses a unique, or a jewel with a subtype (a Time-Lost or Timeless jewel), in that
-  socket (`Classes/ItemsTab.lua`:2289-2294), so the compile's check reports one as a defect and nothing compiles; V1's
+  socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2289-2294]), so the compile's check reports one as a defect and nothing compiles; V1's
   `ascendancy-jewel` reports any other base than a basic jewel (Ruby, Emerald, Sapphire) PoB takes there, such as a rare
   Diamond, since the node takes only a "non-Unique Basic Jewel".
 - **V1's item checks** (D-485, any schema), each finding with `data.path` the item's text:
@@ -982,7 +982,7 @@ equal to `outputs`. A stage that doesn't use set 2 has no `outputsSet2`, and com
 
 **A skill on a weapon set** (D-426, §24.2). A group's `weaponSet` (`1` or `2`) puts it on that set: the compiler
 sockets it in one of the set's two weapon slots, and PoB enables a group only while its slot's set is active
-(`Modules/CalcSetup.lua:1728-1729`), so its skill, buff or reservation counts on its own set only. The slot is the
+(`pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]), so its skill, buff or reservation counts on its own set only. The slot is the
 set's main hand (`Weapon 1` for set 1, `Weapon 1 Swap` for set 2, PoB's "Socketed in" choice) unless the item there
 grants a skill, then its off-hand (`Weapon 2`, `Weapon 2 Swap`; an empty slot grants none, as a two-hander's set's):
 PoB gives an item's granted skill the supports of every group in its slot, which the game doesn't (PG-74). When both
@@ -990,9 +990,9 @@ of the set's slots hold an item that grants a skill (a spear and a shield), the 
 reports `weapon-skill-supports`, naming the granted skill whose figure PoB overstates, its `data` `{group, weaponSet,
 slot, skills, supports, path}` (an enabled group, or the main group, with an enabled support). Stages whose items put
 the same groups in different slots get separate skill sets. The slot also raises the group's curses in PoB's curse
-priority, when more curses are cast than the limit allows (`Modules/CalcPerform.lua:547`: 1000 in a main hand, 4000 in
+priority, when more curses are cast than the limit allows (`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:547]: 1000 in a main hand, 4000 in
 an off-hand, nothing with no slot); PoB matches triggers by slot only with an item-granted skill
-(`Modules/CalcTriggers.lua:35`), which the chosen slot doesn't hold. A group without `weaponSet` gets no slot and is
+(`pob:Modules/CalcTriggers.lua#"local match1 = fromItem"`[:35]), which the chosen slot doesn't hold. A group without `weaponSet` gets no slot and is
 active on both sets, as before: a buff or a reservation in it counts on each. A group on set 2 makes its stage one that
 uses set 2. On such a stage the record gains `stages.<id>.skillOutputsSet2` beside `skillOutputs`: every group's figures
 measured with set 2 active, keyed as `skillOutputs` is (`g<group>s<skill>p<statSet>`), so a skill on either set has a
@@ -1438,13 +1438,13 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:1964]", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",
             "value": 0,
             "source": { "file": "campaign/limits.json", "key": "resistance-penalty.act1" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:113", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "resistancePenalty""`[:113]", "patch": "0.5.4", "confidence": "H" }
           }
         ]
       },
@@ -1457,7 +1457,7 @@ a group's minion skill are shown above.
         {
           "id": "s1-beira",
           "text": "Beira's quest reward is +10% to Cold Resistance.",
-          "source": { "kind": "pob-data", "ref": "Data/QuestRewards.lua:7", "patch": "0.5.4" }
+          "source": { "kind": "pob-data", "ref": "`pob:Data/QuestRewards.lua#"["Stat"] = "+10% to Cold"`[:7]", "patch": "0.5.4" }
         },
         {
           "id": "s1-boneshatter",
@@ -1553,13 +1553,13 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:1964]", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",
             "value": 0,
             "source": { "file": "campaign/limits.json", "key": "resistance-penalty.act1" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:113", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "resistancePenalty""`[:113]", "patch": "0.5.4", "confidence": "H" }
           }
         ]
       },

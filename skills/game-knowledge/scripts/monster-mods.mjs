@@ -154,7 +154,7 @@ export const JUDGMENTS = {
   }),
   'slow-resistant': j('none', BEAST, '', 'companion', {
     note: 'PoB likely doesn\'t parse its line: it leaves "…% reduced Slowing Potency of Debuffs on You" unparsed ' +
-      '(`Data/ModCache.lua:1321`).',
+      '(`pob:Data/ModCache.lua#"c["10% reduced Slowing Potency of Debuffs on You""`[:1321]).',
   }),
   'crit-resistant': j('none', BEAST, '', 'companion', {
     note: "PoB can't take its line as `Companions have …`: it parses \"Hits against you have …\" for the player only, " +
@@ -536,7 +536,7 @@ export function render({ modifiers, unnamed, modRows, tameRows, date }, judgment
       'modifiers (D-293), each an estimate the record marks; `condition`, what it supplies is the config entry its ' +
       "`Config` line names, as enemies on Chilled Ground are; `none`, PoB can't take it, and the card says so.",
     '- **Reach,** who the modifier acts on: `the beast`, lines for the companion alone, written as `Companions have …` ' +
-      'lines (PoB gives them to companion skills only, `Modules/ModParser.lua:1272-1273`, and the tamed beast\'s skill ' +
+      'lines (PoB gives them to companion skills only, `pob:Modules/ModParser.lua#"["^companions [hd][ae"`[:1272-1273], and the tamed beast\'s skill ' +
       'is one); `its allies: the player and minions`, player lines and `Minions have` lines; enemies, for what it ' +
       'inflicts or leaves on the ground.',
     '- **Creates** is what the beast supplies to the build beyond its own stats; **Pays off on** is what makes the ' +

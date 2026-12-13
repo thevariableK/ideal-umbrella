@@ -174,7 +174,7 @@ end
 
 -- The "At +20% Quality" lines of one granted effect (SkillsTab's tooltip: each qualityStats entry
 -- described alone at value x 20, in its stat set's scope). `key` 'altQualityStats' gives the Gemling
--- ones, which PoB lists the same way when the build has GemlingQuality (SkillsTab.lua:893-910).
+-- ones, which PoB lists the same way when the build has GemlingQuality (`pob:Classes/SkillsTab.lua#"local includeAltQualityStats"`[:893-910]).
 local function qualityLines(grantedEffect, key)
   local d = gameData()
   local out = {}
@@ -235,7 +235,7 @@ local function gemRequirements(gem)
   return req
 end
 
--- C-37a (D-425): a cost as PoB's gem tooltip shows it (GemTooltip.lua:136-150): data.costs' resource string, the
+-- C-37a (D-425): a cost as PoB's gem tooltip shows it (`pob:Classes/GemTooltip.lua#"local cost"`[:136-150]): data.costs' resource string, the
 -- value divided by its divisor (a per-minute cost shown per second) and rounded to 2 places.
 local function costText(res, value)
   local shown = math.floor(value / (res.Divisor or 1) * 100 + 0.5) / 100
@@ -387,7 +387,7 @@ local function skillTypeSet(grantedEffect)
   return out
 end
 
--- An effect PoB makes an active skill: not a support and not hidden from the sidebar (CalcSetup.lua:1855).
+-- An effect PoB makes an active skill: not a support and not hidden from the sidebar (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:1855]).
 local function isActiveEffect(effect)
   return type(effect) == 'table' and not effect.support and not effect.hideFromSideBar
 end
@@ -400,7 +400,7 @@ local function activeEffectsOf(gem)
   return out
 end
 
--- The active skill PoB's calcLib.canGrantedEffectSupportActiveSkill reads (CalcTools.lua:85-110): the
+-- The active skill PoB's calcLib.canGrantedEffectSupportActiveSkill reads (`pob:Modules/CalcTools.lua#calcLib.canGrantedEffectSupportActiveSkill`[:85-110]): the
 -- effect and its gem, a copy of its skill types and minion skill types, and a player actor (its enemy's
 -- player is itself, as for the player's own skills).
 local function activeSkillOf(effect, gem)
@@ -507,8 +507,8 @@ local function addTypes(activeSkill, types)
 end
 
 -- Type-granting unlocks: the supports X that can't support any of the gem's active effects, each with the
--- supports Y that unlock it on one effect E, as PoB decides (CalcActiveSkill.lua:182-212; one support per
--- gem family, CalcSetup.lua:517-527): Y can support E, adds skill types and shares no family with X; with
+-- supports Y that unlock it on one effect E, as PoB decides (`pob:Modules/CalcActiveSkill.lua#"for index, supportEffect in"`[:182-212]; one support per
+-- gem family, `pob:Modules/CalcSetup.lua#"elseif supportEffect.grantedEffect.gemFamily"`[:517-527]): Y can support E, adds skill types and shares no family with X; with
 -- Y's added types X can support E; with Y's and X's added types both still can. One helper, no chains.
 local function supportUnlocks(gem, effects)
   local index = gemIndex()
@@ -541,7 +541,7 @@ local function supportUnlocks(gem, effects)
   return out
 end
 
--- A granted effect makes hits by PoB's rule (CalcActiveSkill.lua:176): a stat set's `baseFlags.hit`, or the
+-- A granted effect makes hits by PoB's rule (`pob:Modules/CalcActiveSkill.lua#skillFlags.hit`[:176]): a stat set's `baseFlags.hit`, or the
 -- Attack, Damage or Projectile skill type.
 local function makesHits(effect)
   local types = effect.skillTypes or {}
@@ -553,7 +553,7 @@ local function makesHits(effect)
 end
 
 -- The name a gem block gives its i-th other granted effect (its `Also grants:` line): its name, else, as
--- PoB's gem tooltip names an unnamed effect, its first stat set's label (SkillsTab.lua:915-916).
+-- PoB's gem tooltip names an unnamed effect, its first stat set's label (`pob:Classes/SkillsTab.lua#"if grantedEffect.name"`[:915-916]).
 local function otherEffectName(effect, i)
   if type(effect.name) == 'string' and effect.name ~= '' then return effect.name end
   local first = type(effect.statSets) == 'table' and effect.statSets[1] or nil
@@ -563,7 +563,7 @@ end
 
 -- A gem's hit-making children: its other granted effects that PoB makes active skills (`triggered` with the
 -- Triggered or InbuiltTrigger type, else `granted`), then, for each granted effect PoB makes an active skill,
--- its minions' skills (CalcActiveSkill.lua:900-919). Only those that make hits; each (name, kind, minion) once.
+-- its minions' skills (`pob:Modules/CalcActiveSkill.lua#"local minionList, monsterDamage"`[:900-919]). Only those that make hits; each (name, kind, minion) once.
 local function hitChildren(gem)
   local d = gameData()
   local out, seen = {}, {}
@@ -678,7 +678,7 @@ end
 
 local minionSkillCache = setmetatable({}, { __mode = 'k' })
 
--- Every minion skill reachable from a gem, as PoB builds a summon's minion (CalcActiveSkill.lua:1112-1130):
+-- Every minion skill reachable from a gem, as PoB builds a summon's minion (`pob:Modules/CalcActiveSkill.lua#calcs.createMinionSkills`[:1112-1130]):
 -- the gem's active effects' `minionList` -> the minion's `skillList` -> `data.skills`. Keyed by the
 -- lowercased skill name: a list of { id, skill, casters }, one per granted effect, sorted by id; `casters`
 -- holds each (minion, summoning gem) that casts it, sorted by minion name, then gem name, then gem id.
@@ -767,7 +767,7 @@ end
 
 -- One minion skill (D-379): who casts it, whether it is a command, the passives that grant it, its
 -- cooldown, skill types, description and stat sets. Its level follows its minion's (PoB takes the highest
--- level whose requirement the minion meets, CalcActiveSkill.lua:1147-1155), so it is shown at its highest.
+-- level whose requirement the minion meets, `pob:Modules/CalcActiveSkill.lua#"if #activeEffect.grantedEffect.levels"`[:1147-1155]), so it is shown at its highest.
 local function minionSkillResult(entry)
   local skill = entry.skill
   local levels = sortedLevels(skill)
@@ -875,7 +875,7 @@ M.lineIsSelected = lineIsSelected
 
 -- PG-105 (amendment 14 §20, D-494): a generated unique's variants (Data/Uniques/Special/Generated.lua) that name a
 -- skill only items grant are dropped, everywhere the lookup shows the unique: PoB's list for Prism of Belief holds
--- every gem whose skill isn't marked as an item's (:78-104), but the game rolls it only on gem skills (the user's
+-- every gem whose skill isn't marked as an item's (`pob:Data/Uniques/Special/Generated.lua#"local excludedGems ="`[:79-104]), but the game rolls it only on gem skills (the user's
 -- ruling). The server passes the names, `itemOnlySkills`, from data/items/item-only-skills.json; a skill some unique
 -- grants that is also a gem isn't listed there, and stays. The variants left are numbered afresh, as the item text
 -- (`raw`) numbers them.
@@ -1076,16 +1076,16 @@ end
 --
 -- Base types are PoB's own base lists (data.itemBaseLists: the item creator's "<type>: <subType>"
 -- groups, hidden bases left out). A base can roll a mod when PoB's ItemClass:GetModSpawnWeight gives it
--- a non-zero weight (Classes/Item.lua:1377: the weight of the first of the mod's weightKey tags the base
+-- a non-zero weight (`pob:Classes/Item.lua#ItemClass:GetModSpawnWeight`[:1377]: the weight of the first of the mod's weightKey tags the base
 -- has, times its weightMultiplier). PoB weighs only these mods on a base, so only these get base types:
 -- - a mod of an item affix table (Item, Flask, Charm or Jewel), only on the bases whose items take their
---   affixes from that table (Item.lua:840-842), as PoB's prefix and suffix lists weigh the item's own
---   affixes (ItemsTab.lua:3047-3049);
--- - a Corruption mod, as PoB's corrupted-enchant list weighs that table on the item (ItemsTab.lua:2717-2718);
+--   affixes from that table (`pob:Classes/Item.lua#"self.affixes = (self.base.subType"`[:840-842]), as PoB's prefix and suffix lists weigh the item's own
+--   affixes (`pob:Classes/ItemsTab.lua#"if sourceId == "PREFIX""`[:3047-3049]);
+-- - a Corruption mod, as PoB's corrupted-enchant list weighs that table on the item (`pob:Classes/ItemsTab.lua#"for modId, mod in pairs(data.itemMods.Corruption"`[:2717-2718]);
 -- - a Desecrated mod with a desecrated tag (ulaman_mod, amanamu_mod, kurgal_mod or unveiled_mod), as PoB's
---   desecrated list weighs that table's tagged mods on the item (ItemsTab.lua:3129-3146).
+--   desecrated list weighs that table's tagged mods on the item (`pob:Classes/ItemsTab.lua#"local function isDesecratedMod("`[:3129-3146]).
 -- PoB weighs no other table on a base: Exclusive (uniques' and essences' fixed mods; read only as the
--- essence fallback, ItemsTab.lua:3076) and IncursionLimb. Their mods, and an untagged Desecrated mod, get
+-- essence fallback, `pob:Classes/ItemsTab.lua#"local mod = self.displayItem.affixes[modId] or"`[:3076]) and IncursionLimb. Their mods, and an untagged Desecrated mod, get
 -- `notRolled`, the reason they aren't rolled on a base, whatever their weights say. A mod without
 -- `weightKey` (a rune's) gets neither.
 
@@ -1094,7 +1094,7 @@ local baseTypesCache = setmetatable({}, { __mode = 'k' })
 
 -- The mod tables PoB weighs on a base besides the item's own affix table (see above).
 local WEIGHED_TABLES = { Corruption = true, Desecrated = true }
--- PoB's desecrated-list filter (ItemsTab.lua:3129-3135).
+-- PoB's desecrated-list filter (`pob:Classes/ItemsTab.lua#isDesecratedMod`[:3129-3135]).
 local DESECRATED_TAGS = { ulaman_mod = true, amanamu_mod = true, kurgal_mod = true, unveiled_mod = true }
 
 local function hasDesecratedTag(mod)
@@ -1114,7 +1114,7 @@ local function spawnWeight(base, mod)
   return Item.GetModSpawnWeight({ base = base }, mod)
 end
 
--- The affix table an item of `base` takes its affixes from (Item.lua:840-842).
+-- The affix table an item of `base` takes its affixes from (`pob:Classes/Item.lua#"self.affixes = (self.base.subType"`[:840-842]).
 local function affixTableOf(d, base)
   return (base.subType and d.itemMods[base.type .. base.subType]) or d.itemMods[base.type] or d.itemMods.Item
 end
@@ -1328,7 +1328,7 @@ end
 
 -- Essence hits: one per line of each mod an essence grants, naming the item types it grants that mod on
 -- (sorted) and, when PoB's data has it, the mod's affix type. The mod is found as PoB's crafting finds it,
--- in the Item mods, else the Exclusive ones (ItemsTab.lua:3076); one found in neither (a passive grant)
+-- in the Item mods, else the Exclusive ones (`pob:Classes/ItemsTab.lua#"local mod = self.displayItem.affixes[modId] or"`[:3076]); one found in neither (a passive grant)
 -- has no text, and PoB skips it too. A hit matches when its line or its essence's name matches.
 local function collectEssenceHits(hits, match)
   local d = gameData()
@@ -1395,7 +1395,7 @@ end
 -- Item-base implicits (WU-53, D-299; PG-48)
 --
 -- Every base in PoB's base lists (data.itemBaseLists, as the mod base types use them; hidden bases left
--- out), each name once, with its implicit lines (`implicit`, split at "\n" as Item.lua:85 splits it). A
+-- out), each name once, with its implicit lines (`implicit`, split at "\n" as `pob:Classes/Item.lua#"for implicitLine in base.implicit:gmatch("`[:85] splits it). A
 -- line's leading `{variant:<n>}` tag is removed, and the variant is named from the base's `variantList`.
 
 local baseImplicitsCache = setmetatable({}, { __mode = 'k' })

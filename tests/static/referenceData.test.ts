@@ -1,7 +1,7 @@
 /**
  * WU-39 (C-35, D-168, D-204) static checks on the C1/E1 data files under `data/`:
- * - AC-P14: `life.by-level` and `damage.by-level` equal the tables parsed from the pinned `Data/Misc.lua:7`
- *   and `:9` at all 100 levels, and every `pob-data` source ref names a file (and lines) in the pinned
+ * - AC-P14: `life.by-level` and `damage.by-level` equal the tables parsed from the pinned `pob:Data/Misc.lua#data.monsterLifeTable`[:7]
+ *   and `pob:Data/Misc.lua#data.monsterDamageTable`[:9] at all 100 levels, and every `pob-data` source ref names a file (and lines) in the pinned
  *   `vendor/` tree.
  * - D-204: every `external` source ref is a URL the external-data grounding doc lists, under the source
  *   number its id names (`ext-s21` is the doc's S21).

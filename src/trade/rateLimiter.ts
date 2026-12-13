@@ -148,7 +148,7 @@ export const DEFAULT_MAX_WAIT_MS = 60_000;
 /**
  * Extra delay after an old send leaves a window before the next send that waited for it (PoB's
  * "extra second ... to avoid problems caused by the low resolution of os.time()",
- * `TradeQueryRateLimiter.lua:173,192`).
+ * `pob:Classes/TradeQueryRateLimiter.lua#"--an extra second is"`[:173], `pob:Classes/TradeQueryRateLimiter.lua#nextAvailableTime`[:192]).
  */
 export const WINDOW_GUARD_MS = 1_000;
 /** After a wait, a send needs at least this long left before its deadline (D-22: no step starts with < 1 s left). */

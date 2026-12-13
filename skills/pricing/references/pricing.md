@@ -113,7 +113,7 @@ Before any search, reuse an entry with the same item, query and league from any 
 - **A random-roll unique** (Morior Invictus, D-483): its figures rest on rolled lines, so price it by
   `mcp__ideal-umbrella__search_trade_items {item_name, corrupted: <as the plan's copy>, min_rune_sockets: <the plan's count when
   above the unique's own>, mods: [<each line the figures rely on, at its range's midpoint>]}`, by the depth rule.
-  PoB's default roll is the midpoint (`Modules/Main.lua`:105), so the plan's text and the query agree; a copy with a
+  PoB's default roll is the midpoint (`pob:Modules/Main.lua#"self.decimalSeparator = ".""`[:104-105]), so the plan's text and the query agree; a copy with a
   wanted corruption is an outlier, never the price.
 - **A unique jewel** (D-473): by name (`mcp__ideal-umbrella__get_item_price`), or, for one that allocates a notable
   (Megalomaniac's "Allocates <notable>"), by `mcp__ideal-umbrella__search_trade_items` on the line it allocates, with **no
@@ -246,7 +246,7 @@ it are the entry's `listing`, and the spec is its `spec` ("Recording a price").
   `max_price: 3077`. A depth check is within the target when its 5th cheapest is at most that budget.
   `exalted_equivalent` counts a listing in any currency.
 - **`rune_behaviour: "remove"`** on every pricing call of `mcp__ideal-umbrella__find_upgrades`: its default, `copy`, puts the
-  plan's runes, and sockets up to the plan's count, on every listing (`Classes/ItemsTab.lua`:1761–1763), so the scores
+  plan's runes, and sockets up to the plan's count, on every listing (`pob:Classes/ItemsTab.lua#"if shouldChangeAugments and"`[:1761-1763]), so the scores
   would read the plan's item, not the listing.
 - **Sockets** (D-484): a rare's searches ask for its base's standard rune sockets (`data/items/sockets.json`: none on
   jewellery, belts and quivers but Corona Amulet, Grasping Ring and Stalking Belt, which have 1), never the Exceptional

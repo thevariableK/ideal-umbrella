@@ -117,6 +117,15 @@ describe('AC-W172: the lists', () => {
   });
 });
 
+describe('AC-W172: the repository', () => {
+  it('passes check: every maintained anchor resolves once and renders its line, history files are stamped, no file is on both lists', () => {
+    if (!fs.existsSync(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src'))) throw new Error('the pinned PoB checkout is missing: run pob:fetch');
+    const r = check([]);
+    expect(r.problems).toEqual([]);
+    expect(r.status).toBe(0);
+  });
+});
+
 describe('pobAnchor (tests/helpers/pobAnchor.ts)', () => {
   it('returns the line, span and text an anchor resolves to, and throws on one that does not resolve once', () => {
     expect(pobAnchor('Modules/Sample.lua', 'SampleClass:Load', FIX_SRC)).toEqual({

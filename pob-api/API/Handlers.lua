@@ -187,12 +187,12 @@ local function grantor_name(source)
 end
 
 -- D-398: the gems the load dropped from the active skill set's granted groups. PoB rebuilds a granted group
--- from its grant on every calculation (Modules/CalcSetup.lua:1503-1542): a group whose granted gem's level
--- differs from the grant isn't matched and is removed (:1655-1666) for a new one, and a matched group's gem
+-- from its grant on every calculation (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1503-1542]): a group whose granted gem's level
+-- differs from the grant isn't matched and is removed (`pob:Modules/CalcSetup.lua#"-- Remove any socket"`[:1656-1666]) for a new one, and a matched group's gem
 -- list is wiped back to the granted gem. Each document group is compared with the engine's group of the same
 -- source and slot (the one with the same first skill, if several): the gems it no longer holds were dropped.
 -- With no such group, nothing grants the skill (the passive isn't allocated, the item isn't equipped), and PoB
--- removed the group (:1655-1666): the entry says so (`grantMissing`), and its gems leave out the granted skill,
+-- removed the group (`pob:Modules/CalcSetup.lua#"-- Remove any socket"`[:1656-1666]): the entry says so (`grantMissing`), and its gems leave out the granted skill,
 -- the document group's first gem.
 -- One entry per group that lost gems: {group, source, grantedBy?, grantMissing?, gems = {names}}; [] when none did.
 local function dropped_granted_gems(bySet)

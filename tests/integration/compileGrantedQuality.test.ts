@@ -11,9 +11,9 @@
  *
  * The plans are written from the pinned game data on two committed fixtures:
  * - `tests/fixtures/plans/m27-wu137/lich/plan.json` (schema 10, a level-90 Witch, Lich): a stage holding a quality 20
- *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`Data/Bases/sceptre.lua`:65-73, written with its
+ *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:53-73], written with its
  *   `Implicits:` line, PG-111), with a plain Purity of Ice copy; and one holding a quality 20 Hardwood Spear, whose base
- *   grants Spear Throw (`Data/Bases/spear.lua`:5-13), with a plain Spear Throw copy;
+ *   grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]), with a plain Spear Throw copy;
  * - `tests/fixtures/plans/varashta-navira/plan.json` (schema 4, a Disciple of Varashta): its ascendancy node Barya of
  *   Navira (32705, `TreeData/0_5/tree.json`: "Grants Skill: Navira, the Last Mirage") grants the group's skill.
  *

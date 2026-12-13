@@ -4,7 +4,7 @@
     {
       "id": "user-prism-2026-10-31",
       "kind": "judgment",
-      "ref": "the user: Prism of Belief rolls only gem skills; Coiling Bolts is granted by Liminal Coil (Data/Uniques/wand.lua:57-61)",
+      "ref": "the user: Prism of Belief rolls only gem skills; Coiling Bolts is granted by Liminal Coil (`pob:Data/Uniques/wand.lua#\"Liminal Coil\"`[:57-61])",
       "patch": "0.5.x",
       "confidence": "H"
     }

@@ -37,7 +37,7 @@ Consequence (verbatim, last line of the section): **"Exceeding these limits freq
 Implications:
 - The limit is **per policy**. Rules within a policy are listed in `-Rules`, and each rule's header lists several windows separated by commas [V].
 - In the exceeded example, a state of `11` against a max of `10` triggers the restriction. So the max is the number of hits *allowed* in the window, and hit max+1 is penalised for the third number of seconds [V example; the semantics are I].
-- Rule names are lower-case in the docs (`ip, account, client`). trade2 sends `Ip` / `Account` (fixtures). Header names are case-insensitive, so the limiter must match rule names case-insensitively. PoB lower-cases them (`TradeQueryRateLimiter.lua:69,87`) [V].
+- Rule names are lower-case in the docs (`ip, account, client`). trade2 sends `Ip` / `Account` (fixtures). Header names are case-insensitive, so the limiter must match rule names case-insensitively. PoB lower-cases them (`pob:Classes/TradeQueryRateLimiter.lua#"headers[k:lower()] ="`[:69], `pob:Classes/TradeQueryRateLimiter.lua#"ruleNames[#ruleNames+1"`[:87]) [V].
 
 ### 1.2 Neighbouring rules that bind the limiter and retry design [V]
 
@@ -83,7 +83,7 @@ Data Exports page (`/developer/docs/data`): "We do not officially provide access
 
 ### 1.6 Pre-OAuth GGG staff statement on trade rate-limit headers (only staff source on the trade API)
 
-Forum thread "PoE Trade API Questions", https://www.pathofexile.com/forum/view-thread/2079853. Reply by **Novynn, tagged "Grinding Gear Games"**, Jan 29, 2018 (PoE1 trade, pre-trade2). PoB cites this thread at `TradeQueryRateLimiter.lua:5`. Verbatim [V]:
+Forum thread "PoE Trade API Questions", https://www.pathofexile.com/forum/view-thread/2079853. Reply by **Novynn, tagged "Grinding Gear Games"**, Jan 29, 2018 (PoE1 trade, pre-trade2). PoB cites this thread at `pob:Classes/TradeQueryRateLimiter.lua#"-- https://www.pathofexile.com/forum/view-thread/2079853"`[:5]. Verbatim [V]:
 > Each rule is made up of three parts: request limit, interval (in seconds), timeout (in seconds).
 > The "X-Rate-Limit-{Method}-State" format is similar … It's made up of: current hits, interval (the same as above), active timeout (in seconds).
 > The "X-Rate-Limit-Policy" header shows the policy that's active on the API endpoint (searches/exchange queries use the same policy) so requests to either of these endpoints will contribute to the same rate-limit rules.
@@ -138,39 +138,39 @@ Headers common to all 10 responses [V]:
 | search, weighted, logged-in, within budget | 200, complexity 180, total 8354, 100 ids | S-4 doc (raw not committed) | spike-asserted [V doc] |
 | search, logged-in, over complexity budget | 400 code 2 + `Account` in rules; **message text unknown** | — | **assumed** (D-15) |
 | search with expired/invalid cookie | probably the same as anonymous | S-4 says "[I: not tested]" | **assumed** |
-| search, zero results | PoB: `result` empty and no `error` → "No Matching Results Found" (`TradeQueryRequests.lua:219,232-235`) | PoB code | code-only |
-| search, other 400 errors | PoB formats `"[ " .. code .. ": " .. message .. " ]"` (`:229-231`) | PoB code | code-only |
-| PoB's handling of the login message | PoB maps a message containing "Logging in will increase this limit" to "Authorization is invalid. Please Re-Log and reset" (`:226-227`), which misreports the cause | PoB code | code-only |
-| 429 | GGG docs example (documented API): 429 + `Retry-After` seconds + state third number > 0. PoB: `Retry-After:%s+(%d+)` (integer seconds), backoff `max(min(2^attempts,60), retryAfter)` (`:43-50`) | docs + PoB | **no trade2 fixture** |
-| 401 | PoB: `"Response code: 401"` with `invalid_token` in body → "Authorization is invalid. Please Re-Log and reset" (`:58-61`). This is the OAuth bearer path | PoB code; GGG OAuth docs | **not observed for cookies** |
+| search, zero results | PoB: `result` empty and no `error` → "No Matching Results Found" (`pob:Classes/TradeQueryRequests.lua#"if not response.result"`[:219], `pob:Classes/TradeQueryRequests.lua#"ConPrintf("Found 0 results"`[:233-235]) | PoB code | code-only |
+| search, other 400 errors | PoB formats `"[ " .. code .. ": " .. message .. " ]"` (`pob:Classes/TradeQueryRequests.lua#"-- Report unhandled error"`[:229-231]) | PoB code | code-only |
+| PoB's handling of the login message | PoB maps a message containing "Logging in will increase this limit" to "Authorization is invalid. Please Re-Log and reset" (`pob:Classes/TradeQueryRequests.lua#"if response.error.message:find("`[:226-227]), which misreports the cause | PoB code | code-only |
+| 429 | GGG docs example (documented API): 429 + `Retry-After` seconds + state third number > 0. PoB: `Retry-After:%s+(%d+)` (integer seconds), backoff `max(min(2^attempts,60), retryAfter)` (`pob:Classes/TradeQueryRequests.lua#"if response.header:match("`[:43-50]) | docs + PoB | **no trade2 fixture** |
+| 401 | PoB: `"Response code: 401"` with `invalid_token` in body → "Authorization is invalid. Please Re-Log and reset" (`pob:Classes/TradeQueryRequests.lua#"if errMsg == "Response"`[:58-61]). This is the OAuth bearer path | PoB code; GGG OAuth docs | **not observed for cookies** |
 | 403 | GGG docs: wrong-scope OAuth token | docs | **not observed for trade2** |
 | 404 / 500 / 503 / Cloudflare challenge | generic GGG table only | docs | **not observed** |
 | fetch OK | 200 `{result:[{id, listing, item}]}` | 3 fixtures (10 ids each) | **fixture** |
-| fetch with >10 ids | unknown; recon claims "limited to 10 ids by GGG" | PoB `max_block_size = 10` (`TradeQueryRequests.lua:249`); our guard `tradeClient.ts:93-95` | **asserted only** (S-3 §6: "Not tested: fetches of more than 10 ids") |
+| fetch with >10 ids | unknown; recon claims "limited to 10 ids by GGG" | PoB `max_block_size = 10` (`pob:Classes/TradeQueryRequests.lua#max_block_size`[:249]); our guard `tradeClient.ts:93-95` | **asserted only** (S-3 §6: "Not tested: fetches of more than 10 ids") |
 | fetch of a delisted id (`null` entries?) | unknown | — | **not observed** |
 | fetch with `&realm=poe2` | 200 (S-4 used `?query=<id>&realm=poe2`); fixtures omit `realm` and also got 200 | S-4 doc + fixtures | both forms work [V] |
 
 ### 2.3 Specific evidence the spec needs
 
-- **Fetch ids per request:** 10 is PoB's block size (`TradeQueryRequests.lua:249`) and its default `maxFetchPerSearch = 10` (`:12`). PoB's "Fetch Pages" setting sets `maxFetchPerSearch = 10 * pages` with pages clamped to 1..10, default 2 (`TradeQuery.lua:314-321`) [V]. All 3 fixture fetches used exactly 10 ids [V]. **No evidence of a server-enforced maximum** [I: commonly cited; unverified].
-- **Search ids per response:** 100 maximum, `total` capped at 10000 [V fixtures]. PoB re-searches when `total` hits 10000 (`TradeQueryRequests.lua:122`) [V].
-- **Listing price shape:** `listing.price = {type: "~b/o"|"~price", amount: number, currency: string}`. Currency ids seen: `exalted`, `divine`, `chaos`. All amounts were integers [V fixtures]. Fractional amounts and unpriced listings were not observed. PoB reads `listing.price.amount/currency/type` without nil checks (`TradeQueryRequests.lua:437-439`) [V].
+- **Fetch ids per request:** 10 is PoB's block size (`pob:Classes/TradeQueryRequests.lua#max_block_size`[:249]) and its default `maxFetchPerSearch = 10` (`pob:Classes/TradeQueryRequests.lua#self.maxFetchPerSearch`[:12]). PoB's "Fetch Pages" setting sets `maxFetchPerSearch = 10 * pages` with pages clamped to 1..10, default 2 (`pob:Classes/TradeQuery.lua#"self.maxFetchPerSearchDefault ="`[:314-321]) [V]. All 3 fixture fetches used exactly 10 ids [V]. **No evidence of a server-enforced maximum** [I: commonly cited; unverified].
+- **Search ids per response:** 100 maximum, `total` capped at 10000 [V fixtures]. PoB re-searches when `total` hits 10000 (`pob:Classes/TradeQueryRequests.lua#"if (response.total >"`[:122]) [V].
+- **Listing price shape:** `listing.price = {type: "~b/o"|"~price", amount: number, currency: string}`. Currency ids seen: `exalted`, `divine`, `chaos`. All amounts were integers [V fixtures]. Fractional amounts and unpriced listings were not observed. PoB reads `listing.price.amount/currency/type` without nil checks (`pob:Classes/TradeQueryRequests.lua#"amount = trade_entry.listing.price.amount"`[:437-439]) [V].
 - **Whisper presence:**
   - 20/20 listings from status `available` have `fee` (gold) and no `whisper`. 10/10 from status `online` have `whisper` and no `fee` [V fixtures].
-  - PoB maps its dialog options to API status values: "Instant buyout"→`securable`, "Instant buyout and in person"→`available`, "In person (online in league)"→`onlineleague`, "In person (online)"→`online`, "Any (includes offline)"→`any` (`TradeQuery.lua:298-304` + `TradeQueryGenerator.lua:954-960`) [V].
+  - PoB maps its dialog options to API status values: "Instant buyout"→`securable`, "Instant buyout and in person"→`available`, "In person (online in league)"→`onlineleague`, "In person (online)"→`online`, "Any (includes offline)"→`any` (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:298-304] + `pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:954-960]) [V].
   - **`securable` (PoB's "instant buyout") has no fixture.** That it yields the `fee`/no-whisper shape is [I].
-  - PoB reads `listing.whisper` unguarded (`TradeQueryRequests.lua:441`) [V].
+  - PoB reads `listing.whisper` unguarded (`pob:Classes/TradeQueryRequests.lua#"whisper = trade_entry.listing.whisper"`[:441]) [V].
 - **Listing extras:** `listing.method: "psapi"` on all 30, `indexed` (ISO-8601), `stash {name, x, y}`, `account.name` (`name#0000`). No `whisper_token`, no `gone` [V fixtures].
 - **`Account` rule evidence:**
   - S-4 doc table [V doc]: `trade-search-request-limit` rules `Account,Ip`, Account `3:5:60`, Ip `8:10:60,15:60:120,60:300:1800,600:10800:3600`. `trade-fetch-request-limit` rules `Account,Ip`, Account `6:4:10`, Ip `12:4:60,16:12:60,100:300:300,1000:10800:1800`.
-  - PoB's in-code sample independently shows an `Account` rule `{5s: request 3, timeout 60}` and Ip `{10:8:60, 60:15:120, 300:60:1800}` (`TradeQueryRateLimiter.lua:10-35`). These match S-4's Account rule and the first three Ip windows [V].
+  - PoB's in-code sample independently shows an `Account` rule `{5s: request 3, timeout 60}` and Ip `{10:8:60, 60:15:120, 300:60:1800}` (`pob:Classes/TradeQueryRateLimiter.lua#"-- policies_sample ="`[:10-35]). These match S-4's Account rule and the first three Ip windows [V].
   - **No committed headers fixture shows `Account`.** Tests must synthesize it (I-8d already says so).
 - **PoB limiter behaviour worth mirroring** [V `TradeQueryRateLimiter.lua`]:
-  - parses `Retry-After` as seconds (:79-82);
-  - lower-cases rule names (:87);
-  - keys state by policy (:43-58);
-  - reduces every max by `limitMargin = 1` "so the user can safely interact with the trade site" (:41, :273-281);
-  - blocks a second request until the first response's headers are known (:152-164).
+  - parses `Retry-After` as seconds (`pob:Classes/TradeQueryRateLimiter.lua#"local retryAfter = headers["retry-after""`[:79-82]);
+  - lower-cases rule names (`pob:Classes/TradeQueryRateLimiter.lua#"ruleNames[#ruleNames+1"`[:87]);
+  - keys state by policy (`pob:Classes/TradeQueryRateLimiter.lua#"self.policyNames = {"`[:43-58]);
+  - reduces every max by `limitMargin = 1` "so the user can safely interact with the trade site" (`pob:Classes/TradeQueryRateLimiter.lua#self.limitMargin`[:41], `pob:Classes/TradeQueryRateLimiter.lua#TradeQueryRateLimiterClass:ReduceLimits`[:273-281]);
+  - blocks a second request until the first response's headers are known (`pob:Classes/TradeQueryRateLimiter.lua#TradeQueryRateLimiterClass:NextRequestTime`[:152-164]).
 - **Anonymous `Ip` limits** (fixtures): search `5:10:60,15:60:300,30:300:1800,600:21600:3600`; fetch `12:4:10,16:12:300,50:300:300,1000:21600:1800`. The state counts all traffic from the IP: 21 searches in the 6 h window at the first request [V S-3].
 
 ---
@@ -240,17 +240,17 @@ Exchange-overview response schema as documented:
 
 - `src/services/poeNinjaClient.ts:110,148`: `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=<encodeURIComponent(league)>&type=Currency`. UA `ideal-umbrella/0.1` (`:151`), which has **no contact**. 5-minute in-memory TTL (`:112`). No conditional requests (`If-None-Match`).
 - `:102-104`: the comment claims the "base unit is the Exalted Orb". `:177-186`: `rateMap.set('Exalted Orb', 1.0)`. It keys by **display name**, not trade id. It never reads `core.primary`. `tests/unit/poeNinjaClient.test.ts:5-16` mocks `core: {rates: {chaos: 0.781}}` with no `primary`, and `exalted` = 1.
-- PoB2 v0.23.1 `TradeQuery.lua:114-175`:
+- PoB2 v0.23.1 `pob:Classes/TradeQuery.lua#"function TradeQueryClass:PullPoENinjaCurrencyConversion("`[:114-175]:
   - same endpoint and query (`?type=Currency&league=<urlEncode(league)>`);
-  - self-limited to **1 request/hour** (`:116-119`);
-  - stores `lines[].id → primaryValue` as divines. Comments: "these use the same ids as the trade site" (:158-160), "poe.ninja uses divs as the primary currency" (:162). It hard-codes that assumption and ignores `core.primary`.
+  - self-limited to **1 request/hour** (`pob:Classes/TradeQuery.lua#"-- Limit PoE Ninja Currency"`[:116-119]);
+  - stores `lines[].id → primaryValue` as divines. Comments: "these use the same ids as the trade site" (`pob:Classes/TradeQuery.lua#"-- these use the same"`[:158-160]), "poe.ninja uses divs as the primary currency" (`pob:Classes/TradeQuery.lua#"-- poe.ninja uses divs"`[:162]). It hard-codes that assumption and ignores `core.primary`.
 - Both pass the **trade league name** (e.g. `Runes of Aldur`) as `league`. The docs say to pass an id from `/poe2/api/economy/leagues`. Whether those ids equal trade league names is **unverified** (that endpoint was not called).
 
 ---
 
 ## 4. League discovery
 
-- **Endpoint used:** `GET https://www.pathofexile.com/api/trade2/data/leagues` (`tradeClient.ts:148`; PoB `TradeQueryRequests.lua:516-538`) [V].
+- **Endpoint used:** `GET https://www.pathofexile.com/api/trade2/data/leagues` (`tradeClient.ts:148`; PoB `pob:Classes/TradeQueryRequests.lua#TradeQueryRequestsClass:FetchLeagues`[:516-538]) [V].
   - **No committed fixture.** The only capture is `scratchpad/trade/leagues.json` (2026-10-03 18:58 UTC) [V]:
     ```json
     {"result":[{"id":"Forbidden Rites","realm":"poe2","text":"Forbidden Rites"},
@@ -268,12 +268,12 @@ Exchange-overview response schema as documented:
   - `Forbidden Rites` = the 0.5.5 event league (from 2026-09-04, "resetting all players in a new economy", running "until … 1.0").
   - Sources: maxroll.gg "0.5.5 Forbidden Rites Patch Notes"; maxroll.gg "Runes Of Aldur Overview … 0.5.4"; poe2 fextralife wiki.
   - The fixture ring listings in Runes of Aldur show sellers currently online in `Forbidden Rites` [V].
-- **PoB2's deterministic rule** (`TradeQuery.lua:397-411, 46, 423-427`) [V]:
-  1. Keep entries with `realm == "poe2"`, in API order (`TradeQueryRequests.lua:529-532`).
+- **PoB2's deterministic rule** (`pob:Classes/TradeQuery.lua#"self.tradeQueryRequests:FetchLeagues(self.pbRealm"`[:397-411], `pob:Classes/TradeQuery.lua#"self.pbLeagueIndex = 1"`[:46], `pob:Classes/TradeQuery.lua#"self.pbLeagueIndex = index"`[:423-427]) [V]:
+  1. Keep entries with `realm == "poe2"`, in API order (`pob:Classes/TradeQueryRequests.lua#"for _, value in pairs(json_data.result"`[:529-532]).
   2. Move `Standard` and `Hardcore` to the end.
   3. Default selection index 1.
   - On this capture that selects **`Forbidden Rites`**, not `Runes of Aldur`. HC variants are not filtered. They are only skipped here because the API lists each SC league before its HC league [V order].
-  - PoB's PoE1 path (`api/leagues?type=main&compact=1`, `TradeQuery.lua:70-100`) drops ids containing `"SSF"`.
+  - PoB's PoE1 path (`api/leagues?type=main&compact=1`, `pob:Classes/TradeQuery.lua#TradeQueryClass:PullLeagueList`[:70-100]) drops ids containing `"SSF"`.
 - **Patterns visible in the capture** [V; not a documented contract]:
   - HC challenge/event leagues are `"HC " + name`; the permanent ones are `Standard` / `Hardcore`.
   - Nothing distinguishes challenge from event.
@@ -291,7 +291,7 @@ Exchange-overview response schema as documented:
    - PoB2's own default (first in API order) would pick `Forbidden Rites`, while S-3/S-4 and every fixture use `Runes of Aldur`.
    - The spec must choose a rule. Options: PoB's first-in-order rule; poe.ninja's "first entry"; or refuse and ask for `league`/`POE_LEAGUE` when more than one candidate exists. It must also exclude `HC `/`Hardcore`, and it needs a committed `/data/leagues` fixture (none exists).
 2. **D-6 default trade status "instant buyout" ≠ the fixtures' `available`.**
-   - In PoB, instant buyout is API value `securable`; `available` is "Instant buyout and in person" (`TradeQueryGenerator.lua:954-960`).
+   - In PoB, instant buyout is API value `securable`; `available` is "Instant buyout and in person" (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:954-960]).
    - No `securable` response is captured. Its shape (fee, no whisper) is inferred.
    - With the default, outputs will essentially never carry a `whisper`, so the exact-item-URL path (D-6, I-8b) is the main path, not the fallback.
 3. **D-7 identity: a User-Agent that names "a contact" vs current practice.**

@@ -49,6 +49,8 @@
 //   --src  PoB's src/ (default <repo>/vendor/PathOfBuilding-PoE2/src); --repo the repository root (default this one).
 //   With files (repository-relative or absolute), `check` and `render` read only those, as maintained files; without,
 //   `check` reads the lists and the whole repository and `render` the maintained files.
+//   `examples` in the lists names a `file:line` text a maintained file shows as an example of a run's own cite form
+//   (not a cite of ours), by path and text.
 //   `render` without --write prints each rendered line it would change; with --write it rewrites them.
 //   `resolve` prints each anchor's line, span and text (the tests' helper, tests/helpers/pobAnchor.ts, calls it).
 // Exit codes: 0 all good; 1 a problem, each named with its file and position; 2 usage, or a list that can't be read.
@@ -433,8 +435,8 @@ export function pobFiles(src) {
   return { all, byBase };
 }
 
-/** Base names our bridge shares with PoB: a bare `Item.lua:12` may be either, so only a path makes it PoB's. */
-const SHARED_BASES = new Set(['Build.lua', 'Common.lua', 'Data.lua', 'Item.lua']);
+/** A base name our bridge shares with PoB (`pob-api/API/Common.lua`): a bare `Common.lua:12` may be either, so only a path makes it PoB's. Our TestOps' `Build.lua`, `Data.lua` and `Item.lua` are cited by their folder. */
+const SHARED_BASES = new Set(['Common.lua']);
 const FILE_TOKEN = String.raw`(?:vendor\/(?:PathOfBuilding-PoE2\/(?:src\/)?|\.\.\.\/|\u2026\/)?|tag:(?:src\/)?|src\/)?(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_-]+\.(?:lua|json|txt|xml|ts|mjs|cjs|js|md|sh|toml|py)\b`;
 /** A line or a range, then more of them in a list (`:367, 411`, `:79-98, :1006`), each ending the list or followed by one. */
 const LINES = String.raw`\d+(?:[-\u2013]\d+)?(?:,\s*(?:and\s+)?:?\d+(?:[-\u2013]\d+)?(?=\s*[),;\x60\]]|\s*$|\s+and\b|,))*`;
@@ -604,6 +606,7 @@ export function readLists(repo = SCRIPT_REPO) {
     maintained: raw.maintained.map(pat),
     history: raw.history.map(pat),
     outside: raw.outside.map(pat),
+    examples: (raw.examples ?? []).map((e) => ({ path: e.path, text: e.text })),
   };
 }
 
@@ -655,7 +658,7 @@ function relOf(repo, f) {
 }
 
 /** One file's anchor problems: [{file, line, col, cite, problem}]. */
-function checkText(rel, whole, resolver, pob) {
+function checkText(rel, whole, resolver, pob, examples = []) {
   const problems = [];
   const text = citableText(rel, whole);
   const json = rel.endsWith('.json');
@@ -682,6 +685,9 @@ function checkText(rel, whole, resolver, pob) {
     // A `pob-data` source's `ref` in data/ is a C-30 tag's value, which the tools copy into plans and records as it
     // stands: a whole `"ref": "<file>:<lines>"` stays a line cite (its file and lines are checked by
     // tests/static/referenceData.test.ts), so changing its form would change the tools' output.
+    // A listed example (the form a run's output cites PoB in, shown to an agent) is not a cite of ours.
+    // The lists file names each example too.
+    if (examples.some((e) => (e.path === rel || rel === LISTS_FILE) && e.text === c.raw)) continue;
     if (json && rel.startsWith('data/') && new RegExp(`"ref":\\s*"${c.raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(lines[c.line - 1])) continue;
     problems.push({ file: rel, line: c.line, col: c.col, cite: c.raw, problem: `cites ${c.file} by line number, not by anchor` });
   }
@@ -727,7 +733,7 @@ export function check({ repo = SCRIPT_REPO, src, files } = {}) {
     if (place === 'maintained') {
       counts.maintained += 1;
       counts.anchors += parseAnchors(citableText(rel, text)).length;
-      problems.push(...checkText(rel, text, resolver, pob));
+      problems.push(...checkText(rel, text, resolver, pob, lists.examples));
       if (stampOf(text)) problems.push({ file: rel, line: 0, col: 0, problem: 'is maintained, but carries the history stamp' });
       continue;
     }

@@ -288,7 +288,7 @@ Amends D1-build (D-375, D-418's needs list), D1-finish (its claims), the D1 gate
   no weapon's granted skill (a spear's Spear Throw), no ring's resistance, no amulet's attributes. The game gives every
   item its base's implicit, and the skill text never asks for the lines, so the compiler fills them. An item whose
   text has no `Implicits:` line gets its base's implicits (`Data/Bases/*.lua`'s `implicit`), as PoB's own rare list
-  does (`Modules/Main.lua:170-176`), a range at PoB's default roll, 0.5 (`Modules/Main.lua:105`). A text with an
+  does (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:170-176]), a range at PoB's default roll, 0.5 (`pob:Modules/Main.lua#"self.decimalSeparator = ".""`[:104-105]). A text with an
   `Implicits:` line, `Implicits: 0` included, is kept as written, and a unique is kept (PoB's unique data carries
   its own). A base whose implicit has variants (`variantList`: three amulet bases in the pin, `Data/Bases/amulet.lua`)
   isn't filled: V1 reports `implicit-variant`, naming the base and its variants, so the designer writes the variant's

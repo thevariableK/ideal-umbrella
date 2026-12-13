@@ -44,7 +44,7 @@ describe('AC-P19: encodePobCode (C-42)', () => {
     const code = encodePobCode(golden);
     expect(code).toMatch(/^[A-Za-z0-9_=-]+$/);
     expect(code).toBe(formerTestEncoder(golden));
-    // PoB's form (ImportTab.lua:133): standard base64 of zlib-deflate with `+`→`-` and `/`→`_`.
+    // PoB's form (`pob:Classes/ImportTab.lua#"self.controls.generateCodeOut:SetText(common.base64.encode("`[:133]): standard base64 of zlib-deflate with `+`→`-` and `/`→`_`.
     expect(zlib.inflateSync(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64')).equals(goldenBytes)).toBe(true);
   });
 

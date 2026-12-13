@@ -19,7 +19,7 @@
  *   group with a plan count, the named source's 1 when it has none.
  * - AC-P91 (WU-137, D-493): two counted groups, the named source ×2 and another ×2, save groupCount 2 on both and
  *   includeInFullDPS on the named source only; a counted Skeletal Brute group that isn't the named source reserves its
- *   Spirit × 2 (PoB's MultipleReservation, `Modules/CalcDefence.lua`:284-288). The record's figures don't move: it
+ *   Spirit × 2 (PoB's MultipleReservation, `pob:Modules/CalcDefence.lua#"if activeSkill.skillTypes[SkillType.MultipleReservation"`[:284-288]). The record's figures don't move: it
  *   applies Count itself.
  * - D-322 through the compile: a missing reason is a V1 finding in the record, and the compile still succeeds.
  * - C-41 step 5: a custom modifier line PoB can't parse whole is a defect; nothing is compiled.
@@ -180,7 +180,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const differ = Object.keys({ ...plain.stages['1'].outputs, ...counted.stages['1'].outputs }).filter(
       (k) => plain.stages['1'].outputs[k] !== counted.stages['1'].outputs[k],
     );
-    // PoB multiplies the named group's hits by its groupCount in Full DPS (Modules/Calcs.lua:322), and only there.
+    // PoB multiplies the named group's hits by its groupCount in Full DPS (`pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:322]), and only there.
     expect(differ.every((k) => /^Full/.test(k))).toBe(true);
     expect(counted.stages['1'].outputs.FullDPS).toBeGreaterThan(plain.stages['1'].outputs.FullDPS);
   });
@@ -188,7 +188,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
   it('AC-P53: a damage over time that stacks is × the count (PoB\'s DotCanStack, given to Essence Drain by a test-only skill mod)', async () => {
     // No skill's DoT stacks at the pin, so for this compile Essence Drain's "Damage over Time" stat set (the one with
     // a duration, which a stacking DoT is multiplied by) carries a DotCanStack FLAG mod. It reaches the skill's mod
-    // list (Modules/CalcActiveSkill.lua:124-126); CalcOffence then sets the flag (Modules/CalcOffence.lua:5964-5965)
+    // list (`pob:Modules/CalcActiveSkill.lua#"for _, set in ipairs(statSet"`[:124-126]); CalcOffence then sets the flag (`pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:5964-5965])
     // and computes the DoT as stacking.
     const STACKING = { skill: 'EssenceDrainPlayer', label: 'Damage over Time', flag: 'DotCanStack' };
     expect(await query<number>('data', 'stat_set_flag', { ...STACKING, action: 'add' })).toBe(1);
@@ -367,7 +367,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const one = (await measure('count-skeleton-1', withSkeleton())).record.stages['1'].outputs;
     const two = (await measure('count-skeleton-2', withSkeleton(2))).record.stages['1'].outputs;
     const none = plain.stages['1'].outputs;
-    // SpiritUnreserved is the pool less what is reserved (Modules/CalcDefence.lua:342), uncapped: the brute's reservation
+    // SpiritUnreserved is the pool less what is reserved (`pob:Modules/CalcDefence.lua#"output[pool.."Unreserved""`[:342]), uncapped: the brute's reservation
     // is what it takes from the pool, once without a count and twice at the plan's 2.
     const reserved = none.SpiritUnreserved - one.SpiritUnreserved;
     expect(reserved).toBeGreaterThan(0);

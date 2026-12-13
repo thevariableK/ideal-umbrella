@@ -168,7 +168,7 @@ against 73, gloves +70 against 60, belt mana +150 against 124), found only at pr
 price entry. Designers wrote corruption-only sockets onto unmarked items (Alpha's Howl with two runes; r1-s-2's
 three-socket rare body and two-socket rare gloves), likely from the base lookup's "Sockets: up to 4"
 (`src/handlers/lookupHandlers.ts`:308, PoB's ceiling); runes past an item's sockets are dropped silently
-(`vendor/PathOfBuilding-PoE2/src/Classes/Item.lua`:1642). 37 generated rare names reached the notes and the chat
+(`pob:Classes/Item.lua#ItemClass:UpdateRunes>"for i = 1, self.itemSocketCount"`[:1642]). 37 generated rare names reached the notes and the chat
 [RC §7]. One `find_upgrades` session fallback (`Trade search not run: …`, with no `[trade:<kind>]` prefix,
 `src/trade/renderUpgrades.ts`:59–61) was read as `no_session` and marked nine rares unavailable, though the anonymous
 searches kept working [RC §3]. D1-tree made six trade searches no notice announced and the run log couldn't record
@@ -190,7 +190,7 @@ guide's toughness sentence says `n` is under its band only "with every condition
 always under (12,100 against 20,000), a checker rule bug (`check-run.mjs`:5932); its level labels disagree (74/88/93 in
 "Survival by stage", 72/84/90 in the triggers).
 
-**The movement figure.** Both builds wore Windscream (10–20% movement speed, `Data/Uniques/boots.lua`:145–154) under a
+**The movement figure.** Both builds wore Windscream (10–20% movement speed, `pob:Data/Uniques/boots.lua#"Windscream"`[:145-154]) under a
 recorded boots exception (D-440): r1-s-2 because the user asked for it, r1-s-4 because its "Curses have no Activation
 Delay" carries the build. The record's movement figures (+11.6% to +15.4%) were PoB's for those boots; the Titan Rake
 fixture's boots hold the rule (30%, 35%, 35%).
@@ -205,15 +205,15 @@ fixture's boots hold the rule (30%, 35%, 35%).
 - **The XML is already parsed** for builds (`src/services/buildService.ts`:1–44), so a read-back is a comparison, not a
   new parser.
 - **PoB's notes** are the `<Notes>` element's plain text, with `^0`–`^9` and `^xRRGGBB` colour codes and no length
-  limit (`vendor/PathOfBuilding-PoE2/src/Classes/NotesTab.lua`:17–19, :34, :77–90); escaping `& < >` suffices
+  limit (`pob:Classes/NotesTab.lua#"local notesDesc = [[^7You"`[:17-19], `pob:Classes/NotesTab.lua#self.controls.edit`[:34], `pob:Classes/NotesTab.lua#NotesTabClass:Load>"self.lastContent"`[:77-90]); escaping `& < >` suffices
   (`src/services/buildExportService.ts`:84–86). `set_build_notes` writes them through `buildFileWriter` but never
   updates the write ledger (`src/handlers/buildHandlers.ts`:400–418).
 - **PoB's weighted search runs headless with no request.** `trade_generate_query` is pure Lua (`pob-api/API/Trade.lua`:
-  378–517). It puts a blank rare of the slot's base in the slot (`TradeQueryGenerator.lua`:782, :833–845) and tests
+  378–517). It puts a blank rare of the slot's base in the slot (`pob:Classes/TradeQueryGenerator.lua#testItemType`[:782], `pob:Classes/TradeQueryGenerator.lua#"local itemRawStr = "Rarity:"`[:833-845]) and tests
   each affix of the slot's item class (`Data/QueryMods.lua`, one range per class) alone at the middle of the class's
   range, weighing the gain in the chosen stats (default Full DPS 1, `TotalEHP` 0.5; any stat of PoB's list,
-  `data.powerStatList`, `Modules/Data.lua`:127–172, among them Spirit, mana regeneration, the attributes and movement
-  speed); weight = gain per point (:681). It orders affixes by the gain at the middle roll (`meanStatDiff`, :939–946;
+  `data.powerStatList`, `pob:Modules/Data.lua#data.powerStatList`[:127-172], among them Spirit, mana regeneration, the attributes and movement
+  speed); weight = gain per point (`pob:Classes/TradeQueryGenerator.lua#"weight = meanStatDiff / tradeModValue"`[:689]). It orders affixes by the gain at the middle roll (`meanStatDiff`, `pob:Classes/TradeQueryGenerator.lua#"-- Sort by mean Stat diff rather than weight"`[:939-946];
   `Trade.lua`:371–376), not by weight. `find_upgrades` takes the stats to weight (`sort_stats`, 0.01–1 each), required
   affixes with minimums (at most 3), a price cap, `include_non_upgrades`, `weight_corrupted_mods` and `rune_behaviour`
   (`src/server/toolSchemas.ts`:1553–1586); one call usually makes two trade searches (its description, :1548). The
@@ -224,8 +224,8 @@ fixture's boots hold the rule (30%, 35%, 35%).
   the committed fixture `tests/fixtures/trade2/fetch-ring-divine.response.json`); our parser keeps them
   (`src/trade/modLines.ts`:30, :71–84), though only `search_trade_items`' path calls it today.
 - **PoB's mod data holds every tier** (`Data/ModItem.lua`: text, range, item level, group, prefix or suffix, base
-  tags) and reproduces the run's four caps exactly (body 96, :209; helmet 73, :206; gloves 60, :205; belt mana 124,
-  :107); the affix counts are PoB's too (a rare 3 and 3, a rare jewel 2 and 2, `Classes/Item.lua`:1302–1306).
+  tags) and reproduces the run's four caps exactly (body 96, `pob:Data/ModItem.lua#LocalIncreasedEnergyShield11`[:209]; helmet 73, `pob:Data/ModItem.lua#LocalIncreasedEnergyShield8`[:206]; gloves 60, `pob:Data/ModItem.lua#LocalIncreasedEnergyShield7`[:205]; belt mana 124,
+  `pob:Data/ModItem.lua#IncreasedMana9`[:107]); the affix counts are PoB's too (a rare 3 and 3, a rare jewel 2 and 2, `pob:Classes/Item.lua#"elseif self.rarity == "RARE""`[:1302-1306]).
   `movement_tiers` already reads tiers headless (`pob-api/API/Compile.lua`:1455–1474). No tool shows a tier's item
   level today: the lookup drops it before it replies (`pob-api/API/Lookup.lua`:1623–1624).
 - **PoB's socket ceiling** (`socketLimit`: 3 on one-slot gear and one-handers, 4 on body armours and two-handers)
@@ -234,7 +234,7 @@ fixture's boots hold the rule (30%, 35%, 35%).
   its base's count.
 - **An ascendancy jewel socket compiles** below the schema: the socket list holds 17788 (`toolSchemas.ts`:28–35), the
   compiler counts `containJewelSocket` nodes (`Compile.lua`:294–296) and slots the jewel before the tree import
-  (:1615–1626), and PoB scales it by `SocketedJewelEffect` (`Modules/CalcSetup.lua`:1131–1137). Only `schema.ts`:575–578
+  (:1615–1626), and PoB scales it by `SocketedJewelEffect` (`pob:Modules/CalcSetup.lua#"local addSourceSlotNum"`[:1131-1137]). Only `schema.ts`:575–578
   refuses it.
 - **Node power has an internal exclude list** (`pick.exclude`, `NodePower.lua`:886, :939–945), used by `free` and the
   repair; the tool argument is a small change.
@@ -519,11 +519,11 @@ check alone, its other slots by `search_trade_items` with `mods` as today (`pric
   user's default).
 - **Random-roll uniques** (Morior Invictus): `search_trade_items {item_name, corrupted: <as the plan's copy>,
   min_rune_sockets: <the plan's count when above the unique's own>, mods: [<each line the figures rely on, at its
-  range's midpoint>]}`, the same depth rule. PoB's default roll is the midpoint (`Modules/Main.lua`:105), so the plan's
+  range's midpoint>]}`, the same depth rule. PoB's default roll is the midpoint (`pob:Modules/Main.lua#"self.decimalSeparator = ".""`[:104-105]), so the plan's
   text and the query agree.
 - **"Weapons by compile"** (`pricing.md`:179–183) compares specs, never listings; a listing's lines never enter a plan.
 - **Pricing calls pass `rune_behaviour: "remove"`**: the default `copy` puts the plan's runes, and sockets up to the
-  plan's count, on every listing (`Classes/ItemsTab.lua`:1761–1763).
+  plan's count, on every listing (`pob:Classes/ItemsTab.lua#"if shouldChangeAugments and"`[:1761-1763]).
 - **Notes**: a price entry's `note` records the count and the price's position, never a listing's name; fit notes go.
 - **The `-fallback` entries retire** in a revision-14 build: the dearer item is an over-budget find instead. Their
   readers keep them for older builds (`render-audit.mjs`:24–28 and :509–576, `run-log.mjs`:2460, `W1.md`:224,
@@ -584,7 +584,7 @@ V1 findings from `compile_check` (C-41), so D1-build's own compile catches them 
   "Has n Augment Sockets" line when it has one (nine `Sockets:` lines, and two "Has 4 Augment Sockets" helmet variants), else its base's count. The finding: more sockets than that
   count allows (a designed rare never counts the Exceptional +1 on the standard rungs, the user's default; a
   `Corrupted` unique counts +1), a rune line beyond the sockets, or runes on an item with no `Sockets:` line (which the
-  compiler drops today, `Item.lua`:1642).
+  compiler drops today, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"for i = 1, self.itemSocketCount"`[:1642]).
 - **`lookup_game_data`'s base mode** prints the table's count, with PoB's ceiling named as such: `Sockets: 2 (PoB's
   ceiling 4 counts Exceptional and corruption)` (today `Sockets: up to 4`, `src/handlers/lookupHandlers.ts`:308), and
   `lookups.md`:78–82 says the same.
@@ -687,7 +687,7 @@ The user's notes 10 and 12.
   design leaves out gets an `unmodelled` trade line naming it and its estimate: D1-build marks it out unmeasured in `pieces.md`
   with its estimate, and D1-tree writes the line (Crystalline Phylactery went out untold).
 - **Rares by their affixes**: D1-build titles each rare by its key affixes ("+2 spell levels, Spirit, chaos
-  resistance"); PoB shows "<title>, <base>" (`Classes/Item.lua`:1040–1041). User-facing text (the design field, trades,
+  resistance"); PoB shows "<title>, <base>" (`pob:Classes/Item.lua#"if self.baseName and"`[:1040-1041]). User-facing text (the design field, trades,
   gate answers, the guide, the notes) names a rare by its base and key affixes. The checker fails a revision-14 plan's
   rare whose title has a comma-separated part matching none of its explicit lines (a generated name).
 
@@ -706,7 +706,7 @@ The review's tree findings [RD §3]: the rebuild with repair never worked unaide
   the rung's list.
 - **The attribute repair** (C-55): after a refill (a rebuild's or a swap's) and the toughness repair, when PoB's
   `Str`, `Dex` or `Int` falls under `ReqStr`, `ReqDex` or `ReqInt` (requirements come only from items and gems,
-  `Modules/CalcSetup.lua`:1165): (1) re-point the move's added attribute nodes to the short attribute (no points, one
+  `pob:Modules/CalcSetup.lua#"t_insert(env.requirementsTableItems"`[:1165]): (1) re-point the move's added attribute nodes to the short attribute (no points, one
   measure); (2) add attribute nodes, ⌈shortfall/5⌉ points, freeing the weakest damage-per-point branches, each step one
   swap and one measure, as a toughness step is. The reply names each step. A shortfall it can't close leaves the move
   illegal in today's form (`NodePower.lua`:1159–1170: "<Attribute> would be <x>, under the <y> its gear and gems
@@ -741,7 +741,7 @@ Amends C-55, D-467, D-468, `NodePower.lua`, `D1-tree.md` ("The arguments", :55�
 The user's question on the casting slow (item 5) and the answer: "The agent should use the regular movement speed in
 its messages."
 - **Messages state PoB's regular movement figure** (`EffectiveMovementSpeedMod`, as the record has it,
-  `Modules/CalcDefence.lua`:1909); a skill's use penalty is never folded in.
+  `pob:Modules/CalcDefence.lua#output.EffectiveMovementSpeedMod`[:1909]); a skill's use penalty is never folded in.
 - **Cards stop pitching "hold it as you walk"**: the card template's "How it clears" (`card-template.md`:53–54) says
   whether the clear skill is cast standing or walking and how many casts a pack takes; a pattern entry names the
   penalty's reducers ("reduced movement speed penalty from using skills while moving", `Modules/ModParser.lua`:
@@ -763,16 +763,16 @@ The user's note 11.
   `containJewelSocket` (`schema.ts`:575–578 is the only refusal today); any other ascendancy node errs at its path.
 - **V1 `ascendancy-jewel`**: a base other than a basic jewel (Ruby, Emerald, Sapphire) in a socket whose node allows
   only a "non-Unique Basic Jewel" (PoB parses that line to nothing [RP §2]). A unique, or a jewel with a subtype, never
-  reaches V1: PoB refuses it in that socket (`Classes/ItemsTab.lua`:2289–2294), so the compile's check reports it as a
+  reaches V1: PoB refuses it in that socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2289-2294]), so the compile's check reports it as a
   defect naming D-492 and nothing compiles (folded at WU-137's merge).
 - **The bridge corrects PoB's reading of the current wording** (the user's default): PoB's tree at the pin says "100%
-  increased Effect of bonuses gained from Socketed Jewel" (`TreeData/0_5/tree.lua`:52976), which PoB parses only partly
-  (`Data/ModCache.lua`:1356; `Modules/ModParser.lua`:895–897 maps the older "Effect of the Socketed Jewel"), so the
+  increased Effect of bonuses gained from Socketed Jewel" (`pob:TreeData/0_5/tree.lua#nodes.17788.stats.2`[:52976]), which PoB parses only partly
+  (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1356]; `pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:895-897] maps the older "Effect of the Socketed Jewel"), so the
   line adds nothing. After the tree loads (inside `pob-api/bootstrap.lua`'s `dofile('HeadlessWrapper.lua')`,
-  `Modules/Main.lua`:142), the bridge sets that line's entry in `modLib.parseModCache` (`Modules/ModTools.lua`:48;
-  keyed by the exact line, `ModParser.lua`:7307–7324) to `SocketedJewelEffect INC 100` and re-processes node 17788's
-  stats and each of its switch copies (`options[*]`, the Abyssal Lich's among them, `PassiveTree.lua`:423, :546–567;
-  `PassiveSpec.lua`:1438–1442). No file in `vendor/` changes. The fix lives in one bridge file,
+  `pob:Modules/Main.lua#"self:LoadTree(latestTreeVersion"`[:142]), the bridge sets that line's entry in `modLib.parseModCache` (`pob:Modules/ModTools.lua#modLib.parseModCache`[:48];
+  keyed by the exact line, `pob:Modules/ModParser.lua#"if not cache[line] then"`[:7307-7324]) to `SocketedJewelEffect INC 100` and re-processes node 17788's
+  stats and each of its switch copies (`options[*]`, the Abyssal Lich's among them, `pob:Classes/PassiveTree.lua#PassiveTreeClass:ProcessStats`[:423], `pob:Classes/PassiveTree.lua#"-- if this node isSwitchable"`[:547-567];
+  `pob:Classes/PassiveSpec.lua#"if self.tree.nodes[id].isSwitchable"`[:1438-1442]). No file in `vendor/` changes. The fix lives in one bridge file,
   `pob-api/API/ParseFixes.lua`, each entry naming its PG id (PG-103); an engine test asserts that PoB's own parse of
   the line still leaves a remainder (so a pin upgrade that parses it fails the test, and the entry goes), and
   CLAUDE.md's pin-upgrade steps name the file. It is the first time the bridge corrects PoB's parse; it changes the
@@ -793,9 +793,9 @@ The M-26 build's finding (R-64). The compile sets PoB's `groupCount` only on the
   stays on the named source only (Full DPS and the record don't move: the record applies Count itself,
   `record.ts`:189–213).
 - **What moves**: Spirit reservation × count on skills with `SkillType.MultipleReservation` (eight skeleton summons
-  and Summon Spectre at the pin) and totems under Ancestral Bond (`Modules/CalcDefence.lua`:284–288), so V1's Spirit
+  and Summon Spectre at the pin) and totems under Ancestral Bond (`pob:Modules/CalcDefence.lua#"if activeSkill.skillTypes[SkillType.MultipleReservation"`[:284-288]), so V1's Spirit
   warning may fire on a plan that passed before (correct: the named group already reserves × count); Umbral Well's
-  per-minion buff (`CalcPerform.lua`:1318–1330); node power's `MainDamage` for a counted group that isn't the named
+  per-minion buff (`pob:Modules/CalcPerform.lua#"local count = calcs.getActiveSkillCount("`[:1318-1330]); node power's `MainDamage` for a counted group that isn't the named
   source. Finished runs aren't re-checked.
 - **AC-K76's original bullet** is restored: a pool gain under `pool_groups` within 1 point of the record's, at the
   plan's count.
@@ -828,7 +828,7 @@ Amends D-293's file clause ("on the named source's groups only", settled by the 
   listed in `data/items/item-only-skills.json` (a C-35 fact file: skills only items grant, the first Coiling Bolts, the
   user's ruling that Prism of Belief rolls only gem skills). A skill some unique grants that is also a gem (Spark,
   Herald of Ash) stays. PoB's generator already leaves out a skill its data marks `fromItem` (Volatile Dead,
-  `Data/Skills/act_int.lua`:22337; `Data/Uniques/Special/Generated.lua`:85), though the game has its gem (folded at
+  `pob:Data/Skills/act_int.lua#skills.VolatileDeadPlayer.fromItem`[:22337]; `pob:Data/Uniques/Special/Generated.lua#"if not gemData.tags.support"`[:85]), though the game has its gem (folded at
   WU-139's merge). PG-105.
 
 Amends C-14, C-37, D-449, D-365, `check-run.mjs`, `D1-finish.md`:276–278, `pricing.md`'s outcome table (:207–225),
@@ -839,9 +839,9 @@ Amends C-14, C-37, D-449, D-365, `check-run.mjs`, `D1-finish.md`:276–278, `pri
 - **`docs/build-guide/pob-gaps.md`** gains a section "Found in amendment 14 (2026-11-02)": PG-103, Crystalline
   Phylactery's current wording is parsed only partly (corrected in our bridge, §18); PG-104, Event Horizon's cost line
   "Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill" is parsed partly and dropped
-  (`Data/ModCache.lua`:6137) while its chaos damage counts (handled by the exclude list or a custom modifier with its
+  (`pob:Data/ModCache.lua#"c["Lose 3% of maximum"`[:6137]) while its chaos damage counts (handled by the exclude list or a custom modifier with its
   reason); PG-105, Prism of Belief's generated list holds skills only items grant
-  (`Data/Uniques/Special/Generated.lua`:78–104; filtered in the lookup, §20). Each in the file's skeleton.
+  (`pob:Data/Uniques/Special/Generated.lua#"local excludedGems ="`[:79-104]; filtered in the lookup, §20). Each in the file's skeleton.
 - **At integration** the coordinator writes V1's new rows (`affix-cap`, `sockets`, `ascendancy-jewel`) into
   `02-plan-compiler.md`, HG-32 to HG-36 into the spine's §6.3 (written with this amendment), the HG-12 grant (written
   at approval), HG-22 marked settled (§14), D-293's note and C-53's.
@@ -953,7 +953,7 @@ user; the units that wait on it wait.
   with two and `Corrupted` isn't; a `Rune:` line on an item with no `Sockets:` line, and three rune lines on two
   sockets, are findings. V1 `ascendancy-jewel`: a rare Diamond in 17788 is a finding, a Ruby isn't; a unique jewel in
   17788 is the compile check's defect naming D-492 and nothing compiles, since PoB refuses it there
-  (`Classes/ItemsTab.lua`:2289–2294; folded at WU-137's merge).
+  (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2289-2294]; folded at WU-137's merge).
 - **AC-P94 (WU-137).** A fixture whose clear skill has no radius and chains (Arc) records `clearSpeed` with `noArea`,
   `chains` and `projectiles` equal to PoB's `ChainMax` and `ProjectileCount`; a skill with a radius has neither.
 - **AC-K83 (WU-138).** In-process MCP with a temp builds folder and a hand-written record and XML, the same server (and

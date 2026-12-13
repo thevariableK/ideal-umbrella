@@ -346,7 +346,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
     },
     {
       // D-383: PoB unlocks a node with an unlock constraint only while every node it names is allocated
-      // (PassiveSpec.lua:1248-1251); The Unseen Path is the Oracle's, so a Titan never unlocks this node.
+      // (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildPathFromNode>"if node.unlockConstraint"`[:1248-1251]); The Unseen Path is the Oracle's, so a Titan never unlocks this node.
       name: 'an Oracle-only node in a Titan plan',
       edit: (p) => p.stages[1].tree.nodes.push(22133),
       expect: [

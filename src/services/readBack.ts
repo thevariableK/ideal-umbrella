@@ -4,7 +4,7 @@
  *
  * - **Loadouts** are matched by the titles the compiler wrote (R-77): each tree spec titled `<name> {<ids>}` is a
  *   loadout per id, `<name> {<id>}`, with the item, skill and config set whose own `{…}` tag names that id (the only set
- *   of a kind when there is one), as PoB's `SyncLoadouts` (`Modules/Build.lua`:617–722) pairs them; a spec with no tag is
+ *   of a kind when there is one), as PoB's `SyncLoadouts` (`pob:Modules/Build.lua#buildMode:SyncLoadouts`[:617-722]) pairs them; a spec with no tag is
  *   a loadout of its own title, its sets those of the same title. A loadout in only one file, or one whose sets one file
  *   lacks, is listed in `unmatched`, never compared.
  * - **Per matched loadout:** items by slot (each line removed or added, as a multiset of the item text's lines, so a
@@ -52,7 +52,7 @@ export interface PobSet {
 export interface PobItemSet extends PobSet {
   /** Slot name → item id, for the slots that hold an item. */
   slots: Map<string, string>;
-  /** D-517: the set's `useSecondWeaponSet`, true only for "true", as PoB reads it (`Classes/ItemsTab.lua`:1153). */
+  /** D-517: the set's `useSecondWeaponSet`, true only for "true", as PoB reads it (`pob:Classes/ItemsTab.lua#itemSet.useSecondWeaponSet`[:1153]). */
   useSecondWeaponSet: boolean;
   /** D-517: slot name → its `active` flag (a flask's or charm's activation), for the slots that hold an item. */
   active: Map<string, boolean>;
@@ -284,7 +284,7 @@ export function parsePobXml(xml: string): PobFile {
           ...(importNode.exportParty !== undefined ? { exportParty: str(importNode.exportParty) } : {}),
         };
   // The party tab is filled when it holds an `<ImportedBuffs>` (what PoB's load reads, `Classes/PartyTab.lua`); an
-  // `<ExportedBuffs>` is the build's own buff export, which PoB's load ignores (:538–550, commented out).
+  // `<ExportedBuffs>` is the build's own buff export, which PoB's load ignores (`pob:Classes/PartyTab.lua#"elseif node.elem == "ExportedBuffs""`[:538-550], commented out).
   const partyFilled = child(root, 'Party')?.ImportedBuffs !== undefined;
   const active = {
     spec: str(child(root, 'Tree')?.activeSpec),

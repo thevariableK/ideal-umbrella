@@ -1275,11 +1275,11 @@ export function stageParams(
 /**
  * The fields the measures read per skill beside C-45's (D-353): the clear skill's area, or its minion's (D-378). WU-111
  * (amendment 11 §5, §9b; D-437, D-447): PoB's `CastRate` (a spell's rate before its cooldown caps it,
- * `CalcOffence.lua`:2843-2863) and `Cooldown` where PoB sets them, since a cooldown skill's `Speed` is capped by its
+ * `pob:Modules/CalcOffence.lua#"output.Speed = 1 / ("`[:2840-2863]) and `Cooldown` where PoB sets them, since a cooldown skill's `Speed` is capped by its
  * cooldown and its `Time` is `1 / Speed` after the cap; and the named source's `CullPercent` and `CullMultiplier`
- * (`CalcOffence.lua`:3903-3911), which `measures.cull` and the culled map figure read. WU-137 (amendment 14 §17, D-491): a
- * clear skill with no area's chains and projectiles, PoB's `ChainMax` and `ProjectileCount` (`CalcOffence.lua`:1279,
- * :968), and a minion's (D-378), which `measures.clearSpeed` reads.
+ * (`pob:Modules/CalcOffence.lua#"local criticalCull ="`[:3903-3911]), which `measures.cull` and the culled map figure read. WU-137 (amendment 14 §17, D-491): a
+ * clear skill with no area's chains and projectiles, PoB's `ChainMax` and `ProjectileCount` (`pob:Modules/CalcOffence.lua#"output.ChainMax = (skillModList:Sum("`[:1279],
+ * `pob:Modules/CalcOffence.lua#additionalProjectiles`[:968]), and a minion's (D-378), which `measures.clearSpeed` reads.
  */
 export const MEASURE_FIELDS: readonly string[] = [
   'AreaOfEffectRadiusMetres',

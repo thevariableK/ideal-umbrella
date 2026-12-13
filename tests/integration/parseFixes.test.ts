@@ -3,7 +3,7 @@
  * Phylactery.
  *
  * PoB's tree at the pin gives node 17788 (the Lich's jewel socket, and its Abyssal Lich copy) the line "100% increased
- * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`Data/ModCache.lua`:1356), so a jewel
+ * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1356]), so a jewel
  * there counts once. `pob-api/API/ParseFixes.lua`, applied by `bootstrap.lua`, sets the line's parse-cache entry to
  * `SocketedJewelEffect INC 100` and re-processes the node and its switch copies.
  *
@@ -11,7 +11,7 @@
  * (`tests/fixtures/plans/m27-wu139/`) are written from the pinned game data: a level-90 Witch, Lich or Abyssal Lich,
  * with the Lich path to 17788 (58751, 17788) and the Witch's path to the nearest main-tree jewel socket (61419) both
  * allocated, as PoB's own pathing finds them, and one Ruby with a line of its mod pool, "20% increased Armour"
- * (JewelArmour, `Data/ModJewel.lua`:10), in 17788 or in 61419. Only the Ruby moves between the two files of an
+ * (JewelArmour, `pob:Data/ModJewel.lua#JewelArmour`[:10]), in 17788 or in 61419. Only the Ruby moves between the two files of an
  * ascendancy, so the difference is the socket's.
  *
  * AC-B5's golden values hold with the fix applied: `tests/integration/golden.test.ts` runs on the same bootstrap.
@@ -168,7 +168,7 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
           }
           off = { cached, parsed, rubies };
 
-          // The fix's mod is what PoB's parser gives the older wording it does read (ModParser.lua:895-897).
+          // The fix's mod is what PoB's parser gives the older wording it does read (`pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:895-897]).
           const older = await evalLua<Parse>(
             `local list, extra = require('API.ParseFixes').pob_parse('100% increased Effect of the Socketed Jewel') return { list = list, extra = extra }`,
           );

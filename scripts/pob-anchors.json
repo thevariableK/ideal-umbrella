@@ -1,5 +1,5 @@
 {
-  "about": "The two lists of D-532 (C-70, amendment 17 §9), by repository path: a path, a folder ending in /, * within a segment, ** across segments. Maintained files cite PoB by anchor, checked by scripts/pob-anchors.mjs check; history files carry the stamp in their first five lines and are no longer checked. Any other file that cites PoB must carry the stamp. Outside: not scanned, each with its reason.",
+  "about": "The two lists of D-532 (C-70, amendment 17 §9), by repository path: a path, a folder ending in /, * within a segment, ** across segments. Maintained files cite PoB by anchor, checked by scripts/pob-anchors.mjs check; history files carry the stamp in their first five lines and are no longer checked. Any other file that cites PoB must carry the stamp. Outside: not scanned, each with its reason. Examples: a `file:line` text a maintained file shows as an example of a run's own cite form, not a cite of ours, by path and text.",
   "stamp": "Read at PoB2 <tag> (<commit>); its PoB citations are not maintained.",
   "stampedWith": { "tag": "v0.23.1", "commit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41" },
   "maintained": [
@@ -56,6 +56,10 @@
     "docs/build-guide/reference-builds.md",
     "docs/stabilization/recon.md",
     "docs/stabilization/formalization-gaps.md"
+  ],
+  "examples": [
+    { "path": "skills/build-guide/references/stages/R1a.md", "text": "Modules/CalcOffence.lua:1234", "why": "the form a researcher's run output cites PoB in, shown as an example; not a cite of ours" },
+    { "path": "skills/game-knowledge/references/lookups.md", "text": "Modules/CalcOffence.lua:1234", "why": "the same example, in game knowledge's lookups" }
   ],
   "outside": [
     { "path": "tests/fixtures/", "why": "copies of run outputs, plans and corpus captures, kept as captured; JSON can't carry a stamp line, and the fixtures for this script's own failures live here" }

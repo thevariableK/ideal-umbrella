@@ -77,7 +77,7 @@ export const GENERATE_TIMEOUT_MS = 60_000;
  * gap between searches is waited inside the call).
  */
 export const SEARCH_MAX_WAIT_MS = 60_000;
-/** PoB's `maxRecursion` (`TradeQueryRequests.lua:111`): at most 5 searches per call. */
+/** PoB's `maxRecursion` (`pob:Classes/TradeQueryRequests.lua#"local maxRecursion = 5"`[:112]): at most 5 searches per call. */
 export const MAX_SEARCHES = 5;
 /** trade2 caps `total` at this many matches. */
 export const RESULT_CAP = 10_000;

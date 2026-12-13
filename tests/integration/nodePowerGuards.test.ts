@@ -6,7 +6,7 @@
  * - the golden build (`grenadator.xml`), whose Strength (119) sits 3 over its gear and gems' 116, so freeing one Strength
  *   attribute node (+5) leaves it under;
  * - two Sorceress trees built with `lua_new_build` and `set_tree` (§19: not through the compiler, which WU-128 teaches the
- *   start), with Split Personality (`Data/Uniques/jewel.lua`:66-82, its Warrior line) socketed: (A) the class-side path to
+ *   start), with Split Personality (`pob:Data/Uniques/jewel.lua#"Split Personality"`[:66-82], its Warrior line) socketed: (A) the class-side path to
  *   the Jewel Socket 61419 (44871 … 46819), three dead ends off it (15618, 53975, 21560) and a tree from the Warrior's
  *   start 47175 (Melee Damage 3936 and 46325); (B) only the path from the Warrior's start to the Jewel Socket 26725
  *   (38646 … 57703), the jewel in it, so the socket is reached only through the start it opens.
@@ -34,7 +34,7 @@ import { testOp } from '../helpers/testOps';
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const ENGINE_TIMEOUT = 600_000;
 
-/** Split Personality's Warrior variant (`Data/Uniques/jewel.lua`:79), as an item's text. */
+/** Split Personality's Warrior variant (`pob:Data/Uniques/jewel.lua#"{variant:6}Can Allocate"`[:79]), as an item's text. */
 const SPLIT_PERSONALITY = "Rarity: Unique\nSplit Personality\nRuby\nCan Allocate Passive Skills from the Warrior's starting point\nCorrupted";
 /** The Warrior's (and the Marauder's) start (`tree.classStartNodeNameMap.Warrior`). */
 const WARRIOR_START = 47175;
@@ -198,7 +198,7 @@ engineDescribe('WU-127: node power\'s pace judge, attribute guard and Split Pers
       async () => {
         const all = [...A_CLASS_PATH, ...A_DEAD_ENDS, ...A_WARRIOR_TREE];
         const a = await fixture(A_SOCKET, all);
-        // PoB allocates the Warrior-side tree through the start the jewel opens (Classes/PassiveSpec.lua:1403-1412).
+        // PoB allocates the Warrior-side tree through the start the jewel opens (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412]).
         for (const id of all) expect({ id, allocated: a.alloc.includes(id) }).toEqual({ id, allocated: true });
         expect(a.shape.jewelStarts).toEqual([{ socket: A_SOCKET, start: WARRIOR_START }]);
         expect(counts(a.shape.startCounts)).toEqual({ class: 1, [`jewel:${WARRIOR_START}`]: 1 });

@@ -790,7 +790,7 @@ function sessionName(runFolder, build) {
 /**
  * PoB's item text, read as the rules need it (D-471, D-472): `rarity` (upper case), `name` (the line after the rarity),
  * its lines trimmed, `corrupted` (a `Corrupted` or `Twice Corrupted` line), and `enchants`, its `{enchant}` lines but the
- * amulet anoint's `Allocates <notable>`: a designed corruption's outcome (`Classes/ItemsTab.lua`:2767).
+ * amulet anoint's `Allocates <notable>`: a designed corruption's outcome (`pob:Classes/ItemsTab.lua#"-- currently enchants"`[:2767]).
  */
 export function itemOf(textOrNull) {
   const lines = String(textOrNull ?? '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== '');

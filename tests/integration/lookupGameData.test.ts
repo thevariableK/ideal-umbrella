@@ -1895,7 +1895,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // PoB's own list at the pin, before the filter.
       const pob = await pobQuery<{ variants: string[]; selected: string; raw: string }>('unique_variants', { title: 'Prism of Belief' });
       for (const name of ['Coiling Bolts', 'Spark', 'Herald of Ash', 'Arc']) expect({ name, inPob: pob.variants.includes(name) }).toEqual({ name, inPob: true });
-      // Volatile Dead's skill is marked as an item's (Data/Skills/act_int.lua:22337), so PoB's generator never lists it.
+      // Volatile Dead's skill is marked as an item's (`pob:Data/Skills/act_int.lua#skills.VolatileDeadPlayer.fromItem`[:22337]), so PoB's generator never lists it.
       expect(pob.variants).not.toContain('Volatile Dead');
 
       const found = blocks(await okTool({ mode: 'unique', query: 'Prism of Belief' })).map(parseUnique);

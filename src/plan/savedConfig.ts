@@ -2,7 +2,7 @@
  * The config values a PoB save drops, put back (D-248, D-212).
  *
  * PoB's `ConfigTab:Save` writes a config set's input only when it differs from `GetDefaultState`, which
- * reads the *active* config set's placeholder (pin `Classes/ConfigTab.lua:712-715, 741-742`), not the
+ * reads the *active* config set's placeholder (pin `pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:712-715], `pob:Classes/ConfigTab.lua#"for k, v in pairs(configSet.input"`[:741-742]), not the
  * placeholder of the set being saved. So a stage whose explicit value equals the saved stage's placeholder
  * (or a default) loses it in the file, and on reload PoB applies that stage's own placeholder instead:
  * the loadout no longer reproduces its record. The compiler therefore puts every listed option the save

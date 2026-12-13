@@ -5,7 +5,7 @@
  * overstates. In process and engine-required.
  *
  * PG-74: PoB gives an item-granted skill's group (one with a `source`) the supports of every group processed in the same
- * slot, " Swap" stripped (`Modules/CalcSetup.lua:1727-1732`, `:1913-1928`); the game doesn't.
+ * slot, " Swap" stripped (`pob:Modules/CalcSetup.lua#"-- Process support gems"`[:1726-1732], `pob:Modules/CalcSetup.lua#"-- if skill granted by"`[:1913-1928]); the game doesn't.
  *
  * The fixture is `tests/fixtures/plans/weapon-set-slots/plan.json`, written from the pinned game data: a Warrior / Titan at
  * level 80 (the tree of `tests/fixtures/plans/weapon-sets`' stage 1), one group of Rapid Assault and Brutality I (a

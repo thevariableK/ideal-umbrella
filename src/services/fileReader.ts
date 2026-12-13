@@ -14,7 +14,7 @@
  *   older tree is read onto the pin's newest ("newest", the nodes it lacks left out and named) or kept on its own
  *   ("keep", D-531), the plan's `versions.treeVersion` the tree read onto;
  * - items, as owned: each slot's text whole, its rolls from the text, or for an item with no `{range:` tag from its
- *   `<ModRange>` numbered as PoB's load numbers them (`Classes/ItemsTab.lua`:1108–1125); a slot the plan's slot list
+ *   `<ModRange>` numbered as PoB's load numbers them (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1111-1125]); a slot the plan's slot list
  *   lacks, and an item on a base the pin lacks (PG-110), go to `left`, the latter with a `stand_in` question;
  * - PG-111: a text on a base the pin defines more than once, with differing implicits, and no `Implicits:` line is named;
  * - legacy gems and uniques PoB says are no longer obtainable are read, owned and named (D-384);
@@ -200,7 +200,7 @@ export interface ItemRead {
 
 const stripTags = (line: string): string => line.replace(/^(?:\{[^}]*\})+/, '');
 
-/** A base name as PoB's `ParseRaw` matches it (`Classes/Item.lua`:781–818). */
+/** A base name as PoB's `ParseRaw` matches it (`pob:Classes/Item.lua#"if not self.base and"`[:781-818]). */
 function matchBase(rarity: string, name: string, baseLine: string, data: ReaderGameData): BaseInfo | null {
   const twoToned = (b: string) => (b === 'Two-Toned Boots' ? 'Two-Toned Boots (Armour/Energy Shield)' : b);
   if (rarity === 'NORMAL' || rarity === 'MAGIC') {
@@ -253,7 +253,7 @@ const NOT_MOD_LINES = new Set(['--------', 'Sanctified', 'Mirrored', 'Corrupted'
 
 /**
  * An item's text with its `<ModRange>` rolls written into it as `{range:<r>}` tags, numbered as PoB's load numbers them
- * (`Classes/ItemsTab.lua`:1108–1125): the base's flask or charm buff lines first, then the enchant lines, the implicit
+ * (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1111-1125]): the base's flask or charm buff lines first, then the enchant lines, the implicit
  * lines and the explicit lines; rune lines are skipped (PG-109's misnumbering, the load side as it is). Only a line with a
  * `(min-max)` range takes a tag; an item whose text already carries a `{range:` tag keeps its text (the rolls are there).
  */
@@ -398,7 +398,7 @@ function readGem(g: PobGem, data: ReaderGameData): GemRead {
     skillId: gem?.skillId ?? effect?.id ?? g.skillId,
     support: gem?.support ?? effect?.support ?? /^Support/.test(g.skillId),
     known: gem !== undefined || effect !== undefined,
-    // PoB: a gem with no `enabled` is on; otherwise only "true" is (`Classes/SkillsTab.lua`:342).
+    // PoB: a gem with no `enabled` is on; otherwise only "true" is (`pob:Classes/SkillsTab.lua#"if grantedEffect then"`[:342]).
     enabled: g.enabledAttr === '' ? true : g.enabledAttr === 'true',
     level: Math.max(1, int(g.level, 1)),
     quality: Math.max(0, int(g.quality, 0)),

@@ -6,7 +6,7 @@
  * - **The league folder**, `<stateDir>/league/` (C-16), where `ideal-umbrella-league-digest` makes a running league's digest and
  *   sidecar on the user's side; `guide_run {new_run}` names it (C-50), so the runner never resolves it in Bash.
  * - **The sidecar list**, read in Node because headless PoB can't list a folder (`NewFileSearch` is a stub,
- *   `HeadlessWrapper.lua`:83): every `*.overlay.json` in the committed `data/league/` and the league folder, a committed
+ *   `pob:HeadlessWrapper.lua#NewFileSearch`[:83]): every `*.overlay.json` in the committed `data/league/` and the league folder, a committed
  *   one replacing a user-side one of the same file name ("a committed digest wins", C-59). The engine child gets their
  *   absolute paths in `POB2_OVERLAY_SIDECARS` (a JSON list), which bootstrap step 5e reads (`pob-api/API/Overlay.lua`).
  *   The session compares the list (paths and modification times) before a load or a compile with the one the running

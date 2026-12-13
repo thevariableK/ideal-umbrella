@@ -3,7 +3,7 @@
  * engine-required.
  *
  * PoB v0.23.1 rebuilds a granted skill's group (a passive's or an item's) from its grant on every calculation
- * (`Modules/CalcSetup.lua:1503-1542`): a matched group's gem list is wiped back to the granted gem, and a group
+ * (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1503-1542]): a matched group's gem list is wiped back to the granted gem, and a group
  * whose gem level differs from the grant is removed for a new one. So a file that keeps supports in such a group
  * loses them on load. Every tool path that loads or imports a build file (a file load, a reload, an import from a
  * code, the session's reload of a file changed on disk, a temporary load of a file) then carries one warning line

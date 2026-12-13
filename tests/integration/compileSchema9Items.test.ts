@@ -9,10 +9,10 @@
  *   the shield once, its id in both slots, and set 2's figures equal a compile with two copies of the text. A stage with
  *   no shield on set 2 shows the shield counts there. `Weapon 1 Swap` sharing `Weapon 1` is the other pair.
  * - **Corruption** (D-471): Boneshatter at gem level 20 with `corrupt: "plus_one_level"` on `n` is calculated at 21: the
- *   record's `GemLevel` (PoB's sum of the gem's level and its `GemCorruptionLevel`, `Modules/CalcPerform.lua`:3574-3582,
- *   `Modules/CalcActiveSkill.lua`:770-772) is 21 against 20 for the same gem uncorrupted, and V1 has no `gem-availability`
+ *   record's `GemLevel` (PoB's sum of the gem's level and its `GemCorruptionLevel`, `pob:Modules/CalcPerform.lua#"if mainSkill.activeEffect"`[:3574-3582],
+ *   `pob:Modules/CalcActiveSkill.lua#"if activeSkill.activeEffect.srcInstance"`[:770-772]) is 21 against 20 for the same gem uncorrupted, and V1 has no `gem-availability`
  *   finding (it reads the written level, 20). On `m`, and on a support gem (Rage I), V1 reports `corruption`.
- * - **A unique jewel's variant** (§14, the spike): Prism of Belief (`Data/Uniques/Special/Generated.lua`:76-105, a
+ * - **A unique jewel's variant** (§14, the spike): Prism of Belief (`pob:Data/Uniques/Special/Generated.lua#"local excludedGems ="`[:79-105], a
  *   Diamond, one variant per skill gem, "+(1-3) to Level of all <skill> Skills") written with two of its variants and its
  *   `Selected Variant` line, in the socket 26725 the Warrior's tree reaches (compileSchema8's path): the selected
  *   variant's line alone applies (Boneshatter's level +3 with variant 1, unchanged with variant 2).

@@ -3,7 +3,7 @@
  * stage inputs. The engine bullets (PoB's parse of the boots, the record's travel skill) are
  * `tests/integration/compileMovementTier.test.ts`.
  *
- * - The tiers are the game data's (`vendor/…/Data/ModItem.lua`:450–455, boots only): 10% (item level 1), 15% (16), 20%
+ * - The tiers are the game data's (`pob:Data/ModItem.lua#"["MovementVelocity1""`[:450-455], boots only): 10% (item level 1), 15% (16), 20%
  *   (33), 25% (46), 30% (65), 35% (82), read here from the pinned file, as `compile_check` reads them from PoB.
  * - Entering maps needs 30%, budget and non-budget 35%; a campaign stage the highest tier its area level allows.
  * - `movement-tier` fires on `b` and `n` boots with 30% and not with 35%; on `m` boots with 25% and not with 30%; on a

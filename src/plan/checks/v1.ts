@@ -8,7 +8,7 @@
  *
  * | Code | Finding when |
  * |---|---|
- * | `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, Build.lua:1029) exceeds (level − 1) + the quests' passive points up to `progress` + `ExtraPoints`; at the last progress key the Martyr point is allowed, with a note |
+ * | `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, `pob:Modules/Build.lua#"local normalPassives = PointsUsed"`[:1029]) exceeds (level − 1) + the quests' passive points up to `progress` + `ExtraPoints`; at the last progress key the Martyr point is allowed, with a note |
  * | `weapon-set-points` | `ws1` or `ws2` exceeds the quests' weapon-set points up to `progress` + `PassivePointsToWeaponSetPoints` |
  * | `ascendancy-points` | `AscUsed` exceeds the points of the trials available at `progress`; on a variant stage also `AscUsed` > `ascendancyPoints`, or `ascendancyPoints` > those points (D-193) |
  * | `gem-availability` | a skill gem's tier or level exceeds the highest uncut skill-gem level available at `progress`, or a support gem's tier the highest uncut support level; a Spirit gem (at one of C1's Spirit tiers) gets a note (A-31) |
@@ -58,23 +58,23 @@ import type { PlanReferenceData, ResolvedFact } from '../referenceData.js';
 import { isTemporaryStage, PLAN_VARIANTS, RESPEC_UNTIL, type PlanVariant, type Stage } from '../schema.js';
 import { C1, FactReader, type Trial } from './facts.js';
 
-/** PoB's informational warning (Build.lua:1051-1055): unspent weapon set 2 points are no defect. */
+/** PoB's informational warning (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1051-1055]): unspent weapon set 2 points are no defect. */
 export const INFORMATIONAL_WARNING = /^You have \d+ Weapon set 2 passives available$/;
 
 /**
- * PoB's cap on regular points (Build.lua:1007, 1030): 99 + every quest's points + ExtraPoints. It doesn't
+ * PoB's cap on regular points (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1007], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1030]): 99 + every quest's points + ExtraPoints. It doesn't
  * know the Martyr point, so a stage that spends it (A-29, a note) also gets this line, which is then no
  * defect: it is filtered with the informational line.
  */
 export const TOO_MANY_PASSIVES_WARNING = /^You have too many passive points allocated$/;
 
-/** PoB's Spirit warning (Modules/BuildDisplayStats.lua:140): unreserved Spirit below 0. */
+/** PoB's Spirit warning (`pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:140]): unreserved Spirit below 0. */
 export const SPIRIT_WARNING = 'Your unreserved Spirit is negative';
 
 /**
- * D-428: PoB's warning past its skill slots (Modules/Build.lua:2222). CalcPerform.lua:3604-3609 compares the enabled
- * groups that no item or passive grants (Classes/SkillsTab.lua:1570-1608) with `SkillSlots`: 9 (CalcSetup.lua:728) plus
- * one per "Grants 1 additional Skill Slot" (ModCache.lua:5697), the Unset Ring's implicit (Data/Bases/ring.lua:85).
+ * D-428: PoB's warning past its skill slots (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2222]). `pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount""`[:3604-3609] compares the enabled
+ * groups that no item or passive grants (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1570-1608]) with `SkillSlots`: 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:728]) plus
+ * one per "Grants 1 additional Skill Slot" (`pob:Data/ModCache.lua#"c["Grants 1 additional"`[:5697]), the Unset Ring's implicit (`pob:Data/Bases/ring.lua#"implicit = "Grants 1"`[:85]).
  * Captures PoB's allowed count and the stage's.
  */
 export const SKILL_SLOTS_WARNING =
@@ -530,7 +530,7 @@ function checkWarnings(checks: StageChecks, martyrSpent: boolean, findings: Find
  * D-426: V1's Spirit check on weapon set 2. PoB's warning lines come from the stage's own measure, on the set it is
  * measured with (set 1 unless `items.useSecondWeaponSet`); set 2's Spirit can differ (a sceptre, passives tagged to a
  * set). So on a stage measured on set 1 with a set-2 measure, PoB's own rule (`SpiritUnreserved` below 0,
- * Modules/BuildDisplayStats.lua:140) is applied to that measure, and a negative one is a `pob-warning` finding naming
+ * `pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:140]) is applied to that measure, and a negative one is a `pob-warning` finding naming
  * the set, its line kept with PoB's.
  */
 export function checkSetTwoSpirit(
@@ -893,8 +893,8 @@ export type WeaponGrants = Readonly<Record<string, readonly string[]>>;
 
 /**
  * WU-102 (D-426, PG-74): the weapon slot a group on weapon set `set` is socketed in. Both of a set's slots are tied to
- * it (PoB enables a group in either only while that set is active, Modules/CalcSetup.lua:1728-1729), but PoB gives a
- * skill an item grants the supports of every group in its slot, " Swap" stripped (CalcSetup.lua:1727-1732, :1913-1928),
+ * it (PoB enables a group in either only while that set is active, `pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]), but PoB gives a
+ * skill an item grants the supports of every group in its slot, " Swap" stripped (`pob:Modules/CalcSetup.lua#"-- Process support gems"`[:1726-1732], `pob:Modules/CalcSetup.lua#"-- if skill granted by"`[:1913-1928]),
  * which the game doesn't. So the pick is the set's main hand when its item grants no skill, else its off-hand when that
  * one's grants none (an empty slot grants none: a two-hander's set), else the main hand (`weapon-skill-supports`).
  */
@@ -910,7 +910,7 @@ export function groupWeaponSlot(set: 1 | 2, grants: WeaponGrants): string {
  * `weapon-skill-supports` (WU-102, PG-74). A group on a weapon set whose two slots both hold an item that grants a skill
  * (a spear and a shield) is socketed in the main hand (`groupWeaponSlot`), and PoB then gives the main hand's granted
  * skill the group's supports, which the game doesn't: PoB overstates that skill's figure. Only an enabled group or the
- * main group (PoB applies no other group's supports, CalcSetup.lua:1731) with an enabled support gem; one finding per
+ * main group (PoB applies no other group's supports, `pob:Modules/CalcSetup.lua#"-- if group is main skill"`[:1730-1731]) with an enabled support gem; one finding per
  * group, naming the granted skills and the supports.
  */
 export function checkWeaponSkillSupports(
@@ -1552,7 +1552,7 @@ export function socketFactOf(item: Pick<StageItem, 'baseName' | 'baseType' | 'ha
  * `Corrupted` unique (`sockets.corruption-extra`; §11 counts it for a unique only: a rare is never corrupted, the user's
  * rule, so a corrupted rare's extra socket is a finding). The Exceptional +1 is never counted: a designed rare is written
  * without it on the standard rungs (the user's default). More sockets than that, a `Rune:` line beyond the sockets, or a rune on an
- * item with no `Sockets:` line (which the compile drops, `Classes/Item.lua`:1642) is a finding naming the item, the count
+ * item with no `Sockets:` line (which the compile drops, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"for i = 1, self.itemSocketCount"`[:1642]) is a finding naming the item, the count
  * and the limit. An item the table doesn't count (a jewel, flask or charm) is skipped, and (D-519) an owned item.
  * `data.path` is the item's text.
  */

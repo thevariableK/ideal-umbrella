@@ -2,35 +2,35 @@
  * AC-W137's engine rows (WU-154, amendment 16 §8, D-512, PG-114; engine, Lua-direct): a granted skill's quality from its
  * wand, staff or sceptre, and PG-115's check.
  *
- * PoB makes a granted skill's group with quality 0 and never gives it one (`Modules/CalcSetup.lua`:1525-1530); a group a
+ * PoB makes a granted skill's group with quality 0 and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:1525-1530]); a group a
  * file saved keeps its saved value. The game's rule (the user, 2026-11-08): a granted skill gains base quality only on a
  * wand, a staff or a sceptre, and it is the item's own quality; a quarterstaff (PoB's Staff base with subType "Warstaff",
- * `Data/Bases/staff.lua`:162-164) passes none, and a skill another item grants has no quality of its own.
+ * `pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]) passes none, and a skill another item grants has no quality of its own.
  * `pob-api/API/Patches.lua`'s PG-114 entry wraps `SkillsTabClass:ProcessSocketGroup`, which the calculation setup calls on
- * every granted group (`CalcSetup.lua`:1542), to give such a group its item's quality.
+ * every granted group (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:1539-1542]), to give such a group its item's quality.
  *
  * The fixtures (`tests/fixtures/builds/pg114-*.xml`) are written from the pinned game data: a level-90 Witch holding one
  * quality 20 weapon in Weapon 1, each with its base's `Grants Skill:` implicit written out (`Data/Bases/*.lua`):
- * - `pg114-sceptre.xml`: a Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`Data/Bases/sceptre.lua`:65-73; the
+ * - `pg114-sceptre.xml`: a Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:53-73]; the
  *   `Implicits:` line written, PG-111). Purity of Ice gives +41% Cold Resistance at level 20 and +0.4% per 1% quality
- *   (`Data/Skills/act_int.lua`:16246, :16334), so quality 20 gives 8 points more; the Witch's cold resistance stays under
+ *   (`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16246], `pob:Data/Skills/act_int.lua#skills.PurityOfIcePlayer.statSets.1.levels.20`[:16334]), so quality 20 gives 8 points more; the Witch's cold resistance stays under
  *   its cap (PoB's -50% penalty by default);
  * - `pg114-sceptre-saved.xml`: the same, with the granted group saved at quality 0, as a file saved after an import holds
- *   it (the importer starts every gem at 0, `Classes/ImportTab.lua`:990, :1053-1054; PoB then saves its own group);
+ *   it (the importer starts every gem at 0, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:990], `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1053-1054]; PoB then saves its own group);
  * - `pg114-wand.xml`: a rare Withered Wand, "Grants Skill: Level 20 Chaos Bolt" (`Data/Bases/wand.lua`), with the wand
  *   suffix "+2 to Level of all Spell Skills" (`Data/ModItem.lua`'s GlobalSpellGemsLevelWeapon2);
- * - `pg114-staff.xml`: an Ashen Staff, "Grants Skill: Level 20 Firebolt" (`Data/Bases/staff.lua`:5-12);
+ * - `pg114-staff.xml`: an Ashen Staff, "Grants Skill: Level 20 Firebolt" (`pob:Data/Bases/staff.lua#"itemBases["Ashen Staff""`[:5-12]);
  * - `pg114-quarterstaff.xml`: a rare Long Quarterstaff with "Grants Skill: Level 20 Firebolt" written by hand: no
  *   quarterstaff base or unique in the pinned data grants a skill, so the line is the test's, to show the subtype's rule;
- * - `pg114-spear.xml`: a Hardwood Spear, whose base grants Spear Throw (`Data/Bases/spear.lua`:5-13): another base.
+ * - `pg114-spear.xml`: a Hardwood Spear, whose base grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]): another base.
  *
  * PG-115 (§8): PoB applies skill level and quality modifiers (`GemProperty`) to an active skill only when it has a gem
- * (`applyGemMods`, `CalcSetup.lua`:1892-1895), so an item-only granted skill would miss them. The check runs on the
+ * (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:1890-1895]), so an item-only granted skill would miss them. The check runs on the
  * fixture wand: PoB gives its Chaos Bolt the wand's +2 levels and a quality modifier, because the granted gem has PoB's
  * gem data. Every `Grants Skill:` line resolves through ModParser's name lookup, built from the gems
- * (`Modules/ModParser.lua`:2170-2186), so at the pin every skill a `Grants Skill:` line grants has a gem; PG-115
+ * (`pob:Modules/ModParser.lua#"for id in pairs(data.gems"`[:2170-2186]), so at the pin every skill a `Grants Skill:` line grants has a gem; PG-115
  * doesn't hold for those, and `docs/build-guide/pob-gaps.md` doesn't record it. A skill PoB grants through another line
- * may have none: Bloodbarrier (`Data/Skills/other.lua`:21065, granted at `ModParser.lua`:3642 without the lookup) has
+ * may have none: Bloodbarrier (`pob:Data/Skills/other.lua#skills.BloodbarrierPlayer`[:21065], granted at `pob:Modules/ModParser.lua#"mod("ExtraSkill", "LIST", { skillId = "BloodbarrierPlayer""`[:3642] without the lookup) has
  * no gem, but it has one level and no quality stats, so no figure changes.
  */
 import fs from 'fs';
@@ -172,7 +172,7 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
         '<ConfigSet id="1" title="Default">\n\t\t\t<Input name="customMods" string="+5% to Quality of all Skills"/>\n\t\t</ConfigSet>',
       );
       expect(granted(await measure('pg114-wand-quality.xml', withQuality)).skill).toEqual({ name: 'Chaos Bolt', level: 22, quality: 25, fromItem: true });
-      // Why: the granted gem has PoB's gem data, which applyGemMods needs (CalcSetup.lua:1892-1895).
+      // Why: the granted gem has PoB's gem data, which applyGemMods needs (`pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:1890-1895]).
       expect(
         await evalLua<boolean>(`
           for _, g in ipairs(build.skillsTab.socketGroupList) do

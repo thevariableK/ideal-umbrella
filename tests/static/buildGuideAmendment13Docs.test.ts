@@ -147,7 +147,7 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const mapEnd = head.findIndex((l, i) => i > mapAt && /^\t\t\t\},$/.test(l));
     const mapped = head.slice(mapAt, mapEnd + 1).flatMap((l) => [...l.matchAll(/^\s*\["([^"]+)"\] = \{$/g)].map((m) => m[1]));
     expect(mapped).toEqual([THRESHOLD]);
-    // The entry's `:556-560` is that stat map, and its mod is an `ExplosionThreshold` nothing reads.
+    // The entry's `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer.statSets.1.statMap`[:556-560] is that stat map, and its mod is an `ExplosionThreshold` nothing reads.
     cited(101, ':556-560');
     expect(spec(101).from + mapAt).toBe(556);
     expect(spec(101).from + mapEnd).toBe(560);

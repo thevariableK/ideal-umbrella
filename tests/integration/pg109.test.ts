@@ -2,8 +2,8 @@
  * AC-W135 (WU-153, amendment 16 §7, D-511, PG-109; engine): rune rolls on both sides.
  *
  * PoB's save writes each line's roll twice, as the `{range:<r>}` tag on the item text's line
- * (`Classes/Item.lua`:1461-1463) and as a `<ModRange>` numbered across the enchant, rune, implicit and explicit lines
- * (`Classes/ItemsTab.lua`:1221-1245); its load walks the lines without the rune lines (:1118) and sets each
+ * (`pob:Classes/Item.lua#"local line = displayValueScalar"`[:1461-1463]) and as a `<ModRange>` numbered across the enchant, rune, implicit and explicit lines
+ * (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1221-1245]); its load walks the lines without the rune lines (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1118]) and sets each
  * `<ModRange>` roll over the text's, so on an item with rune lines every roll lands that many lines further down
  * (PG-109). The PG-109 entry of `pob-api/API/Patches.lua` wraps both sides: the save drops the `<ModRange>` copies
  * from every item, and the load drops them from every item whose text carries a `{range:` tag, so the rolls come
@@ -11,8 +11,8 @@
  *
  * The fixtures (`tests/fixtures/builds/pg109-*.xml`) are written from the pinned game data and the open-spell plan's
  * items (`tests/fixtures/plans/open-spell/r1-s-4/plan.json`), PG-109's probe case: a Witch holding the corrupted
- * Liminal Coil (`Data/Uniques/wand.lua`:57-67) with Hedgewitch Assandra's Rune of Wisdom, whose two wand lines are the
- * item's two rune lines (`Data/ModRunes.lua`:2743-2751), and the Veilpiercer ring, with no rune.
+ * Liminal Coil (`pob:Data/Uniques/wand.lua#"Liminal Coil"`[:57-67]) with Hedgewitch Assandra's Rune of Wisdom, whose two wand lines are the
+ * item's two rune lines (`pob:Data/ModRunes.lua#"["Hedgewitch Assandra's"`[:2743-2751]), and the Veilpiercer ring, with no rune.
  * `pg109-rune-wand.xml` writes both items' rolls as `{range:}` tags, as a plan does; `pg109-pob-copies.xml` holds the
  * wand as PoB's own save writes it (the text with its tags and the eight misnumbered `<ModRange>` copies) and the ring
  * as an older PoB writes one, its rolls only in `<ModRange>` and none at the 0.5 a bare range defaults to. Every roll

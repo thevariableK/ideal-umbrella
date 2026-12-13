@@ -786,7 +786,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const parsed = replySchemas.compile_check!.safeParse(checked);
       expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
       expect(checked.result.defects).toEqual([`stage 1: ${at}: active skill 3 is outside group 1's 1 active skills`]);
-      // Data/ModItem.lua:450-455, the MovementVelocity mods boots roll.
+      // `pob:Data/ModItem.lua#"["MovementVelocity1""`[:450-455], the MovementVelocity mods boots roll.
       expect(checked.result.movementTiers).toEqual([
         { value: 10, itemLevel: 1 },
         { value: 15, itemLevel: 16 },

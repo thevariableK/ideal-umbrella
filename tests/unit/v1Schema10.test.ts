@@ -1,8 +1,8 @@
 /**
  * WU-137 (amendment 14 §11, §18; D-485, D-492): V1's `affix-cap`, `sockets` and `ascendancy-jewel` over hand-made
  * `compile_stage` checks, the units behind the engine rows of `tests/integration/compileSchema10Checks.test.ts` (AC-P92,
- * AC-P93). The groups and tiers here are copied from the pinned `Data/ModItem.lua` (LocalEnergyShield 1–11, :199-209;
- * LocalIncreasedEnergyShieldAndBase 1–6, :402-407; BaseSpirit; IncreasedLife), the shape `compile_stage` gives them.
+ * AC-P93). The groups and tiers here are copied from the pinned `Data/ModItem.lua` (LocalEnergyShield 1–11, `pob:Data/ModItem.lua#"["LocalIncreasedEnergyShield1""`[:199-209];
+ * LocalIncreasedEnergyShieldAndBase 1–6, `pob:Data/ModItem.lua#"["LocalIncreasedEnergyShieldAndBase1""`[:402-407]; BaseSpirit; IncreasedLife), the shape `compile_stage` gives them.
  */
 import path from 'path';
 import { describe, expect, it } from '@jest/globals';
@@ -30,10 +30,10 @@ const FLAT_ES = '+# to maximum Energy Shield';
 const PCT_ES = '#% increased Energy Shield';
 /** A group's tiers as compile_stage gives them: item level, top roll and the lines that tier's mod writes. */
 const tiers = (writes: string[], rows: number[][]) => rows.map(([level, max]) => ({ level, max: [max], writes }));
-/** LocalEnergyShield's tiers on an intelligence body armour (Data/ModItem.lua:199-209): item level and top roll. */
+/** LocalEnergyShield's tiers on an intelligence body armour (`pob:Data/ModItem.lua#"["LocalIncreasedEnergyShield1""`[:199-209]): item level and top roll. */
 const BODY_ES = { key: 'Prefix:LocalEnergyShield', type: 'Prefix' as const, group: 'LocalEnergyShield', tiers: tiers([FLAT_ES], [[1, 17], [8, 24], [16, 30], [25, 35], [33, 41], [46, 47], [54, 60], [60, 73], [65, 80], [70, 90], [79, 96]]) };
 /**
- * LocalIncreasedEnergyShieldAndBase (Data/ModItem.lua:402-407), a hybrid prefix that writes both lines: its flat part under
+ * LocalIncreasedEnergyShieldAndBase (`pob:Data/ModItem.lua#"["LocalIncreasedEnergyShieldAndBase1""`[:402-407]), a hybrid prefix that writes both lines: its flat part under
  * the flat line, its % part under the % line (the group's tiers as compile_stage gives them for each line).
  */
 const HYBRID_FLAT = { key: 'Prefix:LocalIncreasedEnergyShieldAndBase', type: 'Prefix' as const, group: 'LocalIncreasedEnergyShieldAndBase', tiers: tiers([FLAT_ES, PCT_ES], [[8, 7], [16, 13], [33, 16], [46, 20], [60, 25], [78, 30]]) };

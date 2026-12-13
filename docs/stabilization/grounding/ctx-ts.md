@@ -528,9 +528,9 @@ The Lua side also registers `version` (`Handlers.lua:74`), which has **no TS met
   - One test uses `fs.mkdtemp(os.tmpdir()/pob-test-)` (`buildService.test.ts:13`).
 - **The integration test starts the engine and decides to skip** like this (`tests/integration/poe2Bridge.test.ts`):
   - `forkSrc = POB_FORK_PATH || <repo>/../PathOfBuilding-PoE2/src` (`:16-17`). On this box that is the **dev-head sibling `bb52d6b`**, not the pin.
-  - If `HeadlessWrapper.lua` is absent, the suite is `describe.skip` with a `console.warn` (`:18-24`).
+  - If `HeadlessWrapper.lua` is absent, the suite is `describe.skip` with a `console.warn` (`poe2Bridge.test.ts:18-24`).
   - `beforeAll` constructs `new PoBLuaApiClient({cwd: forkSrc, cmd: POB_CMD||"luajit", timeoutMs: 90000})`, then calls `start()` and
-    `newBuild()`. **Startup failure is caught and logged, and every test does `if (!ready) return;`** (`:30-49…`), so the tests pass without asserting anything (E10).
+    `newBuild()`. **Startup failure is caught and logged, and every test does `if (!ready) return;`** (`poe2Bridge.test.ts:30-49…`), so the tests pass without asserting anything (E10).
   - It imports `Poe2SkillService` and `handlePlanLeveling` directly.
   - No test imports `index.ts`, `toolRouter.ts`, `luaClientManager.ts`, `luaHandlers.ts`, `itemSkillHandlers.ts`,
     `configHandlers.ts`, `treeHandlers.ts`, `exportHandlers.ts`, `tradeClient.ts` or the SDK [V grep of imports].

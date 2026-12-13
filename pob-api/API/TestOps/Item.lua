@@ -309,7 +309,7 @@ Q.rune_binding = function(args)
 end
 
 -- trade_reference_scores {response} -> [{id, score, itemText}]: PoB's own "Find best" route for the Body Armour slot
--- over a trade fetch response's text (TradeQuery.lua:1030-1068): FetchResultBlock, FilterToSafeItems, "Copy Current"
+-- over a trade fetch response's text (`pob:Classes/TradeQuery.lua#"function(items, errMsg)"`[:1028-1068]): FetchResultBlock, FilterToSafeItems, "Copy Current"
 -- (CopyAnointsAndAugments, then BuildRaw), then GetResultEvaluation with Full DPS 1 and Effective Hit Pool 0.5
 Q.trade_reference_scores = function(args)
   local construct = require('API.Util').construct

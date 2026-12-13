@@ -809,7 +809,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(flags.map((x) => ({ source: x.source, line: x.line }))).toEqual([{ source: 'Gem Aftershock I / Aftershock I', line }]);
       expect(flags[0].note).toContain('AftershockChance');
       // D-243's suffix rule reads it (it ends with the template literal "Chance"); the strict reading doesn't:
-      // "aftershock" appears in no file of Modules/ or Classes/, and Data/SkillStatMap.lua:2706 only maps it.
+      // "aftershock" appears in no file of Modules/ or Classes/, and `pob:Data/SkillStatMap.lua#"mod("AftershockChance""`[:2706] only maps it.
       const dataNames = await skillDataNames();
       expect(readByName(scan, 'AftershockChance')).toBe(true);
       expect(strictlyRead(dataNames, 'AftershockChance')).toBe(false);
@@ -820,7 +820,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const charges = parseCoverage(mirage).entries.find((e) => e.line === 'Socketed Skills cannot consume Charges');
       expect(charges?.status).toBe('fully parsed');
       expect(ofFlag(parseFlags(mirage), 'mapped but unread').filter((x) => x.line === 'Socketed Skills cannot consume Charges')).toEqual([]);
-      // Read through a condition tag: Data/Skills/act_dex.lua:222 (Barrage) tests var "CannotConsumeCharges".
+      // Read through a condition tag: `pob:Data/Skills/act_dex.lua#"mod("BarrageRepeats", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Barrage" },"`[:222] (Barrage) tests var "CannotConsumeCharges".
       expect(dataNames.tags.has('CannotConsumeCharges')).toBe(true);
       expect(scan.names.has('CannotConsumeCharges')).toBe(false);
     },
@@ -832,12 +832,12 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     async () => {
       // Each gem's line for the stat below, and the mod name its stat map gives (Lua query).
       const cases = [
-        // Data/Minions.lua:29 gives Raised Zombie `limit = "ActiveZombieLimit"`; Modules/CalcPerform.lua:1298-1303
+        // `pob:Data/Minions.lua#minions.RaisedZombie.limit`[:29] gives Raised Zombie `limit = "ActiveZombieLimit"`; `pob:Modules/CalcPerform.lua#"local limit = activeSkill.skillModList:Sum("`[:1299-1303]
         // sums the minion data's limit by name.
         { gem: 'Raise Zombie', stat: 'base_number_of_zombies_allowed', mod: 'ActiveZombieLimit' },
-        // Modules/CalcActiveSkill.lua:866-869 builds "Multiplier:"..name:gsub("%s+", "").."MaxStages".
+        // `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:866-869] builds "Multiplier:"..name:gsub("%s+", "").."MaxStages".
         { gem: 'Flameblast', stat: 'flameblast_maximum_stages', mod: 'Multiplier:FlameblastMaxStages' },
-        // Data/Skills/act_int.lua:8673: skillModList:Sum("BASE", cfg, "AdditionalFlickersPerPowerCharge").
+        // `pob:Data/Skills/act_int.lua#strikesPerCharge`[:8673]: skillModList:Sum("BASE", cfg, "AdditionalFlickersPerPowerCharge").
         { gem: 'Flicker Strike', stat: 'flicker_strike_additional_flickers_from_power_charges', mod: 'AdditionalFlickersPerPowerCharge' },
       ];
       const dataNames = await skillDataNames();
@@ -866,13 +866,13 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     'AC-K50 (mapped but unread, literal): Combat Frenzy\'s cooldown, Snipe\'s attack-speed cost and Pounce\'s wolf limit are flagged; PoB names each only where it maps it',
     async () => {
       const cases = [
-        // CombatFrenzyCooldown appears only in its own stat map, Data/Skills/act_dex.lua:814. CalcOffence.lua:3452's
+        // CombatFrenzyCooldown appears only in its own stat map, `pob:Data/Skills/act_dex.lua#"mod("CombatFrenzyCooldown""`[:814]. `pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar.."UptimeRatio"] ="`[:3452]'s
         // globalOutput[skillNameVar.."Cooldown"] is an output field, built only for Fist Of War, Ancestral
-        // Empowerment and Ancestral Call (:3529-3549), so a skill name doesn't fill that template's `*`.
+        // Empowerment and Ancestral Call (`pob:Modules/CalcOffence.lua#"calcAncestralBoost("Fist Of War", ancestrallyBoostedMoreDamageMulti,"`[:3529-3549]), so a skill name doesn't fill that template's `*`.
         { gem: 'Combat Frenzy', stat: 'skill_combat_frenzy_x_ms_cooldown', mod: 'CombatFrenzyCooldown' },
-        // AttackSpeedScalesCost appears only at Data/SkillStatMap.lua:437, flag("AttackSpeedScalesCost").
+        // AttackSpeedScalesCost appears only at `pob:Data/SkillStatMap.lua#"flag("AttackSpeedScalesCost""`[:437], flag("AttackSpeedScalesCost").
         { gem: 'Snipe', stat: 'attack_speed_modifiers_apply_to_over_time_cost', mod: 'AttackSpeedScalesCost' },
-        // ActiveWolfLimit appears only at Data/SkillStatMap.lua:2606, mod("ActiveWolfLimit", "BASE", nil); no
+        // ActiveWolfLimit appears only at `pob:Data/SkillStatMap.lua#"mod("ActiveWolfLimit""`[:2606], mod("ActiveWolfLimit", "BASE", nil); no
         // minion's `limit` names it.
         { gem: 'Pounce', stat: 'number_of_wolves_allowed', mod: 'ActiveWolfLimit' },
       ];
@@ -1070,10 +1070,10 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(actual).toEqual(expected);
       expect(expected).toHaveLength(52);
       // Empowered Sparks I grants two skills named Empowered Sparks; the flag names the visible one.
-      // TriggeredSparkEmpowerPlayer is hideFromSideBar, which CalcSetup.lua:1855 skips.
+      // TriggeredSparkEmpowerPlayer is hideFromSideBar, which `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:1855] skips.
       expect(actual.filter((k) => k.startsWith('Empowered Sparks I|'))).toEqual(['Empowered Sparks I|Empowered Sparks|TriggeredEmpoweredSparkPlayer|-']);
       // A granted skill with a global effect is computed only when its enableGlobal switch is on
-      // (CalcSetup.lua:1855): Morrigan's Insight's Nature's Exchange, the one such skill at the pin.
+      // (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:1855]): Morrigan's Insight's Nature's Exchange, the one such skill at the pin.
       expect(actual.filter((k) => k.endsWith('|global'))).toEqual(["Morrigan's Insight|Nature's Exchange|TriggeredMorrigansInsightPlayer|global"]);
       expect(actual.filter((k) => k.startsWith('Concussive Runes|'))).toEqual([]);
       expect(actual.filter((k) => k.startsWith('Pounce|') || k.startsWith('Mirage Archer|'))).toEqual([]);
