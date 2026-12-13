@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "lua_new_build",
+    "args": {
+      "class_name": "Witch"
+    },
+    "fixture": "tool-calls.json#22"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ New empty build created (Witch).\nBuild: New build"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

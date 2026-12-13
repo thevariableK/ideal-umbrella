@@ -1,0 +1,20 @@
+{
+  "call": {
+    "tool": "add_multiple_items",
+    "args": {
+      "items": [
+        {
+          "item_text": "$RUBY_RING_TEXT",
+          "slot_name": "Ring 2"
+        }
+      ]
+    },
+    "fixture": "tool-calls.json#136"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Added 1 item:\n  - Pandemonium Loop, Ruby Ring → Ring 2"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

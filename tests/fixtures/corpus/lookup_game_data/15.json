@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "lookup_game_data",
+    "args": {
+      "mode": "unique",
+      "slot": "Jewel"
+    },
+    "fixture": "tool-calls.json#53"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Game Data Lookup (unique: item type Jewel) ===\n\nFound 15 matches (exact name matches first, then by name).\nSeveral uniques are returned, so each is shown in brief; look one up by its exact name (or with max_results 1) for its full item text, ready for add_item.\n\n## Against the Darkness (Jewel)\nBase: Time-Lost Diamond\n\n## Controlled Metamorphosis (Jewel)\nBase: Diamond\n\n## Flesh Crucible (Jewel)\nBase: Diamond\n\n## From Nothing (Jewel)\nBase: Diamond\n\n## Grand Spectrum (Jewel)\nBase: Emerald\n\n## Grand Spectrum (Jewel)\nBase: Ruby\n\n## Grand Spectrum (Jewel)\nBase: Sapphire\n\n## Heart of the Well (Jewel)\nBase: Diamond\n\n## Heroic Tragedy (Jewel)\nBase: Timeless Jewel\n\n## Megalomaniac (Jewel)\nBase: Diamond\n\n## Prism of Belief (Jewel)\nBase: Diamond\n\n## Split Personality (Jewel)\nBase: Ruby\n\n## The Adorned (Jewel)\nBase: Diamond\n\n## Undying Hate (Jewel)\nBase: Timeless Jewel\n\n## Voices (Jewel)\nBase: Sapphire"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

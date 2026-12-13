@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "stop_watching",
+    "args": {},
+    "fixture": "tool-calls.json#8"
+  },
+  "reply": {
+    "isError": false,
+    "text": "File watching stopped.",
+    "setup": [
+      {
+        "isError": false,
+        "text": "File watching is already enabled."
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

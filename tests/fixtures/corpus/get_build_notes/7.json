@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "no-tree-version.xml"
+    },
+    "fixture": "builds/no-tree-version.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No notes found in no-tree-version.xml."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

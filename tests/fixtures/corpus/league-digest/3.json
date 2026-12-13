@@ -1,0 +1,20 @@
+{
+  "call": {
+    "tool": "league-digest.mjs",
+    "args": [
+      "--reflag",
+      "runes-of-aldur"
+    ],
+    "fixture": "data/league/runes-of-aldur.md"
+  },
+  "reply": {
+    "exitCode": 0,
+    "stdout": "league-digest: re-flagged <tmp>\\league\\runes-of-aldur.md against the PoB2 pin v0.23.1: 303 of the 324 in the pin.\nNo flag changed.\n",
+    "stderr": "",
+    "written": false
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

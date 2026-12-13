@@ -1,0 +1,41 @@
+{
+  "call": {
+    "tool": "plan_from_build",
+    "args": {
+      "run_folder": "compile/2026-12-01-1",
+      "build_name": "tree-0_4.xml"
+    },
+    "fixture": "builds/tree-0_4.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Read tree-0_4.xml (Default) into compile/2026-12-01-1: no plan.json yet; the tree question comes first.\nQuestions:\n- tree: plan none, file \"0_4\"; the file's tree is version 0_4, older than the pin's newest 0_5: \"newest\" reads it onto 0_5, the nodes 0_5 lacks left out; \"stop\" stops",
+    "files": {
+      "read.json": {
+        "source": {
+          "kind": "builds-folder",
+          "name": "tree-0_4.xml",
+          "sha1": "0f827bb50a01b837c418b287c0e449fcf0871753",
+          "copy": "source.xml"
+        },
+        "treeVersion": "0_4",
+        "loadouts": [
+          "Default"
+        ],
+        "loadout": "Default",
+        "questions": [
+          {
+            "field": "tree",
+            "planValue": null,
+            "fileValue": "0_4",
+            "note": "the file's tree is version 0_4, older than the pin's newest 0_5: \"newest\" reads it onto 0_5, the nodes 0_5 lacks left out; \"stop\" stops"
+          }
+        ],
+        "left": [],
+        "answers": {}
+      }
+    }
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

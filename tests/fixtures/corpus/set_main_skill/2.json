@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "set_main_skill",
+    "args": {
+      "group_index": 5,
+      "skill_part": 3
+    },
+    "fixture": "tool-calls.json#139"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Main skill set to group 5: Gas Grenade stat set 3 of 3, Explosion."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

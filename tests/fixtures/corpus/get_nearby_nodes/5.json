@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_nearby_nodes",
+    "args": {
+      "build_name": "imported-character.xml"
+    },
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Warning: corpus-saved-grenadator.xml no longer exists on disk.\n\n=== Nearby Nodes (within 3 nodes) ===\n\nBuild: imported-character.xml\nFound 18 nodes\n\n**Distance 1** (2 nodes):\n- Remorseless [44605]\n  15% increased Projectile Damage; 30% increased Stun Buildup against enemies within 2 metres\n- Ricochet [41210]\n  15% increased Projectile Damage; Projectiles have 10% chance to Chain an additional time from terrain\n\n**Distance 2** (9 nodes):\n- Volatile Catalyst [11037]\n  8% increased Area of Effect; 10% increased Cooldown Recovery Rate\n- Steady Footing [47782]\n  40% increased Stun Threshold; 20% increased Stun Threshold if you haven't been Stunned Recently\n- Clear Space [57805]\n  20% increased Knockback Distance; 20% chance to Knock Enemies Back with Hits at Close Range\n- Natural Immunity [934]\n  +4 to Ailment Threshold per Dexterity\n- Adrenaline Rush [17340]\n  4% increased Movement Speed if you've Killed Recently; 8% increased Attack Speed if you've killed Recently\n- Adaptive Capability [53108]\n  Attribute Requirements of Gems can be satisified by your highest Attribute\n- Gem Studded [30996]\n  For each colour of Socketed Support Gem that is most numerous, gain:; Red: Hits against you have no Critical Damage Bonus\n- Advanced Thaumaturgy [14429]\n  Gem Quality grants Socketed Skills an additional effect\n- Implanted Gems [60287]\n\n**Distance 3** (7 nodes):\n- Feel no Pain [44836]\n  20% increased Armour and Evasion Rating; 20% increased Stun Threshold\n- Hard to Kill [50609]\n  40% increased Flask Life Recovery rate; Regenerate 0.75% of maximum Life per second\n- Exposed Wounds [43383]\n  15% increased chance to inflict Ailments; Hits Break 30% increased Armour on targets with Ailments\n- Cluster Bombs [29514]\n  50% increased Grenade Detonation Time; Grenade Skills Fire an additional Projectile\n- Defiance [32354]\n  20% increased Armour and Evasion Rating; 80% increased Armour and Evasion Rating when on Low Life\n- Paranoia [24766]\n  50% increased Surrounded Area of Effect\n- Presence Present [37872]\n  Allies in your Presence have +100 to Accuracy Rating; 35% increased Attack Damage while you have an Ally in your Presence\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

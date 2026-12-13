@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "list_item_sets",
+    "args": {},
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Item Sets (2 total) ===\n\n▶ [1] Endgame (active)\n  [2] Leveling\n\nActive: Item Set 1. Use select_item_set to switch."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

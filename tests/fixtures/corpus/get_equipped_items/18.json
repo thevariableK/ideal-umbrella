@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_equipped_items",
+    "args": {},
+    "fixture": "builds/pricing-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Equipped Items ===\n\n**Helmet**\n  Doom Visor, Soldier Greathelm (Soldier Greathelm)\n  Rarity: RARE\n  Mods:\n    - +60 to maximum Life\n    - +35% to Cold Resistance\n    - +28% to Fire Resistance\n\n**Boots**\n  Gale Stride, Lizardscale Boots (Lizardscale Boots)\n  Rarity: RARE\n  Implicit: 18% increased Armour, Evasion and Energy Shield | Bonded: +20 to maximum Life | Bonded: +20 to maximum Mana\n  Mods:\n    - 30% increased Movement Speed\n    - +70 to maximum Life\n    - +30% to Lightning Resistance\n\n**Amulet**\n  Choir of the Storm, Jade Amulet (Jade Amulet)\n  Rarity: UNIQUE\n  Implicit: +12 to Dexterity | +75% to Lightning Resistance\n  Mods:\n    - Critical Hits Ignore Enemy Monster Lightning Resistance\n    - Trigger Lightning Bolt Skill on Critical Hit\n\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

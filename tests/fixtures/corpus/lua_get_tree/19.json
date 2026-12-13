@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_tree",
+    "args": {},
+    "fixture": "builds/runic-ward-gloves.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoB Passive Tree ===\n\nTree Version: 0_5\nClass: Mercenary (ID: 9)\nAscendancy: None (ID: 0)\n\nAllocated Nodes: 1 nodes\nNode IDs: [omitted — use include_node_ids=true to see full list]"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "set_gem_corruption",
+    "args": {
+      "group_index": 1,
+      "gem_index": 2,
+      "state": "corrupted"
+    },
+    "fixture": "tool-calls.json#150"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to set gem corruption: support gems can't be corrupted: gem 2 in group 1 (Concentrated Area) is a support gem"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

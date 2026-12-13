@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "check_model_coverage",
+    "args": {},
+    "fixture": "tool-calls.json#57"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to check model coverage: nothing to check: give item_text, nodes or gems, or build: true for the loaded build"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

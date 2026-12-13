@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_equipped_items",
+    "args": {},
+    "fixture": "builds/pg114-quarterstaff.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Equipped Items ===\n\n**Weapon 1**\n  Storm Pole, Long Quarterstaff (Long Quarterstaff)\n  Rarity: RARE\n  Implicit: 16% increased Melee Strike Range with this weapon\n\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

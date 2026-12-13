@@ -1,0 +1,22 @@
+{
+  "call": {
+    "tool": "add_item",
+    "args": {
+      "item_text": "$JEWEL_TEXT",
+      "slot_name": "Jewel 46882"
+    },
+    "fixture": "tool-calls.json#134"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Item added: Rune Glimmer, Ruby → Jewel 46882",
+    "setup": [
+      {
+        "isError": false,
+        "text": "✅ Tree delta applied.\n  Added: 1 node(s)\n  Total allocated: 125 nodes\n\nAuto-pathed 2 node(s): Strength [17702], Strength [51048]"
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

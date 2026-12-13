@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg106-switched.xml"
+    },
+    "fixture": "builds/pg106-switched.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg106-switched.xml (3117 bytes): eNq9VltvmzAUfoZfYfl9C6k0qasgVZpehJamUenWx8kxh2DF2NQ-pMu_n8wlSVu1mzbE2zn48F0OlvjC81-FJFswVmgV0fHngBJQXKdCrSP6_eH60yk9n_jhkmF-l11UQrqTk4nvhXVDmOWg0plk1i5YARFdaAWU8JwZxhHMHLYgpxXqW51CRDMmrTs-zD8K5Dkl0s1F9GtAScGESjTfAN4YXZURHVOCzKwBf3Q6g59jSrYCnhvU5Fs8nyfUqRrVslw10yoTa8I4ii00TQLo0Ca-1x0ngESkDYVACRG9hIxVEukkHO1HauCmc2WMUNgW2NXHsK5vESf-PTMCd2dkcXd_O537SW6EApJwKNGAX4_W-zkjp4EfF6UUXKA9I2P_xjCFliQbIeVZM0ROArKsHCDRGYk5OLqRA9kTf-DG9zwvTKRGIhCKuBlSzRcAVmpFxnQ02UN2pmurrlpohLoY7ataXLeHujleRPfgY0FuiIBiKwlpRNFUQIlQXFYpxOq6kvJymexvjWQrd0eSkplNc02mB-6a5NWzGZPcdoo8L7yB4jVZe-_GlDxVTArcRTSgxLq33ZJqrqVkOzDNerxwVEP_h_6Yw0Jv2UAOWraePVwbbfFCF6uBXOz5-vYhDKyYlEPZaOn6diFZAY8D2uj4evYxNXwgB1PDe9Z-xQzmTxXbwEAWDoQ9O7nQCmzOEMEMZOWIsWcv91pKodaJZMVAXo4Y_9pLq_mPP75nl5UgHerflwuQ6Sx30avnz_IixxCuy13Pnk6Cd0w1zHdZzF96-qcFVWWpDc5kHfPeW1FbdomqSU2ufDAAXXoqgR-SUwn8OFc7qqDNzG1wK5hFMLurLAOONqKUKJ1CXVjgWqXM7KYvEZSQb0IYQQNwFKq_0FZwCbwW6yRO_HD0Jv7_Bm8x5mE="
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "export_build",
+    "args": {
+      "build_name": "pricing-character.xml",
+      "output_name": "corpus-export-pricing-character"
+    },
+    "fixture": "builds/pricing-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Exported to <tmp>\\state\\exports\\corpus-export-pricing-character.xml (2826 bytes).\n\nExported: Witch (Lich) - Level 75\nSource: pricing-character.xml\nOutput: <tmp>\\state\\exports\\corpus-export-pricing-character.xml (an exact byte copy)",
+    "file": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n\t<Build ascendClassName=\"Lich\" characterLevelAutoMode=\"false\" className=\"Witch\" level=\"75\" mainSocketGroup=\"1\" targetVersion=\"0_1\" viewMode=\"TREE\">\n\t</Build>\n\t<Config activeConfigSet=\"1\">\n\t\t<ConfigSet id=\"1\" title=\"Endgame\">\n\t\t\t<Input boolean=\"true\" name=\"conditionEnemyPoisoned\"/>\n\t\t</ConfigSet>\n\t</Config>\n\t<Import exportParty=\"false\" lastLeague=\"Forbidden Rites\" lastRealm=\"PoE2\"/>\n\t<Items activeItemSet=\"1\" showStatDifferences=\"true\" useSecondWeaponSet=\"nil\">\n\t\t<Item id=\"<id>\">\nRarity: RARE\nDoom Visor\nSoldier Greathelm\nItem Level: 82\nQuality: 20\nLevelReq: 60\nImplicits: 0\n+60 to maximum Life\n+35% to Cold Resistance\n+28% to Fire Resistance\n\t\t</Item>\n\t\t<Item id=\"<id>\">\nRarity: RARE\nGale Stride\nLizardscale Boots\nItem Level: 80\nQuality: 20\nSockets: S\nRune: Greater Iron Rune\nLevelReq: 60\nImplicits: 1\n{enchant}{rune}18% increased Armour, Evasion and Energy Shield\n30% increased Movement Speed\n+70 to maximum Life\n+30% to Lightning Resistance\n\t\t</Item>\n\t\t<Item id=\"<id>\">\nRarity: UNIQUE\nChoir of the Storm\nJade Amulet\nItem Level: 79\nLevelReq: 55\nImplicits: 2\nGrants Skill: Level 20 Lightning Bolt\n+12 to Dexterity\n+75% to Lightning Resistance\nCritical Hits Ignore Enemy Monster Lightning Resistance\nTrigger Lightning Bolt Skill on Critical Hit\n\t\t</Item>\n\t\t<ItemSet id=\"1\" title=\"Endgame\" useSecondWeaponSet=\"nil\">\n\t\t\t<Slot itemId=\"<id>\" itemPbURL=\"\" name=\"Amulet\"/>\n\t\t\t<Slot itemId=\"<id>\" itemPbURL=\"\" name=\"Boots\"/>\n\t\t\t<Slot itemId=\"<id>\" itemPbURL=\"\" name=\"Helmet\"/>\n\t\t</ItemSet>\n\t</Items>\n\t<Notes>\nWritten by hand from the game data for /ideal-umbrella:pricing's tests (WU-163); no player's build.\n\t</Notes>\n\t<Party ShowAdvanceTools=\"false\" append=\"false\" destination=\"All\"/>\n\t<Skills activeSkillSet=\"1\" defaultGemLevel=\"normalMaximum\" defaultGemQuality=\"0\" showLegacyGems=\"false\" showSupportGemTypes=\"ALL\" sortGemsByDPS=\"true\" sortGemsByDPSField=\"CombinedDPS\">\n\t\t<SkillSet id=\"1\" title=\"Endgame\">\n\t\t\t<Skill enabled=\"true\" includeInFullDPS=\"false\" label=\"\" mainActiveSkill=\"1\" mainActiveSkillCalcs=\"1\">\n\t\t\t\t<Gem corruptLevel=\"0\" corrupted=\"false\" count=\"1\" enabled=\"true\" gemId=\"Metadata/Items/Gems/SkillGemEssenceDrain\" level=\"18\" nameSpec=\"Essence Drain\" quality=\"20\" skillId=\"EssenceDrainPlayer\" variantId=\"EssenceDrain\"/>\n\t\t\t\t<Gem corruptLevel=\"0\" corrupted=\"false\" count=\"1\" enabled=\"true\" gemId=\"Metadata/Items/Gems/SupportGemMagnifiedEffectTwo\" level=\"1\" nameSpec=\"Magnified Area II\" quality=\"0\" skillId=\"SupportMagnifiedAreaPlayerTwo\" variantId=\"MagnifiedAreaSupportTwo\"/>\n\t\t\t</Skill>\n\t\t</SkillSet>\n\t</Skills>\n\t<Tree activeSpec=\"1\">\n\t\t<Spec ascendClassId=\"3\" ascendancyInternalId=\"Witch3\" classId=\"1\" classInternalId=\"1\" masteryEffects=\"\" nodes=\"54447,4739,18845,23710\" secondaryAscendClassId=\"nil\" title=\"Endgame\" treeVersion=\"0_5\">\n\t\t</Spec>\n\t</Tree>\n</PathOfBuilding2>\n"
+  },
+  "normalized": [
+    "temporary-paths",
+    "item-ids",
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

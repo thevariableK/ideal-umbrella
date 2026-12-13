@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "runic-ward-gloves.xml"
+    },
+    "fixture": "builds/runic-ward-gloves.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for runic-ward-gloves.xml (1766 bytes): eNq9VUuP2zgMPse_ghCwp2I3j8EU0yBOkc7DGyCZzcbT9rhgZNoRKkupJKf1vy8k2Z5M2-2xN4qkPr4-Sou3X2sJZzJWaJWy6V8TBqS4LoSqUvb-6eHPG_Z2mSx26I7_lO8aIb1ltkxGi3AAtJxUcSvR2kesKWWPWhEDfkSD3JHZ0JnkqnF6qwtKWYnSevOz_5YMJ4WmZSC9b8peTxjUKFSu-SdymdHNKWVTBg5NRe5Dn-vkvymDs6AvEXn9dL_NmU9sHDLz0q1WpagAuRNnioecnAdbJqPenJMDUcQIwklK2R2V2EgXncaDV8COJy-uHdW2w_Zyhwz2qL_kDt2dKEsypDjZlDnTEIPGUk5cq-Ij4UmrcEMJGQN5jC6RZbJHI1w7h_1qf5_sG0WQGbSnIJbaVFRApmUBmdRnssm9IlO1kB8FyWIOV1feUXD4iKaYw_UsCeBhFnO4mSWxtXYOeUCcQ2YIHRnInTY1eF0SvPf0eQ7Xb5J1fZKCC39lkry6moHTUONXUTc1bERJyavZ6z-8ciOqo1NCVbAnK6xDxSm00Wcw1Pn_Pf9lj0aLXGoHwlG9jre9uDu8329SxkAFQsWWsPFyCNvPLkzMS4_aURDGg5R_ElL24wyHfp5FzCyjehP5qbSpUW5j9Zf2fxuUwrUpm0QWbKhC3mZU24H4gRzN6aSNv_DUnjw5VpsNAxtV9l17t8t7wrxQPvjhpuxW1wehqLjb5ZE4fba_YHHnBKTwIKno4YXisilorR4aKS_CSjz4QuMarp5bEuC_092i5LZfqdFokVENXDcqNi8GzKQ-oJz28JfK2UvlkFoVR7wlhwU6jLMbZ1SPQ9SM6geJ9pgZUljQ8HZMbyIN8hPxlAUXGHw-X87Ho_gIlzA7iS0ZBmc0ApX73hw59VtqHCjyN5XuubrL4qLlpzV1173HT0ry6s6jq2gRmxo3pqdT2I-4Fl58MkT9eoT43SPqD5e_gI8w6V54L7_xjLGOTHtflsSdDZuqCwqCDauOpl29RPAb_8PT4AzRxfN_3T3QPoOQrE9xmSzGP3xW3wBDo0ER"
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

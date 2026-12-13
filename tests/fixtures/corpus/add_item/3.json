@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "add_item",
+    "args": {
+      "item_text": "$RUBY_RING_TEXT",
+      "slot_name": "Jewel 2491"
+    },
+    "fixture": "tool-calls.json#135"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to add item: Pandemonium Loop, Ruby Ring (Ruby Ring) cannot be equipped in Jewel 2491"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg114-wand.xml"
+    },
+    "fixture": "builds/pg114-wand.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg114-wand.xml (887 bytes): eNp9k8GK2zAQhs_RUwy6ltZOoLANtpdsug2hadrGaXMsQh4nYmXJSONs8_ZFsp1NWdiL-ccz8-mfsZzd_200nNF5ZU3Opx9SDmikrZQ55vzX_sv7O35fsOyHoNP3-qFTOmRmBZtkMQDhJZpqqYX3W9FgzrfWIAd5Ek5IQrfBM-pFR_abrTDntdA-pF_qD4rkiYMOdTn_lHJohDKllU9IK2e7NudTDiTcEen36DP9M-VwVvjcU8uv682m5MFVEm0FtbSmVkcQktQZ-6BECrSCTcZ0iQSq6o9QpDHnn7EWnSZeZMm1JIL7KMg1YeMHcNC32BAPxILthFN0mcNusXtkK6ca2D-rIzsoOqHDCg7CVCx2xDXN4S5lPzuhY9MsZeum1Uoq8nOYspUThjyUT0rred8AsxSWJ2E9PFhN7N0MyA4ZW4PQGsoWwzP0-GAvCaddjb4xPZtMJlmpLYEibNZ9kem_GIrWGpjypLgixyXF1QS1tYRRJFfVuxj2FoPbxY0v3jCUJWNRBPe8IPcOceS2KF-YLcrbGxrGSIfbN4zUCE_oLo91jZJ8zjkYW2EUHqU1lXCXxf8Eo_Qre0AO8eZ6fhwNtyij2WCxYFny6kf6B_9_GZc="
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

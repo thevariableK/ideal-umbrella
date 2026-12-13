@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "create_spec",
+    "args": {
+      "title": "Hygiene spec",
+      "copyFrom": 1
+    },
+    "fixture": "tool-calls.json#106"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Created new spec [2] Hygiene spec — Mercenary/Gemling Legionnaire, 113 points.\n\nTotal specs: 2. Use list_specs to see all, select_spec to switch."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

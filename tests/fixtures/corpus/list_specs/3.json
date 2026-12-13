@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "list_specs",
+    "args": {},
+    "fixture": "builds/grenadator-low-str.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Tree Specs (1 total) ===\n\n▶ [1] Default\n      Class: Mercenary / Gemling Legionnaire\n      Points: 113  |  Tree: 0_5\n\nActive: Spec 1. Use select_spec to switch."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

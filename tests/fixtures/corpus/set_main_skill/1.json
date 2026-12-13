@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "set_main_skill",
+    "args": {
+      "group_index": 2
+    },
+    "fixture": "tool-calls.json#138"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Main skill set to group 2."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

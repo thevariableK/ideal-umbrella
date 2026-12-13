@@ -1,0 +1,35 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "loadout",
+      "action": "select",
+      "title": "Act 1 {1}"
+    },
+    "fixture": "tool-calls.json#119"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Selected loadout \"Act 1 {1}\": tree spec 2, item set 2, skill set 2 and config set 2 are active. Stats were recalculated.\n\nLoadouts (2), as PoB's loadout menu lists them:\n- \"Default\" | tree spec 1, item set 1, skill set 1, config set 1\n- \"Act 1 {1}\" [active] | tree spec 2, item set 2, skill set 2, config set 2",
+    "setup": [
+      {
+        "isError": false,
+        "text": "✅ Created new spec [2] Act 1 {1} — Mercenary/Gemling Legionnaire, 0 points.\n\nTotal specs: 2. Use list_specs to see all, select_spec to switch."
+      },
+      {
+        "isError": false,
+        "text": "Created item set 2 \"Early {1}\"; it is not active (select it with action select, id 2).\n\nItem sets (2; active: 1):\n1. \"Default\" [active] | second weapon set: no\n2. \"Early {1}\" | second weapon set: no"
+      },
+      {
+        "isError": false,
+        "text": "Created skill set 2 \"Act 1 {1}\"; it is not active (select it with action select, id 2).\n\nSkill sets (2; active: 1). The main socket group index, 11, is shared by every skill set:\n1. \"Default\" [active] | main group 11: label (none); active skills: Explosive Grenade\n2. \"Act 1 {1}\" | main group 11: none"
+      },
+      {
+        "isError": false,
+        "text": "Created config set 2 \"Campaign {1}\"; it is not active (select it with action select, id 2).\n\nConfig sets (2; active: 1):\n1. \"Default\" [active]\n2. \"Campaign {1}\""
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

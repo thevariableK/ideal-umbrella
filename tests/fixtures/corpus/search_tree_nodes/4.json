@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "search_tree_nodes",
+    "args": {
+      "ascendancy": "Nonesuch"
+    },
+    "fixture": "tool-calls.json#35"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to search tree nodes: unknown ascendancy \"Nonesuch\"; valid ascendancies: Acolyte of Chayula, Amazon, Blood Mage, Chronomancer, Deadeye, Disciple of Varashta, Gemling Legionnaire, Infernalist, Invoker, Lich, Martial Artist, Oracle, Pathfinder, Ritualist, Shaman, Smith of Kitava, Spirit Walker, Stormweaver, Tactician, Titan, Warbringer, Witchhunter"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

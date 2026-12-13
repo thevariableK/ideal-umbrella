@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "search_tree_nodes",
+    "args": {
+      "query": "As the Whispers Demand"
+    },
+    "fixture": "TreeData/0_5"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Tree Node Search ===\n\nSearching for: \"As the Whispers Demand\"\n\nFound 1 matching node:\n\n**As the Whispers Demand** [NOTABLE]\n  Node ID: 30233\n  Ascendancy: Ritualist\n  Stats:\n    - Grants Skill: Ritual Sacrifice\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

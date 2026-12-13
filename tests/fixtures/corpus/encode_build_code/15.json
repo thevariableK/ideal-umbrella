@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg114-sceptre.xml"
+    },
+    "fixture": "builds/pg114-sceptre.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg114-sceptre.xml (851 bytes): eNp9k9FvmzAQxp_xX3HyewtEmtRFQJV1a4WWpl3ptsfJMkdi1djIPtLlv59sQpqpUt--4z5-_u4wxfXfXsMenVfWlDy_zDigkbZVZlvyn8-3F1f8umLFo6DdQ_dlVDp0FhVLiliA8BJNe6OF9xvRY8k31iAHuRNOSEK3xj3q1Uj23rZY8k5oH9pv_t-K5I6DDr6Sf8449EKZxsoXpDtnx6HkOQcSbov0a86Z_ck57BW-TtTme71eNzykSmOsoG6s6dQWhCS1x6lokAKtYsncbpBAtdMRijSW_Ct2YtTEqyI9WSJ4qoKsCXt_BAd9jg31kVixJ-EUHZaweXi6X61Zs3PKIDQSB3LIojXuZwlXGfsxCh3di4zV_aCVVOSXkLM7Jwx5aF6U1svpBVhk8DgGONgOaonh6DQATyE-mIwlSVI02hIowr6eTGb6GigGayDnaXVCzguIYwe1sYRRpCcVw807icX5UuYHHwQq0tkUwRMvyGeHOHMHlG_MAeX57QtjZMebdRypF57QHb51HUryJedgbItReJTWtMIdVv8TjNLv4gE5xLOr92kOPKCMYUPEihXpu5_kHyAmDe0="
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

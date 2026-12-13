@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "loadout",
+      "action": "list"
+    },
+    "fixture": "builds/tree-3_26.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Warning: corpus-saved-tree-0_4.xml no longer exists on disk.\n\nLoadouts (1), as PoB's loadout menu lists them:\n- \"[0_4] Default\" [active] | tree spec 1, item set 1, skill set 1, config set 1"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

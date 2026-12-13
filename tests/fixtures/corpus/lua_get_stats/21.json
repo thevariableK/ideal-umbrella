@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_stats",
+    "args": {},
+    "fixture": "builds/pricing-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoB Calculated Stats ===\n\nTree Version: 0_5\n\n**Offense:**\nCombinedDPS: 244.7625\nTotalDPS: 244.7625\n\n**Defense:**\nTotalEHP: 1183.4124621434\nLife: 1134\nMana: 378\nArmour: 96\nChaosEnemyDamage: 391.6742\nChaosMaximumHitTaken: 1134\nColdEnemyDamage: 979.1855\nColdMaximumHitTaken: 986\nColdResist: -15\nDeflectChance: 0\nEvadeChance: 2\nEvasion: 174\nFireEnemyDamage: 979.1855\nFireMaximumHitTaken: 930\nFireResist: -22\nLifeUnreserved: 1134\nLightningEnemyDamage: 979.1855\nLightningMaximumHitTaken: 2363\nLightningResist: 55\nManaRegen: 15.1\nManaUnreserved: 378\nMissingChaosResist: 75\nMissingColdResist: 90\nMissingFireResist: 97\nMissingLightningResist: 20\nPhysicalDamageReduction: 1\nPhysicalEnemyDamage: 979.1855\nPhysicalMaximumHitTaken: 1143\ntotalEnemyDamage: 4308.4162\n\n**Other:**\nDex: 19\nInt: 15\nSpirit: 100\nSpiritUnreserved: 100\nStr: 7\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

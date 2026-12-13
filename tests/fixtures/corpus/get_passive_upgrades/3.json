@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_passive_upgrades",
+    "args": {
+      "include_ascendancy": "yes"
+    },
+    "fixture": "tool-calls.json#92"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: include_ascendancy must be true or false"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

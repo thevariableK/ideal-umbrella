@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "loadout",
+      "action": "list"
+    },
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Loadouts (2), as PoB's loadout menu lists them:\n- \"Endgame\" [active] | tree spec 1, item set 1, skill set 1, config set 1\n- \"Leveling\" | tree spec 2, item set 2, skill set 2, config set 2"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

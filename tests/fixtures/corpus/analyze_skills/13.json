@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "analyze_skills",
+    "args": {},
+    "fixture": "builds/pg114-sceptre-saved.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoE2 Skill Setup Analysis (engine-backed) ===\n\n1 socket group(s), 0 issue(s) flagged.\n\n## Group 1: Group 1 [MAIN]\n  Slot: Weapon 1\n  Active skills: Purity of Ice\n  Supports: 0\n  Compatible supports not in this group (35, PoB's own check):\n    Arbiter's Reach; Armour Demolisher I; Armour Demolisher II; Atziri's Communion; Breachlord's Rift; Cannibalism I; Cannibalism II; Clarity I; Clarity II; Cold Mastery; Cool Headed; Dialla's Desire; Direstrike I; Direstrike II; Healing Runes; Her Declaration; Herbalism I; Herbalism II; Mysticism I; Mysticism II; Precision I; Precision II; Seraph's Heart; Strong Hearted; Thornskin I; Thornskin II; Uhtred's Augury; Uhtred's Exodus; Uhtred's Omen; Upwelling I; Upwelling II; Uruk's Smelting; Vitality I; Vitality II; Warm Blooded\n\nTip: suggest_supports (group_index) measures every compatible support on a group and ranks them."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

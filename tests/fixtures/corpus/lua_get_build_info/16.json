@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_build_info",
+    "args": {},
+    "fixture": "builds/pg114-staff.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Info ===\n\nBuild: pg114-staff (pg114-staff.xml)\nName: pg114-staff\nLevel: 90\nClass: Witch\nAscendancy: None\nTree Version: 0_5"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

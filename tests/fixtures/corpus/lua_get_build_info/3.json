@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_build_info",
+    "args": {},
+    "fixture": "builds/grenadator-low-str.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Info ===\n\nBuild: grenadator-low-str (grenadator-low-str.xml)\nName: grenadator-low-str\nLevel: 90\nClass: Mercenary\nAscendancy: Gemling Legionnaire\nTree Version: 0_5"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

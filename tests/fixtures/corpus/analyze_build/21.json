@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "analyze_build",
+    "args": {
+      "build_name": "tree-3_26.xml"
+    },
+    "fixture": "builds/tree-3_26.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Warning: corpus-saved-tree-0_4.xml no longer exists on disk.\n\n=== Path of Building Build Summary ===\n\nClass: Witch\nAscendancy: None\nLevel: 20\n\n=== Skills ===\nEssence Drain (6/0)\n\n=== Items ===\nWeapon 1: Rarity: NORMAL\n\n\n\n=== Live Calculated Stats ===\n\nThe PoB2 engine could not compute this file: load failed: engine mode is LIST, expected BUILD; PoB opened 1 popup(s) during the load\n\n=== Configuration: Default ===\n\n=== Charges ===\nPower Charges: Inactive\nFrenzy Charges: Inactive\nEndurance Charges: Inactive\n\n=== Enemy Settings ===\n\n\n\n=== Jewel Setup ===\n\nTotal Jewels: 0\nSocketed: 0\n\n=== Jewel Types ===\n\n=== Jewel Details ===\n\n\n=== Passive Tree ===\n\nWARNING: This build is from version 3_26.\nCurrent passive tree data is from version 0_5.\nThe passive tree may have changed between these versions.\n\nTree Version: 0_5\nTotal Points: 3 / 41 available\n\n=== Ascendancy: Lich (1 points) ===\n- Lich\n\nDetected Archetype: Unspecified\nConfidence: Low\n[Pending user confirmation]\n\nPathing Efficiency: Inefficient\n- Total pathing nodes: 4\n\n=== Optimization Suggestions ===\n\nAI Context for Advanced Suggestions:\nBuild Archetype: Unspecified\n\nAllocated Keystones: \n\nNotable Passives (count): 0\n\nReachable High-Value Notables:\n\n[AI can analyze this data to provide build-specific recommendations based on player goals and meta knowledge]\n\n=== Build Validation (PoB2) ===\n\nNot available: validation judges what the PoB2 engine computes for the file."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

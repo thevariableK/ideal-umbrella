@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "../grenadator.xml"
+    },
+    "fixture": "tool-calls.json#5"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to encode build code: Build name contains path traversal"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

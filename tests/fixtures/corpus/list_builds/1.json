@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "list_builds",
+    "args": {},
+    "fixture": "tool-calls.json#0"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Available builds:\n1. grenadator.xml"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

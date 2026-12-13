@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "imported-ninja.xml"
+    },
+    "fixture": "builds/imported-ninja.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No notes found in imported-ninja.xml."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

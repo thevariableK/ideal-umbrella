@@ -1,0 +1,29 @@
+{
+  "call": {
+    "tool": "get_node_power",
+    "args": {
+      "stats": [
+        "MainDamage",
+        "TotalEHP"
+      ],
+      "targets": {
+        "ehp": 1000,
+        "maxHit": 100
+      },
+      "pace_exchange": 3,
+      "pool_groups": {
+        "2": 1
+      },
+      "rebuild": true,
+      "max_distance": 2,
+      "limit": 0
+    },
+    "fixture": "tool-calls.json#101"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Node power: loadout \"Default\", level 90 (compact) ===\nTravel: 32 of 113 points give nothing alone on Main damage or Effective Hit Pool.\nRebuild: none: over-loss: movement speed −17.55% needs +52.64% damage, the move gains +32.93%. Measured: +32.93% Main damage (+34,407); Effective Hit Pool -13.69% (-1,620). Remove 31 points: Dexterity [2864], Grenade Area [3109], Attack Area [4577], Armour while Surrounded [7049], Armour [7716], Armour [11786], Movement Speed  [17045], Tactical Retreat [17825], Volatile Grenades [17882], Tempered Defences [18157], Iron Reflexes [28492], Armour [29447], Armour and Evasion while Surrounded [29914], Armour while Surrounded [31566], Movement Speed and Slow Effect on You [32564], Gem Enthusiast [32976], Slow Effect on You [33518], Strength [34202], Movement Speed  [37519], Armour and Evasion [38779], Slow Effect on You [39207], Movement Speed [40341], Feel no Pain [44836], Armour and Evasion [47150], Colossal Weapon [47363], Strength [49285], Dexterity [51561], Grenade Fuse Duration [53895], Light on your Feet [55131], Grenadier [58714], Momentum [63579]. Add 31 points: Dexterity [472], Attack Area [9737], All Attributes [10273], Attack Damage [10671], Curved Weapon [13708], Cooldown Recovery Rate [14572], Utility Ordnance [17303], Attack Damage [19223], Crossbow Damage [19998], Cooldown Recovery Rate [22533], Attack Area [24813], Attack Critical Chance [33946], All Attributes [34813], Crushing Judgement [35739], Area Damage and Armour Break [37665], Dexterity [38776], All Attributes [42280], Area Damage and Armour Break [42410], Crossbow Damage [44430], All Attributes [44983], All Attributes [45272], Projectile Damage [49406], Attribute [51048] (attribute: strength), Attack Damage and Accuracy [51847], Projectile Damage [51944], Attack Damage [52354], Accuracy [53094], All Attributes [55700], Dexterity [57816], Damage [60085], Attack Damage and Accuracy [64665]. Freed every node outside keep, the protected nodes and their paths to the start: 91 points; the refill uses 91 of them."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

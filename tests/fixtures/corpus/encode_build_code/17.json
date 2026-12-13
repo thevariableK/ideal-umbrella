@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg114-staff.xml"
+    },
+    "fixture": "builds/pg114-staff.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg114-staff.xml (843 bytes): eNp9k19vmzAUxZ_xp7jy-wZEqtRFQJV1bRUtTf_QtY-TZy6JVWMj-5It376yCWmmSn07Fx9-PvdyKS7-dRp26LyypuT514wDGmkbZTYl__V0_eWcX1SsuBe0vWu_D0qHk1nFkiIWILxE01xq4f1adFjytTXIQW6FE5LQrXCHejGQvbUNlrwV2ofjd_-LIrnloIOv5N8yDp1QprbyFenG2aEvec6BhNsgPU85s985h53CvyO1_rlcrWoeUqUxVlCX1rRqA0KS2uFY1EiBVrFkOq6RQDXjFYo0lvwHtmLQxKsiPVoieKyCXBJ2_gAO-hQb6gOxYo_CKdrPYX33eLtYsYXfooGaRNuy6IvDmcN5xh4GoaN1lrFl12slFfk55OzGCUMe6lel9Xx8AWYZXCuHf6ymcGUaWMfLP-mIJUlS1NoSKMJuOZrM-BVQ9NZAztPqiJwaj-0GtbaEUaRHFXNNs4jF6TCmB58EKtLJFMEjL8gnhzhxe5TvzB7l6daFNrLDRh1a6oQndPurtkVJvuQcjG0wCo_Smka4_eJ_glH6Qzwgh3iycmdT4B5lDBsiVqxIP_wcb_ODCxU="
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

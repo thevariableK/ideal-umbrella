@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_build_info",
+    "args": {},
+    "fixture": "builds/granted-supports.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Info ===\n\nBuild: granted-supports (granted-supports.xml)\nName: granted-supports\nLevel: 60\nClass: Mercenary\nAscendancy: Gemling Legionnaire\nTree Version: 0_5"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

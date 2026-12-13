@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_tree",
+    "args": {},
+    "fixture": "builds/no-tree-version.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoB Passive Tree ===\n\nTree Version: 0_1\nClass: Witch (ID: 1)\nAscendancy: None (ID: 0)\n\nAllocated Nodes: 3 nodes\nNode IDs: [omitted — use include_node_ids=true to see full list]"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

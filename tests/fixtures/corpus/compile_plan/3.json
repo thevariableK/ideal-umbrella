@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "compile_plan",
+    "args": {
+      "plan_path": "$TWO_STAGE_PLAN",
+      "measure_only": true,
+      "build_name": "hygiene-compile"
+    },
+    "fixture": "tool-calls.json#80"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to compile the plan: build_name and measure_only: true conflict: a measure-only compile writes only the record and the compiled XML beside the plan, never a builds-folder file (D-208). Nothing was done."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

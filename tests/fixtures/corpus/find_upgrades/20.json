@@ -1,0 +1,219 @@
+{
+  "call": {
+    "tool": "find_upgrades",
+    "args": {
+      "slot": "Body Armour",
+      "league": "Forbidden Rites"
+    },
+    "fixture": "builds/pg109-rune-wand.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== find_upgrades: Body Armour ===\nBuild: pg109-rune-wand (pg109-rune-wand.xml)\nLeague: Forbidden Rites\nChecked: <date>\nInstant buyout · Budget: no budget · Sort: Full DPS ×1, Effective Hit Pool ×0.5\nCurrent item: empty · Baseline score 1.5000\nSearches 1 · Matches 1112 · Fetched 20 · Unavailable 10 · Evaluated 0 · Rejected 10 · Over budget 0 · Upgrades 0\n\n10 of 20 fetched items were rejected: the item does not fit slot Body Armour; the item does not fit slot Body Armour; the item does not fit slot Body Armour.\nNo upgrade within budget.\nPace: off (test setting).\nSearch on the trade site: https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/H4sIAAAAAAAAA3VPOwrDMAy9i-ZQ6JqrhFCErQZBahtZLYSgu1dOF3vopvfR09MJVVHfFeYTclHOCWbIaedEYBM8eVeSS9Wj0KPD3RhQactyDCEYAtXq7E04bS1MUFhHk1N-x1xUwfgvvwgHGvYif1rDCV7s8G5XRPvE_cuva6uQInQ_LKut9gUIGZ3T8QAAAA",
+    "requests": [
+      {
+        "method": "POST",
+        "url": "https://www.pathofexile.com/api/trade2/search/poe2/Forbidden%20Rites",
+        "body": {
+          "query": {
+            "filters": {
+              "type_filters": {
+                "filters": {
+                  "category": {
+                    "option": "armour.chest"
+                  },
+                  "rarity": {
+                    "option": "nonunique"
+                  }
+                }
+              }
+            },
+            "status": {
+              "option": "securable"
+            },
+            "stats": [
+              {
+                "type": "weight",
+                "value": {
+                  "min": 0
+                },
+                "filters": [
+                  {
+                    "id": "explicit.stat_458438597",
+                    "value": {
+                      "weight": 5.8823529411765
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_2901986750",
+                    "value": {
+                      "weight": 2.8582317073171
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3299347043",
+                    "value": {
+                      "weight": 0.44020431552024
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_458438597",
+                    "value": {
+                      "weight": 5.4347826086956
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_3299347043",
+                    "value": {
+                      "weight": 0.43928270550006
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_4220027924",
+                    "value": {
+                      "weight": 0.89477451682174
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3372524247",
+                    "value": {
+                      "weight": 0.89477451682174
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_1671376347",
+                    "value": {
+                      "weight": 0.89477451682174
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_1671376347",
+                    "value": {
+                      "weight": 0.88999644001421
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3465022881",
+                    "value": {
+                      "weight": 1.2415750266052
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3393628375",
+                    "value": {
+                      "weight": 1.2415750266052
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_378817135",
+                    "value": {
+                      "weight": 1.2415750266052
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_4080418644",
+                    "value": {
+                      "weight": 0.8646299827074
+                    }
+                  },
+                  {
+                    "id": "enchant.stat_3299347043",
+                    "value": {
+                      "weight": 0.43326513419183
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_1535626285",
+                    "value": {
+                      "weight": 0.87756248244875
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_538848803",
+                    "value": {
+                      "weight": 0.87756248244875
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_53045048",
+                    "value": {
+                      "weight": 0.068575665251548
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_4052037485",
+                    "value": {
+                      "weight": 0.2106149957877
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_2923486259",
+                    "value": {
+                      "weight": 0.34578146611339
+                    }
+                  },
+                  {
+                    "id": "enchant.stat_2923486259",
+                    "value": {
+                      "weight": 0.34578146611339
+                    }
+                  },
+                  {
+                    "id": "enchant.stat_3771516363",
+                    "value": {
+                      "weight": 0.8608815426997
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_2923486259",
+                    "value": {
+                      "weight": 0.34435261707988
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3484657501",
+                    "value": {
+                      "weight": 0.010929009525724
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_4270096386",
+                    "value": {
+                      "weight": -0.074121658348542
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_3855016469",
+                    "value": {
+                      "weight": 0.074110671936739
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "filters": []
+              }
+            ]
+          },
+          "sort": {
+            "statgroup.0": "desc"
+          },
+          "engine": "new"
+        }
+      },
+      {
+        "method": "GET",
+        "url": "https://www.pathofexile.com/api/trade2/fetch/fe7ca0e57eb918535a9327db511be6056e63f5a310b99cbc2e594fbdc54218e8,05d509241bde45677754fa666caf987ec4c090cc38e19a7170a56be13e6e460d,e91f2e3dd25244286be28431026de6ccf3e5e6f13f8e620f9b051206805ccf8b,e9d5a9cd16d491a6962cd5a9d7d91408d20a6d9c8b63d3f627949f87968a998b,be96fa2140585f513f70073d729aab7b2f3171760b43cf588f7dc441ca0b6428,e9698875e173b7ba1f6776e800d27a96440ad5169e28f1cbeec37179ebd36d09,de35ae6f823bea29035bc8afbe1cb99e3278c52301a9058f3f34b5b34535fbd8,138fa51488333851446dd7ea39a1bef2d8e42bef37dd0c192e14e2bb867f8eb8,0b32da36af2ed1389234011853dbfe98745482e0d4b413573328d60c0f5e5b09,cac0c1cd2179cdb24ac4adda50e5a127983f659d58a0dbc6e49e2b1c37e2d3a1?query=H4sIAAAAAAAAA3VPOwrDMAy9i-ZQ6JqrhFCErQZBahtZLYSgu1dOF3vopvfR09MJVVHfFeYTclHOCWbIaedEYBM8eVeSS9Wj0KPD3RhQactyDCEYAtXq7E04bS1MUFhHk1N-x1xUwfgvvwgHGvYif1rDCV7s8G5XRPvE_cuva6uQInQ_LKut9gUIGZ3T8QAAAA&realm=poe2"
+      },
+      {
+        "method": "GET",
+        "url": "https://www.pathofexile.com/api/trade2/fetch/ca342b431d70441b3e520a94209a5cbcaf11db290d4d4fbb16923d1aaa727d7f,7e7629629407707a3251ea8bbfc1b91adf017fc47ba4e07f5ff6cd37c31b9ea0,48c80304895b710c3d51cd92c9830b676888e89e89f1a7ddd716e4e7bab43ff5,4d1bf10ad6183e541ab4ea2933d17b2c83f7ff9408e473caf96a054fb7965ef4,5c3141e21b02784e5cf186d672411fad3c20f0853ccfa0ffb090cea4f2fd77ec,4b8459bbaef2645a0bb8ca467db2a4b0727132660e8ba3fab385950fa11b54e0,96ea76ea9f51b4b98c5deed0a1f374346761b14431c9802c25defc1b20482f27,0347ba3ec3a9f7f5ba3b830b91c22f2fc3ffe74fc5f59a73bf66cf02a255c290,18a7a3d9c25c26235f541c71a1a966207bf7d9898d9567c03f1edb46318dbf6c,07dd652ee0e3e64b8625443ea17ae6da4a71e2b9f8d5d196e112070844ceedf0?query=H4sIAAAAAAAAA3VPOwrDMAy9i-ZQ6JqrhFCErQZBahtZLYSgu1dOF3vopvfR09MJVVHfFeYTclHOCWbIaedEYBM8eVeSS9Wj0KPD3RhQactyDCEYAtXq7E04bS1MUFhHk1N-x1xUwfgvvwgHGvYif1rDCV7s8G5XRPvE_cuva6uQInQ_LKut9gUIGZ3T8QAAAA&realm=poe2"
+      }
+    ]
+  },
+  "normalized": [
+    "dates"
+  ],
+  "pin": "v0.23.1"
+}

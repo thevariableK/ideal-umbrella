@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "export_build_summary",
+    "args": {},
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "# imported-character\n\n**Class:** Mercenary (Gemling Legionnaire)  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,675 |\n| DPS | 11 |\n| Total EHP | 4,270.323 |\n| Fire/Cold/Light Resist | 60% / 28% / 63% |\n| Chaos Resist | 25% |\n| Evasion | 3,764 |\n| Block | 20% |\n| Evade Chance | 28% |\n\n## Main Skill\n\n**Main:** Whirling Slash + Bloodlust + Rage III + Rapid Attacks III + Blazing Critical + Rigwald's Ferocity + Magnified Area II\n\n---\n_Generated with pob-mcp-server_\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

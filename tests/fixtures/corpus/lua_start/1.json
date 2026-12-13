@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_start",
+    "args": {},
+    "fixture": "tool-calls.json#17"
+  },
+  "reply": {
+    "isError": false,
+    "text": "PoB Lua Bridge started successfully.\n\nThe PoB calculation engine is now ready to load builds and compute stats."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

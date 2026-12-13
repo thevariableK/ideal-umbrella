@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "update_tree_delta",
+    "args": {
+      "add_nodes": [
+        "29514"
+      ]
+    },
+    "fixture": "tool-calls.json#127"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Tree delta applied.\n  Added: 1 node(s)\n  Total allocated: 123 nodes\n\n⚠️  If total count is lower than expected, some nodes may have been dropped (not connected or invalid IDs)."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

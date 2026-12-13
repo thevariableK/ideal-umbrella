@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "get_node_power",
+    "args": {
+      "stats": [
+        "FullDPS"
+      ],
+      "exclude": [
+        32976
+      ],
+      "limit": 0
+    },
+    "fixture": "tool-calls.json#104"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to get node power: Excluded node 32976 (Gem Enthusiast) is allocated"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

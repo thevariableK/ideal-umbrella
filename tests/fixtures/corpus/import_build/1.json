@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "import_build",
+    "args": {
+      "source": "$GOLDEN_BUILD_CODE"
+    },
+    "fixture": "tool-calls.json#160"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Imported ===\n\nClass: Mercenary (Gemling Legionnaire)\nLevel: 90\nTree version: 0_5\nSocket groups: 12\n\nBuild: Imported build\n\nThe build is loaded in the engine. Try: analyze_skills, suggest_supports, analyze_defenses, validate_build, lua_get_stats.",
+    "setup": [
+      {
+        "isError": false,
+        "text": "✅ Character level set to 50.\n\nUpdated stats:\n  Life: 2324  |  ES: 0  |  Mana: 462  |  Mana Unreserved: 462"
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

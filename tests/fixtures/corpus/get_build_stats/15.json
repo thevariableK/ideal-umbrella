@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_stats",
+    "args": {
+      "build_name": "pg114-spear.xml"
+    },
+    "fixture": "builds/pg114-spear.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Stats for pg114-spear.xml ===\n\nNo stats found in build."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

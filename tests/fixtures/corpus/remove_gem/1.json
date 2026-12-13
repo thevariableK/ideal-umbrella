@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "remove_gem",
+    "args": {
+      "group_index": 1,
+      "gem_index": 2
+    },
+    "fixture": "tool-calls.json#152"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Removed gem 2 from group 1."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

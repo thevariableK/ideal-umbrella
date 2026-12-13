@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "list_specs",
+    "args": {},
+    "fixture": "builds/pg106-switched.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Tree Specs (1 total) ===\n\n▶ [1] Default\n      Class: Witch / None\n      Points: 0  |  Tree: 0_5\n\nActive: Spec 1. Use select_spec to switch."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

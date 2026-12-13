@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "setup_skill_with_gems",
+    "args": {
+      "label": "Hygiene skill",
+      "active_gem": "Ice Nova",
+      "support_gems": [
+        "Concentrated Area"
+      ]
+    },
+    "fixture": "tool-calls.json#155"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Created socket group 13 \"Hygiene skill\" with 2 gems:\n  - Ice Nova (L20, Q0)\n  - Concentrated Area (support) (L20, Q0)"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_build_issues",
+    "args": {},
+    "fixture": "tool-calls.json#89"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Issues ===\n\nIssues (1 judged, 5 fact(s)):\n  ⚠ Chaos resistance is 20% below its maximum (PoB's MissingChaosResist).\n  ℹ Weapon 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty.\n\n=== Current Stats (PoB2) ===\nLife: 2,977 | Energy Shield: 0 | Mana: 638 | EHP: 11,833\nFire: 75% | Cold: 75% | Lightning: 75% | Chaos: 55%\n\nJudgments are PoB2's own: its warning lines, what its data says the game won't allow (a passive whose unlock constraint is unmet), resistances below their maximum (Missing<Elem>Resist > 0), and each damage type's max hit taken below the configured enemy's hit of that type (engine comparisons). Facts are stated without judgment."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

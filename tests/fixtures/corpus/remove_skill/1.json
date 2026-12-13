@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "remove_skill",
+    "args": {
+      "group_index": 10
+    },
+    "fixture": "tool-calls.json#151"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Removed socket group 10."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

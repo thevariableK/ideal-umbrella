@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "lookup_game_data",
+    "args": {
+      "mode": "unique",
+      "slot": "Nonsense"
+    },
+    "fixture": "tool-calls.json#54"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to look up game data: unknown slot \"Nonsense\"; valid item types: Amulet, Belt, Body Armour, Boots, Bow, Charm, Crossbow, Dagger, Flask, Focus, Gloves, Helmet, Jewel, One Hand Mace, One Hand Sword, Quiver, Ring, Sceptre, Shield, Spear, Staff, Talisman, Two Hand Mace, Wand"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

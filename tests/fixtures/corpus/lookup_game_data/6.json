@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "lookup_game_data",
+    "args": {
+      "mode": "mechanic",
+      "query": "Essence of Haste",
+      "kind": "essence"
+    },
+    "fixture": "tool-calls.json#44"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Game Data Lookup (mechanic: \"Essence of Haste\", kind essence) ===\n\n7 hits: 0 gem, 0 unique, 0 passive, 0 mod, 7 essence, 0 base, 0 constant.\nFound 7 essence hits (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\n\n[essence] Essence of Haste (Bow, Crossbow; Suffix): (11-13)% increased Attack Speed\n[essence] Essence of Haste (Dagger, Flail, One Hand Axe, One Hand Mace, One Hand Sword, Spear, Talisman, Two Hand Axe, Two Hand Mace, Two Hand Sword, Warstaff; Suffix): (17-19)% increased Attack Speed\n[essence] Greater Essence of Haste (Bow, Crossbow; Suffix): (14-16)% increased Attack Speed\n[essence] Greater Essence of Haste (Dagger, Flail, One Hand Axe, One Hand Mace, One Hand Sword, Spear, Talisman, Two Hand Axe, Two Hand Mace, Two Hand Sword, Warstaff; Suffix): (23-25)% increased Attack Speed\n[essence] Lesser Essence of Haste (Bow, Crossbow; Suffix): (8-10)% increased Attack Speed\n[essence] Lesser Essence of Haste (Dagger, Flail, One Hand Axe, One Hand Mace, One Hand Sword, Spear, Talisman, Two Hand Axe, Two Hand Mace, Two Hand Sword, Warstaff; Suffix): (11-13)% increased Attack Speed\n[essence] Perfect Essence of Haste (Bow, Crossbow, Dagger, Flail, One Hand Axe, One Hand Mace, One Hand Sword, Spear, Talisman, Two Hand Axe, Two Hand Mace, Two Hand Sword, Warstaff; Suffix): (20-25)% chance to gain Onslaught on Killing Hits with this Weapon"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

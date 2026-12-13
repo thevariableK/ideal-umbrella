@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_recent_changes",
+    "args": {
+      "limit": 5
+    },
+    "fixture": "tool-calls.json#9"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No recent changes detected.\n\nMake sure file watching is enabled with 'start_watching'."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

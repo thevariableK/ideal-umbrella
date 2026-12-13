@@ -1,0 +1,20 @@
+{
+  "call": {
+    "tool": "snapshot_build",
+    "args": {
+      "build_name": "grenadator.xml",
+      "description": "Hygiene sample",
+      "tag": "hygiene"
+    },
+    "fixture": "tool-calls.json#161"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Snapshot created successfully!\n\nBuild: grenadator.xml\nSnapshot ID: <stamp>\nTag: hygiene\nLocation: <tmp>\\state\\snapshots\\grenadator.xml\\<stamp>_hygiene.xml\n\nYou can restore this snapshot later using:\n  restore_snapshot(build_name=\"grenadator.xml\", snapshot_id=\"<stamp>\")"
+  },
+  "normalized": [
+    "snapshot-and-backup-names",
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

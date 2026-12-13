@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "set_gem_level",
+    "args": {
+      "group_index": 1,
+      "gem_index": 99,
+      "level": 18
+    },
+    "fixture": "tool-calls.json#146"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to set gem level: gem not found"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "guide_run",
+    "args": {
+      "validate": "two-stage/nowhere/plan.json"
+    },
+    "fixture": "tool-calls.json#69"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to validate the plan: plan_path \"two-stage/nowhere/plan.json\" names no file in the guides root <tmp>\\guides"
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

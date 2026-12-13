@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "guide_run",
+    "args": {
+      "view": {
+        "plan": "$TWO_STAGE_PLAN",
+        "stage": "1",
+        "claims": true
+      }
+    },
+    "fixture": "tool-calls.json#73"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to run guide_run: view.stage and view.claims conflict: give one of them, {plan, stage} (one stage's section and key figures) or {plan, claims: true} (every claim). Nothing was done."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

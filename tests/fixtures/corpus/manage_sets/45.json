@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "config",
+      "action": "list"
+    },
+    "fixture": "builds/pg106-switched.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Config sets (1; active: 1):\n1. \"Default\" [active]"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

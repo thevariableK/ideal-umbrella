@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_stats",
+    "args": {
+      "build_name": "no-tree-version.xml"
+    },
+    "fixture": "builds/no-tree-version.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Stats for no-tree-version.xml ===\n\nNo stats found in build."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

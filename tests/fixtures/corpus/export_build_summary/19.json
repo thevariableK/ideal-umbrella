@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "export_build_summary",
+    "args": {},
+    "fixture": "builds/runic-ward-gloves.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "# runic-ward-gloves\n\n**Class:** Mercenary  \n**Level:** 60\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 851 |\n| DPS | 0 |\n| Total EHP | 706.739 |\n| Fire/Cold/Light Resist | -50% / -50% / -24% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Flash Grenade + Heft\n\n---\n_Generated with pob-mcp-server_\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

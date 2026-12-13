@@ -1,0 +1,18 @@
+{
+  "call": {
+    "tool": "export_build",
+    "args": {
+      "build_name": "grenadator.xml",
+      "output_name": "hygiene-export"
+    },
+    "fixture": "tool-calls.json#87"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Exported to <tmp>\\state\\exports\\hygiene-export.xml (43276 bytes).\n\nExported: Mercenary (Gemling Legionnaire) - Level 90\nSource: grenadator.xml\nOutput: <tmp>\\state\\exports\\hygiene-export.xml (an exact byte copy)"
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

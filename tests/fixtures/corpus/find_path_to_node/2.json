@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "find_path_to_node",
+    "args": {
+      "target_node_id": "5324"
+    },
+    "fixture": "tool-calls.json#15"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Path to Attack Damage if Stunned Recently ===\n\nBuild: grenadator (grenadator.xml)\nTarget: Attack Damage if Stunned Recently [5324]\n\n**Shortest Path**\nTotal Cost: 2 passive points\nNodes to Allocate: 2\n\nAllocation Order:\n  1. Attack Damage on Low Life [54437]\n      20% increased Attack Damage while on Low Life\n\n→ TARGET: Attack Damage if Stunned Recently [5324]\n      20% increased Attack Damage if you have been Heavy Stunned Recently\n\n**Next Steps:**\nUse lua_set_tree to allocate these nodes and recalculate stats.",
+    "setup": [
+      {
+        "isError": false,
+        "text": "=== Tree State (active passive tree spec) ===\n\n✅ weapon-set tags replaced.\n\nWeapon set 1 (1 node): 2397\nWeapon set 2 (0 nodes): none\n\nAttribute choices of allocated nodes:\n  Strength (6): 2847, 28370, 48635, 49657, 52125, 63526\n  Dexterity (9): 2864, 8493, 21274, 28175, 39298, 51561, 55802, 58814, 64471\n  Intelligence (3): 21755, 54099, 54282\n\nAttributes: Str 119, Dex 91, Int 64"
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_stats",
+    "args": {
+      "build_name": "pg109-rune-wand.xml"
+    },
+    "fixture": "builds/pg109-rune-wand.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Stats for pg109-rune-wand.xml ===\n\nNo stats found in build."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

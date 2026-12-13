@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "skill",
+      "action": "list"
+    },
+    "fixture": "tool-calls.json#113"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Skill sets (1; active: 1). The main socket group index, 11, is shared by every skill set:\n1. \"Default\" [active] | main group 11: label (none); active skills: Explosive Grenade"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

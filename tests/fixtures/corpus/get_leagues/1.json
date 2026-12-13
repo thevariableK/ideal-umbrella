@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "get_leagues",
+    "args": {},
+    "fixture": "tool-calls.json#166"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Available Leagues (PoE2 trade) ===\n\n- Forbidden Rites [poe2] ← default\n- HC Forbidden Rites [poe2]\n- Runes of Aldur [poe2]\n- HC Runes of Aldur [poe2]\n- Standard [poe2]\n- Hardcore [poe2]\n\nDefault league: Forbidden Rites (POE_LEAGUE if set, else the first current league above).\n",
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://www.pathofexile.com/api/trade2/data/leagues"
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

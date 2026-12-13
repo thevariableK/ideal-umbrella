@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_passive_upgrades",
+    "args": {},
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Upgrades (focus: both) ===\n\nBase DPS: 11 (CombinedDPS, else TotalDPS)  |  Base EHP: 4,270\nMeasured 376 nearby passives (every unallocated main-tree node within 6 points of the tree) with PoB's calculator, allocating each one's full path; 151 improve DPS + EHP. Ranked by relative DPS + EHP gain per passive point:\n\n1. **Coated Arms** [44330]\n   Path cost: 4 points  |  Score per point: 0.1250\n   DPS Δ: +6\n   - 25% increased Damage with One Handed Weapons\n   - Attacks with One-Handed Weapons have 20% increased Chance to inflict Ailments\n\n2. **One Handed Damage** [16538]\n   Path cost: 3 points  |  Score per point: 0.0938\n   DPS Δ: +3\n   - 10% increased Damage with One Handed Weapons\n\n3. **One Handed Damage** [9217]\n   Path cost: 2 points  |  Score per point: 0.0937\n   DPS Δ: +2\n   - 10% increased Damage with One Handed Weapons\n\n4. **One Handed Damage** [61281]\n   Path cost: 1 point  |  Score per point: 0.0937\n   DPS Δ: +1\n   - 10% increased Damage with One Handed Weapons\n\n5. **Heavy Weaponry** [41512]\n   Path cost: 5 points  |  Score per point: 0.0791\n   DPS Δ: +4  |  EHP Δ: +87\n   - 15% increased Melee Damage\n   - 15% increased Stun Buildup with Melee Damage\n\n6. **Melee Damage ** [43575]\n   Path cost: 4 points  |  Score per point: 0.0703\n   DPS Δ: +3\n   - 10% increased Melee Damage\n\n7. **Unexpected Finesse** [31189]\n   Path cost: 5 points  |  Score per point: 0.0688\n   DPS Δ: +4\n   - 20% increased Attack Damage\n   - 30% increased Accuracy Rating while moving\n\n8. **Melee Damage ** [17686]\n   Path cost: 3 points  |  Score per point: 0.0625\n   DPS Δ: +2\n   - 10% increased Melee Damage\n\n9. **One Handed Ailment Chance** [5108]\n   Path cost: 3 points  |  Score per point: 0.0625\n   DPS Δ: +2\n   - Attacks with One-Handed Weapons have 15% increased Chance to inflict Ailments\n\n10. **One Handed Ailment Chance** [47733]\n   Path cost: 3 points  |  Score per point: 0.0625\n   DPS Δ: +2\n   - Attacks with One-Handed Weapons have 15% increased Chance to inflict Ailments\n\n\n## What PoB can't fully measure\n\n…and 10 more passives in reach that PoB can't fully measure (check_model_coverage gives their lines).\n\n💡 Use update_tree_delta to allocate a node; find_path_to_node shows the travel nodes."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "lua_get_stats",
+    "args": {
+      "breakdown": true,
+      "category": "defense"
+    },
+    "fixture": "tool-calls.json#27"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to get stats: breakdown measures the offense fields only: use category 'offense' or leave category out (got 'defense')"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_stats",
+    "args": {},
+    "fixture": "builds/granted-supports.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoB Calculated Stats ===\n\nTree Version: 0_5\n\n**Defense:**\nTotalEHP: 684.04441846873\nLife: 879\nEnergyShield: 104\nMana: 298\nChaosEnemyDamage: 391.79\nChaosMaximumHitTaken: 931\nColdEnemyDamage: 979.475\nColdMaximumHitTaken: 655\nColdResist: -50\nDeflectChance: 0\nEnergyShieldRecharge: 13\nEvadeChance: 0\nEvasion: 8\nFireEnemyDamage: 979.475\nFireMaximumHitTaken: 655\nFireResist: -50\nLifeUnreserved: 879\nLightningEnemyDamage: 979.475\nLightningMaximumHitTaken: 655\nLightningResist: -50\nManaRegen: 13.7\nManaUnreserved: 298\nMissingChaosResist: 75\nMissingColdResist: 125\nMissingFireResist: 125\nMissingLightningResist: 125\nPhysicalEnemyDamage: 979.475\nPhysicalMaximumHitTaken: 983\ntotalEnemyDamage: 4309.69\n\n**Other:**\nDex: 11\nInt: 7\nSpirit: 200\nSpiritUnreserved: 200\nStr: 11\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

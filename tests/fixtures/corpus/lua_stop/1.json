@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_stop",
+    "args": {},
+    "fixture": "tool-calls.json#18"
+  },
+  "reply": {
+    "isError": false,
+    "text": "PoB Lua Bridge stopped successfully."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

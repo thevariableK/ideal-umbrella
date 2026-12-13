@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "select_item_set",
+    "args": {
+      "id": 1
+    },
+    "fixture": "tool-calls.json#110"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Switched to Item Set 1 — Default.\n\nStats have been recalculated for this item set."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

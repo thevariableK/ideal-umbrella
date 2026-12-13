@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "set_config",
+    "args": {
+      "config_name": "enemyIsBoss",
+      "value": "None"
+    },
+    "fixture": "tool-calls.json#156"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Configuration Updated ===\n\nenemyIsBoss:\n  Previous value: \"Pinnacle\"\n  New value: \"None\"\n\n=== Current Stats ===\nTotal DPS: 125,773\nLife: 2,977\nEnergy Shield: 0\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

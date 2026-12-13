@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_build_info",
+    "args": {},
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Info ===\n\nBuild: imported-character (imported-character.xml)\nName: imported-character\nLevel: 90\nClass: Mercenary\nAscendancy: Gemling Legionnaire\nTree Version: 0_5"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

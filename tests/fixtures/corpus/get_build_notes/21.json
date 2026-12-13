@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "tree-3_26.xml"
+    },
+    "fixture": "builds/tree-3_26.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No notes found in tree-3_26.xml."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

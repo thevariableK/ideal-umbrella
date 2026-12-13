@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_equipped_items",
+    "args": {},
+    "fixture": "builds/pg109-pob-copies.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Equipped Items ===\n\n**Weapon 1**\n  Liminal Coil, Twisted Wand (Twisted Wand)\n  Rarity: UNIQUE\n  Implicit: +1 to Level of all Spell Skills | Bonded: Archon recovery period expires 30% faster | +1 to Level of all Chaos Spell Skills | Grants Skill: Level (1-20) Coiling Bolts\n  Mods:\n    - (71-113)% increased Spell Damage\n    - (7-13)% increased Cast Speed\n    - Magnitudes of Curses you inflict are zero\n    - Curses you inflict ignore Curse limit\n    - Spell Hits Gain (23-31)% of Damage as Extra Chaos Damage per Curse on target\n    - Spell Hits Gain (23-31)% of Damage as Extra Physical Damage per Curse on target\n\n**Ring 1**\n  Veilpiercer, Amethyst Ring (Amethyst Ring)\n  Rarity: UNIQUE\n  Implicit: +(7-13)% to Chaos Resistance\n  Mods:\n    - +(60-100) to maximum Mana\n    - +(15-25) to Intelligence\n    - Curses you inflict can affect Hexproof Enemies\n    - Curses you inflict spread to enemies within 3 metres when Cursed enemy dies\n    - Gain 1 Dark Whisper every second there is a Cursed Enemy in your Presence\n    - (20-40)% increased Damage with Hits against targets in your Presence\n\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

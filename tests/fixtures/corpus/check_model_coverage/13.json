@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "check_model_coverage",
+    "args": {
+      "build": true
+    },
+    "fixture": "builds/pg109-pob-copies.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Model Coverage (the loaded build: 2 items, 1 node, 2 gems) ===\n\nCounts over 37 lines (a joined line counts once): 27 fully parsed, 1 partly parsed, 3 unparsed, 6 possibly unmodelled; check config.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\n\nStatuses:\n- partly parsed: PoB applies none of the line: it understood only part of it, and the remainder shows what it didn't understand (PoB drops any line with a remainder).\n- unparsed: PoB ignores the line.\n- possibly unmodelled; check config: PoB's own gem tooltip marks this skill line unsupported (its stat has no stat map); the effect may be modelled only through a config option or skill-specific code, so check the config.\n\n## Item Weapon 1: Liminal Coil, Twisted Wand\n[unparsed] Bonded: Archon recovery period expires 30% faster\n\n## Item Ring 1: Veilpiercer, Amethyst Ring\n[unparsed] Curses you inflict spread to enemies within 3 metres when Cursed enemy dies\n[unparsed] Gain 1 Dark Whisper every second there is a Cursed Enemy in your Presence\n[partly parsed] 35% increased Damage with Hits against targets in your Presence\n  remainder: against targets in your Presence\n\n## Gem Spark / Base\n[possibly unmodelled; check config] Projectiles fired at the same time can Hit the same target no more than once every 0.66 seconds\n  stat: spark_min_time_between_target_clearing_ms\n\n## Gem Spark / Cold-Infused\n[possibly unmodelled; check config] Projectiles fired at the same time can Hit the same target no more than once every 0.66 seconds\n  stat: spark_min_time_between_target_clearing_ms\n\n## Gem Coiling Bolts / Physical\n[possibly unmodelled; check config] Can Chain from any number of Cursed targets\n  stat: always_chain_from_cursed_enemies\n[possibly unmodelled; check config] 50% increased Chaining range\n  stat: chaining_range_+%\n\n## Gem Coiling Bolts / Chaos\n[possibly unmodelled; check config] Can Chain from any number of Cursed targets\n  stat: always_chain_from_cursed_enemies\n[possibly unmodelled; check config] 50% increased Chaining range\n  stat: chaining_range_+%"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

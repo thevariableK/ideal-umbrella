@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "lookup_game_data",
+    "args": {
+      "mode": "base",
+      "slot": "Wand",
+      "level": 20
+    },
+    "fixture": "tool-calls.json#51"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Game Data Lookup (base: item type Wand, required level at most 20) ===\n\nFound 5 matches (sorted by required level, highest first, then by name).\n\n## Volatile Wand\nType: Wand\nRequires: level 16, 31 Int\nImplicit: Grants Skill: Level (1-20) Volatile Dead\nSockets: 1 (PoB's ceiling 3 counts Exceptional and corruption)\n\n## Siphoning Wand\nType: Wand\nRequires: level 11, 23 Int\nImplicit: Grants Skill: Level (1-20) Power Siphon\nSockets: 1 (PoB's ceiling 3 counts Exceptional and corruption)\n\n## Attuned Wand\nType: Wand\nRequires: none\nImplicit: Grants Skill: Level (1-20) Mana Drain\nSockets: 1 (PoB's ceiling 3 counts Exceptional and corruption)\n\n## Bone Wand\nType: Wand\nRequires: none\nImplicit: Grants Skill: Level (1-20) Bone Blast\nSockets: 1 (PoB's ceiling 3 counts Exceptional and corruption)\n\n## Withered Wand\nType: Wand\nRequires: none\nImplicit: Grants Skill: Level (1-20) Chaos Bolt\nSockets: 1 (PoB's ceiling 3 counts Exceptional and corruption)"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

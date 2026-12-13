@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "toggle_socket_group",
+    "args": {
+      "group_index": 1,
+      "enabled": false
+    },
+    "fixture": "tool-calls.json#153"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Group 1 disabled."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

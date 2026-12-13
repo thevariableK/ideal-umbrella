@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "export_build_summary",
+    "args": {},
+    "fixture": "builds/pg106-purity-copy.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "# pg106-purity-copy\n\n**Class:** Witch  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,187 |\n| DPS | 5 |\n| Total EHP | 937.271 |\n| Fire/Cold/Light Resist | -50% / -9% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Spark:** Spark\n\n---\n_Generated with pob-mcp-server_\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

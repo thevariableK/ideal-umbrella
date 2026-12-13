@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "skill",
+      "action": "list"
+    },
+    "fixture": "builds/pg114-spear.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Skill sets (1; active: 1). The main socket group index, 1, is shared by every skill set:\n1. \"Default\" [active] | main group 1: label (none); active skills: Spear Throw"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

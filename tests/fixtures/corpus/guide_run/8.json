@@ -1,0 +1,18 @@
+{
+  "call": {
+    "tool": "guide_run",
+    "args": {
+      "view": {
+        "plan": "$TWO_STAGE_PLAN",
+        "stage": "zz"
+      }
+    },
+    "fixture": "tool-calls.json#72"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to view the plan stage: view.stage: the plan has no stage \"zz\"; its stages are 1, 2"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

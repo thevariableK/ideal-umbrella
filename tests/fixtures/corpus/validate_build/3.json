@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "validate_build",
+    "args": {},
+    "fixture": "builds/grenadator-low-str.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Validation: grenadator-low-str.xml (level 90) ===\n\nIssues (2 judged, 5 fact(s)):\n  ⚠ You do not meet the Strength requirement of Herald of Ash\n  ⚠ Chaos resistance is 20% below its maximum (PoB's MissingChaosResist).\n  ℹ Weapon 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty.\n\nValues (PoB2):\nEffective Hit Pool (TotalEHP): 11,731\nLife: 2,950 (unreserved 2,950) | Energy Shield: 0 | Ward: 136\nMana: 638 (unreserved 638) | Spirit: 135 (unreserved 13)\nResistances:\n  Fire: 75% (missing to its maximum: 0%)\n  Cold: 75% (missing to its maximum: 0%)\n  Lightning: 75% (missing to its maximum: 0%)\n  Chaos: 55% (missing to its maximum: 20%)\nMax hit taken vs the configured enemy's hit:\n  Physical: 3,881 vs 979.5\n  Fire: 11,735 vs 979.5\n  Cold: 11,735 vs 979.5\n  Lightning: 11,735 vs 979.5\n  Chaos: 6,858 vs 391.8\n\nJudgments are PoB2's own: its warning lines, what its data says the game won't allow (a passive whose unlock constraint is unmet), resistances below their maximum (Missing<Elem>Resist > 0), and each damage type's max hit taken below the configured enemy's hit of that type (engine comparisons). Facts are stated without judgment."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

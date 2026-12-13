@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "guide_run",
+    "args": {
+      "new_run": "../x"
+    },
+    "fixture": "tool-calls.json#67"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to create the run folder: slug \"../x\" is not one safe path segment: use lowercase letters and digits in words joined by single hyphens (^[a-z0-9]+(-[a-z0-9]+)*$), at most 64 characters; guides root: <tmp>\\guides"
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

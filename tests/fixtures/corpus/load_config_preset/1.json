@@ -1,0 +1,27 @@
+{
+  "call": {
+    "tool": "load_config_preset",
+    "args": {
+      "name": "hygiene"
+    },
+    "fixture": "tool-calls.json#158"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Config preset \"hygiene\" loaded: 49 options set to their saved values; 1 options the preset doesn't hold cleared to PoB's default.",
+    "setup": [
+      {
+        "isError": false,
+        "text": "Config preset \"hygiene\" saved (49 options set on this build).\nPath: <tmp>\\state\\presets\\hygiene.json"
+      },
+      {
+        "isError": false,
+        "text": "=== Configuration Updated ===\n\nconditionLowLife:\n  Previous value: false (default)\n  New value: true\n\n=== Current Stats ===\nTotal DPS: 88,164\nLife: 2,977\nEnergy Shield: 0\n"
+      }
+    ]
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

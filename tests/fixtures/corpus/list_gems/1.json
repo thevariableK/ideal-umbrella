@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "list_gems",
+    "args": {
+      "type": "support",
+      "max_results": 10
+    },
+    "fixture": "tool-calls.json#36"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoE2 Gem Database (from PoB engine) ===\nFilters: type=support\nShowing 10 of 567 matching gems (raise maxResults to see more)\n\n**Abiding Hex** [support/Support]\n  Tags: Curse\n  Family: Abiding Hex\n  max level 1 | reqs: Int 100\n\n**Accelerated Growth** [support/Support]\n  Tags: Spell, AoE, Trigger, Plant\n  Family: Accelerated Growth\n  max level 1 | reqs: Int 100\n\n**Accelerated Growth II** [support/Support]\n  Tags: Spell, AoE, Trigger, Plant\n  Family: Accelerated Growth\n  max level 1 | reqs: Int 100\n\n**Acrimony** [support/Support]\n  Family: Acrimony\n  max level 1 | reqs: Int 100\n\n**Adhesive Grenades I** [support/Support]\n  Tags: Grenade\n  Family: Adhesive Grenades\n  max level 1 | reqs: Dex 100\n\n**Adhesive Grenades II** [support/Support]\n  Tags: Grenade\n  Family: Adhesive Grenades\n  max level 1 | reqs: Dex 100\n\n**Admixture** [support/Support]\n  Tags: Physical, Chaos\n  Family: Admixture\n  max level 1 | reqs: Dex 100\n\n**Advancing Storm** [support/Support]\n  Tags: Storm\n  Family: Advancing Storm\n  max level 1 | reqs: Int 100\n\n**Aftershock I** [support/Support]\n  Tags: Attack, Melee, Slam\n  Family: Aftershock\n  max level 1 | reqs: Str 100\n\n**Aftershock II** [support/Support]\n  Tags: Attack, Melee, Slam\n  Family: Aftershock\n  max level 1 | reqs: Str 100\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "guide_run",
+    "args": {
+      "new_run": "kinds-probe",
+      "validate": "$TWO_STAGE_PLAN"
+    },
+    "fixture": "tool-calls.json#68"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to run guide_run: new_run and validate conflict: give exactly one of new_run, resume, validate and view. Nothing was done."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

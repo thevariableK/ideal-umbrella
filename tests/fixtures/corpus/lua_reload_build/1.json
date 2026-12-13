@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "lua_reload_build",
+    "args": {},
+    "fixture": "tool-calls.json#21"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Build \"grenadator.xml\" reloaded from disk.\nBuild: grenadator (grenadator.xml)",
+    "setup": [
+      {
+        "isError": false,
+        "text": "✅ Character level set to 50.\n\nUpdated stats:\n  Life: 2324  |  ES: 0  |  Mana: 462  |  Mana Unreserved: 462"
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

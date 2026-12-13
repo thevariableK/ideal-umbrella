@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "config",
+      "action": "create",
+      "title": "Early {1} Late {2}"
+    },
+    "fixture": "tool-calls.json#121"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to manage sets: title \"Early {1} Late {2}\": a title may end with one {...} tag of comma-separated loadout ids of letters and digits (the tag holds only [A-Za-z0-9,]: no spaces, no empty id, as in {1} or {1,2}), the tag PoB links sets to loadouts by; its braces are not one {...} tag at the end"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

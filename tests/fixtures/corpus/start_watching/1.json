@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "start_watching",
+    "args": {},
+    "fixture": "tool-calls.json#7"
+  },
+  "reply": {
+    "isError": false,
+    "text": "File watching started for: <tmp>\\builds\n\nWatching only tracks recently changed build files and refreshes cached file reads. It does not reload the engine: the next engine call checks the loaded build on disk and reloads it (or warns, if the engine has unsaved changes), whether or not watching is on."
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

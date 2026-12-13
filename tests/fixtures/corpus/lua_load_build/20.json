@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "lua_load_build",
+    "args": {
+      "build_name": "runic-ward-gloves.xml"
+    },
+    "fixture": "builds/runic-ward-gloves.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Build \"runic-ward-gloves\" loaded.\nBuild: runic-ward-gloves (runic-ward-gloves.xml)\n---\n**runic-ward-gloves** | Level 60 Mercenary (None)\nLife: 851 | DPS: 0 | EHP: 706.739\nResists: F-50% C-50% L-24% Ch0%\n\n**Top Issues:**\n  ⚠ You do not meet the Strength requirement of Flash Grenade\n  ⚠ You do not meet the Dexterity requirement of Flash Grenade\n  ⚠ You do not meet the Intelligence requirement of Rune Grasp, Runeforged Gold Gloves\n  ⚠ Fire resistance is 125% below its maximum (PoB's MissingFireResist).\n  ⚠ Cold resistance is 125% below its maximum (PoB's MissingColdResist).\n  ⚠ Lightning resistance is 99% below its maximum (PoB's MissingLightningResist).\n  ⚠ Chaos resistance is 75% below its maximum (PoB's MissingChaosResist).\n  ⚠ Physical max hit taken (936) is below the configured enemy's Physical hit (979.5).\n  ⚠ Fire max hit taken (624) is below the configured enemy's Fire hit (979.5).\n  ⚠ Cold max hit taken (624) is below the configured enemy's Cold hit (979.5).\n  ⚠ Lightning max hit taken (755) is below the configured enemy's Lightning hit (979.5).\n  ℹ Weapon 1: empty.\n  ℹ Weapon 2: empty.\n  ℹ Helmet: empty.\n  ℹ Body Armour: empty.\n  ℹ Boots: empty.\n  ℹ Amulet: empty.\n  ℹ Ring 1: empty.\n  ℹ Ring 2: empty.\n  ℹ Belt: empty.\n  ℹ Charm 1: empty.\n  ℹ Charm 2: empty.\n  ℹ Charm 3: empty.\n  ℹ Flask 1: empty.\n  ℹ Flask 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,18 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "skill",
+      "action": "create",
+      "title": "Swap",
+      "use_second_weapon_set": true
+    },
+    "fixture": "tool-calls.json#122"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to manage sets: use_second_weapon_set applies only to item sets (set_type item)"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,18 @@
+{
+  "call": {
+    "tool": "get_node_power",
+    "args": {
+      "rebuild": true,
+      "free": [
+        32976
+      ]
+    },
+    "fixture": "tool-calls.json#100"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to get node power: rebuild and free each replace the swap search: pass one of them"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

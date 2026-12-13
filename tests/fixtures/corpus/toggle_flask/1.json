@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "toggle_flask",
+    "args": {
+      "slot": "Charm 1",
+      "active": true
+    },
+    "fixture": "tool-calls.json#137"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Charm 1 activated.\n\nUpdated stats:\n  Life: 2977  |  Armour: 10008  |  Evasion: 0\n  Fire: 75%  Cold: 75%  Lightning: 75%  Chaos: 55%\n  PDR: 51%\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

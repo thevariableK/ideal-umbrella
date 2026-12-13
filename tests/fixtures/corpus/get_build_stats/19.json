@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_stats",
+    "args": {
+      "build_name": "runic-ward-gloves.xml"
+    },
+    "fixture": "builds/runic-ward-gloves.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Stats for runic-ward-gloves.xml ===\n\nNo stats found in build."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "find_path_to_node",
+    "args": {
+      "build_name": "tree-0_4.xml",
+      "target_node_id": 5101
+    },
+    "fixture": "builds/tree-0_4.xml"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to find path: Node 5101 not found in tree data"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

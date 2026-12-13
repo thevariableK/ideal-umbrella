@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_nearby_nodes",
+    "args": {
+      "build_name": "tree-0_4.xml"
+    },
+    "fixture": "builds/tree-0_4.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Warning: corpus-saved-runic-ward-gloves.xml no longer exists on disk.\n\n=== Nearby Nodes (within 3 nodes) ===\n\nBuild: tree-0_4.xml\nFound 6 nodes\n\n**Distance 1** (1 nodes):\n- Raw Power [51184]\n  20% increased Spell Damage; +10 to Intelligence\n\n**Distance 2** (1 nodes):\n- Reformed Barrier [46726]\n  Your Energy Shield Recharge starts when your Minions are Reformed\n\n**Distance 3** (4 nodes):\n- Practiced Signs [36302]\n  6% increased Cast Speed\n- Open Mind [59636]\n  25% increased Mana Regeneration Rate\n- Devoted Protector [28950]\n  15% increased Armour; +15% of Armour also applies to Elemental Damage\n- Wildsurge Incantation [49363] (KEYSTONE)\n  Storm and Plant Spells:; deal 50% more damage\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

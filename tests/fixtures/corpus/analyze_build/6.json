@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "analyze_build",
+    "args": {
+      "build_name": "imported-ninja.xml"
+    },
+    "fixture": "builds/imported-ninja.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Warning: corpus-saved-imported-character.xml no longer exists on disk.\n\n=== Path of Building Build Summary ===\n\nClass: Witch\nAscendancy: Lich\nLevel: 75\n\n=== Skills ===\nEssence Drain (18/20) - Magnified Area II (1/0)\nContagion (17/0) - Magnified Area II (1/0) - Charge Profusion II (1/0)\nMana Drain (20/0)\nMana Drain (15/0)\nMana Drain (18/0)\n\n=== Items ===\nWeapon 1: Rarity: NORMAL\nWeapon 1 Swap: Rarity: RARE\n\n\n\n=== Live Calculated Stats (PoB2 engine, this file) ===\n\nTotal DPS: 533.6625\nCombined DPS: 533.6625\nLife: 998\nEnergy Shield: 0\nEffective Health Pool: 733.27210486766\n\n\n=== Configuration: Default ===\n\n=== Charges ===\nPower Charges: Inactive\nFrenzy Charges: Inactive\nEndurance Charges: Inactive\n\n=== Active Conditions ===\n✓ Enemy Poisoned\n\n=== Enemy Settings ===\n\n\n\n=== Jewel Setup ===\n\nTotal Jewels: 0\nSocketed: 0\n\n=== Jewel Types ===\n\n=== Jewel Details ===\n\n\n=== Passive Tree ===\n\nTree Version: 0_5\nTotal Points: 3 / 96 available\n\n=== Ascendancy: Lich (1 points) ===\n- Lich\n\nDetected Archetype: Unspecified\nConfidence: Low\n[Pending user confirmation]\n\nPathing Efficiency: Inefficient\n- Total pathing nodes: 4\n\n=== Optimization Suggestions ===\n\nAI Context for Advanced Suggestions:\nBuild Archetype: Unspecified\n\nAllocated Keystones: \n\nNotable Passives (count): 0\n\nReachable High-Value Notables:\n\n[AI can analyze this data to provide build-specific recommendations based on player goals and meta knowledge]\n\n=== Build Validation (PoB2) ===\n\nIssues (8 judged, 18 fact(s)):\n  ⚠ You do not meet the Intelligence requirement of Mana Drain\n  ⚠ Fire resistance is 125% below its maximum (PoB's MissingFireResist).\n  ⚠ Cold resistance is 125% below its maximum (PoB's MissingColdResist).\n  ⚠ Lightning resistance is 125% below its maximum (PoB's MissingLightningResist).\n  ⚠ Chaos resistance is 75% below its maximum (PoB's MissingChaosResist).\n  ⚠ Fire max hit taken (665) is below the configured enemy's Fire hit (979.5).\n  ⚠ Cold max hit taken (665) is below the configured enemy's Cold hit (979.5).\n  ⚠ Lightning max hit taken (665) is below the configured enemy's Lightning hit (979.5).\n  ℹ Weapon 2 Swap: empty.\n  ℹ Helmet: empty.\n  ℹ Body Armour: empty.\n  ℹ Gloves: empty.\n  ℹ Boots: empty.\n  ℹ Amulet: empty.\n  ℹ Ring 1: empty.\n  ℹ Ring 2: empty.\n  ℹ Belt: empty.\n  ℹ Charm 1: empty.\n  ℹ Charm 2: empty.\n  ℹ Charm 3: empty.\n  ℹ Flask 1: empty.\n  ℹ Flask 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty.\n\nJudgments are PoB2's own: its warning lines, what its data says the game won't allow (a passive whose unlock constraint is unmet), resistances below their maximum (Missing<Elem>Resist > 0), and each damage type's max hit taken below the configured enemy's hit of that type (engine comparisons). Facts are stated without judgment."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

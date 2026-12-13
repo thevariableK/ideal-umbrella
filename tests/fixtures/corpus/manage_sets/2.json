@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "item",
+      "action": "list"
+    },
+    "fixture": "tool-calls.json#112"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Item sets (1; active: 1):\n1. \"Default\" [active] | second weapon set: no"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

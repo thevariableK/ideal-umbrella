@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_node_power",
+    "args": {
+      "max_distance": 13
+    },
+    "fixture": "tool-calls.json#96"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to get node power: max_distance must be a whole number from 1 to 12"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

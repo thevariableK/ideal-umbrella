@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "list_gems",
+    "args": {
+      "skill_type": "Travel"
+    },
+    "fixture": "tool-calls.json#37"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoE2 Gem Database (from PoB engine) ===\nFilters: skill_type=Travel\nShowing 14 of 14 matching gems\n\n**Black Powder Blitz** [active/Buff]\n  Tags: Persistent, AoE, Physical, Fire, Detonator, Travel\n  max level 20\n\n**Blink** [active/Buff]\n  Tags: Spell, Persistent, Travel\n  max level 20 | reqs: Int 100\n\n**Disengage** [active/Attack]\n  Tags: AoE, Melee, Strike, Travel\n  max level 20 | reqs: Dex 100\n\n**Gathering Storm** [active/Attack]\n  Tags: AoE, Melee, Lightning, Duration, Channelling, Travel\n  max level 20 | reqs: Dex 50, Int 50\n\n**Leap Slam** [active/Attack]\n  Tags: AoE, Melee, Slam, Travel, Payoff\n  max level 20 | reqs: Str 100\n\n**Molten Crash** [active/Attack]\n  Tags: Shapeshift, Bear, AoE, Melee, Slam, Travel\n  max level 20\n\n**Pounce** [active/Attack]\n  Tags: Minion, Shapeshift, Werewolf, AoE, Melee, Slam, Trigger, Mark, Duration, Travel, Meta\n  max level 20 | reqs: Str 50, Int 50\n\n**Rampage** [active/Attack]\n  Tags: Shapeshift, Bear, AoE, Melee, Slam, Sustained, Channelling, Travel\n  max level 20 | reqs: Str 50, Int 50\n\n**Righteous Descent** [active/Attack]\n  Tags: AoE, Melee, Slam, Physical, Lightning, Travel\n  max level 20\n\n**Shield Charge** [active/Attack]\n  Tags: AoE, Melee, Physical, Channelling, Travel\n  max level 20 | reqs: Str 100\n\n**Soaring Midnight** [active/Attack]\n  Tags: AoE, Melee, Slam, Projectile, Physical, Cold, Travel\n  max level 20\n\n**Stampede** [active/Attack]\n  Tags: AoE, Melee, Slam, Duration, Travel\n  max level 20 | reqs: Str 100\n\n**Thunderous Leap** [active/Attack]\n  Tags: AoE, Melee, Slam, Lightning, Detonator, Travel\n  max level 20 | reqs: Dex 100\n\n**Vaulting Impact** [active/Attack]\n  Tags: AoE, Melee, Slam, Physical, Duration, Travel, Payoff\n  max level 20 | reqs: Dex 50, Int 50\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

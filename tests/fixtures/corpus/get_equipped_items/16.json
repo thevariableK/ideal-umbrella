@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_equipped_items",
+    "args": {},
+    "fixture": "builds/pg114-staff.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Equipped Items ===\n\n**Weapon 1**\n  Ashen Staff\n  Rarity: NORMAL\n\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

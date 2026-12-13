@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg114-sceptre-saved.xml"
+    },
+    "fixture": "builds/pg114-sceptre-saved.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg114-sceptre-saved.xml (1170 bytes): eNp9VFFvmzAQfoZfcfL7BkSa1EVAlaVrhJamWem2x8kxR2PV2Mw22fLvJ9uQJq3Ut-_s47vv7juTX__rBBxQG65kQbKPKQGUTDVcPhXkx-PthytyXcb5ltr9fftl4MLdzMo4yn0A1DCUzVJQYza0w4JslEQCbE81ZRb1Gg8oFoNVd6rBgrRUGHf9kv-LW7YnIFxeQT6nBDrKZa3YM9qVVkNfkIyApfoJ7c9JZ_o7I3Dg-Dew1t-q9bomTlXiZTm0VLLlT0CZ5QcMQY3WsZVxNF3XaIE3oQS3Agtygy0dhCVlnpxSPHGIHKwsdmYkdvic1sUjYxk_UM3tcQ6b-4e7xTqu95pLhJphbzXGPtXPZw5Xafx9oMJnz9K46nrBGbdmDlm80lRaA_UzF2IePoBZCtvBkYNqoWLoSieO8CTinc7iKIryWigL3GJXhSQZ3EDaKwkZScoT5TQA37ZDG2XRg-SEvLhpJj44H8p08L4glwQo6U5gUxCrByTAJRNDg5W8HYS42danDRJ05_YlbMvipaznf3W2pIIZf2GEsmdNglGDZlgQ19o8m18aFHRF-Qo7YGqQvp9R4EqoHRXZJPP8cHbS-KqXccVnaRh23SMryIWLBP6EJShISsA47c6dkHPfVgy3gh5RB3eiPPHtBaemGXtfgh0OPmrEyRZfcLKkR3b-eF2ddHyY40Z01FjUx69ti8waN2upGvTAIFOyofq4uGSQXLxxF6xGPHu5n8gouEfmxTqJZZwnb_4x_wHfm3Xs"
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

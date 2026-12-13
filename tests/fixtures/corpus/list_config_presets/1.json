@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "list_config_presets",
+    "args": {},
+    "fixture": "tool-calls.json#159"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Available config presets:\n1. hygiene"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

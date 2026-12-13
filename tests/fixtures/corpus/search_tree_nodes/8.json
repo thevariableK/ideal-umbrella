@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "search_tree_nodes",
+    "args": {
+      "query": "Movement Speed",
+      "ascendancy": "Ritualist"
+    },
+    "fixture": "TreeData/0_5"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Tree Node Search ===\n\nSearching for: \"Movement Speed\"\nAscendancy: Ritualist\n\nFound 1 matching node:\n\n**Movement Speed** [ASCENDANCY]\n  Node ID: 22661\n  Ascendancy: Ritualist\n  Stats:\n    - 3% increased Movement Speed\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

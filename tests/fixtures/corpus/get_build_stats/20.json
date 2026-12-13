@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_stats",
+    "args": {
+      "build_name": "tree-0_4.xml"
+    },
+    "fixture": "builds/tree-0_4.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Stats for tree-0_4.xml ===\n\nNo stats found in build."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

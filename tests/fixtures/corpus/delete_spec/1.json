@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "delete_spec",
+    "args": {
+      "index": 2
+    },
+    "fixture": "tool-calls.json#107"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Deleted spec 2. 1 spec(s) remaining.\n\nActive: Spec 1. Use list_specs to see all.",
+    "setup": [
+      {
+        "isError": false,
+        "text": "✅ Created new spec [2] Hygiene spec — Mercenary/Gemling Legionnaire, 113 points.\n\nTotal specs: 2. Use list_specs to see all, select_spec to switch."
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

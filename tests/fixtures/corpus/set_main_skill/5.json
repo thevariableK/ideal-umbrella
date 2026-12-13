@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "set_main_skill",
+    "args": {
+      "group_index": 6,
+      "minion_skill": "Fireball"
+    },
+    "fixture": "tool-calls.json#142"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to set main skill: Wolf Companion (Summon Wolf) has no skill named \"Fireball\": its skills are 1 Basic Attack, 2 Leap Slam"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

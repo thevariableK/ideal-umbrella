@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "set_tree_state",
+    "args": {
+      "weapon_set_nodes": {
+        "1": [
+          "28492"
+        ]
+      }
+    },
+    "fixture": "tool-calls.json#131"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to set tree state: node 28492 (Iron Reflexes): a keystone, which PoB never tags with a weapon set"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

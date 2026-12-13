@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_equipped_items",
+    "args": {},
+    "fixture": "builds/granted-supports.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Equipped Items ===\n\n**Weapon 1**\n  Stoic Sceptre\n  Rarity: NORMAL\n\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "toggle_gem",
+    "args": {
+      "group_index": 1,
+      "gem_index": 2,
+      "enabled": false
+    },
+    "fixture": "tool-calls.json#154"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Gem 2 in group 1 disabled."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

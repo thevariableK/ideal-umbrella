@@ -1,0 +1,1495 @@
+{
+  "call": {
+    "tool": "compile_plan",
+    "args": {
+      "plan_path": "corpus/clear-group-granted/plan.json",
+      "measure_only": true
+    },
+    "fixture": "plans/clear-group-granted/plan.json"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Compiled corpus/clear-group-granted/plan.json: 1 stage (measure-only) in <s>.\nStage cg \"A spear and a shield, a clear group after them (L80) {cg}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1134; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 1\n  - gem-below-tier: Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher\n  - attributes: Strength 20 is below the 65 required by Seismic Cry\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Strength requirement of Seismic Cry\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nSaved in auto-level mode at level 80, with loadout \"A spear and a shield, a clear group after them (L80) {cg}\" active; the engine now holds this build.\nWrote corpus/clear-group-granted/compiled-build.xml in the guides root.\nWrote corpus/clear-group-granted/compile-record.json in the guides root.",
+    "record": {
+      "recordVersion": 2,
+      "planSchemaVersion": 6,
+      "planSha1": "34598ae266a8b04b9eb698d834c59a7970133610",
+      "buildSha1": "46016ff6c2a21122d10ec53c7765aa730494bb87",
+      "compiledAt": "<date>",
+      "mode": "measure-only",
+      "stagesCompiled": [
+        "cg"
+      ],
+      "engine": {
+        "pobTag": "v0.23.1",
+        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "treeVersion": "0_5"
+      },
+      "versionNotes": [],
+      "loadoutWarnings": [],
+      "saveWarnings": [],
+      "pobFile": {
+        "location": "run",
+        "path": "corpus/clear-group-granted/compiled-build.xml",
+        "sha1": "<sha1>",
+        "bytes": 15679
+      },
+      "importCode": "eNrVW91T4zgSf4a_wpWnuyoGYoeQQIXZCgkfqYIZNmFmbp-2hN1JdMiSR5ID2a37368k-TPYiRz2qvZewJb71y11S-oPKYNf3kLirIALzOhlyz1utxygPgswXVy2vj3dfOq3fvl8OHhEcvl1fhVjor54nw8PBvrFQcIHGowIEuILCuGy9YQloi3HXyKOfAn8HlZAhrFkDyyAy5bkMbQcP6f_gTjHjLccoggvW_12ywkRpjPmv4C85SyOLltuy5GIL0B-T3va_t1tOSsMr4bt0_T6uvX58OBg8EjQGvhMIukIieRla7gCjhYwRiFaQMtZIRKDGmnX9Xq9fq_bOtmKu4q5kI3BswggyOjbx2endZSPHK7nc_AlXsGIYzlaIurnomolVNCeHrtbyR9iInFEMPAM4tXR373j3u_U0T4xicj4cVYY7_lZ3-31T7cjmMwRdZQ_sFxeEYCgEX-FmiwoltAY9siwYHSv0ZRAtYaICcF0YUU7BQF8hSTe6FAtbxY-Y9pQVw-IohETuS06W0kfgftAZQnR3gGYgc9oUIJ47nHvzEJONbpW4D2egz1lo7EkgKa92W8c1zNbusaM9-vQFC0sFTtjMbGklIWNaMsi-FkkPKvd4sbwlu_Q3hZ2RcJ6dhMqLdiNYcXU-tw92ieOn2MJFoRqO7m-e8ylu53TY887dV2v13fdWk-yXAvsI_KA3nAYh3dYPqEXyHvmts-79TN1sZQU00UduOfVYm8whz1gI0aCfWBLxET9EPv9-k0F0ztEg6Hvxxz569zFntZuRGPEXygIYbtVQ2CPUJuDVcdnEfgXinpC_d1xgSL8RnnSHSsBCjIFn6mA55mANSYXk-wpBWR7u7AF0ETi2k5T9wD-8hZhOkU2a0h5kNyhnXe26lYRF3W7lWuFbrfwLyMaqEkBq9Xkdo9721ANNTWLMMdWXTKUlXPLGtNAA9cU-GI9W2IggYVfK1CnKhuhyGb84F8U0VYzoSyu0WwuQhvaSjnhptJWSBTdU2-7Hgy1nQpWKICNHKF-OgMBaIR45OzfKisizWCzCAhpjthT2hjmRMGYMiCmC2uErYAhD1mcBz_1IbM2n6G2sl4aLJjMdgpB7JfCmNqAJ0tWrwjzXzbG4Z3thGl1V2HrdSAl8l_GLFg0s2kjRLl_sziKOAi1FmwZqChoCgIXAt9PXQvqryvgVhuVipfsBeTU1gKyGNBeygbEfiwqiNsQY0NsLSAz5wNbQQhU6oLMAyvWZM69LTUZAdSHKQpwLB5AcsgDutrs-CYmzaogGlBdNkh4zV4wIY5Qfx8Rl5etliNYzH3QT4lPiHDgDIVAMZH2sh_ZK_DRUhXVLGLVIvUDyrOn2rjnhgP9Y23Nv0RuJeCaBjFXK9NaxiaiSsxVPJ8L5zmez--x0Or2WfiMZPYWcwHJi0E84RAICDFGEjlBkgx-RxwjKl1duNxo9HSjAMT9Zco2f7tBhDwj_yXhPzjRVVb1NELEF1rkhEaxdKiunoZY-L-r_qoyqJoSXBdur29urkdPk-_XSS-LED2bfqdx-KzqgOa_6pOhnBl35viMEBQJCC5bc0QEtBwc5O5IxM_CEGZtVnApTRIsNljk7TZsdD2wzME02YBHOtotYlWLnWDjLIcrhgPjFMpdYP7Lx9lsfvw4wyxG-Qt4KZfagE2Snb8fn_nwcUaYLu6aWa-KE5MC0UAvtbEKrz_IL3M-d4CIqigz8jGGm-UOK2bgo_XmTFBNVmC2sUa0IzL9U4mH2vWsGF0TGGKiHPDGkv_CaGrAjMCKYSkrLGm9-MWKVZoalbgkjTYMbggSLxvjStps4IUjltJmmNanLHmkZ1PvzJV_s-FkjkvKbJI2K3gYIbIJN2028CwRLnPImhm9w9KOky6rlZioFhuoKRqVFx5FdlAs_DHMVdC4MSG-yiXw7NPHeM1kTMcxR9abuWJldqOqXqVfbDiZY7Eyk6TNBp7G-kW4abMTryf0DJQjKzP5juHVbE4gESYNuD2tI1DhoahYOnIdgYjAx3PsGxorttG7uMTkriMkpK7w2HHB70KUpM0G_gNxn-PNmXMdRiqEh2DHaMzxvI6T0ri6FColjfvisxh8bw4mU9gbrhMZG3S9c6cQrndFCRZ8VAkvjhANUq_-dadfzblWeR413lDsi1ab5C7ftZ2D2is_xuGbxATLtT2THbtuEljs3nztOe4Oy3Ne03dueZo648FJms4NRozO8cJB5gKIfpmBVAmZlpC1aJbqHgyWBC5bQ0dEgLiDaOAgR-io58hBjk9U60Jdm3HQXAJ35BJC5x_3_fY_nT_9xX8023JGCGpK6ypLGkukWeF5Ui6uomckaECuCl4NyCfiiqlDtDSh_cIo1BJnVagGAsr1zxxy2vZSzCNBPiwZCYAnyNFSeSG1o4t3mXMV_cxn3F82ASyZ_9KAXp3fYzW3RozzOFIl6BFfzyTSG1_GoF3PIYCQ0RvGw3dSt4C0BtNaQKa5fruzA1I5x9LT13pUxUxz3dNdqML9qBTVtcBsSuq0LUBqJv0ApE9-NxXp7WKQlOAZIVNEi6J7O5FYyPIIdwrLkp5sjbR3aaVq6e7Wv773lwP6uzpWu4h3i6pby7uRScSWK3xLL8Ps9two5hyoLKei-bqx4jHG8zkoLsMwZErDgdWCr2Bwy4GiAPbhofIJCuq8FKgk64ZoHWmuv4n9GWDlU3VM6r-MWEzlDMi8wGTLzBR4gcnXuY7n3u13iXc-yZyncbn6TT1Owohx6cCb-qcK6-s0hNbOeSIhFIlHVs-JP3bEkr2q-DlVvQ8i9fexAHOb6gegiFGNMBxN_VVCmDhwPaAp4liuL5wvX6cPw_vDO8SDV8YCZ6Z8-uGvMSL6s9c-1MtoCj8vnPbhJIwI9rEUF457eMsRlcLR6cqFATpPS85e9ciVwLJkr1LyNBYSAmcUY46EODR7-oXTPbXpRLtGVKdS1CwimEplb-dJWc0xKyeT6Xn7DHyKsICU1bvu2MVNJi7aYcODwYww6WAJ4SRQxwz68fH52_RelfDNrByGMQGZzlobAA8dtyG914D-CkiT7lwxlmaHVvQ652g0AIPwGiM6DRA6gWjUK4No0qtbwlbQRFV3QMJGU-MeFo3GoOibjGCKaTMBGtBYQhPDmYXnuM7sFUXNcV49zt0qrxLi1ayQYO0Uj7w2UJ2tHUwdU7I3abekvY16-sIk6BM-1Zq-DLR7cmZL9joMVirYe2KMiKzkg6IIaF4BCkBITFFSfCLm3GGg98rUoyWlNJkcTs7VufEthPfm5xeU8TC7Qlr8nuzNly2KiXGF97BA_voWwrw32kPGkXKrtxCqCpu4bA3v79WxtW4SV-vx4yz1mqXGG7UVl--wmxw76e9fnACbo3Wg6sZjlrZrmI5EzJShPokDmNDkOD4lI-hZ6Wrj6F39amWYq1hz2GjTWX8WBRwMbiF0fJO6pfpX2k2aVL-S97RHpr-3hD0j4qbdKTZ6mS02h2bm5wNIFCCJzLQ7Udo_0V27hVCPJxtO8nsct20msbpg9G7IP9NJ0W6ZWwqTIKFJSMwpvDpn14ffm5-TJfS3UUQ2da94LPXQcj0U1ZB9diY1SkhYZYQVisi-JbTpfmLssWWWvp-WyUiTeTkDLELsOyN1QfD_flYmo9GDqZyTpeFWGyNjUWGGAv_9DaAVkqi_mc4dQZgsuKLsgo9SxYV7Uc4N9jORfrYxUoFwt4kyCxmljo2r0N3UiUj10ilkKnXWyjhUWKtO1v_MdPpztfGMJyyaz9swX-eiJuv5W9rRdM3cY6m0XTHZqjNezqNqrRUkvLNY8pjGRSZoUY9PHCANXnQ_ktq4ein-ADUJ9EwLov56ojRPke5Y8jtTN_nxqWo6S58LZGfK2EICXyenozqIY4EKZE57bq97dHrW8bpHnU63e3Z01u-cH3W7p73OUee8c3bU6Xc89djtu0eu1-4ddbxu5_TI7XTOe-qal8ouEV8Py33W1vpwWONIDlD4fWw3CXS-Te_NZFtKGYmLk5PX19fjCMklm8MbJnDss_AkQkLgFXzSdvykOJ0Mh8Ph1eK3q9Hzk7t4-xXJc_w29kbfRfdncHXvt7__OhwaC6YSBuY3u-Lz4CR90s3qZIvjwAS3BweD7LpX-sEJ4O2L0bHWoFqmMmlQatTnAOm71mU6eUqsBydqRujJo6ZMOnXUEXFyxW4mub5vV1_I-YOxNBTumLd_6Qmunn5LbhcOTt79HPq_zCDq9Q==",
+      "savedLevel": {
+        "level": 80,
+        "autoMode": true
+      },
+      "activeLoadout": "A spear and a shield, a clear group after them (L80) {cg}",
+      "sets": [
+        {
+          "kind": "tree",
+          "id": 1,
+          "title": "A spear and a shield, a clear group after them (L80) {cg}",
+          "stages": [
+            "cg"
+          ]
+        },
+        {
+          "kind": "item",
+          "id": 1,
+          "title": "A spear and a shield {cg}",
+          "stages": [
+            "cg"
+          ]
+        },
+        {
+          "kind": "skill",
+          "id": 1,
+          "title": "A spear and a shield, a clear group after them (L80) {cg}",
+          "stages": [
+            "cg"
+          ]
+        },
+        {
+          "kind": "config",
+          "id": 1,
+          "title": "A spear and a shield, a clear group after them (L80) {cg}",
+          "stages": [
+            "cg"
+          ]
+        }
+      ],
+      "stages": {
+        "cg": {
+          "loadoutName": "A spear and a shield, a clear group after them (L80) {cg}",
+          "level": 80,
+          "elapsedMs": "<ms>",
+          "outputs": {
+            "AbsorptionCharges": 0,
+            "AbsorptionChargesMax": 0,
+            "AbsorptionChargesMin": 0,
+            "AccuracyHitChance": 83,
+            "AccuracyOnWeapon 1": 0,
+            "ActionSpeedMod": 1,
+            "ActiveMineLimit": 15,
+            "ActiveTrapLimit": 15,
+            "AfflictionCharges": 0,
+            "AfflictionChargesMax": 0,
+            "AfflictionChargesMin": 0,
+            "AilmentThreshold": 544,
+            "AilmentWarcryEffect": 1,
+            "AncestralCallCooldown": 0,
+            "AreaOfEffectMod": 1,
+            "Armour": 76,
+            "ArmourBreakPerHit": 0,
+            "ArmourDefense": 0,
+            "ArmourOnAllArmourItems": 76,
+            "ArmourOnBody Armour": 54,
+            "ArmourOnWeapon 2": 22,
+            "AttackDodgeChance": 0,
+            "AttackDodgeChanceOverCap": 0,
+            "AttackTakenHitMult": 1,
+            "AverageBurstDamage": 1.51277875,
+            "AverageBurstHits": 1,
+            "AverageDamage": 1.51277875,
+            "AverageEvadeChance": 0,
+            "AverageNotHitChance": 0,
+            "AvoidAllDamageFromHitsChance": 0,
+            "AvoidChaosDamageChance": 0,
+            "AvoidColdDamageChance": 0,
+            "AvoidFireDamageChance": 0,
+            "AvoidLightningDamageChance": 0,
+            "AvoidPhysicalDamageChance": 0,
+            "AvoidProjectilesChance": 0,
+            "BaseChaosDamageReduction": 0,
+            "BaseChaosDamageReductionWhenHit": 0,
+            "BaseColdDamageReduction": 0,
+            "BaseColdDamageReductionWhenHit": 0,
+            "BaseFireDamageReduction": 0,
+            "BaseFireDamageReductionWhenHit": 0,
+            "BaseLightningDamageReduction": 0,
+            "BaseLightningDamageReductionWhenHit": 0,
+            "BasePhysicalDamageReduction": 0,
+            "BasePhysicalDamageReductionWhenHit": 0,
+            "BleedAvoidChance": 0,
+            "BlindAvoidChance": 0,
+            "BlitzCharges": 0,
+            "BlitzChargesMax": 0,
+            "BlockChance": 26,
+            "BlockChanceMax": 50,
+            "BlockChanceOverCap": 0,
+            "BlockDuration": 0.528,
+            "BlockEffect": 100,
+            "BloodCharges": 5,
+            "BloodChargesMax": 5,
+            "BoostedAttackUptimeRatio": 0,
+            "BrutalCharges": 0,
+            "BrutalChargesMax": 0,
+            "BrutalChargesMin": 0,
+            "ChallengerCharges": 0,
+            "ChallengerChargesMax": 0,
+            "ChaosAegis": 0,
+            "ChaosAfterReductionTakenHitMulti": 1,
+            "ChaosAttackTakenHitMult": 1,
+            "ChaosBaseTakenHitMult": 1,
+            "ChaosDamageReduction": 0,
+            "ChaosDamageReductionMax": 90,
+            "ChaosDotEHP": 1088,
+            "ChaosEffectiveAppliedArmour": 0,
+            "ChaosEnemyDamage": 98.455,
+            "ChaosEnemyDamageMult": 1,
+            "ChaosEnemyOverwhelm": 0,
+            "ChaosEnemyPen": 0,
+            "ChaosEnergyShieldBypass": 0,
+            "ChaosEnergyShieldRecoup": 0,
+            "ChaosGuardAbsorbRate": 0,
+            "ChaosLifeRecoup": 0,
+            "ChaosManaEffectiveLife": 1088,
+            "ChaosManaRecoup": 0,
+            "ChaosMaximumHitTaken": 1088,
+            "ChaosMindOverMatter": 0,
+            "ChaosMoMHitPool": 1088,
+            "ChaosResist": 0,
+            "ChaosResistOver75": 0,
+            "ChaosResistOverCap": 0,
+            "ChaosResistOverTime": 0,
+            "ChaosResistTakenHitMulti": 1,
+            "ChaosResistTotal": 0,
+            "ChaosSpellTakenHitMult": 1,
+            "ChaosStoredCombinedAvg": 0,
+            "ChaosTakenDamage": 98.455,
+            "ChaosTakenDotMult": 1,
+            "ChaosTakenHit": 98.455,
+            "ChaosTakenHitMult": 1,
+            "ChaosTakenReflect": 1,
+            "ChaosTotalHitPool": 1088,
+            "ChaosTotalPool": 1088,
+            "ChaostakenFlat": 0,
+            "ChillAvoidChance": 0,
+            "ColdAegis": 0,
+            "ColdAegisDisplay": 0,
+            "ColdAfterReductionTakenHitMulti": 1,
+            "ColdAttackTakenHitMult": 1,
+            "ColdBaseTakenHitMult": 1.5,
+            "ColdDamageReduction": 0,
+            "ColdDamageReductionMax": 90,
+            "ColdDotEHP": 725.33333333333,
+            "ColdEffectiveAppliedArmour": 0,
+            "ColdEnemyDamage": 98.455,
+            "ColdEnemyDamageMult": 1,
+            "ColdEnemyOverwhelm": 0,
+            "ColdEnemyPen": 0,
+            "ColdEnergyShieldBypass": 0,
+            "ColdEnergyShieldRecoup": 0,
+            "ColdGuardAbsorbRate": 0,
+            "ColdLifeRecoup": 0,
+            "ColdManaEffectiveLife": 1088,
+            "ColdManaRecoup": 0,
+            "ColdMaximumHitTaken": 725,
+            "ColdMindOverMatter": 0,
+            "ColdMoMHitPool": 1088,
+            "ColdResist": -50,
+            "ColdResistOver75": 0,
+            "ColdResistOverCap": 0,
+            "ColdResistOverTime": -50,
+            "ColdResistTakenHitMulti": 1.5,
+            "ColdResistTotal": -50,
+            "ColdSpellTakenHitMult": 1,
+            "ColdStoredCombinedAvg": 0,
+            "ColdTakenDamage": 98.455,
+            "ColdTakenDotMult": 1.5,
+            "ColdTakenHit": 147.6825,
+            "ColdTakenHitMult": 1.5,
+            "ColdTakenReflect": 1,
+            "ColdTotalHitPool": 1088,
+            "ColdTotalPool": 1088,
+            "ColdtakenFlat": 0,
+            "CombinedAvg": 0.9681784,
+            "CombinedDPS": 0.9681784,
+            "CompanionAllyDamageMitigation": 0,
+            "ConfiguredDamageChance": 80.5,
+            "ConfiguredEvadeChance": 0,
+            "ConfiguredNotHitChance": 0,
+            "CrabBarriers": 0,
+            "CrabBarriersMax": 0,
+            "CritChance": 4.15,
+            "CritExtraDamageReduction": 0,
+            "CritMultiplier": 2,
+            "CullMultiplier": 1,
+            "CullPercent": 0,
+            "CullingDPS": 0,
+            "CurrentChill": 0,
+            "CurrentShock": 0,
+            "CurseAvoidChance": 0,
+            "CurseEffectOnSelf": 100,
+            "DamageReductionMax": 90,
+            "DamageTakenOnBlock": 0,
+            "Darkness": 0,
+            "DebuffExpirationModifier": 100,
+            "DebuffExpirationRate": 0,
+            "DeflectChance": 0,
+            "DeflectEffect": 40,
+            "DeflectionRating": 0,
+            "Devotion": 0,
+            "Dex": 12,
+            "DpsMultiplier": 1,
+            "DurationMod": 1,
+            "EHPSurvivalTime": 1.0050087075275,
+            "ESCost": 0,
+            "ESPerSecondCost": 0,
+            "ESPercentPerSecondCost": 0,
+            "EffectiveAttackDodgeChance": 0,
+            "EffectiveAverageBlockChance": 19.5,
+            "EffectiveBlockChance": 26,
+            "EffectiveLootRarityMod": 1,
+            "EffectiveMovementSpeedMod": 0.92,
+            "EffectiveProjectileBlockChance": 26,
+            "EffectiveSpellBlockChance": 0,
+            "EffectiveSpellDodgeChance": 0,
+            "EffectiveSpellProjectileBlockChance": 26,
+            "EffectiveSpellSuppressionChance": 0,
+            "ElectrocuteBuildupAvg": 0,
+            "EmptyCharms": 0,
+            "EnduranceCharges": 0,
+            "EnduranceChargesDuration": 15,
+            "EnduranceChargesMax": 3,
+            "EnduranceChargesMin": 0,
+            "EnemyAilmentThreshold": 65527,
+            "EnemyCritChance": 5,
+            "EnemyCritEffect": 1.015,
+            "EnemyCurseLimit": 1,
+            "EnemyMarkLimit": 1,
+            "EnergyShield": 0,
+            "EnergyShieldDegen": 0,
+            "EnergyShieldLeechDuration": 0,
+            "EnergyShieldLeechGainRate": 0,
+            "EnergyShieldLeechInstanceRate": 0,
+            "EnergyShieldLeechInstances": 0,
+            "EnergyShieldLeechInstant": 0,
+            "EnergyShieldLeechInstantProportion": 0,
+            "EnergyShieldLeechInstantRate": 0,
+            "EnergyShieldLeechPerHit": 0,
+            "EnergyShieldLeechRate": 0,
+            "EnergyShieldOnBlock": 0,
+            "EnergyShieldOnHit": 0,
+            "EnergyShieldOnHitRate": 0,
+            "EnergyShieldOnKill": 0,
+            "EnergyShieldOnSpellBlock": 0,
+            "EnergyShieldOnSuppress": 0,
+            "EnergyShieldRecharge": 0,
+            "EnergyShieldRechargeDelay": 4,
+            "EnergyShieldRecoup": 0,
+            "EnergyShieldRecovery": 0,
+            "EnergyShieldRecoveryCap": 0,
+            "EnergyShieldRecoveryRateMod": 1,
+            "EnergyShieldRegen": 0,
+            "EnergyShieldRegenInc": 0,
+            "EnergyShieldRegenPercent": 0,
+            "EnergyShieldRegenRecovery": 0,
+            "EvadeChance": 0,
+            "Evasion": 7,
+            "ExertedAttackUptimeRatio": 0,
+            "ExposureEffectOnSelf": 100,
+            "ExtraPoints": 0,
+            "FireAegis": 0,
+            "FireAegisDisplay": 0,
+            "FireAfterReductionTakenHitMulti": 1,
+            "FireAttackTakenHitMult": 1,
+            "FireBaseTakenHitMult": 1.5,
+            "FireDamageReduction": 0,
+            "FireDamageReductionMax": 90,
+            "FireDotEHP": 725.33333333333,
+            "FireEffectiveAppliedArmour": 0,
+            "FireEnemyDamage": 98.455,
+            "FireEnemyDamageMult": 1,
+            "FireEnemyOverwhelm": 0,
+            "FireEnemyPen": 0,
+            "FireEnergyShieldBypass": 0,
+            "FireEnergyShieldRecoup": 0,
+            "FireGuardAbsorbRate": 0,
+            "FireLifeRecoup": 0,
+            "FireManaEffectiveLife": 1088,
+            "FireManaRecoup": 0,
+            "FireMaximumHitTaken": 725,
+            "FireMindOverMatter": 0,
+            "FireMoMHitPool": 1088,
+            "FireResist": -50,
+            "FireResistOver75": 0,
+            "FireResistOverCap": 0,
+            "FireResistOverTime": -50,
+            "FireResistTakenHitMulti": 1.5,
+            "FireResistTotal": -50,
+            "FireSpellTakenHitMult": 1,
+            "FireStoredCombinedAvg": 0,
+            "FireTakenDamage": 98.455,
+            "FireTakenDotMult": 1.5,
+            "FireTakenHit": 147.6825,
+            "FireTakenHitMult": 1.5,
+            "FireTakenReflect": 1,
+            "FireTotalHitPool": 1088,
+            "FireTotalPool": 1088,
+            "FiretakenFlat": 0,
+            "FistOfWarCooldown": 0,
+            "FreezeAvoidChance": 0,
+            "FreezeBuildupAvg": 0,
+            "FrenzyCharges": 0,
+            "FrenzyChargesDuration": 15,
+            "FrenzyChargesMax": 3,
+            "FrenzyChargesMin": 0,
+            "FrostShieldDamageMitigation": 0,
+            "FrostShieldLife": 0,
+            "FullDPS": 0.9681784,
+            "FullDotDPS": 0,
+            "FullLifePercentage": 100,
+            "Gear:Armour": 76,
+            "Gear:EnergyShield": 0,
+            "Gear:Evasion": 0,
+            "Gear:Ward": 0,
+            "GemLevel": 10,
+            "GhostShrouds": 0,
+            "GlobalGemAttributeRequirements": 1,
+            "GlobalItemAttributeRequirements": 1,
+            "GlobalWarcryUptimeRatio": 0,
+            "GlobalWeaponAttributeRequirements": 1,
+            "HeavyStunBuildupAvg": 0.0014473673847918,
+            "HitChance": 83,
+            "IgniteAvoidChance": 0,
+            "ImpaleAvoidChance": 0,
+            "ImpaleChance": 0,
+            "InspirationCharges": 5,
+            "InspirationChargesMax": 5,
+            "Int": 12,
+            "InterruptStunAvoidChance": 0,
+            "Life": 1088,
+            "LifeCancellableReservation": 100,
+            "LifeCost": 0,
+            "LifeDegen": 0,
+            "LifeHitPool": 1088,
+            "LifeLeechDuration": 0,
+            "LifeLeechGainRate": 0,
+            "LifeLeechInstanceRate": 21.76,
+            "LifeLeechInstances": 0,
+            "LifeLeechInstant": 0,
+            "LifeLeechInstantProportion": 0,
+            "LifeLeechInstantRate": 0,
+            "LifeLeechPerHit": 0,
+            "LifeLeechRate": 0,
+            "LifeOnBlock": 0,
+            "LifeOnHit": 0,
+            "LifeOnHitRate": 0,
+            "LifeOnKill": 0,
+            "LifeOnSuppress": 0,
+            "LifePerSecondCost": 0,
+            "LifePercentCost": 0,
+            "LifePercentPerSecondCost": 0,
+            "LifeRecoup": 0,
+            "LifeRecoverable": 1088,
+            "LifeRecovery": 0,
+            "LifeRecoveryRateMod": 1,
+            "LifeRegen": 0,
+            "LifeRegenInc": 0,
+            "LifeRegenPercent": 0,
+            "LifeRegenRecovery": 0,
+            "LifeReserved": 0,
+            "LifeReservedPercent": 0,
+            "LifeUncancellableReservation": 0,
+            "LifeUnreserved": 1088,
+            "LifeUnreservedPercent": 100,
+            "LightRadiusMod": 1,
+            "LightningAegis": 0,
+            "LightningAegisDisplay": 0,
+            "LightningAfterReductionTakenHitMulti": 1,
+            "LightningAttackTakenHitMult": 1,
+            "LightningBaseTakenHitMult": 1.5,
+            "LightningDamageReduction": 0,
+            "LightningDamageReductionMax": 90,
+            "LightningDotEHP": 725.33333333333,
+            "LightningEffectiveAppliedArmour": 0,
+            "LightningEnemyDamage": 98.455,
+            "LightningEnemyDamageMult": 1,
+            "LightningEnemyOverwhelm": 0,
+            "LightningEnemyPen": 0,
+            "LightningEnergyShieldBypass": 0,
+            "LightningEnergyShieldRecoup": 0,
+            "LightningGuardAbsorbRate": 0,
+            "LightningLifeRecoup": 0,
+            "LightningManaEffectiveLife": 1088,
+            "LightningManaRecoup": 0,
+            "LightningMaximumHitTaken": 725,
+            "LightningMindOverMatter": 0,
+            "LightningMoMHitPool": 1088,
+            "LightningResist": -50,
+            "LightningResistOver75": 0,
+            "LightningResistOverCap": 0,
+            "LightningResistOverTime": -50,
+            "LightningResistTakenHitMulti": 1.5,
+            "LightningResistTotal": -50,
+            "LightningSpellTakenHitMult": 1,
+            "LightningStoredCombinedAvg": 0,
+            "LightningTakenDamage": 98.455,
+            "LightningTakenDotMult": 1.5,
+            "LightningTakenHit": 147.6825,
+            "LightningTakenHitMult": 1.5,
+            "LightningTakenReflect": 1,
+            "LightningTotalHitPool": 1088,
+            "LightningTotalPool": 1088,
+            "LightningtakenFlat": 0,
+            "LootQuantityNormalEnemies": 0,
+            "LootRarityMagicEnemies": 0,
+            "LowLifePercentage": 35,
+            "LowestAttribute": 12,
+            "LowestOfArmourAndEvasion": 7,
+            "LowestOfArmourAndEvasionOnBody Armour": 0,
+            "LowestOfArmourAndEvasionOnWeapon 2": 0,
+            "LowestOfMaximumLifeAndMaximumMana": 393,
+            "Mana": 393,
+            "ManaCancellableReservation": 100,
+            "ManaCost": 34,
+            "ManaCostRaw": 34.8,
+            "ManaDegen": 0,
+            "ManaLeechDuration": 0,
+            "ManaLeechGainRate": 0,
+            "ManaLeechInstanceRate": 7.86,
+            "ManaLeechInstances": 0,
+            "ManaLeechInstant": 0,
+            "ManaLeechInstantProportion": 0,
+            "ManaLeechInstantRate": 0,
+            "ManaLeechPerHit": 0,
+            "ManaLeechRate": 0,
+            "ManaOnBlock": 0,
+            "ManaOnHit": 0,
+            "ManaOnHitRate": 0,
+            "ManaOnKill": 0,
+            "ManaPerSecondCost": 21.76,
+            "ManaPercentCost": 0,
+            "ManaPercentPerSecondCost": 0,
+            "ManaRecoup": 0,
+            "ManaRecovery": 0,
+            "ManaRecoveryRateMod": 1,
+            "ManaRegen": 15.7,
+            "ManaRegenInc": 0,
+            "ManaRegenPercent": 4,
+            "ManaRegenRecovery": 15.7,
+            "ManaReserved": 0,
+            "ManaReservedPercent": 0,
+            "ManaUncancellableReservation": 0,
+            "ManaUnreserved": 393,
+            "ManaUnreservedPercent": 100,
+            "MaxEnergyShieldLeechInstance": 0,
+            "MaxEnergyShieldLeechRate": 0,
+            "MaxLifeLeechInstance": 108.8,
+            "MaxLifeLeechRate": 217.6,
+            "MaxLifeLeechRatePercent": 20,
+            "MaxManaLeechInstance": 39.3,
+            "MaxManaLeechRate": 78.6,
+            "MaxOffensiveWarcryEffect": 1,
+            "MaximumChill": 50,
+            "MaximumEnergyShield": 0,
+            "MaximumShock": 100,
+            "MeleeEvadeChance": 0,
+            "MeleeEvasion": 7,
+            "MeleeNotHitChance": 0,
+            "MinimumBypass": 0,
+            "MissingChaosResist": 75,
+            "MissingColdResist": 125,
+            "MissingFireResist": 125,
+            "MissingLightningResist": 125,
+            "MissingTotemChaosResist": 55,
+            "MissingTotemColdResist": 35,
+            "MissingTotemFireResist": 35,
+            "MissingTotemLightningResist": 35,
+            "MovementSpeedMod": 0.92,
+            "NumberOfDamagingHits": 1.1557600136567,
+            "NumberOfMitigatedDamagingHits": 1.4357267250393,
+            "OffensiveWarcryEffect": 1,
+            "PassivePointsToWeaponSetPoints": 0,
+            "PhysicalAegis": 0,
+            "PhysicalAfterReductionTakenHitMulti": 1,
+            "PhysicalAttackTakenHitMult": 1,
+            "PhysicalBaseTakenHitMult": 0.98,
+            "PhysicalDamageReduction": 2,
+            "PhysicalDamageReductionMax": 90,
+            "PhysicalDotEHP": 1088,
+            "PhysicalEffectiveAppliedArmour": 76,
+            "PhysicalEnemyDamage": 408.03,
+            "PhysicalEnemyDamageMult": 1,
+            "PhysicalEnemyOverwhelm": 0,
+            "PhysicalEnemyPen": 0,
+            "PhysicalEnergyShieldBypass": 0,
+            "PhysicalEnergyShieldRecoup": 0,
+            "PhysicalGuardAbsorbRate": 0,
+            "PhysicalLifeRecoup": 0,
+            "PhysicalManaEffectiveLife": 1088,
+            "PhysicalManaRecoup": 0,
+            "PhysicalMaxOnWeapon 1": 11,
+            "PhysicalMaximumHitTaken": 1095,
+            "PhysicalMinOnWeapon 1": 6,
+            "PhysicalMindOverMatter": 0,
+            "PhysicalMoMHitPool": 1088,
+            "PhysicalResist": 0,
+            "PhysicalResistTakenHitMulti": 1,
+            "PhysicalSpellTakenHitMult": 1,
+            "PhysicalStoredCombinedAvg": 7.2905,
+            "PhysicalTakenDamage": 408.03,
+            "PhysicalTakenDotMult": 1,
+            "PhysicalTakenHit": 399.8694,
+            "PhysicalTakenHitMult": 0.98,
+            "PhysicalTakenReflect": 1,
+            "PhysicalTotalHitPool": 1088,
+            "PhysicalTotalPool": 1088,
+            "PhysicaltakenFlat": 0,
+            "PinBuildupAvg": 0,
+            "PoisonAvoidChance": 0,
+            "PowerCharges": 0,
+            "PowerChargesDuration": 15,
+            "PowerChargesMax": 3,
+            "PowerChargesMin": 0,
+            "PreEffectiveCritChance": 5,
+            "PreEffectiveCritMultiplier": 2,
+            "PresenceRadius": 40,
+            "PresenceRadiusMetres": 4,
+            "ProjectileBlockChance": 26,
+            "ProjectileEvadeChance": 0,
+            "ProjectileEvasion": 7,
+            "ProjectileNotHitChance": 0,
+            "RadianceSentinelAllyDamageMitigation": 0,
+            "RageCost": 0,
+            "RageDegen": 0,
+            "RageRecovery": 0,
+            "RageRegen": 0,
+            "RageRegenInc": 0,
+            "RageRegenPercent": 0,
+            "RageRegenRecovery": 0,
+            "RallyingHitEffect": 1,
+            "RemovableEnduranceCharges": 0,
+            "RemovableFrenzyCharges": 0,
+            "RemovablePowerCharges": 0,
+            "RemovableTotalCharges": 0,
+            "Repeats": 1,
+            "ReqDex": 65,
+            "ReqDexString": 65,
+            "ReqIntString": 0,
+            "ReqStr": 65,
+            "ReqStrString": 65,
+            "ReservationDPS": 0,
+            "ReservationDpsMultiplier": 1,
+            "ReservedDarkness": 0,
+            "SecondMinimalMaximumHitTaken": 725,
+            "SelfBleedDuration": 100,
+            "SelfBleedEffect": 100,
+            "SelfBlindDuration": 100,
+            "SelfChillDuration": 100,
+            "SelfChillEffect": 100,
+            "SelfFreezeDuration": 100,
+            "SelfFreezeEffect": 100,
+            "SelfIgniteDuration": 100,
+            "SelfIgniteEffect": 100,
+            "SelfPoisonDuration": 100,
+            "SelfPoisonEffect": 100,
+            "SelfShockDuration": 100,
+            "SelfShockEffect": 100,
+            "SelfStunChance": 100,
+            "ShieldBlockChance": 26,
+            "ShockAvoidChance": 0,
+            "SilenceAvoidChance": 0,
+            "SiphoningCharges": 0,
+            "SiphoningChargesMax": 0,
+            "SoulCost": 0,
+            "SoulLinkMitigation": 0,
+            "Spec:ArmourInc": 0,
+            "Spec:EnergyShieldInc": 0,
+            "Spec:EvasionInc": 0,
+            "Spec:LifeInc": 5,
+            "Spec:ManaInc": 0,
+            "SpectreAllyDamageMitigation": 0,
+            "Speed": 0.64,
+            "SpellBlockChance": 0,
+            "SpellBlockChanceMax": 50,
+            "SpellBlockChanceOverCap": 0,
+            "SpellDodgeChance": 0,
+            "SpellDodgeChanceOverCap": 0,
+            "SpellEvadeChance": 0,
+            "SpellEvasion": 7,
+            "SpellNotHitChance": 0,
+            "SpellProjectileBlockChance": 26,
+            "SpellProjectileEvadeChance": 0,
+            "SpellProjectileEvasion": 7,
+            "SpellProjectileNotHitChance": 0,
+            "SpellSuppressionChance": 0,
+            "SpellSuppressionChanceOverCap": 0,
+            "SpellSuppressionEffect": 50,
+            "SpellTakenHitMult": 1,
+            "Spirit": 100,
+            "SpiritCancellableReservation": 100,
+            "SpiritCharges": 0,
+            "SpiritChargesMax": 0,
+            "SpiritReserved": 0,
+            "SpiritReservedPercent": 0,
+            "SpiritUncancellableReservation": 0,
+            "SpiritUnreserved": 100,
+            "SpiritUnreservedPercent": 100,
+            "Str": 20,
+            "StrikeTargets": 1,
+            "StunAvoidChance": 0,
+            "StunDuration": 0.528,
+            "StunThreshold": 1088,
+            "SurroundedRadius": 30,
+            "SurroundedRadiusMetres": 3,
+            "TheoreticalMaxOffensiveWarcryEffect": 1,
+            "TheoreticalOffensiveWarcryEffect": 1,
+            "Time": 1.5625,
+            "TotalAttr": 44,
+            "TotalCharges": 0,
+            "TotalDPS": 0.9681784,
+            "TotalDot": 0,
+            "TotalDotCalcSection": 0,
+            "TotalDotDPS": 0,
+            "TotalDotInstance": 0,
+            "TotalEHP": 1134.2241127811,
+            "TotalNumberOfHits": 1.4357267250393,
+            "TotemAllyDamageMitigation": 0,
+            "TotemChaosResist": 20,
+            "TotemChaosResistOverCap": 0,
+            "TotemChaosResistTotal": 20,
+            "TotemColdResist": 40,
+            "TotemColdResistOverCap": 0,
+            "TotemColdResistTotal": 40,
+            "TotemDuration": 0,
+            "TotemDurationMod": 1,
+            "TotemFireResist": 40,
+            "TotemFireResistOverCap": 0,
+            "TotemFireResistTotal": 40,
+            "TotemLightningResist": 40,
+            "TotemLightningResistOverCap": 0,
+            "TotemLightningResistTotal": 40,
+            "Tribute": 0,
+            "UnreservedDarkness": 0,
+            "UntypedNotHitChance": 0,
+            "VaalArcticArmourLife": 0,
+            "VaalArcticArmourMitigation": 0,
+            "VaalRejuvenationTotemAllyDamageMitigation": 0,
+            "WarcryPower": 0,
+            "Ward": 0,
+            "WardRechargeDelay": 2,
+            "WeaponRange": 23,
+            "WeaponRangeMetre": 2.3,
+            "WeaponSetPassivePoints": 0,
+            "WeaponSwapSpeed": 0,
+            "WeaponSwapSpeedMod": 1,
+            "WithBleedDPS": 0.9681784,
+            "WithIgniteDPS": 0.9681784,
+            "WithPoisonDPS": 0.9681784,
+            "WitherEffectOnSelf": 100,
+            "anyRecoup": 0,
+            "enemySkillTime": 0.7,
+            "preventedLifeLoss": 0,
+            "preventedLifeLossBelowHalf": 0,
+            "preventedLifeLossTotal": 0,
+            "sharedAegis": 0,
+            "sharedElementalAegis": 0,
+            "sharedGuardAbsorbRate": 0,
+            "sharedManaEffectiveLife": 1088,
+            "sharedMindOverMatter": 0,
+            "sharedMoMHitPool": 1088,
+            "totalEnemyDamage": 801.85,
+            "totalEnemyDamageIn": 790,
+            "totalTakenDamage": 801.85,
+            "totalTakenHit": 941.3719
+          },
+          "countedOutputs": {
+            "group": 1,
+            "count": 1,
+            "dotCanStack": false,
+            "fields": {
+              "TotalDPS": 0.9681784,
+              "TotalDot": 0
+            }
+          },
+          "skillOutputs": {
+            "g1s1p1": {
+              "skill": "Rapid Assault",
+              "statSetLabel": "Normal Strikes",
+              "fields": {
+                "AverageBurstDamage": 1.51277875,
+                "AverageDamage": 1.51277875,
+                "CombinedDPS": 0.9681784,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 34,
+                "ManaPerSecondCost": 21.76,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 0.64,
+                "TotalDPS": 0.9681784,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 0.9681784,
+                "WithIgniteDPS": 0.9681784,
+                "WithPoisonDPS": 0.9681784
+              }
+            },
+            "g1s1p2": {
+              "skill": "Rapid Assault",
+              "statSetLabel": "Final Strike",
+              "fields": {
+                "AverageBurstDamage": 5.943059375,
+                "AverageDamage": 5.943059375,
+                "BleedDPS": 5.203197930061,
+                "CombinedDPS": 9.006755930061,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 34,
+                "ManaPerSecondCost": 21.76,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 0.64,
+                "TotalDPS": 3.803558,
+                "TotalDot": 0,
+                "TotalDotDPS": 5.203197930061,
+                "WithBleedDPS": 9.006755930061,
+                "WithIgniteDPS": 3.803558,
+                "WithPoisonDPS": 3.803558
+              }
+            },
+            "g1s1p3": {
+              "skill": "Rapid Assault",
+              "statSetLabel": "Explosion",
+              "fields": {
+                "AreaOfEffectRadiusMetres": 2.4,
+                "AverageBurstDamage": 7.671949375,
+                "AverageDamage": 7.671949375,
+                "BleedDPS": 6.6813172554849,
+                "CombinedDPS": 11.591364855485,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 34,
+                "ManaPerSecondCost": 21.76,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 0.64,
+                "TotalDPS": 4.9100476,
+                "TotalDot": 0,
+                "TotalDotDPS": 6.6813172554849,
+                "WithBleedDPS": 11.591364855485,
+                "WithIgniteDPS": 4.9100476,
+                "WithPoisonDPS": 4.9100476
+              }
+            },
+            "g2s1p1": {
+              "skill": "Seismic Cry",
+              "statSetLabel": "Seismic Cry",
+              "fields": {
+                "AreaOfEffectRadiusMetres": 4,
+                "AverageBurstDamage": 16,
+                "AverageDamage": 16,
+                "CastRate": 1.25,
+                "CombinedDPS": 1.9952612545205,
+                "Cooldown": 8.019,
+                "CritChance": 0,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 46,
+                "ManaPerSecondCost": 5.7363761067465,
+                "PreEffectiveCritChance": 0,
+                "RageCost": 0,
+                "Speed": 0.12470382840753,
+                "TotalDPS": 1.9952612545205,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 1.9952612545205,
+                "WithIgniteDPS": 1.9952612545205,
+                "WithPoisonDPS": 1.9952612545205
+              }
+            },
+            "g3s1p1": {
+              "skill": "Spear Throw",
+              "statSetLabel": "Spear Throw",
+              "fields": {
+                "AverageBurstDamage": 2.37722375,
+                "AverageDamage": 2.37722375,
+                "ChainMax": 0,
+                "CombinedDPS": 2.6624906,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "ProjectileCount": 1,
+                "RageCost": 0,
+                "Speed": 1.12,
+                "TotalDPS": 2.6624906,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 2.6624906,
+                "WithIgniteDPS": 2.6624906,
+                "WithPoisonDPS": 2.6624906
+              }
+            },
+            "g3s1p2": {
+              "skill": "Spear Throw",
+              "statSetLabel": "Explosion",
+              "fields": {
+                "AreaOfEffectRadiusMetres": 2,
+                "AverageBurstDamage": 4.322225,
+                "AverageDamage": 4.322225,
+                "ChainMax": 0,
+                "CombinedDPS": 4.840892,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "ProjectileCount": 1,
+                "RageCost": 0,
+                "Speed": 1.12,
+                "TotalDPS": 4.840892,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 4.840892,
+                "WithIgniteDPS": 4.840892,
+                "WithPoisonDPS": 4.840892
+              }
+            },
+            "g4s1p1": {
+              "skill": "Raise Shield",
+              "statSetLabel": "Raise Shield",
+              "fields": {
+                "AverageBurstDamage": 3.9375,
+                "AverageDamage": 3.9375,
+                "CombinedDPS": 3.9375,
+                "CritChance": 5,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.8181818181818,
+                "TotalDPS": 7.1590909090909,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 3.9375,
+                "WithIgniteDPS": 3.9375,
+                "WithPoisonDPS": 3.9375
+              }
+            }
+          },
+          "countedSkillOutputs": {
+            "g1s1p1": {
+              "skill": "Rapid Assault",
+              "statSetLabel": "Normal Strikes",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 0.9681784,
+                "TotalDot": 0
+              }
+            },
+            "g1s1p2": {
+              "skill": "Rapid Assault",
+              "statSetLabel": "Final Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "BleedDPS": 5.203197930061,
+                "TotalDPS": 3.803558,
+                "TotalDot": 0
+              }
+            },
+            "g1s1p3": {
+              "skill": "Rapid Assault",
+              "statSetLabel": "Explosion",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "BleedDPS": 6.6813172554849,
+                "TotalDPS": 4.9100476,
+                "TotalDot": 0
+              }
+            },
+            "g2s1p1": {
+              "skill": "Seismic Cry",
+              "statSetLabel": "Seismic Cry",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 1.9952612545205,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
+              "skill": "Spear Throw",
+              "statSetLabel": "Spear Throw",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 2.6624906,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p2": {
+              "skill": "Spear Throw",
+              "statSetLabel": "Explosion",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 4.840892,
+                "TotalDot": 0
+              }
+            },
+            "g4s1p1": {
+              "skill": "Raise Shield",
+              "statSetLabel": "Raise Shield",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 7.1590909090909,
+                "TotalDot": 0
+              }
+            }
+          },
+          "configWritten": {
+            "enemyIsBoss": "None",
+            "enemyPhysicalDamage": 402,
+            "enemyFireDamage": 97,
+            "enemyColdDamage": 97,
+            "enemyLightningDamage": 97,
+            "enemyChaosDamage": 97
+          },
+          "customModsWritten": [],
+          "computedWithCustomMods": false,
+          "configEffective": {
+            "enemyIsBoss": {
+              "value": "None",
+              "origin": "explicit",
+              "class": "scenario"
+            },
+            "enemyPhysicalDamage": {
+              "value": 402,
+              "origin": "explicit",
+              "class": "scenario"
+            },
+            "enemyFireDamage": {
+              "value": 97,
+              "origin": "explicit",
+              "class": "scenario"
+            },
+            "enemyColdDamage": {
+              "value": 97,
+              "origin": "explicit",
+              "class": "scenario"
+            },
+            "enemyLightningDamage": {
+              "value": 97,
+              "origin": "explicit",
+              "class": "scenario"
+            },
+            "enemyChaosDamage": {
+              "value": 97,
+              "origin": "explicit",
+              "class": "scenario"
+            },
+            "ChanceToIgnoreEnemyPhysicalDamageReductionMode": {
+              "value": "AVERAGE",
+              "origin": "default",
+              "class": "baseline"
+            },
+            "ChillStacks": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "ConcPathBypassCD": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "FlickerStrikeBypassCD": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "GamblesprintMovementSpeed": {
+              "value": 20,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "ScorchStacks": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "SecondsSinceInevitableCrit": {
+              "value": 10,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "ShockStacks": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "VigilantStrikeBypassCD": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "companionInPresence": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "conditionChampionIntimidate": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "conditionCorruptingCryStages": {
+              "value": 10,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "demonFormStacks": {
+              "value": 10,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "doomBlastSource": {
+              "value": "vixen",
+              "origin": "default",
+              "class": "baseline"
+            },
+            "enemyArmour": {
+              "value": 4803,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemyCritChance": {
+              "value": 5,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemyCritDamage": {
+              "value": 30,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemyCriticalWeaknessStacks": {
+              "value": 20,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemyDamageRollRange": {
+              "value": 70,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemyDistance": {
+              "value": 20,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemyEvasion": {
+              "value": 905,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemyLevel": {
+              "value": 80,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "enemySizePreset": {
+              "value": "Medium",
+              "origin": "default",
+              "class": "baseline"
+            },
+            "enemySpeed": {
+              "value": 700,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "inDemonForm": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "multiplierCurrentEnergyShield": {
+              "value": 100,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "multiplierCurrentManaPercentage": {
+              "value": 100,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "multiplierDifferentAmmoFired": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "multiplierDifferentGrenadeFired": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "multiplierStunnedRecently": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "multiplierWarcryUsedRecently": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "multiplierWitheredStackCountSelf": {
+              "value": 15,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "purpleFlameStacks": {
+              "value": 10,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questAct 1ClearfellBeira": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questAct 1FreythornKing In The Mists": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questAct 1Ogham ManorCandlemass": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questAct 3Azak BogIgnagduk": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questAct 3Jiquani's MachinariumBlackjaw": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questAct 4Eye of HinekoraSilent Hall": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questInterlude 2Khari CrossingMolten Shrine": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "questInterlude 3Kriar VillageLythara": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "raiseSpectreEnableBuffs": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "raiseSpectreEnableCurses": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "repeatMode": {
+              "value": "AVERAGE",
+              "origin": "default",
+              "class": "baseline"
+            },
+            "resistancePenalty": {
+              "value": -60,
+              "origin": "default",
+              "class": "unlisted"
+            },
+            "resourceGainMode": {
+              "value": "AVERAGE",
+              "origin": "default",
+              "class": "baseline"
+            },
+            "sigilOfPowerStages": {
+              "value": 1,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
+            "summonCompanionEnableBuffs": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "summonCompanionEnableCurses": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "summonElementalRelicEnableAngerAura": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "summonElementalRelicEnableHatredAura": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "summonElementalRelicEnableWrathAura": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "targetBrandedEnemy": {
+              "value": true,
+              "origin": "default",
+              "class": "baseline"
+            },
+            "touchedDebuffsCount": {
+              "value": 10,
+              "origin": "default",
+              "class": "baseline"
+            }
+          },
+          "pobWarnings": {
+            "kept": [
+              "You do not meet the Strength requirement of Seismic Cry",
+              "You do not meet the Dexterity requirement of Rapid Assault"
+            ],
+            "filtered": []
+          },
+          "v1": {
+            "pass": false,
+            "findings": [
+              {
+                "code": "gem-below-tier",
+                "message": "Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher",
+                "data": {
+                  "gem": "Seismic Cry",
+                  "tier": 11,
+                  "level": 10,
+                  "fact": "tier-rule"
+                }
+              },
+              {
+                "code": "attributes",
+                "message": "Strength 20 is below the 65 required by Seismic Cry",
+                "data": {
+                  "attribute": "Str",
+                  "have": 20,
+                  "required": 65,
+                  "source": "Seismic Cry",
+                  "sourceKind": "gem"
+                }
+              },
+              {
+                "code": "attributes",
+                "message": "Dexterity 12 is below the 65 required by Rapid Assault",
+                "data": {
+                  "attribute": "Dex",
+                  "have": 12,
+                  "required": 65,
+                  "source": "Rapid Assault",
+                  "sourceKind": "gem"
+                }
+              },
+              {
+                "code": "pob-warning",
+                "message": "You do not meet the Strength requirement of Seismic Cry",
+                "data": {
+                  "line": "You do not meet the Strength requirement of Seismic Cry"
+                }
+              },
+              {
+                "code": "pob-warning",
+                "message": "You do not meet the Dexterity requirement of Rapid Assault",
+                "data": {
+                  "line": "You do not meet the Dexterity requirement of Rapid Assault"
+                }
+              }
+            ],
+            "notes": [
+              {
+                "code": "gem-availability",
+                "message": "rests on campaign/gems.json#uncut-skill.10.available-from, which the data grades confidence L (A-29)",
+                "data": {
+                  "file": "campaign/gems.json",
+                  "fact": "uncut-skill.10.available-from",
+                  "confidence": "L"
+                }
+              },
+              {
+                "code": "gem-availability",
+                "message": "rests on campaign/gems.json#uncut-support.1.available-from, which the data grades confidence M (A-29)",
+                "data": {
+                  "file": "campaign/gems.json",
+                  "fact": "uncut-support.1.available-from",
+                  "confidence": "M"
+                }
+              },
+              {
+                "code": "gem-availability",
+                "message": "rests on campaign/gems.json#uncut-skill.11.available-from, which the data grades confidence M (A-29)",
+                "data": {
+                  "file": "campaign/gems.json",
+                  "fact": "uncut-skill.11.available-from",
+                  "confidence": "M"
+                }
+              }
+            ]
+          },
+          "v2": {
+            "pass": false,
+            "findings": [
+              {
+                "code": "default-unlisted",
+                "message": "resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it",
+                "data": {
+                  "option": "resistancePenalty",
+                  "value": -60,
+                  "origin": "default"
+                }
+              }
+            ],
+            "notes": []
+          },
+          "minionSkills": [],
+          "requirements": {
+            "level": 36,
+            "by": [
+              {
+                "kind": "gem",
+                "name": "Rapid Assault",
+                "group": 1,
+                "gemLevel": 10
+              },
+              {
+                "kind": "gem",
+                "name": "Seismic Cry",
+                "group": 2,
+                "gemLevel": 10
+              }
+            ]
+          },
+          "measures": {
+            "clearSpeed": {
+              "speed": "medium",
+              "rough": true,
+              "group": 2,
+              "key": "g2s1p1",
+              "skill": "Seismic Cry",
+              "radiusMetres": 4,
+              "band": "fast",
+              "noArea": false,
+              "onDeath": false,
+              "usesPerSecond": 0.12470382840753,
+              "longUse": true,
+              "travel": null
+            },
+            "movementSpeed": 0.92,
+            "sourceTypes": [
+              "Area",
+              "Attack",
+              "AttackInPlace",
+              "Duration",
+              "Melee",
+              "MeleeSingleTarget",
+              "Physical",
+              "Spear"
+            ]
+          }
+        }
+      },
+      "ledger": {},
+      "unresolvedRefs": [],
+      "timing": {
+        "totalMs": "<ms>",
+        "checkMs": "<ms>",
+        "finishMs": "<ms>",
+        "exportMs": "<ms>"
+      }
+    }
+  },
+  "normalized": [
+    "timings",
+    "dates",
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

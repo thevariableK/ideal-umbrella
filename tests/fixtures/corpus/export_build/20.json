@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "export_build",
+    "args": {
+      "build_name": "tree-0_4.xml",
+      "output_name": "corpus-export-tree-0_4"
+    },
+    "fixture": "builds/tree-0_4.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Exported to <tmp>\\state\\exports\\corpus-export-tree-0_4.xml (1467 bytes).\n\nExported: Witch (None) - Level 20\nSource: tree-0_4.xml\nOutput: <tmp>\\state\\exports\\corpus-export-tree-0_4.xml (an exact byte copy)",
+    "file": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n\t<Build ascendClassName=\"None\" characterLevelAutoMode=\"false\" className=\"Witch\" level=\"20\" mainSocketGroup=\"1\" targetVersion=\"0_1\" viewMode=\"TREE\">\n\t</Build>\n\t<Config activeConfigSet=\"1\">\n\t\t<ConfigSet id=\"1\" title=\"Default\">\n\t\t</ConfigSet>\n\t</Config>\n\t<Items activeItemSet=\"1\" showStatDifferences=\"true\" useSecondWeaponSet=\"nil\">\n\t\t<Item id=\"<id>\">\nRarity: NORMAL\nWithered Wand\nItem Level: 20\n\t\t</Item>\n\t\t<ItemSet id=\"1\" title=\"Default\" useSecondWeaponSet=\"nil\">\n\t\t\t<Slot itemId=\"<id>\" itemPbURL=\"\" name=\"Weapon 1\"/>\n\t\t</ItemSet>\n\t</Items>\n\t<Notes>\n\t</Notes>\n\t<Skills activeSkillSet=\"1\" defaultGemLevel=\"normalMaximum\" defaultGemQuality=\"0\" showLegacyGems=\"false\" showSupportGemTypes=\"ALL\" sortGemsByDPS=\"true\" sortGemsByDPSField=\"CombinedDPS\">\n\t\t<SkillSet id=\"1\" title=\"Default\">\n\t\t\t<Skill enabled=\"true\" includeInFullDPS=\"true\" label=\"\" mainActiveSkill=\"1\" mainActiveSkillCalcs=\"1\">\n\t\t\t\t<Gem count=\"1\" enableGlobal1=\"true\" enableGlobal2=\"true\" enabled=\"true\" gemId=\"Metadata/Items/Gems/SkillGemEssenceDrain\" level=\"6\" nameSpec=\"Essence Drain\" quality=\"0\" skillId=\"EssenceDrainPlayer\" variantId=\"EssenceDrain\"/>\n\t\t\t</Skill>\n\t\t</SkillSet>\n\t</Skills>\n\t<Tree activeSpec=\"1\">\n\t\t<Spec ascendClassId=\"0\" classId=\"1\" classInternalId=\"1\" masteryEffects=\"\" nodes=\"54447,4739,22419,18407,47555,53697,3041,19240,46358,5101\" secondaryAscendClassId=\"nil\" title=\"Default\" treeVersion=\"0_4\">\n\t\t</Spec>\n\t</Tree>\n</PathOfBuilding2>\n"
+  },
+  "normalized": [
+    "temporary-paths",
+    "item-ids",
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

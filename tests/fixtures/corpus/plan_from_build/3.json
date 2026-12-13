@@ -1,0 +1,18 @@
+{
+  "call": {
+    "tool": "plan_from_build",
+    "args": {
+      "run_folder": "../outside",
+      "build_name": "grenadator.xml"
+    },
+    "fixture": "tool-calls.json#77"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to read the build into a plan: run_folder \"../outside\" has a \"..\" segment: it must stay inside the guides root; guides root: <tmp>\\guides. Nothing was done."
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

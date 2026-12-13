@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_equipped_items",
+    "args": {},
+    "fixture": "builds/pg114-wand.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Equipped Items ===\n\n**Weapon 1**\n  Grim Twig, Withered Wand (Withered Wand)\n  Rarity: RARE\n  Implicit: +2 to Level of all Spell Skills\n\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

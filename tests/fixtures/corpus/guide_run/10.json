@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "guide_run",
+    "args": {
+      "validate": "$TWO_STAGE_PLAN",
+      "view": {
+        "plan": "$TWO_STAGE_PLAN",
+        "claims": true
+      }
+    },
+    "fixture": "tool-calls.json#74"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to run guide_run: validate and view conflict: give exactly one of new_run, resume, validate and view. Nothing was done."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

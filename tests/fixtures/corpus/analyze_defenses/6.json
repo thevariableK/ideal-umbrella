@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "analyze_defenses",
+    "args": {},
+    "fixture": "builds/imported-ninja.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Defence Analysis: imported-ninja.xml (level 75) ===\n\nEffective Hit Pool (TotalEHP): 733\nLife: 998 (unreserved 998) | Energy Shield: 0 | Ward: 0\nMana: 378 (unreserved 378) | Spirit: 100 (unreserved 100)\nArmour: 0 | Evasion: 7 | Energy Shield recharge: 0\nPhysical damage reduction: 0%\nEvade chance: 0% | Deflect chance: 0% | Effective block chance: 0%\n\nResistances:\n  Fire: -50% (missing to its maximum: 125%)\n  Cold: -50% (missing to its maximum: 125%)\n  Lightning: -50% (missing to its maximum: 125%)\n  Chaos: 0% (missing to its maximum: 75%)\n\nMax hit taken vs the configured enemy's hit, per damage type:\n  Physical: 998 vs 979.5\n  Fire: 665 vs 979.5\n  Cold: 665 vs 979.5\n  Lightning: 665 vs 979.5\n  Chaos: 998 vs 391.8\n\nIssues (8 judged, 18 fact(s)):\n  ⚠ You do not meet the Intelligence requirement of Mana Drain\n  ⚠ Fire resistance is 125% below its maximum (PoB's MissingFireResist).\n  ⚠ Cold resistance is 125% below its maximum (PoB's MissingColdResist).\n  ⚠ Lightning resistance is 125% below its maximum (PoB's MissingLightningResist).\n  ⚠ Chaos resistance is 75% below its maximum (PoB's MissingChaosResist).\n  ⚠ Fire max hit taken (665) is below the configured enemy's Fire hit (979.5).\n  ⚠ Cold max hit taken (665) is below the configured enemy's Cold hit (979.5).\n  ⚠ Lightning max hit taken (665) is below the configured enemy's Lightning hit (979.5).\n  ℹ Weapon 2 Swap: empty.\n  ℹ Helmet: empty.\n  ℹ Body Armour: empty.\n  ℹ Gloves: empty.\n  ℹ Boots: empty.\n  ℹ Amulet: empty.\n  ℹ Ring 1: empty.\n  ℹ Ring 2: empty.\n  ℹ Belt: empty.\n  ℹ Charm 1: empty.\n  ℹ Charm 2: empty.\n  ℹ Charm 3: empty.\n  ℹ Flask 1: empty.\n  ℹ Flask 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty.\n\nJudgments are PoB2's own: its warning lines, what its data says the game won't allow (a passive whose unlock constraint is unmet), resistances below their maximum (Missing<Elem>Resist > 0), and each damage type's max hit taken below the configured enemy's hit of that type (engine comparisons). Facts are stated without judgment."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

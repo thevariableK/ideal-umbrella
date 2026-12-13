@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "plan_from_build",
+    "args": {
+      "run_folder": "$READ_RUN",
+      "build_name": "grenadator.xml",
+      "import_code": "$GOLDEN_BUILD_CODE"
+    },
+    "fixture": "tool-calls.json#76"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to read the build into a plan: build_name and import_code conflict: the first call reads one file, a builds-folder name or an import code. Nothing was written."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

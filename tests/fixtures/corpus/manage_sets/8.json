@@ -1,0 +1,23 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "config",
+      "action": "select",
+      "id": 2
+    },
+    "fixture": "tool-calls.json#118"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Selected config set 2 \"Boss {2}\". Stats were recalculated; item, gem and config tools now edit this set.\n\nConfig sets (2; active: 2):\n1. \"Default\"\n2. \"Boss {2}\" [active]",
+    "setup": [
+      {
+        "isError": false,
+        "text": "Created config set 2 \"Boss {2}\"; it is not active (select it with action select, id 2).\n\nConfig sets (2; active: 1):\n1. \"Default\" [active]\n2. \"Boss {2}\""
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

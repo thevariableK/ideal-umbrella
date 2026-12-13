@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "create_socket_group",
+    "args": {
+      "label": "Hygiene group",
+      "slot": "Weapon 1"
+    },
+    "fixture": "tool-calls.json#143"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Socket group 13 created (Hygiene group)."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

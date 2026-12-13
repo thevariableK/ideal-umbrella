@@ -1,0 +1,22 @@
+{
+  "call": {
+    "tool": "compare_trees",
+    "args": {
+      "build1": "grenadator.xml",
+      "build2": "grenadator-copy.xml"
+    },
+    "fixture": "tool-calls.json#6"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Tree Comparison ===\n\nBuild 1: grenadator.xml\nBuild 2: grenadator-copy.xml\n\n=== Point Allocation ===\nBuild 1: 114 points\nBuild 2: 114 points\nDifference: 0 points (Build 2 has more)\n\n=== Archetype Comparison ===\nBoth builds: Unspecified\n\n=== Keystones Comparison ===\nBuild 1 Keystones: Iron Reflexes\nBuild 2 Keystones: Iron Reflexes\n\n=== Notable Passives Comparison ===\nBuild 1: 30 notables\nBuild 2: 30 notables\n\n=== Pathing Efficiency ===\nBuild 1: Moderate\nBuild 2: Moderate\n\n=== Shared Nodes ===\n122 nodes are allocated in both builds",
+    "setup": [
+      {
+        "isError": false,
+        "text": "✅ Saved grenadator-copy.xml (42048 bytes).\nFile-based tools can now use this build.\nBuild: grenadator-copy (grenadator-copy.xml)"
+      }
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

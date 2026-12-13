@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "delete_spec",
+    "args": {
+      "index": 99
+    },
+    "fixture": "tool-calls.json#108"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to delete spec: spec not found at index 99"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg106-purity-copy.xml"
+    },
+    "fixture": "builds/pg106-purity-copy.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg106-purity-copy.xml (2914 bytes): eNq9VltvmzAUfoZfYfl9C6k0qasgVZpehJalUenWx8kxh8SKsal9yJZ_P9lAkrZqHzbE2zn48F0Olvjiyz-lJDswVmiV0PHniBJQXOdCrRP64_H20zm9nITxkuHmvriqhXQnZ5MwiH1DmOWg8plk1i5YCQldaAWU8A0zjCOYOexATmvU33UOCS2YtO74OP8kkG8okW4uoV8jSkomVKb5FvDO6LpK6JgSZGYN-LPTGf0aU7IT8LtBzb6l83lGnaqRl-WqmVaFWBPGUeygaTJAhzYJg-44AyQibygESkjoNRSslkgn8egw4oGbzpUpQmlbYFefwrq-RZyED8wI3F-Qxf3D9-k8zDZGKCAZhwoNhH7U7-eCnEdhWlZScIH2gozDO8MUWpJthZQXzRA5i8iydoBEFyTl4OhGDuRA_IGbMAiCOJMaiUAo02ZINV8AWKUVGdPR5ADZmfZWXbXQCL4YHSovrtuDb04X0T34WJAbIqDYSkKeUDQ1UCIUl3UOqbqtpbxeZodbI9nK3ZGsYmbbXJPpkduTvHo2Y5LbTlEQxHdQviZr792YkueaSYH7hEaUWPe2W5LnWkq2B9OsJ4hHHvo_9KccFnrHBnLQsvXs4dZoi1e6XA3k4sDXtw9hYMWkHMpGS9e3C8lKeBrQRsfXs4-p4QM5mBres_YbZnDzXLMtDGThSNizkyutwG4YIpiBrJww9uzlQUsp1DqTrBzIywljz15e_PwJ19W-Z0tn0TueGub7IuUv79o__VHrqtIGZ9Jno_dW1JZdDGmihisfDUAXOSrgx7hRAT8No44qaoNmm3ZKZhHM_qYogKNNKCVK5-ALC1yrnJn99CWCEvJNciFoAE6S6BfaCq6Ae7FO4iSMR28y81_2AaT7"
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "export_build",
+    "args": {
+      "build_name": "pg109-pob-copies.xml",
+      "output_name": "corpus-export-pg109-pob-copies"
+    },
+    "fixture": "builds/pg109-pob-copies.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Exported to <tmp>\\state\\exports\\corpus-export-pg109-pob-copies.xml (2645 bytes).\n\nExported: Witch (None) - Level 90\nSource: pg109-pob-copies.xml\nOutput: <tmp>\\state\\exports\\corpus-export-pg109-pob-copies.xml (an exact byte copy)",
+    "file": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n\t<Build ascendClassName=\"None\" characterLevelAutoMode=\"false\" className=\"Witch\" level=\"90\" mainSocketGroup=\"1\" targetVersion=\"0_1\" viewMode=\"ITEMS\">\n\t</Build>\n\t<Config activeConfigSet=\"1\">\n\t\t<ConfigSet id=\"1\" title=\"Default\"></ConfigSet>\n\t</Config>\n\t<Items activeItemSet=\"1\">\n\t\t<Item id=\"<id>\">\nRarity: UNIQUE\nLiminal Coil\nTwisted Wand\nLeague: Runes of Aldur\nQuality: 20\nSockets: S\nRune: Hedgewitch Assandra&apos;s Rune of Wisdom\nLevelReq: 65\nImplicits: 4\n{enchant}{rune}+1 to Level of all Spell Skills\n{enchant}{rune}Bonded: Archon recovery period expires 30% faster\n{enchant}+1 to Level of all Chaos Spell Skills\n{range:0.95}Grants Skill: Level (1-20) Coiling Bolts\n{range:0.25}(71-113)% increased Spell Damage\n{range:0.25}(7-13)% increased Cast Speed\nMagnitudes of Curses you inflict are zero\nCurses you inflict ignore Curse limit\n{range:0.75}Spell Hits Gain (23-31)% of Damage as Extra Chaos Damage per Curse on target\n{range:0.75}Spell Hits Gain (23-31)% of Damage as Extra Physical Damage per Curse on target\nCorrupted\n\t\t\t<ModRange id=\"1\" range=\"0.5\"/>\n\t\t\t<ModRange id=\"4\" range=\"0.95\"/>\n\t\t\t<ModRange id=\"5\" range=\"0.25\"/>\n\t\t\t<ModRange id=\"6\" range=\"0.25\"/>\n\t\t\t<ModRange id=\"7\" range=\"0.5\"/>\n\t\t\t<ModRange id=\"8\" range=\"0.5\"/>\n\t\t\t<ModRange id=\"9\" range=\"0.75\"/>\n\t\t\t<ModRange id=\"10\" range=\"0.75\"/>\n\t\t</Item>\n\t\t<Item id=\"<id>\">\nRarity: UNIQUE\nVeilpiercer\nAmethyst Ring\nLeague: Runes of Aldur\nLevelReq: 20\nImplicits: 1\n+(7-13)% to Chaos Resistance\n+(60-100) to maximum Mana\n+(15-25) to Intelligence\nCurses you inflict can affect Hexproof Enemies\nCurses you inflict spread to enemies within 3 metres when Cursed enemy dies\nGain 1 Dark Whisper every second there is a Cursed Enemy in your Presence\n(20-40)% increased Damage with Hits against targets in your Presence\n\t\t\t<ModRange id=\"1\" range=\"1\"/>\n\t\t\t<ModRange id=\"2\" range=\"0.25\"/>\n\t\t\t<ModRange id=\"3\" range=\"0.9\"/>\n\t\t\t<ModRange id=\"4\" range=\"0.5\"/>\n\t\t\t<ModRange id=\"6\" range=\"0.5\"/>\n\t\t\t<ModRange id=\"7\" range=\"0.75\"/>\n\t\t</Item>\n\t\t<ItemSet id=\"1\" title=\"Default\">\n\t\t\t<Slot itemId=\"<id>\" name=\"Ring 1\"/>\n\t\t\t<Slot itemId=\"<id>\" name=\"Weapon 1\"/>\n\t\t</ItemSet>\n\t</Items>\n\t<Notes>\n\t</Notes>\n\t<Skills activeSkillSet=\"1\">\n\t\t<SkillSet id=\"1\" title=\"Default\">\n\t\t\t<Skill enabled=\"true\" includeInFullDPS=\"false\" label=\"Spark\" mainActiveSkill=\"1\" mainActiveSkillCalcs=\"1\">\n\t\t\t\t<Gem enabled=\"true\" level=\"1\" quality=\"0\" skillId=\"SparkPlayer\"/>\n\t\t\t</Skill>\n\t\t</SkillSet>\n\t</Skills>\n\t<Tree activeSpec=\"1\">\n\t\t<Spec ascendClassId=\"0\" classId=\"1\" masteryEffects=\"\" nodes=\"\" secondaryAscendClassId=\"nil\" title=\"Default\" treeVersion=\"0_5\">\n\t\t</Spec>\n\t</Tree>\n</PathOfBuilding2>\n"
+  },
+  "normalized": [
+    "temporary-paths",
+    "item-ids",
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

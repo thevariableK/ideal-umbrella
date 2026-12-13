@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "pg114-wand.xml"
+    },
+    "fixture": "builds/pg114-wand.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No notes found in pg114-wand.xml."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "lua_save_build",
+    "args": {
+      "build_name": "hygiene-saved"
+    },
+    "fixture": "tool-calls.json#23"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Saved hygiene-saved.xml (42048 bytes).\nFile-based tools can now use this build.\nBuild: hygiene-saved (hygiene-saved.xml)"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "rename_spec",
+    "args": {
+      "index": 1,
+      "title": "Renamed spec"
+    },
+    "fixture": "tool-calls.json#109"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Spec 1 renamed to \"Renamed spec\"."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

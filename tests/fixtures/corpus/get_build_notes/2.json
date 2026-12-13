@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "granted-supports.xml"
+    },
+    "fixture": "builds/granted-supports.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No notes found in granted-supports.xml."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

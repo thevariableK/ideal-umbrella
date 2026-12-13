@@ -1,0 +1,21 @@
+{
+  "call": {
+    "tool": "export_build",
+    "args": {
+      "build_name": "runic-ward-gloves.xml",
+      "output_name": "corpus-export-runic-ward-gloves"
+    },
+    "fixture": "builds/runic-ward-gloves.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Exported to <tmp>\\state\\exports\\corpus-export-runic-ward-gloves.xml (1766 bytes).\n\nExported: Mercenary (None) - Level 60\nSource: runic-ward-gloves.xml\nOutput: <tmp>\\state\\exports\\corpus-export-runic-ward-gloves.xml (an exact byte copy)",
+    "file": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n\t<Build ascendClassName=\"None\" characterLevelAutoMode=\"false\" className=\"Mercenary\" level=\"60\" mainSocketGroup=\"1\" targetVersion=\"0_1\" viewMode=\"ITEMS\">\n\t</Build>\n\t<Config activeConfigSet=\"1\">\n\t\t<ConfigSet id=\"1\" title=\"Default\">\n\t\t</ConfigSet>\n\t</Config>\n\t<Items activeItemSet=\"1\" showStatDifferences=\"true\" useSecondWeaponSet=\"nil\">\n\t\t<Item id=\"<id>\">\nRarity: RARE\nRune Grasp\nRuneforged Gold Gloves\nEnergy Shield: 33\nRunic Ward: 52\nItem Level: 82\nSockets: S\nRune: Greater Storm Rune\nLevelReq: 59\nImplicits: 0\n+32 to maximum Life\n+26% to Lightning Resistance\n\t\t</Item>\n\t\t<ItemSet id=\"1\" title=\"Default\" useSecondWeaponSet=\"nil\">\n\t\t\t<Slot itemId=\"<id>\" itemPbURL=\"\" name=\"Gloves\"/>\n\t\t</ItemSet>\n\t</Items>\n\t<Notes>\n\t</Notes>\n\t<Skills activeSkillSet=\"1\" defaultGemLevel=\"normalMaximum\" defaultGemQuality=\"0\" showLegacyGems=\"false\" showSupportGemTypes=\"ALL\" sortGemsByDPS=\"true\" sortGemsByDPSField=\"CombinedDPS\">\n\t\t<SkillSet id=\"1\" title=\"Default\">\n\t\t\t<Skill enabled=\"true\" includeInFullDPS=\"true\" label=\"\" mainActiveSkill=\"1\" mainActiveSkillCalcs=\"1\">\n\t\t\t\t<Gem count=\"1\" enableGlobal1=\"true\" enableGlobal2=\"true\" enabled=\"true\" gemId=\"Metadata/Items/Gem/SkillGemFlashGrenade\" level=\"18\" nameSpec=\"Flash Grenade\" quality=\"0\" skillId=\"FlashGrenadePlayer\" variantId=\"FlashGrenade\"/>\n\t\t\t\t<Gem count=\"1\" enableGlobal1=\"true\" enableGlobal2=\"true\" enabled=\"true\" gemId=\"Metadata/Items/Gem/SupportGemHeft\" level=\"1\" nameSpec=\"Heft\" quality=\"0\" skillId=\"SupportHeftPlayer\" variantId=\"HeftSupport\"/>\n\t\t\t</Skill>\n\t\t</SkillSet>\n\t</Skills>\n\t<Tree activeSpec=\"1\">\n\t\t<Spec ascendClassId=\"0\" classId=\"9\" masteryEffects=\"\" nodes=\"\" secondaryAscendClassId=\"nil\" title=\"Default\" treeVersion=\"0_5\">\n\t\t</Spec>\n\t</Tree>\n</PathOfBuilding2>\n"
+  },
+  "normalized": [
+    "temporary-paths",
+    "item-ids",
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

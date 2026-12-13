@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "lua_set_tree",
+    "args": {
+      "nodes": "$ALLOCATED_NODES"
+    },
+    "fixture": "tool-calls.json#126"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Passive tree updated. Allocated 122 nodes."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

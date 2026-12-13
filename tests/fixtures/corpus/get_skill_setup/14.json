@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_skill_setup",
+    "args": {},
+    "fixture": "builds/pg114-sceptre.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Skill Setup ===\n\nMain Socket Group: 1\n\n**Group 1 (MAIN)**\n  Slot: Weapon 1\n  Enabled: Yes\n  Contributes to Full DPS: No\n  Main Active Skill Index: 1\n  Active Skills: Purity of Ice\n  Gems (1):\n    1. Purity of Ice (20/20)\n\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_nearby_nodes",
+    "args": {
+      "build_name": "granted-supports.xml"
+    },
+    "fixture": "builds/granted-supports.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Nearby Nodes (within 3 nodes) ===\n\nBuild: granted-supports.xml\nFound 2 nodes\n\n**Distance 2** (2 nodes):\n- Advanced Thaumaturgy [14429]\n  Gem Quality grants Socketed Skills an additional effect\n- Implanted Gems [60287]\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

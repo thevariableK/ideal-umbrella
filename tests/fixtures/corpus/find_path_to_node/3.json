@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "find_path_to_node",
+    "args": {
+      "target_node_id": "99999999"
+    },
+    "fixture": "tool-calls.json#16"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to find path: Node 99999999 not found in tree data"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

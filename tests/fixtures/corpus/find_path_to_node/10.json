@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "find_path_to_node",
+    "args": {
+      "build_name": "grenadator.xml",
+      "target_node_id": 30233
+    },
+    "fixture": "builds/grenadator.xml"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to find path: Node 30233 not found in tree data"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

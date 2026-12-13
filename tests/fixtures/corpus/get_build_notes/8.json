@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "pg106-purity-copy.xml"
+    },
+    "fixture": "builds/pg106-purity-copy.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No notes found in pg106-purity-copy.xml."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

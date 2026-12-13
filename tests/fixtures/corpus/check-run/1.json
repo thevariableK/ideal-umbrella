@@ -1,0 +1,7102 @@
+{
+  "call": {
+    "tool": "check-run.mjs",
+    "args": [
+      "pobItemData"
+    ],
+    "fixture": "vendor/PathOfBuilding-PoE2"
+  },
+  "reply": {
+    "bases": {
+      "Aberrant Sledge": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Absent Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Abyssal Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Abyssal Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Abyssal Signet": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Acrid Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Adherent Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Adherent Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Adherent Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Adherent's Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Adorned Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Adorned Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Aegis Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Aegis Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Aged Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Aged Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Akoyan Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Akoyan Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Alloy Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Alpha Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Altar Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Amber Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Amethyst Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Amethyst Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Ancestor Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Ancestral Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ancestral Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Anchorite Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ancient Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Ancient Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ancient Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ancient Greatblade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Ancient Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Ancient Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ancient Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ancient Visor": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Anima Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Antidote Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Antler Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Anvil Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Apostle Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Arcane Dirk": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Arcane Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Arced Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Arced Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Arched Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Archon Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Arcing Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Armoured Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Armoured Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Armoured Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Aromatic Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Array Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Arrayed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Artillery Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Ascetic Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ashbark Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Ashen Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Assassin Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Attuned Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Attuned Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Aureate Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Austere Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Avian Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Avian Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Avian Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Avian Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Azure Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Bandage Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Bandit Hatchet": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Bandit Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Bandit Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Bangled Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Barbarian Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Barbarous Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Barbed Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Barbed Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Baroque Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Baroque Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Barricade Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Barrier Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Bastion Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Battle Axe": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Battle Pick": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Beaded Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Bearded Axe": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Bearskin Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Biostatic Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Blackfire Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Blacksmith Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Blacksteel Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Blacksteel Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Blacksteel Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Blacksteel Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Bladed Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Bladed Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Bladed Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Bladeguard Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Blazon Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Bleak Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Blessed Claymore": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Bloodletting Dagger": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Bloodstone Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Blunt Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Boarding Hatchet": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Bold Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Bolstered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Bolting Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Bombard Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Bone Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Bone Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Bound Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Bound Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Bound Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Bound Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Bound Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Braced Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Braced Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Braided Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Branched Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Breach Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Brigand Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Brigand Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Brimmed Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Broad Greatsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Broad Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Broadhead Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Broadsword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Bronze Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Buckled Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Bulwark Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Bulwark Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Burnished Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Cabalist Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Calescent Hammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Calm Leg": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Cambric Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Cannonade Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Captain Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Carved Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Carved Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Carving Hatchet": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Cassis Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Caster Arm": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Cavalry Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Cavalry Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Ceremonial Halberd": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Ceremonial Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Chain Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Chain Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Chain Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Chain Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Champion Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Champion Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Changeling Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Charmed Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Charred Shortsword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Chieftain Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Chiming Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Chiseled Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Cinched Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Cinderbark Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Cinquedea": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Clamping Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Clandestine Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Clasped Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Clay Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Cleansing Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Cleric Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Cloaked Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Closed Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Coiled Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Coiled Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Colossal Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Colossal Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Colosseum Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Combat Arm": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Commander Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Commander Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Commander Sword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Commanding Arm": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Composite Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Condemned Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Conjurer Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Conqueror Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Construct Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Construct Hammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Corona Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Corroded Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Corroded Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Corsair Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Corsair Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Corsair Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Corvus Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Coursing Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Covered Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Covert Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Cowled Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Crackling Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Crescent Axe": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Crescent Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Crescent Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Crimson Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Critical Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Crone Knife": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Crossblade Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Crown Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Crucible Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Crude Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Crude Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Cruel Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Crumbling Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Cryptic Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Cryptic Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Cryptic Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Crystal Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Cultist Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Cultist Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Cultist Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Cultist Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Cultist Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Cultist Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Cumbrous Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Cursespeaker's Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Cutlass": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Daggerfoot Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Dark Blade": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Dark Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Dart Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Dastard Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Death Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Death Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Death Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Decorated Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Decrepifying Arm": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Dedalian Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Deerstalker Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Defiant Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Deflective Arm": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Deified Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Dekharan Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Descry Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Desert Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Desert Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Desert Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Desolate Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Detailed Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Devotional Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Devouring Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Devout Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Diamond": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Disintegrating Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Distorted Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Divine Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Domed Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Double Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Double Limb Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Doubled Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Dousing Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Dragonscale Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Drakeskin Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Dread Hatchet": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Dreaming Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Druidic Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Druidic Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Druidic Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Dualstring Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Dueling Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Dull Hatchet": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Dunerunner Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Dusk Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Dusk Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Dyad Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Edged Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Edged Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Effigial Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Elaborate Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Elegant Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Elegant Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Elegant Glaive": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Elegant Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Elegant Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Elegant Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Elegant Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Elegant Slippers": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Elegant Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Elementalist Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Elite Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Embellished Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ember Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Emblem Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Embossed Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Embroidered Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Embroidered Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Emerald": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Emerald Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Empyreal Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Energy Blade One Handed": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Energy Blade Two Handed": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Engraved Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Engraved Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Engraved Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Engraved Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Engraved Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Engraved Knife": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Enlightened Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Esoteric Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Ethereal Blade": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Evangelist Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Evasive Leg": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Execratus Hammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Executioner Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Explorer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Exquisite Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Extended Cleaver": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Face Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Faithful Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Falchion": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Falconer's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Familial Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Fanatic Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Fanatic Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Fang Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Faridun Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Feathered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Feathered Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Feathered Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Feathered Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Feathered Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Feathered Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Felled Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Felt Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Fierce Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Fine Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Fine Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Fire Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Firm Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Fishing Rod": {
+        "type": "Fishing Rod",
+        "hands": 2
+      },
+      "Fists of Stone": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Flanged Greatblade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Flanged Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Flared Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Flared Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Flax Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Flexed Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Flexile Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Flowing Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Flying Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Forest Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Forge Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Forked Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Forked Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Forking Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Fortified Hammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Fortress Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Fortress Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Frayed Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Freebooter Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Frenzied Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Frigid Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Full Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Fungal Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Fur Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Fur-lined Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Furtive Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Fury Cleaver": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Fury Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Gallant Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Galvanic Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Gargantuan Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Gargantuan Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Garment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Gauze Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Gelid Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Gemini Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Gemini Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Giant Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Giant Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Giant Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Gilded Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Gilt Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Glacial Fortress": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Gladiator Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Gladiatorial Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Glass Shank": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Gleaming Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Gloam Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Gloam Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Glorious Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Glowering Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Gold Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Gold Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Gold Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Gold Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Goldcast Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Golden Blade": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Golden Caligae": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Golden Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Golden Flame": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Golden Hoop": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Golden Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Golden Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Golden Obi": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Golden Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Golden Visage": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Golden Wreath": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Goldwork Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Goldworked Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Goliath Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Gothic Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Graceful Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Grand Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Grand Cuisses": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Grand Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Grand Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Grand Manchettes": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Grand Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Grand Regalia": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Grand Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Grand Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Grand Visage": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Grasping Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Grasping Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Great Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Greatbow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Greater Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Greater Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Greatmace": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Grim Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Grinning Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Grounding Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Guarded Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Guarded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Guardian Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Guardian Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Guardian Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Guardian Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Guarding Arm": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Gutspike Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Hallowed Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Hallowed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Hallowed Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Hardened Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Hardleather Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Hardwood Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Hardwood Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Hatungo Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Havoc Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Hawker's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Heartcarver Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Heartwood Shortbow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Heavy Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Heavy Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Heavy Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Heavy Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Heavy Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Hefty Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Heirloom Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Helix Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Heraldric Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Hermit Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Heroic Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Hewn Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Hexer's Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Holy Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Homeguard Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Hooded Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Hook Axe": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Hooked Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Horned Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Howling Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Hunter Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Hunting Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Hunting Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Hunting Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Hunting Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Icicle Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Icicle Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Imperial Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Imperial Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Incense Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Inquisitor Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Intricate Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Intricate Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Intricate Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Invoking Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Iron Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Iron Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Iron Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Iron Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Iron Greatsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Iron Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Iron Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Ironclad Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ironhead Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Ironmail Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ironwood Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Ironwood Shortbow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Ironwood Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Itinerant Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Jade Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Jade Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Jade Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Jade Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Jagged Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Jagged Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Jewelled Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Jingling Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Jingling Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Jingling Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Juggernaut Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Jungle Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Kalguuran Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Kalguuran Forgehammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Kamasan Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Keen Greatsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Keth Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Keyblade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Kinetic Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Knight Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Knightly Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Kris Knife": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Lace Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Laced Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Laced Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Lamellar Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Lament Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Laminate Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Lapis Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Lattice Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Lavish Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Layered Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Layered Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Lazuli Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Lead Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Leaden Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Leather Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Leather Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Leatherbound Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Leatherplate Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Lesser Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Lesser Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Leyline Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Light Halberd": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Linen Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Linen Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Lionheart Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Lizardscale Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Lizardscale Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Long Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Long Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Lumbering Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Lumen Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Lunar Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Lunar Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Lupine Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Luxurious Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Luxurious Slippers": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Magus Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Magus Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Mail Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Mail Breaker": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Mail Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Mail Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Mail Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Mailed Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Maji Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Makeshift Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Mammoth Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Mantled Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Marabout Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Maraketh Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Marauding Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Marching Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Martyr Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Masked Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Massive Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Massive Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Massive Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Medallion Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Medium Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Medium Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Mercenary Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Mercenary Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Messer": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Metalworked Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Militant Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Mnemonic Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Molten Hammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Monastic Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Monument Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Monument Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Moon Dagger": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Morning Star": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Mosaic Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Moulded Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Mystic Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Narrow Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Nettle Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Noble Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Noble Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Noble Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Noble Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Oak Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Oak Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Oak Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Obliterator Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Obsidian Dagger": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Obsidian Greatsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Occultist Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ochre Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Offering Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Oiled Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Omen Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Omen Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Ominous Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Oneiric Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Opulent Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Orichalcum Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Ornate Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Ornate Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Ornate Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ornate Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ornate Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Ornate Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ornate Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ornate Ringmail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Padded Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Painted Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Painted Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Painted Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Painted Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Paragon Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Paralysing Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Pariah Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Parrying Dagger": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Patchwork Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Pathfinder Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Pauascale Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Pearl Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Pearl Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Pearlescent Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Pelage Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Pelt Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Pelt Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Penetrating Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Penumbra Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Penumbra Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Perching Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Permafrost Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Phalanx Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Pict Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Piercing Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Piercing Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Pilgrim Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Pious Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Pious Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Plate Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Plate Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Plated Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Plated Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Plated Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Plated Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Plated Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Plated Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Plated Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Plumed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Pointed Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Polished Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Polished Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Portent Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Precise Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Primal Markings": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Primal Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Primed Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Primordial Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Prismatic Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Profane Cleaver": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Pronged Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Protector Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Pyrophyte Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Quartered Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Quickslip Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Quilted Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rabid Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Raider Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rambler Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rampart Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Rattling Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Ravenous Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Rawhide Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Rawhide Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Razor Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Razorglass Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Reaching Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Reaping Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Reaver Glaive": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Recurve Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Reefsteel Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Refined Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Refined Breach Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Refined Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Reflecting Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Regalia Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Rending Halberd": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Rending Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Restorative Leg": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Revered Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rhoahide Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rider Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Ridged Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Riding Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Righteous Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Ring Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Ring Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ringed Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Ringmail Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Rippled Greatsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "River Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Riveted Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Roaring Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Roaring Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Robust Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Rogue Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rope Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Rotted Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Rough Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Royal Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Ruby": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Ruby Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Ruby Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Rugged Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Ruination Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runefather's Grasping Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Abyssal Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Adherent Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Adherent's Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Adorned Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Adorned Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Aegis Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Aged Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Altar Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Ancestor Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Ancestral Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Ancestral Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Anchorite Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Ancient Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Ancient Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Ancient Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Antler Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Apostle Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Arcane Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Archon Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Armoured Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Armoured Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Array Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Arrayed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Ascetic Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Assassin Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Attuned Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Aureate Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Austere Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Avian Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Avian Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Barbed Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Barbed Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runeforged Baroque Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Baroque Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Barricade Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Bastion Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Beaded Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Blacksteel Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Blacksteel Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Blacksteel Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Blacksteel Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Bladed Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Bladeguard Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Blazon Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Bold Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Bolstered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Bombard Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Runeforged Bone Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Bound Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Bound Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Bound Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Braced Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Braced Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Brigand Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Brimmed Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Bronze Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Buckled Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Bulwark Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Bulwark Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Burnished Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Cabalist Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Carved Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Carved Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Cavalry Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Ceremonial Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Chain Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Chain Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Champion Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Champion Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Changeling Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Runeforged Charmed Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Chieftain Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Chiseled Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Cinched Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Clandestine Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Cleric Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Cloaked Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Closed Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Colosseum Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Commander Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Commander Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Composite Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Runeforged Conjurer Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Conqueror Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Corsair Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Corsair Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Corsair Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Corvus Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Covered Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Covert Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Cowled Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Crescent Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Crucible Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Crude Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Runeforged Crumbling Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Cryptic Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Cryptic Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Cryptic Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Crystal Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Cultist Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Cultist Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Cultist Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Cultist Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Daggerfoot Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Dastard Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Death Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Death Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Death Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Decorated Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Deerstalker Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Defiant Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Deified Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Dekharan Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Desert Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Desert Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Detailed Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Devout Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Divine Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Doubled Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Dragonscale Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Drakeskin Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Druidic Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Druidic Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Dualstring Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Runeforged Dunerunner Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Dyad Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Runeforged Edged Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Effigial Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Elaborate Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Elegant Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Elegant Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Elegant Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Elegant Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Elegant Slippers": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Elegant Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Elementalist Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Elite Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Emblem Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Embossed Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Embroidered Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Embroidered Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Empyreal Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Engraved Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Engraved Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Enlightened Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Explorer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Exquisite Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Face Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Faithful Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Falconer's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Familial Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Runeforged Faridun Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Feathered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Feathered Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Feathered Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Feathered Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Feathered Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Feathered Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Felled Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Felt Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Fierce Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Fine Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Firm Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Fists of Stone": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Flared Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Flax Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Flexile Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Flowing Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Forge Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Forked Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runeforged Fortress Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Fortress Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Frayed Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Freebooter Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Full Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Fur Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Furtive Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Gallant Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Garment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Gauze Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Gilded Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Gilt Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Gladiator Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Gladiatorial Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Gleaming Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Glorious Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Glowering Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Gold Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Gold Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Goldcast Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Golden Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Golden Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Goldworked Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Goliath Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Grand Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Grand Cuisses": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Grand Manchettes": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Grand Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Grand Regalia": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Grand Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Grand Visage": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Grasping Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Grim Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Grinning Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Guarded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Guardian Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Gutspike Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Hallowed Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Hallowed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Hardened Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Hardleather Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Hardwood Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runeforged Hardwood Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Hatungo Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Havoc Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Hawker's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Heartcarver Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Heavy Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Heavy Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Heraldric Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Hermit Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Heroic Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Hewn Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Hexer's Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Hooded Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Horned Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Hunter Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Hunting Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Hunting Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runeforged Imperial Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Imperial Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Inquisitor Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Intricate Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Intricate Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Iron Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Iron Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Iron Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Iron Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Ironclad Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Ironhead Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runeforged Itinerant Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Jade Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Jewelled Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Jingling Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Jingling Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Juggernaut Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Jungle Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Kalguuran Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Kalguuran Forgehammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runeforged Kamasan Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Keth Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Knight Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Knightly Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Lace Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Laced Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Lamellar Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Laminate Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Lattice Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Lavish Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Layered Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Layered Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Leaden Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Leather Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Leather Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Leatherbound Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Leatherplate Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Leyline Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Linen Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Lizardscale Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Lizardscale Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Luxurious Slippers": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Magus Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Magus Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Mail Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Mail Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Mail Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Makeshift Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Runeforged Mammoth Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Mantled Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Marabout Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Maraketh Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Marching Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runeforged Martyr Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Masked Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Massive Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Monastic Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Monument Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Morning Star": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runeforged Mosaic Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Moulded Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Mystic Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Nettle Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Runeforged Noble Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Noble Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Noble Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Noble Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Oak Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Occultist Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Omen Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Opulent Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Ornate Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Ornate Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Ornate Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Ornate Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Ornate Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Ornate Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Padded Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Painted Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Paragon Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Pariah Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Pathfinder Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Pauascale Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Pearl Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Pelage Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Pelt Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Pelt Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Phalanx Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Pilgrim Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Pious Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Plate Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Plated Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Plated Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Plated Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Plumed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Pointed Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Polished Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Polished Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Primal Markings": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Quartered Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Quickslip Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Quilted Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Raider Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Rambler Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Rampart Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Rawhide Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Recurve Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Runeforged Reefsteel Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Refined Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Revered Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Rhoahide Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Ridged Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Righteous Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Ringed Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Ringmail Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged River Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Riveted Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Rogue Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Rope Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Rough Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Royal Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Runed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Runner Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Rusted Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Rusted Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Sacramental Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Sacred Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Sacrificial Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Sacrificial Regalia": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Saintly Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Sandsworn Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Sandsworn Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Scale Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Scalper's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Scoundrel Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Scout's Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Seastorm Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Sectarian Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Sectioned Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Secured Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Secured Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Seer Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Sekhema Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Sekheman Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Sentinel Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Serpentscale Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Serpentscale Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Shabby Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Shaded Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Shaman Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Shamanistic Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Shielded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Shortbow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Runeforged Shrouded Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Shrouded Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Sigil Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Signet Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Silk Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Silk Slippers": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Sirenscale Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Skycrown Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Slayer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Sleek Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Slim Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runeforged Slipstrike Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Smuggler Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Soaring Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Soaring Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Soldier Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Soldier Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Solid Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Sombre Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Sorcerous Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Spiked Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Spiked Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Spiked Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runeforged Spikeward Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Spined Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Spiral Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Spired Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Spiritbone Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Splintered Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Stacked Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Stalking Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Steel Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Steelmail Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Steelpoint Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Steeltoe Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Stitched Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Stocky Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Stoic Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Stone Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Stone Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Stone Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Stone Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Stratified Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Straw Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Strider Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Studded Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Studded Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Studded Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Studded Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Studded Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Sturdy Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Runeforged Suede Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Swathed Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Swiftstalker Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Tasalian Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Tasalian Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Tattered Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Tawhoan Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Tempered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Temple Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runeforged Tense Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Runeforged Thane Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Threaded Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Tideseer Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Titan Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Tonal Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Torment Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Torn Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Totemic Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Tournament Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Trailblazer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Trapper Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Treerunner Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Tribal Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Trimmed Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Twig Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Twig Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Twilight Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Utility Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Utzaal Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Vaal Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Vaal Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Vaal Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Vaal Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Vaal Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Vaal Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Vaal Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Vagabond Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Veiled Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Velour Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Velvet Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Venerated Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Vermeil Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Veteran Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Vicious Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Runeforged Vile Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Viper Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Visored Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Voodoo Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Votive Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Wanderer Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged War Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runeforged War Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Warded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Warlock Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Warlord Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Warmonger Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Warpick": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runeforged Warrior Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Waxed Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Wayfarer Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Wayward Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Weaver Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Whorl Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Wicker Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Winged Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runeforged Wolfskin Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Wooden Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runeforged Wooden Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runeforged Woven Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Woven Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runeforged Wrapped Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Wrapped Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Wrapped Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Wyrmscale Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Zealot Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Runeforged Zealot Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runeforged Zenith Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Aberrant Sledge": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runemastered Aged Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Altar Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Ancestral Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Anchorite Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Ancient Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Ancient Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Ancient Visor": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Antler Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Armoured Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Armoured Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Array Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Assassin Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Barricade Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Beaded Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Blacksteel Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Blazon Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Bolstered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Bone Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Braced Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Braced Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Brimmed Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Bronze Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Burnished Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Chain Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Chain Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Cinched Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Cleric Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Cloaked Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Corsair Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Corvus Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Covered Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Covert Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Cowled Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Crescent Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Crucible Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Crystal Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Cultist Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Death Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Decorated Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Doubled Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Dyad Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Runemastered Effigial Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Elementalist Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Elite Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Emblem Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Embossed Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Embroidered Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Engraved Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Enlightened Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Explorer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Exquisite Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Face Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Familial Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Runemastered Feathered Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Feathered Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Feathered Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Felled Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runemastered Felt Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Fierce Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Fine Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Firm Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Full Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Furtive Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Garment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Gauze Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Gilded Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Glacial Fortress": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Gold Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Goldcast Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Grand Cuisses": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Grand Manchettes": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Grand Regalia": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Grand Visage": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Grasping Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Guarded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Hardwood Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Havoc Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Heavy Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Runemastered Heavy Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Heraldric Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Hermit Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Heroic Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Hewn Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Hexer's Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Hooded Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Horned Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Hunter Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Hunting Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Intricate Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Intricate Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Iron Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Iron Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Iron Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Iron Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Ironclad Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Ironhead Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Runemastered Jade Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Jewelled Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Jingling Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Keth Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Knight Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Laced Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Lattice Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Layered Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Leather Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Leather Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Leatherbound Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Linen Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Lizardscale Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Magus Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Mail Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Mail Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Marabout Garb": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Maraketh Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Martyr Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Moulded Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Nettle Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Runemastered Oak Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runemastered Omen Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Ornate Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Ornate Ringmail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Painted Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Pathfinder Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Pauascale Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Pilgrim Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Plate Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Plated Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Plated Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Plumed Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Primal Markings": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Quilted Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Raider Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Rampart Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Revered Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Rhoahide Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Ridged Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Ringmail Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Riveted Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Rogue Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Rope Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Rough Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Runic Fork": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Runemastered Rusted Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Rusted Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Sacrificial Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Sacrificial Regalia": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Scale Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Scalper's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Scout's Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Sectioned Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Secured Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Serpentscale Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Shabby Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Shaman Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Shielded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Shrouded Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Sigil Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Silk Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Silk Slippers": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Smuggler Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Soldier Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Solid Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Sombre Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Spiked Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Spined Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Spiral Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Spired Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Spiritbone Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Splintered Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Stacked Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Steel Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Steeltoe Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Stitched Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Stocky Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Stone Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Straw Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Strider Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Studded Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Runemastered Studded Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Suede Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Tattered Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Tempered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Tenebrous Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Tense Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Runemastered Threaded Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Tideseer Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Titan Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Tonal Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Torment Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runemastered Torn Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Tribal Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Trimmed Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Twig Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Twig Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Twilight Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Utility Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Vaal Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Vaal Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Vagabond Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Veiled Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Velour Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Velvet Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Venerable Defender": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Veridical Chain": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Runemastered Verisium Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Runemastered Vermeil Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Viper Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Visored Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Voodoo Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Votive Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Warding Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Runemastered Warrior Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Waxed Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Wayfarer Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Wicker Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Wooden Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Runemastered Wooden Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Runemastered Woven Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Runemastered Wrapped Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Runemastered Wrapped Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Runic Fork": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Runic Shortsword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Runner Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rusted Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Rusted Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Sacral Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Sacramental Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sacred Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Sacred Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Sacrificial Axe": {
+        "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Sacrificial Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sacrificial Regalia": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Saintly Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Sanctified Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Sandsworn Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sandsworn Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Sandsworn Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Sapphire": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Sapphire Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Sapphire Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Savage Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Scale Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Scalper's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Scimitar": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Scoundrel Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Scoundrel Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Scout's Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Seaglass Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Seastorm Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sectarian Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Sectioned Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Secured Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Secured Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Seer Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Sekhema Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Sekheman Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Sentinel Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Serpentscale Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Serpentscale Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Serrated Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Shabby Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Shaded Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Shaman Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Shamanistic Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Sharktooth Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Shielded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Shortbow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Shortsword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Shrapnel Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Shrine Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Shrine Sceptre (Purity of Cold)": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Shrine Sceptre (Purity of Fire)": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Shrine Sceptre (Purity of Lighting)": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Shrouded Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Shrouded Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sickle Sword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Siege Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Sigil Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Signet Cuffs": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Silk Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Silk Slippers": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Silver Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Silverbuckled Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Simple Dagger": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Sinew Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Sinister Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Siphoning Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Sirenscale Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Skinning Knife": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Skulking Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Skullcrusher Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Skycrown Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Slayer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sleek Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Sleek Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Slender Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Slicing Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Slim Mace": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Slipstrike Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Smithing Hammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Smooth Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Smuggler Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Snakewood Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Snakewood Shortbow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Soaring Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Soaring Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Soaring Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Solar Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Soldier Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Soldier Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Soldier Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Soldiering Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Solemn Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Solid Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Sombre Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Sorcerous Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Spike Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Spiked Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Spiked Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Spiked Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Spiked Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Spikeward Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Spined Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Spiny Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Spiral Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Spired Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Spiritbone Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Splintered Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Splintered Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Splitting Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Spriggan Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Sprinters Leg": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Stacked Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Staghorn Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Stalking Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Stalking Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Stalking Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Staunching Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Steel Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Steelhead Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Steelmail Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Steelpoint Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Steelpoint Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Steeltoe Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Stellar Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Stitched Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Stocky Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Stoic Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Stoic Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Stone Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Stone Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Stone Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Stone Greatsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Stone Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Stone Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Stone Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Stout Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Stratified Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Straw Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Strider Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Strife Pick": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Striking Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Striking Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Structured Hammer": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Studded Boots": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Studded Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Studded Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Studded Targe": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Studded Vest": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sturdy Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Sturdy Leg": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Suede Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Surefooted Leg": {
+        "type": "Transcendent Limb",
+        "hands": null
+      },
+      "Swathed Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Swift Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Swift Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Swiftstalker Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Sword Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Talon Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Tasalian Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Tasalian Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Tattered Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Taut Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Tawhoan Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Tawhoan Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Tearing Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Tempered Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Templar Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Temple Maul": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Tenebrous Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Tenebrous Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Tenebrous Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Tense Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Tethering Bands": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Thane Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Thawing Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Threaded Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Thunder Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Tideseer Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Time-Lost Diamond": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Time-Lost Emerald": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Time-Lost Ruby": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Time-Lost Sapphire": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Timeless Jewel": {
+        "type": "Jewel",
+        "hands": null
+      },
+      "Titan Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Tonal Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Topaz Charm": {
+        "type": "Charm",
+        "hands": null
+      },
+      "Topaz Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Torment Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Torment Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Torn Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Torture Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Totemic Greatclub": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Totemic Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Tournament Mail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Toxic Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Trailblazer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Transcendent Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Transcendent Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Trapper Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Trarthan Cannon": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Treasured Blade": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Treerunner Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Tribal Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Tribal Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Trimmed Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Twig Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Twig Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Twilight Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Twin Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Twin Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Twin Flail": {
+        "type": "Flail",
+        "hands": 1
+      },
+      "Twisted Amulet": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Twisted Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Two-Point Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Two-Stone Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Ultimate Life Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Ultimate Mana Flask": {
+        "type": "Flask",
+        "hands": null
+      },
+      "Ultra Greatsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Unset Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Urn Trap": {
+        "type": "TrapTool",
+        "hands": 2
+      },
+      "Utility Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Utility Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Utzaal Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Vaal Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Vaal Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Vaal Gloves": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Vaal Greaves": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Vaal Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Vaal Tower Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Vaal Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Vagabond Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Vampiric Blade": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Varnished Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
+      "Veiled Mask": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Velour Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Velvet Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Venerable Defender": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Venerated Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Veridical Chain": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Vermeil Circlet": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Veteran Sabatons": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Vicious Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Vile Greataxe": {
+        "type": "Two Hand Axe",
+        "hands": 2
+      },
+      "Vile Robe": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Viper Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Visceral Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Visored Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Vitalic Ring": {
+        "type": "Ring",
+        "hands": null
+      },
+      "Volant Quiver": {
+        "type": "Quiver",
+        "hands": null
+      },
+      "Volatile Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Voltaic Staff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Voltfang Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Voodoo Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Votive Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Wanderer Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Wanderer Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "War Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "War Wraps": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Warded Helm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Warden Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Warding Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Warlock Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Warlord Cuirass": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Warmonger Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Warmonger Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Warpick": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Warrior Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Waxed Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Waxing Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Wayfarer Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Wayfarer Shoes": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Wayward Crest Shield": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Weaver Leggings": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Whorl Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Wicker Tiara": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Wide Belt": {
+        "type": "Belt",
+        "hands": null
+      },
+      "Wildwood Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Wingbeat Talisman": {
+        "type": "Talisman",
+        "hands": 2
+      },
+      "Winged Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Withered Wand": {
+        "type": "Wand",
+        "hands": 1
+      },
+      "Wolfbone Claw": {
+        "type": "Claw",
+        "hands": 1
+      },
+      "Wolfskin Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Wooden Buckler": {
+        "type": "Shield",
+        "hands": null
+      },
+      "Wooden Club": {
+        "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Wool Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Woven Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Woven Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Wrapped Cap": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Wrapped Greathelm": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Wrapped Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Wrapped Sandals": {
+        "type": "Boots",
+        "hands": null
+      },
+      "Wrath Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
+      },
+      "Wreath Focus": {
+        "type": "Focus",
+        "hands": null
+      },
+      "Wyrm Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Wyrmscale Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Zealot Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
+      "Zealot Crown": {
+        "type": "Helmet",
+        "hands": null
+      },
+      "Zealot Gauntlets": {
+        "type": "Gloves",
+        "hands": null
+      },
+      "Zealot Greathammer": {
+        "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Zenith Vestments": {
+        "type": "Body Armour",
+        "hands": null
+      }
+    },
+    "uniqueSockets": {
+      "Atziri's Splendour": 6,
+      "Darkness Enthroned": 2,
+      "Eshtera's Path": 1,
+      "Morior Invictus": 4,
+      "Runeseeker's Call": 5,
+      "Safrin's Resolve": 1,
+      "Serle's Grit": 3,
+      "Tabula Rasa": 6,
+      "Zaida's Longevity": 1
+    },
+    "alwaysCorrupted": [
+      "Split Personality",
+      "Voices"
+    ]
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

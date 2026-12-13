@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_nearby_nodes",
+    "args": {
+      "build_name": "pg114-sceptre.xml"
+    },
+    "fixture": "builds/pg114-sceptre.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Warning: corpus-saved-pg114-sceptre-saved.xml no longer exists on disk.\n\nNo notable or keystone nodes found within 3 nodes of your current tree.\n\nTry increasing max_distance or removing the filter."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

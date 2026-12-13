@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "runic-ward-gloves.xml"
+    },
+    "fixture": "builds/runic-ward-gloves.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "No notes found in runic-ward-gloves.xml."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

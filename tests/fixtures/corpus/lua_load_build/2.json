@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "lua_load_build",
+    "args": {
+      "build_name": "no-such-build.xml"
+    },
+    "fixture": "tool-calls.json#20"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to load build: build file not found: no-such-build.xml"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "set_main_skill",
+    "args": {
+      "group_index": 5,
+      "skill_part": 4
+    },
+    "fixture": "tool-calls.json#140"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to set main skill: stat set 4 is out of range: Gas Grenade has 3 stat sets (1 Impact, 2 Poison Cloud, 3 Explosion)"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

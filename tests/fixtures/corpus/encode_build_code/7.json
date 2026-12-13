@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "imported-ninja.xml"
+    },
+    "fixture": "builds/imported-ninja.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for imported-ninja.xml (4185 bytes): eNrtWFtv2zYUfo5-BUFgwIamteXEcWpYKVzHMQzYqWely-NwIh3bRClSJSk7_vcDSUmW06Tby9oh2JN5-c7hd27UoQcfHjNOtqg0kyKi4bs2JSgSmTKxjujnu5u3l_TDVTBYgNl8Wn0sGLc7navgZOAmBHSCIh1x0PoWMozojCUbSpINKEgMqhlukQ8LI-cyxYiugGukJDng75mxAtziItrrUpIBE7FMvqCZKFnkEQ0pMaDWaP6oeLb_DCnZMtx5rXfL8ZhaTi1Hyo5GUqzYmkBi2Bb9JEZjdV0FJ9V2jIaw1B_ADMeIXuMKCm4c6GQwFXlhyIOUHEFE1KgCKRGOdiJFygyTYiww2y8k01JgSltOe6tW70j5mR1Os1wqQ_DR_ixAmX3lkpbbNpjpkrMdl4yJ3shdbMBcs9UKFYoEdcWm0BijJXOPkEvhJNyOI2KVlBZeBUtQzOz75PbTcj6cBUNjCoEpuQeRBg7oYtUnF-1gmuWcJczoPgmDiQJhNIm_MM77HkTCLpmDAHKtgAlnstVwfGanceZyuBwHsVRK7sh4jy8f3usGvxfAnVDYDtzqEr_2yUX3H7C6bLL6tdd--7792y-EiUQhaExJnCPn5BoyWGPwpkOMLCXligDnZLQBqUuU06xdHsxlugSxxipZlJ1EtP2u6wP-BNFpIC6eRZx9q-OJB19Oze-H_GQQc2kIM5hNvbgdLh4-L2cRrZLXC5Kw4nYk0vmuCIl3kDcZV0nucteObqVBN2jVI5fpJN7I3TDdgkjwTkqu69sA8hxFWk9T1IYJMK7Sh5z72vDhKIvDTarqSL1jJpjN_CUipMqAz-GRZUXW3C8zK6JtX1MzXEOyn2B24OJKrchtfU4wu9vnttSGsxkl2i_pj_vrRVyV39HiDUOeRnQkswcmML1exL4KK7Z1JZ5UiwQFPHBMK3VMJLxIcSpuCs7dMSUtDg_WMn85Dg8-cA54sjYCnuj6oJPBBDOSSKWK3JQOatNqAQ9uT2QhvEOfkFr7vJijgRQM-Ei3rNUtd94Es7HW9lZydVff5eGlT544xySiJYSUmK9VKDo2FlaNPaOpZ8Fhj4qSLSgGwjzdLnP33zWvToQ5rAVbMUzHqxUm5m4nD2Y2raxxZKgQyHTasLRpaKm5hlu0N9ipbth8BCnFLKYsXR-CV5hSIykMrJls5FOv6enG_rMervefyaOD7P9J9OPMXyi5Kmz_9qLho41t80gN_FvTvUCNf974J6BXX0N1Cdle6PhKtpdtM8-qXukFL9cKnqmhg_Kf40WiuTSNVoZoWagEI2r90A_7zQ7zZ7o87L5Wl_tW8Njvnf6hyT8l_5kYXP6IGJTDqiH2Dasd3inEqnF1DMpHqJ00H9BT_zLwKyCS_VQYVAIcKfdOPiufzmVr78cNkAueNqj2_hOjXQMvU9vEds_Pz3un572z96fh5eV597Rz1gut2e4tAWo_PGYiGKfEKMTGq7tLS0NzTJyR1rSrYND65v-BvwADJlyf"
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,19 @@
+{
+  "call": {
+    "tool": "compile_plan",
+    "args": {
+      "plan_path": "$TWO_STAGE_PLAN",
+      "build_name": "hygiene-compile",
+      "stages": [
+        "1"
+      ]
+    },
+    "fixture": "tool-calls.json#82"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to compile the plan: build_name and stages conflict: a final compile always compiles the whole plan; a stages subset is for measure_only: true (A-P8). Nothing was done."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

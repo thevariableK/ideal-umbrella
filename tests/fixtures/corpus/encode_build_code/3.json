@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "granted-supports.xml"
+    },
+    "fixture": "builds/granted-supports.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for granted-supports.xml (3401 bytes): eNrFV19v2zYQf7Y-BcHnbbbSLsgMy4VjL5pROfWitH0caOrkEKVIjaSc6tsPJCVZ9tR0WYHk7cg73t3v_uhOs3dfC44OoDSTIsLhLxOMQFCZMbGP8Mf7m5-v8Lt5MNsS8_Ahv64Yt5yLeTCauQMimoLIlpxofUsKiHAMBWdijxLYMykEYQowog9EEWpAJXAAvqiM3MgMIpwTri37-HwDioIgqsaIW9kIX04wKggTqaRfwMRKVmWEQ4wMUXswn1rXJ3-FGB0YPHrN6ft1kqTYOjp2nlpqKUXO9ohQww7gDykYq20ejFp2CgaxzJtghkOEV5CTihsvNO6knG5_suTaQKEb3ZZuNCP9IB9TQ8yK5TkoEBR0hI2qAKNKQwpUiuwzkFIK90Iw7g1ZHY0j8-COKGbqKbr9cLdZJEFqJKMopVAaBYGTdJGdostJsC5KzigzeorCIFZEGI3SL4zzqRdC4QStmKas5EyAw2Q1dEa_HYAnHR7NUi4NYgaKtX9tye3u410SYYyES69_h0I8nneG21C6AFrqVhpwxLijnP9tdN2hDW_mfYuhSHy9CKkKwjfkKyuqos__syKcmTrCE5-UBPaE1jEUuitEl6uqLKWyD-7r0uZqkSQYaX-lr-vVNm3zd3J5w4BnEV7KYscEZKtt6vPYevtEUTVCCATZccha9UxQXmWwFjcV5z2znOwsUN8Wi2NInPqzuyXhVLcVPhrNYigQlZXwwfMGYy53hIet-v7lxell59reJ3kDhmTEEJ-7cQzF2FmNobjhRD_ECgTJoOvl8MoXQloCjbATQZ3M3_38WC3WQl_NlpMaFEYHohgR5pzta-pFMHYl8gfk5oiuD85zBjE1z63EACR73Ug0iGY-qM-qlKag_1epIC0rRSHC9wpgGoaXb3-gfOzn4T9HVnfls3BzhQhaf2LKVLLS10QpZmM1FO1WCHVSg5E_0zUQ_aPdZpCdm3-pItO9KtsqoMyOuWHwHRutn664TnAAeMc7rb2XBbrkbs4Nw2yY3wPZiA1AbDiv3Vxcmt4g7JrNBmQaTk9G-4u33XEvOOZg0k9CX2AwC0eBgQz0Xr9qH90_yu-20vN6yWl8op0s_xU76puAu6Z6Tledgz1trCPUXm81ZLvr-X3OknbGtHud86hZxu2h_3dh7bxpfhUs_ZttMW1A1b_nOVCj3ZIpM7uxvXl7dXXxkx9cSLuFlah6carMdUizjLktGTKMjALo_VL82uz81hnnt_V2HszG__of-geYVm6o"
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

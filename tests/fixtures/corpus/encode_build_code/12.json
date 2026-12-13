@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg109-rune-wand.xml"
+    },
+    "fixture": "builds/pg109-rune-wand.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg109-rune-wand.xml (2128 bytes): eNqdVttu20gMfba-ghigWAeBa8mpm61hu3AdNzGQZNM4bR4XrERLREYz6swoibfwvy9Gl8S5bB72xeDMHB5ShwTp8ef7XMItGctaTUT0PhRAKtYJq3Qivl997f0pPk-D8QW67K_1l5KlfxlMg864OgDamFQyl2jtOeY0EedakYA4Q4OxI3NKtyRnpdNnOqGJWKO0_vkRf80uzgRIj5uIT6GAHFmtdHxD7tjospiISIBDk5L70eYZ_h0JuGW6q1mXV4uzlfBJ9ausvDXXas0pYOz4lurDipwnmwad9nlFDjipI7CTNBFHtMZSOjEd9x8gFXF98ubSUW4bYm_v0vpzwzgNLtGw24zg-_ny2_dFcMo5K5Qw1yyDqzu2jhK4RpUEp4RpSSO4LBVZ0GuYyaQ0wbcSZUUwCINaEDuCVeBRIzihJKU7Lx7MrEWVGPzDVgye4JptovOgUv-Sfo3g4zBY5oXkmD3JQfDblIq2-xE4DRXKe6GUsCrI_96wlDb4TSrOULnXgPMMtX0GN6hSGoXvPw23xwaVs_XLqPHsRr1BuFcJwCqFL1q6HafBcNs9jHpRdLD3DljFhtBS0kQ4whxTegbuPYPO0TqPpyQ4w1SxK5Naz3lpLFnY6BJYrSXHDtAQ_ENGB6-8caq0odoLJOfsHgMfDrd1RifsLBwjK-gODnoH0d47H6nOE9DC4t4ZbFRqbgsyDalWTUv_b-KLbGM5RvkW91wbUxaOEt-afd-bT5t08LJJfxDLgsnEZIJZTi7bWAeXrNL_atLHFhuEuy0WtV8WbffbSjnd6HFJlq1DFT-t6H73Y9iLwnDPI3O857zM4QwV7nTWdr8bDXuDYYVZKkdSckqe6ZVCxqgA12uKHZzQfWG0XsNCUc5kX4PbwhAmnphqENyxy1jBAeTkjD9npGqZkwqzgcRzVdWK4AjNDVxnbH0x6JbMBizFWiXgMjIEbAFb70XlzconYODCkKUnchwOt91B2PsQPunwptg-rbpPMEVW1jUVty8JX1T-jZkXdDqd8UpqB-woX9YgVY9pwkIriET_FdSgRflGaTF12HZ8VkPTW-faUWX0H6x6ejQTtTrsjtT24u2kPQhI4U9JyUQ4U5LwsskyoaX6Wkp5dLF6WD8Sf_plsyrQ3NT7ZvYYuwry7G6OMrZtRp3O-Jjy58GaBRYJ-FWP7YkIBVjv7SWqYl1I3JBpJexX1LVU7UdWwtR6ePPKELW6FBQ_alJQvLt6fYSwWatN2XK0jsxmUXW_nQgBSidUGXVPotnMnjIoli_kBWeIdvbuUDQJFxRXyfoUp8G4_-Ifwr_Jf7Xs"
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

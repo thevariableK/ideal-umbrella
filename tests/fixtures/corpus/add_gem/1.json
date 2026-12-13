@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "add_gem",
+    "args": {
+      "group_index": 1,
+      "gem_name": "Magnified Area II",
+      "level": 1
+    },
+    "fixture": "tool-calls.json#144"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Added Magnified Area II (support) (L1, Q0) to group 1."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

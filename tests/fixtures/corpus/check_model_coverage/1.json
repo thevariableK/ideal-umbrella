@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "check_model_coverage",
+    "args": {
+      "item_text": "$RUBY_RING_TEXT"
+    },
+    "fixture": "tool-calls.json#55"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Model Coverage (item text) ===\n\nCounts over 4 lines (a joined line counts once): 4 fully parsed.\n\n## Item\n[fully parsed] +25% to Fire Resistance\n[fully parsed] +62 to maximum Life\n[fully parsed] +31% to Cold Resistance\n[fully parsed] +14 to Strength"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

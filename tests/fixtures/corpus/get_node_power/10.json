@@ -1,0 +1,18 @@
+{
+  "call": {
+    "tool": "get_node_power",
+    "args": {
+      "stats": [
+        "Life"
+      ],
+      "pace_exchange": 3
+    },
+    "fixture": "tool-calls.json#102"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to get node power: pace_exchange buys damage with pace, nothing else; name MainDamage in stats"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

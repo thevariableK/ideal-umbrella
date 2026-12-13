@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "set_enemy_stats",
+    "args": {
+      "level": 83,
+      "fire_resist": 30
+    },
+    "fixture": "tool-calls.json#157"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Enemy Configuration Updated ===\n\nEnemy level (enemyLevel): 82 (default) → 83\nFire resistance (enemyFireResist): 50 (default) → 30\nEnemy level in effect: 83\n\n=== DPS Update ===\nPrevious DPS: 85,452\nNew DPS: 91,050 (+6.6%)\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

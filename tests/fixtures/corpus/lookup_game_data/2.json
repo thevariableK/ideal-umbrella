@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "lookup_game_data",
+    "args": {
+      "mode": "unique",
+      "query": "Atziri's Acuity"
+    },
+    "fixture": "tool-calls.json#40"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Game Data Lookup (unique: \"Atziri's Acuity\") ===\n\nFound 1 match (exact name matches first, then by name).\n\n## Atziri's Acuity (Gloves)\nBase: Moulded Mitts\nMatched: its name\nSelected variant: 3 (Current)\n```\nRarity: UNIQUE\nAtziri's Acuity\nMoulded Mitts\nArmour: 294\nVariant: Pre 0.1.1\nVariant: Pre 0.5.0\nVariant: Current\nSelected Variant: 3\nQuality: 20\nLevelReq: 33\nImplicits: 1\n{variant:3}{range:0.5}Grants Skill: Level (1-20) Herald of the Royal Queen\n{variant:1,2}{range:0.5}(80-100)% increased Armour\n{variant:3}{range:0.5}(150-200)% increased Armour\n{variant:3}{range:0.5}+(100-150) to maximum Life\n{variant:1}{range:0.5}(20-30)% increased Critical Hit Chance\n{variant:2}{range:0.5}(30-50)% increased Critical Hit Chance\n{variant:1,2}{range:0.5}+(20-30) to Intelligence\n{variant:3}Leech 10% of Physical Attack Damage as Life\n{variant:1,2}Leech from Critical Hits is instant\n{variant:3}10% of Physical damage dealt by your Hits causes Blood Loss\n{variant:3}Vaal Pact\n```"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

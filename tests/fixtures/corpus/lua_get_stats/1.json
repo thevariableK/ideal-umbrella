@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "lua_get_stats",
+    "args": {},
+    "fixture": "tool-calls.json#24"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoB Calculated Stats ===\n\nTree Version: 0_5\n\n**Offense:**\nCombinedDPS: 104489.77961704\nTotalDPS: 85452.123534319\nFullDPS: 218252.38522658\n\n**Defense:**\nTotalEHP: 11833.372785973\nLife: 2977\nMana: 638\nArmour: 10008\nChaosEnemyDamage: 391.79\nChaosMaximumHitTaken: 6918\nChaosResist: 55\nColdEnemyDamage: 979.475\nColdMaximumHitTaken: 11832\nColdResist: 75\nDeflectChance: 0\nEvadeChance: 0\nFireEnemyDamage: 979.475\nFireMaximumHitTaken: 11832\nFireResist: 75\nLifeRegen: 137.2\nLifeUnreserved: 2977\nLightningEnemyDamage: 979.475\nLightningMaximumHitTaken: 11832\nLightningResist: 75\nManaRegen: 51.3\nManaUnreserved: 638\nMissingChaosResist: 20\nPhysicalDamageReduction: 51\nPhysicalEnemyDamage: 979.475\nPhysicalMaximumHitTaken: 3909\nWard: 136\ntotalEnemyDamage: 4309.69\n\n**Other:**\nDex: 91\nInt: 64\nSpirit: 135\nSpiritUnreserved: 13\nStr: 119\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,25 @@
+{
+  "call": {
+    "tool": "list_snapshots",
+    "args": {
+      "build_name": "grenadator.xml"
+    },
+    "fixture": "tool-calls.json#162"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Snapshots for grenadator.xml ===\n\n=== Snapshots (Showing 2 of 2) ===\n\n1. <date> [hygiene]\n   Stats: Life: 2,977 | DPS: 85,452.124 | Nodes: 122\n   ID: <stamp>\n\n2. <date> [hygiene]\n   Description: Hygiene sample\n   Stats: Life: 2,977 | DPS: 85,452.124 | Nodes: 122\n   ID: <stamp>\n\nTotal: 2 snapshots | Disk space: 0.08 MB\n",
+    "setup": [
+      {
+        "isError": false,
+        "text": "Snapshot created successfully!\n\nBuild: grenadator.xml\nSnapshot ID: <stamp>\nTag: hygiene\nLocation: <tmp>\\state\\snapshots\\grenadator.xml\\<stamp>_hygiene.xml\n\nYou can restore this snapshot later using:\n  restore_snapshot(build_name=\"grenadator.xml\", snapshot_id=\"<stamp>\")"
+      }
+    ]
+  },
+  "normalized": [
+    "snapshot-and-backup-names",
+    "temporary-paths",
+    "dates"
+  ],
+  "pin": "v0.23.1"
+}

@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "find_upgrades",
+    "args": {
+      "slot": "Weapon 1",
+      "league": "Forbidden Rites"
+    },
+    "fixture": "builds/imported-ninja.xml"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to find upgrades: PoB found no mods to search for in Weapon 1\nPace: off (test setting).",
+    "requests": []
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

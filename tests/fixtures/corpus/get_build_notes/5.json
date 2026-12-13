@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_notes",
+    "args": {
+      "build_name": "imported-character.xml"
+    },
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Notes: imported-character.xml ===\n\nWritten by hand from the game data for plan_from_build's tests; no player's build. The reader leaves notes out."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

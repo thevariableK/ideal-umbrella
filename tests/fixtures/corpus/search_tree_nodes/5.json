@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "search_tree_nodes",
+    "args": {
+      "ascendancy": "Ritualist"
+    },
+    "fixture": "TreeData/0_5"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Tree Node Search ===\n\nAscendancy: Ritualist\n\nFound 17 matching nodes:\n\n**As the Whispers Demand** [NOTABLE]\n  Node ID: 30233\n  Ascendancy: Ritualist\n  Stats:\n    - Grants Skill: Ritual Sacrifice\n\n**Corrupted Lifeforce** [NOTABLE]\n  Node ID: 37046\n  Ascendancy: Ritualist\n  Stats:\n    - 15% more Damage against Enemies affected by Blood Boils\n    - Grants Skill: Blood Boil\n\n**Intricate Sigils** [NOTABLE]\n  Node ID: 4891\n  Ascendancy: Ritualist\n  Stats:\n    - +1 Charm Slot\n    - 20% more Charm Charges gained\n\n**Mind Phylacteries** [NOTABLE]\n  Node ID: 18280\n  Ascendancy: Ritualist\n  Stats:\n    - Can instead consume 25% of maximum Mana to trigger Charms with insufficient charges\n\n**Mystic Attunement** [NOTABLE]\n  Node ID: 7068\n  Ascendancy: Ritualist\n  Stats:\n    - 25% increased bonuses gained from Equipped Rings and Amulets\n\n**Unfurled Finger** [NOTABLE]\n  Node ID: 34785\n  Ascendancy: Ritualist\n  Stats:\n    - +1 Ring Slot\n\n**Wildwood Persistence** [NOTABLE]\n  Node ID: 62804\n  Ascendancy: Ritualist\n  Stats:\n    - 10% increased Life Recovery rate per 5% missing Unreserved Life\n\n**Attributes** [ASCENDANCY]\n  Node ID: 3223\n  Ascendancy: Ritualist\n  Stats:\n    - 3% increased Attributes\n\n**Charm Charges** [ASCENDANCY]\n  Node ID: 37972\n  Ascendancy: Ritualist\n  Stats:\n    - 15% increased Charm Charges gained\n\n**Charm Charges** [ASCENDANCY]\n  Node ID: 60859\n  Ascendancy: Ritualist\n  Stats:\n    - 15% increased Charm Charges gained\n\n**Life Recovery Rate** [ASCENDANCY]\n  Node ID: 58149\n  Ascendancy: Ritualist\n  Stats:\n    - 10% increased Life Recovery rate\n\n**Movement Speed** [ASCENDANCY]\n  Node ID: 22661\n  Ascendancy: Ritualist\n  Stats:\n    - 3% increased Movement Speed\n\n**Physical Damage** [ASCENDANCY]\n  Node ID: 11776\n  Ascendancy: Ritualist\n  Stats:\n    - 15% increased Physical Damage\n\n**Reduced Mana** [ASCENDANCY]\n  Node ID: 58574\n  Ascendancy: Ritualist\n  Stats:\n    - 30% reduced maximum Mana\n\n**Reduced Resistances** [ASCENDANCY]\n  Node ID: 17058\n  Ascendancy: Ritualist\n  Stats:\n    - -20% to all Elemental Resistances\n\n**Reduced Spirit** [ASCENDANCY]\n  Node ID: 42017\n  Ascendancy: Ritualist\n  Stats:\n    - 25% reduced Spirit\n\n**Ritualist** [ASCENDANCY]\n  Node ID: 36365\n  Ascendancy: Ritualist\n"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

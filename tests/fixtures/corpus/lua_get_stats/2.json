@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "lua_get_stats",
+    "args": {
+      "category": "defense"
+    },
+    "fixture": "tool-calls.json#25"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== PoB Calculated Stats ===\n\nTree Version: 0_5\n\nArmour: 10008\nAvoidAllDamageFromHitsChance: 0\nChaosMaximumHitTaken: 6918\nChaosResist: 55\nColdMaximumHitTaken: 11832\nColdResist: 75\nColdResistOverCap: 1\nCompanionAllyDamageMitigation: 0\nConfiguredDamageChance: 100\nConfiguredEvadeChance: 0\nConfiguredNotHitChance: 0\nDeflectChance: 0\nDeflectEffect: 40\nEvadeChance: 0\nFireMaximumHitTaken: 11832\nFireResist: 75\nFireResistOverCap: 3\nLife: 2977\nLifeLeechGainRate: 164.3304\nLifeRegen: 137.2\nLifeRegenRecovery: 137.2\nLifeUnreserved: 2977\nLightningMaximumHitTaken: 11832\nLightningResist: 75\nLightningResistOverCap: 15\nMana: 638\nManaLeechGainRate: 35.2176\nManaRegen: 51.3\nManaRegenRecovery: 51.3\nManaUnreserved: 638\nMeleeEvadeChance: 0\nMeleeNotHitChance: 0\nNumberOfDamagingHits: 2.7869460164797\nNumberOfMitigatedDamagingHits: 2.7869460164797\nPhysicalDamageReduction: 51\nPhysicalMaximumHitTaken: 3909\nProjectileEvadeChance: 0\nProjectileNotHitChance: 0\nSelfStunChance: 57.311988579106\nSpellEvadeChance: 0\nSpellNotHitChance: 0\nSpellProjectileEvadeChance: 0\nSpellProjectileNotHitChance: 0\nStunThreshold: 4316.65\nTotalEHP: 11833.372785973\nWard: 136"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

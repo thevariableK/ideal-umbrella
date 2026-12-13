@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "get_build_stats",
+    "args": {
+      "build_name": "imported-character.xml"
+    },
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Stats for imported-character.xml ===\n\nLife: 2400\nSpirit: 100"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

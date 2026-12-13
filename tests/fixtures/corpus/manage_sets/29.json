@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "config",
+      "action": "list"
+    },
+    "fixture": "builds/imported-character.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Config sets (2; active: 1):\n1. \"Endgame\" [active]\n2. \"Leveling\""
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

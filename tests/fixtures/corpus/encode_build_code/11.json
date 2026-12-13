@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg109-pob-copies.xml"
+    },
+    "fixture": "builds/pg109-pob-copies.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg109-pob-copies.xml (2645 bytes): eNqdVm1P20gQ_hz_itFKnEAojR0IlFySKg2URiocJbR8PE29E2fFetfdXQNpxX8_7dqGACmR7os1633mmfF43gYf7nMJt2Ss0GrIkncxA1Kp5kJlQ_bt6lP7PfswigYX6Bb_zD-WQvqb7ihqDcIB0Kak-ESiteeY05Cda0UM0gUaTB2ZL3RLclw6faY5DdkcpfXXT_hr4dIFA-lxQ3YUM8hRqJlOb8idGl0WQ5YwcGgyct8bP-N_Ewa3gu4q1unVydmMeac6wSsvTbSaiwwwdeKWqsOMnCcbRa3mekYOBK8sCCdpyI5pjqV0bDToPEICcXXy4tRRbmtiL6_S-nPNOIou0Qi37MO38-nXbyfRF5ELhRImWsjo6k5YRxyuUfHoC2FWUh8uS0UW9BzGkpcm-lqiDATdOKoCYvswizyqD5-JZ3Tngwdja1Fxg39hoe3fNtB4lmthuc6j8Asu6WcfDnrRNC-kSIVn2o9-k0oXqNzDb1MqethNwGkIcK-OUsKsIP-8EVLal_CPWnHifRibdKEVGEr1LZklFGSE5kD3hTBkYS_egjlaR-aJYI2lyQK1fWHPoMqoH7876j2cGlTOVjf9WnM7aXfjnRBPoTL4qKVbUer2HrYPk3aS7O1sgVCpIbTEawvHmGNGL8DtF9AJWufxxKMzzJRwJa9-z6Q0liwsdQlCzaVIHaAh-EVGR2vuRKa0oUoLpMiFezJ82HuoPPosnIVTFAq2u3vtvWRny1uq_AS0cHLvDNZRqt8WZGpSreoK-d_EF4ulFSnKt7gn2piycMSjVqs1ONP80ttqCigYHrL4XY91Rq8R-yuIo_WQ3gqkux5ysBlyuNGV9xsRRyuIw_WQJF6DGXR8A3jeCbqvO8F3ErIQZFIy0Tgnt1haB5dCZX_qBE8l3I1XSziJdpu0dbpOjkuywjpUKUW72wdxO4njHX-b473IyxzOUGG0u5302t1euJgqR1KKjLzKmvRNUQHO55Q6-Ez3hdF6DieKckF2HdwWhpB7YqpAcCfcQijYg5yc7wh3C1JVcvGAWQL3XCFHEzhGcwPXC2F9ClLoKJZSrTi4BRkCYQEb7ZOgLZR3wMCFIRs-Yrsbt_fjZ7Vcp7V3paoIzFAo6-rctq9J3sjxZG1GdDfn5t5qEWwsk80lsLkC_pCZbwy-wDeT2oFwlE8rkKpmNWGhFTx-_jNUt0H5RG4wldlmhobJ6aVz7SgInUep6vn1WA2H1bnavHjbaQ8CUvhDEh8yZ0piPgVkyWmqPpVSHl_MHncQiT_8xjEr0NxUS8f4yXYw8uLdBGVqG49arcEp5S-N1VtMwuBnNbuHLGZgvbYPUbB1IXFJpglhJ1BXoWo-MgSmiocXrwxRE5eC0qeYFJSu7l_eQlzvVvVvy8PcXZ6E6rVDxkBpTkGoagrNcvycQQn5KrzgDNHK8tVjtcMFpcFZ7-IoGnRerYn_AZY5QFY="
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

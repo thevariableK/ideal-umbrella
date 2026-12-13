@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "search_stats",
+    "args": {
+      "query": "maximum Life",
+      "limit": 5
+    },
+    "fixture": "tool-calls.json#167"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Stat Search Results for \"maximum Life\" ===\n\nFound 5 matching stats:\n\n1. # to maximum Life\n   Trade ID: explicit.stat_3299347043\n   Category: Explicit\n\n2. # to maximum Life\n   Trade ID: implicit.stat_3299347043\n   Category: Implicit\n\n3. # to maximum Life\n   Trade ID: fractured.stat_3299347043\n   Category: Fractured\n\n4. # to maximum Life\n   Trade ID: crafted.stat_3299347043\n   Category: Crafted\n\n5. # to maximum Life\n   Trade ID: enchant.stat_3299347043\n   Category: Enchant\n\nTo filter search_trade_items by a stat, pass its Trade ID as mods[].stat_id."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

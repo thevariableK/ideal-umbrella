@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "check_model_coverage",
+    "args": {
+      "build": true
+    },
+    "fixture": "builds/tree-0_4.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Model Coverage (the loaded build: 1 item, 10 nodes, 1 gem) ===\n\nCounts over 15 lines (a joined line counts once): 8 fully parsed, 7 parsed to nothing.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\n\nStatuses:\n- parsed to nothing: PoB reads the line, but it changes no stat.\n\n## Node 3041 Attribute\n[parsed to nothing] +5 to any Attribute\n\n## Node 18407 Attribute\n[parsed to nothing] +5 to any Attribute\n\n## Node 19240 Attribute\n[parsed to nothing] +5 to any Attribute\n\n## Node 22419 Attribute\n[parsed to nothing] +5 to any Attribute\n\n## Node 46358 Attribute\n[parsed to nothing] +5 to any Attribute\n\n## Node 47555 Attribute\n[parsed to nothing] +5 to any Attribute\n\n## Node 53697 Attribute\n[parsed to nothing] +5 to any Attribute"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

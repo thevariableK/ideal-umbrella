@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "loadout",
+      "action": "select",
+      "title": "Nowhere {9}"
+    },
+    "fixture": "tool-calls.json#124"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to manage sets: no loadout named \"Nowhere {9}\"; the loadouts are: \"Default\""
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

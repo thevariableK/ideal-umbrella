@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "save_config_preset",
+    "args": {
+      "name": "hygiene"
+    },
+    "fixture": "tool-calls.json#84"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Config preset \"hygiene\" saved (49 options set on this build).\nPath: <tmp>\\state\\presets\\hygiene.json"
+  },
+  "normalized": [
+    "temporary-paths"
+  ],
+  "pin": "v0.23.1"
+}

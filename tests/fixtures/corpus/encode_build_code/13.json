@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "pg114-quarterstaff.xml"
+    },
+    "fixture": "builds/pg114-quarterstaff.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for pg114-quarterstaff.xml (908 bytes): eNp9k8Fu2zAMhs_RUxACdtxsB9jQBbaLrGuLYGnWxt12HDSZToTIkiHRyfL2g-Q4zVCgt58m9fEXRefXf1sNe3ReWVPw7EPKAY20tTKbgv94vnt_xa9Llj8K2n5vvvRKh8y0ZJM8BiC8RFPfaOH9SrRY8JU1yEFuhROS0C1xj3rek32wNRa8EdqH9Ev9L0Vyy0GHuoJ_Tjm0QpnKyh3SvbN9V_CMAwm3Qfo5-kx_Zxz2Cg8Dtfq2WC4rHlwl0VZQN9Y0agNCktrjEFRIgVayyZiukEDVQwtFGgv-FRvRa-JlnpxLIniIglwQtv4EDvoSG-ITsWRr4RQdZ7Cer29ZRda18Gg1sqU1G3jqhSN0nkTTsHgszmoGVyl76oWOJ6cpW7SdVlKRn0HGsk_vQBnpUHis4QE1IlTk1A5hLcwG4aBoC7RVHg4oOmvYvROGPFQ7pfVsaAHTFO6Uwz9WU_CchO5n92-MhE0mk7zSlkARtouhyAzPGLtBxpPyjBwnF-cV1MoSRpGcVfQ1DjMGl9McP7xhKE_GoggeeEE-O8SR26F8YXYoL9c2XCM9reTpSq3whO542zQoyRecg7E1RuFRWlMLd5z_TzBKv7IH5BAvdvbjaLhDGc0GiyXLk1d_1z-heyJT"
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

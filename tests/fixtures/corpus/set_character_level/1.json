@@ -1,0 +1,15 @@
+{
+  "call": {
+    "tool": "set_character_level",
+    "args": {
+      "level": 91
+    },
+    "fixture": "tool-calls.json#125"
+  },
+  "reply": {
+    "isError": false,
+    "text": "✅ Character level set to 91.\n\nUpdated stats:\n  Life: 2993  |  ES: 0  |  Mana: 642  |  Mana Unreserved: 642"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}
