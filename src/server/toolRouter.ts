@@ -13,6 +13,7 @@ import { TOOL_META, isToolAvailable, type EngineKindMeta } from "./toolMeta.js";
 import { errorResponse, type ToolResponse } from "./responseUtils.js";
 import { noticesOf, EngineBusyError, EngineDeadlineError, type EngineSession, type EngineKind } from "../engine/session.js";
 import { engineBusyStopText, engineDeadlineStopText } from "../trade/findUpgrades.js";
+import { EXPORT_READERS, type ExportGate } from "../engine/pobExport.js";
 
 // Import handlers
 import { handleListBuilds, handleAnalyzeBuild, handleCompareBuilds, handleGetBuildStats, handleGetBuildNotes, handleSetBuildNotes } from "../handlers/buildHandlers.js";
@@ -68,6 +69,11 @@ export interface ToolRouterDependencies {
    * left out, the default `TRADE_SEARCH_PACE` (as `ServerDeps.tradePace`).
    */
   tradePace?: import("../trade/rateLimiter.js").SearchPace | null;
+  /**
+   * C-67 (D-529): the PoB data export. A tool in `EXPORT_READERS` waits for its check before it runs, and is refused
+   * with a hint when the export (or a section it needs) can't be generated. Left out, no tool waits.
+   */
+  pobExport?: Pick<ExportGate, "ready">;
 }
 
 /**
@@ -216,6 +222,8 @@ export async function routeToolCall(
   if (!isToolAvailable(name, deps.env)) throw unknownTool(name);
   const kind = engineKindFor(name, args);
   try {
+    // C-67: an export-reading tool waits for the export's check; refused (an isError result) when it can't be generated.
+    if (deps.pobExport && Object.prototype.hasOwnProperty.call(EXPORT_READERS, name)) await deps.pobExport.ready(name);
     if (TOOL_META[name].group === "trade" && !TRADE_TOOLS_WITHOUT_STATS.has(name)) {
       await deps.ensureTradeStats();
     }

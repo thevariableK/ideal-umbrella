@@ -85,7 +85,9 @@ each run); a figure that moves is a finding, never a new rule.
   copy it, and never set `POESESSID` yourself.
 - **Engine tests fail without the engine; `POB_SKIP_ENGINE=1` skips them.** They need `luajit` (from
   mise) and the pinned `vendor/` checkout, so run them through `mise run test`. They are registered with
-  `engineDescribe` (`tests/helpers/engine.ts`).
+  `engineDescribe` (`tests/helpers/engine.ts`). The PoB data export's tests (D-529) need the same: Jest's setup
+  regenerates the export (`scripts/pob-export.mjs`, into the ignored `vendor/.pob-export/`) when it is stale, and they
+  are registered with `exportDescribe` (`tests/helpers/export.ts`), so `POB_SKIP_ENGINE=1` skips them too.
 - **Run probes from a temp cwd, never the repo root.** Anything that starts the server or the engine by
   hand runs from `mktemp -d`, with `POB_DIRECTORY` and `XDG_STATE_HOME` pointed at temp dirs.
 - **The user's builds folder is off limits.** On this machine it is `.userdata\Builds` in this checkout (ignored by

@@ -16,6 +16,7 @@ import path from "path";
 import os from "os";
 import type { ZodIssue } from "zod";
 import { checkPin, PIN_HINT, type PobPin } from "./engine/pinCheck.js";
+import { packageRoot } from "./utils/packageRoot.js";
 import { resolveLuajit } from "./engine/pobPath.js";
 import {
   replySchemas,
@@ -299,11 +300,13 @@ export class PoBLuaApiClient {
     const allowUnpinned = this.env.POB_ALLOW_UNPINNED === "true";
 
     // 1. Refuse an unpinned checkout before spawning anything (C-6).
-    const pinResult = await checkPin({ pobSrc: this.pobSrc, pin: this.pin, allowUnpinned });
+    const pinResult = await checkPin({ pobSrc: this.pobSrc, pin: this.pin, allowUnpinned, exportRoot: packageRoot() });
     if (!pinResult.ok) throw new EnginePinError(pinResult.reason, pinResult.hint);
     for (const warning of pinResult.warnings) {
       console.error(`[PoB API] POB_ALLOW_UNPINNED=true, continuing despite: ${warning}`);
     }
+    // C-67: a stale or missing PoB data export is reported, never refused (the server regenerates it).
+    for (const note of pinResult.notes ?? []) console.error(`[PoB API] ${note}`);
     if (generation !== this.generation) throw new EngineStartError("engine start cancelled by stop()");
 
     // A previous process that is still around (it can't take requests any more) goes first.

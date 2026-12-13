@@ -7,7 +7,11 @@
  *  - POB_GUIDES_DIRECTORY points at a fresh, empty temp dir (C-34, AC-B6), so no test resolves the
  *    default guides folder beside the user's builds folder;
  *  - the engine is probed once (unless POB_SKIP_ENGINE=1) and the verdict goes to POB_TEST_ENGINE:
- *    "ok", or the cause engine-required tests fail with (engineDescribe).
+ *    "ok", or the cause engine-required tests fail with (engineDescribe);
+ *  - the PoB data export (C-67, D-529) is regenerated when stale or missing (unless POB_SKIP_ENGINE=1), as the server
+ *    does after its handshake, and the verdict goes to POB_TEST_EXPORT: "ok", or the cause the export's tests fail with
+ *    (exportDescribe). When it is skipped or failed, POB_EXPORT_CHECK=off keeps each spawned test server from trying
+ *    to regenerate it on its own.
  */
 import fs from 'fs';
 import os from 'os';
@@ -114,6 +118,37 @@ async function probeEngine(): Promise<string> {
   }
 }
 
+/**
+ * Regenerate the PoB data export when stale or missing (`scripts/pob-export.mjs`, from a temp cwd). "ok" or the cause.
+ * `args` adds the script's arguments (a test passes `--out <dir>`).
+ */
+export function ensureExport(args: string[] = []): string {
+  const { spawnSync } = require('child_process') as typeof import('child_process');
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-test-export-'));
+  try {
+    const r = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'pob-export.mjs'), '--json', ...args], {
+      cwd,
+      env: process.env,
+      encoding: 'utf8',
+      timeout: 600000,
+      windowsHide: true,
+    });
+    const line = (r.stdout ?? '').trim().split('\n').pop() ?? '';
+    let result: { state?: string; reason?: string; failed?: string[] } | null = null;
+    try {
+      result = JSON.parse(line) as { state?: string; reason?: string; failed?: string[] };
+    } catch {
+      result = null;
+    }
+    if (!result) return `the exporter exited ${r.status ?? r.signal}: ${(r.stderr ?? '').trim().split('\n').slice(-5).join(' | ')}`;
+    if (result.state === 'failed') return `export failed: ${result.reason ?? 'unknown'}`;
+    if (result.failed && result.failed.length > 0) return `export sections failed: ${result.failed.join(', ')}`;
+    return 'ok';
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
 export default async function globalSetup(): Promise<void> {
   delete process.env.POESESSID;
   delete process.env.POE_SESSION_ID;
@@ -132,6 +167,12 @@ export default async function globalSetup(): Promise<void> {
   process.env.POB_GUIDES_DIRECTORY = guides;
 
   delete process.env.POB_TEST_ENGINE;
-  if (process.env.POB_SKIP_ENGINE === '1') return;
+  delete process.env.POB_TEST_EXPORT;
+  if (process.env.POB_SKIP_ENGINE === '1') {
+    process.env.POB_EXPORT_CHECK = 'off';
+    return;
+  }
   process.env.POB_TEST_ENGINE = await probeEngine();
+  process.env.POB_TEST_EXPORT = ensureExport();
+  if (process.env.POB_TEST_EXPORT !== 'ok') process.env.POB_EXPORT_CHECK = 'off';
 }

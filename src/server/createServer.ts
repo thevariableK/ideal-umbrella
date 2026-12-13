@@ -31,6 +31,7 @@ import { StatMapper } from "../services/statMapper.js";
 import { CurrencyService } from "../trade/currency.js";
 import { ContextBuilder, sessionScopedEngine, type EngineAccess } from "../utils/contextBuilder.js";
 import { createEngineSession, type EngineSession } from "../engine/session.js";
+import type { ExportGate } from "../engine/pobExport.js";
 import {
   getToolSchemas,
   getLuaToolSchemas,
@@ -84,6 +85,12 @@ export interface ServerDeps {
   tradePace?: SearchPace | null;
   /** The trade limiter's sleep (default: a real timer); a test with a fake `now` passes one that advances it. */
   tradeSleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
+  /**
+   * C-67 (D-529): the PoB data export. Its check starts after the MCP handshake (`oninitialized`), the handshake not
+   * waiting on it; the export-reading tools (`EXPORT_READERS`) wait for it and are refused with a hint when it can't
+   * be generated. The entry passes it (unless `POB_EXPORT_CHECK=off`); left out, those tools run as before it existed.
+   */
+  pobExport?: ExportGate;
 }
 
 /** C-16 (D-461): the 429 log in the state dir, one JSON line per 429 the trade site sent. */
@@ -332,11 +339,22 @@ export function createServer(deps: ServerDeps): {
     wallClock: deps.now ?? Date.now,
     // D-474: the trade tools' pace line reports the limiter's pace.
     tradePace,
+    // C-67: the export-reading tools wait for the export's check, and are refused when it can't be generated.
+    ...(deps.pobExport ? { pobExport: deps.pobExport } : {}),
   };
 
   server.onerror = (error) => {
     console.error("[MCP Error]", error);
   };
+
+  // C-67 (D-529): the export's check, and its regeneration when stale or missing, start after the handshake; the
+  // handshake doesn't wait for them.
+  if (deps.pobExport) {
+    const pobExport = deps.pobExport;
+    server.oninitialized = () => {
+      void pobExport.start();
+    };
+  }
 
   // Resources: the build files.
   server.setRequestHandler(ListResourcesRequestSchema, async () => {
@@ -390,6 +408,7 @@ export function createServer(deps: ServerDeps): {
   const shutdown = (): Promise<void> => {
     if (!shuttingDown) {
       shuttingDown = (async () => {
+        deps.pobExport?.stop();
         try {
           await watchService.stopWatching();
         } catch (error) {

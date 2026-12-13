@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { packageRoot } from "../utils/packageRoot.js";
+import { exportStaleNote } from "./pobExport.js";
 
 /** `pob-pin.json` (C-6): the single source of truth for the PoB2 engine version. */
 export interface PobPin {
@@ -13,7 +14,12 @@ export interface PobPin {
 }
 
 export type PinCheckResult =
-  | { ok: true; warnings: string[] }
+  | {
+      ok: true;
+      warnings: string[];
+      /** C-67: what the check found of the PoB data export (stale or missing), when `exportRoot` was given. */
+      notes?: string[];
+    }
   | { ok: false; reason: string; hint: string };
 
 export interface PinCheckOptions {
@@ -22,6 +28,11 @@ export interface PinCheckOptions {
   pin: PobPin;
   /** `POB_ALLOW_UNPINNED=true`: failures become warnings. */
   allowUnpinned: boolean;
+  /**
+   * C-67 (D-529): the package root whose PoB data export to check. A stale or missing export is reported in `notes`
+   * (never a refusal: the server regenerates it after the handshake). Left out, the export isn't checked.
+   */
+  exportRoot?: string;
 }
 
 export const PIN_HINT = "run `mise run pob:fetch`";
@@ -203,9 +214,18 @@ const okMemo = new Map<string, PinCheckResult>();
 /**
  * Refuse an unpinned PoB checkout (C-6). Checks, in order: manifest version, `.git/HEAD`,
  * every present manifest file's sha1, and `HeadlessWrapper.lua`'s sha1. With `allowUnpinned`
- * every failure becomes a warning and the result is `ok`. Only `ok` results are memoized.
+ * every failure becomes a warning and the result is `ok`. Only `ok` results are memoized. With `exportRoot`, an `ok`
+ * result also reports a stale or missing PoB data export in `notes` (C-67), checked afresh each call.
  */
 export async function checkPin(opts: PinCheckOptions): Promise<PinCheckResult> {
+  const result = await checkPinOnly(opts);
+  if (!result.ok || opts.exportRoot === undefined) return result;
+  // The export's state isn't memoized: it changes when the server regenerates it.
+  const note = exportStaleNote({ root: opts.exportRoot, commit: opts.pin.commit });
+  return note === null ? result : { ...result, notes: [note] };
+}
+
+async function checkPinOnly(opts: PinCheckOptions): Promise<PinCheckResult> {
   const key = [path.resolve(opts.pobSrc), opts.pin.commit, opts.pin.version, opts.pin.headlessWrapperSha1, String(opts.allowUnpinned)].join("\n");
   const memo = okMemo.get(key);
   if (memo) return memo;

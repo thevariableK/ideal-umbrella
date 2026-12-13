@@ -12,6 +12,8 @@ import os from "os";
 import path from "path";
 
 import { createServer, type ServerDeps } from "./server/createServer.js";
+import { readPin } from "./engine/pinCheck.js";
+import { PobExport } from "./engine/pobExport.js";
 import { createCredentialGetter } from "./trade/credentials.js";
 import { TRADE_SEARCH_PACE, type SearchPace } from "./trade/rateLimiter.js";
 import { defaultGuidesDirectory } from "./utils/guidesPath.js";
@@ -68,6 +70,16 @@ export function entryTradePace(env: Readonly<Record<string, string | undefined>>
   return env.POB_TEST_TRADE_PACE === "off" ? null : TRADE_SEARCH_PACE;
 }
 
+/**
+ * C-67 (D-529): the PoB data export the server checks after the handshake, regenerating it when stale or missing.
+ * `POB_EXPORT_CHECK=off` leaves it out (Jest's setup sets it when the engine is skipped, so spawned test servers don't
+ * each regenerate it); the export-reading tools then run without waiting for it.
+ */
+export function entryPobExport(env: Readonly<Record<string, string | undefined>>, root: string = packageRoot()): PobExport | undefined {
+  if (env.POB_EXPORT_CHECK === "off") return undefined;
+  return new PobExport({ root, commit: readPin(root).commit, env, spawn, nodePath: process.execPath });
+}
+
 /** The package.json version (reported as the MCP server version, C-1). */
 export function packageVersion(root: string = packageRoot()): string {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as { version?: unknown };
@@ -92,6 +104,7 @@ async function main(): Promise<void> {
     fetch: (input, init) => globalThis.fetch(input, init),
     spawn,
     tradePace: entryTradePace(env),
+    pobExport: entryPobExport(env),
     // C-9: the trade session cookie, re-read from the env and <packageRoot>/.env on every
     // authenticated trade request (never cached, never logged).
     credentials: createCredentialGetter({ env, dotenvPath: path.join(packageRoot(), ".env") }),

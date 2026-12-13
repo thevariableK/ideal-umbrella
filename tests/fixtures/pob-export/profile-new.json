@@ -1,0 +1,49 @@
+{
+  "jewelSockets": [
+    2491,
+    62152
+  ],
+  "pin": {
+    "commit": "0000000000000000000000000000000000000000",
+    "tag": "v9.9.9"
+  },
+  "schemaVersion": 1,
+  "sections": {
+    "bases": {
+      "count": 1819,
+      "keys": [
+        "file",
+        "implicit",
+        "kept",
+        "name",
+        "type"
+      ],
+      "schemaSha1": "3333333333333333333333333333333333333333"
+    },
+    "meta": {
+      "count": 1,
+      "keys": [
+        "latestTreeVersion",
+        "outputKeys",
+        "pobVersion",
+        "treeVersionList"
+      ],
+      "schemaSha1": "2222222222222222222222222222222222222222"
+    }
+  },
+  "vocabulary": {
+    "baseNames": [
+      "Corona Amulet",
+      "Iron Ring"
+    ],
+    "configVars": [
+      "enemyFireResist"
+    ],
+    "gemNames": [
+      "Arc"
+    ],
+    "outputKeys": [
+      "NewThing"
+    ]
+  }
+}
