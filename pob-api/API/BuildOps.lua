@@ -2671,6 +2671,26 @@ end
 
 -- New builds
 
+-- D-531 (amendment 17 §8): the passive tree versions the pin serves, oldest first (GameVersions.lua's
+-- treeVersionList), and its latest.
+function M.tree_versions()
+  local served = {}
+  for _, v in ipairs(type(treeVersionList) == 'table' and treeVersionList or {}) do served[#served + 1] = tostring(v) end
+  return served, latestTreeVersion and tostring(latestTreeVersion) or served[#served]
+end
+
+-- D-531: the tree version a bridge action builds on: `version` when the pin serves it, the pin's latest when it is nil
+-- or empty; nil and an error naming the versions served for any other.
+function M.served_tree_version(version)
+  local served, latest = M.tree_versions()
+  if version == nil or version == '' then return latest end
+  local wanted = tostring(version)
+  for _, v in ipairs(served) do
+    if v == wanted then return v end
+  end
+  return nil, string.format('the pin serves no passive tree version "%s" (it serves %s)', wanted, table.concat(served, ', '))
+end
+
 -- Find a class and, optionally, one of its ascendancies by name (ignoring case) in a passive tree.
 -- An ascendancy without a class picks the class that owns it.
 local function resolve_class(tree, className, ascendancy)
@@ -2725,8 +2745,11 @@ end
 
 -- Start a new build, as PoB's "New" does, then pick the class and ascendancy the way PoB's class and
 -- ascendancy dropdowns do (PassiveSpec:SelectClass / SelectAscendClass). The names are checked against
--- the latest tree before anything changes, so a bad name leaves the engine's build untouched.
--- params: { className?: string, ascendancy?: string }
+-- the build's tree before anything changes, so a bad name leaves the engine's build untouched.
+-- D-531: `treeVersion` (default the pin's latest) is the tree the build starts on: the class check reads it, and the
+-- first spec, which PoB's newBuild() makes on the latest tree (TreeTab's constructor), is made again on it, as PoB
+-- makes a spec of a file's version on load (TreeTab:Load). A version the pin doesn't serve fails before anything changes.
+-- params: { className?: string, ascendancy?: string, treeVersion?: string }
 function M.new_build(params)
   if type(params) ~= 'table' then params = {} end
   if not _G.newBuild then return nil, 'headless wrapper not initialized' end
@@ -2734,14 +2757,26 @@ function M.new_build(params)
   local ascendancy = params.ascendancy
   if className == '' then className = nil end
   if ascendancy == '' then ascendancy = nil end
+  local treeVersion, versionErr = M.served_tree_version(params.treeVersion)
+  if not treeVersion then return nil, versionErr end
   if className ~= nil or ascendancy ~= nil then
-    local tree = main and main.LoadTree and main:LoadTree(latestTreeVersion)
+    local tree = main and main.LoadTree and main:LoadTree(treeVersion)
     if not tree then return nil, 'passive tree data not available' end
     local _, _, err = resolve_class(tree, className, ascendancy)
     if err then return nil, err end
   end
 
   _G.newBuild()
+
+  local treeTab = build and build.treeTab
+  local first = treeTab and treeTab.specList and treeTab.specList[1]
+  if first and first.treeVersion ~= treeVersion then
+    local spec = construct('PassiveSpec', build, treeVersion)
+    spec.title = first.title
+    treeTab.specList[1] = spec
+    treeTab:SetActiveSpec(1)
+    treeTab:SetCompareSpec(1)
+  end
 
   if className ~= nil or ascendancy ~= nil then
     local spec = build and build.spec
@@ -2875,14 +2910,19 @@ function M.list_specs()
   return { specs = specs, activeSpec = treeTab.activeSpec }
 end
 
--- Create a new passive tree spec, optionally copying an existing one.
--- params: { title?: string, copyFrom?: number, activate?: boolean }
+-- Create a new passive tree spec, optionally copying an existing one (on the copied spec's tree version).
+-- D-531: a new spec is on `treeVersion`, the pin's latest by default; a version the pin doesn't serve fails, as does
+-- `treeVersion` with `copyFrom`.
+-- params: { title?: string, copyFrom?: number, activate?: boolean, treeVersion?: string }
 function M.create_spec(params)
   if not build or not build.treeTab then return nil, 'tree tab not initialized' end
   if type(params) ~= 'table' then params = {} end
   local treeTab = build.treeTab
   local newSpec
 
+  if params.copyFrom and params.treeVersion ~= nil then
+    return nil, 'treeVersion is for a new spec: a copy keeps the copied spec\'s tree version'
+  end
   if params.copyFrom then
     local src = treeTab.specList[tonumber(params.copyFrom)]
     if not src then return nil, 'copyFrom spec not found at index ' .. tostring(params.copyFrom) end
@@ -2892,7 +2932,8 @@ function M.create_spec(params)
     newSpec:RestoreUndoState(src:CreateUndoState())
     newSpec:BuildClusterJewelGraphs()
   else
-    local ver = rawget(_G, 'latestTreeVersion') or (build.spec and build.spec.treeVersion)
+    local ver, versionErr = M.served_tree_version(params.treeVersion)
+    if not ver then return nil, versionErr end
     newSpec = construct('PassiveSpec', build, ver)
     newSpec.title = (params.title and tostring(params.title)) or 'New Tree'
     if build.spec then

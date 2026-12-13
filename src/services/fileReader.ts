@@ -10,7 +10,9 @@
  *
  * What it reads, and how each PoB gap is handled (§13):
  * - the tree: nodes split into `nodes` and `ascendancyNodes` by the tree data, the class and ascendancy starts left out
- *   (PoB allocates them itself); weapon-set tags; attribute choices; socketed jewels as owned tree jewels;
+ *   (PoB allocates them itself); weapon-set tags; attribute choices; socketed jewels as owned tree jewels; a file on an
+ *   older tree is read onto the pin's newest ("newest", the nodes it lacks left out and named) or kept on its own
+ *   ("keep", D-531), the plan's `versions.treeVersion` the tree read onto;
  * - items, as owned: each slot's text whole, its rolls from the text, or for an item with no `{range:` tag from its
  *   `<ModRange>` numbered as PoB's load numbers them (`Classes/ItemsTab.lua`:1108–1125); a slot the plan's slot list
  *   lacks, and an item on a base the pin lacks (PG-110), go to `left`, the latter with a `stand_in` question;
@@ -328,7 +330,8 @@ export type SourceKind = 'builds-folder' | 'import-code';
 /** The answers of the second call (Appendix A.7); group numbers are the plan's. */
 export interface ReadAnswers {
   loadout?: string;
-  tree?: 'newest' | 'stop';
+  /** An older tree (D-531): "newest" reads it onto the pin's newest tree, "keep" stays on the file's, "stop" stops. */
+  tree?: 'newest' | 'keep' | 'stop';
   main_group?: number;
   buffs_on?: number[];
   buffs_swap?: number[];
@@ -524,12 +527,12 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       groups: titles,
     });
   }
-  if (older && answers.tree !== 'newest') {
+  if (older && answers.tree !== 'newest' && answers.tree !== 'keep') {
     questions.push({
       field: 'tree',
       planValue: answers.tree === 'stop' ? 'stop' : null,
       fileValue: fileVersion,
-      note: `the file's tree is version ${fileVersion}, older than the pin's newest ${newest}: "newest" reads it onto ${newest}, the nodes ${newest} lacks left out; "stop" stops`,
+      note: `the file's tree is version ${fileVersion}, older than the pin's newest ${newest}: "newest" reads it onto ${newest}, the nodes ${newest} lacks left out; "keep" keeps it on ${fileVersion}, which the compile honours; "stop" stops`,
     });
     read.questions = questions;
     read.left = left;
@@ -541,17 +544,19 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     };
   }
 
-  const tree = await input.tree(newest);
-  const oldTree = older ? await input.tree(fileVersion) : tree;
+  // D-531 (amendment 17 §8): "keep" reads the file onto its own tree, which the plan keeps; otherwise the pin's newest.
+  const target = older && answers.tree === 'keep' ? fileVersion : newest;
+  const tree = await input.tree(target);
+  const oldTree = target !== fileVersion ? await input.tree(fileVersion) : tree;
   const nodeOf = (id: number) => tree.nodes.get(String(id));
 
-  // The tree (§13): the starts left out, ascendancy nodes apart, nodes the newest tree lacks to `left`.
+  // The tree (§13): the starts left out, ascendancy nodes apart, nodes the target tree lacks to `left`.
   const nodes: number[] = [];
   const ascendancyNodes: number[] = [];
   for (const id of loadout.spec.nodes) {
     const node = nodeOf(id);
     if (node === undefined) {
-      left.push({ node: id, name: oldTree.nodes.get(String(id))?.name ?? `node ${id}`, reason: `the pin's tree ${newest} has no node ${id}` });
+      left.push({ node: id, name: oldTree.nodes.get(String(id))?.name ?? `node ${id}`, reason: `the pin's tree ${target} has no node ${id}` });
       continue;
     }
     if (node.isClassStart || node.isAscendancyStart) continue;
@@ -638,7 +643,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     const where = `Jewel ${node}`;
     if (lackedNodes.has(node)) {
       // An older tree's socket the newest tree lacks: the jewel can't sit there, so it is named, never dropped silently.
-      left.push({ slot: where, text: found.lines.join('\n'), reason: `its socket, node ${node}, isn't in the pin's tree ${newest}` });
+      left.push({ slot: where, text: found.lines.join('\n'), reason: `its socket, node ${node}, isn't in the pin's tree ${target}` });
       continue;
     }
     // A jewel in a socket the tree doesn't allocate does nothing in PoB.
@@ -928,7 +933,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
   const plan = {
     schemaVersion: 11,
     roll: { className, ascendancy: ascendancy || 'None', skill: rolled },
-    versions: { pobTag: input.versions.pobTag, pobCommit: input.versions.pobCommit, treeVersion: newest, enginePatch: input.versions.enginePatch, externalPatch: input.versions.externalPatch },
+    versions: { pobTag: input.versions.pobTag, pobCommit: input.versions.pobCommit, treeVersion: target, enginePatch: input.versions.enginePatch, externalPatch: input.versions.externalPatch },
     league: null,
     stages: [stage],
     ledger: [],

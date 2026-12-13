@@ -1200,8 +1200,8 @@ export function getLuaToolSchemas(): any[] {
           },
           tree: {
             type: "string",
-            enum: ["newest", "stop"],
-            description: "Second call, for a file on an older tree the pin holds: 'newest' reads it onto the pin's newest tree, the nodes it lacks left out; 'stop' reads nothing",
+            enum: ["newest", "keep", "stop"],
+            description: "Second call, for a file on an older tree the pin holds: 'newest' reads it onto the pin's newest tree, the nodes it lacks left out; 'keep' keeps the file's own tree, which the compile honours; 'stop' reads nothing",
           },
           main_group: {
             type: "number",

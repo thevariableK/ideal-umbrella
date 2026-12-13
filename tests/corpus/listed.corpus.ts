@@ -3,7 +3,7 @@
  * as the old pin's code answers them today (the 0_4 and unserved plans' compiles are in the compile section, and the
  * read tools over the three tree-version builds in the build section):
  * - `plan_from_build` on the 0_4 build fixture (`tree-0_4.xml`, whose path ends on node 5101, which the 0_5 tree
- *   lacks): the first call asks the tree question, the second answers "newest" (D-531 adds "keep" later);
+ *   lacks): the first call asks the tree question, the second answers "newest", and a third "keep" (D-531, WU-173);
  * - `search_tree_nodes` for the Ritualist ascendancy, and by name for two of its nodes: the 0_5 `tree.json` holds nodes
  *   30100 and 38813, which the engine's `tree.lua` lacks, and link 30233 differs (D-530);
  * - the build whose spec names no tree version (`no-tree-version.xml`) through the tree tools (`analyze_build` over
@@ -33,7 +33,7 @@ engineDescribe('corpus: the calls of the listed changes', () => {
     if (s) await s.close();
   }, 60_000);
 
-  it('plan_from_build on the 0_4 build: the tree question, then "newest"', async () => {
+  it('plan_from_build on the 0_4 build: the tree question, then "newest", then "keep"', async () => {
     const dir = path.join(s.guides, ...RUN.split('/'));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'run-log.json'), `${JSON.stringify({ schemaVersion: 4, skillRevision: 16, piece: 'compile', stages: [] })}\n`);
@@ -49,6 +49,9 @@ engineDescribe('corpus: the calls of the listed changes', () => {
     rec.add('plan_from_build', { tool: 'plan_from_build', args: first, fixture: 'builds/tree-0_4.xml' }, { ...(await s.call('plan_from_build', first)), files: files() });
     const newest = { run_folder: RUN, tree: 'newest' };
     rec.add('plan_from_build', { tool: 'plan_from_build', args: newest, fixture: 'builds/tree-0_4.xml' }, { ...(await s.call('plan_from_build', newest)), files: files() });
+    // D-531 (WU-173): "keep" stays on the file's tree. The same run folder, read again with the other answer.
+    const keep = { run_folder: RUN, tree: 'keep' };
+    rec.add('plan_from_build', { tool: 'plan_from_build', args: keep, fixture: 'builds/tree-0_4.xml' }, { ...(await s.call('plan_from_build', keep)), files: files() });
   });
 
   it('search_tree_nodes: the Ritualist ascendancy, and two of its nodes by name', async () => {

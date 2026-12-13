@@ -81,7 +81,7 @@ export interface EngineCallContext {
   /** `path = null`. */
   loadXml(xml: string, origin: { displayName: string }): Promise<LoadedBuild>;
   /** `displayName = "New build"`, `path = null`. */
-  newBuild(params: { className?: string; ascendancy?: string }): Promise<LoadedBuild>;
+  newBuild(params: { className?: string; ascendancy?: string; treeVersion?: string }): Promise<LoadedBuild>;
   /**
    * D-9: export → load xml → fn → reload the export; `revision`/`loaded` unchanged, also on failure. `file`
    * names the build file the xml came from, in the load's D-398 warning lines.
@@ -972,7 +972,7 @@ class Session implements EngineSession {
         check();
         return session.ctxLoad(state, xml, { path: null, displayName: origin.displayName, fingerprint: null });
       },
-      async newBuild(params: { className?: string; ascendancy?: string }): Promise<LoadedBuild> {
+      async newBuild(params: { className?: string; ascendancy?: string; treeVersion?: string }): Promise<LoadedBuild> {
         check();
         await session.client().request("new_build", { ...params });
         session.commitLoad(state, { path: null, displayName: NEW_BUILD_NAME, fingerprint: null });

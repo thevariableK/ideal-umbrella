@@ -9,7 +9,8 @@
  * - The text: plan errors name the stage after a `stages[n]` path; the compile modes refuse every other
  *   argument combination (C-41, C-50); `compile_plan`'s text prints every V1/V2 finding up to 200, then points at
  *   the record (amendment 1 S7; review item 9).
- * - The record (C-33): `versionNotes` names every version the engine doesn't run; `unresolvedRefs` lists the
+ * - The record (C-33): `versionNotes` names every version the engine doesn't run, and a tree version other than the
+ *   pin's latest beside the latest, unflagged (D-531); `unresolvedRefs` lists the
  *   `pob-computed` tags that name no record field.
  * - WU-41 review: `compareItems` reports every slot PoB holds differently from the plan; `weaponFlagWarnings`
  *   warns when stages differ in a weapon-fit flag; `restoreConfigInputs` puts the config values PoB's save
@@ -293,6 +294,13 @@ describe('C-33: the record\'s version notes and unresolved refs', () => {
       'versions.pobTag is "v0.23.1", but the engine runs "v0.24.0"',
       'versions.pobCommit is "abc", but the engine runs "def"',
     ]);
+  });
+
+  it('D-531 (AC-W171): a plan on another tree than the pin\'s latest is named beside the latest, not flagged as a difference', () => {
+    const versions = { pobTag: 'v0.23.1', pobCommit: 'abc', treeVersion: '0_4', enginePatch: '0.5.4', externalPatch: '0.5.5' };
+    const notes = versionNotes(versions, { pobTag: 'v0.23.1', pobCommit: 'abc', treeVersion: '0_5' });
+    expect(notes).toEqual(['versions.treeVersion is "0_4": the plan compiles on its own passive tree; the pin\'s latest is "0_5"']);
+    expect(notes.join('\n')).not.toMatch(/but the engine runs/);
   });
 
   it('C-33: a pob-computed tag naming no output of a compiled stage, or a stage not compiled, is unresolved; others are not', () => {

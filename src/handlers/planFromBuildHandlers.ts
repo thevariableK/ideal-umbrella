@@ -87,8 +87,10 @@ export function planFromBuildRequestOf(args: Record<string, unknown> | undefined
     answers.loadout = a.loadout as string;
   }
   if (a.tree !== undefined) {
-    if (a.tree !== 'newest' && a.tree !== 'stop') refuse('tree must be "newest" (read it onto the pin\'s newest tree) or "stop"');
-    answers.tree = a.tree as 'newest' | 'stop';
+    if (a.tree !== 'newest' && a.tree !== 'keep' && a.tree !== 'stop') {
+      refuse('tree must be "newest" (read it onto the pin\'s newest tree), "keep" (keep it on the file\'s own tree, D-531) or "stop"');
+    }
+    answers.tree = a.tree as 'newest' | 'keep' | 'stop';
   }
   if (a.main_group !== undefined) {
     if (!Number.isInteger(a.main_group) || (a.main_group as number) < 1) refuse("main_group must be the plan's group number (a whole number from 1)");

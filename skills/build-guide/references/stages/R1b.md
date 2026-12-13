@@ -170,9 +170,10 @@ so a failed attempt's rows say why (the run checker holds a composite with a wri
    endgame, not a guide:
    - `roll` is the card's identity (class, ascendancy, named damage source), exactly as the card names it
      (D-286).
-   - `versions`: `pobTag` and `pobCommit` from `pob-pin.json`; `treeVersion`, `enginePatch` and
-     `externalPatch` as the plan reference describes. The compile record notes any that differ from the
-     engine.
+   - `versions`: `pobTag` and `pobCommit` from `pob-pin.json`; `treeVersion` the pin's latest passive tree (a new
+     design starts on it; a plan keeps its version, and the compile builds it on that tree, D-531); `enginePatch` and
+     `externalPatch` as the plan reference describes. The compile record notes a tag or commit that differs from
+     the engine, and names a tree version other than the pin's latest beside the latest.
    - `league`: offline, `null`; online, the current trade league from `mcp__ideal-umbrella__get_leagues`. If trade can't be
      reached, reuse the league of another plan in this run, else `Standard`, and return
      `leagueUnverified: true`. The dossier then marks the league unverified, and **D1 doesn't take its

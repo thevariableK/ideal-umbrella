@@ -665,7 +665,9 @@ end
 -- ---------------------------------------------------------------------------------------------------
 -- Amendment 6's minion skills (WU-77, D-379)
 
--- The build's passive tree nodes (else the latest tree's), ascendancy nodes included.
+-- The build's passive tree nodes (else the latest tree's), ascendancy nodes included. D-531: the build's spec is on the
+-- tree its plan or file names (new_build and create_spec take the plan's version), so a lookup during or after a
+-- compile reads the plan's tree; the latest only when no build is loaded.
 local function treeNodes()
   if _G.build and build.spec and build.spec.tree and build.spec.tree.nodes then return build.spec.tree.nodes end
   if _G.main and main.tree and _G.latestTreeVersion and main.tree[latestTreeVersion] then

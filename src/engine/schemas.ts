@@ -1271,8 +1271,9 @@ export type ManageSetsResult = z.infer<typeof manageSetsReply>['result'];
 
 /**
  * `compile_check`: the read-only preflight. `defects` are `stage <id>: <defect>` lines (and `roll: …` for
- * the class or ascendancy), empty when every stage can be built; `treeVersion` is the tree the compile
- * builds against. WU-42 adds, for V2, `producers` (whether each producer the plan's earned config names
+ * the class or ascendancy, `versions.treeVersion: …` for a tree version the pin doesn't serve, D-531), empty when
+ * every stage can be built; `treeVersion` is the tree the compile builds against, the plan's (D-531), `latestTreeVersion`
+ * the pin's latest and `treeVersions` the versions it serves. WU-42 adds, for V2, `producers` (whether each producer the plan's earned config names
  * exists in the game data, D-221) and `configBaseline` (per config option, what a new config set holds for
  * it, from PoB's option list; no set is created). WU-65 adds `anoints` (D-358), one per stage whose anoint is
  * valid: the notable's PoB name and node, its recipe of three emotions as the tree names them and PoB's item
@@ -1379,6 +1380,9 @@ export const compileCheckReply = baseReply.extend({
     .object({
       defects: luaArray(z.string()),
       treeVersion: z.string(),
+      /** D-531: the pin's latest passive tree version, and every version it serves, oldest first. */
+      latestTreeVersion: z.string(),
+      treeVersions: luaArray(z.string()),
       stageCount: z.number().int(),
       producers: luaArray(z.object({ kind: z.string(), name: z.string(), exists: z.boolean() }).passthrough()),
       configBaseline: luaMap(configOptionDefaultSchema),
@@ -2356,7 +2360,11 @@ type NoParams = Record<string, never>;
 export interface ActionParamsMap {
   ping: NoParams;
   version: NoParams;
-  new_build: { className?: string; ascendancy?: string };
+  /**
+   * D-531 (amendment 17 §8): `treeVersion` (default the pin's latest) is the passive tree the build starts on: the class
+   * check reads it and the first spec is made on it. A version the pin doesn't serve fails, changing nothing.
+   */
+  new_build: { className?: string; ascendancy?: string; treeVersion?: string };
   /** `keepLevel`: put back the `<Build>`'s recorded level and auto-level flag after PoB's level estimate (D-9 put-back). */
   load_build_xml: { xml: string; name?: string; keepLevel?: boolean };
   /** `breakdown`: also measure one socket group per active skill and stat set (C-45; default group: the main one). */
@@ -2446,7 +2454,8 @@ export interface ActionParamsMap {
   list_support_candidates: { groupIndex: number; measure?: boolean };
   set_socket_group_enabled: { groupIndex: number; enabled: boolean };
   set_gem_enabled: { groupIndex: number; gemIndex: number; enabled: boolean };
-  create_spec: { title?: string; copyFrom?: number; activate?: boolean };
+  /** D-531: a new spec's passive tree version (default the pin's latest; not with `copyFrom`, whose version it keeps). */
+  create_spec: { title?: string; copyFrom?: number; activate?: boolean; treeVersion?: string };
   list_specs: NoParams;
   select_spec: { index: number };
   delete_spec: { index: number };
@@ -2513,6 +2522,8 @@ export interface ActionParamsMap {
   compile_check: {
     className: string;
     ascendancy: string;
+    /** D-531: the plan's `versions.treeVersion`, the tree every check reads (default the pin's latest). */
+    treeVersion?: string;
     stages: CompileCheckStage[];
     producers?: Array<{ kind: string; name: string }>;
     /** D-353 (WU-65): the gems whose description the reply gives in `gemTexts`. */

@@ -12,7 +12,7 @@
  *   loadout or slot the file lacks, and a `switch_off` entry for a group that isn't switched or an `off` number that isn't
  *   a plan group or is the group itself (`switch_off`: the coordinator's ruling, departing from Appendix A.7).
  * - A copy of the importer fixture on the `0_4` tree asks the tree question: no plan.json until `tree` is answered;
- *   "newest" reads it onto the pin's newest tree, "stop" reads nothing.
+ *   "newest" reads it onto the pin's newest tree, "keep" keeps it on 0_4 (D-531, WU-173), "stop" reads nothing.
  * - The first call keeps `source.xml` (the file's bytes) and its sha1 in `read.json`; neither the builds folder nor the
  *   source changes, and the engine never starts.
  */
@@ -190,7 +190,7 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     await refused(rel, { ...buffs, switch_off: { 7: [4, 4] } }, /switch_off's group 7 names a group twice/);
   });
 
-  it('AC-W148: a copy of the importer fixture on the 0_4 tree asks the tree question; "newest" reads it, "stop" reads nothing', async () => {
+  it('AC-W148: a copy of the importer fixture on the 0_4 tree asks the tree question; "newest" reads it, "keep" keeps 0_4, "stop" reads nothing', async () => {
     const rel = L.run();
     const r = await L.call({ run_folder: rel, import_code: encodePobCode(withTree('0_4')) });
     expect(r.isError).toBeFalsy();
@@ -205,6 +205,13 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     const plan = L.json(rel, 'plan.json');
     expect(plan.versions.treeVersion).toBe('0_5');
     expect(L.json(rel, 'read.json')).toMatchObject({ treeVersion: '0_4', answers: { tree: 'newest' } });
+
+    // D-531 (WU-173): "keep" stays on the file's tree.
+    const keep = await L.call({ run_folder: rel, tree: 'keep' });
+    expect(keep.isError).toBeFalsy();
+    expect(textOf(keep)).not.toMatch(/- tree:/);
+    expect(L.json(rel, 'plan.json').versions.treeVersion).toBe('0_4');
+    expect(L.json(rel, 'read.json')).toMatchObject({ treeVersion: '0_4', answers: { tree: 'keep' } });
 
     const stop = await L.call({ run_folder: rel, tree: 'stop' });
     expect(stop.isError).toBeFalsy();

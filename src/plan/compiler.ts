@@ -10,8 +10,10 @@
  *     (D-163); a `stages` subset (measure-only) must name plan stages;
  *  3. a final compile checks its target against the write ledger and C-17 (D-199, D-211);
  *  4. the stages' item, skill and config sets are grouped by deep equality (A-P2);
- *  5. `compile_check` reports every defect of every compiled stage and changes nothing (A-P12);
- *  6. `new_build` replaces the engine's build (D-210);
+ *  5. `compile_check` reports every defect of every compiled stage and changes nothing (A-P12), on the plan's
+ *     passive tree version, one the pin doesn't serve being a defect (D-531);
+ *  6. `new_build` replaces the engine's build (D-210), its first spec, and so every stage's, on the plan's tree
+ *     version (D-531);
  *  7. one `compile_stage` per stage builds and measures it; PoB's allocation is compared with the plan's
  *     (`compareAllocation`, D-213), and so are the items its item set holds (`compareItems`): PoB
  *     unequips an off-hand that doesn't fit without a word, so any difference is an error. The named
@@ -1421,6 +1423,8 @@ export async function compilePlan(env: CompilerEnv, request: CompileRequest): Pr
   const check = await ctx.client.compileCheck({
     className: checkedPlan.roll.className,
     ascendancy: checkedPlan.roll.ascendancy,
+    // D-531: the plan keeps its own tree version; one the pin doesn't serve is a defect.
+    treeVersion: checkedPlan.versions.treeVersion,
     stages: preflight.map((s) => checkStageOf(s, companions.get(s.id), checkedPlan.stages.indexOf(s), checkedPlan.schemaVersion)),
     producers: producersOf(preflight),
     // D-353: the clear-speed measure reads the measured stages' clear gems' texts, a card skeleton's included (D-407).
@@ -1457,7 +1461,8 @@ export async function compilePlan(env: CompilerEnv, request: CompileRequest): Pr
   const grouped = groupSets(compiled, (id) => companionChecks.get(id)?.id, (s) => groupSlots(s, grantsOf.get(s.id)));
 
   // 6. A new build replaces the engine's build (D-210).
-  await ctx.newBuild({ className: plan.roll.className, ascendancy: plan.roll.ascendancy });
+  // D-531: on the plan's tree version, which every stage's spec takes from the first.
+  await ctx.newBuild({ className: plan.roll.className, ascendancy: plan.roll.ascendancy, treeVersion: plan.versions.treeVersion });
 
   // 7. Build and measure each stage.
   const created: Record<ContentKind, Map<number, number>> = { item: new Map(), skill: new Map(), config: new Map() };
@@ -1746,7 +1751,9 @@ export async function compilePlan(env: CompilerEnv, request: CompileRequest): Pr
       computedWithCustomMods: formulaReadsStages(formulas.get(id) ?? '', marked),
     };
   }
-  const engine = { pobTag: env.engine.pobTag, pobCommit: env.engine.pobCommit, treeVersion: check.treeVersion };
+  // C-6: the engine as running, its tree version the pin's latest; the plan's own tree, which the compile honoured
+  // (D-531), is named beside it in versionNotes.
+  const engine = { pobTag: env.engine.pobTag, pobCommit: env.engine.pobCommit, treeVersion: check.latestTreeVersion };
   const sets: CompileRecord['sets'] = results.map((r) => ({
     kind: 'tree' as const,
     id: r.reply.ids.spec,
@@ -1809,6 +1816,7 @@ export async function validatePlanFile(
   const check = await env.ctx.client.compileCheck({
     className: loaded.plan.roll.className,
     ascendancy: loaded.plan.roll.ascendancy,
+    treeVersion: loaded.plan.versions.treeVersion,
     stages: stages.map((x) => checkStageOf(x.stage, x.companion, x.index, loaded.plan.schemaVersion)),
     producers: producersOf(stages.map((x) => x.stage)),
   });

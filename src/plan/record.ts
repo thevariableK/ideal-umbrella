@@ -1573,7 +1573,7 @@ export interface CompileRecord {
   compiledAt: string;
   mode: CompileMode;
   stagesCompiled: string[];
-  /** The engine as running (C-6). */
+  /** The engine as running (C-6); `treeVersion` is the pin's latest passive tree (the plan's own is in `versions`, D-531). */
   engine: { pobTag: string; pobCommit: string; treeVersion: string };
   /** Every place the plan's `versions` differ from `engine`. */
   versionNotes: string[];
@@ -1604,16 +1604,22 @@ export interface CompileRecord {
   timing: { totalMs: number; checkMs: number; finishMs: number; exportMs: number };
 }
 
-/** Every place the plan's `versions` differ from the running engine's (C-6). */
+/**
+ * Every place the plan's `versions` differ from the running engine's (C-6). The tree version isn't a difference to flag
+ * (D-531, amendment 17 §8): the compile builds the plan on its own tree, so a plan on another tree than the pin's latest
+ * (`engine.treeVersion`) gets a note naming both, and a plan on the latest none.
+ */
 export function versionNotes(versions: Plan['versions'], engine: CompileRecord['engine']): string[] {
   const notes: string[] = [];
   const pairs: [string, string, string][] = [
     ['pobTag', versions.pobTag, engine.pobTag],
     ['pobCommit', versions.pobCommit, engine.pobCommit],
-    ['treeVersion', versions.treeVersion, engine.treeVersion],
   ];
   for (const [field, planned, running] of pairs) {
     if (planned !== running) notes.push(`versions.${field} is "${planned}", but the engine runs "${running}"`);
+  }
+  if (versions.treeVersion !== engine.treeVersion) {
+    notes.push(`versions.treeVersion is "${versions.treeVersion}": the plan compiles on its own passive tree; the pin's latest is "${engine.treeVersion}"`);
   }
   return notes;
 }

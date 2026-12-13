@@ -1,7 +1,11 @@
 -- API/Compile.lua
 -- The plan compiler's engine side (C-41, WU-41): one PoB2 build with one loadout per guide stage.
 --
---   compile_check  {className, ascendancy, stages[]}
+--   compile_check  {className, ascendancy, stages[], treeVersion?}
+--     D-531 (amendment 17 §8): every check reads the passive tree of `treeVersion`, the plan's (default the pin's
+--     latest); a version the pin doesn't serve is the one defect, "versions.treeVersion: …", naming the versions
+--     served. The reply's `treeVersion` is the tree checked, `latestTreeVersion` the pin's latest and `treeVersions`
+--     the versions served, oldest first.
 --     The read-only preflight (A-P12). It checks every stage of the plan against the game data and
 --     reports every defect, as "stage <id>: <defect>" lines; it changes nothing in the loaded build (no
 --     set is created, no item added, nothing recalculated). Defects: an unknown class or ascendancy; an
@@ -83,7 +87,8 @@
 --     such schema-11 gem, not a support, whose skill the stage's wand, staff (not a quarterstaff) or sceptre grants, with
 --     the item's quality as PoB holds it once added, {stage, group, gem, quality, skill, item}, for the compiler to write
 --     on the measured copy.
---     -> {defects[], treeVersion, stageCount, producers[{kind, name, exists}], configBaseline{var: {...}},
+--     -> {defects[], treeVersion, latestTreeVersion, treeVersions[], stageCount, producers[{kind, name, exists}],
+--         configBaseline{var: {...}},
 --         anoints[{stage, notable, node, recipe[], emotions[]}], gemTexts{name: text}, weaponGrants[{stage, slot, skills[]}],
 --         movementTiers[{value, itemLevel}], grantedQualities[{stage, group, gem, quality, skill, item}],
 --         trees[{stage, starts[{node?, name, exits[], grantedBy?, grantedByName?, granted?}],
@@ -1620,7 +1625,17 @@ local function movement_tiers()
 end
 
 function M.compile_check(params)
-  local tree = main and main.LoadTree and main:LoadTree(latestTreeVersion)
+  -- D-531 (amendment 17 §8): the plan's tree version (`treeVersion`, default the pin's latest) is the tree every check
+  -- reads; a version the pin doesn't serve is the one defect, naming the versions served.
+  local served, latest = BuildOps.tree_versions()
+  local version, versionErr = BuildOps.served_tree_version(params.treeVersion)
+  if not version then
+    return { defects = { 'versions.treeVersion: ' .. versionErr }, treeVersion = tostring(params.treeVersion),
+      latestTreeVersion = latest, treeVersions = served, stageCount = #list(params.stages), producers = {},
+      configBaseline = {}, anoints = {}, gemTexts = {}, trees = {}, companions = {}, weaponGrants = {},
+      movementTiers = {}, grantedQualities = {} }
+  end
+  local tree = main and main.LoadTree and main:LoadTree(version)
   if not tree then fail('passive tree data not available') end
   local defects = {}
   local roll, rollErr = resolve_roll(tree, params.className, params.ascendancy)
@@ -1647,7 +1662,8 @@ function M.compile_check(params)
     local kind, name = tostring(p.kind), tostring(p.name)
     producers[#producers + 1] = { kind = kind, name = name, exists = producer_exists(tree, kind, name) }
   end
-  return { defects = defects, treeVersion = tostring(latestTreeVersion), stageCount = #stages, producers = producers,
+  return { defects = defects, treeVersion = version, latestTreeVersion = latest, treeVersions = served,
+    stageCount = #stages, producers = producers,
     configBaseline = config_baseline(), anoints = anoints, gemTexts = gem_texts(params.describeGems), trees = trees,
     companions = companions, weaponGrants = grants, movementTiers = movement_tiers(), grantedQualities = qualities }
 end
@@ -1760,7 +1776,9 @@ local function build_tree(st)
     must('retitling tree spec 1', BuildOps.rename_spec({ index = 1, title = st.title }))
     if treeTab.activeSpec ~= 1 then must('selecting tree spec 1', BuildOps.select_spec({ index = 1 })) end
   else
-    specId = must('creating the tree spec', BuildOps.create_spec({ title = st.title, activate = true })).index
+    -- D-531: every stage's spec on the plan's tree version, which new_build gave spec 1.
+    specId = must('creating the tree spec', BuildOps.create_spec({ title = st.title, activate = true,
+      treeVersion = treeTab.specList[1].treeVersion })).index
   end
   local spec = build.spec
   local nodes = {}

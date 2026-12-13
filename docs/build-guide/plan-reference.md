@@ -1063,10 +1063,10 @@ rule may require an optional key in some cases.
 | `roll.className` | string | yes | Non-empty. A PoB2 class, e.g. `Warrior` | C-31 |
 | `roll.ascendancy` | string | yes | Non-empty. Its ascendancy, e.g. `Titan` | C-31, D-238 |
 | `roll.skill` | string | yes | Non-empty. The rolled skill's name: a skill gem's, or a minion skill's (a command such as Navira's Fracturing); `skills.rolledGroup` names a group holding a gem of this name, or naming it as its `minionSkill` (case-insensitive) | C-31, D-217, D-379 |
-| `versions` | object | yes | The versions the plan was written against; the compile record notes each one that differs from the running engine | C-31, D-107 |
+| `versions` | object | yes | The versions the plan was written against; the compile record notes a tag or commit that differs from the running engine, and names the plan's tree version beside the pin's latest when they differ | C-31, D-107, D-531 |
 | `versions.pobTag` | string | yes | Non-empty. The PoB pin's tag, e.g. `v0.23.1` | D-107 |
 | `versions.pobCommit` | string | yes | Non-empty. The pin's commit | D-107 |
-| `versions.treeVersion` | string | yes | Non-empty. PoB's passive-tree version, e.g. `0_5` | D-107 |
+| `versions.treeVersion` | string | yes | Non-empty. PoB's passive-tree version, e.g. `0_5`. A new design starts on the pin's latest tree. The compile builds the plan on its own version, so a plan keeps it through an upgrade; a version the pin doesn't ship is a compile-check defect naming the versions it serves, and the record names a version other than the pin's latest beside the latest, without flagging it | D-107, D-531 |
 | `versions.enginePatch` | string | yes | Non-empty. The game patch the engine data targets, e.g. `0.5.4` | D-107 |
 | `versions.externalPatch` | string | yes | Non-empty. The patch of the prices and boss data, e.g. `0.5.5` | D-107 |
 | `league` | string or null | yes | Non-empty: the pricing league. Null only in an offline run, when every price is `unavailable` with note `offline run` (error at `league`) | C-31, D-233 |
