@@ -5,7 +5,7 @@
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handlers, session,
  * bridge and luajit) over a private builds folder holding the golden build. Tool outputs are read
  * through MCP; engine replies through the session's bridge client (`session.run`); independent checks
- * are Lua queries (`__test_eval`) and the golden fixture itself.
+ * are TestOps queries (`tree`) and the golden fixture itself.
  */
 import fs from 'fs';
 import path from 'path';
@@ -14,6 +14,7 @@ import { engineDescribe } from '../helpers/engine';
 import { GOLDEN_XML, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { EngineKind } from '../../src/engine/session';
 import type { PoBLuaApiClient } from '../../src/pobLuaBridge';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const REPO = path.resolve(__dirname, '..', '..');
@@ -55,8 +56,8 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
     return value;
   }
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    return run('read', async (client) => (await client.request('__test_eval', { code })).result as T);
+  async function treeOp<T>(query: string, args: Record<string, unknown> = {}): Promise<T> {
+    return run('read', (client) => testOp<T>(client, 'tree', query, args));
   }
 
   async function stats(fields: string[]): Promise<Record<string, unknown>> {
@@ -122,17 +123,7 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
 
       // (b) With weapon-set assignments: put three allocated travel nodes on weapon sets 1 and 2 (PoB
       // keeps them in node.allocMode and saves them as <WeaponSet1/2 nodes>), then round-trip again.
-      const assigned = await luaQuery<number[]>(`
-        local ids = {}
-        for id, node in pairs(build.spec.allocNodes) do
-          if node.type == 'Normal' and not node.isAttribute and not node.ascendancyName then ids[#ids + 1] = id end
-        end
-        table.sort(ids)
-        local pick = { ids[1], ids[2], ids[3] }
-        build.spec.nodes[pick[1]].allocMode = 1
-        build.spec.nodes[pick[2]].allocMode = 1
-        build.spec.nodes[pick[3]].allocMode = 2
-        return pick`);
+      const assigned = await treeOp<number[]>('tag_travel_nodes');
       expect(assigned).toHaveLength(3);
       const before = await run('read', (client) => client.exportBuildXml());
       const expectedSets = weaponSets(before);
@@ -173,9 +164,7 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
       expect(outputs.export_build_summary.text).toContain('**Class:** Mercenary (Gemling Legionnaire)');
 
       // The engine's own names, cross-checked with a Lua query of the active spec.
-      const names = await luaQuery<{ cls: string; asc: string }>(
-        'return { cls = build.spec.curClassName, asc = build.spec.curAscendClassName }',
-      );
+      const names = await treeOp<{ cls: string; asc: string }>('active_class');
       expect(names).toEqual({ cls: 'Mercenary', asc: 'Gemling Legionnaire' });
 
       // `rg -n "masteryEffects" src/ pob-api/` finds only the documented ImportFromNodeList positional
@@ -223,11 +212,8 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
       expect(shownDelta).not.toBe(0);
 
       // The cost is PoB's own pathing, and the delta is PoB's calculator with that whole path allocated.
-      const pob = await luaQuery<{ dist: number; path: number[] }>(`
-        local node = build.spec.nodes[${first.id}]
-        local ids = {}
-        for _, n in ipairs(node.path) do ids[#ids + 1] = n.id end
-        return { dist = node.pathDist, path = ids }`);
+      const { pathDist: dist, path: pobPath } = await treeOp<{ pathDist: number; path: number[] }>('node_path', { id: first.id });
+      const pob = { dist, path: pobPath };
       expect(first.cost).toBe(pob.dist);
       expect(pob.path).toContain(first.id);
       const delta = await run('read', async (client) => {
@@ -241,22 +227,12 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
       // ascendancy notables are reachable (PoB paths them inside the allocated ascendancy) but cost
       // ascendancy points, so none of them is offered (on the golden build, Integrated Efficiency
       // [57819] would otherwise rank third for dps while needing 4 more of the 8 ascendancy points).
-      const ascendancyOf = await luaQuery<Record<string, string | false>>(`
-        local out = {}
-        for _, id in ipairs({ ${suggestions.map((s) => s.id).join(', ')} }) do
-          out[tostring(id)] = build.spec.nodes[id].ascendancyName or false
-        end
-        return out`);
+      const ids = suggestions.map((s) => s.id);
+      const ascendancyOf = Object.fromEntries(
+        (await treeOp<Array<{ ascendancyName?: string }>>('node_fields', { ids, fields: ['ascendancyName'] })).map((n, i) => [String(ids[i]), n.ascendancyName ?? false]),
+      ) as Record<string, string | false>;
       for (const s of suggestions) expect([s.id, ascendancyOf[String(s.id)]]).toEqual([s.id, false]);
-      const ownAscendancyNotables = await luaQuery<number[]>(`
-        local ids = {}
-        for id, node in pairs(build.spec.nodes) do
-          if node.isNotable and node.ascendancyName == build.spec.curAscendClassName and not build.spec.allocNodes[id]
-            and type(node.path) == 'table' and #node.path > 0 and (node.pathDist or 1000) < 1000 then
-            ids[#ids + 1] = id
-          end
-        end
-        return ids`);
+      const ownAscendancyNotables = (await treeOp<Array<{ id: number }>>('ascendancy_pool')).map((n) => n.id);
       expect(ownAscendancyNotables).toContain(57819);
       const shownIds = [...out.text.matchAll(/^\d+\. \*\*.+\*\* \[(\d+)\]$/gm)].map((m) => Number(m[1]));
       expect(shownIds.length).toBe(suggestions.length);

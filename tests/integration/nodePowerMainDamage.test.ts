@@ -2,7 +2,7 @@
  * WU-110 (amendment 11 §5, D-437; C-55): node power's `MainDamage` stat, its `cull`, and the pool moves on a weapon set
  * without the main group, in process and engine-required. AC-P79's MainDamage and pool bullets, and AC-P80's samples.
  *
- * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private builds, state
+ * The real server runs in process (`startSessionFixture`, test actions on for TestOps queries) over private builds, state
  * and guides folders. The fixtures are the repository's own, written from the pinned game data:
  * - the culling rung: the committed `fifteen-stage` plan's stage 15 (a Warrior / Titan with Rolling Slam, as
  *   `nodePower.test.ts` makes it the rung `n`, against a Pinnacle boss), its main group at Count 2 and with the support
@@ -23,7 +23,8 @@ import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
-import type { NodePowerParams, NodePowerResult } from '../../src/engine/schemas';
+import type { NodePowerParams, NodePowerResult, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 import { COUNT_RULE, type CompileRecord } from '../../src/plan/record';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -84,11 +85,8 @@ const close = (a: unknown, b: unknown, rel = 1e-9) =>
 engineDescribe('WU-110: get_node_power ranks by MainDamage, with cull, and a pool without the main group by Full DPS (D-437; AC-P79)', () => {
   let f: SessionFixture;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:node-power-main-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function testOps<T>(op: TestOpName, query: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:node-power-main-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, query, args));
     return value;
   }
 
@@ -167,11 +165,7 @@ engineDescribe('WU-110: get_node_power ranks by MainDamage, with cull, and a poo
         if (r.bestSwap) expect(close(r.bestSwap.gainPercent![0], (r.bestSwap.gain![0]! / map) * 100)).toBe(true);
 
         // PoB's own culling multiplier for the main skill, on this rung against its Pinnacle boss.
-        const cullMultiplier = await lua<number>(`
-          build:SetActiveLoadout(build:GetLoadoutByName(${JSON.stringify(N)}))
-          build.buildFlag = true
-          build.calcsTab:BuildOutput()
-          return build.calcsTab.mainOutput.CullMultiplier`);
+        const cullMultiplier = await testOps<number>('build', 'loadout_output', { loadout: N, field: 'CullMultiplier' });
         expect(cullMultiplier).toBeGreaterThan(1);
         const culled = await power({ stats: ['MainDamage', 'TotalEHP'], loadout: N, limit: 0, maxDistance: 2, cull: true });
         expect(close(culled.base[0], map * cullMultiplier)).toBe(true);

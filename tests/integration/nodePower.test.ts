@@ -2,7 +2,7 @@
  * WU-92 (amendment 9 §11, D-417, D-418; C-55): `get_node_power`, and `get_passive_upgrades` drawing its main-tree
  * candidates from the same pass, in process and engine-required. AC-P73, every bullet.
  *
- * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private builds, state
+ * The real server runs in process (`startSessionFixture`, test actions on for TestOps queries) over private builds, state
  * and guides folders. The fixtures are the repository's own:
  * - the three-rung build: the committed `fifteen-stage` plan's endgame stages 13, 14 and 15 (a Warrior / Titan whose
  *   trees contain each other and carry weapon-set nodes) made the rungs `m`, `b` and `n`, compiled measure-only in a
@@ -10,7 +10,7 @@
  *   Dexterity requirement, which node power's attribute guard keeps (V1's `attributes` would refuse them otherwise);
  * - the golden build (`grenadator.xml`) and `granted-supports.xml` (node 11641, "Grants Skill: Virtuous Barrier"; at the
  *   pin every passive with a "Grants Skill:" line is an ascendancy node, so its protection holds for ascendancy branches).
- * Every expected value comes from PoB itself (its own `CalcsTab:PowerBuilder`, Lua queries of the specs, the compile
+ * Every expected value comes from PoB itself (its own `CalcsTab:PowerBuilder`, TestOps queries of the specs, the compile
  * record, `calc_with`), never from the tool's own output.
  *
  * - AC-P73 (1): for one stat the figures equal PowerBuilder's for every node listed; two stats in one request, the
@@ -36,7 +36,8 @@ import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { PoBLuaApiClient } from '../../src/pobLuaBridge';
-import type { NodePowerParams, NodePowerResult, PowerSwap } from '../../src/engine/schemas';
+import type { NodePowerParams, NodePowerResult, PowerSwap, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 import type { CompileRecord } from '../../src/plan/record';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -135,11 +136,8 @@ const usedPoints = (rec: CompileRecord, stage: string): number | undefined =>
 engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-417, D-418; AC-P73)', () => {
   let f: SessionFixture;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:node-power-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function testOps<T>(op: TestOpName, query: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:node-power-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, query, args));
     return value;
   }
 
@@ -179,42 +177,14 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
 
   /** A loadout's spec as PoB holds it: allocated ids, weapon-set tags, depends, and the class's attribute nodes. */
   async function specFacts(loadout: string): Promise<{ alloc: number[]; tagged: number[]; ascendancy: number[]; depends: Record<string, number[]> }> {
-    return lua(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      local spec = build.treeTab.specList[l.specId]
-      local out = { alloc = {}, tagged = {}, ascendancy = {}, depends = {} }
-      for id, n in pairs(spec.allocNodes) do
-        out.alloc[#out.alloc + 1] = id
-        if (n.allocMode or 0) ~= 0 then out.tagged[#out.tagged + 1] = id end
-        if n.ascendancyName then out.ascendancy[#out.ascendancy + 1] = id end
-        local d = {}
-        for _, x in ipairs(n.depends or {}) do d[#d + 1] = x.id end
-        out.depends[tostring(id)] = d
-      end
-      return out`);
+    return testOps('tree', 'spec_facts', { loadout });
   }
 
   /** The nodes PoB drops when it imports `loadout`'s tree without `remove` (PassiveSpec:ImportFromNodeList on a copy). */
   async function droppedWithout(loadout: string, remove: number[]): Promise<number[]> {
-    const dropped = await lua<number[]>(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      local spec = build.treeTab.specList[l.specId]
-      local gone = {}
-      for _, id in ipairs({ ${remove.join(', ')} }) do gone[id] = true end
-      local ids, tags = {}, {}
-      for id, n in pairs(spec.allocNodes) do
-        if not gone[id] then
-          ids[#ids + 1] = id
-          if (n.allocMode or 0) ~= 0 then tags[id] = n.allocMode end
-        end
-      end
-      local copy = new('PassiveSpec', build, spec.treeVersion)
-      copy.jewels = copyTable(spec.jewels or {})
-      copy:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, ids, tags,
-        copyTable(spec.hashOverrides or {}, true), {})
-      local out = {}
-      for _, id in ipairs(ids) do if not copy.allocNodes[id] then out[#out + 1] = id end end
-      return out`);
+    const { list, alloc } = await testOps<{ list: number[]; alloc: number[] }>('tree', 'scratch_spec', { loadout, remove, tags: true, overrides: true });
+    const kept = new Set(alloc);
+    const dropped = list.filter((id) => !kept.has(id));
     return Array.isArray(dropped) ? dropped : [];
   }
 
@@ -245,21 +215,7 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
         expect(one.weakest.length).toBeGreaterThan(10);
 
         // PoB's own PowerBuilder on the same state (the active loadout at its level), run for Full DPS alone.
-        const pob = await lua<Record<string, { s: number | null; p: number | null }>>(`
-          local stat
-          for _, s in ipairs(data.powerStatList) do if s.stat == 'FullDPS' then stat = s end end
-          local calcs = build.calcsTab
-          local priorStat, priorDepth = calcs.powerStat, calcs.nodePowerMaxDepth
-          calcs:BuildOutput()
-          calcs.powerStat = stat
-          calcs.nodePowerMaxDepth = 3
-          calcs:PowerBuilder()
-          calcs.powerStat, calcs.nodePowerMaxDepth = priorStat, priorDepth
-          local out = {}
-          for id, n in pairs(build.spec.nodes) do
-            if n.power and n.power.singleStat then out[tostring(id)] = { s = n.power.singleStat, p = n.power.pathPower or false } end
-          end
-          return out`);
+        const pob = await testOps<Record<string, { s: number | null; p: number | null }>>('tree', 'power_builder', { stat: 'FullDPS', depth: 3 });
         const close = (a: number | null | undefined, b: number | null | undefined) =>
           typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
         for (const n of one.best) {
@@ -441,7 +397,7 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
       async () => {
         // m's main group is 1 (Rolling Slam); group 4 is Earthquake, a clear group with an area (clearEntryOf: its
         // first active skill and stat set, g4s1p1).
-        expect(await lua<number>('return build.mainSocketGroup')).toBe(1);
+        expect(await testOps<number>('skills', 'main_socket_group')).toBe(1);
         const entry = ladder.record.stages.m.skillOutputs.g4s1p1;
         expect(entry.skill).toBe('Earthquake');
         const radius = entry.fields.AreaOfEffectRadiusMetres;
@@ -523,8 +479,8 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
       async () => {
         const state = async () => ({
           loadouts: await ok('manage_sets', { set_type: 'loadout', action: 'list' }),
-          level: await lua<number>('return build.characterLevel'),
-          auto: await lua<boolean>('return build.characterLevelAutoMode'),
+          level: (await testOps<{ level: number }>('build', 'level_state')).level,
+          auto: (await testOps<{ auto: boolean }>('build', 'level_state')).auto,
           revision: f.session.revision,
           xml: await canonicalExport(f.session),
         });
@@ -605,48 +561,20 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
       "AC-P73 (3): when the cheapest gain lies past the removed branch, the swap's points count its new path, measured after the removal",
       async () => {
         // Fleshcrafting (21164) is m's only real Energy Shield gain within 6 points. Its path from m's tree:
-        const path21164 = await lua<number[]>(`
-          local l = build:GetLoadoutByName(${JSON.stringify(M)})
-          local spec = build.treeTab.specList[l.specId]
-          local ids = {}
-          local p = spec.nodes[21164].path
-          for i = #p, 1, -1 do ids[#ids + 1] = p[i].id end
-          return ids`);
+        const path21164 = (await testOps<{ path: number[] }>('tree', 'node_path', { id: 21164, loadout: M })).path.reverse();
         expect(path21164[path21164.length - 1]).toBe(21164);
         expect(path21164.length).toBeGreaterThanOrEqual(4);
         const trail = path21164.slice(0, -1);
         // A dead end off the trail (not its first node): a small passive with no Energy Shield and no attribute choice,
         // whose only link into the tree is that trail node, and which doesn't touch Fleshcrafting.
-        const q = await lua<number>(`
-          local l = build:GetLoadoutByName(${JSON.stringify(M)})
-          local spec = build.treeTab.specList[l.specId]
-          local trailIds = { ${trail.join(', ')} }
-          local trail = {}
-          for _, id in ipairs(trailIds) do trail[id] = true end
-          local best
-          for i = 2, #trailIds do
-            local t = trailIds[i]
-            for _, o in ipairs(spec.nodes[t].linked) do
-              local sd = table.concat(o.sd or {}, ' ')
-              local alone = true
-              for _, x in ipairs(o.linked) do
-                if x.id ~= t and (x.alloc or trail[x.id] or x.id == 21164) then alone = false end
-              end
-              if alone and not o.alloc and not trail[o.id] and o.id ~= 21164 and o.type == 'Normal' and not o.isAttribute
-                  and not o.ascendancyName and not sd:find('Energy Shield') and o.modKey ~= '' and (not best or o.id < best) then
-                best = o.id
-              end
-            end
-          end
-          return best`);
+        const q = await testOps<number>('tree', 'trail_dead_end', { loadout: M, trail, target: 21164, avoid: 'Energy Shield' });
         expect(typeof q).toBe('number');
         const plan = threeRungPlan();
         plan.stages = plan.stages.filter((s: Json) => s.id === 'm');
         const added = [...trail, q];
-        const attrs = await lua<number[]>(`
-          local out = {}
-          for _, id in ipairs({ ${added.join(', ')} }) do if build.spec.nodes[id].isAttribute then out[#out + 1] = id end end
-          return out`);
+        const attrs = (await testOps<Array<{ isAttribute?: boolean }>>('tree', 'node_fields', { ids: added, fields: ['isAttribute'] }))
+          .map((n, i) => (n.isAttribute ? added[i] : undefined))
+          .filter((id): id is number => id !== undefined);
         plan.stages[0].tree.nodes.push(...added);
         for (const id of Array.isArray(attrs) ? attrs : []) plan.stages[0].tree.attributeChoices.push({ node: id, attribute: 'strength' });
         const run = await compile('np-past', plan);
@@ -685,15 +613,8 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
 
     it('AC-P73 (5): a swap that lowers movement speed is not returned, and is when movement may fall', async () => {
       // The branch of 32564 ("Movement Speed and Slow Effect on You") holds the build's movement speed nodes.
-      const facts = await lua<{ branch: number[]; alloc: number[]; move: string[] }>(`
-        local spec = build.spec
-        local out = { branch = {}, alloc = {}, move = {} }
-        for _, d in ipairs(spec.nodes[32564].depends) do
-          out.branch[#out.branch + 1] = d.id
-          for _, line in ipairs(d.sd or {}) do if line:find('Movement Speed') then out.move[#out.move + 1] = line end end
-        end
-        for id in pairs(spec.allocNodes) do out.alloc[#out.alloc + 1] = id end
-        return out`);
+      const of = await testOps<{ alloc: number[]; depends: number[]; matching: string[] }>('tree', 'depends_of', { id: 32564, match: 'Movement Speed' });
+      const facts = { branch: of.depends, alloc: of.alloc, move: of.matching };
       expect(facts.move.length).toBeGreaterThan(0);
       const keep = facts.alloc.filter((id) => !facts.branch.includes(id));
       const guarded = await power({ stats: ['TotalEHP'], keep, limit: 0 });
@@ -722,28 +643,17 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
         expect(ranked.length).toBeGreaterThan(5);
         // The old pool (WU-34): notables whose name, stat lines or mods hold "damage", "critical", "life",
         // "energy shield" or "resistance" (and "minion" for a summon), read here from PoB's own node data.
-        const nodes = await lua<Record<string, { notable: boolean; text: string }>>(`
-          local out = {}
-          for _, id in ipairs({ ${ranked.map((r) => r.id).join(', ')} }) do
-            local n = build.spec.nodes[id]
-            local parts = { n.name or '' }
-            for _, s in ipairs(n.sd or {}) do parts[#parts + 1] = tostring(s) end
-            for _, m in ipairs(n.modList or {}) do parts[#parts + 1] = tostring(m) end
-            out[tostring(id)] = { notable = n.isNotable == true, text = table.concat(parts, ' '):lower() }
-          end
-          return out`);
+        const nodes = await testOps<Record<string, { notable: boolean; text: string }>>('tree', 'node_text', { ids: ranked.map((r) => r.id) });
         const KEYWORDS = ['damage', 'critical', 'life', 'energy shield', 'resistance', 'minion'];
         const outside = ranked.filter((r) => nodes[String(r.id)].notable && !KEYWORDS.some((k) => nodes[String(r.id)].text.includes(k)));
         expect(outside.length).toBeGreaterThan(0);
         // Its DPS figure: CombinedDPS with its whole path, against the base, from PoB's calculator (calc_with).
         const pick = outside[0];
         const { value } = await f.session.run({ tool: 'test:calc', kind: 'read' }, async (ctx) => {
-          const pathIds = await ctx.client.request('__test_eval', {
-            code: `local ids = {} for _, p in ipairs(build.spec.nodes[${pick.id}].path) do ids[#ids + 1] = p.id end return ids`,
-          });
+          const pathIds = (await testOp<{ path: number[] }>(ctx.client, 'tree', 'node_path', { id: pick.id })).path;
           const base = await ctx.client.calcWith({ fields: ['CombinedDPS'] });
-          const out = await ctx.client.calcWith({ addNodes: pathIds.result as number[], fields: ['CombinedDPS'] });
-          return { base: base.CombinedDPS, out: out.CombinedDPS, cost: (pathIds.result as number[]).length };
+          const out = await ctx.client.calcWith({ addNodes: pathIds, fields: ['CombinedDPS'] });
+          return { base: base.CombinedDPS, out: out.CombinedDPS, cost: pathIds.length };
         });
         expect(pick.cost).toBe(value.cost);
         expect(pick.dps).toBe(Math.round(value.out - value.base));
@@ -755,16 +665,7 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
   describe('on granted-supports.xml (Essence of Virtue, Gemling Legionnaire node 11641, grants Virtuous Barrier)', () => {
     it('AC-P73 (2): no listed branch holds the skill-granting node', async () => {
       await ok('lua_load_build', { build_name: 'granted-supports.xml' });
-      const facts = await lua<{ grants: boolean; alloc: number[]; holding: number[] }>(`
-        local spec = build.spec
-        local grants = false
-        for _, line in ipairs(spec.nodes[11641].sd or {}) do if line:match('^Grants Skill:') then grants = true end end
-        local out = { grants = grants and spec.allocNodes[11641] ~= nil, alloc = {}, holding = {} }
-        for id, n in pairs(spec.allocNodes) do
-          out.alloc[#out.alloc + 1] = id
-          for _, d in ipairs(n.depends or {}) do if d.id == 11641 then out.holding[#out.holding + 1] = id end end
-        end
-        return out`);
+      const facts = await testOps<{ grants: boolean; alloc: number[]; holding: number[] }>('tree', 'skill_node_holders', { id: 11641 });
       expect(facts.grants).toBe(true);
       expect(facts.holding.length).toBeGreaterThanOrEqual(1);
       const r = await power({ stats: ['Life'], limit: 100 });

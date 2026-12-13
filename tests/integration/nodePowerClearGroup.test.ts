@@ -22,7 +22,8 @@ import path from 'path';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
-import type { NodePowerParams, NodePowerResult } from '../../src/engine/schemas';
+import type { NodePowerParams, NodePowerResult, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 import { clearEntryOf, type CompileRecord } from '../../src/plan/record';
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'plans', 'clear-group-granted', 'plan.json');
@@ -36,11 +37,8 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
   let record: CompileRecord;
   let plan: Json;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:clear-group-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function testOps<T>(op: TestOpName, query: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:clear-group-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, query, args));
     return value;
   }
 
@@ -52,14 +50,7 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
 
   /** The loadout's socket groups as PoB lists them: each one's label, first gem, and whether PoB added it (`source`). */
   async function pobGroups(): Promise<{ label: string; gem: string; granted: boolean }[]> {
-    return lua(`
-      build:SetActiveLoadout(build:GetLoadoutByName(${JSON.stringify(LOADOUT)}))
-      local out = {}
-      for i, g in ipairs(build.skillsTab.socketGroupList) do
-        out[i] = { label = tostring(g.displayLabel or g.label or ''), gem = tostring(g.gemList[1] and g.gemList[1].nameSpec or ''),
-          granted = g.source ~= nil }
-      end
-      return out`);
+    return testOps('skills', 'loadout_groups', { loadout: LOADOUT });
   }
 
   beforeAll(async () => {
@@ -118,20 +109,7 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
     async () => {
       const { radius, uses } = clearEntry();
       // PoB's own order for a build whose spear and shield went in before its groups: its granted groups first.
-      const order = await lua<string[]>(`
-        build:SetActiveLoadout(build:GetLoadoutByName(${JSON.stringify(LOADOUT)}))
-        local groups = build.skillsTab.socketGroupList
-        local own, mine = {}, {}
-        for _, g in ipairs(groups) do
-          if g.source then own[#own + 1] = g else mine[#mine + 1] = g end
-        end
-        for i, g in ipairs(own) do groups[i] = g end
-        for k, g in ipairs(mine) do groups[#own + k] = g end
-        build.mainSocketGroup = #own + 1
-        build.buildFlag = true
-        local out = {}
-        for i, g in ipairs(groups) do out[i] = tostring(g.gemList[1] and g.gemList[1].nameSpec or '') end
-        return out`);
+      const order = await testOps<string[]>('skills', 'granted_groups_first', { loadout: LOADOUT });
       expect(order).toEqual(['Spear Throw', 'Raise Shield', 'Rapid Assault', 'Seismic Cry']);
 
       const r = await power({ loadout: LOADOUT, clearGroup: 2, limit: 0 });
@@ -145,7 +123,7 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
       // Without clear_group: the main group, Rapid Assault, numbered 1 as the plan numbers it (PoB's index 3).
       const main = await power({ loadout: LOADOUT, limit: 0 });
       expect(main.clear).toMatchObject({ group: 1, label: 'Rapid Assault' });
-      expect(await lua<number>('return build.mainSocketGroup')).toBe(3);
+      expect(await testOps<number>('skills', 'main_socket_group')).toBe(3);
 
       // The record's number for Spear Throw's group (the plan's two groups, then PoB's own) selects that group.
       const number = recordNumber('Spear Throw');

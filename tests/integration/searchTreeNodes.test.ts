@@ -2,8 +2,8 @@
  * C-43 (WU-31): `search_tree_nodes`' ascendancy filter, its `'any'` fix and its sort before the cap.
  * In process and engine-required, on the golden build (a Gemling Legionnaire).
  *
- * The real server runs in process (`startSessionFixture`). Expected values come from PoB: Lua queries
- * (`__test_eval` over `build.spec.tree.nodes`) for the ascendancy's nodes and names, and the
+ * The real server runs in process (`startSessionFixture`). Expected values come from PoB: TestOps queries
+ * (`tree.tree_ascendancy_nodes`, `tree.ascendancy_names`, over PoB's tree nodes) for the ascendancy's nodes and names, and the
  * `search_nodes` action's full list (`maxResults:100000`, through `session.run`) for the order.
  *
  * AC-K7…AC-K9. The `{query:"Life", limit:5}` sample's engine-kind and hygiene checks (AC-K8's last
@@ -16,6 +16,7 @@ import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { TOOL_META } from '../../src/server/toolMeta';
 import type { ActionReply } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
@@ -62,11 +63,8 @@ describe('AC-K8: the search_tree_nodes sample stays in the kind and hygiene chec
 engineDescribe('C-43: search_tree_nodes on the golden build (WU-31)', () => {
   let f: SessionFixture;
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:search-nodes-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function tree<T>(query: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:search-nodes-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, 'tree', query, args));
     return value;
   }
 
@@ -96,17 +94,7 @@ engineDescribe('C-43: search_tree_nodes on the golden build (WU-31)', () => {
   it(
     'AC-K7: {ascendancy:"Titan"} with no query lists exactly the tree\'s Titan node ids (17 at the pin, 8 notables)',
     async () => {
-      const pob = await luaQuery<{ ids: number[]; notables: number[]; class: string }>(`
-        local ids, notables = {}, {}
-        for id, node in pairs(build.spec.tree.nodes) do
-          if node.ascendancyName == "Titan" then
-            table.insert(ids, id)
-            if node.isNotable then table.insert(notables, id) end
-          end
-        end
-        table.sort(ids)
-        table.sort(notables)
-        return { ids = ids, notables = notables, class = build.spec.curAscendClassName }`);
+      const pob = await tree<{ ids: number[]; notables: number[]; class: string }>('tree_ascendancy_nodes', { ascendancy: 'Titan' });
       expect(pob.class).toBe('Gemling Legionnaire');
       expect(pob.ids).toHaveLength(17);
       expect(pob.notables).toHaveLength(8);
@@ -123,25 +111,13 @@ engineDescribe('C-43: search_tree_nodes on the golden build (WU-31)', () => {
     'AC-K7: {ascendancy:"Titan", query:"Crushing"} lists Crushing Impacts and only Titan nodes; an unknown ascendancy and {} are errors',
     async () => {
       const titan = new Set(
-        await luaQuery<number[]>(`
-          local ids = {}
-          for id, node in pairs(build.spec.tree.nodes) do
-            if node.ascendancyName == "Titan" then table.insert(ids, id) end
-          end
-          return ids`),
+        (await tree<{ ids: number[] }>('tree_ascendancy_nodes', { ascendancy: 'Titan' })).ids,
       );
       const nodes = await search({ ascendancy: 'Titan', query: 'Crushing' });
       expect(nodes.map((n) => n.name)).toContain('Crushing Impacts');
       expect(nodes.every((n) => titan.has(n.id))).toBe(true);
 
-      const names = await luaQuery<string[]>(`
-        local seen, out = {}, {}
-        for _, node in pairs(build.spec.tree.nodes) do
-          local name = node.ascendancyName
-          if name and not seen[name] then seen[name] = true; table.insert(out, name) end
-        end
-        table.sort(out)
-        return out`);
+      const names = await tree<string[]>('ascendancy_names');
       expect(names).toEqual(expect.arrayContaining(['Titan', 'Gemling Legionnaire']));
       const unknown = await f.call('search_tree_nodes', { ascendancy: 'Nonesuch' });
       expect(unknown.isError).toBe(true);

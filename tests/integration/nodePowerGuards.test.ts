@@ -28,7 +28,8 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { nodePowerParams } from '../../src/handlers/treeHandlers';
-import type { NodePowerParams, NodePowerResult, PowerSwap } from '../../src/engine/schemas';
+import type { NodePowerParams, NodePowerResult, PowerSwap, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const ENGINE_TIMEOUT = 600_000;
@@ -69,11 +70,8 @@ describe("D-467: get_node_power's new arguments, checked before the engine", () 
 engineDescribe('WU-127: node power\'s pace judge, attribute guard and Split Personality\'s start (D-463, D-467; AC-K76)', () => {
   let f: SessionFixture;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:node-power-guards-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function testOps<T>(op: TestOpName, query: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:node-power-guards-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, query, args));
     return value;
   }
 
@@ -91,8 +89,7 @@ engineDescribe('WU-127: node power\'s pace judge, attribute guard and Split Pers
   describe('AC-K76 (4): the pace judge, in NodePower.lua', () => {
     /** The judge's verdict: null when every figure is within its exchange, else the reason. */
     const judge = async (r: number, gain: number | null, figures: Array<{ label: string; loss: number }>) => {
-      const why = await lua<string | false>(`return require('API.NodePower').pace_judge(${r}, ${gain === null ? 'nil' : gain}, {
-        ${figures.map((x) => `{ label = ${JSON.stringify(x.label)}, loss = ${x.loss} }`).join(', ')} }) or false`);
+      const why = await testOps<string | false>('tree', 'node_power_pace_judge', { r, gain, figures });
       return why === false ? null : why;
     };
     const USES = "the clear skill's uses per second";
@@ -135,34 +132,11 @@ engineDescribe('WU-127: node power\'s pace judge, attribute guard and Split Pers
     async function attributesWith(s: PowerSwap): Promise<Record<string, number>> {
       const removed = (s.removed ?? []).map((n) => n.id);
       const added = (s.added ?? []).map((n) => n.id);
-      const choices = (s.added ?? []).filter((n) => n.attributeChoice).map((n) => `[${n.id}] = ${JSON.stringify(n.attributeChoice)}`);
-      return lua(`
-        local spec = build.spec
-        local gone = {}
-        for _, id in ipairs({ ${removed.join(', ')} }) do gone[id] = true end
-        local ids, tags = {}, {}
-        for id, n in pairs(spec.allocNodes) do
-          if not gone[id] then
-            ids[#ids + 1] = id
-            if (n.allocMode or 0) ~= 0 then tags[id] = n.allocMode end
-          end
-        end
-        for _, id in ipairs({ ${added.join(', ')} }) do ids[#ids + 1] = id end
-        table.sort(ids)
-        local s = require('API.Util').construct('PassiveSpec', build, spec.treeVersion)
-        s.jewels = copyTable(spec.jewels or {})
-        s.hashOverrides = copyTable(spec.hashOverrides or {}, true)
-        for id, want in pairs({ ${choices.join(', ')} }) do
-          local tn = spec.tree.nodes[id]
-          for i, o in ipairs(tn.options or {}) do
-            if tostring(o.dn or o.name):lower() == want then s:SwitchAttributeNode(id, i) end
-          end
-        end
-        s:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, ids, tags,
-          s.hashOverrides, copyTable(spec.masterySelections or {}, true))
-        local calc = build.calcsTab:GetMiscCalculator()
-        local out = calc({ spec = s }, false)
-        return { Str = out.Str, ReqStr = out.ReqStr, Dex = out.Dex, ReqDex = out.ReqDex, Int = out.Int, ReqInt = out.ReqInt }`);
+      const choices = (s.added ?? []).filter((n) => n.attributeChoice).map((n) => ({ id: n.id, choice: n.attributeChoice }));
+      const r = await testOps<{ attributes: Record<string, number> }>('tree', 'scratch_spec', {
+        remove: removed, add: added, sort: true, tags: true, overrides: true, masteries: true, choices, attributes: true,
+      });
+      return r.attributes;
     }
 
     it(
@@ -208,39 +182,15 @@ engineDescribe('WU-127: node power\'s pace judge, attribute guard and Split Pers
       // meets (the attribute guard keeps PoB's requirements).
       expect((await f.call('setup_skill_with_gems', { label: 'Spark', active_gem: 'Spark', support_gems: [] })).isError).toBe(false);
       expect((await f.call('set_gem_level', { group_index: 1, gem_index: 1, level: 1 })).isError).toBe(false);
-      return lua(`
-        local BuildOps = require('API.BuildOps')
-        local item, err = BuildOps.add_item_text({ text = ${JSON.stringify(SPLIT_PERSONALITY)}, slotName = 'Jewel ${socket}' })
-        if not item then error(err) end
-        local spec = build.spec
-        local ok, why = BuildOps.set_tree({ classId = spec.curClassId, ascendClassId = spec.curAscendClassId, secondaryAscendClassId = 0,
-          nodes = { ${nodes.join(', ')} }, treeVersion = spec.treeVersion })
-        if not ok then error(why) end
-        local alloc = {}
-        for id in pairs(build.spec.allocNodes) do alloc[#alloc + 1] = id end
-        table.sort(alloc)
-        return { alloc = alloc, shape = require('API.NodePower').tree_shape() }`);
+      return testOps('tree', 'jewel_tree_shape', { text: SPLIT_PERSONALITY, socket, nodes });
     }
 
     /** Node power's reading of the loaded tree with `s` applied (PoB's import of it). */
     async function shapeWith(s: PowerSwap): Promise<{ alloc: number[]; shape: Shape }> {
       const removed = (s.removed ?? []).map((n) => n.id);
       const added = (s.added ?? []).map((n) => n.id);
-      return lua(`
-        local spec = build.spec
-        local gone = {}
-        for _, id in ipairs({ ${removed.join(', ')} }) do gone[id] = true end
-        local ids = {}
-        for id in pairs(spec.allocNodes) do if not gone[id] then ids[#ids + 1] = id end end
-        for _, id in ipairs({ ${added.join(', ')} }) do ids[#ids + 1] = id end
-        table.sort(ids)
-        local s = require('API.Util').construct('PassiveSpec', build, spec.treeVersion)
-        s.jewels = copyTable(spec.jewels or {})
-        s:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, ids, {}, {}, {})
-        local alloc = {}
-        for id in pairs(s.allocNodes) do alloc[#alloc + 1] = id end
-        table.sort(alloc)
-        return { alloc = alloc, shape = require('API.NodePower').tree_shape(s) }`);
+      const r = await testOps<{ alloc: number[]; shape: Shape }>('tree', 'scratch_spec', { remove: removed, add: added, sort: true, shape: true });
+      return { alloc: r.alloc, shape: r.shape };
     }
 
     it(

@@ -43,7 +43,8 @@ import { startSessionFixture, type SessionFixture } from '../helpers/engineSessi
 import { PoBLuaApiClient } from '../../src/pobLuaBridge';
 import { nodePowerParams } from '../../src/handlers/treeHandlers';
 import { getBuildGoalsToolSchemas } from '../../src/server/toolSchemas';
-import type { NodePowerParams, NodePowerResult, PowerSwap } from '../../src/engine/schemas';
+import type { NodePowerParams, NodePowerResult, PowerSwap, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURES = path.join(REPO, 'tests', 'fixtures');
@@ -176,7 +177,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
 
   /**
    * Whether the engine holds the fixture's own `n`: a compile of a plan with a move applied loads that plan instead, so the
-   * next node power call or Lua query compiles the fixture again first.
+   * next node power call or TestOps query compiles the fixture again first.
    */
   let holdsFixture = false;
   let reloads = 0;
@@ -205,12 +206,9 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     }
   }
 
-  async function lua<T>(code: string): Promise<T> {
+  async function testOps<T>(op: TestOpName, query: string, args: Record<string, unknown> = {}): Promise<T> {
     await ensureFixture();
-    const { value } = await f.session.run({ tool: 'test:node-power-open-spell', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+    const { value } = await f.session.run({ tool: 'test:node-power-open-spell', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, query, args));
     return value;
   }
 
@@ -341,17 +339,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
       async () => {
         // Every node the loadout doesn't hold that can give Dexterity (an attribute node, or a line naming Dexterity or all
         // Attributes, as Spaghettification's "+13 to all Attributes"), so neither the refill nor a step can add one.
-        const givers = await lua<number[]>(`
-          local out = {}
-          for id, node in pairs(build.spec.nodes) do
-            local gives = node.isAttribute
-            for _, line in ipairs(node.sd or {}) do
-              if tostring(line):match('Dexterity') or tostring(line):match('all Attributes') then gives = true end
-            end
-            if gives and not node.alloc then out[#out + 1] = id end
-          end
-          table.sort(out)
-          return out`);
+        const givers = await testOps<number[]>('tree', 'unallocated_givers', { patterns: ['Dexterity', 'all Attributes'] });
         expect(givers.length).toBeGreaterThan(100);
         dexUnclosed = await nodePower({ free: [DEX_NODE], exclude: givers, stats: ['MainDamage', 'TotalEHP'], limit: 0 });
         const s = dexUnclosed.reply.swaps[0];
@@ -419,22 +407,15 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
         const after = [...treeAfter(n.tree.nodes, s)].sort((a, b) => a - b);
         const added = (s.added ?? []).filter((x) => x.type === 'Normal').map((x) => x.id);
         // For each small node the rebuild added, the nodes PoB's import of the tree without it drops.
-        const cut = await lua<Array<{ id: number; dropped: number[] }> | Record<string, never>>(`
-          local spec = build.spec
-          local ids = { ${after.join(', ')} }
-          local out = {}
-          for _, s in ipairs({ ${added.join(', ')} }) do
-            local list = {}
-            for _, id in ipairs(ids) do if id ~= s then list[#list + 1] = id end end
-            local scratch = require('API.Util').construct('PassiveSpec', build, spec.treeVersion)
-            scratch.jewels = copyTable(spec.jewels or {})
-            scratch:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, list, {},
-              copyTable(spec.hashOverrides or {}, true), copyTable(spec.masterySelections or {}, true))
-            local dropped = {}
-            for _, id in ipairs(list) do if not scratch.allocNodes[id] then dropped[#dropped + 1] = id end end
-            if #dropped > 0 then out[#out + 1] = { id = s, dropped = dropped } end
-          end
-          return out`);
+        const cut: Array<{ id: number; dropped: number[] }> = [];
+        for (const id of added) {
+          const r = await testOps<{ list: number[]; alloc: number[] }>('tree', 'scratch_spec', {
+            nodes: after.filter((x) => x !== id), overrides: true, masteries: true,
+          });
+          const imported = new Set(r.alloc);
+          const dropped = r.list.filter((x) => !imported.has(x));
+          if (dropped.length > 0) cut.push({ id, dropped });
+        }
         const cuts = Array.isArray(cut) ? cut : [];
         expect(cuts.length).toBeGreaterThan(0);
         const { id: small, dropped } = cuts[0];
@@ -444,16 +425,10 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
         expect(tree.has(small)).toBe(false);
         // Each node the small node held up is either left out or reached by another path: PoB's import keeps every node.
         const held = dropped.filter((id) => tree.has(id));
-        const kept = await lua<number[] | Record<string, never>>(`
-          local spec = build.spec
-          local list = { ${[...tree].sort((a, b) => a - b).join(', ')} }
-          local scratch = require('API.Util').construct('PassiveSpec', build, spec.treeVersion)
-          scratch.jewels = copyTable(spec.jewels or {})
-          scratch:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, list, {},
-            copyTable(spec.hashOverrides or {}, true), copyTable(spec.masterySelections or {}, true))
-          local out = {}
-          for _, id in ipairs({ ${held.join(', ')} }) do if scratch.allocNodes[id] then out[#out + 1] = id end end
-          return out`);
+        const imported = new Set(
+          (await testOps<{ alloc: number[] }>('tree', 'scratch_spec', { nodes: [...tree].sort((a, b) => a - b), overrides: true, masteries: true })).alloc,
+        );
+        const kept = held.filter((id) => imported.has(id));
         expect(Array.isArray(kept) ? kept : []).toEqual(held);
         console.error(`[WU-136 exclude] cut node ${small} held up ${JSON.stringify(dropped)}; with it excluded the rebuild keeps ${JSON.stringify(held)} by another path`);
       },
@@ -480,7 +455,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     );
 
     it('exclude naming an allocated node refuses the call, naming it', async () => {
-      const name = await lua<string>(`return tostring(build.spec.nodes[${CORE_NEEDS[0]}].dn)`);
+      const name = String((await testOps<Array<{ dn?: string }>>('tree', 'node_fields', { ids: [CORE_NEEDS[0]], fields: ['dn'] }))[0].dn);
       await ensureFixture();
       const out = await f.call('get_node_power', { loadout: n.loadoutName, stats: ['MainDamage'], limit: 0, exclude: [MIND_OVER_MATTER, CORE_NEEDS[0]] });
       expect(out.isError).toBe(true);
@@ -491,7 +466,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
   describe('AC-K81 (4): a figure within 0.5 of its target meets it', () => {
     it('NodePower.lua\'s judge: 0.4 under meets, 0.6 under does not', async () => {
       const t = targets.ehp;
-      const got = await lua<boolean[]>(`local NP = require('API.NodePower') return { NP.meets(${t} - 0.4, ${t}), NP.meets(${t} - 0.6, ${t}), NP.meets(${t}, ${t}), NP.meets(${t} - 0.5, ${t}) }`);
+      const got = await testOps<boolean[]>('tree', 'node_power_meets', { pairs: [[t - 0.4, t], [t - 0.6, t], [t, t], [t - 0.5, t]] });
       expect(got).toEqual([true, false, true, true]);
     }, ENGINE_TIMEOUT);
 

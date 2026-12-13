@@ -11,7 +11,7 @@
  *
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handlers, session, bridge
  * and luajit) over a private builds folder holding the golden build. Tool outputs are read through MCP;
- * independent checks are Lua queries (`__test_eval`, test actions on) and the engine's own export.
+ * independent checks are TestOps queries (`tree`, test actions on) and the engine's own export.
  */
 import fs from 'fs';
 import path from 'path';
@@ -22,6 +22,7 @@ import { canonicalExport, startSessionFixture, type SessionFixture } from '../he
 import type { EngineKind } from '../../src/engine/session';
 import type { PoBLuaApiClient } from '../../src/pobLuaBridge';
 import { ITEM_SLOTS, getLuaToolSchemas } from '../../src/server/toolSchemas';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
@@ -92,102 +93,6 @@ function attributesOf(text: string): { Str: number; Dex: number; Int: number } {
   return { Str: read('Str'), Dex: read('Dex'), Int: read('Int') };
 }
 
-// ---------------------------------------------------------------------------------------------------
-// Lua queries (independent of the tools under test)
-
-/** Allocated leaf nodes PoB can tag (§2.8): Normal or Notable, outside any ascendancy, no jewel socket. */
-const TAGGABLE_LEAVES = `
-  local s = build.spec
-  local ids = {}
-  for id, node in pairs(s.allocNodes) do
-    local linked = 0
-    for _, other in ipairs(node.linked) do if other.alloc then linked = linked + 1 end end
-    if linked == 1 and (node.type == 'Normal' or node.type == 'Notable') and not node.ascendancyName
-        and not node.containJewelSocket and not node.isAttribute then
-      ids[#ids + 1] = id
-    end
-  end
-  table.sort(ids)
-  return ids`;
-
-/** An allocated attribute node whose choice isn't Intelligence, with its current choice. */
-const NON_INT_ATTRIBUTE = `
-  local s = build.spec
-  local ids = {}
-  for id, node in pairs(s.allocNodes) do
-    local o = s.hashOverrides[id]
-    if node.isAttribute and o and o.dn ~= 'Intelligence' then ids[#ids + 1] = id end
-  end
-  table.sort(ids)
-  return { id = ids[1], dn = s.hashOverrides[ids[1]].dn }`;
-
-/** The first allocated node (by id) matching a Lua condition on `node`. */
-const firstAllocated = (cond: string) => `
-  local ids = {}
-  for id, node in pairs(build.spec.allocNodes) do if ${cond} then ids[#ids + 1] = id end end
-  table.sort(ids)
-  return ids[1]`;
-
-/** The allocated node ids with a weapon-set tag, as `{id, mode}`, by id. */
-const TAGGED = `
-  local rows = {}
-  for id, node in pairs(build.spec.allocNodes) do
-    if node.allocMode and node.allocMode ~= 0 then rows[#rows + 1] = { id = id, mode = node.allocMode } end
-  end
-  table.sort(rows, function(a, b) return a.id < b.id end)
-  return rows`;
-
-/**
- * D-460 (B8)'s case on the golden build, the first by node id: an allocated leaf `a` PoB can tag, an unallocated
- * neighbour `t` of it with no other allocated neighbour (so once `a` is tagged, PoB's shortest path to `t` runs
- * through `a`), and `us`, the unallocated neighbours of `t` next to an allocated node other than `a` (an untagged
- * path of 2 points). Every node is Normal or Notable, outside any ascendancy, no jewel socket, no attribute node.
- */
-const DETOUR = `
-  local s = build.spec
-  local function plain(n)
-    return (n.type == 'Normal' or n.type == 'Notable') and not n.ascendancyName and not n.containJewelSocket
-      and not n.isJewelSocket and not n.isAttribute
-  end
-  local function allocLinks(n)
-    local out = {}
-    for _, l in ipairs(n.linked) do if l.alloc then out[#out + 1] = l end end
-    return out
-  end
-  local best
-  for aId, a in pairs(s.allocNodes) do
-    local al = allocLinks(a)
-    if plain(a) and #al == 1 and al[1].type ~= 'ClassStart' then
-      for _, t in ipairs(a.linked) do
-        local tl = allocLinks(t)
-        if not t.alloc and plain(t) and #tl == 1 and tl[1] == a then
-          local us = {}
-          for _, u in ipairs(t.linked) do
-            if not u.alloc and u ~= a and plain(u) then
-              for _, x in ipairs(u.linked) do
-                if x.alloc and x ~= a and x.type ~= 'ClassStart' and not x.ascendancyName then us[#us + 1] = u.id break end
-              end
-            end
-          end
-          if #us > 0 and (not best or t.id < best.t or (t.id == best.t and aId < best.a)) then
-            table.sort(us)
-            best = { a = aId, t = t.id, us = us }
-          end
-        end
-      end
-    end
-  end
-  return best`;
-
-/** Every jewel socket of the pinned tree (ItemsTab's own rule, `vendor/Classes/ItemsTab.lua:278-290`). */
-const TREE_SOCKETS = `
-  local ids = {}
-  for _, node in pairs(build.latestTree.nodes) do
-    if node.type == 'Socket' or node.containJewelSocket then ids[#ids + 1] = node.id end
-  end
-  table.sort(ids)
-  return ids`;
-
 engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   let f: SessionFixture;
 
@@ -195,8 +100,9 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
     const { value } = await f.session.run({ tool: 'test:tree-state', kind }, (ctx) => fn(ctx.client));
     return value;
   }
-  async function luaQuery<T>(code: string): Promise<T> {
-    return run('read', async (client) => (await client.request('__test_eval', { code })).result as T);
+  /** A TestOps `tree` query (independent of the tools under test). */
+  async function tree<T>(query: string, args: Record<string, unknown> = {}): Promise<T> {
+    return run('read', (client) => testOp<T>(client, 'tree', query, args));
   }
   const exportXml = () => run('read', (client) => client.exportBuildXml());
   const allocated = async () => sorted((await run('read', (client) => client.getTree())).nodes);
@@ -233,7 +139,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
 
   /** AC-K31's change: leaves a, b on weapon set 1 and c on weapon set 2. */
   async function tagLeaves(): Promise<{ a: number; b: number; c: number; text: string }> {
-    const leaves = await luaQuery<number[]>(TAGGABLE_LEAVES);
+    const leaves = await tree<number[]>('taggable_leaves');
     expect(leaves.length).toBeGreaterThanOrEqual(3);
     const [a, b, c] = leaves;
     const out = await f.call('set_tree_state', { weapon_set_nodes: { '1': [String(a), String(b)], '2': [String(c)] } });
@@ -243,7 +149,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
 
   /** AC-K32's change: attribute node n set to intelligence. */
   async function chooseIntelligence(): Promise<{ n: number; dn: string; text: string }> {
-    const { id: n, dn } = await luaQuery<{ id: number; dn: string }>(NON_INT_ATTRIBUTE);
+    const { id: n, dn } = await tree<{ id: number; dn: string }>('attribute_choice', { except: 'Intelligence' });
     expect(typeof n).toBe('number');
     const out = await f.call('set_tree_state', { attribute_choices: { [String(n)]: 'intelligence' } });
     expect({ isError: out.isError, text: out.isError ? out.text : '' }).toEqual({ isError: false, text: '' });
@@ -258,9 +164,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
       const { a, b, c, text } = await tagLeaves();
 
       expect(weaponSets(await exportXml())).toEqual({ '1': sorted([a, b]), '2': [c] });
-      const modes = await luaQuery<number[]>(`
-        local s = build.spec
-        return { s.nodes[${a}].allocMode, s.nodes[${b}].allocMode, s.nodes[${c}].allocMode }`);
+      const modes = (await tree<Array<{ allocMode?: number }>>('node_fields', { ids: [a, b, c], fields: ['allocMode'] })).map((n) => n.allocMode);
       expect(modes).toEqual([1, 1, 2]);
       expect(await allocated()).toEqual(before);
 
@@ -274,7 +178,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
       const again = await f.call('set_tree_state', { weapon_set_nodes: { '1': [String(a)] } });
       expect(again.isError).toBe(false);
       expect(weaponSets(await exportXml())).toEqual({ '1': [a] });
-      expect(await luaQuery(TAGGED)).toEqual([{ id: a, mode: 1 }]);
+      expect(await tree('tagged_nodes')).toEqual([{ id: a, mode: 1 }]);
       expect(await allocated()).toEqual(before);
       expect(again.text).toContain(`Weapon set 1 (1 node): ${a}`);
       expect(again.text).toContain('Weapon set 2 (0 nodes): none');
@@ -315,29 +219,15 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   it(
     'AC-K33: each bad entry is isError naming the node, with the export and revision unchanged (unallocated in either argument, keystone, ascendancy node, socket, both lists, non-attribute, "wisdom", no argument, mixed valid and invalid, a tag that disconnects)',
     async () => {
-      const [a] = await luaQuery<number[]>(TAGGABLE_LEAVES);
-      const { id: n } = await luaQuery<{ id: number }>(NON_INT_ATTRIBUTE);
-      const unallocated = await luaQuery<number>(`
-        local ids = {}
-        for id, node in pairs(build.spec.nodes) do
-          if not node.alloc and node.type == 'Normal' and not node.ascendancyName and node.pathDist == 1 then ids[#ids + 1] = id end
-        end
-        table.sort(ids)
-        return ids[1]`);
-      const unallocatedAttribute = await luaQuery<number>(`
-        local ids = {}
-        for id, node in pairs(build.spec.nodes) do
-          if not node.alloc and node.isAttribute and not node.ascendancyName then ids[#ids + 1] = id end
-        end
-        table.sort(ids)
-        return ids[1]`);
-      const keystone = await luaQuery<number>(firstAllocated(`node.type == 'Keystone'`));
-      const ascendancy = await luaQuery<number>(firstAllocated(`node.ascendancyName and node.type ~= 'AscendClassStart'`));
-      const socket = await luaQuery<number>(firstAllocated(`node.type == 'Socket'`));
+      const [a] = await tree<number[]>('taggable_leaves');
+      const { id: n } = await tree<{ id: number }>('attribute_choice', { except: 'Intelligence' });
+      const unallocated = await tree<number>('first_unallocated', { kind: 'normal_adjacent' });
+      const unallocatedAttribute = await tree<number>('first_unallocated', { kind: 'attribute' });
+      const keystone = await tree<number>('first_allocated', { kind: 'keystone' });
+      const ascendancy = await tree<number>('first_allocated', { kind: 'ascendancy' });
+      const socket = await tree<number>('first_allocated', { kind: 'socket' });
       // A taggable travel node other untagged nodes connect through: tagging it would cut them off.
-      const travel = await luaQuery<number>(firstAllocated(
-        `node.type == 'Normal' and not node.ascendancyName and not node.containJewelSocket and #node.depends > 2`,
-      ));
+      const travel = await tree<number>('first_allocated', { kind: 'travel' });
       for (const id of [a, n, unallocated, unallocatedAttribute, keystone, ascendancy, socket, travel]) expect(typeof id).toBe('number');
 
       await expectRefused('set_tree_state', { weapon_set_nodes: { '1': [String(unallocated)] } }, [`node ${unallocated}`, 'not allocated']);
@@ -362,7 +252,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
       expect(mixed).not.toContain(`node ${a} `);
       // Any change to the allocated set: the engine puts the spec back.
       await expectRefused('set_tree_state', { weapon_set_nodes: { '1': [String(travel)] } }, ['would no longer be allocated']);
-      expect(await luaQuery(TAGGED)).toEqual([]);
+      expect(await tree('tagged_nodes')).toEqual([]);
     },
     ENGINE_TIMEOUT,
   );
@@ -396,17 +286,13 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   it(
     'AC-K35: add_item lists ITEM_SLOTS then Jewel <id>, ascending, for exactly the 19 tree sockets a Lua query finds',
     async () => {
-      const ids = await luaQuery<number[]>(TREE_SOCKETS);
+      const ids = await tree<number[]>('tree_sockets');
       expect(ids).toHaveLength(19);
       const listed = (await f.server.client.listTools()).tools.find((t) => t.name === 'add_item');
       const values = (listed!.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties.slot_name.enum;
       expect(values).toEqual([...WU11_ITEM_SLOTS, ...ids.map((id) => `Jewel ${id}`)]);
       // Each listed socket is a slot PoB's ItemsTab made (`Jewel <id>`).
-      const missing = await luaQuery<number[]>(`
-        local ids = { ${ids.join(', ')} }
-        local missing = {}
-        for _, id in ipairs(ids) do if not build.itemsTab.slots['Jewel ' .. id] then missing[#missing + 1] = id end end
-        return missing`);
+      const missing = await tree<number[]>('missing_jewel_slots', { ids });
       expect(missing).toEqual([]);
     },
     ENGINE_TIMEOUT,
@@ -417,23 +303,10 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
     async () => {
       // The nearest unallocated socket, allocated through update_tree_delta (the golden build's two
       // allocated sockets hold jewels).
-      const s = await luaQuery<number>(`
-        local best
-        for _, node in pairs(build.latestTree.nodes) do
-          if node.type == 'Socket' or node.containJewelSocket then
-            local own = build.spec.nodes[node.id]
-            if own and not own.alloc and own.pathDist < 1000
-                and (not best or own.pathDist < best.pathDist or (own.pathDist == best.pathDist and own.id < best.id)) then
-              best = own
-            end
-          end
-        end
-        return best.id`);
+      const s = await tree<number>('nearest_open_socket');
       const delta = await f.call('update_tree_delta', { add_nodes: [String(s)] });
       expect(delta.isError).toBe(false);
-      const state = await luaQuery<{ alloc: boolean; jewel: number }>(
-        `return { alloc = build.spec.allocNodes[${s}] ~= nil, jewel = build.spec.jewels[${s}] or 0 }`,
-      );
+      const state = await tree<{ alloc: boolean; jewel: number }>('socket_state', { id: s });
       expect(state).toEqual({ alloc: true, jewel: 0 });
       expect(sockets(await exportXml())[s]).toBeUndefined();
 
@@ -464,18 +337,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   it(
     'AC-K37: update_tree_delta allocates a pathDist ≥ 3 notable\'s whole pre-call path and reports Auto-pathed <pathDist − 1> node(s), each by name and id; a pathDist 1 node adds exactly one node with no auto-path',
     async () => {
-      const far = await luaQuery<{ id: number; pathDist: number; path: number[] }>(`
-        local s = build.spec
-        local best
-        for id, node in pairs(s.nodes) do
-          if not node.alloc and node.type == 'Notable' and not node.ascendancyName and node.path
-              and node.pathDist >= 3 and node.pathDist < 1000 and (not best or id < best) then
-            best = id
-          end
-        end
-        local path = {}
-        for _, p in ipairs(s.nodes[best].path) do path[#path + 1] = p.id end
-        return { id = best, pathDist = s.nodes[best].pathDist, path = path }`);
+      const far = await tree<{ id: number; pathDist: number; path: number[] }>('far_notable');
       expect(far.pathDist).toBeGreaterThanOrEqual(3);
       expect(far.path).toContain(far.id);
       expect(far.path).toHaveLength(far.pathDist);
@@ -486,22 +348,15 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
       // D-460 (B8): the line names each auto-pathed node, ids ascending, by PoB's name for it once allocated.
       const pathed = sorted(far.path.filter((id) => id !== far.id));
       expect(pathed).toHaveLength(far.pathDist - 1);
-      const names = await luaQuery<Record<string, string>>(`
-        local out = {}
-        for _, id in ipairs({ ${pathed.join(', ')} }) do out[tostring(id)] = build.spec.nodes[id].dn end
-        return out`);
+      const names = Object.fromEntries(
+        (await tree<Array<{ dn: string }>>('node_fields', { ids: pathed, fields: ['dn'] })).map((n, i) => [String(pathed[i]), n.dn]),
+      ) as Record<string, string>;
       expect(out.text).toContain(
         `Auto-pathed ${far.pathDist - 1} node(s): ${pathed.map((id) => `${names[String(id)]} [${id}]`).join(', ')}`,
       );
       expect(await allocated()).toEqual(sorted([...new Set([...before, ...far.path])]));
 
-      const near = await luaQuery<number>(`
-        local ids = {}
-        for id, node in pairs(build.spec.nodes) do
-          if not node.alloc and not node.ascendancyName and node.type ~= 'Mastery' and node.pathDist == 1 then ids[#ids + 1] = id end
-        end
-        table.sort(ids)
-        return ids[1]`);
+      const near = await tree<number>('first_unallocated', { kind: 'adjacent' });
       const mid = await allocated();
       const one = await f.call('update_tree_delta', { add_nodes: [String(near)] });
       expect(one.isError).toBe(false);
@@ -516,24 +371,12 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
     async () => {
       const created = await f.call('lua_new_build', { class_name: 'Warrior', ascendancy: 'Titan' });
       expect(created.isError).toBe(false);
-      const notables = await luaQuery<Array<{ id: number; name: string }>>(`
-        local rows = {}
-        for id, node in pairs(build.spec.nodes) do
-          if node.ascendancyName == 'Titan' and node.type == 'Notable' then rows[#rows + 1] = { id = id, name = node.dn } end
-        end
-        table.sort(rows, function(a, b) return a.name < b.name end)
-        return rows`);
+      const notables = await tree<Array<{ id: number; name: string }>>('ascendancy_notables', { ascendancy: 'Titan' });
       expect(notables).toHaveLength(8);
 
       const out = await f.call('update_tree_delta', { add_nodes: notables.map((n) => String(n.id)) });
       expect(out.isError).toBe(false);
-      const titan = await luaQuery<number[]>(`
-        local ids = {}
-        for id, node in pairs(build.spec.allocNodes) do
-          if node.ascendancyName == 'Titan' and node.type ~= 'AscendClassStart' then ids[#ids + 1] = id end
-        end
-        table.sort(ids)
-        return ids`);
+      const titan = await tree<number[]>('allocated_ascendancy', { ascendancy: 'Titan' });
       // The notables cost more than 8 points together, so the budget is filled: exactly 8, never more.
       expect(titan).toHaveLength(8);
       expect(titan).toContain(notables[0].id);
@@ -556,15 +399,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
       // path. The 7 path nodes before it are allocated and tagged weapon set 1, its 4 attribute nodes set to
       // Intelligence, so only a path through the branch reaches 55. (A node with an untagged path, as 40918 has,
       // now auto-paths through untagged nodes instead: the B8 tests below.)
-      const pre = await luaQuery<{ pathDist: number; path: number[]; attributes: number[]; links: number[] }>(`
-        local n = build.spec.nodes[55]
-        local path, attributes, links = {}, {}, {}
-        for _, p in ipairs(n.path) do
-          if p.id ~= 55 then path[#path + 1] = p.id end
-          if p.isAttribute then attributes[#attributes + 1] = p.id end
-        end
-        for _, l in ipairs(n.linked) do if l.type ~= 'Mastery' then links[#links + 1] = l.id end end
-        return { pathDist = n.pathDist, path = path, attributes = attributes, links = links }`);
+      const pre = await tree<{ pathDist: number; path: number[]; attributes: number[]; links: number[] }>('path_facts', { id: 55 });
       expect(pre.pathDist).toBe(8);
       expect(pre.links).toEqual([13030]);
       expect(pre.attributes).toHaveLength(4);
@@ -577,10 +412,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
         attribute_choices: Object.fromEntries(pre.attributes.map((id) => [String(id), 'intelligence'])),
       });
       expect({ isError: tagged.isError, text: tagged.isError ? tagged.text : '' }).toEqual({ isError: false, text: '' });
-      const root = await luaQuery<{ alloc: boolean; pathDist: number; rootMode: number; untagged: boolean }>(`
-        local n = build.spec.nodes[55]
-        return { alloc = n.alloc, pathDist = n.pathDist, rootMode = n.pathRoot and n.pathRoot.allocMode or 0,
-          untagged = build.spec:GetAllocationPath(n, 0) ~= nil }`);
+      const root = await tree<{ alloc: boolean; pathDist: number; rootMode: number; untagged: boolean }>('root_facts', { id: 55 });
       expect(root).toEqual({ alloc: false, pathDist: 1, rootMode: 1, untagged: false });
       const xml = await exportXml();
       expect(weaponSets(xml)).toEqual({ '1': branch });
@@ -597,16 +429,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
       // An add whose path doesn't touch the branch goes ahead, and every node allocated before it keeps
       // its tag and its attribute choice.
       const before = await allocated();
-      const elsewhere = await luaQuery<number>(`
-        local ids = {}
-        for id, node in pairs(build.spec.nodes) do
-          if not node.alloc and not node.ascendancyName and node.type == 'Notable' and node.path and node.pathDist >= 2
-              and node.pathDist < 1000 and (node.pathRoot.allocMode or 0) == 0 then
-            ids[#ids + 1] = id
-          end
-        end
-        table.sort(ids)
-        return ids[1]`);
+      const elsewhere = await tree<number>('first_unallocated', { kind: 'notable_untagged_root' });
       const added = await f.call('update_tree_delta', { add_nodes: [String(elsewhere)] });
       expect(added.isError).toBe(false);
       const after = await exportXml();
@@ -627,17 +450,16 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
     ENGINE_TIMEOUT,
   );
 
-  /** Tag DETOUR's `a` to weapon set 1 and check PoB's shortest path to `t` now runs through it (pathDist 1). */
+  /**
+   * Tag the detour case's `a` (TestOps `tree.detour`) to weapon set 1 and check PoB's shortest path to `t` now runs
+   * through it (pathDist 1).
+   */
   async function tagDetour(): Promise<{ a: number; t: number; us: number[] }> {
-    const d = await luaQuery<{ a: number; t: number; us: number[] } | null>(DETOUR);
+    const d = await tree<{ a: number; t: number; us: number[] } | null>('detour');
     expect(d).not.toBeNull();
     const tagged = await f.call('set_tree_state', { weapon_set_nodes: { '1': [String(d!.a)] } });
     expect({ isError: tagged.isError, text: tagged.isError ? tagged.text : '' }).toEqual({ isError: false, text: '' });
-    const pob = await luaQuery<{ pathDist: number; root: number; rootMode: number; path: number[] }>(`
-      local n = build.spec.nodes[${d!.t}]
-      local path = {}
-      for _, p in ipairs(n.path) do path[#path + 1] = p.id end
-      return { pathDist = n.pathDist, root = n.pathRoot.id, rootMode = n.pathRoot.allocMode or 0, path = path }`);
+    const pob = await tree<{ pathDist: number; root: number; rootMode: number; path: number[] }>('node_path', { id: d!.t });
     expect(pob).toEqual({ pathDist: 1, root: d!.a, rootMode: 1, path: [d!.t] });
     return d!;
   }
@@ -667,9 +489,9 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
       expect(before.every((id) => after.includes(id))).toBe(true);
       // The tag stays, and the new nodes are untagged.
       expect(weaponSets(await exportXml())).toEqual({ '1': [d.a] });
-      expect(await luaQuery(TAGGED)).toEqual([{ id: d.a, mode: 1 }]);
+      expect(await tree('tagged_nodes')).toEqual([{ id: d.a, mode: 1 }]);
 
-      const name = await luaQuery<string>(`return build.spec.nodes[${u}].dn`);
+      const name = (await tree<Array<{ dn: string }>>('node_fields', { ids: [u], fields: ['dn'] }))[0].dn;
       expect(out.text).toContain(`Auto-pathed 1 node(s): ${name} [${u}]`);
     },
     ENGINE_TIMEOUT,
@@ -678,7 +500,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   it(
     'AC-K73 (B8): find_path_to_node to the same node returns a path through untagged nodes only, from the engine\'s build and from a saved file; untagged, it is the 1-point path',
     async () => {
-      const untagged = await luaQuery<{ a: number; t: number; us: number[] } | null>(DETOUR);
+      const untagged = await tree<{ a: number; t: number; us: number[] } | null>('detour');
       const plain = await f.call('find_path_to_node', { target_node_id: String(untagged!.t) });
       expect(plain.isError).toBe(false);
       expect(pathOf(plain.text)).toEqual({ ids: [untagged!.t], cost: 1 });
@@ -712,22 +534,9 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
     'C-48: removing 38570 and adding 17303 on golden equals one re-import of (current − remove + add), 122 nodes',
     async () => {
       // The expectation: PoB's own import of that node list (tags and choices kept) on a throwaway spec.
-      const expected = await luaQuery<number[]>(`
-        local spec = build.spec
-        local nodes, tags = {}, {}
-        for id, node in pairs(spec.allocNodes) do
-          if id ~= 38570 then nodes[#nodes + 1] = id end
-          if node.allocMode and node.allocMode ~= 0 then tags[id] = node.allocMode end
-        end
-        nodes[#nodes + 1] = 17303
-        local s = require('API.Util').construct('PassiveSpec', build, spec.treeVersion)
-        s.jewels = copyTable(spec.jewels)
-        s:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, nodes,
-          tags, copyTable(spec.hashOverrides, true), {})
-        local ids = {}
-        for id in pairs(s.allocNodes) do ids[#ids + 1] = id end
-        table.sort(ids)
-        return ids`);
+      const expected = (
+        await tree<{ alloc: number[] }>('scratch_spec', { remove: [38570], add: [17303], tags: true, removedTags: true, overrides: true })
+      ).alloc;
       expect(expected).toHaveLength(122);
       expect(expected).toContain(17303);
       expect(expected).not.toContain(38570);
@@ -742,7 +551,7 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   it(
     "C-48: a no-op delta's tree.ascendancyPointsUsed equals PassiveSpec:CountAllocNodes() on golden (6)",
     async () => {
-      const counted = await luaQuery<number>(`local _, asc = build.spec:CountAllocNodes() return asc`);
+      const counted = (await tree<{ used: number }>('ascendancy_points')).used;
       expect(counted).toBe(6);
       const reply = await run('mutate', (client) => client.updateTreeDelta({ addNodes: [], removeNodes: [] }));
       expect(reply.tree.ascendancyPointsUsed).toBe(counted);
@@ -791,55 +600,6 @@ function splitPersonality(variant: string): string {
   return ['Rarity: UNIQUE', 'Split Personality', ...lines.slice(0, at), `Selected Variant: ${index}`, ...lines.slice(at)].join('\n');
 }
 
-/**
- * For a Sorceress: her start, the Warrior's start and its exits, the jewel socket nearest her start, and the notable
- * nearest the Warrior's start (main-tree steps that never pass a start), with its distance from each.
- */
-const SPLIT_LAYOUT = String.raw`
-  local spec = build.spec
-  local function isMain(n) return not n.ascendancyName and n.type ~= 'ClassStart' and n.type ~= 'AscendClassStart' end
-  local function bfs(seeds)
-    local dist, queue, head = {}, {}, 1
-    for _, id in ipairs(seeds) do dist[id] = 0; queue[#queue + 1] = spec.nodes[id] end
-    while head <= #queue do
-      local n = queue[head]; head = head + 1
-      for _, o in ipairs(n.linked or {}) do
-        if dist[o.id] == nil and isMain(o) then dist[o.id] = dist[n.id] + 1; queue[#queue + 1] = o end
-      end
-    end
-    return dist
-  end
-  local mine = spec.curClass.startNodeId
-  local warrior = spec.tree.classStartNodeNameMap['Warrior']
-  local fromMine, fromWarrior = bfs({ mine }), bfs({ warrior })
-  local socket, target
-  for id, n in pairs(spec.nodes) do
-    if n.type == 'Socket' and fromMine[id] and (not socket or fromMine[id] < fromMine[socket] or (fromMine[id] == fromMine[socket] and id < socket)) then socket = id end
-    if n.type == 'Notable' and fromWarrior[id] and (not target or fromWarrior[id] < fromWarrior[target] or (fromWarrior[id] == fromWarrior[target] and id < target)) then target = id end
-  end
-  local exits = {}
-  for _, o in ipairs(spec.nodes[warrior].linked) do if isMain(o) then exits[#exits + 1] = o.id end end
-  table.sort(exits)
-  return { mine = mine, warrior = warrior, exits = exits, socket = socket, target = target, targetName = spec.nodes[target].dn,
-    targetFromWarrior = fromWarrior[target] }
-`;
-
-/** The distance of `target` from the allocated tree, in main-tree steps that never pass a start. */
-const FROM_ALLOCATED = (target: number) => String.raw`
-  local spec = build.spec
-  local dist, queue, head = {}, {}, 1
-  for id, n in pairs(spec.allocNodes) do if not n.ascendancyName then dist[id] = 0; queue[#queue + 1] = n end end
-  while head <= #queue do
-    local n = queue[head]; head = head + 1
-    for _, o in ipairs(n.linked or {}) do
-      if dist[o.id] == nil and not o.ascendancyName and o.type ~= 'ClassStart' and o.type ~= 'AscendClassStart' then
-        dist[o.id] = dist[n.id] + 1; queue[#queue + 1] = o
-      end
-    end
-  end
-  return dist[${target}]
-`;
-
 engineDescribe("AC-K80 (D-463): the path tools leave the start a socketed Split Personality opens", () => {
   let f: SessionFixture;
 
@@ -850,14 +610,11 @@ engineDescribe("AC-K80 (D-463): the path tools leave the start a socketed Split 
     await f?.close();
   });
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:split-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function tree<T>(query: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:split-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, 'tree', query, args));
     return value;
   }
-  const allocated = async () => sorted(await luaQuery<number[]>('local ids = {} for id in pairs(build.spec.allocNodes) do ids[#ids + 1] = id end return ids'));
+  const allocated = async () => sorted(await tree<number[]>('allocated_ids'));
   function pathOf(text: string): { ids: number[]; cost: number } {
     const cost = Number(/^Total Cost: (\d+) passive points$/m.exec(text)![1]);
     const ids = [...text.matchAll(/^(?:  \d+\. |→ TARGET: ).*\[(\d+)\]$/gm)].map((m) => Number(m[1]));
@@ -868,14 +625,14 @@ engineDescribe("AC-K80 (D-463): the path tools leave the start a socketed Split 
     'AC-K80: find_path_to_node, get_nearby_nodes and update_tree_delta leave the Warrior start a Warrior Split Personality opens, for a node nearer it than any other open start; only while its socket is reached without that start',
     async () => {
       expect((await f.call('lua_new_build', { class_name: 'Sorceress' })).isError).toBe(false);
-      const l = await luaQuery<{ mine: number; warrior: number; exits: number[]; socket: number; target: number; targetName: string; targetFromWarrior: number }>(SPLIT_LAYOUT);
+      const l = await tree<{ mine: number; warrior: number; exits: number[]; socket: number; target: number; targetName: string; targetFromWarrior: number }>('jewel_start_layout', { className: 'Warrior' });
       expect(l.warrior).not.toBe(l.mine);
       // The socket nearest the Sorceress start, allocated with its path from her start.
       const pathed = await f.call('update_tree_delta', { add_nodes: [String(l.socket)] });
       expect(pathed.isError).toBe(false);
       expect(await allocated()).toContain(l.socket);
       // The target is nearer the Warrior start than any open start of this tree.
-      const fromTree = await luaQuery<number>(FROM_ALLOCATED(l.target));
+      const fromTree = await tree<number>('distance_from_allocated', { id: l.target });
       expect(l.targetFromWarrior).toBeLessThan(fromTree);
 
       // No jewel: the path runs from the Sorceress tree.
@@ -904,14 +661,9 @@ engineDescribe("AC-K80 (D-463): the path tools leave the start a socketed Split 
 
       // The rule: only while the socket is reached from the class start without the jewel's start. With her path to
       // the socket cut (a path node tagged to weapon set 1, which an untagged socket can't path through), it closes.
-      const cut = await luaQuery<number>(String.raw`
-        local spec = build.spec
-        local socket = spec.nodes[${l.socket}]
-        for _, o in ipairs(socket.linked) do
-          if o.alloc and o.type ~= 'Socket' then o.allocMode = 1 return o.id end
-        end`);
+      const cut = await tree<number>('tag_socket_neighbour', { socket: l.socket });
       const closed = await f.call('find_path_to_node', { target_node_id: String(l.target) });
-      await luaQuery(`build.spec.nodes[${cut}].allocMode = 0 return true`);
+      await tree('set_alloc_mode', { id: cut, mode: 0 });
       expect(closed.text).not.toContain('Open start from a jewel');
       expect(l.exits).not.toContain(pathOf(closed.text).ids[0]);
 
@@ -930,12 +682,12 @@ engineDescribe("AC-K80 (D-463): the path tools leave the start a socketed Split 
 
   it('AC-K80: a variant naming the class\'s own start opens nothing new: the path tools name no jewel start', async () => {
     expect((await f.call('lua_new_build', { class_name: 'Sorceress' })).isError).toBe(false);
-    const l = await luaQuery<{ socket: number; target: number }>(SPLIT_LAYOUT);
+    const l = await tree<{ socket: number; target: number }>('jewel_start_layout', { className: 'Warrior' });
     expect((await f.call('update_tree_delta', { add_nodes: [String(l.socket)] })).isError).toBe(false);
     const socketed = await f.call('add_item', { item_text: splitPersonality('Sorceress'), slot_name: `Jewel ${l.socket}` });
     expect(socketed.isError).toBe(false);
-    const tree = await luaQuery<{ jewelStarts: unknown }>('return BuildOps and BuildOps.get_tree() or require("API.BuildOps").get_tree()');
-    expect(tree.jewelStarts).toEqual([]);
+    const { value: shown } = await f.session.run({ tool: 'test:split-tree', kind: 'read' }, (ctx) => ctx.client.getTree());
+    expect(shown.jewelStarts).toEqual([]);
     const out = await f.call('find_path_to_node', { target_node_id: String(l.target) });
     expect(out.isError).toBe(false);
     expect(out.text).not.toContain('Open start from a jewel');

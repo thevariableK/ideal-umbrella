@@ -2,7 +2,7 @@
  * WU-110 (amendment 11 §7, D-439; C-55): node power's swap search frees several branches together, the rebuild pass,
  * `free`, and the max-hit guard, in process and engine-required. AC-P79's search bullets and its NFR.
  *
- * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private builds, state
+ * The real server runs in process (`startSessionFixture`, test actions on for TestOps queries) over private builds, state
  * and guides folders. The fixtures are the repository's own, written from the pinned game data:
  * - the branches tree: the committed `fifteen-stage` plan's stage 13 (a Warrior / Titan, as `nodePower.test.ts` makes
  *   it the rung `m`), with the first node of the trail to Fleshcrafting (21164, the tree's only Energy Shield gain near
@@ -14,7 +14,7 @@
  * - the three-rung build (`fifteen-stage` stages 13 to 15 as m, b and n), AC-P73's, for the NFR.
  * WU-127 (D-467): the rungs carry custom modifiers meeting their Dexterity requirement, with room in Intelligence, which
  * node power's attribute guard keeps (V1's `attributes` would refuse them otherwise).
- * Every expected value comes from PoB itself (its own depends and paths, Lua queries of the specs, `calc_with`, the
+ * Every expected value comes from PoB itself (its own depends and paths, TestOps queries of the specs, `calc_with`, the
  * compile record of the tree with the move applied), never from the tool's own output.
  *
  * - AC-P79 (1): the swap search frees the three branches together and finds the 5-point path; `bestSwap.branches`
@@ -33,7 +33,8 @@ import { performance } from 'perf_hooks';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
-import type { NodePowerParams, NodePowerResult } from '../../src/engine/schemas';
+import type { NodePowerParams, NodePowerResult, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 import type { CompileRecord } from '../../src/plan/record';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -117,11 +118,8 @@ const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b);
 engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees named nodes and guards the max hit (D-439; AC-P79)', () => {
   let f: SessionFixture;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:node-power-search-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function testOps<T>(op: TestOpName, query: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:node-power-search-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, query, args));
     return value;
   }
 
@@ -151,17 +149,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
 
   /** A loadout's allocated node ids and PoB's depends of each (node.depends: the nodes its removal disconnects). */
   async function specFacts(loadout: string): Promise<{ alloc: number[]; depends: Record<string, number[]> }> {
-    return lua(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      local spec = build.treeTab.specList[l.specId]
-      local out = { alloc = {}, depends = {} }
-      for id, n in pairs(spec.allocNodes) do
-        out.alloc[#out.alloc + 1] = id
-        local d = {}
-        for _, x in ipairs(n.depends or {}) do d[#d + 1] = x.id end
-        out.depends[tostring(id)] = d
-      end
-      return out`);
+    return testOps('tree', 'spec_facts', { loadout });
   }
 
   /**
@@ -169,26 +157,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
    * (PassiveSpec:ImportFromNodeList on a copy, which recomputes every path).
    */
   async function pathWithout(loadout: string, remove: number[], target: number): Promise<number[]> {
-    return lua(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      local spec = build.treeTab.specList[l.specId]
-      local gone = {}
-      for _, id in ipairs({ ${remove.join(', ')} }) do gone[id] = true end
-      local keep, tags = {}, {}
-      for id, n in pairs(spec.allocNodes) do
-        if not gone[id] then
-          keep[#keep + 1] = id
-          if (n.allocMode or 0) ~= 0 then tags[id] = n.allocMode end
-        end
-      end
-      local copy = new('PassiveSpec', build, spec.treeVersion)
-      copy.jewels = copyTable(spec.jewels or {})
-      copy:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, keep, tags,
-        copyTable(spec.hashOverrides or {}, true), {})
-      local out = {}
-      local p = copy.nodes[${target}].path or {}
-      for i = #p, 1, -1 do out[#out + 1] = p[i].id end
-      return out`);
+    return (await testOps<{ path: number[] }>('tree', 'scratch_spec', { loadout, remove, tags: true, overrides: true, pathTo: target })).path;
   }
 
   /** A stage's tree with a move applied: the removed nodes and their choices out, the added nodes and choices in. */
@@ -367,12 +336,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
         const m = threeRungPlan().stages.find((st: Json) => st.id === 'm');
         const sockets = sorted((m.items.treeJewels as Json[]).map((j) => j.node as number));
         expect(sockets.length).toBeGreaterThan(0);
-        const held = await lua<number[]>(`
-          local l = build:GetLoadoutByName(${JSON.stringify(M)})
-          local spec = build.treeTab.specList[l.specId]
-          local out = {}
-          for id, item in pairs(spec.jewels or {}) do if item ~= 0 and spec.allocNodes[id] then out[#out + 1] = id end end
-          return out`);
+        const held = await testOps<number[]>('tree', 'jewelled_sockets', { loadout: M });
         expect(sorted(held)).toEqual(sockets);
 
         const listed = await power({ loadout: M, limit: 1000 });
@@ -382,21 +346,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
 
         // free refuses a socketed socket, and a node whose removal disconnects one (the untagged main-tree node with the
         // fewest dependants that include a socket, by PoB's depends), naming it.
-        const parent = await lua<number>(`
-          local l = build:GetLoadoutByName(${JSON.stringify(M)})
-          local spec = build.treeTab.specList[l.specId]
-          local sockets = {}
-          for _, id in ipairs({ ${sockets.join(', ')} }) do sockets[id] = true end
-          local best, size
-          for id, n in pairs(spec.allocNodes) do
-            if not sockets[id] and not n.ascendancyName and n.type ~= 'ClassStart' and n.type ~= 'AscendClassStart' and (n.allocMode or 0) == 0 then
-              local holds = false
-              for _, d in ipairs(n.depends or {}) do if sockets[d.id] then holds = true end end
-              local k = #(n.depends or {})
-              if holds and (not best or k < size or (k == size and id < best)) then best, size = id, k end
-            end
-          end
-          return best`);
+        const parent = await testOps<number>('tree', 'socket_holder', { loadout: M, sockets });
         expect(typeof parent).toBe('number');
         const named = await f.call('get_node_power', { loadout: M, free: [sockets[0]], limit: 0 });
         expect(named.isError).toBe(true);
@@ -426,12 +376,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
         expect(JSON.stringify(plan.stages[0].items.treeJewels)).toBe(jewelsBefore);
         const rebuilt = await compile('np-jewels-rebuilt', plan);
         expect(rebuilt.record.stages.m).toBeDefined();
-        const after = await lua<number[]>(`
-          local l = build:GetLoadoutByName(${JSON.stringify(M)})
-          local spec = build.treeTab.specList[l.specId]
-          local out = {}
-          for id, item in pairs(spec.jewels or {}) do if item ~= 0 and spec.allocNodes[id] then out[#out + 1] = id end end
-          return out`);
+        const after = await testOps<number[]>('tree', 'jewelled_sockets', { loadout: M });
         expect(sorted(after)).toEqual(sockets);
         const tree = await specFacts(M);
         for (const id of [...ids(s.added)]) expect({ id, held: tree.alloc.includes(id) }).toEqual({ id, held: true });
@@ -450,12 +395,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
       'AC-P79 (4): a swap that lowers the lowest per-type maximum hit taken by more than 2% is refused, and passes with max_loss {maxHit: 10}',
       async () => {
         // Keep everything but node 32976: the only swap removes it.
-        const facts = await lua<{ alloc: number[]; depends: number[] }>(`
-          local spec = build.spec
-          local out = { alloc = {}, depends = {} }
-          for id in pairs(spec.allocNodes) do out.alloc[#out.alloc + 1] = id end
-          for _, d in ipairs(spec.nodes[32976].depends or {}) do out.depends[#out.depends + 1] = d.id end
-          return out`);
+        const facts = await testOps<{ alloc: number[]; depends: number[] }>('tree', 'depends_of', { id: 32976 });
         expect(facts.depends).toEqual([32976]);
         const keep = facts.alloc.filter((id) => id !== 32976);
         const lowest = (o: Record<string, number>) =>

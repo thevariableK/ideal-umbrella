@@ -18,6 +18,7 @@ import {
   type SessionFixture,
 } from '../helpers/engineSession';
 import { canonicalExportAcrossReload } from '../helpers/reloadCanonical';
+import { testOp } from '../helpers/testOps';
 import type { EngineEvent } from '../../src/engine/session';
 
 const T = 180000;
@@ -86,11 +87,11 @@ engineDescribe('AC-E17: a killed engine is restored from the snapshot (I-2c)', (
     const levelState = async () =>
       (
         await f.session.run({ tool: 'test:level-state', kind: 'read' }, async (ctx) =>
-          (await ctx.client.request('__test_eval', { code: 'return { level = build.characterLevel, auto = build.characterLevelAutoMode }' })).result,
+          testOp(ctx.client, 'build', 'level_state'),
         )
       ).value as { level: number; auto: boolean };
     const removed = await f.session.run({ tool: 'test:remove-leaves', kind: 'mutate' }, async (ctx) => {
-      const leaves = (await ctx.client.request('__test_eval', { code: PICK_LEAVES(5) })).result as number[];
+      const leaves = await testOp<number[]>(ctx.client, 'tree', 'leaf_nodes', { n: 5 });
       await ctx.client.request('update_tree_delta', { removeNodes: leaves });
       return leaves;
     });
@@ -100,36 +101,18 @@ engineDescribe('AC-E17: a killed engine is restored from the snapshot (I-2c)', (
 
     await killEngine(f.session);
     const after = await f.session.run({ tool: 'test:after-kill', kind: 'read' }, async (ctx) =>
-      (await ctx.client.request('__test_eval', { code: 'return { level = build.characterLevel, auto = build.characterLevelAutoMode }' })).result,
+      testOp(ctx.client, 'build', 'level_state'),
     );
     expect(after.notices.join('\n')).toContain('restored the build to its state after `test:remove-leaves`');
     expect(after.value).toEqual(before);
 
     // The case is real: PoB's own refresh would move the level.
     const raw = await f.session.run({ tool: 'test:refresh', kind: 'read' }, async (ctx) =>
-      (await ctx.client.request('__test_eval', { code: 'build:RefreshStatList() return build.characterLevel' })).result,
+      (await testOp<{ level: number }>(ctx.client, 'build', 'level_state', { refresh: true })).level,
     );
     expect(raw.value).not.toBe(before.level);
   }, T);
 });
-
-/** Up to `n` allocated non-ascendancy leaf nodes (one allocated neighbour), lowest ids first. */
-const PICK_LEAVES = (n: number) => `
-local spec = build.spec
-local ids = {}
-for id, node in pairs(spec.allocNodes) do
-  if not node.ascendancyName and node.type ~= 'ClassStart' then
-    local linked = 0
-    for _, other in ipairs(node.linked or {}) do
-      if spec.allocNodes[other.id] then linked = linked + 1 end
-    end
-    if linked == 1 then ids[#ids + 1] = id end
-  end
-end
-table.sort(ids)
-local out = {}
-for i = 1, math.min(${n}, #ids) do out[i] = ids[i] end
-return out`;
 
 engineDescribe('AC-E18: an engine death during a call (through session.run)', () => {
   let f: SessionFixture;
@@ -341,12 +324,7 @@ engineDescribe('AC-E58: no restorable snapshot (D-8)', () => {
   it('AC-E58: a failed snapshot, then a crash → read calls are isError; a following lua_load_build succeeds', async () => {
     expect((await f.call('lua_load_build', { build_name: 'grenadator.xml' })).isError).toBe(false);
     // Break build:SaveDB for exactly one call (the next snapshot export).
-    const code = [
-      "local own = rawget(build, 'SaveDB')",
-      "build.SaveDB = function() build.SaveDB = own; error('SaveDB broken for one call (AC-E58)') end",
-      'return true',
-    ].join('\n');
-    await f.session.run({ tool: 'test:break-savedb', kind: 'read' }, (ctx) => ctx.client.request('__test_eval', { code }));
+    await f.session.run({ tool: 'test:break-savedb', kind: 'read' }, (ctx) => testOp(ctx.client, 'build', 'break_save_db'));
 
     const mutated = await f.call('set_character_level', { level: 55 });
     expect(mutated.isError).toBe(false);

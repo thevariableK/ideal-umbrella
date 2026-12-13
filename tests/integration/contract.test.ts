@@ -1000,8 +1000,9 @@ engineDescribe('AC-K38 (contract part): update_tree_delta carries its reply fiel
     await engine?.close();
   });
 
-  const lua = async <T>(code: string): Promise<T> => {
-    const reply = await engine.request('__test_eval', { code }, { timeoutMs: 120_000 });
+  /** A TestOps `tree` query (D-534). */
+  const tree = async <T>(query: string, args: Json = {}): Promise<T> => {
+    const reply = await engine.request('__test_ops', { op: 'tree', query, args }, { timeoutMs: 120_000 });
     expect(reply.ok).toBe(true);
     return reply.result as T;
   };
@@ -1010,15 +1011,7 @@ engineDescribe('AC-K38 (contract part): update_tree_delta carries its reply fiel
     'AC-K38: on a new Warrior/Titan build, update_tree_delta with the 8 Titan notables replies with autoPathedNodes and their autoPathedNames (D-460), skippedAscendancyNodes and tree.ascendancyPointsUsed equal to the Lua count',
     async () => {
       expect(await engine.request('new_build', { className: 'Warrior', ascendancy: 'Titan' }, { timeoutMs: 120_000 })).toMatchObject({ ok: true });
-      const notables = await lua<number[]>(`
-        local rows = {}
-        for id, node in pairs(build.spec.nodes) do
-          if node.ascendancyName == 'Titan' and node.type == 'Notable' then rows[#rows + 1] = { id = id, name = node.dn } end
-        end
-        table.sort(rows, function(a, b) return a.name < b.name end)
-        local ids = {}
-        for _, row in ipairs(rows) do ids[#ids + 1] = row.id end
-        return ids`);
+      const notables = (await tree<Array<{ id: number }>>('ascendancy_notables', { ascendancy: 'Titan' })).map((row) => row.id);
       expect(notables).toHaveLength(8);
 
       const reply = await engine.request('update_tree_delta', { addNodes: notables }, { timeoutMs: 120_000 });
@@ -1028,20 +1021,12 @@ engineDescribe('AC-K38 (contract part): update_tree_delta carries its reply fiel
       expect(Array.isArray(reply.autoPathedNodes)).toBe(true);
       expect(reply.autoPathedNodes.length).toBeGreaterThan(0);
       // D-460 (B8): each auto-pathed node's name, as PoB holds it, in the same order.
-      const names = await lua<string[]>(`
-        local out = {}
-        for i, id in ipairs({ ${(reply.autoPathedNodes as number[]).join(', ')} }) do out[i] = build.spec.nodes[id].dn end
-        return out`);
+      const names = (await tree<Array<{ dn: string }>>('node_fields', { ids: reply.autoPathedNodes, fields: ['dn'] })).map((n) => n.dn);
       expect(reply.autoPathedNames).toEqual(names);
       expect(Array.isArray(reply.skippedAscendancyNodes)).toBe(true);
       expect(reply.skippedAscendancyNodes.length).toBeGreaterThan(0);
 
-      const count = await lua<number>(`
-        local n = 0
-        for _, node in pairs(build.spec.allocNodes) do
-          if node.ascendancyName == 'Titan' and node.type ~= 'AscendClassStart' then n = n + 1 end
-        end
-        return n`);
+      const count = (await tree<number[]>('allocated_ascendancy', { ascendancy: 'Titan' })).length;
       expect(reply.tree.ascendancyPointsUsed).toBe(count);
       // The notables cost more than 8 points together, so the budget is filled exactly.
       expect(count).toBe(8);

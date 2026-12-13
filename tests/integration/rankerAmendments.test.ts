@@ -7,11 +7,11 @@
  * - `suggest_supports`' pool and its null measurements are `list_support_candidates` (measured), called
  *   through the session; its possibly unmodelled gems are `check_model_coverage {gems:[name]}`, one call
  *   per pool candidate;
- * - `get_passive_upgrades`' measured pool is rebuilt by a Lua query (`__test_eval`) the way node power's pass
+ * - `get_passive_upgrades`' measured pool is rebuilt by a TestOps query (`tree.main_pool`) the way node power's pass
  *   takes it (D-417, WU-92): every unallocated main-tree Normal, Notable or Keystone node with modifiers within 6
- *   points of the tree; its null measurements are PoB's calculator over each path (Lua query); its lines'
+ *   points of the tree; its null measurements are PoB's calculator over each path (`tree.path_measures`); its lines'
  *   statuses are `check_model_coverage {nodes:[…]}` over the pool, read per node section;
- * - ascendancy membership, allocation and `pathDist` are Lua queries of `build.spec.nodes`.
+ * - ascendancy membership, allocation and `pathDist` are TestOps queries of PoB's nodes (`tree.node_facts`).
  * AC-E32 and AC-E39 run unchanged in `engineTree.test.ts` and `engineItemsSkills.test.ts`; AC-B3's read
  * check of the `include_ascendancy` sample runs in `engineKinds.test.ts`.
  */
@@ -22,7 +22,8 @@ import { engineDescribe } from '../helpers/engine';
 import { GOLDEN_XML, startSessionFixture, writeBuild, type SessionFixture } from '../helpers/engineSession';
 import type { EngineKind } from '../../src/engine/session';
 import type { PoBLuaApiClient } from '../../src/pobLuaBridge';
-import type { SupportCandidatesResult } from '../../src/engine/schemas';
+import type { SupportCandidatesResult, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 300_000;
 const CANT_MEASURE = "## What PoB can't fully measure";
@@ -84,8 +85,8 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
     return value;
   }
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    return run('read', async (client) => (await client.request('__test_eval', { code })).result as T);
+  async function testOps<T>(op: TestOpName, query: string, args: Record<string, unknown> = {}): Promise<T> {
+    return run('read', (client) => testOp<T>(client, op, query, args));
   }
 
   async function okTool(tool: string, args: Record<string, unknown>): Promise<string> {
@@ -103,34 +104,18 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
   /** PoB's own view of nodes: ascendancy, allocation and path cost. */
   async function nodeFacts(ids: number[]): Promise<Record<string, { asc: string | false; alloc: boolean; dist: number | false; name: string }>> {
     if (ids.length === 0) return {};
-    return luaQuery(`
-      local out = {}
-      for _, id in ipairs({ ${ids.join(', ')} }) do
-        local node = build.spec.nodes[id]
-        out[tostring(id)] = {
-          asc = node.ascendancyName or false,
-          alloc = build.spec.allocNodes[id] ~= nil,
-          dist = (type(node.path) == 'table' and #node.path > 0 and (node.pathDist or 1000) < 1000) and node.pathDist or false,
-          name = node.name,
-        }
-      end
-      return out`);
+    return testOps('tree', 'node_facts', { ids });
   }
 
   async function newTitan(): Promise<void> {
     await okTool('lua_new_build', { class_name: 'Warrior', ascendancy: 'Titan' });
-    const asc = await luaQuery<string>('return build.spec.curAscendClassName');
+    const asc = (await testOps<{ asc: string }>('tree', 'active_class')).asc;
     expect(asc).toBe('Titan');
   }
 
   /** The Titan notables' ids by name (8 at the pin). */
   async function titanNotables(): Promise<Record<string, number>> {
-    return luaQuery(`
-      local out = {}
-      for id, node in pairs(build.spec.nodes) do
-        if node.ascendancyName == 'Titan' and node.isNotable then out[node.name] = id end
-      end
-      return out`);
+    return testOps('tree', 'notable_ids', { ascendancy: 'Titan' });
   }
 
   /**
@@ -139,65 +124,22 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
    * hides, within 6 points of the tree (PoB's pathDist, as PowerBuilder reads it) and with PoB's path to it.
    */
   async function mainPool(): Promise<PoolNode[]> {
-    const nodes = await luaQuery<Array<{ id: number; name: string; path: number[]; lines: number }>>(`
-      local spec = build.spec
-      local granted = build.calcsTab.mainEnv.grantedPassives or {}
-      local types = { Normal = true, Notable = true, Keystone = true }
-      local out = {}
-      for id, node in pairs(spec.nodes) do
-        local hidden = false
-        for _, uid in ipairs(node.unlockConstraint and node.unlockConstraint.nodes or {}) do
-          local u = spec.nodes[uid]
-          if u and u.ascendancyName and not u.alloc then hidden = true end
-        end
-        local dist = node.pathDist or 1000
-        for _, leap in ipairs(node.intuitiveLeapLikesAffecting or {}) do
-          if leap.alloc then dist = math.max(math.min(leap.pathDist or 1000, dist), 1) end
-        end
-        if types[node.type] and not node.ascendancyName and not node.alloc and node.modKey ~= '' and not granted[id]
-            and not hidden and dist <= 6 and type(node.path) == 'table' and #node.path > 0 then
-          local path = {}
-          for i = #node.path, 1, -1 do path[#path + 1] = node.path[i].id end
-          out[#out + 1] = { id = id, name = node.name, path = path, lines = #(node.sd or {}) }
-        end
-      end
-      return out`);
+    const nodes = await testOps<Array<{ id: number; name: string; path: number[]; lines: number }>>('tree', 'main_pool');
     return arr(nodes).map((n) => ({ ...n, path: arr(n.path), ascendancy: false }));
   }
 
   /** The build's own ascendancy pool: every unallocated notable of its ascendancy that PoB has a path to. */
   async function ascendancyPool(): Promise<PoolNode[]> {
-    const nodes = await luaQuery<Array<{ id: number; name: string; path: number[]; lines: number }>>(`
-      local out = {}
-      local asc = build.spec.curAscendClassName
-      for id, node in pairs(build.spec.nodes) do
-        if node.ascendancyName == asc and node.isNotable and not build.spec.allocNodes[id]
-            and type(node.path) == 'table' and #node.path > 0 and (node.pathDist or 1000) < 1000 then
-          local path = {}
-          for _, p in ipairs(node.path) do path[#path + 1] = p.id end
-          out[#out + 1] = { id = id, name = node.name, path = path, lines = #(node.sd or {}) }
-        end
-      end
-      return out`);
+    const nodes = await testOps<Array<{ id: number; name: string; path: number[]; lines: number }>>('tree', 'ascendancy_pool');
     return arr(nodes).map((n) => ({ ...n, path: arr(n.path), ascendancy: true }));
   }
 
   /** The pool nodes whose path PoB's calculator gives no value for the focus's stat(s) (or fails on). */
   async function nullMeasured(pool: PoolNode[], focus: 'dps' | 'defence' | 'both'): Promise<Set<number>> {
     if (pool.length === 0) return new Set();
-    const values = await luaQuery<Array<{ id: number; ok: boolean; dps: boolean; ehp: boolean }>>(`
-      local calcFunc = build.calcsTab:GetMiscCalculator()
-      local out = {}
-      for _, c in ipairs({ ${pool.map((c) => `{ id = ${c.id}, path = { ${c.path.join(', ')} } }`).join(', ')} }) do
-        local add = {}
-        for _, id in ipairs(c.path) do add[build.spec.nodes[id]] = true end
-        -- Full DPS is off: the ranker reads CombinedDPS, TotalDPS, TotalEHP and Life only.
-        local ok, res = pcall(calcFunc, { addNodes = add }, false)
-        local num = function(k) return ok and type(res) == 'table' and type(res[k]) == 'number' end
-        out[#out + 1] = { id = c.id, ok = ok and type(res) == 'table',
-          dps = num('CombinedDPS') or num('TotalDPS'), ehp = num('TotalEHP') or num('Life') }
-      end
-      return out`);
+    const values = await testOps<Array<{ id: number; ok: boolean; dps: boolean; ehp: boolean }>>('tree', 'path_measures', {
+      candidates: pool.map((c) => ({ id: c.id, path: c.path })),
+    });
     return new Set(
       arr(values)
         .filter((v) => !v.ok || (focus !== 'defence' && !v.dps) || (focus !== 'dps' && !v.ehp))
@@ -284,7 +226,7 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
     it(
       'AC-K20: suggest_supports {group_index:11, count:3} ranks the pool\'s first 3 by delta descending (ties by name), and its can\'t-measure section names exactly, once each, the pool candidates with a null measurement or a line check_model_coverage {gems:[name]} marks possibly unmodelled',
       async () => {
-        const main = await luaQuery<number>('return build.mainSocketGroup');
+        const main = await testOps<number>('skills', 'main_socket_group');
         expect(main).toBe(11);
 
         const out = await okTool('suggest_supports', { group_index: 11, count: 3 });
@@ -389,16 +331,9 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
     it(
       'C-47 null measurements: a candidate whose calculation fails in PoB (a Lua hook on calcs.initEnv) is not ranked, and each ranker reports it in its can\'t-measure section with the error (get_passive_upgrades in its count of the rest, D-417); the call still succeeds',
       async () => {
-        const hook = (condition: string) =>
-          luaQuery(`
-            local calcs = build.calcsTab.calcs
-            _G.__wu34_initEnv = _G.__wu34_initEnv or calcs.initEnv
-            calcs.initEnv = function(b, mode, override, ...)
-              if mode == 'CALCULATOR' and (${condition}) then error('wu34 forced failure') end
-              return _G.__wu34_initEnv(b, mode, override, ...)
-            end
-            return true`);
-        const unhook = () => luaQuery('build.calcsTab.calcs.initEnv = _G.__wu34_initEnv or build.calcsTab.calcs.initEnv; return true');
+        // A Lua hook on PoB's calcs.initEnv (TestOps build.fail_calculator) fails the calculator on a condition.
+        const hook = (condition: Record<string, unknown>) => testOps('build', 'fail_calculator', condition);
+        const unhook = () => testOps('build', 'restore_calculator');
 
         // get_passive_upgrades: the top-ranked notable's path fails to calculate.
         const before = await okTool('get_passive_upgrades', { focus: 'both', max_results: 3 });
@@ -406,7 +341,7 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
         expect(top).toBeDefined();
         let passives: string;
         try {
-          await hook(`override and override.addNodes and override.addNodes[build.spec.nodes[${top.id}]]`);
+          await hook({ node: top.id });
           passives = await okTool('get_passive_upgrades', { focus: 'both', max_results: 3 });
         } finally {
           await unhook();
@@ -422,10 +357,10 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
         // suggest_supports: the best candidate fails to calculate on group 11.
         const supportsBefore = await okTool('suggest_supports', { group_index: 11, count: 3 });
         const best = /^1\. \*\*(.+?)\*\* — /m.exec(supportsBefore)![1];
-        const length = await luaQuery<number>('return #build.skillsTab.socketGroupList[11].gemList');
+        const length = await testOps<number>('skills', 'group_gem_count', { group: 11 });
         let supports: string;
         try {
-          await hook(`#b.skillsTab.socketGroupList[11].gemList > ${length} and b.skillsTab.socketGroupList[11].gemList[${length + 1}].gemData.name == '${best.replace(/'/g, "\\'")}'`);
+          await hook({ group: 11, length, name: best });
           supports = await okTool('suggest_supports', { group_index: 11, count: 3 });
         } finally {
           await unhook();
@@ -441,13 +376,7 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
     it(
       'C-47 / D-227 on the golden build: include_ascendancy counts the ascendancy points used as PoB does (CountAllocNodes skips the start node and the chosen option of a multiple-choice notable), ranks only unallocated Gemling Legionnaire notables at their pathDist, and marks exactly those needing more than the points left; the main ranking is unchanged',
       async () => {
-        const pob = await luaQuery<{ asc: string; used: number; option: boolean }>(`
-          local _, ascUsed = build.spec:CountAllocNodes()
-          local option = false
-          for _, node in pairs(build.spec.allocNodes) do
-            if node.ascendancyName and node.isMultipleChoiceOption then option = true end
-          end
-          return { asc = build.spec.curAscendClassName, used = ascUsed, option = option }`);
+        const pob = await testOps<{ asc: string; used: number; option: boolean }>('tree', 'ascendancy_points');
         expect(pob.asc).toBe('Gemling Legionnaire');
         // The golden build has an implant option allocated, which costs no point.
         expect(pob.option).toBe(true);
@@ -565,19 +494,7 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
       'D-247: an unallocated multiple-choice ascendancy notable (Implanted Gems, no stat lines of its own) is in the can\'t-measure section as "its effect is the option chosen", naming the option nodes PoB links to it',
       async () => {
         await okTool('lua_new_build', { class_name: 'Mercenary', ascendancy: 'Gemling Legionnaire' });
-        const choices = await luaQuery<Array<{ id: number; name: string; lines: number; options: Array<{ id: number; name: string }> }>>(`
-          local out = {}
-          local asc = build.spec.curAscendClassName
-          for id, node in pairs(build.spec.nodes) do
-            if node.ascendancyName == asc and node.isNotable and node.isMultipleChoice and not build.spec.allocNodes[id] then
-              local options = {}
-              for _, other in ipairs(node.linked or {}) do
-                if other.isMultipleChoiceOption then options[#options + 1] = { id = other.id, name = other.name } end
-              end
-              out[#out + 1] = { id = id, name = node.name, lines = #(node.sd or {}), options = options }
-            end
-          end
-          return out`);
+        const choices = await testOps<Array<{ id: number; name: string; lines: number; options: Array<{ id: number; name: string }> }>>('tree', 'multiple_choice_notables');
         const implanted = arr(choices).find((c) => c.name === 'Implanted Gems');
         expect(implanted).toBeDefined();
         expect(implanted!.lines).toBe(0);
@@ -644,26 +561,14 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
         await newTitan();
         const notables = await titanNotables();
         const picked = ['Stone Skin', 'Mysterious Lineage', 'Colossal Capacity'].map((n) => notables[n]);
-        const paths = await luaQuery<Record<string, number[]>>(`
-          local out = {}
-          for _, id in ipairs({ ${picked.join(', ')} }) do
-            local ids = {}
-            for _, n in ipairs(build.spec.nodes[id].path) do ids[#ids + 1] = n.id end
-            out[tostring(id)] = ids
-          end
-          return out`);
+        const paths = await testOps<Record<string, number[]>>('tree', 'node_paths', { ids: picked });
         for (const id of picked) expect([id, arr(paths[String(id)]).length]).toEqual([id, 2]);
 
         const tree = await run('read', (client) => client.getTree());
         const nodes = [...new Set([...arr(tree.nodes), ...picked.flatMap((id) => arr(paths[String(id)]))])];
         await okTool('lua_set_tree', { nodes: nodes.map(String) });
-        const used = await luaQuery<{ nodes: number; pob: number }>(`
-          local n = 0
-          for id, node in pairs(build.spec.allocNodes) do
-            if node.ascendancyName and node.type ~= 'AscendClassStart' then n = n + 1 end
-          end
-          local _, ascUsed = build.spec:CountAllocNodes()
-          return { nodes = n, pob = ascUsed }`);
+        const points = await testOps<{ nodes: number; used: number }>('tree', 'ascendancy_points');
+        const used = { nodes: points.nodes, pob: points.used };
         expect(used).toEqual({ nodes: 6, pob: 6 });
 
         const out = await okTool('get_passive_upgrades', { focus: 'defence', include_ascendancy: true });

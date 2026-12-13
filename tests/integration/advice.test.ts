@@ -15,6 +15,7 @@ import path from 'path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startLuaLineClient, type Json, type LuaLineClient } from '../helpers/luaLineClient';
+import { testOp } from '../helpers/testOps';
 import {
   CALL_TIMEOUT_MS,
   GOLDEN_XML,
@@ -33,25 +34,6 @@ const AUTO_LEVEL_XML = GOLDEN_XML.replace('characterLevelAutoMode="false"', 'cha
 const ENGINE_TIMEOUT = 240_000;
 const T = CALL_TIMEOUT_MS + 60_000;
 
-/** Up to `n` allocated non-ascendancy leaf nodes (one allocated neighbour), lowest ids first. */
-const PICK_LEAVES = (n: number) => `
-local spec = build.spec
-local ids = {}
-for id, node in pairs(spec.allocNodes) do
-  if not node.ascendancyName and node.type ~= 'ClassStart' then
-    local linked = 0
-    for _, other in ipairs(node.linked or {}) do
-      if spec.allocNodes[other.id] then linked = linked + 1 end
-    end
-    if linked == 1 then ids[#ids + 1] = id end
-  end
-end
-table.sort(ids)
-local out = {}
-for i = 1, math.min(${n}, #ids) do out[i] = ids[i] end
-return out`;
-
-const LEVEL_STATE = 'return { level = build.characterLevel, auto = build.characterLevelAutoMode }';
 
 engineDescribe('AC-A1 (WU-18, D-30): get_warnings reads PoB\'s warnings without moving the level', () => {
   let engine: LuaLineClient;
@@ -60,7 +42,7 @@ engineDescribe('AC-A1 (WU-18, D-30): get_warnings reads PoB\'s warnings without 
     if (reply.ok !== true) throw new Error(`${action} failed: ${JSON.stringify(reply).slice(0, 500)}`);
     return reply;
   };
-  const levelState = async (): Promise<{ level: number; auto: boolean }> => (await call('__test_eval', { code: LEVEL_STATE })).result;
+  const levelState = async (): Promise<{ level: number; auto: boolean }> => testOp(engine, 'build', 'level_state');
 
   beforeAll(async () => {
     engine = await startLuaLineClient({ testActions: true });
@@ -91,7 +73,7 @@ engineDescribe('AC-A1 (WU-18, D-30): get_warnings reads PoB\'s warnings without 
     const before = await levelState();
     expect(before.auto).toBe(true);
 
-    const leaves = (await call('__test_eval', { code: PICK_LEAVES(5) })).result as number[];
+    const leaves = await testOp<number[]>(engine, 'tree', 'leaf_nodes', { n: 5 });
     expect(leaves).toHaveLength(5);
     await call('update_tree_delta', { removeNodes: leaves });
     // update_tree_delta does not run RefreshStatList: the level is still the one PoB estimated at load.
@@ -103,14 +85,14 @@ engineDescribe('AC-A1 (WU-18, D-30): get_warnings reads PoB\'s warnings without 
     expect(await levelState()).toEqual(before);
 
     // The case is real: PoB's own refresh (what get_warnings runs) would have moved the level.
-    const raw = (await call('__test_eval', { code: `build:RefreshStatList() ${LEVEL_STATE}` })).result;
+    const raw = await testOp<{ level: number; auto: boolean }>(engine, 'build', 'level_state', { refresh: true });
     expect(raw.auto).toBe(true);
     expect(raw.level).not.toBe(before.level);
   }, ENGINE_TIMEOUT);
 
   it('AC-A3 (C-2 keepLevel): reloading the export of an auto-level build with a stale level moves the level, unless keepLevel puts it back', async () => {
     await call('load_build_xml', { xml: AUTO_LEVEL_XML, name: 'Grenadator (auto level)' });
-    const leaves = (await call('__test_eval', { code: PICK_LEAVES(5) })).result as number[];
+    const leaves = await testOp<number[]>(engine, 'tree', 'leaf_nodes', { n: 5 });
     expect(leaves).toHaveLength(5);
     await call('update_tree_delta', { removeNodes: leaves });
     const before = await levelState();
@@ -300,9 +282,9 @@ engineDescribe('AC-A3, AC-A4, AC-A5 (WU-18): the advice tools on the golden buil
 engineDescribe('AC-A3, AC-E51 (WU-18, FR-A1, D-30): another build_name never moves an auto-mode working build\'s level', () => {
   let f: SessionFixture;
 
-  async function luaQuery<T>(code: string): Promise<T> {
+  async function testOps<T>(op: 'build' | 'tree', query: string, args: Record<string, unknown> = {}): Promise<T> {
     const { value } = await f.session.run({ tool: 'test:advice', kind: 'read' }, async (ctx) => {
-      return (await ctx.client.request('__test_eval', { code })).result as T;
+      return testOp<T>(ctx.client, op, query, args);
     });
     return value;
   }
@@ -324,7 +306,7 @@ engineDescribe('AC-A3, AC-E51 (WU-18, FR-A1, D-30): another build_name never mov
     const load = await f.call('lua_load_build', { build_name: 'auto.xml' });
     expect(load.isError).toBe(false);
     // The state AC-A1 builds: auto level on, 5 leaves removed, the level left where PoB estimated it at load.
-    const leaves = await luaQuery<number[]>(PICK_LEAVES(5));
+    const leaves = await testOps<number[]>('tree', 'leaf_nodes', { n: 5 });
     expect(leaves).toHaveLength(5);
     const delta = await f.call('update_tree_delta', { remove_nodes: leaves.map(String) });
     expect(delta.isError).toBe(false);
@@ -332,7 +314,7 @@ engineDescribe('AC-A3, AC-E51 (WU-18, FR-A1, D-30): another build_name never mov
 
   for (const tool of ['analyze_defenses', 'validate_build'] as const) {
     it(`AC-A3: ${tool} {build_name:"other.xml"} leaves the level, its auto flag, the outputs, loaded, revision and the canonical export unchanged`, async () => {
-      const level = await luaQuery<{ level: number; auto: boolean }>(LEVEL_STATE);
+      const level = await testOps<{ level: number; auto: boolean }>('build', 'level_state');
       expect(level.auto).toBe(true);
       const xml = await exportXml();
       const stats = await statsNow();
@@ -343,7 +325,7 @@ engineDescribe('AC-A3, AC-E51 (WU-18, FR-A1, D-30): another build_name never mov
       expect(out.isError).toBe(false);
       expect(out.text).toContain('other.xml (level 80)');
 
-      expect(await luaQuery(LEVEL_STATE)).toEqual(level);
+      expect(await testOps('build', 'level_state')).toEqual(level);
       expect(await statsNow()).toEqual(stats);
       expect(f.session.revision).toBe(revision);
       expect(f.session.loaded).toEqual(loaded);
