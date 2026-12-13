@@ -7,7 +7,8 @@
  * - the tree distance: the pinned tree from the PoB data export (`tests/helpers/export.ts`, D-530; its `classesStart` names the starts), and
  *   `TreeService.findShortestPaths` with the start (or node) as the only allocated node, as C-43a defines it; "today's
  *   output" is the `search_nodes` action's reply rendered in the format the tool had before C-43a;
- * - gem levels: `__test_eval` reads `grantedEffect.levels[n]` and `data.costs` (PoB's resource strings and divisors);
+ * - gem levels: TestOps' `data.gem_levels` reads `grantedEffect.levels[n]` and `data.costs` (PoB's resource strings and
+ *   divisors);
  * - bases: `data.itemBases` (hidden bases left out, as `data.itemBaseLists` leaves them);
  * - config options: `Modules/ConfigOptions` as PoB loads it;
  * - constants: `data.gameConstants`, `data.characterConstants` and `data.monsterConstants`.
@@ -22,6 +23,7 @@ import { TreeService } from '../../src/services/treeService';
 import type { BuildService } from '../../src/services/buildService';
 import type { ActionReply, LookupHit } from '../../src/engine/schemas';
 import { renderHit } from '../../src/handlers/lookupHandlers';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const REPO = path.resolve(__dirname, '..', '..');
@@ -98,11 +100,9 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
   let treeVersion: string;
   let rawTree: { nodes: Record<string, { classesStart?: string[]; ascendancyName?: string; name?: string }> };
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:researcher-lookups-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  /** A TestOps query (the `data` op's game-data reads, and `tree.spec_tree_version`). */
+  async function query<T>(op: 'data' | 'tree', name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:researcher-lookups-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -122,7 +122,7 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     treeService = new TreeService({} as BuildService, exportPobData());
     // The engine's tree, read with no build loaded (the builds folder is empty, and nothing loads one): its new
     // build's tree version.
-    treeVersion = await luaQuery<string>('return build.spec.treeVersion');
+    treeVersion = await query<string>('tree', 'spec_tree_version');
     expect(f.session.loaded?.path ?? null).toBeNull();
     rawTree = exportTree(treeVersion);
   }, ENGINE_TIMEOUT);
@@ -261,28 +261,7 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
 
     /** Each named gem's levels 1..naturalMaxLevel as PoB holds them, PoB's data.costs, and the gem's kind. */
     async function pobLevels(name: string): Promise<{ support: boolean; maxLevel: number; levels: Level[]; costs: Array<{ resource: string; text: string; divisor: number }> }> {
-      return luaQuery(`
-        local gem
-        for _, g in pairs(data.gems) do
-          if g.name == ${JSON.stringify(name)} and g.grantedEffect and (not gem) then gem = g end
-        end
-        local ge = gem.grantedEffect
-        local levels = {}
-        for l = 1, gem.naturalMaxLevel do
-          local lv = ge.levels[l] or {}
-          local cost
-          if type(lv.cost) == 'table' then
-            cost = {}
-            for k, v in pairs(lv.cost) do cost[k] = v end
-          end
-          levels[l] = { cost = cost, spirit = lv.spiritReservationFlat, cooldown = lv.cooldown, storedUses = lv.storedUses,
-            manaMultiplier = lv.manaMultiplier, reservationMultiplier = lv.reservationMultiplier }
-        end
-        local costs = {}
-        for _, c in ipairs(data.costs) do
-          table.insert(costs, { resource = c.Resource, text = c.ResourceString, divisor = c.Divisor })
-        end
-        return { support = ge.support == true, maxLevel = gem.naturalMaxLevel, levels = levels, costs = costs }`);
+      return query('data', 'gem_levels', { name });
     }
 
     /** The level's row as C-37a words it, from PoB's raw values (a cost per PoB's tooltip: value ÷ divisor, 2 places). */
@@ -373,16 +352,7 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     }
 
     async function pobBases(type: string): Promise<PobBase[]> {
-      return luaQuery(`
-        local out = {}
-        for name, base in pairs(data.itemBases) do
-          if base.type == ${JSON.stringify(type)} and not base.hidden then
-            local req = base.req or {}
-            table.insert(out, { name = name, type = base.type, level = req.level or 0, str = req.str, dex = req.dex, int = req.int,
-              implicit = base.implicit, armour = base.armour })
-          end
-        end
-        return out`);
+      return query('data', 'item_bases_of_type', { type });
     }
 
     /** PoB's order for the bases: required level, highest first, then by name. */
@@ -455,15 +425,7 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     it(
       'AC-P75: an unknown slot fails and lists PoB\'s item types that have bases',
       async () => {
-        const types = await luaQuery<string[]>(`
-          local seen, out = {}, {}
-          for _, list in pairs(data.itemBaseLists) do
-            for _, entry in ipairs(list) do
-              if not seen[entry.base.type] then seen[entry.base.type] = true table.insert(out, entry.base.type) end
-            end
-          end
-          table.sort(out)
-          return out`);
+        const types = await query<string[]>('data', 'base_list_types');
         expect(types).toContain('Wand');
         const out = await f.call('lookup_game_data', { mode: 'base', slot: 'Nonsense' });
         expect(out.isError).toBe(true);
@@ -496,20 +458,7 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     };
     /** PoB's bases of the base lists (hidden ones left out, as the lookup lists them): socket limit and hands from tags. */
     const pobSocketBases = () =>
-      luaQuery<Array<{ name: string; type: string; socketLimit?: number; hands?: number }>>(`
-        local out, seen = {}, {}
-        for _, list in pairs(data.itemBaseLists) do
-          for _, entry in ipairs(list) do
-            local base = entry.base
-            if not seen[entry.name] then
-              seen[entry.name] = true
-              local tags = base.tags or {}
-              table.insert(out, { name = entry.name, type = base.type, socketLimit = base.socketLimit,
-                hands = tags.twohand and 2 or (tags.onehand and 1 or nil) })
-            end
-          end
-        end
-        return out`);
+      query<Array<{ name: string; type: string; socketLimit?: number; hands?: number }>>('data', 'base_list_sockets');
     const socketLineOf = (block: string) => block.split('\n').find((l) => l.startsWith('Sockets: '));
 
     it(
@@ -572,17 +521,7 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
 
   describe('C-37c: mode config, and get_config\'s labels', () => {
     async function pobOption(key: string): Promise<{ label: string; type: string; list?: Array<{ val: string; label: string }> }> {
-      return luaQuery(`
-        for _, o in ipairs(LoadModule('Modules/ConfigOptions')) do
-          if o.var == ${JSON.stringify(key)} then
-            local list
-            if o.list then
-              list = {}
-              for _, item in ipairs(o.list) do table.insert(list, { val = tostring(item.val), label = item.label }) end
-            end
-            return { label = o.label, type = o.type, list = list }
-          end
-        end`);
+      return query('data', 'config_option', { key });
     }
 
     it(
@@ -608,17 +547,11 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     it(
       'AC-P75: config mode prints the condition that shows an option and its tooltip\'s first line (bannerPlanted, enemyIsBoss)',
       async () => {
-        const banner = await luaQuery<{ ifSkill: string[] }>(`
-          for _, o in ipairs(LoadModule('Modules/ConfigOptions')) do
-            if o.var == 'bannerPlanted' then return { ifSkill = o.ifSkill } end
-          end`);
+        const banner = await query<{ ifSkill: string[] }>('data', 'config_option_fields', { key: 'bannerPlanted', fields: ['ifSkill'] });
         const text = await ok('lookup_game_data', { mode: 'config', query: 'bannerPlanted' });
         expect(blocks(text)[0].split('\n')).toContain(`Shown when: ifSkill ${banner.ifSkill.join(' or ')}`);
 
-        const boss = await luaQuery<{ tooltip: string }>(`
-          for _, o in ipairs(LoadModule('Modules/ConfigOptions')) do
-            if o.var == 'enemyIsBoss' then return { tooltip = o.tooltip } end
-          end`);
+        const boss = await query<{ tooltip: string }>('data', 'config_option_fields', { key: 'enemyIsBoss', fields: ['tooltip'] });
         const bossText = await ok('lookup_game_data', { mode: 'config', query: 'enemyIsBoss' });
         expect(blocks(bossText)[0].split('\n')).toContain(`Tooltip: ${stripEscapes(boss.tooltip).split('\n')[0].trim()}`);
       },
@@ -628,15 +561,7 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     it(
       'AC-P75 (C-37c): get_config prints each option\'s label after its value, `key: value — label`',
       async () => {
-        const labels = await luaQuery<Array<{ key: string; label?: string }>>(`
-          local out, seen = {}, {}
-          for _, o in ipairs(LoadModule('Modules/ConfigOptions')) do
-            if o.var and not seen[o.var] then
-              seen[o.var] = true
-              table.insert(out, { key = o.var, label = type(o.label) == 'string' and o.label or nil })
-            end
-          end
-          return out`);
+        const labels = await query<Array<{ key: string; label?: string }>>('data', 'config_option_labels');
         const text = await ok('get_config', {});
         // The option lines: every line under the section headers (some keys hold spaces, `questAct 1…`).
         const all = text.split('\n');
@@ -666,20 +591,13 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     it(
       'AC-P75: kind "constant" finds BaseMaximumRage with its value in data.gameConstants; constants rank after every other kind',
       async () => {
-        const value = await luaQuery<number>('return data.gameConstants.BaseMaximumRage');
+        const value = await query<number>('data', 'game_constant', { name: 'BaseMaximumRage' });
         expect(typeof value).toBe('number');
         const text = await ok('lookup_game_data', { mode: 'mechanic', query: 'BaseMaximumRage', kind: 'constant' });
         expect(text.split('\n')).toContain(`[constant] game: BaseMaximumRage = ${value}`);
 
         // Each table's matches, and the order: every constant hit after every other kind's.
-        const tables = await luaQuery<Array<{ table: string; name: string; value: number }>>(`
-          local out = {}
-          for tableName, key in pairs({ game = 'gameConstants', character = 'characterConstants', monster = 'monsterConstants' }) do
-            for name, v in pairs(data[key]) do
-              if tostring(name):lower():find('resist', 1, true) then table.insert(out, { table = tableName, name = tostring(name), value = v }) end
-            end
-          end
-          return out`);
+        const tables = await query<Array<{ table: string; name: string; value: number }>>('data', 'constants_matching', { needle: 'resist' });
         expect(tables.length).toBeGreaterThan(0);
         const { value: full } = await f.session.run({ tool: 'test:researcher-lookups-mechanic', kind: 'read' }, async (ctx) =>
           ctx.client.lookupGameData({ mode: 'mechanic', query: 'resist', maxResults: 100000 }),

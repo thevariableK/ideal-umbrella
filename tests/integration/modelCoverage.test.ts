@@ -3,7 +3,7 @@
  *
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handler, session, bridge
  * and luajit). Every expected status comes from PoB itself, never from the tool's earlier output:
- * - Lua queries (`__test_eval`, test actions on, through `session.run`) call `modLib.parseMod` on a line or
+ * - TestOps queries (`data.parse_mods`, test actions on, through `session.run`) call `modLib.parseMod` on a line or
  *   a joined line, and the test re-derives the status by §2.4's rules (`deriveStatus`) with the server's
  *   name scan;
  * - gem marks are recomputed by PoB's red-tooltip rule: a described line whose `lineMap` stat is in
@@ -28,6 +28,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { testOp } from '../helpers/testOps';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { TOOL_META } from '../../src/server/toolMeta';
 import { resolvePobSrc } from '../../src/engine/pobPath';
@@ -100,7 +101,7 @@ function parseCoverage(text: string): Coverage {
   return { total: Number(m[1]), counts, entries };
 }
 
-/** `modLib.parseMod`'s result, as a Lua query returns it. */
+/** `modLib.parseMod`'s result, as TestOps' `data.parse_mods` returns it. */
 interface Parse {
   hasList: boolean;
   n: number;
@@ -152,26 +153,6 @@ const STATUS_APPLIED: Record<string, Applied> = {
   unparsed: 'dropped',
 };
 
-/** A Lua chunk returning `modLib.parseMod(<line>)` as a `Parse`, for each line given. */
-const parseQuery = (lines: string[]) => `
-  local out = {}
-  local function names(list, acc)
-    for _, mod in ipairs(list) do
-      if type(mod.name) == 'string' then table.insert(acc, mod.name) end
-      if type(mod.value) == 'table' and type(mod.value.mod) == 'table' then names({ mod.value.mod }, acc) end
-    end
-    return acc
-  end
-  for i, line in ipairs(${luaStrings(lines)}) do
-    local list, extra = modLib.parseMod(line)
-    out[i] = { hasList = list ~= nil, n = list and #list or -1, extra = extra, names = list and names(list, {}) or {} }
-  end
-  return out`;
-
-function luaStrings(lines: string[]): string {
-  return `{ ${lines.map((l) => JSON.stringify(l)).join(', ')} }`;
-}
-
 const arr = <T>(v: T[] | Record<string, never> | undefined): T[] => (Array.isArray(v) ? v : []);
 
 describe('K2: check_model_coverage is a read tool with ok samples (static, AC-K14, AC-B3)', () => {
@@ -215,16 +196,14 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   let f: SessionFixture;
   let scan: PobSourceScan;
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:coverage-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  /** A TestOps query of PoB's own data and state. */
+  async function query<T>(op: 'data' | 'tree' | 'build' | 'item', name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:coverage-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
   async function parses(lines: string[]): Promise<Parse[]> {
-    const out = await luaQuery<Array<Parse & { names: string[] | Record<string, never> }>>(parseQuery(lines));
+    const out = await query<Array<Parse & { names: string[] | Record<string, never> }>>('data', 'parse_mods', { lines });
     return arr(out).map((p) => ({ ...p, names: arr(p.names) }));
   }
 
@@ -330,10 +309,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   it(
     'AC-K11: Waveshaper\'s BuildRaw() text joins "…Mana Regeneration Rate also" with "apply to Energy Shield Recharge Rate" in one entry that isn\'t unparsed',
     async () => {
-      const raw = await luaQuery<string>(`
-        for _, item in pairs(main.uniqueDB.list) do
-          if item.title == 'Waveshaper' then return item:BuildRaw() end
-        end`);
+      const raw = await query<string>('data', 'unique_raw', { title: 'Waveshaper' });
       expect(raw).toContain('apply to Energy Shield Recharge Rate');
       const cov = parseCoverage(await okTool({ item_text: raw }));
       const first = 'Increases and Reductions to Mana Regeneration Rate also';
@@ -359,13 +335,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     'AC-K12: Crushing Impacts: "Your Hits are Crushing Blows" is unparsed and "25% more Damage against Heavy Stunned Enemies" fully parsed',
     async () => {
       const cov = parseCoverage(await okTool({ nodes: ['Crushing Impacts'] }));
-      const ids = await luaQuery<number[]>(`
-        local ids = {}
-        for id, node in pairs(build.spec.nodes) do
-          if node.name == 'Crushing Impacts' then table.insert(ids, id) end
-        end
-        table.sort(ids)
-        return ids`);
+      const ids = await query<number[]>('tree', 'node_ids_named', { name: 'Crushing Impacts' });
       expect(arr(ids)).toHaveLength(1);
       const source = `Node ${arr(ids)[0]} Crushing Impacts`;
       const byLine = Object.fromEntries(cov.entries.map((e) => [e.line, e]));
@@ -381,7 +351,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   it(
     'AC-K12: node 38570 (Demolitionist) gives one joined entry with the joined parse\'s status; its second line is never parsed to nothing',
     async () => {
-      const sd = arr(await luaQuery<string[]>('return build.spec.nodes[38570].sd'));
+      const sd = arr(await query<string[]>('tree', 'node_sd', { id: 38570 }));
       expect(sd).toHaveLength(2);
       const cov = parseCoverage(await okTool({ nodes: ['38570'] }));
       expect(cov.entries).toHaveLength(1);
@@ -415,39 +385,10 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   // AC-K13: gems
 
   /**
-   * PoB's red-tooltip rule for one gem, at its first build instance's level and quality, else at its natural
-   * max level and quality 0: per stat set, the described lines whose stat no map has.
+   * PoB's red-tooltip rule for one gem (TestOps' `data.gem_red_lines`), at its first build instance's level and
+   * quality, else at its natural max level and quality 0: per stat set, the described lines whose stat no map has.
    */
-  const redLinesQuery = (name: string) => `
-    local gem, gemId
-    for id, g in pairs(data.gems) do
-      if g.name == ${JSON.stringify(name)} and g.grantedEffect and (not gemId or id < gemId) then gem, gemId = g, id end
-    end
-    local level, quality, found = gem.naturalMaxLevel, 0, false
-    for _, group in ipairs(build.skillsTab.socketGroupList) do
-      for _, inst in ipairs(group.gemList) do
-        if not found and inst.gemData and inst.gemData.name == gem.name then
-          level, quality, found = inst.level, inst.quality or 0, true
-        end
-      end
-    end
-    local effects = { gem.grantedEffect }
-    for _, e in ipairs(gem.additionalGrantedEffects or {}) do table.insert(effects, e) end
-    local red, all = {}, 0
-    for _, ge in ipairs(effects) do
-      for i, ss in ipairs(ge.statSets or {}) do
-        local label = (ss.label and ss.label ~= '') and ss.label or ge.name
-        local lines, lineMap = data.describeStats(calcLib.buildSkillInstanceStats({ level = level, quality = quality }, ge, ss), ss.statDescriptionScope)
-        for _, line in ipairs(lines) do
-          all = all + 1
-          local stat = lineMap[line]
-          if not (stat and ((ss.statMap and ss.statMap[stat]) or build.data.skillStatMap[stat])) then
-            table.insert(red, 'Gem ' .. gem.name .. ' / ' .. label .. ' | ' .. line:gsub('%s*\\n%s*', ' '))
-          end
-        end
-      end
-    end
-    return { red = red, all = all, level = level, quality = quality }`;
+  const redLines = (name: string) => query<{ red: string[] | Record<string, never>; all: number }>('data', 'gem_red_lines', { name });
 
   it(
     'AC-K13: Blood Hunt marks both Explosion lines about Consumed Blood Loss; for Blood Hunt, Brutality I and Heft the marked lines equal PoB\'s red-tooltip lines (Brutality I and Heft none)',
@@ -463,7 +404,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
 
       for (const name of ['Blood Hunt', 'Brutality I', 'Heft']) {
         const cov = parseCoverage(await okTool({ gems: [name] }));
-        const pob = await luaQuery<{ red: string[] | Record<string, never>; all: number }>(redLinesQuery(name));
+        const pob = await redLines(name);
         const tool = cov.entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`);
         expect({ name, marked: tool }).toEqual({ name, marked: arr(pob.red) });
         // Every described line is listed once, fully parsed or marked.
@@ -498,31 +439,11 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       // What build mode covers, enumerated by a Lua query from the build's own records: the active item set's
       // slots (BuildRaw text), the jewels the active spec puts in allocated tree sockets (spec.jewels), the
       // allocated nodes and the gems.
-      const what = await luaQuery<{
+      const what = await query<{
         items: Array<{ source: string; raw: string }> | Record<string, never>;
         nodes: number[] | Record<string, never>;
         gems: string[] | Record<string, never>;
-      }>(`
-        local items, nodes, gems, seen = {}, {}, {}, {}
-        for slotName, slot in pairs(build.itemsTab.activeItemSet) do
-          local item = type(slot) == 'table' and (slot.selItemId or 0) > 0 and build.itemsTab.items[slot.selItemId]
-          if item then table.insert(items, { source = 'Item ' .. slotName .. ': ' .. item.name, raw = item:BuildRaw() }) end
-        end
-        for nodeId, itemId in pairs(build.spec.jewels) do
-          local item = itemId > 0 and build.spec.allocNodes[nodeId] and build.itemsTab.items[itemId]
-          if item then table.insert(items, { source = 'Jewel socket ' .. nodeId .. ': ' .. item.name, raw = item:BuildRaw() }) end
-        end
-        for id in pairs(build.spec.allocNodes) do table.insert(nodes, id) end
-        table.sort(nodes)
-        for _, group in ipairs(build.skillsTab.socketGroupList) do
-          for _, inst in ipairs(group.gemList) do
-            if inst.gemData and inst.gemData.grantedEffect and not seen[inst.gemData.name] then
-              seen[inst.gemData.name] = true
-              table.insert(gems, inst.gemData.name)
-            end
-          end
-        end
-        return { items = items, nodes = nodes, gems = gems }`);
+      }>('build', 'coverage_sources');
       const items = arr(what.items);
       const nodes = arr(what.nodes);
       const gems = arr(what.gems);
@@ -564,7 +485,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
 
       // Demolitionist (allocated) is one fully parsed join, so its second line is never listed.
       expect(nodes).toContain(38570);
-      const second = arr(await luaQuery<string[]>('return build.spec.nodes[38570].sd'))[1];
+      const second = arr(await query<string[]>('tree', 'node_sd', { id: 38570 }))[1];
       expect(build.entries.filter((e) => e.line === second)).toEqual([]);
     },
     ENGINE_TIMEOUT,
@@ -600,13 +521,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const text = await okTool({ item_text: AMULET });
       expect(text).toMatch(/^- partly parsed: PoB applies none of the line: it understood only part of it, and the remainder shows what it didn't understand/m);
       const partial = '10% of Physical damage dealt by your Hits causes Blood Loss';
-      const pob = await luaQuery<{ applied: string[]; partial: string[] }>(`
-        local item = require('API.Util').construct('Item', ${JSON.stringify(AMULET)})
-        local applied = {}
-        for _, mod in ipairs(item.baseModList) do table.insert(applied, mod.name .. ' ' .. mod.type .. ' ' .. tostring(mod.value)) end
-        local partial = {}
-        for _, mod in ipairs((modLib.parseMod(${JSON.stringify(partial)}))) do table.insert(partial, mod.name) end
-        return { applied = applied, partial = partial }`);
+      const pob = await query<{ applied: string[]; partial: string[] }>('item', 'base_mods_and_line_parse', { text: AMULET, line: partial });
       const applied = arr(pob.applied);
       expect(applied).toContain('Life BASE 30');
       // The line's partial parse names a mod (PhysicalDamage), and PoB applies no mod of that name.
@@ -620,24 +535,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     'review fix: over every unique (selected variant), each item line\'s status agrees with what PoB\'s BuildModList applies (a mod list, an empty one, or nothing: the line dropped)',
     async () => {
       const uniques = arr(
-        await luaQuery<Array<{ name: string; raw: string; applied: Applied[] | Record<string, never> }>>(`
-          local construct = require('API.Util').construct
-          local out = {}
-          for key, u in pairs(main.uniqueDB.list) do
-            local raw = u:BuildRaw()
-            local item = construct('Item', raw)
-            local applied = {}
-            for _, list in ipairs({ 'enchantModLines', 'runeModLines', 'implicitModLines', 'explicitModLines' }) do
-              for _, ml in ipairs(item[list] or {}) do
-                if item:CheckModLineVariant(ml) then
-                  table.insert(applied, ml.extra and 'dropped' or (#ml.modList > 0 and 'applied' or 'nothing'))
-                end
-              end
-            end
-            table.insert(out, { name = tostring(u.title or key), raw = raw, applied = applied })
-          end
-          table.sort(out, function(a, b) return a.name < b.name end)
-          return out`),
+        await query<Array<{ name: string; raw: string; applied: Applied[] | Record<string, never> }>>('data', 'unique_lines_applied'),
       );
       expect(uniques.length).toBeGreaterThan(400);
       // The few uniques whose text passes add_item's 10 KB limit (thousands of variant lines) are refused by
@@ -662,21 +560,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   it(
     'review fix: over every passive node, each line\'s status agrees with what PoB\'s ProcessStats applies, and lines absorbed by a join get PoB\'s empty dummy list',
     async () => {
-      const pob = await luaQuery<Record<string, Array<{ applied: Applied; dummy: boolean }>>>(`
-        local out = {}
-        for id, node in pairs(build.spec.nodes) do
-          if node.mods and #node.mods > 0 then
-            local lines = {}
-            for i, m in ipairs(node.mods) do
-              lines[i] = {
-                applied = (not m.list or m.extra) and 'dropped' or (#m.list > 0 and 'applied' or 'nothing'),
-                dummy = m.list ~= nil and #m.list == 0 and m.extra == nil,
-              }
-            end
-            out[tostring(id)] = lines
-          end
-        end
-        return out`);
+      const pob = await query<Record<string, Array<{ applied: Applied; dummy: boolean }>>>('tree', 'node_lines_applied');
       const ids = Object.keys(pob);
       expect(ids.length).toBeGreaterThan(1000);
       const result = await coverageAction({ nodes: ids });
@@ -708,10 +592,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
    * line's variant (when it has one) selected.
    */
   async function uniqueTextWithRange(title: string, needle: string, range: number): Promise<string> {
-    const raw = await luaQuery<string>(`
-      for _, item in pairs(main.uniqueDB.list) do
-        if item.title == ${JSON.stringify(title)} then return item:BuildRaw() end
-      end`);
+    const raw = await query<string>('data', 'unique_raw', { title });
     const lines = raw.split('\n');
     const hit = lines.filter((l) => l.includes(needle));
     expect({ title, needle, found: hit.length }).toEqual({ title, needle, found: 1 });
@@ -725,20 +606,12 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       .join('\n');
   }
 
-  /** PoB's own processing of an item text: per selected line containing `needle`, its line, extra and mod count. */
-  const processedQuery = (text: string, needle: string) => `
-    local item = require('API.Util').construct('Item', ${JSON.stringify(text)})
-    local out = {}
-    for _, list in ipairs({ 'implicitModLines', 'explicitModLines' }) do
-      for _, ml in ipairs(item[list]) do
-        if item:CheckModLineVariant(ml) and ml.line:find(${JSON.stringify(needle)}, 1, true) then
-          local ranged = itemLib.applyRange(ml.line, ml.range, 1)
-          local _, rangedExtra = modLib.parseMod(ranged)
-          table.insert(out, { extra = ml.extra ~= nil, mods = #ml.modList, rangedFails = rangedExtra ~= nil, zero = itemLib.isZeroValueLine(ranged) and true or false })
-        end
-      end
-    end
-    return out`;
+  /**
+   * PoB's own processing of an item text (TestOps' `item.lines_processed`): per selected line containing `needle`, its
+   * extra, mod count, range-1 parse and zero-value rule.
+   */
+  const processed = (text: string, needle: string) =>
+    query<Array<{ extra: boolean; mods: number; rangedFails: boolean; zero: boolean }>>('item', 'lines_processed', { text, needle });
 
   it(
     'review fix: a range crossing zero rolled at 0 ("+(-40-40)% to Fire Resistance" at 0.5 on Ventor\'s Gamble) is parsed to nothing, as getRangedModList makes it',
@@ -747,7 +620,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const cov = parseCoverage(await okTool({ item_text: text }));
       const fire = cov.entries.filter((e) => /to Fire Resistance$/.test(e.line));
       expect(fire.map((e) => e.status)).toEqual(['parsed to nothing']);
-      const pob = arr(await luaQuery<Array<{ extra: boolean; mods: number; rangedFails: boolean; zero: boolean }>>(processedQuery(text, 'to Fire Resistance')));
+      const pob = arr(await processed(text, 'to Fire Resistance'));
       // PoB applies an empty list for it: the zero-value rule, not a failed parse.
       expect(pob).toEqual([{ extra: false, mods: 0, rangedFails: true, zero: true }]);
     },
@@ -763,7 +636,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const thorns = cov.entries.filter((e) => e.line.includes('Physical Thorns damage equal to'));
       expect(thorns).toHaveLength(1);
       expect(STATUS_APPLIED[thorns[0].status]).toBe('applied');
-      const pob = arr(await luaQuery<Array<{ extra: boolean; mods: number; rangedFails: boolean; zero: boolean }>>(processedQuery(text, needle)));
+      const pob = arr(await processed(text, needle));
       expect(pob).toEqual([{ extra: false, mods: expect.any(Number), rangedFails: true, zero: false }]);
       expect(pob[0].mods).toBeGreaterThan(0);
     },
@@ -799,10 +672,11 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(iron?.status).toBe('fully parsed');
 
       // A made-up name is still flagged by the action's own classifier, with the real scan.
-      const madeUp = await luaQuery<{ status: string; unread: string[] | Record<string, never> }>(`
-        local C = require('API.Coverage')
-        local scan = require('dkjson').decode(${JSON.stringify(JSON.stringify({ names: [...scan.names], templates: scan.templates }))})
-        return C.classify({ { name = 'ZzqxNonexistentMod', type = 'BASE', value = 1 } }, nil, C.reader(scan.names, scan.templates))`);
+      const madeUp = await query<{ status: string; unread: string[] | Record<string, never> }>('data', 'coverage_classify', {
+        mods: [{ name: 'ZzqxNonexistentMod', type: 'BASE', value: 1 }],
+        names: [...scan.names],
+        templates: scan.templates,
+      });
       expect({ status: madeUp.status, unread: arr(madeUp.unread) }).toEqual({ status: 'possibly unread', unread: ['ZzqxNonexistentMod'] });
       expect(readByName(scan, 'ZzqxNonexistentMod')).toBe(false);
     },
@@ -877,51 +751,9 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   /** Every gem name (its lowest id with a granted effect, as the lookup resolves names) and its kind. */
   async function gemCatalogue() {
     return arr(
-      await luaQuery<Array<{ name: string; support: boolean; meta: boolean; energy: boolean; additional: boolean }>>(`
-        local byName = {}
-        for id, gem in pairs(data.gems) do
-          if type(gem) == 'table' and type(gem.name) == 'string' and gem.grantedEffect then
-            if not byName[gem.name] or id < byName[gem.name].id then byName[gem.name] = { id = id, gem = gem } end
-          end
-        end
-        local out = {}
-        for name, rec in pairs(byName) do
-          local gem = rec.gem
-          local effects = { gem.grantedEffect }
-          for _, e in ipairs(gem.additionalGrantedEffects or {}) do table.insert(effects, e) end
-          local meta, energy = false, false
-          for _, e in ipairs(effects) do
-            local t = e.skillTypes or {}
-            if t[SkillType.Meta] then meta = true end
-            if t[SkillType.Meta] and t[SkillType.GeneratesEnergy] then energy = true end
-          end
-          table.insert(out, { name = name, support = gem.grantedEffect.support == true, meta = meta, energy = energy,
-            additional = gem.additionalGrantedEffectId1 ~= nil })
-        end
-        table.sort(out, function(a, b) return a.name < b.name end)
-        return out`),
+      await query<Array<{ name: string; support: boolean; meta: boolean; energy: boolean; additional: boolean }>>('data', 'gem_catalogue'),
     );
   }
-
-  /** A Lua chunk prelude: `want` (the gems as checked) and `gemNamed(name)` (lowest id, as the lookup). */
-  const wantPrelude = (gems: Array<{ name: string; level: number; quality: number }>) => `
-    local want = require('dkjson').decode(${JSON.stringify(JSON.stringify(gems))})
-    local byName = {}
-    for id, gem in pairs(data.gems) do
-      if type(gem) == 'table' and type(gem.name) == 'string' and gem.grantedEffect then
-        if not byName[gem.name] or id < byName[gem.name].id then byName[gem.name] = { id = id, gem = gem } end
-      end
-    end
-    local function gemNamed(name) return byName[name].gem end
-    local function effectsOf(gem)
-      local effects = { gem.grantedEffect }
-      for _, e in ipairs(gem.additionalGrantedEffects or {}) do table.insert(effects, e) end
-      return effects
-    end
-    local function labelOf(ge, ss, i)
-      if type(ss.label) == 'string' and ss.label ~= '' then return ss.label end
-      return (ge.name ~= '' and ge.name) or ('Stat set ' .. i)
-    end`;
 
   /** Whether `name` from `pos` fits the template parts from `k`, a `*` part being empty or a `known` name. */
   function fitsWith(known: (n: string) => boolean, name: string, parts: string[], k = 0, pos = 0): boolean {
@@ -964,37 +796,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   /** Every string a mod tag in the loaded skill data names (any tag field but `type`), every minion
    * limit, and every skill name with its whitespace removed. */
   async function skillDataNames(): Promise<DataNames> {
-    const out = await luaQuery<{ tags: string[]; limits: string[]; skills: string[] }>(`
-      local names, limits, skills = {}, {}, {}
-      local function tags(mod)
-        if type(mod) ~= 'table' then return end
-        for _, tag in ipairs(mod) do
-          if type(tag) == 'table' then
-            for k, v in pairs(tag) do
-              if k ~= 'type' and type(v) == 'string' then names[v] = true end
-              if k ~= 'type' and type(v) == 'table' then
-                for _, s in ipairs(v) do if type(s) == 'string' then names[s] = true end end
-              end
-            end
-          end
-        end
-        if type(mod.value) == 'table' and type(mod.value.mod) == 'table' then tags(mod.value.mod) end
-      end
-      local function list(l) for _, mod in ipairs(type(l) == 'table' and l or {}) do tags(mod) end end
-      for _, skill in pairs(data.skills) do
-        list(skill.baseMods)
-        for _, ss in ipairs(skill.statSets or {}) do
-          for _, entry in pairs(ss.statMap or {}) do list(entry) end
-          list(ss.baseMods)
-        end
-        if type(skill.name) == 'string' and skill.name ~= '' then skills[(skill.name:gsub('%s+', ''))] = true end
-      end
-      for _, entry in pairs(build.data.skillStatMap) do list(entry) end
-      for _, set in ipairs({ data.minions or {}, data.spectres or {} }) do
-        for _, m in pairs(set) do if type(m) == 'table' and type(m.limit) == 'string' then limits[m.limit] = true end end
-      end
-      local function keys(t) local o = {} for k in pairs(t) do table.insert(o, k) end table.sort(o) return o end
-      return { tags = keys(names), limits = keys(limits), skills = keys(skills) }`);
+    const out = await query<{ tags: string[]; limits: string[]; skills: string[] }>('data', 'skill_data_names');
     return { tags: new Set(arr(out.tags)), limits: new Set(arr(out.limits)), skills: new Set(arr(out.skills)) };
   }
 
@@ -1049,15 +851,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         // The text agrees.
         expect(ofFlag(parseFlags(text), 'mapped but unread').filter((x) => x.line === line!.line)).toEqual([]);
         const mods = arr(
-          await luaQuery<string[]>(`
-            local out = {}
-            for _, mod in ipairs(build.data.skillStatMap[${JSON.stringify(c.stat)}] or {}) do table.insert(out, mod.name) end
-            for _, skill in pairs(data.skills) do
-              for _, ss in ipairs(skill.statSets or {}) do
-                for _, mod in ipairs((ss.statMap or {})[${JSON.stringify(c.stat)}] or {}) do table.insert(out, mod.name) end
-              end
-            end
-            return out`),
+          await query<string[]>('data', 'stat_map_mods', { stat: c.stat }),
         );
         expect({ gem: c.gem, mods }).toEqual({ gem: c.gem, mods: expect.arrayContaining([c.mod]) });
         expect({ mod: c.mod, read: strictlyRead(dataNames, c.mod) }).toEqual({ mod: c.mod, read: true });
@@ -1108,35 +902,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const checked = arr(result.gems).map((g) => ({ name: g.name, level: g.level, quality: g.quality }));
       expect(checked).toHaveLength(catalogue.length);
       const mapped = arr(
-        await luaQuery<Array<{ source: string; line: string; names: string[] | Record<string, never> }>>(`
-          ${wantPrelude(checked)}
-          local function names(list, acc)
-            for _, mod in ipairs(list) do
-              if type(mod) == 'table' then
-                if type(mod.name) == 'string' then table.insert(acc, mod.name) end
-                if type(mod.value) == 'table' and type(mod.value.mod) == 'table' then names({ mod.value.mod }, acc) end
-              end
-            end
-            return acc
-          end
-          local out = {}
-          for _, w in ipairs(want) do
-            local gem = gemNamed(w.name)
-            for _, ge in ipairs(effectsOf(gem)) do
-              for i, ss in ipairs(ge.statSets or {}) do
-                local lines, lineMap = data.describeStats(calcLib.buildSkillInstanceStats({ level = w.level, quality = w.quality }, ge, ss), ss.statDescriptionScope)
-                for _, line in ipairs(lines) do
-                  local stat = lineMap[line]
-                  local entry = stat and ((ss.statMap and ss.statMap[stat]) or build.data.skillStatMap[stat])
-                  if entry then
-                    table.insert(out, { source = 'Gem ' .. gem.name .. ' / ' .. labelOf(ge, ss, i),
-                      line = (line:gsub('%s*\\n%s*', ' ')), names = names(entry, {}) })
-                  end
-                end
-              end
-            end
-          end
-          return out`),
+        await query<Array<{ source: string; line: string; names: string[] | Record<string, never> }>>('data', 'gem_mapped_lines', { gems: checked }),
       );
       expect(mapped.length).toBeGreaterThan(1000);
       const dataNames = await skillDataNames();
@@ -1202,37 +968,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const result = await scannedAction({ gems: catalogue.map((g) => g.name) });
       const checked = arr(result.gems).map((g) => ({ name: g.name, level: g.level, quality: g.quality }));
       const expected = arr(
-        await luaQuery<string[]>(`
-          ${wantPrelude(checked)}
-          local function same(a, b)
-            if #a ~= #b then return false end
-            for i = 1, #a do if a[i] ~= b[i] then return false end end
-            return true
-          end
-          local out, seen = {}, {}
-          for _, w in ipairs(want) do
-            local gem = gemNamed(w.name)
-            for _, ge in ipairs(effectsOf(gem)) do
-              for _, ss in ipairs(ge.statSets or {}) do
-                local stats = calcLib.buildSkillInstanceStats({ level = w.level, quality = w.quality }, ge, ss)
-                local full = data.describeStats(stats, ss.statDescriptionScope)
-                for stat, v in pairs(stats) do
-                  if type(v) == 'number' and v ~= 0 and not ((ss.statMap and ss.statMap[stat]) or build.data.skillStatMap[stat])
-                      and not stat:find('^display_') and not stat:find('^quality_display_') then
-                    local without = {}
-                    for k, x in pairs(stats) do if k ~= stat then without[k] = x end end
-                    local key = gem.name .. '|' .. stat
-                    if not seen[key] and same(full, data.describeStats(without, ss.statDescriptionScope)) then
-                      seen[key] = true
-                      table.insert(out, key)
-                    end
-                  end
-                end
-              end
-            end
-          end
-          table.sort(out)
-          return out`),
+        await query<string[]>('data', 'gem_unmapped_stats', { gems: checked }),
       );
       // The Lua query's pairs, as gem -> its stat ids sorted.
       const expectedByGem: Record<string, string[]> = {};
@@ -1312,32 +1048,14 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       // Twisted Pact's lines keep their statuses: the marked ones are PoB's red-tooltip lines (AC-K13's rule).
       const cov = parseCoverage(text);
       expect(cov.entries.some((e) => e.source === "Gem Paquate's Pact / Twisted Pact")).toBe(true);
-      const pob = await luaQuery<{ red: string[] | Record<string, never> }>(redLinesQuery("Paquate's Pact"));
+      const pob = await redLines("Paquate's Pact");
       expect(cov.entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
       const supports = (await gemCatalogue()).filter((g) => g.support && g.additional);
       const result = await scannedAction({ gems: [...supports.map((g) => g.name), 'Pounce', 'Mirage Archer'] });
       const levels = new Map(arr(result.gems).map((g) => [g.name, g.level]));
       const expected = arr(
-        await luaQuery<string[]>(`
-          local out = {}
-          for _, name in ipairs(${luaStrings(supports.map((g) => g.name))}) do
-            local gem
-            for id, g in pairs(data.gems) do
-              if type(g) == 'table' and g.name == name and g.grantedEffect and (not gem or id < gem.id) then gem = g end
-            end
-            local i = 1
-            while gem['additionalGrantedEffectId' .. i] do
-              local id = gem['additionalGrantedEffectId' .. i]
-              local e = data.skills[id]
-              if e and not e.support and not e.hideFromSideBar then
-                table.insert(out, name .. '|' .. ((e.name ~= '' and e.name) or id) .. '|' .. id .. '|' .. (e.hasGlobalEffect and 'global' or '-'))
-              end
-              i = i + 1
-            end
-          end
-          table.sort(out)
-          return out`),
+        await query<string[]>('data', 'additional_active_effects', { names: supports.map((g) => g.name) }),
       );
       const actual = arr(result.flags)
         .filter((x) => x.flag === 'level from support')
@@ -1374,29 +1092,14 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(flags[0].note).toContain('ConcussiveRunesPlayer');
       const entries = parseCoverage(text).entries;
       expect(entries.map((e) => e.line)).toEqual(['Supported Skills Trigger a Runic Shockwave on Heavy Stunning an enemy']);
-      const pob = await luaQuery<{ red: string[] | Record<string, never> }>(redLinesQuery('Concussive Runes'));
+      const pob = await redLines('Concussive Runes');
       expect(entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
       const withAdditional = (await gemCatalogue()).filter((g) => g.additional);
       expect(withAdditional.length).toBe(156);
       const result = await scannedAction({ gems: withAdditional.map((g) => g.name) });
       const expected = arr(
-        await luaQuery<string[]>(`
-          local out = {}
-          for _, name in ipairs(${luaStrings(withAdditional.map((g) => g.name))}) do
-            local gem
-            for id, g in pairs(data.gems) do
-              if type(g) == 'table' and g.name == name and g.grantedEffect and (not gem or id < gem.id) then gem = g end
-            end
-            local i = 1
-            while gem['additionalGrantedEffectId' .. i] do
-              local id = gem['additionalGrantedEffectId' .. i]
-              if not data.skills[id] then table.insert(out, name .. '|' .. id) end
-              i = i + 1
-            end
-          end
-          table.sort(out)
-          return out`),
+        await query<string[]>('data', 'undefined_granted_skills', { names: withAdditional.map((g) => g.name) }),
       );
       const actual = arr(result.flags)
         .filter((x) => x.flag === 'granted skill undefined')
@@ -1429,11 +1132,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     'AC-K56: Gem Studded flags its three colour lines support colour tie and keeps every status; over every passive node, exactly the lines on a MostNumerous…SocketedSupports condition are flagged; the flag is static',
     async () => {
       const ids = arr(
-        await luaQuery<number[]>(`
-          local ids = {}
-          for id, node in pairs(build.spec.nodes) do if node.name == 'Gem Studded' then table.insert(ids, id) end end
-          table.sort(ids)
-          return ids`),
+        await query<number[]>('tree', 'node_ids_named', { name: 'Gem Studded' }),
       );
       expect(ids).toHaveLength(1);
       const source = `Node ${ids[0]} Gem Studded`;
@@ -1454,28 +1153,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       cov.entries.forEach((e, i) => expect({ line: e.line, status: e.status }).toEqual({ line: e.line, status: deriveStatus(pob[i], scan) }));
 
       // Over every node: the flagged lines are those whose parse has a Condition tag on a MostNumerous one.
-      const census = await luaQuery<{ ids: number[]; tie: string[] | Record<string, never>; majority: string[] | Record<string, never> }>(`
-        local ids, tie, majority = {}, {}, {}
-        local TIE = { MostNumerousRedSocketedSupports = true, MostNumerousGreenSocketedSupports = true, MostNumerousBlueSocketedSupports = true }
-        for id, node in pairs(build.spec.nodes) do
-          if node.sd and #node.sd > 0 then table.insert(ids, id) end
-          for _, sd in ipairs(node.sd or {}) do
-            for line in tostring(sd):gmatch('[^\\n]+') do
-              for _, mod in ipairs((modLib.parseMod(line)) or {}) do
-                for _, tag in ipairs(mod) do
-                  if type(tag) == 'table' and tag.type == 'Condition' and type(tag.var) == 'string' then
-                    if TIE[tag.var] then table.insert(tie, 'Node ' .. id .. ' ' .. node.name .. ' | ' .. line) end
-                    if tag.var:match('^Majority.*SocketedSupports$') then table.insert(majority, 'Node ' .. id .. ' ' .. node.name .. ' | ' .. line) end
-                  end
-                end
-              end
-            end
-          end
-        end
-        table.sort(ids)
-        table.sort(tie)
-        table.sort(majority)
-        return { ids = ids, tie = tie, majority = majority }`);
+      const census = await query<{ ids: number[]; tie: string[] | Record<string, never>; majority: string[] | Record<string, never> }>('tree', 'support_condition_census');
       expect(arr(census.ids).length).toBeGreaterThan(1000);
       const all = await coverageAction({ nodes: arr(census.ids) });
       const flagged = arr(all.flags)
@@ -1491,9 +1169,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       for (const m of majority) expect(flagged).not.toContain(m);
 
       // Static: the golden build's socketed supports don't tie, and the flags are reported all the same.
-      const counts = await luaQuery<{ R: number; G: number; B: number }>(`
-        local m = build.calcsTab.mainEnv.modDB.multipliers
-        return { R = m.RedSupportGems or 0, G = m.GreenSupportGems or 0, B = m.BlueSupportGems or 0 }`);
+      const counts = await query<{ R: number; G: number; B: number }>('build', 'support_gem_multipliers');
       const top = Math.max(counts.R, counts.G, counts.B);
       expect([counts.R, counts.G, counts.B].filter((n) => n === top)).toHaveLength(1);
     },
@@ -1512,7 +1188,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(cov.total).toBe(cov.entries.length);
       expect(Object.values(cov.counts).reduce((a, b) => a + b, 0)).toBe(cov.total);
       for (const name of gems) {
-        const pob = await luaQuery<{ red: string[] | Record<string, never> }>(redLinesQuery(name));
+        const pob = await redLines(name);
         const marked = cov.entries.filter((e) => e.source.startsWith(`Gem ${name} / `) && e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`);
         expect({ name, marked }).toEqual({ name, marked: arr(pob.red) });
       }
@@ -1537,31 +1213,11 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         expect(parseCoverage(build).entries.filter((e) => e.status === 'fully parsed')).toEqual([]);
 
         // Single-source calls over what build mode checks (AC-K14's set).
-        const what = await luaQuery<{
+        const what = await query<{
           items: Array<{ source: string; raw: string }> | Record<string, never>;
           nodes: number[] | Record<string, never>;
           gems: string[] | Record<string, never>;
-        }>(`
-          local items, nodes, gems, seen = {}, {}, {}, {}
-          for slotName, slot in pairs(build.itemsTab.activeItemSet) do
-            local item = type(slot) == 'table' and (slot.selItemId or 0) > 0 and build.itemsTab.items[slot.selItemId]
-            if item then table.insert(items, { source = 'Item ' .. slotName .. ': ' .. item.name, raw = item:BuildRaw() }) end
-          end
-          for nodeId, itemId in pairs(build.spec.jewels) do
-            local item = itemId > 0 and build.spec.allocNodes[nodeId] and build.itemsTab.items[itemId]
-            if item then table.insert(items, { source = 'Jewel socket ' .. nodeId .. ': ' .. item.name, raw = item:BuildRaw() }) end
-          end
-          for id in pairs(build.spec.allocNodes) do table.insert(nodes, id) end
-          table.sort(nodes)
-          for _, group in ipairs(build.skillsTab.socketGroupList) do
-            for _, inst in ipairs(group.gemList) do
-              if inst.gemData and inst.gemData.grantedEffect and not seen[inst.gemData.name] then
-                seen[inst.gemData.name] = true
-                table.insert(gems, inst.gemData.name)
-              end
-            end
-          end
-          return { items = items, nodes = nodes, gems = gems }`);
+        }>('build', 'coverage_sources');
         const single: string[] = [];
         for (const item of arr(what.items)) {
           for (const x of parseFlags(await okTool({ item_text: item.raw }))) single.push(flagKey({ ...x, source: item.source }));

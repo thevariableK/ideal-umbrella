@@ -1,12 +1,12 @@
 /**
  * WU-78 (amendment 6; D-377, D-378, D-380): a minion's skill through `compile_plan`, in process and engine-required.
  *
- * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private builds,
+ * The real server runs in process (`startSessionFixture`, test actions on for TestOps queries) over private builds,
  * state and guides folders. The plans are the committed fixtures `minion-wolf` (a Wolf Pack whose Wolf Companion
  * uses Leap Slam, Count 2) and `varashta-navira` (a Disciple of Varashta whose socketed level-20 "Navira, the Last
  * Mirage" uses Navira's Fracturing, with Barya of Navira, node 32705, and Navira's Fracturing, node 10561, written
  * from the game data), each written into a run folder that `guide_run {new_run}` made. Expectations come from PoB
- * itself: Lua queries of the compiled build the engine holds, the game data, PoB's own Full DPS (which merges a
+ * itself: TestOps queries of the compiled build the engine holds, the game data, PoB's own Full DPS (which merges a
  * minion's hits with its group's Count, `Modules/Calcs.lua:366-378`) and the saved file.
  *
  * - AC-P68 (D-377, D-378): both plans compile; each record's `measures.dps` equals the main entry's
@@ -40,6 +40,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
+import { testOp } from '../helpers/testOps';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const ENGINE_TIMEOUT = 300_000;
@@ -58,43 +59,6 @@ function gemTag(xml: string, nameSpec: string, level: number): string {
   return tag;
 }
 
-/**
- * PoB's own state of the compiled build's plan group 1 summon, the active skill set's first group without a `source`
- * (PoB's own groups, such as the tree's Navira, have one): its PoB index, its gem's level, its minion's live list,
- * the selected skill and the outputs; and every group's `source` ('' for none), in PoB's order.
- */
-const SUMMON_QUERY = `
-  local index, group
-  local sources = {}
-  for i, g in ipairs(build.skillsTab.socketGroupList) do
-    sources[i] = g.source or ''
-    if not index and not g.source then index, group = i, g end
-  end
-  local s = group.displaySkillList[group.mainActiveSkill or 1]
-  local skills = {}
-  for i, ms in ipairs(s.minion.activeSkillList) do skills[i] = ms.activeEffect.grantedEffect.name end
-  local out = build.calcsTab.mainOutput
-  return {
-    groupIndex = index,
-    sources = sources,
-    level = group.gemList[1].level,
-    mainSocketGroup = build.mainSocketGroup,
-    summonId = s.activeEffect.grantedEffect.id,
-    minion = s.minion.minionData.name,
-    skills = skills,
-    selected = s.minion.mainSkill.activeEffect.grantedEffect.name,
-    minionTotalDPS = out.Minion and out.Minion.TotalDPS or 'nil',
-    fullDPS = out.FullDPS,
-  }`;
-
-/** The game data's skill list of a minion type, in data order. */
-const minionSkillsQuery = (minionId: string) => `
-  local out = {}
-  for _, id in ipairs(data.minions['${minionId}'].skillList) do
-    if data.skills[id] then out[#out + 1] = data.skills[id].name end
-  end
-  return out`;
-
 engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-380)', () => {
   let f: SessionFixture;
 
@@ -107,11 +71,14 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
     return { abs, plan: planPath };
   }
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:minion-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  /**
+   * A TestOps query. `skills.plan_group_summon`: PoB's own state of the compiled build's plan group 1 summon, the active
+   * skill set's first group without a `source` (PoB's own groups, such as the tree's Navira, have one): its PoB index,
+   * its gem's level, its minion's live list, the selected skill and the outputs; and every group's `source` ('' for
+   * none), in PoB's order. `data.minion_skill_names`: the game data's skill list of a minion type, in data order.
+   */
+  async function query<T>(op: 'skills' | 'data', name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:minion-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -122,7 +89,7 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
     expect({ isError: out.isError, text: out.isError ? out.text : '' }).toEqual({ isError: false, text: '' });
     const record = JSON.parse(fs.readFileSync(path.join(r.abs, 'compile-record.json'), 'utf8')) as CompileRecord;
     const xml = fs.readFileSync(path.join(r.abs, 'compiled-build.xml'), 'utf8');
-    const pob = await lua<Json>(SUMMON_QUERY);
+    const pob = await query<Json>('skills', 'plan_group_summon');
     return { record, text: out.text, xml, pob, planPath: r.plan };
   }
 
@@ -229,19 +196,7 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
       });
       const { record, xml } = await compile('minion-disabled', plan);
       const s = record.stages.b;
-      const pounce = await lua<Json>(`
-        local g = build.skillsTab.socketGroupList[2]
-        build.mainSocketGroup = 2
-        build.buildFlag = true
-        build.calcsTab:BuildOutput()
-        for i, a in ipairs(g.displaySkillList) do
-          if a.minion then
-            local skills = {}
-            for j, ms in ipairs(a.minion.activeSkillList) do skills[j] = ms.activeEffect.grantedEffect.name end
-            return { active = i, skills = skills, selected = a.minion.mainSkill.activeEffect.grantedEffect.name }
-          end
-        end
-        return {}`);
+      const pounce = await query<Json>('skills', 'minion_as_main_group', { group: 2 });
       const index = (pounce.skills as string[]).indexOf('Leap Slam') + 1;
       expect(index).toBeGreaterThan(0);
       expect(pounce.selected).toBe('Leap Slam');
@@ -264,7 +219,7 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
         plan.stages[0].skills.groups[0].minionSkill = "Navira's Nonsense";
         plan.roll.skill = "Navira's Nonsense";
         const text = await refused('p69-unknown', plan);
-        const skills = await lua<string[]>(minionSkillsQuery('WaterDjinn'));
+        const skills = await query<string[]>('data', 'minion_skill_names', { minionId: 'WaterDjinn' });
         expect(skills).toContain("Navira's Fracturing");
         const listed = skills.map((name, i) => `${i + 1} ${name}`).join(', ');
         expect(text).toContain(
@@ -312,7 +267,7 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
         expect(await refused('p69-main-command', command)).toContain(
           `stage b: skills.groups[0].minionSkill "Navira's Fracturing": the main active skill 2 (Command) has no minion; with a minion skill the main active skill is the group's summon, active skill 1 (Navira, the Last Mirage)`,
         );
-        const statSets = await lua<number>("return #data.skills.ChilledGroundBurstWaterDjinn.statSets");
+        const statSets = await query<number>('data', 'skill_stat_set_count', { id: 'ChilledGroundBurstWaterDjinn' });
         const beyond = fixturePlan('varashta-navira');
         beyond.stages[0].skills.groups[0].minionStatSet = statSets + 1;
         expect(await refused('p69-stat-set', beyond)).toContain(
@@ -362,17 +317,6 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
       delete copy.variantBasis;
       return copy;
     }
-
-    /** Every skill set's title and its groups' `source`s ('' for a plan group), in PoB's order. */
-    const SKILL_SETS_QUERY = `
-      local out = {}
-      for _, id in ipairs(build.skillsTab.skillSetOrderList) do
-        local set = build.skillsTab.skillSets[id]
-        local sources = {}
-        for i, g in ipairs(set.socketGroupList) do sources[i] = g.source or '' end
-        out[#out + 1] = { title = set.title or '', sources = sources }
-      end
-      return out`;
 
     /** The fixture's Navira, measured with no item: AC-P68's figure, from a stage whose groups PoB never reorders. */
     let baseDps = 0;
@@ -425,7 +369,7 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
           ]);
         }
         // One skill set serves both stages: the plan's group and PoB's own Navira.
-        const sets = await lua<{ title: string; sources: string[] }[]>(SKILL_SETS_QUERY);
+        const sets = await query<{ title: string; sources: string[] }[]>('skills', 'skill_set_sources');
         expect(sets.map((x) => x.title)).toEqual([expect.stringMatching(/\{a,b\}$/)]);
       },
       ENGINE_TIMEOUT,
@@ -477,7 +421,7 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
         const { record } = await compile('d382-scope', plan);
         expect(record.stages.b.skillOutputs.g1s1p1.skill).toBe('Navira, the Last Mirage');
         expect(close(record.stages.b.skillOutputs.g1s1p1.fields.MinionTotalDPS, baseDps)).toBe(true);
-        const sets = await lua<{ title: string; sources: string[] }[]>(SKILL_SETS_QUERY);
+        const sets = await query<{ title: string; sources: string[] }[]>('skills', 'skill_set_sources');
         const byStage = Object.fromEntries(sets.map((x) => [/\{(\w+)\}$/.exec(x.title)![1], [...x.sources].sort()]));
         expect(byStage).toEqual({ a: [''], b: ['', 'Tree:32705'] });
       },

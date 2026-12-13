@@ -4,8 +4,8 @@
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handlers, session,
  * bridge and luajit) over a private builds folder holding the golden build. The gem state is read from
  * the engine's own `export_build_xml` (PoB2's `<Gem corrupted corruptLevel>` save attributes); which
- * gems are supports, and which groups are granted by an item or a passive (`source`), comes from Lua
- * queries (`__test_eval`) against PoB's gem data; the effective level is the level PoB's calculation
+ * gems are supports, and which groups are granted by an item or a passive (`source`), comes from TestOps
+ * queries (`skills.gem_kinds`, `data.support_gem_effects`) against PoB's gem data; the effective level is the level PoB's calculation
  * gave each active skill (`activeEffect.level`, which CalcSetup raises by `corruptLevel`).
  */
 import fs from 'fs';
@@ -15,6 +15,7 @@ import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { startTestServer } from '../helpers/server';
 import { TOOL_META } from '../../src/server/toolMeta';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 
@@ -57,39 +58,13 @@ interface LuaGem {
   sourced: boolean;
 }
 
-/** PoB's view of every gem: support (its gem data's granted effect) and in a `source` (item/passive) group. */
-const GEMS_QUERY = `
-  local out = {}
-  local set = build.skillsTab.skillSets[build.skillsTab.activeSkillSetId or 1]
-  for gi, group in ipairs(set.socketGroupList) do
-    for i, gem in ipairs(group.gemList) do
-      local ge = gem.gemData and gem.gemData.grantedEffect or gem.grantedEffect
-      table.insert(out, { group = gi, gem = i, support = ge ~= nil and ge.support == true, sourced = group.source ~= nil })
-    end
-  end
-  return out`;
-
-/** The effective level PoB's main calculation gave each gem's active skill, keyed "group:gem". */
-const LEVELS_QUERY = `
-  local index = {}
-  local set = build.skillsTab.skillSets[build.skillsTab.activeSkillSetId or 1]
-  for gi, group in ipairs(set.socketGroupList) do
-    for i, gem in ipairs(group.gemList) do index[gem] = gi .. ':' .. i end
-  end
-  local out = {}
-  for _, skill in ipairs(build.calcsTab.mainEnv.player.activeSkillList) do
-    local src = skill.activeEffect and skill.activeEffect.srcInstance
-    if src and index[src] then out[index[src]] = skill.activeEffect.level end
-  end
-  return out`;
-
 engineDescribe('AC-E65: set_gem_corruption on the golden build (WU-25, D-91)', () => {
   let f: SessionFixture;
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:gem-corruption', kind: 'read' }, async (ctx) => {
-      return (await ctx.client.request('__test_eval', { code })).result as T;
-    });
+  /** A TestOps query (`skills.gem_kinds`: PoB's view of every gem, support and in a `source` group;
+   * `skills.active_skill_levels`: the effective level PoB's main calculation gave each gem's active skill, "group:gem"). */
+  async function query<T>(op: 'skills' | 'data', name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:gem-corruption', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -99,12 +74,12 @@ engineDescribe('AC-E65: set_gem_corruption on the golden build (WU-25, D-91)', (
 
   /** The gems a whole-build scope covers: not supports, not in an item/passive-granted group. */
   async function activeUserGems(): Promise<Set<string>> {
-    const gems = await luaQuery<LuaGem[]>(GEMS_QUERY);
+    const gems = await query<LuaGem[]>('skills', 'gem_kinds');
     return new Set(gems.filter((g) => !g.support && !g.sourced).map(key));
   }
 
   async function supportGems(): Promise<Set<string>> {
-    const gems = await luaQuery<LuaGem[]>(GEMS_QUERY);
+    const gems = await query<LuaGem[]>('skills', 'gem_kinds');
     return new Set(gems.filter((g) => g.support).map(key));
   }
 
@@ -153,7 +128,7 @@ engineDescribe('AC-E65: set_gem_corruption on the golden build (WU-25, D-91)', (
       const supports = await supportGems();
       expect(active.size).toBeGreaterThan(5);
       expect(supports.size).toBeGreaterThan(5);
-      const levelsBefore = await luaQuery<Record<string, number>>(LEVELS_QUERY);
+      const levelsBefore = await query<Record<string, number>>('skills', 'active_skill_levels');
       const revision = f.session.revision;
 
       const out = await f.call('set_gem_corruption', { state: 'plus_one_level' });
@@ -178,7 +153,7 @@ engineDescribe('AC-E65: set_gem_corruption on the golden build (WU-25, D-91)', (
       for (const s of supports) expect(after.find((g) => key(g) === s)).toEqual(before.find((g) => key(g) === s));
 
       // PoB's calculation: at least one corrupted active gem's effective level is 1 higher than before.
-      const levelsAfter = await luaQuery<Record<string, number>>(LEVELS_QUERY);
+      const levelsAfter = await query<Record<string, number>>('skills', 'active_skill_levels');
       const raised = [...active].filter((k) => levelsBefore[k] !== undefined && levelsAfter[k] === levelsBefore[k] + 1);
       expect(raised.length).toBeGreaterThanOrEqual(1);
     },
@@ -207,16 +182,7 @@ engineDescribe('AC-E65: set_gem_corruption on the golden build (WU-25, D-91)', (
     async () => {
       // Fiery Death is a support gem (its primary granted effect is a support) that also grants a triggered
       // non-support skill: the trap where "any non-support granted effect" would count it as active.
-      const fieryDeath = await luaQuery<{ found: boolean; nonSupportEffects: number }>(`
-        local gems = (build.data and build.data.gems) or data.gems
-        for _, gemData in pairs(gems) do
-          if gemData.name == 'Fiery Death' and gemData.grantedEffect and gemData.grantedEffect.support then
-            local n = 0
-            for _, ge in ipairs(gemData.grantedEffectList or {}) do if not ge.support then n = n + 1 end end
-            return { found = true, nonSupportEffects = n }
-          end
-        end
-        return { found = false, nonSupportEffects = 0 }`);
+      const fieryDeath = await query<{ found: boolean; nonSupportEffects: number }>('data', 'support_gem_effects', { name: 'Fiery Death' });
       expect(fieryDeath.found).toBe(true);
       expect(fieryDeath.nonSupportEffects).toBeGreaterThanOrEqual(1);
 

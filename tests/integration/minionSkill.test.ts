@@ -9,16 +9,17 @@
  *   skill; the stats breakdown names it and restores the selection and the lookups exactly (D-176).
  *
  * The real server runs in process (`startSessionFixture`: real router, handlers, session, bridge and luajit).
- * Independent checks are Lua queries (`__test_eval`) of PoB's own state: the summon's `minion.activeSkillList`
+ * Independent checks are TestOps queries (the `skills` op) of PoB's own state: the summon's `minion.activeSkillList`
  * and `minion.mainSkill`, its gem's fields, `mainOutput.Minion`, and the engine's own export. The summon is the
  * golden build's Pounce group (`Pounce`, `Predator's Mark`, `Summon Wolf`), whose Wolf Companion casts Basic
- * Attack and Leap Slam, found by a Lua query; the group without a minion is the Gas Grenade group.
+ * Attack and Leap Slam, found by `skills.summon_groups`; the group without a minion is the Gas Grenade group.
  */
 import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const GOLDEN_MAIN_GROUP = 11;
@@ -32,82 +33,6 @@ interface Summon {
   skills: string[];
   gasGroup: number;
 }
-
-/** The group with a summon (an active skill with a minion), PoB's minion skill list, and the Gas Grenade group. */
-const SUMMON_QUERY = `
-  local out = {}
-  for gi, g in ipairs(build.skillsTab.socketGroupList) do
-    for i, s in ipairs(g.displaySkillList or {}) do
-      if s.minion and s.minion.activeSkillList then
-        local skills = {}
-        for j, ms in ipairs(s.minion.activeSkillList) do skills[j] = ms.activeEffect.grantedEffect.name end
-        out.group, out.active, out.summonId = gi, i, s.activeEffect.grantedEffect.id
-        out.minion, out.skills = s.minion.minionData.name, skills
-      end
-      if s.activeEffect.grantedEffect.name == 'Gas Grenade' then out.gasGroup = gi end
-    end
-  end
-  return out`;
-
-/** PoB's own minion state of the summon at group g, active skill a, and the main output's Minion.TotalDPS. */
-const minionStateQuery = (g: number, a: number, id: string) => `
-  local function str(v) if v == nil then return 'nil' end return tostring(v) end
-  local function lookup(t)
-    if t == nil then return 'nil' end
-    local inner = t['${id}']
-    if inner == nil then return '{}' end
-    local keys = {}
-    for k, v in pairs(inner) do table.insert(keys, tostring(k) .. '=' .. tostring(v)) end
-    table.sort(keys)
-    return '{' .. table.concat(keys, ',') .. '}'
-  end
-  local group = build.skillsTab.socketGroupList[${g}]
-  local s = group.displaySkillList[${a}]
-  local src = s.activeEffect.srcInstance
-  local out = build.calcsTab.mainOutput
-  return {
-    mainSocketGroup = build.mainSocketGroup,
-    mainActiveSkill = group.mainActiveSkill,
-    selected = s.minion.mainSkill.activeEffect.grantedEffect.name,
-    statSet = s.minion.mainSkill.activeEffect.statSet.index,
-    skillMinionSkill = str(src.skillMinionSkill),
-    skillMinionSkillCalcs = str(src.skillMinionSkillCalcs),
-    lookup = lookup(src.skillMinionSkillStatSetIndexLookup),
-    lookupCalcs = lookup(src.skillMinionSkillStatSetIndexLookupCalcs),
-    minionTotalDPS = out.Minion and out.Minion.TotalDPS or 'nil',
-  }`;
-
-/**
- * The selection state the breakdown restores (D-176), with the minion's: the main group, the calcs tab's group,
- * every group's main active skills, and per gem its stat-set choices, `skillMinionSkill[Calcs]` and both minion
- * stat-set lookups ("nil" when a field or table is absent).
- */
-const SELECTION_STATE_QUERY = `
-  local function str(v) if v == nil then return 'nil' end return tostring(v) end
-  local function flat(t)
-    if t == nil then return 'nil' end
-    local keys = {}
-    for k, v in pairs(t) do
-      if type(v) == 'table' then table.insert(keys, tostring(k) .. '=' .. (function()
-        local inner = {}
-        for i, x in pairs(v) do table.insert(inner, tostring(i) .. ':' .. tostring(x)) end
-        table.sort(inner)
-        return '[' .. table.concat(inner, ',') .. ']'
-      end)()) else table.insert(keys, tostring(k) .. '=' .. tostring(v)) end
-    end
-    table.sort(keys)
-    return '{' .. table.concat(keys, ',') .. '}'
-  end
-  local groups = {}
-  for gi, g in ipairs(build.skillsTab.socketGroupList) do
-    local gems = {}
-    for i, gem in ipairs(g.gemList) do
-      gems[i] = table.concat({ flat(gem.statSet), str(gem.skillMinionSkill), str(gem.skillMinionSkillCalcs),
-        flat(gem.skillMinionSkillStatSetIndexLookup), flat(gem.skillMinionSkillStatSetIndexLookupCalcs) }, '|')
-    end
-    groups[gi] = { mainActiveSkill = str(g.mainActiveSkill), mainActiveSkillCalcs = str(g.mainActiveSkillCalcs), gems = table.concat(gems, ';') }
-  end
-  return { mainSocketGroup = str(build.mainSocketGroup), skillNumber = str(build.calcsTab.input.skill_number), groups = groups }`;
 
 /** `<Field>: <value>` stat lines of a `lua_get_stats` view. */
 function statLines(text: string): string[] {
@@ -147,10 +72,14 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
   let f: SessionFixture;
   let wolf: Summon;
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:minion-skill', kind: 'read' }, async (ctx) => {
-      return (await ctx.client.request('__test_eval', { code })).result as T;
-    });
+  /**
+   * A TestOps `skills` query: `summon_groups` (the group with a summon, PoB's minion skill list, and the Gas Grenade
+   * group), `minion_state` (PoB's own minion state of a summon and the main output's Minion.TotalDPS),
+   * `minion_selection_state` (the selection the breakdown restores, D-176, with the minion's: per gem its stat-set
+   * choices, `skillMinionSkill[Calcs]` and both minion stat-set lookups, "nil" when absent) and others.
+   */
+  async function query<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:minion-skill', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, 'skills', name, args));
     return value;
   }
 
@@ -165,12 +94,12 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
     return out.text;
   }
 
-  const minionState = () => luaQuery<Record<string, unknown>>(minionStateQuery(wolf.group, wolf.active, wolf.summonId));
+  const minionState = () => query<Record<string, unknown>>('minion_state', { group: wolf.group, active: wolf.active, summonId: wolf.summonId });
 
   beforeAll(async () => {
     f = await startSessionFixture({ testActions: true });
     await freshGolden();
-    wolf = await luaQuery<Summon>(SUMMON_QUERY);
+    wolf = await query<Summon>('summon_groups');
   }, ENGINE_TIMEOUT);
 
   afterAll(async () => {
@@ -294,7 +223,7 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
           await ok('set_main_skill', { group_index: wolf.group, minion_skill: 'Leap Slam' });
           await ok('set_main_skill', { group_index: GOLDEN_MAIN_GROUP });
           const before = await canonicalExport(f.session);
-          const state = await luaQuery<Record<string, unknown>>(SELECTION_STATE_QUERY);
+          const state = await query<Record<string, unknown>>('minion_selection_state');
           const revision = f.session.revision;
 
           const out = await f.call('set_main_skill', r.args());
@@ -304,7 +233,7 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
 
           expect(f.session.revision).toBe(revision);
           expect(await canonicalExport(f.session)).toBe(before);
-          expect(await luaQuery<Record<string, unknown>>(SELECTION_STATE_QUERY)).toEqual(state);
+          expect(await query<Record<string, unknown>>('minion_selection_state')).toEqual(state);
           expect(await minionState()).toMatchObject({ mainSocketGroup: GOLDEN_MAIN_GROUP, selected: 'Leap Slam', skillMinionSkill: '2' });
         },
         ENGINE_TIMEOUT,
@@ -313,7 +242,7 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
 
     /** Breaks the summon's group down and checks that nothing it restores has moved (D-176). */
     async function breakdownLeavesEverything(): Promise<string> {
-      const state = await luaQuery<Record<string, unknown>>(SELECTION_STATE_QUERY);
+      const state = await query<Record<string, unknown>>('minion_selection_state');
       const exportBefore = await canonicalExport(f.session);
       const revision = f.session.revision;
       const offenseBefore = await ok('lua_get_stats', { category: 'offense' });
@@ -323,7 +252,7 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
       expect(f.session.revision).toBe(revision);
       expect(await canonicalExport(f.session)).toBe(exportBefore);
       expect(await ok('lua_get_stats', { category: 'offense' })).toBe(offenseBefore);
-      expect(await luaQuery<Record<string, unknown>>(SELECTION_STATE_QUERY)).toEqual(state);
+      expect(await query<Record<string, unknown>>('minion_selection_state')).toEqual(state);
       return view;
     }
 
@@ -350,12 +279,7 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
 
         // An absent lookup stays absent (nil stays nil), and a filled one keeps its entries.
         await freshGolden();
-        await luaQuery(`
-          local s = build.skillsTab.socketGroupList[${wolf.group}].displaySkillList[${wolf.active}]
-          local src = s.activeEffect.srcInstance
-          src.skillMinionSkillStatSetIndexLookup = nil
-          src.skillMinionSkillStatSetIndexLookupCalcs = { ['${wolf.summonId}'] = { [1] = 1 } }
-          return true`);
+        await query('reset_minion_lookups', { group: wolf.group, active: wolf.active, summonId: wolf.summonId });
         await breakdownLeavesEverything();
         expect(await minionState()).toMatchObject({ lookup: 'nil', lookupCalcs: '{1=1}' });
       },
@@ -367,14 +291,9 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
       async () => {
         await freshGolden();
         await ok('create_socket_group', { label: 'WU-77 djinn' });
-        const group = await luaQuery<number>('return #build.skillsTab.socketGroupList');
+        const group = await query<number>('socket_group_count');
         await ok('add_gem', { group_index: group, gem_name: 'Navira, the Last Mirage', level: 20 });
-        const actives = await luaQuery<string[]>(`
-          local out = {}
-          for i, s in ipairs(build.skillsTab.socketGroupList[${group}].displaySkillList) do
-            out[i] = s.activeEffect.grantedEffect.name .. (s.minion and ' [minion]' or '')
-          end
-          return out`);
+        const actives = await query<string[]>('display_skill_names', { group });
         expect(actives).toEqual(['Navira, the Last Mirage [minion]', 'Command']);
 
         const before = await canonicalExport(f.session);
@@ -389,9 +308,7 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
         expect(text).toContain(
           "Minion: Navira, the Last Mirage; skills: 1 Navira's Embrace, 2 Navira's Fracturing (selected), 3 Navira's Well, 4 Navira's Oasis, 5 Navira's Calming",
         );
-        const state = await luaQuery<{ selected: string; total: number }>(`
-          local s = build.skillsTab.socketGroupList[${group}].displaySkillList[1]
-          return { selected = s.minion.mainSkill.activeEffect.grantedEffect.name, total = build.calcsTab.mainOutput.Minion.TotalDPS }`);
+        const state = await query<{ selected: string; total: number }>('first_minion_main', { group });
         expect(state.selected).toBe("Navira's Fracturing");
         expect(state.total).toBeGreaterThan(0);
         expect(statOf(await ok('lua_get_stats', { category: 'offense' }), 'MinionTotalDPS')).toBe(state.total);
@@ -412,24 +329,13 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
       async () => {
         await freshGolden();
         await ok('create_socket_group', { label: 'WU-77 Kelari' });
-        const group = await luaQuery<number>('return #build.skillsTab.socketGroupList');
+        const group = await query<number>('socket_group_count');
         await ok('add_gem', { group_index: group, gem_name: 'Kelari, the Tainted Sands', level: 20 });
         // PoB's own view: the group's summon, its minion's skills, and Kelari's Deception's place and stat-set labels.
-        const kelari = await luaQuery<{ active: number; summonId: string; minion: string; skills: string[]; index: number; labels: string[] }>(`
-          for i, s in ipairs(build.skillsTab.socketGroupList[${group}].displaySkillList) do
-            if s.minion and s.minion.activeSkillList then
-              local out = { active = i, summonId = s.activeEffect.grantedEffect.id, minion = s.minion.minionData.name, skills = {} }
-              for j, ms in ipairs(s.minion.activeSkillList) do
-                local ge = ms.activeEffect.grantedEffect
-                out.skills[j] = ge.name
-                if ge.name == "Kelari's Deception" then
-                  out.index, out.labels = j, {}
-                  for k, set in ipairs(ge.statSets) do out.labels[k] = set.label end
-                end
-              end
-              return out
-            end
-          end`);
+        const kelari = await query<{ active: number; summonId: string; minion: string; skills: string[]; index: number; labels: string[] }>('minion_skill_stat_sets', {
+          group,
+          name: "Kelari's Deception",
+        });
         expect(kelari.index).toBeGreaterThan(0);
         expect(kelari.labels).toHaveLength(2);
 
@@ -440,18 +346,7 @@ engineDescribe('M-17 (WU-77): a minion\'s numbers (D-376) and its selected skill
         expect(text).toContain(`${kelari.index} Kelari's Deception (selected, stat set 2 ${kelari.labels[1]})`);
 
         const state = () =>
-          luaQuery<Record<string, unknown>>(`
-            local g = build.skillsTab.socketGroupList[${group}]
-            local s = g.displaySkillList[${kelari.active}]
-            local src = s.activeEffect.srcInstance
-            local main = s.minion.mainSkill
-            local function at(t) return t and t['${kelari.summonId}'] and t['${kelari.summonId}'][${kelari.index}] or 'nil' end
-            return {
-              mainSocketGroup = build.mainSocketGroup, mainActiveSkill = g.mainActiveSkill,
-              selected = main.activeEffect.grantedEffect.name, statSet = main.activeEffect.statSet.index,
-              skillMinionSkill = src.skillMinionSkill, skillMinionSkillCalcs = src.skillMinionSkillCalcs,
-              lookup = at(src.skillMinionSkillStatSetIndexLookup), lookupCalcs = at(src.skillMinionSkillStatSetIndexLookupCalcs),
-            }`);
+          query<Record<string, unknown>>('minion_selection_at', { group, active: kelari.active, summonId: kelari.summonId, index: kelari.index });
         const selected = {
           mainSocketGroup: group,
           mainActiveSkill: kelari.active,

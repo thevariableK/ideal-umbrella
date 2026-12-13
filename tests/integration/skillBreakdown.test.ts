@@ -8,10 +8,10 @@
  *   of one socket group, then restores the exact prior state (D-176).
  *
  * The real server runs in process (`startSessionFixture`: real router, handlers, session, bridge and
- * luajit). Independent checks are Lua queries (`__test_eval`) against PoB's own state and data
+ * luajit). Independent checks are TestOps queries (the `skills` op) against PoB's own state and data
  * (`grantedEffect.statSets`, `srcInstance.statSet`, `mainSocketGroup`, …) and the engine's own export.
  * G is the golden socket group whose active skill is Gas Grenade (Impact, Poison Cloud, Explosion),
- * found by a Lua query; it isn't the main group (11, Explosive Grenade).
+ * found by `skills.active_gem_group`; it isn't the main group (11, Explosive Grenade).
  */
 import fs from 'fs';
 import path from 'path';
@@ -19,6 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { OFFENSE_STAT_FIELDS } from '../../src/handlers/luaHandlers';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const GOLDEN_MAIN_GROUP = 11;
@@ -29,54 +30,6 @@ interface GasGrenade {
   grantedEffectId: string;
   labels: string[];
 }
-
-/** The group whose enabled, non-support gem grants Gas Grenade, and that skill's stat-set labels. */
-const GAS_GRENADE_QUERY = `
-  for gi, g in ipairs(build.skillsTab.socketGroupList) do
-    for _, gem in ipairs(g.gemList) do
-      local ge = gem.gemData and gem.gemData.grantedEffect
-      if ge and not ge.support and ge.name == 'Gas Grenade' then
-        local labels = {}
-        for i, set in ipairs(ge.statSets) do labels[i] = set.label end
-        return { group = gi, grantedEffectId = ge.id, labels = labels }
-      end
-    end
-  end`;
-
-/** The main active skill of group `g`: its granted effect's stat-set choice, and `skillPart`. */
-const mainSkillChoiceQuery = (group: number, id: string) => `
-  local g = build.skillsTab.socketGroupList[${group}]
-  local active = g.displaySkillList[g.mainActiveSkill or 1]
-  local src = active.activeEffect.srcInstance
-  return {
-    mainSocketGroup = build.mainSocketGroup,
-    grantedEffectId = active.activeEffect.grantedEffect.id,
-    statSet = src.statSet and src.statSet['${id}'] or 'nil',
-    skillPart = src.skillPart == nil and 'nil' or src.skillPart,
-  }`;
-
-/**
- * The selection state C-45 restores (D-176): the main group, the calcs tab's group, every group's
- * main active skill, and every gem's stat-set choices ("nil" when the gem has no `statSet` table).
- */
-const SELECTION_STATE_QUERY = `
-  local function str(v) if v == nil then return 'nil' end return tostring(v) end
-  local groups = {}
-  for gi, g in ipairs(build.skillsTab.socketGroupList) do
-    local gems = {}
-    for i, gem in ipairs(g.gemList) do
-      if gem.statSet == nil then
-        gems[i] = 'nil'
-      else
-        local keys = {}
-        for k, v in pairs(gem.statSet) do table.insert(keys, tostring(k) .. '=' .. tostring(v)) end
-        table.sort(keys)
-        gems[i] = '{' .. table.concat(keys, ',') .. '}'
-      end
-    end
-    groups[gi] = { mainActiveSkill = str(g.mainActiveSkill), mainActiveSkillCalcs = str(g.mainActiveSkillCalcs), gems = table.concat(gems, ';') }
-  end
-  return { mainSocketGroup = str(build.mainSocketGroup), skillNumber = str(build.calcsTab.input.skill_number), groups = groups }`;
 
 /** The `<Gem>` element (with its children) whose nameSpec is `name`, from an export. */
 function gemElement(xml: string, name: string): string {
@@ -129,10 +82,14 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
   let f: SessionFixture;
   let gas: GasGrenade;
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:skill-breakdown', kind: 'read' }, async (ctx) => {
-      return (await ctx.client.request('__test_eval', { code })).result as T;
-    });
+  /**
+   * A TestOps `skills` query: `active_gem_group` (the group whose non-support gem grants a skill, its effect id and
+   * stat-set labels), `main_skill_choice` (a group's main active skill: its stat-set choice and `skillPart`),
+   * `selection_state` (what C-45 restores, D-176: the main group, the calcs tab's group, every group's main active
+   * skill and every gem's stat-set choices, "nil" without a `statSet` table) and others.
+   */
+  async function query<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:skill-breakdown', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, 'skills', name, args));
     return value;
   }
 
@@ -151,7 +108,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
   beforeAll(async () => {
     f = await startSessionFixture({ testActions: true });
     await freshGolden();
-    gas = await luaQuery<GasGrenade>(GAS_GRENADE_QUERY);
+    gas = await query<GasGrenade>('active_gem_group', { name: 'Gas Grenade' });
   }, ENGINE_TIMEOUT);
 
   afterAll(async () => {
@@ -175,7 +132,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
 
         const check = async () => {
           // (a) PoB2's stat-set choice on the main active skill, and no PoE1 skillPart.
-          const choice = await luaQuery<Record<string, unknown>>(mainSkillChoiceQuery(gas.group, gas.grantedEffectId));
+          const choice = await query<Record<string, unknown>>('main_skill_choice', { group: gas.group, id: gas.grantedEffectId });
           expect(choice).toEqual({ mainSocketGroup: gas.group, grantedEffectId: gas.grantedEffectId, statSet: 3, skillPart: 'nil' });
           // (b) the export keeps it on that gem.
           const gem = gemElement(await canonicalExport(f.session), 'Gas Grenade');
@@ -224,7 +181,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
         expect(f.session.revision).toBe(revision);
         expect(await canonicalExport(f.session)).toBe(before);
         // The selection itself is untouched too.
-        expect(await luaQuery<number>('return build.mainSocketGroup')).toBe(GOLDEN_MAIN_GROUP);
+        expect(await query<number>('main_socket_group')).toBe(GOLDEN_MAIN_GROUP);
       },
       ENGINE_TIMEOUT,
     );
@@ -291,7 +248,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
   describe('AC-K18 (C-45 exact restore, D-176)', () => {
     /** Breaks G down and checks that nothing it restores has moved. */
     async function breakdownLeavesEverything(): Promise<void> {
-      const state = await luaQuery<Record<string, unknown>>(SELECTION_STATE_QUERY);
+      const state = await query<Record<string, unknown>>('selection_state');
       const exportBefore = await canonicalExport(f.session);
       const revision = f.session.revision;
       const offenseBefore = await ok('lua_get_stats', { category: 'offense' });
@@ -302,12 +259,12 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
       expect(f.session.revision).toBe(revision);
       expect(await canonicalExport(f.session)).toBe(exportBefore);
       expect(await ok('lua_get_stats', { category: 'offense' })).toBe(offenseBefore);
-      expect(await luaQuery<Record<string, unknown>>(SELECTION_STATE_QUERY)).toEqual(state);
+      expect(await query<Record<string, unknown>>('selection_state')).toEqual(state);
     }
 
-    /** G's gems' stat-set choices, as SELECTION_STATE_QUERY renders them. */
+    /** G's gems' stat-set choices, as `skills.selection_state` renders them. */
     async function gasGems(): Promise<string[]> {
-      const state = await luaQuery<{ groups: Array<{ gems: string }> }>(SELECTION_STATE_QUERY);
+      const state = await query<{ groups: Array<{ gems: string }> }>('selection_state');
       return state.groups[gas.group - 1].gems.split(';');
     }
 
@@ -331,11 +288,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
         expect((await gasGems())[0]).toBe(`{${gas.grantedEffectId}=2}`);
 
         await freshGolden();
-        await luaQuery(`
-          for _, gem in ipairs(build.skillsTab.socketGroupList[${gas.group}].gemList) do
-            if gem.gemData and gem.gemData.grantedEffect.id == '${gas.grantedEffectId}' then gem.statSet = nil end
-          end
-          return true`);
+        await query('clear_gem_stat_set', { group: gas.group, grantedEffectId: gas.grantedEffectId });
         expect((await gasGems())[0]).toBe('nil');
         await breakdownLeavesEverything();
         expect((await gasGems())[0]).toBe('nil');
@@ -371,7 +324,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
         expect(defense.text).toMatch(/offense/);
 
         await ok('create_socket_group', { label: 'WU-33 empty group' });
-        const groups = await luaQuery<number>('return #build.skillsTab.socketGroupList');
+        const groups = await query<number>('socket_group_count');
         const empty = await f.call('lua_get_stats', { breakdown: true, group_index: groups });
         expect(empty.isError).toBe(false);
         expect(empty.text).toMatch(/has no active skill/);
@@ -398,19 +351,9 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
       async () => {
         await freshGolden();
         // PoB's own view of the group: its display skills, with each granted effect's name and the gem's name.
-        const mirage = await luaQuery<{ group: number; skills: Array<{ name: string; nameSpec: string; id: string }> }>(`
-          for gi, g in ipairs(build.skillsTab.socketGroupList) do
-            for _, gem in ipairs(g.gemList) do
-              local ge = gem.gemData and gem.gemData.grantedEffect
-              if ge and ge.name == 'Mirage Archer' then
-                local skills = {}
-                for i, s in ipairs(g.displaySkillList) do
-                  skills[i] = { name = s.activeEffect.grantedEffect.name, nameSpec = s.activeEffect.srcInstance.nameSpec, id = s.activeEffect.grantedEffect.id }
-                end
-                return { group = gi, skills = skills }
-              end
-            end
-          end`);
+        const mirage = await query<{ group: number; skills: Array<{ name: string; nameSpec: string; id: string }> }>('gem_group_display_skills', {
+          name: 'Mirage Archer',
+        });
         const hidden = mirage.skills.find((s) => s.name === '');
         expect(hidden).toBeDefined();
 
@@ -427,7 +370,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
       'C-45/C-44 errors: on a build with no socket groups, the breakdown and set_main_skill say "the build has no socket groups" (no "nil" index)',
       async () => {
         await ok('lua_new_build', { class_name: 'Witch' });
-        expect(await luaQuery<number>('return #build.skillsTab.socketGroupList')).toBe(0);
+        expect(await query<number>('socket_group_count')).toBe(0);
         for (const [tool, args] of [
           ['lua_get_stats', { breakdown: true }],
           ['set_main_skill', { group_index: 1 }],
