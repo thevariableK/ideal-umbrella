@@ -1,5 +1,5 @@
 # Spike S-3 — trade2 fixtures (2026-10-03)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **[V]** = verified against captured payloads or code read · **[I]** = inference.
 Fixtures and per-file notes: [`tests/fixtures/trade2/`](../../../tests/fixtures/trade2/README.md).
 League `Runes of Aldur`, realm `poe2`. Unauthenticated, no cookie, `User-Agent: ideal-umbrella/0.1`.

@@ -1,5 +1,5 @@
 # Defence layers in published league starters (2026-10-26)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Why.** The toughness study (`2026-10-25-toughness-floors.md`) set the non-budget rung's EHP targets, 20,000 for a
 build that fights close and 15,000 for one that fights at a distance, from one number per published build. The design
 gate shows that number beside the Arbiter verdict, and D1-finish offers a defence trade when a rung is under its band.

@@ -1,5 +1,5 @@
 # Build-guide epic: work-log
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 The coordinator's record of the build: verdicts, merges, gate evidence, decisions and friction. Written
 only in the integration worktree (`/home/parker/projects/pob2-mcp-wt/guide`, branch `build-guide/build`).
 

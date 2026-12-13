@@ -1,5 +1,5 @@
 # Mobalytics review: proposed pattern-library changes (2026-10-18)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Approved by the user as proposed on 2026-10-19 (C-53) and applied to `patterns.md` and `pob-gaps.md`, with the
 library's limits raised to fit (D-410, amendment 8 §11). Each proposal reads as it would in the library,
 marked **checked** (a lookup at the pin confirmed it) or **unverified**. Nine lookups (pin 0.5.4) settled lines.

@@ -1,5 +1,5 @@
 # Mobalytics review 7: DEADRABB1T's ED Contagion Lich (2026-10-18)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report, from the page text the coordinator saved on 2026-10-18 (outside the repository). Brief:
 `briefs/2026-10-18-mobalytics-review.md`. Cited in the library as `[mob-ed-lich]`. Claims are the guide's unless marked
 **checked** (a lookup against the pin, 0.5.4) or **mine** (my reading). The guide is for 0.5.5, one patch past the pin.

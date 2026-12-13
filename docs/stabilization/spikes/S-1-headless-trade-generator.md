@@ -1,5 +1,5 @@
 # Spike S-1: Running PoB2's trade query generator headless
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Pinned PoB2 `v0.23.1` (`7d6f530`), test build `Grenadator.xml`, date 2026-10-03. Citations point into `src/` of the
 v0.23.1 checkout unless prefixed. **[V]** = verified (run, live request, or code read); **[I]** = inference.
 

@@ -1,5 +1,5 @@
 # Cost study 1: run A's cost mechanics
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Method.** Per-turn context, deduplicated by message id, sums to 305.2M. An item costs its tokens times the turns after it. Results measured 2.25 characters per token, so chars/3.5 understates by 1.55×. This explains 96–98% of each subagent.
 
 **Where it went:** `plan.json` 59M; reference docs 42M; retained thinking 39M; system prompt and brief 37M; ideal-umbrella tool results 24M; PoB Lua Greps 17M; `compile-record.json` 11M.

@@ -1,5 +1,5 @@
 # GL1TCH3D's Reaper of Souls against our two Bonfire Reap Infernalists (2026-10-24)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Ours** are the two builds the open-brief half of the live test (WU-109) finalized, in `open-clear/2026-10-24-1`
 (online, outside this repo). The brief was "bleeding as the main source of damage, fast map clear, any ascendancy".
 The run ran in real conditions: the everyday server, rebuilt from `main` at `5f023e5`, with web access and the user's

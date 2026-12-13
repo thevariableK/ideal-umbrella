@@ -1,5 +1,5 @@
 # Build-guide workflow: spec spine
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 > **SUPERSEDED on 2026-11-04 by the project spine, `docs/spec/README.md`** ([open it](../../spec/README.md)).
 > This file is kept as the rationale record, as it stood at its last fold; its claim below to be the single source of
 > truth no longer holds. Every row in it lives on in the project spine, whose front matter maps this file's sections.

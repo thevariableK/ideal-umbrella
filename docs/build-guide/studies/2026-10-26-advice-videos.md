@@ -1,5 +1,5 @@
 # Seven general-advice videos (2026-10-26)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Why.** The user picked seven YouTube videos of general Path of Exile 2 advice on defence, damage and build design,
 to improve the pattern library and to shape the defence study (`2026-10-26-defence-layers.md`). Agents read each
 transcript, looked at a few frames, and checked every claim against PoB's code at the pin (0.5.4) and the game data.

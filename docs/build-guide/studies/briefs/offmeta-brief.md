@@ -1,5 +1,5 @@
 # Brief: analysing an off-meta build for our build-guide tool
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Purpose.** The user picked these builds as a reference for clever linking of mechanics. We want the
 patterns behind the links that a design agent could reuse, and an honest account of where our tool can
 or can't follow. Return your findings as text; you can't write report files.

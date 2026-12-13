@@ -1,5 +1,5 @@
 # Toughness targets from published league starters (2026-10-25)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Correction (2026-10-26).** Both Witchhunters' energy shield is a custom line standing in for Sorcery Ward, which
 PoB already models, so their EHP below counts the ward twice. Without it they read 205.7k and 157.8k EHP, with a
 physical max hit of 14.8k and 11.6k. Only the ranged-attack 75th percentile (99.0k → 61.1k) and the maxima move; the

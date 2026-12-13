@@ -1,5 +1,5 @@
 # Guide comparison 1: Fubgun's Lightning Arrow Deadeye guides vs our run A guide
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report, kept verbatim (2026-10-09). Brief: given in the prompt.
 Its claims are the agent's; the PoB gaps it cites were re-checked in `../pob-gaps.md`, and its patterns are consolidated in `../worklog.md`.
 

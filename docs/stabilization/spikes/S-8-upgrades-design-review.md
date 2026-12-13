@@ -1,5 +1,5 @@
 # Spike S-8: independent review of the cheap-upgrades design, revision 0
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date: 2026-12-12. Subject: `docs/design/2026-12-12-pob-upgrades.md`, revision 0 (324 lines). Revision 1, the
 committed file, folds this review (its §10). Read-only on the repository, both PoB trees (v0.23.1 and v0.25.0) and the
 spikes' raw outputs. No Jest, no network. One engine-free LuaJIT probe, kept in `S-8-probes/`.

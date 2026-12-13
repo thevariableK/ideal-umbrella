@@ -1,5 +1,5 @@
 # Grounding: repo state, PoB pin facts, spikes S-a and S-b
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date: 2026-10-07. Grounds `docs/design/2026-10-07-build-guide-workflow.md` (the build-guide change-vision).
 Pin: PathOfBuilding-PoE2 v0.23.1 (`7d6f530`), passive tree version `0_5`, unique variants labelled
 "Pre 0.5.0 / Current", so the data is patch 0.5.

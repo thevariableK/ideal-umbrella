@@ -1,5 +1,5 @@
 # Navira's Fracturing: our baseline build against Navira's guide (2026-10-17)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Ours** is the Varashta baseline run (`disciple-of-varashta-navira-s-fracturing/2026-10-17-1`, online, accepted at
 the final gate): its guide, audit, plan, compile record and PoB file, in
 `/home/parker/projects/pob2-mcp-runs/m16-varashta/`. **Navira's** is the user's name for MisoxShiru's Mobalytics guide

@@ -1,5 +1,5 @@
 # Build-guide build: resume handoff for a fresh coordinator
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Written 2026-10-08, after the waves 2–3 gate. Read this, then `build-handoff.md` (the fleet's rules) and
 the tail of `worklog.md` (every verdict, decision and friction note so far). Don't re-read the whole
 spec; pull each unit's block and ACs at dispatch time.

@@ -1,5 +1,5 @@
 # Grenades Gemling League Starter (DEADRABB1T, Mobalytics, 0.5.5)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report (2026-10-18). Brief: `briefs/2026-10-18-mobalytics-review.md`, guide 12, key `mob-grenades`.
 Its claims are the agent's, paraphrased from the saved page text. "Checked" means confirmed in the pinned PoB data
 (0.5.4) by a lookup or a grep of `vendor/PathOfBuilding-PoE2/src/`; the guide is 0.5.5, so numbers may have moved.

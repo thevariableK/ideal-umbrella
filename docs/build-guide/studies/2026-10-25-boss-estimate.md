@@ -1,5 +1,5 @@
 # Boss damage of published league starters, estimated the guides' way (2026-10-25)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Why.** The first boss study (`2026-10-25-boss-damage.md`) measured what PoB reads. The user then asked for the
 library's builds to be estimated by the method amendment 11 gives our own designs (§9b, D-447), to set a floor from:
 "we should estimate the boss DPS in the guide library the same way we do in our guides so we can set the floor based

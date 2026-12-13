@@ -1,5 +1,5 @@
 # Grounding: Claude Code platform questions (2026-10-07)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Source: a `claude-code-guide` agent answering from the current Claude Code docs. The coordinator
 cross-checked these answers against the Workflow tool's own description in this session. The reference rows
 are "Claude Code subagents and MCP" and "Skill → saved workflow". The spike is S-c.

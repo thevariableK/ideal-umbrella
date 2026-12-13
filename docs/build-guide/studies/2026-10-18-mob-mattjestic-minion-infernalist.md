@@ -1,5 +1,5 @@
 # Mattjestic's pure-summoner Infernalist (Mobalytics)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report (2026-10-18), guide 1 of the Mobalytics review. Brief:
 `briefs/2026-10-18-mobalytics-review.md`. Cited as `[mob-mattjestic]`.
 Its claims are the agent's. **Checked** means confirmed in the pinned data (PoB 0.5.4), by a lookup or a grep of

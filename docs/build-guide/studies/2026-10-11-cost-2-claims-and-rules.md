@@ -1,5 +1,5 @@
 # Cost study 2: what run A's build needs, and the rules that force the rest
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Run A: Pathfinder / Explosive Concoction (`/tmp/m14.zfPx/guides/open-explosive-concoction/2026-10-11-3`).
 Shorthands: **SP** the spine, `docs/build-guide/spec/README.md`; **P3** `spec/03-pipeline.md`; **SK**
 `.claude/skills/build-guide/`.

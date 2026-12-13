@@ -1,5 +1,5 @@
 # Amendment 7: gates as interviews
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: APPROVED by the user, 2026-10-18** ("Amendment 7 looks good, I accept the recommendations"), with §15's
 recommended option in each choice. Drafted 2026-10-18; §4's new-card rule added the same day at the user's request.
 It folds in the user's feedback from the Varashta baseline run

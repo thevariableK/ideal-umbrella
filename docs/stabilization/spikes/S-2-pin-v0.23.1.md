@@ -1,5 +1,5 @@
 # Spike S-2 — pin PathOfBuilding-PoE2 to `v0.23.1`
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-10-03. Tag `v0.23.1` = commit `7d6f530` (also `master` tip). Dev head `bb52d6b` is
 **108 commits ahead, 0 behind** (GitHub compare API). **[V]** = run/read here, **[I]** = inference.
 Vision decision D-2 (pin PoB2 to a release tag, upgrade deliberately) is the subject.

@@ -1,5 +1,5 @@
 # Choosing a minion's skill: the engine spike
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's spike report, kept as written (2026-10-16), the evidence for amendment 6
 (`../spec/amendment-6-minion-skills.md`). It ran against the M-16 run worktree's built server (pin v0.23.1, `7d6f530`)
 and direct luajit probes, on Navira's PoB from the Varashta guide the user named for the M-16 baseline run. Its probe

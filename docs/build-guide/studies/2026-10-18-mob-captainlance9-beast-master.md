@@ -1,5 +1,5 @@
 # Mobalytics review 3: CaptainLance9's Spirit Walker Beast Master
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 A study for the pattern library, cited as `[mob-beastmaster]`, written on 2026-10-18 from the page text saved that day
 (brief: `briefs/2026-10-18-mobalytics-review.md`, row 3; the library's gap: tamed beasts). Paraphrased; nothing of the
 page is copied beyond names and a few short phrases. The comments were ignored. "Pin" marks a check against the pinned

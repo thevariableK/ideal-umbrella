@@ -1,5 +1,5 @@
 # Spike S-4: does a logged-in session lift trade2's weighted-query rejection?
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date: 2026-10-03. League: Runes of Aldur. Pinned PoB2 `v0.23.1`, test build `Grenadator.xml`.
 Requests sent: **2** (1 search, 1 fetch). User-Agent `ideal-umbrella/0.1`, plus the user's own `POESESSID`
 cookie, read from the repo's gitignored `.env` by the script itself. The cookie was never put on a

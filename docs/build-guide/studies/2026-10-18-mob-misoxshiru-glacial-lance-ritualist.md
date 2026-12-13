@@ -1,5 +1,5 @@
 # MisoxShiru's Glacial Lance Ritualist (Mobalytics page)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report (2026-10-18). Brief: `briefs/2026-10-18-mobalytics-review.md`, guide 15, cited as
 `[mob-glacial-lance]`. "Checked" means a lookup at the pin (0.5.4) or a grep of `vendor/PathOfBuilding-PoE2/src/`
 confirmed it; "unverified" means only the guide says so.

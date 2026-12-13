@@ -1,5 +1,5 @@
 # External game data for the build-guide workflow (grounding, 2026-10-07)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Grounds the external-game-fact rows of the design doc's "References to ground" table
 (`docs/design/2026-10-07-build-guide-workflow.md`). Every URL was accessed **2026-10-07**. Sources are
 tagged `[Sn]` and listed at the end; `[PoB]` means a read of the pinned checkout in `vendor/` (v0.23.1).

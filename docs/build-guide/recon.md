@@ -1,5 +1,5 @@
 # Build-guide epic: brownfield recon
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Read-only audit of `stabilization/foundation` at `e6ebec1` (2026-10-07), for the spec of the build-guide
 workflow (`docs/design/2026-10-07-build-guide-workflow.md`, its review beside it). Every claim cites
 file:line. `vendor/` means `vendor/PathOfBuilding-PoE2/src` (the v0.23.1 pin). "Spine" means

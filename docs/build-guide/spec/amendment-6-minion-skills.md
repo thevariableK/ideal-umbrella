@@ -1,5 +1,5 @@
 # Amendment 6: a minion's skill
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: ACCEPTED by the user, 2026-10-16** ("Go ahead"). It carries out the user's choice of 2026-10-16: before the M-16 baseline run, make a
 minion's skill selectable, so a build whose damage is a command its minion casts can be designed and measured. The
 coordinator folds it into the spine and slices 01–03 with amendment 5 at v1.6. Paths without a directory are under

@@ -1,5 +1,5 @@
 # Spike S-7 — PoB2's churn history, and the tools the product uses
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-12-12. PoB2 tags `v0.13.0` (`84ef615`) to `v0.25.0` (`9a094f8`): 16 tags, 15 release intervals. The pin
 `v0.23.1` = `7d6f530`, `v0.24.0` = `473b801`, `dev` head `3a815eb`. The repository was read at `pin/v0.25.0` (`fc0f29f`)
 plus its 4 uncommitted pin files. **[V]** = run or read here, **[I]** = inference.

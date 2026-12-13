@@ -1,5 +1,5 @@
 # WU-51: Full DPS compile cost with only the named groups (S-N2)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-10-10. Pin PathOfBuilding-PoE2 `v0.23.1` (commit `7d6f530`). Lane head `acec4d1`. Evidence labels:
 - **[V]** = measured here, or read in the source. A measured [V] figure is in a table that `summarize.mjs`
   (appendix) prints from the probe's results files, or follows from such a table by arithmetic.

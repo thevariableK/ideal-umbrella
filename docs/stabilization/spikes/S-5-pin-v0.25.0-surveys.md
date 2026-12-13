@@ -1,5 +1,5 @@
 # Spike S-5 — the PoB2 v0.25.0 pin: five surveys
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-12-12, native Windows. Upgrade from `v0.23.1` (`7d6f530`) to `v0.25.0` (`9a094f8`, manifest 0.25.0), run with
 `scripts/pin-upgrade.mjs` (D-508) on branch `pin/v0.25.0`. Five read-only surveys followed: A the passive tree, B the
 bridge's PoB internals, C the patches and weapon sets, D the triage of the failing tests, E the committed data and

@@ -1,5 +1,5 @@
 # Explosive Concoction: our build against two poe.ninja builds (2026-10-14)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **EC** is our offline test run (`/tmp/m15.C1xp/guides/open-explosive-concoction/2026-10-12-1`), non-budget rung, L95. **EC-78k** and **EC-98k** are poe.ninja imports. All read-only; figures are PoB's unless marked as estimates.
 
 ## 1. Summary

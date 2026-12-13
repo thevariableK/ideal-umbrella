@@ -1,5 +1,5 @@
 # Brief: the Mobalytics review for the pattern library (2026-10-18)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **The user's direction.** "Use playwright to navigate the mobalytics builds home page and pick the ones you think
 we currently have poor coverage on" (`https://mobalytics.gg/poe-2/builds`), using the Ascendancy filter and, where
 the verified list is thin, the Creator and Community tabs. The coordinator picked the 16 below; the user approved

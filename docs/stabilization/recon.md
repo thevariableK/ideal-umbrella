@@ -1,5 +1,5 @@
 # ideal-umbrella stabilization — recon (ground truth as of 2026-10-03)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Read-only audit of the built system, consolidated from four passes: a live end-to-end run of the
 compiled MCP server over stdio against a real level-90 PoE2 build (`Grenadator.xml`, Mercenary /
 Gemling Legionnaire), plus three parallel subsystem audits (engine/core, analysis heuristics,

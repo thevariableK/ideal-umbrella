@@ -1,5 +1,5 @@
 # Woolie's "Wolfman" Oracle Druid (Mobalytics, 0.5.5)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 A study for the pattern library's Mobalytics review (guide 5 of `briefs/2026-10-18-mobalytics-review.md`), cited as
 `[mob-wolfman]`, written on 2026-10-18 from the page text saved that day, paraphrased. **Checked** means confirmed in
 the pinned data (PoB2 v0.23.1) by a lookup or a grep of `vendor/PathOfBuilding-PoE2/src/`; **unverified** is the

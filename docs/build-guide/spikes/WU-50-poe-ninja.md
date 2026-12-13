@@ -1,5 +1,5 @@
 # WU-50: poe.ninja spike (S-N1)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-10-10 (requests logged in UTC, 2026-10-11 01:02–01:04). Branch `bg/wu-50`. **[V]** = read or
 measured here, **[I]** = inference.
 

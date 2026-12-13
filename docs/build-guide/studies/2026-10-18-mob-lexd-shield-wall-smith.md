@@ -1,5 +1,5 @@
 # Mobalytics review 9: LexD's Shield Wall + Avatar of Fire Smith of Kitava
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study (2026-10-18), cited as `[mob-shield-wall]`; brief: `briefs/2026-10-18-mobalytics-review.md`,
 guide 9 (gap: shields and block), from the page text saved that day. "Lookup" is an ideal-umbrella lookup or coverage check;
 `pin:` paths are under `vendor/PathOfBuilding-PoE2/src/` (0.5.4). Unmarked claims are the guide's.

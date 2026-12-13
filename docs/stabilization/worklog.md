@@ -1,5 +1,5 @@
 # Stabilization epic: build work-log
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Dated build narrative: what was built, decisions and deviations with their rationale, and gate
 evidence (commands, exit codes, key numbers). Only the integration worktree writes to it. The handoff
 is `build-handoff.md`.

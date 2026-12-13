@@ -1,5 +1,5 @@
 # Amendment 6: the touch-point map
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's map, kept for the M-17 build (2026-10-16), of every place amendment 6
 (`../spec/amendment-6-minion-skills.md`) touches. It was mapped at `ca2b79d`, so line numbers drift as units merge.
 It is a guide, not a requirement: where it and the amendment disagree, the amendment binds. The engine answers it

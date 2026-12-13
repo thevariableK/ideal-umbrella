@@ -1,5 +1,5 @@
 # WU-64: the control run
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 A short interactive session, run by the user, whose output is known in advance. It is the ground truth
 for the output counter (`scripts/run-usage.mjs`): Claude Code's telemetry reports the API's own token
 counts for each request, and the files the session writes give lower bounds. The comparison is in

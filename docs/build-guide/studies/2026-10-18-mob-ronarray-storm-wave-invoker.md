@@ -1,5 +1,5 @@
 # Ronarray's Storm Wave + Flicker Invoker (Mobalytics)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 A study for the pattern library (brief: `briefs/2026-10-18-mobalytics-review.md`), written 2026-10-18 from the page
 text saved that day, paraphrased. Cited as `[mob-invoker]`. "Checked" means an ideal-umbrella lookup or a grep of the pinned
 data (`vendor/PathOfBuilding-PoE2/src/`, pin 0.5.4) confirmed the line; the rest is the guide's claim.

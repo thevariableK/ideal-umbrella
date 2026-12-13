@@ -1,5 +1,5 @@
 # Lazy Exile's Lightning Spear Amazon League Starter (Mobalytics page)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report (2026-10-18). Brief: `briefs/2026-10-18-mobalytics-review.md`, guide 14. Key:
 `mob-spear-amazon`. From the saved page text; ten pin (0.5.4) lookups back the claims marked checked.
 

@@ -1,5 +1,5 @@
 # Mobalytics review 11: Lazy Exile's 1-Button Ballista Totem Cluster Grenade (Gemling Legionnaire)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report, kept verbatim (2026-10-18). Brief: `briefs/2026-10-18-mobalytics-review.md`, row 11,
 key `mob-ballista`.
 It paraphrases the page's text as saved on 2026-10-18. A claim marked **checked** was confirmed with a lookup at

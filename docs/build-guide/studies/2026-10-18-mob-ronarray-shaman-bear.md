@@ -1,5 +1,5 @@
 # Mobalytics review 4: Ronarray's Shaman Bear Druid (2026-10-18)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 A study agent's report from the page text the coordinator saved on 2026-10-18 (outside the repository), under
 `briefs/2026-10-18-mobalytics-review.md`. Paraphrased; cited as `[mob-bear]`. *Checked* means a lookup at the pin
 (PoB2 v0.23.1, game 0.5.4) confirmed the line; the rest is the guide's word.

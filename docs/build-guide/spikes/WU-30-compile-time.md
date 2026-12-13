@@ -1,5 +1,5 @@
 # WU-30: compile-time spike
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-10-08. Pin PathOfBuilding-PoE2 `v0.23.1` (commit `7d6f530`). **[V]** = measured or read here,
 **[I]** = inference.
 

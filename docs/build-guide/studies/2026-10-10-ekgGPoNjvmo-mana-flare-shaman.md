@@ -1,5 +1,5 @@
 # 20k Mana Flare Shaman (Swedge)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report, kept verbatim (2026-10-10). Brief: `briefs/offmeta-brief-2.md`.
 Its claims are the agent's; the PoB gaps it cites were re-checked in `../pob-gaps.md`, and its patterns are consolidated in `../worklog.md`.
 

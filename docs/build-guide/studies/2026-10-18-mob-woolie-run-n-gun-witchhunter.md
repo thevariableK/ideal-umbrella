@@ -1,5 +1,5 @@
 # Mobalytics review 13: Woolie's Run n Gun Witchhunter (crossbows)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report (2026-10-18). Brief: `briefs/2026-10-18-mobalytics-review.md`, row 13, key
 `mob-witchhunter`. It paraphrases a saved copy of the page; nothing of the page is committed. Claims marked
 "pin" were checked with a lookup against the pinned data (game 0.5.4); the rest are the guide's.

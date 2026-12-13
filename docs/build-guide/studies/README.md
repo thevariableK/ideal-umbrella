@@ -1,5 +1,5 @@
 # Build studies
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 The agents' study reports on the guides and builds the user supplied, kept verbatim so the pattern library
 (amendment 3, O3 and work unit N-5) can be built from their search steps and process notes. Summaries are in
 `../worklog.md` and `../reference-builds.md`; the PoB gaps they found are in `../pob-gaps.md`. The briefs

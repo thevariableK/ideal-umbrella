@@ -1,5 +1,5 @@
 # Mobalytics review 2: thyworm's Detailed SSF Minion Infernalist
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 An agent's study report (2026-10-18), cited as `[mob-thyworm]`; brief: `briefs/2026-10-18-mobalytics-review.md`.
 Claims marked checked were looked up at the pin (0.5.4); the rest are the guide's.
 

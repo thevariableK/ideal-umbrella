@@ -1,5 +1,5 @@
 # Amendment 1: a simpler guide pipeline
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: FOLDED into the spine and slices on 2026-10-10; those are authoritative** (D-267…D-275). This file stays as the rationale record.
 
 **Approval: APPROVED by the user, 2026-10-08** (S1…S9; dropping workflows confirmed). The coordinator

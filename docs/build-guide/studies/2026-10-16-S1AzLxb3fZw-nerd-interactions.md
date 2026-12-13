@@ -1,5 +1,5 @@
 # Study: "SOME NERD INTERACTIONS TO IMPROVE YOUR CHARACTERS (POE2)"
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 - **Video:** S1AzLxb3fZw, channel 787prada, uploaded 2026-09-11, 55:55, 12 chapters.
 - **Patch (inferred):** a new league has just started, so the creator replays his "Ruins of Alder" (Runes of Aldur)
   characters (00:16–00:28). The pin's data has Runes of Aldur items (Decree of Flight, `Data/Uniques/boots.lua:214`),

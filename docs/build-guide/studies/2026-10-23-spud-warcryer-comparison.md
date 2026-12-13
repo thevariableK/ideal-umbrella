@@ -1,5 +1,5 @@
 # Spud the King's Warcryer against our Wand-and-Shield Warcaller (2026-10-23)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Ours** is build r1-b-3 of the open-clear run (`open-clear/2026-10-19-1`, online, outside this repo), finalized on
 2026-10-23 as "Wand-and-Shield Warcaller": its endgame guide, plan, compile records and the session's stage returns.
 The user asked that run to focus on warcries as a source of damage so it could be compared with this build.

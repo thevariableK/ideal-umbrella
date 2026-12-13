@@ -1,5 +1,5 @@
 # Cheap PoB2 upgrades: design
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: ACCEPTED in direction, revision 1, 2026-12-12.**
 - **Revision 0.** The user took §8's recommendations ("go with your recommendations, run the review"): A, B, C and E to
   I. D, the tool cut, had no recommendation and stays open, so all 86 tools stay.

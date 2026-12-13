@@ -1,5 +1,5 @@
 # Splitting the build-guide skill: design
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: ACCEPTED by the user, 2026-10-18** ("I accept the suggestions in the skill split doc"), with §6's
 recommended option in each choice: game knowledge is extracted first, right after amendment 8 is built; the
 PoB-to-plan tool is designed in the compile-and-writer extraction; packaging as a plugin waits for two extractions.

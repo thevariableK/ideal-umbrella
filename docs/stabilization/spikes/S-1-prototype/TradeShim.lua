@@ -1,4 +1,4 @@
--- S-1 prototype: headless driver for PoB2's TradeQueryGenerator + TradeQuery result evaluation.
+-- S-1 prototype: headless driver for PoB2's TradeQueryGenerator + TradeQuery result evaluation. Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 -- Intended shape of a future pob-api/API/Trade.lua. Runs against an UNMODIFIED PoB2 v0.23.1 src/.
 -- Requires: PoB booted (HeadlessWrapper), a build loaded (global `build`).
 local dkjson = require "dkjson"

@@ -1,5 +1,5 @@
 # Amendment 3: open-ended builds
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: FOLDED into the spine and slices on 2026-10-10; those are authoritative** (D-285…D-304, as target design: not built yet, WU-50…WU-59). This file stays as the rationale record.
 
 **Approval: APPROVED by the user, 2026-10-10** ("I approve amendment 3"). Proposed the same day. The user set the direction on 2026-10-10

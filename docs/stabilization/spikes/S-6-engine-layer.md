@@ -1,5 +1,5 @@
 # Spike S-6 — the engine layer: compiling by file, and the coupling map
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-12-12. Two PoB2 pins: **old** = `v0.23.1` (`7d6f530`), **new** = `v0.25.0` (`9a094f8`). **[V]** = run or read
 here, **[I]** = inference. PoB citations name their tree. Citations into `pob-api/`, `src/` and `tests/` are to this
 repository as the spikes read it; those folders are unchanged since.

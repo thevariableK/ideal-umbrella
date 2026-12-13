@@ -1,5 +1,5 @@
 # Build-guide workflow: design (change-vision)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Status: from the design-bootstrap conversation of 2026-10-07.
 - The user approved the shape (a staged pipeline around a build plan file) and adopted the recommended
   option on every open row.

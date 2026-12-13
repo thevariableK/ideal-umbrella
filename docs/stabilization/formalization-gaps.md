@@ -1,5 +1,5 @@
 # Formalization gap analysis (vision v2 → spec), 2026-10-03
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 > **Note (after the spec review, 2026-10-03):** some PROPOSED resolutions below were refined by the
 > adversarial spec review. Examples: the complexity model (C4), the link encoding (C10) and the output
 > size (C8). The spec spine's decision log ([`spec/README.md`](spec/README.md) §6) is authoritative. See

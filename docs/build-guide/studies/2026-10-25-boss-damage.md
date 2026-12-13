@@ -1,5 +1,5 @@
 # Boss damage in published league starters (2026-10-25)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Why.** Amendment 11 sets toughness targets from published builds (`2026-10-25-toughness-floors.md`). The user asked
 whether damage should have a floor too, and chose to study boss damage first: "use the guide text to figure out which
 skills and settings to use to get a realistic number. I want to see what the report says before I make any decisions

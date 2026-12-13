@@ -1,5 +1,5 @@
 # Reference builds (user-supplied)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 These are human-made builds the user chose as references: guide-style comparisons and creative or off-meta
 mechanic chains. Never fetch a source the user didn't name (memory: user-picks-sources).
 - **Opening links:** links are recorded but not opened.

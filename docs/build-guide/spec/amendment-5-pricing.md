@@ -1,5 +1,5 @@
 # Amendment 5: gear pricing
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: ACCEPTED by the user, 2026-10-16** ("Looks good"). It carries out the user's pricing direction of 2026-10-15 and
 2026-10-16 (`../worklog.md`, "pricing strategy, a detour before the reference-build run" and its bullets), as
 D-370…D-374, and adds D-375 at the user's request of the same day: the endgame designer reads the pattern library. The coordinator folds it into the spine and slices 01–03 with D-363…D-369 at v1.6. The lessons

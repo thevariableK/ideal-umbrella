@@ -1,5 +1,5 @@
 # Mobalytics review 6: Raxxanterax's Plant Oracle Druid (endgame page)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 A pattern-library study (`[mob-plants]`), 2026-10-18, from the page text saved that day (brief:
 `briefs/2026-10-18-mobalytics-review.md`, row 6). Paraphrased; comments ignored. "Pin" marks game data checked
 with a lookup at the pinned PoB (0.5.4); the guide is 0.5.5. [oracle] is Amonera's

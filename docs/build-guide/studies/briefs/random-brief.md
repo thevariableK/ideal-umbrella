@@ -1,5 +1,5 @@
 # Brief: one "random build" playthrough, studied for how an experienced build creator thinks
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 ## Context
 
 Our tool designs Path of Exile 2 builds with a headless Path of Building (PoB) at v0.23.1, for game version

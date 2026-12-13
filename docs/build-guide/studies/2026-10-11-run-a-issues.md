@@ -1,5 +1,5 @@
 # Run A: anoints, granted-skill sockets, tree roots (2026-10-11)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Run A: `/tmp/m14.zfPx/guides/open-explosive-concoction/2026-10-11-3`. PoB2 paths are under `m14/vendor/PathOfBuilding-PoE2/src/`. Our paths are relative to the m14 worktree.
 
 ## I-1: amulet anoints

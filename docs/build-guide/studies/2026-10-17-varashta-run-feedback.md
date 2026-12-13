@@ -1,5 +1,5 @@
 # The Varashta baseline run: the user's feedback
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status:** the run completed on 2026-10-17; collected during the run (run folder `disciple-of-varashta-navira-s-fracturing/2026-10-17-1`, in
 `/home/parker/projects/pob2-mcp-runs/m16-varashta/guides/`). The user asked for one amendment that folds in all of
 this file once the run is finished (2026-10-17). Each section is one gate or stage, in the order the run reached it.

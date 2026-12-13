@@ -1,5 +1,5 @@
 # Amendment 4: cost and scope
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 **Status: ACCEPTED by the user, 2026-10-11, with answers** (`../worklog.md`, "Amendment 4: the user accepts all
 proposals, with answers"). It carries out the user's decisions after run A, D-345…D-350, and issues I-1…I-3,
 each restated where it applies. The coordinator's D-351…D-361 are accepted, with the answers in §1 applied;

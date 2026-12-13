@@ -1,5 +1,5 @@
 # Mobalytics review 8: Path of Evening's Poison Pathfinder (leveling and endgame pages)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 A study for the pattern library's Mobalytics review (brief: `briefs/2026-10-18-mobalytics-review.md`, guide 8,
 cited as `[mob-poison]`), written 2026-10-18 from the two pages' saved text, paraphrased. **Checked** means a
 lookup against the pinned PoB data (0.5.4) confirmed the line; **unverified** means the guide's word or my

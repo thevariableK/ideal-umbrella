@@ -1,5 +1,5 @@
 # Adversarial review: build-guide workflow design (2026-10-07)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 ## How it ran
 
 - **Artifact:** `2026-10-07-build-guide-workflow.md`, after the Phase 1 grounding fold-back (commit

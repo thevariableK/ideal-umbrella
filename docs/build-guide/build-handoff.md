@@ -1,5 +1,5 @@
 # Build handoff: build-guide epic
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Written 2026-10-08 by the coordinator session for the build fleet. Every build agent reads this file
 first. If anything here conflicts with the spec, the spec wins, and you report the conflict.
 

@@ -1,5 +1,5 @@
 # WU-64: the per-run output counter
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Date 2026-10-14. Claude Code 2.1.296, model `claude-opus-5-5`. **[V]** = measured or read here,
 **[I]** = inference.
 

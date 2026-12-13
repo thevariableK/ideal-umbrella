@@ -1,5 +1,5 @@
 # Build handoff: amendments 2 and 3 (M-14)
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 Written 2026-10-10 by the coordinator session for the build fleet. Every build agent reads this file
 first. If anything here conflicts with the spec, the spec wins, and you report the conflict. It replaces
 `build-handoff.md` (the M-10…M-12 build) for this run; that file's history stays as written.

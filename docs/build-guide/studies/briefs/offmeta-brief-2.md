@@ -1,5 +1,5 @@
 # Brief: one off-meta build video, for our build-guide tool's pattern library
-
+Read at PoB2 v0.23.1 (7d6f530cbdab20389ff8bc6ba97a37ac27f74e41); its PoB citations are not maintained.
 ## What the tool is becoming (context only)
 
 Our tool designs Path of Exile 2 builds with a headless Path of Building (PoB) at v0.23.1, for game version
