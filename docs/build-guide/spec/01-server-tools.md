@@ -132,7 +132,7 @@ bridge actions that the spine delegates to this slice.
 >   quality modifiers) was checked and isn't recorded: every "Grants Skill:" line resolves through the gem list
 >   (`Modules/ModParser.lua`:2170–2186; WL:7277–7279).
 >
-> The rest is in a16 §5 to §8 and the spine's C-2 and C-60; this slice is folded at amendment 18 (D-506, D-525).
+> The rest is in a16 §5 to §8 and the spine's C-2 and C-60; this slice is folded at amendment 19 (D-506, D-525, D-545).
 
 > **Note (amendment 16, D-523; M-30).** Since M-30 the bridge adds a running league's new items to PoB's data, the
 > overlay (C-66; a16 §19), inside amendment 16's HG-12 grant for M-30 (a16 §28):

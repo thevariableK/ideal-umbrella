@@ -8240,3 +8240,51 @@ What the coordinator folded (revision 2, approved):
   This section, the spine, slices 04 to 07, the handoff's M-30 section and `pricingPiece.test.ts`'s title cite the
   signed commits (252 citations in 9 files), and the words-loaded baseline's `since` entries name them: `measure` at
   `c70a56c`, `price` at `8e02ba7`.
+
+## 2026-12-12: amendment 17 approved: cheap PoB2 upgrades, and the 1.0 pin
+
+PoB2 v0.25.0 came out on 2026-12-11 with the 1.0 tree. The user's HG-11 decision, "upgrade the pin to v0.25.0", ran the
+upgrade script (D-508) on branch `pin/v0.25.0`: 471 tests broke and the script stopped with 613 judgment items. A port
+draft followed ("the work has to be done, lets plan it out"; `fc0f29f`, parked on that branch, never merged). Then the
+user changed the question:
+
+- "PoB updates for every season, about every 3 months, we need to be able to quickly bring in those changes. lets
+  consider all options for how to do that better, including full rewrites of the project."
+- "Timing is not a consideration, the tool is not in usage right now so we can spend the time to do it right."
+- "Run the spikes"; "go with your recommendations, run the review"; "lets go through the open questions".
+
+**The design,** `docs/design/2026-12-12-pob-upgrades.md` (`f805139`), accepted in direction with its choices A to N
+answered as recommended but D, the tool cut, "decide later" (HG-42): keep PoB and restructure in place, the data and
+the checks first, the adapter only on held-out evidence. **The evidence records,** committed condensed with their probe
+scripts (`e0a26bc`): S-5 (the five surveys of the v0.25.0 upgrade), S-6 (compiling by file, and the coupling map),
+S-7 (PoB's churn by surface, the candidates scored, the tool audit), S-8 (the design's independent review and its
+verifier). `vendor/` went back to v0.23.1 the same day, so the registered server works on the old pin; the stash keeps
+v0.25.0's pin values and `pin-upgrade.mjs`'s mise-free path.
+
+**Amendment 17,** `docs/build-guide/spec/amendment-17-cheap-upgrades.md`:
+- revision 0 (`5e457f6`); a light review (three lenses: 1 high, 7 medium, 12 low; 5 high, 15 medium, 10 low; 2 high,
+  13 medium, 4 low; a skeptical verifier confirmed 35 of the 43 highs and mediums, 8 in part, none refuted; about
+  0.79M subagent tokens);
+- the user's answers to its seven decisions, each as recommended: U1, v0.24.0's commits never enter `main` (the last
+  port lands squashed, the shake-down branches kept as tags); U2, blind porting agents in an isolated repository; U3, a
+  PoB bug behind a moved golden figure patched first (D-509); U4, the port does what the merge gate checks, the
+  rule-changer rewrite and the anchors included; U5, `plan_from_build` stays engine-free, with "keep"; U6, the
+  export-reading tools disabled with a hint when the export can't be generated; U7, a newer release merging instead
+  marks v0.25.0 "not merged (shake-down)";
+- revision 1 (`748c42f`), folding them; a targeted re-check of revision 1 (one verifier, about 0.24M: no high, 4
+  medium, 13 low; every citation, row, count and id range re-derived); revision 2 (`046b632`), folding it: the gate
+  lock one file per machine outside every checkout, HG-12 and HG-40 gating what reaches `main`, the corpus calls three
+  listed changes lacked, PG-116's layout-dependent figure recorded rather than failing parity;
+- the five approval choices, each as recommended: A, the corpus as its own Jest project outside the default run; B,
+  upgrade records in `docs/upgrades/<tag>.md` with a row in the spine; C, `TestOps.lua` under `POB_API_TEST_ACTIONS=1`;
+  D, M-34 and M-35 from M-32's landing, M-33 waiting for HG-41; E, the user creates the canary's scheduled task.
+
+**Approved** by the user on 2026-12-12 ("yes, make the approval commit"). The approval commit's spine fold: D-526…D-545,
+C-67…C-76 and the modified contracts' notes (C-2, C-6, C-33, C-41, C-43, the path tools and D-81, C-46, C-60, C-62),
+HG-40…HG-43 and the HG-12 grant for M-31, M-31…M-35, WU-169…WU-197, R-131…R-144, and the guardrail, migration,
+criteria and constraint bullets entered as approved; the rows a17's Amends lines name marked "amended by" (D-2, D-81,
+D-504, D-506, D-508, D-509, D-525, HG-11, HG-12, the standing gates' line in §1.3, §11.3's shared `flock`); D-545's
+renumbering of D-506's roadmap (review, discovery and research is amendment 18; the server in the plugin, its setup,
+the slice folds and the live test amendment 19) in the spine (D-136, D-185, D-499, HG-15, HG-36, HG-37, R-114, R-115,
+R-129 marked, C-57's block, §1, §4, §15.3) and in thirteen lines of slices 01 to 05. Status line: "Folded through
+amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin stays v0.23.1 until M-32's landing.

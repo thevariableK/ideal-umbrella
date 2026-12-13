@@ -254,7 +254,7 @@ Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6
 > An older schema is never refused for it. The plan reference (`docs/build-guide/plan-reference.md`, "A granted
 > skill's quality and support slots") states the rule and D-359's item support slots. The plans' writers stay at
 > version 10 until M-30's designs; M-30 adds the read plan's fields and `switch` (D-517, D-518), as approved. Detail:
-> a16 §8 and Appendix A.5; the spine's C-31 and D-512. This slice is folded at amendment 18 (D-506, D-525).
+> a16 §8 and Appendix A.5; the spine's C-31 and D-512. This slice is folded at amendment 19 (D-506, D-525, D-545).
 
 > **Note (amendment 16, D-517, D-518; M-30).** M-30 adds plan schema 11's read fields and `switch` (WU-160; a16
 > Appendix A.5): a read stage's `source` `{kind: "builds-folder" | "import-code", name?, sha1, loadout}`; `owned:

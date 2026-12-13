@@ -40,7 +40,7 @@ In scope:
 Out of scope, each with its home:
 - designing a build from a brief, or a guide from the player's own PoB file: `/ideal-umbrella:build-guide` (slice 03);
 - measuring or improving the player's own PoB file: `/ideal-umbrella:compile` since M-30 (slice 05); a review of a PoB file: no
-  ideal-umbrella skill yet, review comes with amendment 17 (D-506). Until M-30 neither had an ideal-umbrella skill, and `/ideal-umbrella:build-guide`
+  ideal-umbrella skill yet, review comes with amendment 18 (D-506, D-545). Until M-30 neither had an ideal-umbrella skill, and `/ideal-umbrella:build-guide`
   started from a brief only;
 - prices: `/ideal-umbrella:pricing` since M-30 (slice 06); until then pricing was inside `/ideal-umbrella:build-guide`;
 - a guide for a build already designed: `/ideal-umbrella:writer` since M-30 (slice 07);
@@ -66,7 +66,7 @@ C-58 in the spine is the binding summary; this section gives its detail as built
   - `lookups.md`, the lookup set ("The lookup set L"), the coverage check's reading table and the legacy rule
     (D-395);
   - `source-markers.md`, the source tags and the three claim rules (C-30, D-273). It stays whole here, its V4 report
-    form included, until review moves (amendment 17).
+    form included, until review moves (amendment 18, D-545).
 - **The committed data** (`data/`): the running leagues' digests, `data/league/<slug>.md` (D-400), which the league
   command lists (below; D-507); the rule-changer index, `data/rules/` (`nodes.md`, `uniques.md`, `gems.md`,
   `pairs.md`, `vocabulary.md`; D-401); the monster table, `data/monsters/monster-mods.md` (D-402). Read whole with
@@ -81,7 +81,7 @@ C-58 in the spine is the binding summary; this section gives its detail as built
 - **PoB's source,** under `vendor/PathOfBuilding-PoE2/src/Modules/`, by `grep`, when the checkout holds it, for how
   PoB computes something.
 - **The five lookup tools,** which read only: `lookup_game_data`, `check_model_coverage`, `search_tree_nodes`,
-  `list_gems` and `get_classes` (as `mcp__ideal-umbrella__…`, the user's own server registration until amendment 18, C-57).
+  `list_gems` and `get_classes` (as `mcp__ideal-umbrella__…`, the user's own server registration until amendment 19, C-57, D-545).
 - **The web:** poe2db.tw only, with WebFetch, for what the lookups and the committed data don't hold (such as an entry
   newer than the digest), at the league digest's pace (D-497): one request at a time, at least 3 s apart, no cookie,
   one retry after 60 s on a 429 or 5xx, nothing fetched twice. No WebSearch and no other host (the user's choice 1,
@@ -234,7 +234,7 @@ names Bash (R-4, D-515).
   reads outside the working directories were already allowed; the plugin installed from the main checkout lists
   `/ideal-umbrella:build-guide`, `/ideal-umbrella:game-knowledge` and the four agent types; and, in a session started from an empty
   folder, `/ideal-umbrella:game-knowledge` answers §6's case 3, and whether an approval was asked for a plugin file. A prompt
-  goes to amendment 18 (R-114) and doesn't fail HG-37. Human. **Holds** (HG-37 passed 2026-11-07; WL:6827–6872).
+  goes to amendment 19 (R-114, D-545) and doesn't fail HG-37. Human. **Holds** (HG-37 passed 2026-11-07; WL:6827–6872).
 
 Amendment 16's M-29 criteria for this piece (a16 §25):
 - **AC-W132 (the readers; WU-151), game knowledge's part.** `skills/game-knowledge/SKILL.md` and
@@ -341,7 +341,7 @@ the signed commits at HG-8). The units' order is the spine's M-28, M-29 and M-30
 - milestone: M-28
 - summary: From the main checkout, the user adds the marketplace and installs the plugin, then asks
   `/ideal-umbrella:game-knowledge` §6's case 3 in a session started from an empty folder (HG-37). Its result goes to amendment
-  18 (R-114).
+  19 (R-114, D-545).
 
 ### WU-151: running leagues (game knowledge's part)
 - kind: build

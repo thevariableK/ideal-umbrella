@@ -10,7 +10,7 @@ cases, open; its criteria AC-W148 to AC-W154 and AC-W160's compile part. Its sou
 to A.9, and the work-log's record of M-30 (`../worklog.md`, "WL:n", WL:7449 on), which wins where the build differs
 from the amendment's text: each difference is stated where it applies, and the coordinator's calls are marked so.
 Slices 01 and 02 carry notes for the tool and the compile on a read plan that point here; they are folded at amendment
-18 (D-506). Paths are root-relative: from the repository root, which is the plugin root (C-57).
+19 (D-506, D-545). Paths are root-relative: from the repository root, which is the plugin root (C-57).
 
 ## 1. Scope
 
@@ -37,7 +37,7 @@ Out of scope, each with its home:
 - what the gear costs, which rung the character sits on, upgrades within a budget: `/ideal-umbrella:pricing` (slice 06), whose
   placement scope the better round's `place` step runs;
 - a game question: `/ideal-umbrella:game-knowledge` (slice 04);
-- a review of a PoB file: no ideal-umbrella skill yet (amendment 17, D-506), whose findings will point to the better round;
+- a review of a PoB file: no ideal-umbrella skill yet (amendment 18, D-506, D-545), whose findings will point to the better round;
 - the pipeline's design stage references (D1-build, D1-tree, D1-finish, D1-gate, F1) and the guide templates: they stay
   in `skills/build-guide/` (slice 03), and compile reads them by path (a16 §21); each D1 step has a `scope: "better"`
   section for it.

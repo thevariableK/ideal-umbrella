@@ -549,7 +549,7 @@ no `pass` field (D-267).
 > finished build's guide from its source run into a folder of its own; the guide's rules W1 follows in every run are
 > slice 07's ([`07-writer.md`](07-writer.md)). The pricing these steps do reads the procedure at its new path, the
 > pricing piece's (slice 06, [`06-pricing.md`](06-pricing.md)). This slice shrinks to `/ideal-umbrella:build-guide`'s order of
-> calls as the pieces leave (a16 §21); it is folded at amendment 18 (D-506).
+> calls as the pieces leave (a16 §21); it is folded at amendment 19 (D-506, D-545).
 
 > **Note (amendment 16, D-516, D-522; M-30).** **A run from a player's PoB file** (a "file run", a16 §18; the
 > runner's steps in `skills/build-guide/references/file-run.md`). `/ideal-umbrella:build-guide <build name or import code>`, or a
@@ -1310,7 +1310,7 @@ record of M-12 and M-14's runs.
 > but for paths (AC-W120). Its home, and the piece that answers with its source tags, are in slice 04,
 > [`04-game-knowledge.md`](04-game-knowledge.md). This section keeps the pipeline's use of the markers (the dossier's,
 > the research files' and the plan's, and the claim rules V4 checks); the checks on them stay in build-guide's checker
-> until amendment 16, and the V4 report form moves with review (amendment 17). This slice shrinks to
+> until amendment 16, and the V4 report form moves with review (amendment 18, D-545). This slice shrinks to
 > `/ideal-umbrella:build-guide`'s order of calls as the pieces leave (a15 §9).
 
 A claim carries one or more footnote markers `[^<id>]`. Each id has exactly one definition line:
@@ -1603,7 +1603,7 @@ The render's conversion lives once, in `render-audit.mjs`, which the checker imp
 > its quality raised to 20 with Arcanist's Etchers; and an overlay item's mark, "measured with <name>'s lines from
 > poe2db, not in PoB's release". A better round's guide is the endgame template with its one rung's `Endgame` H2. This
 > section keeps the template's reader layer and its history; the templates stay in `skills/build-guide/templates/`,
-> which W1 reads by path in every run (a16 §21). This slice is folded at amendment 18 (D-506).
+> which W1 reads by path in every run (a16 §21). This slice is folded at amendment 19 (D-506, D-545).
 
 `templates/guide-template.md`, as built by WU-62 (merge `a8506ef`; D-276, D-277, D-280, D-281): **the reader
 layer.** `guide.md` has one H1 naming the roll and the concept, then the 14 H2s of the table below, in order,
@@ -1734,7 +1734,7 @@ ask too, from the gates' interview notes, within its 3–5.
 > placement scope (`price.md`'s `stage: "place"`) places a character in a compile run's better round and in a file
 > run. A pricing stop ends a piece run (§6's note). The procedure as built is slice 06's
 > ([`06-pricing.md`](06-pricing.md)); this section keeps its history as the pipeline grew. This slice is folded at
-> amendment 18 (D-506).
+> amendment 19 (D-506, D-545).
 
 - **Who.** Only coordinator steps price, with P's tools and C-49's dated outputs (D-112, D-178).
 - **Order** (D-133): R1b prices concept key items; D1 prices every filled slot **and every tree jewel**

@@ -1,9 +1,11 @@
 # Amendment 17: cheap PoB2 upgrades, and the 1.0 pin
 
-**Status: DRAFT, revision 2, 2026-12-12.** Not approved. Revision 1 folded the light review of revision 0 (§32): three
-lenses, 69 findings, one skeptical verifier, 35 confirmed, 8 partly confirmed, none refuted; and the user's seven
-answers to the decisions it raised (§1). Revision 2 folds a targeted re-check of revision 1 (§32): no high, 4 medium,
-13 low. §31 lists the choices left for approval and the drafter's proceed-ons.
+**Status: APPROVED, revision 2, 2026-12-12.** The user approved it on 2026-12-12 ("yes, make the approval
+commit"), with the five approval choices A–E answered as recommended (§31); its rows entered the spine as approved the
+same day. Revision 1 folded the light review of revision 0 (§32): three lenses, 69 findings, one skeptical verifier,
+35 confirmed, 8 partly confirmed, none refuted; and the user's seven answers to the decisions it raised (§1). Revision 2
+folds a targeted re-check of revision 1 (§32): no high, 4 medium, 13 low. The drafter's proceed-ons are listed in
+§31 with the choices.
 
 This amendment turns the accepted design `docs/design/2026-12-12-pob-upgrades.md` (cited [design]) into decisions, work
 units and criteria. Its aim is the user's: "PoB updates for every season, about every 3 months, we need to be able to
@@ -1097,8 +1099,8 @@ Each slice lands on its own, signed (HG-8), when the corpus diff is empty and th
   PoB bug behind a figure is patched first (D-509) or accepted as a named exception.
 - **HG-41, the adapter** (D-541): the user decides on the coordinator's costed case.
 - **HG-42, the tool cut** (choice D, deferred): answered before M-33's slice 3; until then the slice is deferred.
-- **HG-43, the canary's host** (D-544): the user creates the weekly scheduled task on this machine (choice E at approval
-  may let the coordinator create it instead).
+- **HG-43, the canary's host** (D-544): the user creates the weekly scheduled task on this machine (approval choice E);
+  WU-196 gives the task's settings and command.
 - **HG-12, the grant for M-31's build:** the tree tools (`search_tree_nodes`, `find_path_to_node`, `get_nearby_nodes`,
   `compare_trees`, `analyze_build`) serving the export's versions, refusing another by name, and answering from the
   engine's 0_5 graph (nodes 30100 and 38813 leave their answers); `analyze_build`'s default; `add_item`'s jewel slots
@@ -1137,17 +1139,18 @@ From the design [design §5–§8]:
 **The user's answers** (§1): A §3; B §8; C §6; D §19, HG-42; E §30; F §11; G §15; H §15, §16, §22; J §21; K §13; L
 done; M §18; N §3. The review's: U1 §15; U2 §15; U3 §13; U4 §13, §20; U5 §8; U6 §6; U7 §17.
 
-**The choices at approval** (the drafter's; each has a recommendation):
-- **A. The corpus in the gate?** Recommended: its own Jest project outside the default run, run at each acceptance and
-  upgrade (§4). The alternative is an engine suite in every gate, adding its run time to each.
-- **B. Where upgrade records live.** Recommended: `docs/upgrades/<tag>.md` with a `U-<tag>` row in the spine (§13). The
-  alternative is the whole record in the spine.
-- **C. The test surface for choice F.** Recommended: `TestOps.lua` under `POB_API_TEST_ACTIONS=1`, with two listed
-  exceptions (§11). The alternative is keeping `__test_eval` and counting the tests' PoB reads in the ratchet only.
-- **D. The order after M-32.** Recommended: M-34 and M-35 start at the landing; M-33 waits for HG-41 and runs beside
-  them. The alternative is the design's order, the adapter first.
-- **E. The canary's host.** Recommended: the user creates a Windows scheduled task (HG-43). The alternative is the
-  coordinator creating it, with the user's approval.
+**The choices at approval,** answered by the user on 2026-12-12, each as recommended (lettered apart from the design's
+choices above):
+- **A. The corpus in the gate:** its own Jest project outside the default run, run at each acceptance and upgrade
+  (§4). Not taken: an engine suite in every gate, adding its run time to each.
+- **B. Where upgrade records live:** `docs/upgrades/<tag>.md` with a `U-<tag>` row in the spine (§13). Not taken: the
+  whole record in the spine.
+- **C. The test surface for choice F:** `TestOps.lua` under `POB_API_TEST_ACTIONS=1`, with two listed exceptions (§11).
+  Not taken: keeping `__test_eval` and counting the tests' PoB reads in the ratchet only.
+- **D. The order after M-32:** M-34 and M-35 start at the landing; M-33 waits for HG-41 and runs beside them. Not
+  taken: the design's order, the adapter first.
+- **E. The canary's host:** the user creates the Windows scheduled task (HG-43). Not taken: the coordinator creating
+  it.
 
 **The drafter's proceed-on assumptions** (each open to change at approval):
 - names and places: `corpus.mjs`, `pob-export.lua`/`.mjs`, `vendor/.pob-export/` and `current.json`,
