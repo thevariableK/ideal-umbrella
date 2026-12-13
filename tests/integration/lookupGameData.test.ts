@@ -3,9 +3,9 @@
  *
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handler, session, bridge
  * and luajit). Every expected value comes from PoB itself, never from the tool's earlier output:
- * - Lua queries (`__test_eval`, test actions on, through `session.run`) recompute what PoB's gem tooltip
- *   shows: `data.describeStats(calcLib.buildSkillInstanceStats({level, quality}, ge, statSet), scope)` per
- *   stat set, the `qualityStats` lines at value × 20, `SkillTypeName` of the support rules, and the
+ * - TestOps queries (op `data`, `pob-api/API/TestOps/Data.lua`; test actions on, through `session.run`)
+ *   recompute what PoB's gem tooltip shows:
+ *   `data.describeStats(calcLib.buildSkillInstanceStats({level, quality}, ge, statSet), scope)` per stat set, the `qualityStats` lines at value × 20, `SkillTypeName` of the support rules, and the
  *   per-level `levelRequirement` and `calcLib.getGemStatRequirement` values;
  * - the unique text is `main.uniqueDB.list[…]:BuildRaw()`;
  * - the order and bounds compare the tool's text with the Lua action's full list (`maxResults:10000`),
@@ -17,9 +17,9 @@
  * read kind) is the generic engine-kind check over the `lookup_game_data` samples in
  * `engineKinds.test.ts`; the static part below checks those samples exist.
  *
- * D-258 (amends C-37, WU-47): gem blocks show PoB's `Tier` (a Lua query of `data.gems`), and a query that
+ * D-258 (amends C-37, WU-47): gem blocks show PoB's `Tier` (a TestOps query of `data.gems`), and a query that
  * matches nothing lists the 5 closest names of the kind searched. The expected names are recomputed here
- * from PoB's own name lists (Lua queries of `data.gems`, `main.uniqueDB`, the build's tree,
+ * from PoB's own name lists (TestOps queries of `data.gems`, `main.uniqueDB`, the build's tree,
  * `data.itemMods` and `data.essences`) with this file's own edit distance (`osa`), never from the tool's
  * output.
  *
@@ -39,7 +39,7 @@
  * in a stat set, the tree's "Grants Skill: <name>" lines, and the described stat sets.
  *
  * D-384: every expected gem set is recomputed without the gems PoB marks legacy, which the lookups leave out
- * (`LIVE_GEMS`); the legacy and unobtainable cases themselves are in `ruleBreaks.test.ts`.
+ * (TestOps' live gems); the legacy and unobtainable cases themselves are in `ruleBreaks.test.ts`.
  */
 import fs from 'fs';
 import path from 'path';
@@ -50,6 +50,8 @@ import { startSessionFixture, type SessionFixture } from '../helpers/engineSessi
 import { TOOL_META } from '../../src/server/toolMeta';
 import type { LookupGameDataResult, LookupGem, LookupHit, LookupMinionSkill } from '../../src/engine/schemas';
 import { renderHit } from '../../src/handlers/lookupHandlers';
+import type { TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 
 /**
  * D-258's similarity measure, recomputed: the optimal string alignment distance (insertions, deletions,
@@ -316,28 +318,12 @@ describe('AC-K63: the build-guide skill lists the seven named phrase searches (s
   });
 });
 
-/**
- * D-384: the gems the lookups search, for the queries below: PoB's gems without the ones PoB marks legacy
- * (their granted effect's `legacy`), which every mode leaves out.
- */
-const LIVE_GEMS = `
-local function liveGems()
-  local out = {}
-  for id, g in pairs(data.gems) do
-    if not (type(g) == 'table' and type(g.grantedEffect) == 'table' and g.grantedEffect.legacy) then out[id] = g end
-  end
-  return out
-end
-`;
-
 engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   let f: SessionFixture;
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:lookup-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code: LIVE_GEMS + code });
-      return reply.result as T;
-    });
+  /** A TestOps query (`pob-api/API/TestOps/`), through `session.run`: `data` unless `op` says otherwise. */
+  async function pobQuery<T>(query: string, args: Record<string, unknown> = {}, op: TestOpName = 'data'): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:lookup-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, query, args));
     return value;
   }
 
@@ -369,39 +355,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     await f?.close();
   });
 
-  /** PoB's tooltip data for one gem (by exact name), at a gem level and quality. */
-  const gemTooltipQuery = (name: string, level: number, quality: number) => `
-    local gem, gemId
-    for id, g in pairs(liveGems()) do
-      if g.name == ${JSON.stringify(name)} and (not gemId or id < gemId) then gem, gemId = g, id end
-    end
-    local ge = data.skills[gem.grantedEffectId]
-    local sets = {}
-    for i, ss in ipairs(ge.statSets) do
-      local lines = data.describeStats(calcLib.buildSkillInstanceStats({ level = ${level}, quality = ${quality} }, ge, ss), ss.statDescriptionScope)
-      sets[i] = { label = ss.label, lines = lines }
-    end
-    local quality = {}
-    for _, q in ipairs(ge.qualityStats or {}) do
-      local ss = ge.statSets[((q[3] or {})[1] or 0) + 1] or ge.statSets[1]
-      for _, line in ipairs(data.describeStats({ [q[1]] = q[2] * 20 }, ss.statDescriptionScope, true)) do
-        table.insert(quality, line)
-      end
-    end
-    local levels, str, dex, int = {}, {}, {}, {}
-    for l = 1, gem.naturalMaxLevel do
-      local r = ge.levels[l] and ge.levels[l].levelRequirement or 1
-      levels[l] = r
-      str[l] = calcLib.getGemStatRequirement(r, gem.reqStr, ge.support)
-      dex[l] = calcLib.getGemStatRequirement(r, gem.reqDex, ge.support)
-      int[l] = calcLib.getGemStatRequirement(r, gem.reqInt, ge.support)
-    end
-    return {
-      description = ge.description, weapon = gem.weaponRequirements, sets = sets, quality = quality,
-      naturalMaxLevel = gem.naturalMaxLevel, reqStr = gem.reqStr, reqDex = gem.reqDex, reqInt = gem.reqInt,
-      support = ge.support == true, levels = levels, str = str, dex = dex, int = int,
-    }`;
-
+  /** PoB's tooltip data for one gem (by exact name), at a gem level and quality (TestOps' data.gem_tooltip). */
   interface GemTooltip {
     description: string;
     weapon?: string;
@@ -425,7 +379,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const text = await okTool({ mode: 'gem', query: 'Blood Hunt', gem_level: 20, gem_quality: 0 });
       const gem = parseGem(blocks(text)[0]);
-      const pob = await luaQuery<GemTooltip>(gemTooltipQuery('Blood Hunt', 20, 0));
+      const pob = await pobQuery<GemTooltip>('gem_tooltip', { name: 'Blood Hunt', level: 20, quality: 0 });
 
       expect(gem.name).toBe('Blood Hunt');
       expect(gem.weapon).toBe('Spear');
@@ -447,18 +401,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   it(
     "AC-K2: the first support gem by name with non-empty requireSkillTypes and excludeSkillTypes lists exactly those SkillType names under Supports: and Can't support:",
     async () => {
-      const pick = await luaQuery<{ name: string; require: string[]; exclude: string[] }>(`
-        local best
-        for id, g in pairs(liveGems()) do
-          local ge = g.grantedEffect
-          if ge and ge.support and ge.requireSkillTypes and ge.requireSkillTypes[1] and ge.excludeSkillTypes and ge.excludeSkillTypes[1] then
-            if not best or g.name < best.name or (g.name == best.name and id < best.id) then best = { id = id, name = g.name, ge = ge } end
-          end
-        end
-        local req, exc = {}, {}
-        for _, t in ipairs(best.ge.requireSkillTypes) do table.insert(req, SkillTypeName[t]) end
-        for _, t in ipairs(best.ge.excludeSkillTypes) do table.insert(exc, SkillTypeName[t]) end
-        return { name = best.name, require = req, exclude = exc }`);
+      const pick = await pobQuery<{ name: string; require: string[]; exclude: string[] }>('first_typed_support');
       expect(pick.require.length).toBeGreaterThan(0);
       expect(pick.exclude.length).toBeGreaterThan(0);
 
@@ -476,7 +419,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const text = await okTool({ mode: 'gem', query: 'Blood Hunt' });
       const gem = parseGem(blocks(text)[0]);
-      const pob = await luaQuery<GemTooltip>(gemTooltipQuery('Blood Hunt', 20, 0));
+      const pob = await pobQuery<GemTooltip>('gem_tooltip', { name: 'Blood Hunt', level: 20, quality: 0 });
       expect(pob.naturalMaxLevel).toBe(20);
       expect(pob.reqStr).toBe(0);
       expect(pob.reqInt).toBe(0);
@@ -490,20 +433,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // Without gem_level, the stat lines are at the gem's natural max level (20).
       expect(text).toContain('Stat sets at gem level 20, quality 0%:');
 
-      const support = await luaQuery<{ name: string; levels: number[]; maxLevel: number }>(`
-        local best
-        for id, g in pairs(liveGems()) do
-          local ge = g.grantedEffect
-          if ge and ge.support and ge.requireSkillTypes and ge.requireSkillTypes[1] and ge.excludeSkillTypes and ge.excludeSkillTypes[1] then
-            if not best or g.name < best.name or (g.name == best.name and id < best.id) then best = { id = id, name = g.name, g = g } end
-          end
-        end
-        local levels = {}
-        for l = 1, best.g.naturalMaxLevel do
-          local lv = best.g.grantedEffect.levels[l]
-          levels[l] = lv and lv.levelRequirement or 1
-        end
-        return { name = best.name, levels = levels, maxLevel = best.g.naturalMaxLevel }`);
+      const support = await pobQuery<{ name: string; levels: number[]; maxLevel: number }>('first_typed_support');
       const supportGem = parseGem(blocks(await okTool({ mode: 'gem', query: support.name }))[0]);
       expect(supportGem.name).toBe(support.name);
       // §2.2's format, `gem levels 1–<n>`, also when n is 1.
@@ -521,10 +451,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       const found = blocks(text);
       expect(found).toHaveLength(1);
       const unique = parseUnique(found[0]);
-      const raw = await luaQuery<string>(`
-        for _, item in pairs(main.uniqueDB.list) do
-          if item.title == "Atziri's Acuity" then return item:BuildRaw() end
-        end`);
+      const raw = await pobQuery<string>('unique_raw', { title: "Atziri's Acuity" });
       expect(unique.name).toBe("Atziri's Acuity");
       expect(unique.type).toBe('Gloves');
       expect(unique.raw).toBe(raw);
@@ -551,13 +478,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
       const bad = await tool({ mode: 'unique', slot: 'Nonsense' });
       expect(bad.isError).toBe(true);
-      const types = await luaQuery<string[]>(`
-        local seen, out = {}, {}
-        for _, item in pairs(main.uniqueDB.list) do
-          if item.type and not seen[item.type] then seen[item.type] = true; table.insert(out, item.type) end
-        end
-        table.sort(out)
-        return out`);
+      const types = await pobQuery<string[]>('unique_types');
       expect(types).toEqual(expect.arrayContaining(['Gloves', 'Spear', 'Jewel']));
       expect(bad.text).toContain(types.join(', '));
     },
@@ -567,20 +488,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   it(
     'C-37 unique lines (review fix): unique "Blood Hunt" finds Prism of Belief through its non-selected Blood Hunt variant and names it; mechanic "Level of all Blood" names the variant; a line only legacy "Pre x.y" variants have is not matched',
     async () => {
-      const prism = await luaQuery<{ index: number; selected: number; line: string; raw: string; type: string }>(`
-        for _, item in pairs(main.uniqueDB.list) do
-          if item.title == "Prism of Belief" then
-            local index
-            for i, name in ipairs(item.variantList) do if name == "Blood Hunt" then index = i end end
-            for _, key in ipairs({ "implicitModLines", "explicitModLines" }) do
-              for _, ml in ipairs(item[key]) do
-                if ml.variantList and ml.variantList[index] then
-                  return { index = index, selected = item.variant, line = ml.line, raw = item:BuildRaw(), type = item.type }
-                end
-              end
-            end
-          end
-        end`);
+      const prism = await pobQuery<{ index: number; selected: number; line: string; raw: string; type: string }>('unique_variant_line', { title: 'Prism of Belief', variant: 'Blood Hunt' });
       expect(prism.selected).not.toBe(prism.index);
       expect(prism.line).toContain('Blood Hunt');
 
@@ -596,19 +504,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(hits).toContain(`[unique] Prism of Belief (${prism.type}; variant Blood Hunt): ${prism.line}`);
 
       // Atziri's Acuity keeps "Leech from Critical Hits is instant" only in its "Pre x.y" variants.
-      const legacy = await luaQuery<{ names: string[]; selected: boolean }>(`
-        for _, item in pairs(main.uniqueDB.list) do
-          if item.title == "Atziri's Acuity" then
-            for _, ml in ipairs(item.explicitModLines) do
-              if ml.line == "Leech from Critical Hits is instant" then
-                local names = {}
-                for index in pairs(ml.variantList) do table.insert(names, item.variantList[index]) end
-                table.sort(names)
-                return { names = names, selected = item:CheckModLineVariant(ml) and true or false }
-              end
-            end
-          end
-        end`);
+      const legacy = await pobQuery<{ names: string[]; selected: boolean }>('unique_line_variants', { title: "Atziri's Acuity", line: 'Leech from Critical Hits is instant' });
       expect(legacy.selected).toBe(false);
       expect(legacy.names.length).toBeGreaterThan(0);
       expect(legacy.names.every((n) => /^Pre \d/.test(n))).toBe(true);
@@ -626,14 +522,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const text = await okTool({ mode: 'unique', slot: 'Jewel', max_results: 30 });
       const jewels = blocks(text).map(parseUnique);
-      const pob = await luaQuery<Array<{ name: string; base: string; raw: string }>>(`
-        local out = {}
-        for key, item in pairs(main.uniqueDB.list) do
-          if item.type == "Jewel" then table.insert(out, { id = key, name = item.title, base = item.baseName, raw = item:BuildRaw() }) end
-        end
-        -- By name, then by id (uniques share a name across bases, such as Grand Spectrum).
-        table.sort(out, function(a, b) if a.name ~= b.name then return a.name < b.name end return a.id < b.id end)
-        return out`);
+      const pob = await pobQuery<Array<{ name: string; base: string; raw: string }>>('uniques_of_type', { type: 'Jewel' });
       expect(jewels.length).toBe(Math.min(pob.length, 30));
       expect(jewels.length).toBeGreaterThan(1);
       expect(jewels.map((u) => ({ name: u.name, type: u.type, base: u.base, raw: u.raw }))).toEqual(
@@ -657,33 +546,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // Every unique's mod lines (enchant, rune, implicit, explicit, class requirement) containing the query,
       // flattened to one line, by C-37's variant rule: a line of the selected variant counts; another
       // variant's line counts when one of its variants isn't a legacy "Pre x.y" one.
-      const pob = await luaQuery<Array<{ id: string; name: string; type: string; lines: string[] }>>(`
-        local q = ${JSON.stringify(query)}
-        local function legacy(name)
-          return type(name) == 'string' and (name:find('^Pre %d') ~= nil or name:find('%(Pre %d') ~= nil)
-        end
-        local out = {}
-        for key, item in pairs(main.uniqueDB.list) do
-          local lines = {}
-          for _, list in ipairs({ 'enchantModLines', 'runeModLines', 'implicitModLines', 'explicitModLines', 'classRequirementModLines' }) do
-            for _, ml in ipairs(item[list] or {}) do
-              local line = tostring(ml.line):gsub('%s*\\n%s*', ' ')
-              if line:lower():find(q, 1, true) then
-                local counts = (not ml.variantList) or item:CheckModLineVariant(ml)
-                if not counts then
-                  for index in pairs(ml.variantList) do
-                    if not legacy(item.variantList and item.variantList[index]) then counts = true end
-                  end
-                end
-                if counts then table.insert(lines, line) end
-              end
-            end
-          end
-          if #lines > 0 then
-            table.insert(out, { id = tostring(key), name = item.title or item.name or tostring(key), type = item.type, lines = lines })
-          end
-        end
-        return out`);
+      const pob = await pobQuery<Array<{ id: string; name: string; type: string; lines: string[] }>>('unique_lines_matching', { query });
       const byName = (a: { name: string; id: string }, b: { name: string; id: string }) =>
         a.name !== b.name ? (a.name < b.name ? -1 : 1) : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
       const matching = [...pob].sort(byName);
@@ -726,24 +589,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const text = await okTool({ mode: 'gem', query: 'Blood', gem_level: 20, max_results: 30 });
       const gems = blocks(text).map(parseGem);
-      const pob = await luaQuery<Record<string, { has: boolean; default: number }>>(`
-        local out = {}
-        for _, g in pairs(liveGems()) do
-          if g.name:lower():find("blood", 1, true) then
-            local ge = g.grantedEffect
-            local natural = g.naturalMaxLevel or 1
-            local default = natural
-            if not ge.levels[natural] then
-              local levels = {}
-              for l in pairs(ge.levels) do table.insert(levels, l) end
-              table.sort(levels)
-              default = levels[1]
-              for _, l in ipairs(levels) do if l <= natural then default = l end end
-            end
-            out[g.name] = { has = ge.levels[20] ~= nil, default = default }
-          end
-        end
-        return out`);
+      const pob = await pobQuery<Record<string, { has: boolean; default: number }>>('gem_level_defaults', { needle: 'blood', level: 20 });
       expect(gems.length).toBe(Object.keys(pob).length);
       const without = gems.filter((g) => !pob[g.name].has);
       expect(without.length).toBeGreaterThan(0);
@@ -771,24 +617,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       for (const name of gems) {
         const gem = parseGem(blocks(await okTool({ mode: 'gem', query: name }))[0]);
         expect(gem.name).toBe(name);
-        const expected = await luaQuery<Array<string[] | Record<string, never>>>(`
-          local gem, gemId
-          for id, g in pairs(liveGems()) do
-            if g.name == ${JSON.stringify(name)} and (not gemId or id < gemId) then gem, gemId = g, id end
-          end
-          local ge = gem.grantedEffect
-          local level = ${gem.shownLevel}
-          local out = {}
-          for i, ss in ipairs(ge.statSets) do
-            local merged = {}
-            for k, v in pairs(ge.levels[level] or {}) do merged[k] = v end
-            for k, v in pairs(ss.levels and ss.levels[level] or {}) do merged[k] = v end
-            local lines = {}
-            if merged.baseMultiplier then table.insert(lines, string.format("Attack Damage: %g%% of base", merged.baseMultiplier * 100)) end
-            if merged.critChance then table.insert(lines, string.format("Critical Hit Chance: %.2f%%", merged.critChance)) end
-            out[i] = lines
-          end
-          return out`);
+        const expected = await pobQuery<Array<string[] | Record<string, never>>>('gem_stat_set_bases', { name, level: gem.shownLevel });
         const want = expected.map((l) => (Array.isArray(l) ? l : []));
         expect({ name, base: gem.statSets.map((st) => st.base) }).toEqual({ name, base: want });
         critLines += want.flat().filter((l) => l.startsWith('Critical Hit Chance')).length;
@@ -951,25 +780,13 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
   /** PoB's gem names (gems with a granted effect), each with whether PoB makes it a support. */
   const gemCandidates = async (asKind?: string): Promise<Candidate[]> => {
-    const gems = await luaQuery<Array<{ name: string; support: boolean }>>(`
-      local out = {}
-      for _, g in pairs(liveGems()) do
-        if type(g.name) == 'string' and g.grantedEffect then
-          table.insert(out, { name = g.name, support = g.gemType == 'Support' or (g.tags and g.tags.support == true) or false })
-        end
-      end
-      return out`);
+    const gems = await pobQuery<Array<{ name: string; support: boolean }>>('gem_names');
     return gems.map((g) => ({ name: g.name, kind: asKind ?? (g.support ? 'support' : 'active') }));
   };
 
   /** PoB's unique names (`main.uniqueDB`), each with its item type. */
   const uniqueCandidates = async (itemType?: string): Promise<Candidate[]> => {
-    const uniques = await luaQuery<Array<{ name: string; type: string }>>(`
-      local out = {}
-      for key, item in pairs(main.uniqueDB.list) do
-        table.insert(out, { name = item.title or item.name or tostring(key), type = item.type })
-      end
-      return out`);
+    const uniques = await pobQuery<Array<{ name: string; type: string }>>('unique_names');
     return uniques.filter((u) => !itemType || u.type === itemType).map((u) => ({ name: u.name, kind: 'unique', detail: u.type }));
   };
 
@@ -978,15 +795,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const text = await okTool({ mode: 'gem', query: 'Blood', max_results: 30 });
       const gems = blocks(text).map(parseGem);
-      const pob = await luaQuery<Record<string, number[]>>(`
-        local out = {}
-        for _, g in pairs(liveGems()) do
-          if g.grantedEffect and g.name:lower():find('blood', 1, true) then
-            out[g.name] = out[g.name] or {}
-            table.insert(out[g.name], g.Tier)
-          end
-        end
-        return out`);
+      const pob = await pobQuery<Record<string, number[]>>('gem_tiers', { needle: 'blood' });
       expect(gems.length).toBe(Object.keys(pob).length);
       for (const g of gems) expect({ name: g.name, tier: g.tier }).toEqual({ name: g.name, tier: expect.any(Number) });
       for (const g of gems) expect(pob[g.name]).toContain(g.tier);
@@ -1075,52 +884,17 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     "D-258: mechanic mode with no match lists the 5 closest names of the gems, uniques, passives, mods, essences (WU-60) and bases (WU-53) it searches, or of `kind`",
     async () => {
       const passives = (
-        await luaQuery<Array<{ name: string; ascendancy?: string }>>(`
-          local out = {}
-          for _, node in pairs(build.spec.tree.nodes) do
-            if type(node) == 'table' and type(node.sd) == 'table' and type(node.name) == 'string' and node.name ~= '' then
-              table.insert(out, { name = node.name, ascendancy = node.ascendancyName })
-            end
-          end
-          return out`)
+        await pobQuery<Array<{ name: string; ascendancy?: string }>>('passive_names')
       ).map((p): Candidate => ({ name: p.name, kind: 'passive', ...(p.ascendancy ? { detail: p.ascendancy } : {}) }));
       const mods = (
-        await luaQuery<Array<{ name: string; table: string }>>(`
-          local out = {}
-          for tableName, entries in pairs(data.itemMods) do
-            if type(entries) == 'table' then
-              for id, entry in pairs(entries) do
-                if type(entry) == 'table' then table.insert(out, { name = tostring(id), table = tableName }) end
-              end
-            end
-          end
-          return out`)
+        await pobQuery<Array<{ name: string; table: string }>>('mod_names')
       ).map((m): Candidate => ({ name: m.name, kind: 'mod', detail: m.table }));
       const essences = (
-        await luaQuery<string[]>(`
-          local out = {}
-          for _, essence in pairs(data.essences) do
-            -- Only essences with a hit: one of their mods has text (Item, else Exclusive mods).
-            local hasText = false
-            for _, modId in pairs(essence.mods) do
-              if data.itemMods.Item[modId] or data.itemMods.Exclusive[modId] then hasText = true end
-            end
-            if hasText then table.insert(out, essence.name) end
-          end
-          return out`)
+        await pobQuery<string[]>('essence_names')
       ).map((name): Candidate => ({ name, kind: 'essence' }));
       // WU-53 (AC-K60): the bases of PoB's base lists that have an implicit line, labelled with their type.
       const bases = (
-        await luaQuery<Array<{ name: string; type: string }>>(`
-          local out = {}
-          for _, list in pairs(data.itemBaseLists) do
-            for _, entry in ipairs(list) do
-              if type(entry.base.implicit) == 'string' and entry.base.implicit:find('[^\\n]') then
-                table.insert(out, { name = entry.name, type = entry.base.type })
-              end
-            end
-          end
-          return out`)
+        await pobQuery<Array<{ name: string; type: string }>>('implicit_base_names')
       ).map((b): Candidate => ({ name: b.name, kind: 'base', detail: b.type }));
       expect(passives.length).toBeGreaterThan(0);
       expect(mods.length).toBeGreaterThan(0);
@@ -1128,12 +902,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(bases.length).toBeGreaterThan(0);
       // C-37d (WU-100): PoB's game, character and monster constants, labelled with their table.
       const constants = (
-        await luaQuery<Array<{ name: string; table: string }>>(`
-          local out = {}
-          for tableName, key in pairs({ game = 'gameConstants', character = 'characterConstants', monster = 'monsterConstants' }) do
-            for name in pairs(data[key]) do table.insert(out, { name = tostring(name), table = tableName }) end
-          end
-          return out`)
+        await pobQuery<Array<{ name: string; table: string }>>('constant_names')
       ).map((c): Candidate => ({ name: c.name, kind: 'constant', detail: c.table }));
       expect(constants.length).toBeGreaterThan(0);
       const label = (c: Candidate) => `- ${c.name} (${[c.kind, c.detail].filter(Boolean).join(', ')})`;
@@ -1231,41 +1000,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
    * show where those rules matter.
    */
   const pobBaseLists = (table: string, id: string) =>
-    luaQuery<{ text: string; lists: PobList[]; byTags: number; weighed: boolean }>(`
-      local name = ${JSON.stringify(table)}
-      local tbl = data.itemMods[name]
-      local mod = tbl[${JSON.stringify(id)}]
-      local tagged = false
-      for _, tag in ipairs(mod.modTags or {}) do
-        if tag == 'ulaman_mod' or tag == 'amanamu_mod' or tag == 'kurgal_mod' or tag == 'unveiled_mod' then tagged = true end
-      end
-      _G.__wu60Items = _G.__wu60Items or {}
-      local entries, affixTables = {}, {}
-      for listName, list in pairs(data.itemBaseLists) do
-        for _, entry in ipairs(list) do
-          local item = _G.__wu60Items[entry.name] or new('Item', 'Rarity: Rare\\nProbe\\n' .. entry.name)
-          _G.__wu60Items[entry.name] = item
-          affixTables[item.affixes] = true
-          table.insert(entries, { list = listName, name = entry.name, item = item })
-        end
-      end
-      local weighed = (affixTables[tbl] or name == 'Corruption' or (name == 'Desecrated' and tagged)) and true or false
-      local lists, byName, byTags = {}, {}, 0
-      for _, e in ipairs(entries) do
-        local l = byName[e.list]
-        if not l then
-          l = { name = e.list, type = e.item.base.type, subType = e.item.base.subType, bases = {}, can = {}, energyShield = {}, ward = {} }
-          byName[e.list] = l
-          table.insert(lists, l)
-        end
-        table.insert(l.bases, e.name)
-        local weighted = e.item:GetModSpawnWeight(mod) > 0
-        if weighted then byTags = byTags + 1 end
-        if weighted and weighed and (not affixTables[tbl] or e.item.affixes == tbl) then table.insert(l.can, e.name) end
-        if ((e.item.base.armour or {}).EnergyShield or 0) > 0 then table.insert(l.energyShield, e.name) end
-        if ((e.item.base.armour or {}).Ward or 0) > 0 then table.insert(l.ward, e.name) end
-      end
-      return { text = mod[1], lists = lists, byTags = byTags, weighed = weighed }`);
+    pobQuery<{ text: string; lists: PobList[]; byTags: number; weighed: boolean }>('mod_base_lists', { table, id });
 
   /**
    * The base types §2.2's target (WU-60) lists, from PoB's lists: by item type, then by list name (byte
@@ -1381,22 +1116,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     "AC-K51: an essence query returns essence hits: \"Greater Essence of Haste\" lists each mod PoB's essence table grants with its item types and affix type; a query of one of its mod lines finds it; the header counts essence hits",
     async () => {
       const name = 'Greater Essence of Haste';
-      const pob = await luaQuery<Array<{ id: string; types: string[]; lines: string[]; affix?: string }>>(`
-        local essence
-        for _, e in pairs(data.essences) do if e.name == ${JSON.stringify(name)} then essence = e end end
-        local byId, out = {}, {}
-        for itemType, modId in pairs(essence.mods) do
-          local mod = data.itemMods.Item[modId] or data.itemMods.Exclusive[modId]
-          if mod then
-            if not byId[modId] then
-              byId[modId] = { id = modId, types = {}, lines = {}, affix = mod.type }
-              for _, line in ipairs(mod) do table.insert(byId[modId].lines, line) end
-              table.insert(out, byId[modId])
-            end
-            table.insert(byId[modId].types, itemType)
-          end
-        end
-        return out`);
+      const pob = await pobQuery<Array<{ id: string; types: string[]; lines: string[]; affix?: string }>>('essence_mods', { name });
       expect(pob.length).toBeGreaterThan(0);
       const mods = [...pob].sort((a, b) => byteCmp(a.id, b.id));
       const source = (m: (typeof pob)[number]) => `${name} (${[...m.types].sort(byteCmp).join(', ')}${m.affix ? `; ${m.affix}` : ''})`;
@@ -1478,105 +1198,13 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
   // -------------------------------------------------------------------------------------------------
   // WU-53 (D-299, AC-K58…AC-K65): amendment 3's lookup additions. Every expected value is recomputed
-  // from PoB's data and functions (Lua queries), never from the tool's output.
-
-  /**
-   * Lua helpers for the shared rule: a gem's granted effects (its own, then its additional ones) and the ones
-   * PoB makes active skills (not a support, not hideFromSideBar; CalcSetup.lua:1855). Whether PoB applies a
-   * support comes from PoB's engine itself, never from a copy of the tool's test: `applied` builds the
-   * skill with `calcs.createActiveSkill` and a support list, as CalcSetup does (CalcSetup.lua:1955), for the
-   * build's player. The list is made with PoB's addBestSupport rule (one support per gem family;
-   * CalcSetup.lua:502-543), restated because it is a local there; `raw` skips it.
-   */
-  const RULE_LUA = `
-    local function isSupportGem(gem) return gem.gemType == 'Support' or (type(gem.tags) == 'table' and gem.tags.support == true) end
-    local function effectsOf(gem)
-      local out = { gem.grantedEffect }
-      for _, e in ipairs(gem.additionalGrantedEffects or {}) do table.insert(out, e) end
-      return out
-    end
-    local function isActive(e) return type(e) == 'table' and not e.support and not e.hideFromSideBar end
-    local function activeEffects(gem)
-      local out = {}
-      for _, e in ipairs(effectsOf(gem)) do if isActive(e) then table.insert(out, e) end end
-      return out
-    end
-    local function allGems()
-      local out = {}
-      for id, g in pairs(liveGems()) do
-        if type(g) == 'table' and type(g.name) == 'string' and g.grantedEffect then table.insert(out, { id = id, name = g.name, gem = g }) end
-      end
-      table.sort(out, function(a, b) if a.name ~= b.name then return a.name < b.name end return a.id < b.id end)
-      return out
-    end
-    local function gemNamed(name)
-      for _, e in ipairs(allGems()) do if e.name == name then return e.gem, e.id end end
-    end
-    local function oneLine(s) return (tostring(s):gsub('%s*\\n%s*', ' ')) end
-    local function typeNames(set)
-      local out = {}
-      for t, on in pairs(set or {}) do if on then table.insert(out, SkillTypeName[t] or tostring(t)) end end
-      table.sort(out)
-      return out
-    end
-    -- How PoB's gem tooltip names a granted effect: its name, else its first stat set's label
-    -- (SkillsTab.lua:915-916); n is its place among the gem's granted effects.
-    local function effectName(e, n)
-      if type(e.name) == 'string' and e.name ~= '' then return e.name end
-      local ss = e.statSets and e.statSets[1]
-      if ss and type(ss.label) == 'string' and ss.label ~= '' then return ss.label end
-      return 'Granted effect ' .. n
-    end
-    local calcs, player = build.calcsTab.calcs, build.calcsTab.mainEnv.player
-    local function addBestSupport(s, list)
-      local add = true
-      for i, o in ipairs(list) do
-        if s.grantedEffect == o.grantedEffect then
-          add = false
-          break
-        elseif s.grantedEffect.gemFamily and o.grantedEffect.gemFamily then
-          for _, f in ipairs(s.grantedEffect.gemFamily) do
-            for _, g in ipairs(o.grantedEffect.gemFamily) do
-              if f == g then add = false; list[i] = s; break end
-            end
-          end
-        elseif s.grantedEffect.plusVersionOf == o.grantedEffect.id then
-          add = false; list[i] = s
-        elseif o.grantedEffect.plusVersionOf == s.grantedEffect.id then
-          add = false
-        end
-      end
-      if add then table.insert(list, s) end
-    end
-    -- The support effects PoB applies to the active effect e of gem, with the support effects sups socketed
-    -- in that order: a set keyed by effect.
-    local function applied(e, gem, sups, raw)
-      local list = {}
-      for _, sup in ipairs(sups) do
-        local entry = { grantedEffect = sup, level = 1, quality = 0 }
-        if raw then table.insert(list, entry) else addBestSupport(entry, list) end
-      end
-      local active = { grantedEffect = e, gemData = gem, level = 1, quality = 0, statSet = { index = 1 } }
-      local skill = calcs.createActiveSkill(active, list, { mode = 'MAIN' }, player)
-      local on = {}
-      for i = 2, #skill.effectList do on[skill.effectList[i].grantedEffect] = true end
-      return on
-    end
-    -- PoB applies the support alone to one of the gem's active effects.
-    local function canAny(sup, gem)
-      for _, e in ipairs(activeEffects(gem)) do if applied(e, gem, { sup })[sup] then return true end end
-      return false
-    end
-  `;
+  // from PoB's data and functions (TestOps queries), never from the tool's output. The shared rule (a gem's granted
+  // effects, the ones PoB makes active skills, and whether PoB applies a support, built with `calcs.createActiveSkill` as
+  // CalcSetup does, after PoB's one support per gem family) is TestOps' (`pob-api/API/TestOps/Data.lua`).
 
   /** The ids of the gems named `name`, in the order gem mode returns them (by id), and whether each is a support. */
   async function gemsNamed(name: string): Promise<Array<{ id: string; support: boolean }>> {
-    const got = await luaQuery<Array<{ id: string; support: boolean }> | Record<string, never>>(`${RULE_LUA}
-      local out = {}
-      for _, e in ipairs(allGems()) do
-        if e.name == ${JSON.stringify(name)} then table.insert(out, { id = e.id, support = isSupportGem(e.gem) }) end
-      end
-      return out`);
+    const got = await pobQuery<Array<{ id: string; support: boolean }> | Record<string, never>>('gems_named', { name });
     return Array.isArray(got) ? got : [];
   }
 
@@ -1628,10 +1256,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       for (const g of r.results as LookupGem[]) byId.set(g.id, g);
     }
     // Together they return every gem with a granted effect.
-    const ids = await luaQuery<string[]>(`${RULE_LUA}
-      local out = {}
-      for _, e in ipairs(allGems()) do table.insert(out, e.id) end
-      return out`);
+    const ids = await pobQuery<string[]>('gem_ids');
     expect([...byId.keys()].sort(byteCmp)).toEqual([...ids].sort(byteCmp));
     sweepCache = byId;
     return byId;
@@ -1649,38 +1274,11 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(listUnder(snipe, GEMLING_HEADER, '  - ')).toEqual(['20% more Attack Speed', '20% longer Perfect Timing window']);
 
       // The node whose line sets GemlingQuality: Advanced Thaumaturgy (Gemling Legionnaire) only.
-      const nodes = await luaQuery<Array<{ id: number; name: string; asc?: string }>>(`
-        local out = {}
-        for id, node in pairs(build.spec.tree.nodes) do
-          for _, line in ipairs(node.sd or {}) do
-            if line == 'Gem Quality grants Socketed Skills an additional effect' then
-              table.insert(out, { id = id, name = node.name, asc = node.ascendancyName })
-            end
-          end
-        end
-        return out`);
+      const nodes = await pobQuery<Array<{ id: number; name: string; asc?: string }>>('nodes_with_line', { line: 'Gem Quality grants Socketed Skills an additional effect' });
       expect(nodes).toEqual([{ id: 14429, name: 'Advanced Thaumaturgy', asc: 'Gemling Legionnaire' }]);
 
       // The every-gem sweep against PoB's own describer.
-      const want = await luaQuery<Record<string, { lines: string[] | Record<string, never>; has: boolean; empty: string[] | Record<string, never> }>>(`${RULE_LUA}
-        local out = {}
-        for _, e in ipairs(allGems()) do
-          local lines, has, empty = {}, false, {}
-          for _, ge in ipairs(effectsOf(e.gem)) do
-            if type(ge.altQualityStats) == 'table' and #ge.altQualityStats > 0 then has = true end
-            if type(ge.statSets) == 'table' then
-              for _, q in ipairs(ge.altQualityStats or {}) do
-                local ss = ge.statSets[((q[3] or {})[1] or 0) + 1] or ge.statSets[1]
-                local described = data.describeStats({ [q[1]] = q[2] * 20 }, ss.statDescriptionScope, true) or {}
-                local n = 0
-                for _, line in ipairs(described) do if line then n = n + 1; table.insert(lines, oneLine(line)) end end
-                if n == 0 then table.insert(empty, q[1]) end
-              end
-            end
-          end
-          out[e.id] = { lines = lines, has = has, empty = empty }
-        end
-        return out`);
+      const want = await pobQuery<Record<string, { lines: string[] | Record<string, never>; has: boolean; empty: string[] | Record<string, never> }>>('gemling_quality_lines');
       const gems = await sweep();
       let withGemling = 0;
       const emptyIn: string[] = [];
@@ -1735,38 +1333,11 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       );
 
       // The every-gem sweep: PoB's own support test, each meta gem's support effect against the gem's active effects.
-      const want = await luaQuery<{
+      const want = await pobQuery<{
         metas: number;
         oneSupportEach: boolean;
         gems: Record<string, { active: boolean; types: string[] | Record<string, never>; usable: string[] | Record<string, never>; extra: Array<string[] | false> | Record<string, never> }>;
-      }>(`${RULE_LUA}
-        local metas, oneEach = {}, true
-        for _, e in ipairs(allGems()) do
-          local isMeta, sups = false, {}
-          for _, ge in ipairs(effectsOf(e.gem)) do
-            if type(ge.skillTypes) == 'table' and ge.skillTypes[SkillType.Meta] then isMeta = true end
-            if ge.support then table.insert(sups, ge) end
-          end
-          if isMeta then
-            if #sups ~= 1 then oneEach = false end
-            table.insert(metas, { name = e.name, sup = sups[1] })
-          end
-        end
-        local gems = {}
-        for _, e in ipairs(allGems()) do
-          local entry = { active = not isSupportGem(e.gem), types = {}, usable = {}, extra = {} }
-          if entry.active then
-            entry.types = typeNames(e.gem.grantedEffect.skillTypes)
-            for _, m in ipairs(metas) do
-              if m.sup and canAny(m.sup, e.gem) then table.insert(entry.usable, m.name .. (m.sup.isTrigger and ' (trigger)' or '')) end
-            end
-          end
-          for _, ge in ipairs(e.gem.additionalGrantedEffects or {}) do
-            if ge.statSets then table.insert(entry.extra, (not ge.support) and typeNames(ge.skillTypes) or false) end
-          end
-          gems[e.id] = entry
-        end
-        return { metas = #metas, oneSupportEach = oneEach, gems = gems }`);
+      }>('meta_usable_by');
       expect({ metas: want.metas, oneSupportEach: want.oneSupportEach }).toEqual({ metas: 29, oneSupportEach: true });
       let noMeta: LookupGem | undefined;
       for (const [id, gem] of await sweep()) {
@@ -1802,24 +1373,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       );
 
       // PoB's base lists, each base name once, with its implicit lines (the variant tag removed).
-      const bases = await luaQuery<Array<{ name: string; type: string; lines: Array<{ line: string; variants?: string[] }> }>>(`
-        local out, seen = {}, {}
-        for listName, list in pairs(data.itemBaseLists) do
-          for _, entry in ipairs(list) do
-            local b = entry.base
-            if not seen[entry.name] and type(b.implicit) == 'string' then
-              seen[entry.name] = true
-              local lines = {}
-              for raw in b.implicit:gmatch('[^\\n]+') do
-                local n, rest = raw:match('^{variant:(%d+)}(.*)$')
-                if n then table.insert(lines, { line = rest, variants = { b.variantList[tonumber(n)] } })
-                else table.insert(lines, { line = raw }) end
-              end
-              table.insert(out, { name = entry.name, type = b.type, lines = lines })
-            end
-          end
-        end
-        return out`);
+      const bases = await pobQuery<Array<{ name: string; type: string; lines: Array<{ line: string; variants?: string[] }> }>>('base_implicit_lines');
       expect(bases.length).toBe(501);
       bases.sort((a, b) => byteCmp(a.name, b.name));
       for (const query of ['Spirit', 'Grants Skill', 'Resistance']) {
@@ -1865,29 +1419,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
    * `<X>: after <Y names>`, the names as a name list.
    */
   async function unlocksOf(id: string): Promise<string[]> {
-    const got = await luaQuery<Array<{ name: string; after: string[] }> | Record<string, never>>(`${RULE_LUA}
-      local gem = data.gems[${JSON.stringify(id)}]
-      local effects = activeEffects(gem)
-      local supports = {}
-      for _, e in ipairs(allGems()) do if isSupportGem(e.gem) then table.insert(supports, e) end end
-      local out = {}
-      for _, x in ipairs(supports) do
-        local xe = x.gem.grantedEffect
-        if not canAny(xe, gem) then
-          local after = {}
-          for _, y in ipairs(supports) do
-            local ye = y.gem.grantedEffect
-            if y.id ~= x.id then
-              for _, e in ipairs(effects) do
-                local on = applied(e, gem, { ye, xe })
-                if on[ye] and on[xe] then table.insert(after, y.name) break end
-              end
-            end
-          end
-          if #after > 0 then table.insert(out, { name = x.name, after = after }) end
-        end
-      end
-      return out`);
+    const got = await pobQuery<Array<{ name: string; after: string[] }> | Record<string, never>>('support_unlocks', { id });
     return (Array.isArray(got) ? got : []).map((u) => `${u.name}: after ${nameListOf(u.after)}`);
   }
 
@@ -1922,33 +1454,15 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // 29 before D-384, which leaves the supports PoB marks legacy out of every gem's lists.
       expect(waLines).toHaveLength(28);
       // The example's facts, from PoB's data and engine.
-      const facts = await luaQuery<{ types: string[]; req: string[]; adds: boolean; c2: boolean; ac: boolean; pair: boolean }>(`${RULE_LUA}
-        local wa = gemNamed('Whirling Assault')
-        local ac, c2 = gemNamed("Ailith's Chimes").grantedEffect, gemNamed('Culmination II').grantedEffect
-        local req = {}
-        for _, t in ipairs(ac.requireSkillTypes) do table.insert(req, SkillTypeName[t]) end
-        local adds = false
-        for _, t in ipairs(c2.addSkillTypes) do if t == SkillType.ComboStacking then adds = true end end
-        local on = applied(wa.grantedEffect, wa, { c2, ac })
-        return { types = typeNames(wa.grantedEffect.skillTypes), req = req, adds = adds, c2 = canAny(c2, wa), ac = canAny(ac, wa),
-          pair = on[c2] == true and on[ac] == true }`);
+      const facts = await pobQuery<{ types: string[]; req: string[]; adds: boolean; enablerAlone: boolean; supportAlone: boolean; pair: boolean }>(
+        'support_unlock_facts',
+        { gem: 'Whirling Assault', support: "Ailith's Chimes", enabler: 'Culmination II', skillType: 'ComboStacking' },
+      ).then((r) => ({ types: r.types, req: r.req, adds: r.adds, c2: r.enablerAlone, ac: r.supportAlone, pair: r.pair }));
       expect(facts).toEqual({ types: ['Area', 'Attack', 'Melee', 'MeleeSingleTarget'], req: ['ComboStacking'], adds: true, c2: true, ac: false, pair: true });
 
       // Family: on Gas Grenade, PoB's engine applies both Nova Projectiles I and II when both reach it, but
       // PoB keeps one support per family, so the pair never forms.
-      const nova = await luaQuery<{ alone: boolean; raw: boolean; kept: boolean; family: boolean }>(`${RULE_LUA}
-        local gg = gemNamed('Gas Grenade')
-        local y, x = gemNamed('Nova Projectiles I').grantedEffect, gemNamed('Nova Projectiles II').grantedEffect
-        local raw, kept = false, false
-        for _, e in ipairs(activeEffects(gg)) do
-          local on = applied(e, gg, { y, x }, true)
-          if on[y] and on[x] then raw = true end
-          local fam = applied(e, gg, { y, x })
-          if fam[y] and fam[x] then kept = true end
-        end
-        local fam = false
-        for _, f in ipairs(x.gemFamily or {}) do for _, g in ipairs(y.gemFamily or {}) do if f == g then fam = true end end end
-        return { alone = canAny(x, gg), raw = raw, kept = kept, family = fam }`);
+      const nova = await pobQuery<{ alone: boolean; raw: boolean; kept: boolean; family: boolean }>('support_family_facts', { gem: 'Gas Grenade', first: 'Nova Projectiles I', second: 'Nova Projectiles II' });
       expect(nova).toEqual({ alone: false, raw: true, kept: false, family: true });
       const gg = listUnder(gemBlockOf(await okTool({ mode: 'gem', query: 'Gas Grenade' }), 'Gas Grenade'), UNLOCKED, '- ')!;
       expect(gg.find((l) => l.startsWith('Nova Projectiles II: ') && l.includes('Nova Projectiles I;'))).toBeUndefined();
@@ -1985,16 +1499,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
   /** AC-K62's gems for one support gem (by id), from PoB's engine: the active gems it is applied to alone, and the total. */
   async function reachOf(id: string): Promise<{ yes: string[]; no: string[]; total: number }> {
-    const r = await luaQuery<{ yes: string[] | Record<string, never>; no: string[] | Record<string, never>; total: number }>(`${RULE_LUA}
-      local sup = data.gems[${JSON.stringify(id)}].grantedEffect
-      local yes, no, total = {}, {}, 0
-      for _, e in ipairs(allGems()) do
-        if not isSupportGem(e.gem) then
-          total = total + 1
-          table.insert(canAny(sup, e.gem) and yes or no, e.name)
-        end
-      end
-      return { yes = yes, no = no, total = total }`);
+    const r = await pobQuery<{ yes: string[] | Record<string, never>; no: string[] | Record<string, never>; total: number }>('support_reach', { id });
     return { yes: arr(r.yes), no: arr(r.no), total: r.total };
   }
 
@@ -2121,13 +1626,9 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
       // Unnamed effects take their first stat set's label, as PoB's gem tooltip names them: Charged Mark's
       // and Voltaic Barrier's triggered effects have no name.
-      const unnamed = await luaQuery<Array<{ name: string; label: string }>>(`${RULE_LUA}
-        local out = {}
-        for _, gemName in ipairs({ 'Charged Mark', 'Voltaic Barrier' }) do
-          local e = gemNamed(gemName).additionalGrantedEffects[1]
-          table.insert(out, { name = e.name, label = e.statSets[1].label })
-        end
-        return out`);
+      const unnamed = await pobQuery<Array<{ gem: string; name: string; label: string; line: string }>>('first_additional_effects', {
+        gems: ['Charged Mark', 'Voltaic Barrier'],
+      }).then((r) => r.map(({ name, label }) => ({ name, label })));
       expect(unnamed).toEqual([
         { name: '', label: 'Charged Mark' },
         { name: '', label: 'Beam' },
@@ -2141,44 +1642,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         expect({ gem, children: await children(gem) }).toEqual({ gem, children: [`- ${label} (triggered)`] });
       }
 
-      const want = await luaQuery<{ other: number; hit: number; gems: Record<string, string[] | Record<string, never>> }>(`${RULE_LUA}
-        local function hits(e)
-          local t = e.skillTypes or {}
-          if t[SkillType.Attack] or t[SkillType.Damage] or t[SkillType.Projectile] then return true end
-          for _, ss in ipairs(e.statSets or {}) do if ss.baseFlags and ss.baseFlags.hit then return true end end
-          return false
-        end
-        local other, hit, gems = 0, 0, {}
-        for _, g in ipairs(allGems()) do
-          local out, seen = {}, {}
-          local function add(s) if not seen[s] then seen[s] = true table.insert(out, s) end end
-          for i, e in ipairs(g.gem.additionalGrantedEffects or {}) do
-            if isActive(e) then
-              other = other + 1
-              if hits(e) then
-                hit = hit + 1
-                local t = e.skillTypes or {}
-                local name = effectName(e, i + 1)
-                add('- ' .. name .. ' (' .. ((t[SkillType.Triggered] or t[SkillType.InbuiltTrigger]) and 'triggered' or 'granted') .. ')')
-              end
-            end
-          end
-          for _, e in ipairs(effectsOf(g.gem)) do
-            if isActive(e) then
-              for _, m in ipairs(e.minionList or {}) do
-                local md = data.minions[m]
-                if md then
-                  for _, sid in ipairs(md.skillList or {}) do
-                    local s = data.skills[sid]
-                    if s and hits(s) then add('- ' .. s.name .. ' (minion ' .. md.name .. ')') end
-                  end
-                end
-              end
-            end
-          end
-          gems[g.id] = out
-        end
-        return { other = other, hit = hit, gems = gems }`);
+      const want = await pobQuery<{ other: number; hit: number; gems: Record<string, string[] | Record<string, never>> }>('hit_children');
       expect({ other: want.other, hit: want.hit }).toEqual({ other: 126, hit: 94 });
       let withChild = 0;
       for (const [id, gem] of await sweep()) {
@@ -2197,60 +1661,6 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // PoB's own data for the expected lines: who casts the skill (gem -> minionList -> minion's skillList), whether a
       // stat set lists is_commandable_skill, the passives with the line "Grants Skill: <name>", the cooldown, types
       // and described stat sets at the skill's highest level.
-      const minionSkillQuery = (name: string) => `${RULE_LUA}
-        local wanted = ${JSON.stringify(name)}
-        local out = {}
-        local byId = {}
-        for _, g in ipairs(allGems()) do
-          for _, e in ipairs(activeEffects(g.gem)) do
-            for _, m in ipairs(e.minionList or {}) do
-              local md = data.minions[m]
-              for _, sid in ipairs(md and md.skillList or {}) do
-                local s = data.skills[sid]
-                if s and s.name == wanted then
-                  byId[sid] = byId[sid] or { id = sid, castBy = {} }
-                  local line = 'Cast by: ' .. md.name .. ' (summoned by ' .. g.name .. ')'
-                  local seen = false
-                  for _, l in ipairs(byId[sid].castBy) do if l == line then seen = true end end
-                  if not seen then table.insert(byId[sid].castBy, line) end
-                end
-              end
-            end
-          end
-        end
-        for sid, entry in pairs(byId) do
-          local s = data.skills[sid]
-          local commanded = false
-          for _, ss in ipairs(s.statSets) do
-            for _, st in ipairs(ss.stats or {}) do if st == 'is_commandable_skill' then commanded = true end end
-          end
-          local nodes = {}
-          for id, node in pairs(build.spec.tree.nodes) do
-            for _, l in ipairs(node.sd or {}) do
-              if l == 'Grants Skill: ' .. wanted then table.insert(nodes, { id = id, line = 'Granted by: ' .. node.name .. ' (' .. (node.ascendancyName and (node.ascendancyName .. ', ') or '') .. 'node ' .. id .. ')' }) end
-            end
-          end
-          table.sort(nodes, function(a, b) return a.id < b.id end)
-          local granted = {}
-          for i, n in ipairs(nodes) do granted[i] = n.line end
-          local top = 0
-          for l in pairs(s.levels) do if type(l) == 'number' and l > top then top = l end end
-          local sets = {}
-          for i, ss in ipairs(s.statSets) do
-            local lines = {}
-            for _, l in ipairs(data.describeStats(calcLib.buildSkillInstanceStats({ level = top, quality = 0 }, s, ss), ss.statDescriptionScope) or {}) do
-              table.insert(lines, '  - ' .. oneLine(l))
-            end
-            sets[i] = { header = 'Stat set ' .. i .. ': ' .. ((type(ss.label) == 'string' and ss.label ~= '') and ss.label or s.name), lines = lines }
-          end
-          table.sort(entry.castBy)
-          table.insert(out, {
-            id = sid, castBy = entry.castBy, commanded = commanded, grantedBy = granted,
-            cooldown = s.levels[top].cooldown, types = typeNames(s.skillTypes), sets = sets,
-          })
-        end
-        table.sort(out, function(a, b) return a.id < b.id end)
-        return out`;
       interface Want {
         id: string;
         castBy: string[];
@@ -2261,7 +1671,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         sets: Array<{ header: string; lines: string[] | Record<string, never> }>;
       }
 
-      const [fracturing] = await luaQuery<Want[]>(minionSkillQuery("Navira's Fracturing"));
+      const [fracturing] = await pobQuery<Want[]>('minion_skill', { name: "Navira's Fracturing" });
       // The spec's own facts, held against PoB's data.
       expect(fracturing.castBy).toEqual(['Cast by: Navira, the Last Mirage (summoned by Navira, the Last Mirage)']);
       expect(fracturing.commanded).toBe(true);
@@ -2294,7 +1704,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
       // Names a gem and a minion skill share: the gem first, then each minion skill (by id), with its casters.
       for (const name of ['Gas Arrow', 'Leap Slam']) {
-        const want = await luaQuery<Want[]>(minionSkillQuery(name));
+        const want = await pobQuery<Want[]>('minion_skill', { name });
         expect(want.length).toBeGreaterThan(0);
         const gemIds = (await gemsNamed(name)).map((g) => g.id);
         const full = await lookupAction({ mode: 'gem', query: name, maxResults: 30 });
@@ -2370,16 +1780,9 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         "[gem] Bloodhound's Mark / Blood Explosion (stat set 1: Blood Explosion): Gains up to 100% more damage and 100% more area of effect based on the percentage of target's Heavy Stun buildup caused by Blood Loss",
       );
       // An unnamed effect is named by its first stat set's label, as its `Also grants:` line names it.
-      const unnamed = await luaQuery<Array<{ gem: string; label: string; line: string }>>(`${RULE_LUA}
-        local out = {}
-        for _, gemName in ipairs({ 'Charged Mark', 'Voltaic Barrier' }) do
-          local gem = gemNamed(gemName)
-          local e = gem.additionalGrantedEffects[1]
-          local ss = e.statSets[1]
-          local lines = data.describeStats(calcLib.buildSkillInstanceStats({ level = gem.naturalMaxLevel, quality = 0 }, e, ss), ss.statDescriptionScope) or {}
-          table.insert(out, { gem = gemName, label = ss.label, line = lines[1] and oneLine(lines[1]) or '' })
-        end
-        return out`);
+      const unnamed = await pobQuery<Array<{ gem: string; name: string; label: string; line: string }>>('first_additional_effects', {
+        gems: ['Charged Mark', 'Voltaic Barrier'],
+      }).then((r) => r.map(({ gem, label, line }) => ({ gem, label, line })));
       for (const u of unnamed) {
         expect(u.line).not.toBe('');
         const all = await lookupAction({ mode: 'mechanic', query: u.line, kind: 'gem', maxResults: 100000 });
@@ -2392,41 +1795,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         .filter((x) => x.m !== null);
       expect(named.length).toBeGreaterThan(10);
       const checks = named.map(({ h, m }) => ({ id: h.id, gem: m![1], effect: m![2] ?? null, index: Number(m![3]), label: m![4], line: h.line }));
-      const verdicts = await luaQuery<boolean[]>(`${RULE_LUA}
-        local checks = require('dkjson').decode([==[${JSON.stringify(checks)}]==])
-        local function defaultLevel(gem)
-          local ge, natural = gem.grantedEffect, tonumber(gem.naturalMaxLevel) or 1
-          if ge.levels[natural] then return natural end
-          local best
-          for l in pairs(ge.levels) do if type(l) == 'number' and l <= natural and (not best or l > best) then best = l end end
-          if best then return best end
-          for l in pairs(ge.levels) do if type(l) == 'number' and (not best or l < best) then best = l end end
-          return best
-        end
-        local out = {}
-        for i, c in ipairs(checks) do
-          local gem = data.gems[c.id]
-          local effect
-          if c.effect == nil then effect = gem.grantedEffect else
-            for j, e in ipairs(gem.additionalGrantedEffects or {}) do
-              local name = effectName(e, j + 1)
-              if name == c.effect then effect = e end
-            end
-          end
-          local ok = false
-          local ss = effect and effect.statSets and effect.statSets[c.index]
-          if ss and gem.name == c.gem then
-            local label = (type(ss.label) == 'string' and ss.label ~= '') and ss.label or ((effect.name ~= '' and effect.name) or ('Stat set ' .. c.index))
-            if label == c.label then
-              local stats = calcLib.buildSkillInstanceStats({ level = defaultLevel(gem), quality = 0 }, effect, ss)
-              for _, line in ipairs(data.describeStats(stats, ss.statDescriptionScope) or {}) do
-                if oneLine(line) == c.line then ok = true end
-              end
-            end
-          end
-          out[i] = ok
-        end
-        return out`);
+      const verdicts = await pobQuery<boolean[]>('stat_set_lines_hold', { checks });
       expect(checks.filter((_, i) => !verdicts[i])).toEqual([]);
     },
     ENGINE_TIMEOUT,
@@ -2455,23 +1824,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
    * (`item:GetModSpawnWeight`), the highest item level first.
    */
   const lifeTiers = (itemType: string) =>
-    luaQuery<Array<{ id: string; level: number; line: string }>>(`
-      local base
-      for _, name in ipairs((function() local k = {} for n in pairs(data.itemBaseLists) do k[#k + 1] = n end table.sort(k) return k end)()) do
-        for _, e in ipairs(data.itemBaseLists[name]) do
-          if not base and e.base.type == ${JSON.stringify(itemType)} then base = e end
-        end
-      end
-      local item = new('Item', 'Rarity: RARE\\nTier Test\\n' .. base.name)
-      local out = {}
-      for id, mod in pairs(data.itemMods.Item) do
-        if mod.group == 'IncreasedLife' and mod.type == 'Prefix' and type(mod[1]) == 'string'
-          and mod[1]:match('^%+%(%d+%-%d+%) to maximum Life$') and item:GetModSpawnWeight(mod) > 0 then
-          out[#out + 1] = { id = id, level = mod.level, line = mod[1] }
-        end
-      end
-      table.sort(out, function(a, b) return a.level > b.level end)
-      return out`);
+    pobQuery<Array<{ id: string; level: number; line: string }>>('life_tiers', { itemType });
 
   /** The expected tier lines: `    T<n> (item level <l>): <a>–<b>`, n counted from the highest item level. */
   const tierLines = (ladder: Array<{ level: number; line: string }>) =>
@@ -2540,12 +1893,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       expect(ITEM_ONLY).toEqual(['Coiling Bolts']);
       // PoB's own list at the pin, before the filter.
-      const pob = await luaQuery<{ variants: string[]; selected: string; raw: string }>(`
-        for _, item in pairs(main.uniqueDB.list) do
-          if item.title == "Prism of Belief" then
-            return { variants = item.variantList, selected = item.variantList[item.variant], raw = item:BuildRaw() }
-          end
-        end`);
+      const pob = await pobQuery<{ variants: string[]; selected: string; raw: string }>('unique_variants', { title: 'Prism of Belief' });
       for (const name of ['Coiling Bolts', 'Spark', 'Herald of Ash', 'Arc']) expect({ name, inPob: pob.variants.includes(name) }).toEqual({ name, inPob: true });
       // Volatile Dead's skill is marked as an item's (Data/Skills/act_int.lua:22337), so PoB's generator never lists it.
       expect(pob.variants).not.toContain('Volatile Dead');
@@ -2561,18 +1909,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         expect({ name, variant: raw.split('\n').includes(`Variant: ${name}`) }).toEqual({ name, variant: true });
       }
       // PoB reads the text back: one variant fewer, each variant's line naming its own skill, the same selected variant.
-      const back = await luaQuery<{ count: number; bad: string[]; lines: number; selected: string }>(`
-        local item = new('Item', ${JSON.stringify(raw)})
-        local bad, lines = {}, 0
-        for _, ml in ipairs(item.explicitModLines) do
-          if ml.variantList then
-            for i in pairs(ml.variantList) do
-              lines = lines + 1
-              if not ml.line:find('of all ' .. item.variantList[i] .. ' Skills', 1, true) then bad[#bad + 1] = item.variantList[i] .. ': ' .. ml.line end
-            end
-          end
-        end
-        return { count = #item.variantList, bad = bad, lines = lines, selected = item.variantList[item.variant] }`);
+      const back = await pobQuery<{ count: number; bad: string[]; lines: number; selected: string }>('skill_variant_lines', { text: raw }, 'item');
       expect(back).toEqual({ count: pob.variants.length - 1, bad: [], lines: pob.variants.length - 1, selected: pob.selected });
       expect(found[0].selected).toMatch(new RegExp(`\\(${pob.selected}\\)$`));
       // The selected variant's number in the reply is its number in the text.
