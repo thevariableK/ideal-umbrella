@@ -31,13 +31,14 @@
 // count in its own header, or a section block that isn't there, is refused: poe2db changed its pages and the parser
 // needs a fix.
 //
-// **In the pin.** Each name is checked against the pinned PoB2 data, `vendor/PathOfBuilding-PoE2/src`: gems against
-// Data/Gems.lua, uniques against Data/Uniques/ (Special/Generated.lua's built ones too), items against Data/Bases/ and
-// Data/ModRunes.lua's socketables, and ascendancies and passives against the newest tree GameVersions.lua lists
-// (TreeData/<version>/tree.json), since Data/ holds no tree. Names compare without case, accents or curly quotes.
+// **In the pin.** Each name is checked against the pinned PoB2 data, read from the PoB data export at the plugin root's
+// `vendor/.pob-export/` (`pob-data.mjs`, D-530): gems against its gems, uniques against every unique PoB loads (the ones
+// Special/Generated.lua builds too), items against its bases and socketables, and ascendancies and passives against the
+// latest tree its meta lists. With no export the script stops, naming it. Names compare without case, accents or curly
+// quotes.
 // `--pin-names <file.json>`, `{"pin": "<label>", "gem": [names], "unique": […], "item": […], "ascendancy": […],
 // "passive": […], "socketable": […]}`, replaces the pinned data, for tests. An item poe2db lists without a page of its
-// own has no item class; it is tagged a socketable when the pin knows it as one (Data/ModRunes.lua).
+// own has no item class; it is tagged a socketable when the pin knows it as one (the export's socketables).
 //
 // **The file** (`--out <dir>`, default data/league): its first three lines name the section, its fetch date and its
 // league's dates (the runner prints the third line of each running league's digest at a run's start, D-507); then how
@@ -86,7 +87,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LEAGUE_SENTENCE, leagueSentence, leagueDigests, runningDigests, isRunning, instantOf } from './leagues.mjs';
-import { readSlots, sidecarOf, sidecarName, pinRunesFromVendor, pinRunesFromNames } from './overlay.mjs';
+import { readSlots, sidecarOf, sidecarName, pinRunesFromExport, pinRunesFromNames } from './overlay.mjs';
+import { ExportMissing, openExport } from './pob-data.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(SCRIPT_DIR, '..', '..', '..');
@@ -552,39 +554,22 @@ export function mergeEntries(entries, previous = new Map()) {
 // ---------------------------------------------------------------------------------------------------------------
 // The pin
 
-function luaStrings(re, text) {
-  return [...text.matchAll(re)].map((m) => m[1].replace(/\\(.)/g, '$1'));
-}
-
-/** The pinned PoB2 data's names, by kind. */
-export function pinFromVendor(src) {
-  if (!fs.existsSync(path.join(src, 'Data', 'Gems.lua'))) throw new Refusal(`no pinned PoB2 data at ${src}: run \`mise run pob:fetch\``);
-  const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8');
-  const luaFiles = (dir) =>
-    fs
-      .readdirSync(path.join(src, dir))
-      .filter((f) => f.endsWith('.lua'))
-      .sort()
-      .map((f) => read(dir, f));
-  const gem = luaStrings(/^\s*name = "((?:[^"\\]|\\.)*)",\s*$/gm, read('Data', 'Gems.lua'));
-  const unique = [];
-  for (const text of [...luaFiles(path.join('Data', 'Uniques')), ...luaFiles(path.join('Data', 'Uniques', 'Special'))]) {
-    for (const m of text.matchAll(/\[\[[ \t]*\r?\n[ \t]*([^\r\n]+?)[ \t]*\r?\n/g)) unique.push(m[1]);
-  }
-  // Special/Generated.lua builds some uniques from tables: `local x = { "<name>", "<base>", … }`, inserted by name.
-  const generated = read('Data', 'Uniques', 'Special', 'Generated.lua');
-  for (const m of generated.matchAll(/table\.insert\(data\.uniques\.generated,\s*table\.concat\((\w+),/g)) {
-    const def = new RegExp(`local ${m[1]}\\s*=\\s*\\{\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(generated);
-    if (def) unique.push(def[1]);
-  }
-  const item = [];
-  for (const text of luaFiles(path.join('Data', 'Bases'))) item.push(...luaStrings(/^itemBases\["((?:[^"\\]|\\.)*)"\]/gm, text));
-  const socketable = luaStrings(/^\t\["((?:[^"\\]|\\.)*)"\] = \{/gm, read('Data', 'ModRunes.lua'));
-  item.push(...socketable);
-  const versions = /treeVersionList\s*=\s*\{([^}]*)\}/.exec(read('GameVersions.lua'));
-  const latest = versions && [...versions[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).pop();
-  if (!latest) throw new Refusal("GameVersions.lua's treeVersionList names no tree");
-  const tree = JSON.parse(read('TreeData', latest, 'tree.json'));
+/**
+ * The pinned PoB2 data's names, by kind (D-530): from the PoB data export `exp` (`pob-data.mjs`'s `openExport()`), PoB's
+ * own data through its own loaders: its gems, every unique it loads (the ones Special/Generated.lua builds among them),
+ * its bases and socketables, and the latest tree's ascendancies and passives.
+ */
+export function pinFromExport(exp) {
+  const gem = Object.values(exp.gems())
+    .map((g) => g.name)
+    .filter((n) => typeof n === 'string' && n !== '');
+  const unique = Object.values(exp.uniques())
+    .flat()
+    .map((u) => u.name)
+    .filter((n) => typeof n === 'string' && n !== '');
+  const socketable = Object.keys(exp.socketables().socketables);
+  const item = [...Object.keys(exp.bases().byName), ...socketable];
+  const tree = exp.tree(exp.latestTree());
   const ascendancy = (tree.classes ?? []).flatMap((c) => (c.ascendancies ?? []).map((a) => a.name ?? a.id));
   const passive = Object.values(tree.nodes ?? {})
     .map((n) => n.name)
@@ -597,10 +582,10 @@ export function pinFromVendor(src) {
     // a label only
   }
   // D-523: the pin's rune lines, whose statOrders the sidecar's lines take.
-  return { ...makePin(label, { gem, unique, item, ascendancy, passive, socketable }), runes: pinRunesFromVendor(src) };
+  return { ...makePin(label, { gem, unique, item, ascendancy, passive, socketable }), runes: pinRunesFromExport(exp) };
 }
 
-/** `has(kind, name)`: the pin knows it; `isSocketable(name)`: the pin knows it as a socketable (Data/ModRunes.lua). */
+/** `has(kind, name)`: the pin knows it; `isSocketable(name)`: the pin knows it as a socketable (the export's). */
 function makePin(label, lists) {
   const sets = Object.fromEntries([...KINDS, 'socketable'].map((k) => [k, new Set((lists[k] ?? []).map(nameKey))]));
   return { label, has: (kind, name) => Boolean(sets[kind]?.has(nameKey(name))), isSocketable: (name) => sets.socketable.has(nameKey(name)) };
@@ -893,9 +878,18 @@ async function loadPages(slug, opts, preloaded = null) {
 // ---------------------------------------------------------------------------------------------------------------
 // The overlay's retirement and the running leagues (D-523)
 
-/** The pin a run checks against: `--pin-names`' list, or the pinned PoB2 data. */
+/**
+ * The pin a run checks against: `--pin-names`' list, or the pinned PoB2 data from the PoB data export (D-530). With no
+ * export the run stops, naming it: nothing falls back to PoB's source.
+ */
 function loadPin(opts) {
-  return opts.pinNames ? pinFromNames(opts.pinNames) : pinFromVendor(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src'));
+  if (opts.pinNames) return pinFromNames(opts.pinNames);
+  try {
+    return pinFromExport(openExport());
+  } catch (e) {
+    if (e instanceof ExportMissing) throw new Refusal(e.message);
+    throw e;
+  }
 }
 
 export const RETIRED_LINE = 'Overlay entries the pin now defines, retired';
@@ -1148,7 +1142,7 @@ async function run(opts, preloaded = null) {
     }
   }
   const previous = new Map((before?.blocks ?? []).map((b) => [`${b.kind}\u0000${nameKey(b.name)}`, b.id]));
-  // An item poe2db lists without a page has no item class; the pin's socketables (Data/ModRunes.lua) say whether it
+  // An item poe2db lists without a page has no item class; the pin's socketables (the export's) say whether it
   // is one, as the league's Legacy runes are.
   const entries = mergeEntries(raw, previous).map((e) => ({
     ...e,

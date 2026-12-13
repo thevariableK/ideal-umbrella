@@ -203,6 +203,8 @@ import {
 } from './render-audit.mjs';
 // D-520 (WU-163): a pricing run's place, by D-373's conversion of each entry.
 import { rangeAt } from './render-audit.mjs';
+// D-530: PoB's item data, from the PoB data export.
+import { ExportMissing, SPECIAL_UNIQUE_KINDS, openExport } from '../../game-knowledge/scripts/pob-data.mjs';
 import {
   parseCard, parseDeck, DECK_HEADER, DECK_FOOTER, MADE_MARK, RIVAL_CARD, CANT_FINALIZE, inFolder,
   COMPOSITE_HEADER, COMPOSITE_FOOTER, SUPERSEDED, COMPOSITE_CARD, RESEARCHER_CARD, PIECE_KEY, PIECES_COLUMNS, MEASURED_COLUMNS,
@@ -2225,6 +2227,9 @@ async function checkBuild(c) {
   if (a13Build && isObj(plan)) {
     checkOverBudgetPlan(planStages, userWords(log), fail, owned);
     checkCorruption({ plan, planStages, gate: isObj(d1rep) ? d1rep : null, guide: guideText, offline, fail, a14: a14Build, owned });
+    // D-530: with no PoB data export, the stated line that the rule's base and unique checks were skipped.
+    const itemData = a14Build ? itemDataWarning() : null;
+    if (itemData !== null) violations.warnings.push(itemData);
     checkFlasks(planStages, fail, owned);
   }
   // Amendment 14 (§25: a build held to 14 by its last D1 gate): the design field's summary (D-478), rares titled by their
@@ -7176,7 +7181,8 @@ function checkCorruption({ plan, planStages, gate, guide, offline, fail, a14 = f
       // D-484 (amendment 14): a bare Corrupted line passes only on a unique PoB's data marks always corrupted, one bought
       // corrupted with the extra socket, or a cheap unique under the rule; before 14, the unique as it drops.
       if (item.enchants.length === 0) {
-        if (!a14 || rule === null || alwaysCorrupted(item.name) || hasExtraSocket(it.text)) continue;
+        // D-530: with no PoB data export the branch can't tell a unique that drops corrupted, so it is skipped (itemDataWarning).
+        if (!a14 || rule === null || pobItemData().missing !== null || alwaysCorrupted(item.name) || hasExtraSocket(it.text)) continue;
         const id = prices.get(`${s.id}|${it.key}`);
         const entry = id === undefined ? undefined : entries.get(id);
         const d = entry === undefined ? null : divinesOf(entry, rates);
@@ -7213,43 +7219,46 @@ function checkCorruption({ plan, planStages, gate, guide, offline, fail, a14 = f
 }
 
 /**
- * PoB's own item data, read from the pinned checkout (`vendor/PathOfBuilding-PoE2/src/Data/`), as the corruption rule needs
- * it (D-484): each base's item type and hands (`Bases/*.lua`'s `type` and its `twohand` or `onehand` tag, as
- * `pob-api/API/Compile.lua` reads them for V1), each unique's `Sockets:` count, and the uniques whose text ends `Corrupted`
- * (they drop corrupted: Split Personality, Voices). Empty maps when the checkout isn't there. Exported for the corpus, which
- * records it (D-527).
+ * PoB's own item data, read from the PoB data export (`vendor/.pob-export/`, D-530; `pob-data.mjs`), as the corruption
+ * rule needs it (D-484): each base's item type and hands (the kept base's `type` and its `twohand` or `onehand` tag, as
+ * `pob-api/API/Compile.lua` reads them for V1), each unique's `Sockets:` count, and the uniques whose text ends
+ * `Corrupted` (they drop corrupted: Split Personality, Voices). The uniques are the item types' (PoB's Special kinds, the
+ * generated ones among them, are left out: none drops as written). With no export the maps are empty and `missing` says
+ * why: the rule's base and unique checks are then skipped, with a warning (`itemDataWarning`); nothing falls back to PoB's
+ * source. Exported for the corpus, which records it (D-527).
  */
 let pobItems;
 export function pobItemData() {
   if (pobItems !== undefined) return pobItems;
-  pobItems = { bases: new Map(), uniqueSockets: new Map(), alwaysCorrupted: new Set() };
-  const dataDir = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Data');
-  const read = (dir) => {
-    try {
-      return fs.readdirSync(path.join(dataDir, dir)).filter((f) => f.endsWith('.lua')).map((f) => fs.readFileSync(path.join(dataDir, dir, f), 'utf8'));
-    } catch {
-      return [];
+  pobItems = { bases: new Map(), uniqueSockets: new Map(), alwaysCorrupted: new Set(), missing: null };
+  let exp;
+  try {
+    exp = openExport();
+    for (const [name, b] of exp.keptBases()) {
+      const tags = isObj(b.tags) ? b.tags : {};
+      pobItems.bases.set(name, { type: typeof b.type === 'string' ? b.type : null, hands: tags.twohand === true ? 2 : tags.onehand === true ? 1 : null });
     }
-  };
-  for (const text of read('Bases')) {
-    for (const m of text.matchAll(/itemBases\["([^"]+)"\] = \{([\s\S]*?)\n\}/g)) {
-      const type = /\btype = "([^"]+)"/.exec(m[2])?.[1] ?? null;
-      const tags = /\btags = \{([^}]*)\}/.exec(m[2])?.[1] ?? '';
-      const hands = /\btwohand = true\b/.test(tags) ? 2 : /\bonehand = true\b/.test(tags) ? 1 : null;
-      pobItems.bases.set(m[1], { type, hands });
+    for (const [kind, uniques] of Object.entries(exp.uniques())) {
+      if (SPECIAL_UNIQUE_KINDS.includes(kind)) continue;
+      for (const u of uniques) {
+        const lines = String(u.text ?? '').split('\n').map((l) => l.trim()).filter((l) => l !== '');
+        const name = lines[0];
+        if (!name) continue;
+        const sockets = lines.find((l) => /^Sockets:/.test(l));
+        if (sockets) pobItems.uniqueSockets.set(name, sockets.replace(/^Sockets:\s*/, '').split(/[\s-]+/).filter((x) => x !== '').length);
+        if (lines[lines.length - 1] === 'Corrupted') pobItems.alwaysCorrupted.add(name);
+      }
     }
-  }
-  for (const text of read('Uniques')) {
-    for (const m of text.matchAll(/\[\[\n([\s\S]*?)\]\]/g)) {
-      const lines = m[1].split('\n').map((l) => l.trim()).filter((l) => l !== '');
-      const name = lines[0];
-      if (!name) continue;
-      const sockets = lines.find((l) => /^Sockets:/.test(l));
-      if (sockets) pobItems.uniqueSockets.set(name, sockets.replace(/^Sockets:\s*/, '').split(/[\s-]+/).filter((x) => x !== '').length);
-      if (lines[lines.length - 1] === 'Corrupted') pobItems.alwaysCorrupted.add(name);
-    }
+  } catch (err) {
+    if (!(err instanceof ExportMissing)) throw err;
+    pobItems = { bases: new Map(), uniqueSockets: new Map(), alwaysCorrupted: new Set(), missing: err.message };
   }
   return pobItems;
+}
+/** D-530: the stated line when the export isn't there, so the corruption rule's base and unique checks were skipped. */
+export function itemDataWarning() {
+  const { missing } = pobItemData();
+  return missing === null ? null : `PoB's item data isn't there (${missing}), so the corruption rule's base and unique checks (D-484: a unique that drops corrupted, one bought with the extra socket) are skipped`;
 }
 /** D-484: a unique PoB's data marks always corrupted (its text ends `Corrupted`: it drops so). */
 const alwaysCorrupted = (name) => typeof name === 'string' && pobItemData().alwaysCorrupted.has(name.trim());

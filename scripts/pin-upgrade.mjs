@@ -20,7 +20,9 @@
 //   stage            pob:fetch makes sure vendor/ is the current pin; `pnpm build`; the tag's commit from
 //                    `git ls-remote --tags`; scripts/fetch-pob.sh's tag-and-destination mode clones it into
 //                    <stage>/pob; its manifest version (pinCheck's parseManifest) and HeadlessWrapper sha1
-//                    (manifestSha1), from the compiled build/; the newest tree of each tree.
+//                    (manifestSha1), from the compiled build/; the newest tree of each tree, from its PoB data export
+//                    (scripts/pob-export.mjs, D-530): the pin's at vendor/.pob-export, the new tree's into
+//                    <stage>/export (POB_FORK_PATH), each the last of its meta's treeVersionList.
 //   probe            scripts/pob-internals.lua on both trees (scripts/pob-internals.symbols.json): every symbol that
 //                    is missing, changed type or changed body; every shape probe (D-533) that fails on the new tree
 //                    (`shape`); and the current pin's rule-index candidates.
@@ -38,7 +40,8 @@
 //                    test's failure lists each figure, old and new; any other failure is listed as it is.
 //   rulesIndex       the new pin's candidates (written for the agents who rewrite changed entries, amendment 8 §3),
 //                    the entries that differ from the old pin's, and `rules-index.mjs check --text` on them.
-//   reflag           league-digest.mjs --reflag on each digest in data/league/, offline; a digest is written only
+//   reflag           the new pin's PoB data export (scripts/pob-export.mjs: league-digest.mjs reads it, D-530), then
+//                    league-digest.mjs --reflag on each digest in data/league/, offline; a digest is written only
 //                    when a flag or the pin's label changes. From M-30 (D-523) the overlay entries of its sidecar the
 //                    new pin now defines, which retire, are listed as judgment (`overlayRetired`).
 // The probe and the candidates boot PoB: each runs with POB_DIRECTORY, XDG_STATE_HOME, TMPDIR and POB_GUIDES_DIRECTORY
@@ -630,18 +633,34 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-/** A tree's newest passive tree (`TreeData/<n>_<n>/tree.json`), as the tree service takes it. */
-function newestTree(src) {
+/**
+ * D-530: a PoB tree's data export (`scripts/pob-export.mjs`, a one-shot child that boots PoB from temporary folders): the
+ * pin's, at vendor/.pob-export, or with `src` another tree's (its POB_FORK_PATH) into `out`. Returns the export's
+ * folder of folders and its problems (a failed section or shape check, exit 2), which the caller reports; an export
+ * that can't be written (exit 1) fails the step.
+ */
+function exportOf({ src = null, out = null } = {}) {
+  const env = baseEnv(src ? { POB_FORK_PATH: src } : {});
+  if (!src) delete env.POB_FORK_PATH;
+  // The probe's LuaJIT (PATH, the built one, or mise's), unless POB_CMD names one.
+  if (!env.POB_CMD) env.POB_CMD = luajit();
+  const r = run(process.execPath, [path.join(REPO, 'scripts', 'pob-export.mjs'), '--json', ...(out ? ['--out', out] : [])], { env });
+  if (r.status !== 0 && r.status !== 2) throw new Error(`node scripts/pob-export.mjs${src ? ` (POB_FORK_PATH ${src})` : ''} exited ${r.status}: ${tail(r.stderr || r.stdout)}`);
+  let problems = [];
   try {
-    const versions = fs
-      .readdirSync(path.join(src, 'TreeData'))
-      .filter((v) => /^\d+_\d+$/.test(v) && fs.existsSync(path.join(src, 'TreeData', v, 'tree.json')))
-      .sort((a, b) => {
-        const [am, an] = a.split('_').map(Number);
-        const [bm, bn] = b.split('_').map(Number);
-        return am - bm || an - bn;
-      });
-    return versions.length > 0 ? versions[versions.length - 1] : null;
+    problems = JSON.parse(r.stdout.trim().split('\n').pop()).problems ?? [];
+  } catch {
+    problems = r.status === 2 ? [tail(r.stdout)] : [];
+  }
+  return { root: out ?? path.join(REPO, 'vendor', '.pob-export'), problems };
+}
+
+/** An export's newest passive tree, as the tree service takes it (D-530): the last of its meta's treeVersionList. */
+function newestTree(exportRoot) {
+  try {
+    const key = readJson(path.join(exportRoot, 'current.json')).key;
+    const list = readJson(path.join(exportRoot, key, 'meta.json')).treeVersionList;
+    return Array.isArray(list) && list.length > 0 ? list[list.length - 1] : null;
   } catch {
     return null;
   }
@@ -748,9 +767,12 @@ export async function pinUpgrade(tag) {
       const wrapperSha1 = manifestSha1(fs.readFileSync(path.join(ctx.pob, 'src', 'HeadlessWrapper.lua')));
       Object.assign(report.to, { commit, version: manifest.version });
       ctx.newPin = { ...pin, tag, commit, version: manifest.version, headlessWrapperSha1: wrapperSha1 };
-      const trees = { old: newestTree(path.join(ctx.vendor, 'src')), new: newestTree(path.join(ctx.pob, 'src')), literal: constructTreeLiteral() };
+      // D-530: each tree's newest passive tree from its data export, the current pin's and the new tree's.
+      const oldExport = exportOf();
+      const newExport = exportOf({ src: path.join(ctx.pob, 'src'), out: path.join(stage, 'export') });
+      const trees = { old: newestTree(oldExport.root), new: newestTree(newExport.root), literal: constructTreeLiteral() };
       if (trees.new !== trees.literal || trees.new !== trees.old) report.judgment.push({ kind: 'treeVersion', old: trees.old, new: trees.new, literal: 'scripts/check-construct.lua' });
-      return { tree: rel(ctx.pob), commit, version: manifest.version, headlessWrapperSha1: wrapperSha1, treeVersion: trees };
+      return { tree: rel(ctx.pob), commit, version: manifest.version, headlessWrapperSha1: wrapperSha1, treeVersion: trees, exportProblems: { old: oldExport.problems, new: newExport.problems } };
     },
 
     // 2. The internals probe on both trees; the current pin's candidates, before the fetch replaces its tree.
@@ -969,6 +991,8 @@ export async function pinUpgrade(tag) {
 
     // 9. The digests' in-pin flags, offline.
     async reflag() {
+      // D-530: league-digest.mjs reads the pin's data export; the new pin's is written first (fresh after the gate's).
+      const exported = exportOf();
       const dir = path.join(REPO, 'data', 'league');
       const digests = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort() : [];
       const t = tempFolders('reflag');
@@ -995,7 +1019,7 @@ export async function pinUpgrade(tag) {
       } finally {
         t.remove();
       }
-      return { digests: out };
+      return { digests: out, exportProblems: exported.problems };
     },
   };
 

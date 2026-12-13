@@ -8,7 +8,7 @@
 // kind word decides it (a "Soul Core" is a `SoulCore`, an "Idol" an `Idol`, the rest as `socketableType` says). `rank` is
 // its level requirement, as PoB's `rank = {n}`; `socketBound` its "Socket-bound" line. Each slot label poe2db prints before a
 // line ("Helmets:", "Martial Weapon:") maps to PoB's slot keys through `data/league/rune-slots.json` (built from the
-// pinned corpus: the in-pin socketables of `runes-of-aldur.md` against `Data/ModRunes.lua`, and checked against it by a
+// pinned corpus: the in-pin socketables of `runes-of-aldur.md` against the pin's runes, and checked against them by a
 // test). A bonded line keeps PoB's `Bonded: ` prefix. A line poe2db joins with ", " is split where PoB keeps its stats
 // apart: when every part is a line the pin's runes have, or else when every part starts with a number or a capital
 // and holds a number. Each line's `statOrder` is the pin's number for a rune line of the same text (numbers and case
@@ -66,28 +66,25 @@ export const strippedLine = (line) =>
     .toLowerCase();
 
 /**
- * The pin's rune lines, from `Data/ModRunes.lua`: `{orders: Map(stripped line → statOrder), max, names: Set}`, `max` the
- * largest statOrder any rune line has.
+ * The pin's rune lines, from the PoB data export's `socketables` (D-530; `pob-data.mjs`'s `openExport()`): `{orders:
+ * Map(stripped line → statOrder), max, names: Set}`, `max` the largest statOrder any rune line has. A line's statOrder is
+ * the first one `Data/ModRunes.lua`'s order gives it (the export's `order`).
  */
-export function pinRunesFromVendor(src) {
-  const file = path.join(src, 'Data', 'ModRunes.lua');
+export function pinRunesFromExport(exp) {
+  const { socketables, order } = exp.socketables();
   const orders = new Map();
-  const names = new Set();
+  const names = new Set(Object.keys(socketables));
   let max = 0;
-  let lines = [];
-  for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    let m;
-    if ((m = /^\t\["((?:[^"\\]|\\.)*)"\] = \{$/.exec(raw))) names.add(m[1].replace(/\\(.)/g, '$1'));
-    else if (/^\t\t\["[^"]+"\] = \{$/.test(raw)) lines = [];
-    else if ((m = /^\t\t\t\t"((?:[^"\\]|\\.)*)",$/.exec(raw))) lines.push(m[1].replace(/\\(.)/g, '$1'));
-    else if ((m = /^\t\t\t\tstatOrder = \{ ([^}]*) \},$/.exec(raw))) {
-      const numbers = m[1].split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n));
-      numbers.forEach((n, i) => {
-        if (n > max) max = n;
-        const key = lines[i] === undefined ? null : strippedLine(lines[i]);
-        if (key !== null && !orders.has(key)) orders.set(key, n);
-      });
-    }
+  for (const [name, slot] of order) {
+    const entry = socketables[name]?.[slot];
+    if (!entry) continue;
+    const lines = Array.isArray(entry.lines) ? entry.lines : [];
+    (Array.isArray(entry.statOrder) ? entry.statOrder : []).forEach((n, i) => {
+      if (!Number.isFinite(n)) return;
+      if (n > max) max = n;
+      const key = lines[i] === undefined ? null : strippedLine(lines[i]);
+      if (key !== null && !orders.has(key)) orders.set(key, n);
+    });
   }
   return { orders, max, names };
 }
