@@ -11,7 +11,9 @@
  *
  * Replies are read raw through the line client (`tests/helpers/luaLineClient.ts`), so the schemas are
  * checked against exactly what the Lua side sends, not against a value the bridge already parsed.
- * A unit that adds a Lua action adds its schema and its case here in the same merge (C-5).
+ * A unit that adds a Lua action adds its schema and its case here in the same merge (C-5), and its contract test,
+ * `<action>: …` on a synthetic build, in a `contract.actions.*.test.ts` file (D-534, C-72;
+ * `tests/static/contractCoverage.test.ts` fails without it).
  *
  * AC-K46 (WU-32, contract part): `check_coverage` without `sourceNames` replies `ok:false`, and with
  * `sourceNames: []` it rates `+30 to maximum Life` `possibly unread`, so Lua uses the names it is passed.
