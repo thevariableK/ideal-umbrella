@@ -17,7 +17,7 @@
  * group holds Virtuous Barrier with Precision I and Clarity I; a Stoic Sceptre ("Grants Skill: Level 10
  * Discipline") in Weapon 1, whose granted group holds Discipline with Precision II and Clarity II; and a socketed
  * Flash Grenade group with Heft that PoB keeps. The golden build's granted group holds no support. The
- * independent check is PoB's own state (`__test_eval`): each granted group holds only its granted skill.
+ * independent check is PoB's own state (TestOps `skills.groups`): each granted group holds only its granted skill.
  */
 import fs from 'fs';
 import path from 'path';
@@ -25,6 +25,7 @@ import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { GOLDEN_XML, startSessionFixture, writeBuild, type SessionFixture } from '../helpers/engineSession';
 import { encodePobCode } from '../../src/utils/buildCode';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const FIXTURE = fs.readFileSync(path.resolve(__dirname, '..', 'fixtures', 'builds', 'granted-supports.xml'), 'utf8');
@@ -73,18 +74,11 @@ engineDescribe('D-398: a load names the supports PoB drops from a granted group'
 
   /** The engine's granted groups (source → their gems' skill ids), as PoB holds them. */
   async function grantedGroups(): Promise<Record<string, string[]>> {
-    const code = `
-      local out = {}
-      for _, g in ipairs(build.skillsTab.socketGroupList) do
-        if g.source then
-          local gems = {}
-          for _, gem in ipairs(g.gemList) do table.insert(gems, gem.skillId) end
-          out[g.source] = gems
-        end
-      end
-      return out`;
     const { value } = await f.session.run({ tool: 'test:granted-group', kind: 'read' }, async (ctx) => {
-      return (await ctx.client.request('__test_eval', { code })).result as Record<string, string[]>;
+      const state = await testOp<{ groups: Array<{ source?: string; skillIds: string[] }> }>(ctx.client, 'skills', 'groups');
+      const out: Record<string, string[]> = {};
+      for (const g of state.groups) if (g.source) out[g.source] = g.skillIds;
+      return out;
     });
     return value;
   }

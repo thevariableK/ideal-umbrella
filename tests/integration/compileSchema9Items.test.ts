@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord, Finding } from '../../src/plan/record';
+import { testOp } from '../helpers/testOps';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const TWO_STAGE = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
@@ -186,21 +187,13 @@ engineDescribe('WU-128: schema 9 items, gems and tree fields through compile_pla
     // The engine holds the corruption plan's build: each loadout's main skill, as PoB calculates it.
     corruptionMods = (
       await f.session.run({ tool: 'test:corruption-mods', kind: 'read' }, async (ctx) => {
-        const reply = await ctx.client.request('__test_eval', {
-          code: `
-            local out = {}
-            for _, id in ipairs({ 'n', 'n0', 'nSupport' }) do
-              build:SetActiveLoadout(build:GetLoadoutByName('Stage ' .. id .. ' (L90) {' .. id .. '}'))
-              wipeGlobalCache()
-              build.buildFlag = true
-              build.calcsTab:BuildOutput()
-              local skill = build.calcsTab.mainEnv.player.mainSkill
-              out[id] = { name = skill.activeEffect.grantedEffect.name, level = skill.activeEffect.level,
-                corruption = skill.skillModList:Sum('BASE', skill.skillCfg, 'GemCorruptionLevel') }
-            end
-            return out`,
-        });
-        return reply.result as Record<string, { name: string; level: number; corruption: number }>;
+        const out: Record<string, { name: string; level: number; corruption: number }> = {};
+        for (const id of ['n', 'n0', 'nSupport']) {
+          out[id] = await testOp<{ name: string; level: number; corruption: number }>(ctx.client, 'skills', 'main_skill', {
+            loadout: `Stage ${id} (L90) {${id}}`,
+          });
+        }
+        return out;
       })
     ).value;
     variants = (await compiled('prism', planOf(9, [stageFrom('v1', 'campaign', socketed(prism(1))), stageFrom('v2', 'campaign', socketed(prism(2)))])))
@@ -213,18 +206,12 @@ engineDescribe('WU-128: schema 9 items, gems and tree fields through compile_pla
     // R-66: the pinned plan's saved file, loaded back, still holds one item in both slots.
     const { value } = await f.session.run({ tool: 'test:pinned-reload', kind: 'load' }, async (ctx) => {
       await ctx.loadXml(pinned.xml, { displayName: 'pinned' });
-      const reply = await ctx.client.request('__test_eval', {
-        code: `
-          local out = {}
-          for _, id in ipairs(build.itemsTab.itemSetOrderList) do
-            local set = build.itemsTab.itemSets[id]
-            local slots = {}
-            for _, name in ipairs({ 'Weapon 1', 'Weapon 2', 'Weapon 1 Swap', 'Weapon 2 Swap' }) do slots[name] = set[name].selItemId end
-            out[set.title] = slots
-          end
-          return out`,
+      const sets = await testOp<Array<{ title: string; slots: Record<string, number> }>>(ctx.client, 'item', 'item_sets', {
+        slots: ['Weapon 1', 'Weapon 2', 'Weapon 1 Swap', 'Weapon 2 Swap'],
       });
-      return reply.result as Record<string, Record<string, number>>;
+      const out: Record<string, Record<string, number>> = {};
+      for (const set of sets) out[set.title] = set.slots;
+      return out;
     });
     reloaded = value;
   }, ENGINE_TIMEOUT);

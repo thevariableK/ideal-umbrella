@@ -39,6 +39,7 @@ import { engineDescribe } from '../helpers/engine';
 import { exportPobData } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
+import { testOp } from '../helpers/testOps';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'plans', 'weapon-set-groups', 'plan.json');
@@ -76,11 +77,8 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   let run: { planPath: string; abs: string };
   let record: CompileRecord;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:weapon-set-groups-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:weapon-set-groups-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, 'skills', name, args));
     return value;
   }
 
@@ -88,57 +86,10 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
    * A loadout's plan groups (the groups without a `source`, in order) as PoB holds them: each one's slot and its slot's
    * weapon set; with set 1 and with set 2 active, each one's `slotEnabled` and the player's active skills' names; and
    * PoB's own `fields` for each group as the main skill on each set (its first active skill, its main socket group, then
-   * a rebuild). Everything it changes is put back.
+   * a rebuild). Everything it changes is put back. TestOps `skills.weapon_set_groups`.
    */
   async function pobGroups(loadout: string, fields: string[]): Promise<Json> {
-    return lua(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      build:SetActiveLoadout(l)
-      build.characterLevel = 80
-      build.characterLevelAutoMode = false
-      build.configTab:BuildModList()
-      local set = build.itemsTab.activeItemSet
-      local prior, priorMain = set.useSecondWeaponSet, build.mainSocketGroup
-      local groups = {}
-      for i, g in ipairs(build.skillsTab.socketGroupList) do
-        if not g.source then groups[#groups + 1] = { index = i, g = g } end
-      end
-      local function rebuild()
-        wipeGlobalCache()
-        build.buildFlag = true
-        build.calcsTab:BuildOutput()
-      end
-      local out = { slots = {}, slotSets = {}, enabled = {}, active = {}, figures = {} }
-      for k, e in ipairs(groups) do
-        out.slots[k] = e.g.slot or ''
-        out.slotSets[k] = e.g.slot and build.itemsTab.slots[e.g.slot].weaponSet or 0
-      end
-      for _, two in ipairs({ false, true }) do
-        local key = two and 'two' or 'one'
-        set.useSecondWeaponSet = two
-        build.mainSocketGroup = priorMain
-        rebuild()
-        local en, names = {}, {}
-        for k, e in ipairs(groups) do en[k] = e.g.slotEnabled == true end
-        for _, s in ipairs(build.calcsTab.mainEnv.player.activeSkillList) do
-          names[#names + 1] = s.activeEffect.grantedEffect.name
-        end
-        out.enabled[key], out.active[key] = en, names
-        local figs = {}
-        for k, e in ipairs(groups) do
-          build.mainSocketGroup = e.index
-          e.g.mainActiveSkill = 1
-          rebuild()
-          local row = {}
-          for _, field in ipairs({ ${fields.map((x) => JSON.stringify(x)).join(', ')} }) do row[field] = build.calcsTab.mainOutput[field] end
-          figs[k] = row
-        end
-        out.figures[key] = figs
-      end
-      set.useSecondWeaponSet = prior
-      build.mainSocketGroup = priorMain
-      rebuild()
-      return out`);
+    return query('weapon_set_groups', { loadout, level: 80, fields });
   }
 
   beforeAll(async () => {

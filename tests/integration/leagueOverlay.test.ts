@@ -4,7 +4,8 @@
  * - **Lua-direct** (bootstrap step 5e, `pob-api/API/Overlay.lua`): the engine started with a sidecar list in
  *   `POB2_OVERLAY_SIDECARS` adds a socketable for every slot key of `data/league/rune-slots.json` and a unique; an item of
  *   each slot type parses with the overlay entry loaded and takes its line; an entry the pin already defines (a soul core
- *   and a unique of PoB's) is skipped, logged and left as PoB has it; the items tab's rune list holds the overlay's.
+ *   and a unique of PoB's) is skipped, logged and left as PoB has it; the items tab's rune list holds the overlay's. PoB's
+ *   state is read through TestOps' `item.overlay_state`.
  * - **Through the server** (`startSessionFixture`, its own temporary `deps.stateDir`): `guide_run {new_run}` names the
  *   league folder; a plan whose helmet holds an overlay soul core compiles before the sidecar exists with the item text's
  *   own rune line, and, once a sidecar appears in the league folder after the engine started, the engine restarts before
@@ -22,6 +23,7 @@ import { startLuaLineClient, type LuaLineClient } from '../helpers/luaLineClient
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
 import { OVERLAY_LIMITS } from '../../src/services/leagueOverlay';
+import { testOp } from '../helpers/testOps';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const LICH = path.join(REPO, 'tests', 'fixtures', 'plans', 'm27-wu137', 'lich', 'plan.json');
@@ -77,76 +79,7 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay, bootstrap step 5e (Lua-dir
 
   beforeAll(async () => {
     lua = await startLuaLineClient({ env: { POB2_OVERLAY_SIDECARS: JSON.stringify([ALL_SLOTS]) } });
-    const reply = await lua.request(
-      '__test_eval',
-      {
-        code: `
-local Overlay = require('API.Overlay')
-local keys = ${JSON.stringify(KEYS).replace(/^\[/, '{').replace(/\]$/, '}')}
-local out = { added = Overlay.names(), slots = {}, pinCore = data.itemMods.Runes[${JSON.stringify(PIN_CORE)}].helmet[1],
-  isOverlay = { rune = Overlay.is_overlay(${JSON.stringify(TEST_RUNE)}), pinCore = Overlay.is_overlay(${JSON.stringify(PIN_CORE)}), andvarius = Overlay.is_overlay('Andvarius') } }
--- One base per slot key: the first base (by name) whose broad or specific augment type is the key.
-local names = {}
-for name in pairs(data.itemBases) do names[#names + 1] = name end
-table.sort(names)
-local byKey = {}
-for _, name in ipairs(names) do
-  local ok, item = pcall(new, 'Item', 'Rarity: Normal\\n' .. name)
-  if ok and item and item.base and (item.base.weapon or item.base.armour or item.base.tags.wand or item.base.tags.staff or item.base.tags.sceptre) then
-    local broad, specific = item:GetSocketedAugmentTypes()
-    for _, k in ipairs({ broad, specific }) do
-      if k and not byKey[k] then byKey[k] = name end
-    end
-  end
-end
-for _, k in ipairs(keys) do
-  local base = byKey[k]
-  local row = { key = k, base = base }
-  if base then
-    -- PoB's own item of the slot type, and one holding the overlay's rune, each parsed and its runes rebuilt.
-    local okPlain, plain = pcall(new, 'Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S')
-    row.plain = okPlain and plain.base ~= nil
-    local okRune, item = pcall(function()
-      local it = new('Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S\\nRune: ${TEST_RUNE}\\n{rune}+1 to maximum Life')
-      it:UpdateRunes()
-      return it
-    end)
-    row.parsed = okRune
-    row.lines = {}
-    if okRune then for _, l in ipairs(item.runeModLines or {}) do row.lines[#row.lines + 1] = l.line end end
-  end
-  out.slots[#out.slots + 1] = row
-end
--- The items tab's rune list (its file-local), through the upvalue step 5e set.
-local itemsTab = common.classes.ItemsTab
-local list
-for i = 1, 200 do
-  local n, v = debug.getupvalue(itemsTab.GetValidRunesForItem, i)
-  if n == nil then break end
-  if n == 'runeModLines' then list = v end
-end
-out.runeListHas = false
-out.runeListBad = false
-out.runeListSorted = true
-for i, r in ipairs(list or {}) do
-  if r.name == ${JSON.stringify(TEST_RUNE)} then out.runeListHas = true end
-  if r.name == 'Bad Order Rune' or r.name == 'Bad Type Rune' or r.name == 'Bad Rank Rune' then out.runeListBad = true end
-  if type(r.order) ~= 'number' then out.runeListSorted = false end
-end
-out.badInData = data.itemMods.Runes['Bad Order Rune'] ~= nil or data.itemMods.Runes['Bad Type Rune'] ~= nil or data.itemMods.Runes['Bad Rank Rune'] ~= nil
--- The unique, in PoB's unique database.
-local unique
-for _, it in pairs(main.uniqueDB.list) do if it.title == ${JSON.stringify(TEST_UNIQUE)} then unique = it end end
-out.unique = unique and { base = unique.baseName, explicit = #unique.explicitModLines, implicit = #unique.implicitModLines } or false
-local andvarius = 0
-for _, it in pairs(main.uniqueDB.list) do if it.title == 'Andvarius' then andvarius = andvarius + 1 end end
-out.andvarius = andvarius
-return out`,
-      },
-      { timeoutMs: 300_000 },
-    );
-    expect(reply.ok).toBe(true);
-    facts = reply.result as Json;
+    facts = await testOp<Json>(lua, 'item', 'overlay_state', { keys: KEYS, rune: TEST_RUNE, pinCore: PIN_CORE, unique: TEST_UNIQUE }, { timeoutMs: 300_000 });
   }, ENGINE_TIMEOUT);
 
   afterAll(async () => {
@@ -299,7 +232,7 @@ engineDescribe('AC-W159 (WU-166, D-523): a changed sidecar list restarts the eng
     });
   };
   const level = async (): Promise<number> => {
-    const { value } = await f.session.run({ tool: 'test:level', kind: 'read' }, async (ctx) => (await ctx.client.request('__test_eval', { code: 'return build.characterLevel' })).result as number);
+    const { value } = await f.session.run({ tool: 'test:level', kind: 'read' }, async (ctx) => testOp<number>(ctx.client, 'build', 'character_level'));
     return value;
   };
 

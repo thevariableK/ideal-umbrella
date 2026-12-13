@@ -19,14 +19,17 @@
  * - B5: `check_model_coverage` reports none of Hyrri's Ire's, Obsessive Rituals' and Ceremonial Ablution's lines
  *   `possibly unread`: PoB reads their mods through mod tags, the doubled line's own Multiplier tag
  *   (`Modules/ModParser.lua`:6802-6817) and Sorcery Ward's Condition tags (`Data/Skills/other.lua`:16818-16819).
- * Every expected value comes from PoB itself (Lua queries of the loaded data and output) or the game data.
+ * Every expected value comes from PoB itself (TestOps queries of the loaded data and output: `build.weapon_set_outputs`,
+ * `tree.alloc_modes`, `data.constant_text`, `build.main_output_fields`, `data.parsed_mod_tags`, `data.skill_condition_tags`)
+ * or the game data.
  */
 import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
-import type { NodePowerParams } from '../../src/engine/schemas';
+import type { NodePowerParams, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const UNARMED_PLAN = path.join(FIXTURES, 'plans', 'weapon-set-2-unarmed', 'plan.json');
@@ -72,11 +75,8 @@ function statLines(text: string): Map<string, string> {
 engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () => {
   let f: SessionFixture;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:tool-fixes-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:tool-fixes-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -109,28 +109,14 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
     it(
       'the fixture: PoB gives Boneshatter a speed with set 1 and, with set 2 active (nothing equipped), neither a speed nor an area radius; four passives are tagged to set 2',
       async () => {
-        const pob = await lua<{ one: Json; two: Json; set2: number }>(`
-          local l = build:GetLoadoutByName(${JSON.stringify(UNARMED)})
-          build:SetActiveLoadout(l)
-          local set = build.itemsTab.activeItemSet
-          local prior = set.useSecondWeaponSet
-          local function measure(two)
-            set.useSecondWeaponSet = two
-            wipeGlobalCache()
-            build.buildFlag = true
-            build.calcsTab:BuildOutput()
-            local o = build.calcsTab.mainOutput
-            return { speed = o.Speed, radius = o.AreaOfEffectRadiusMetres }
-          end
-          local two = measure(true)
-          local one = measure(false)
-          set.useSecondWeaponSet = prior
-          wipeGlobalCache()
-          build.buildFlag = true
-          build.calcsTab:BuildOutput()
-          local n = 0
-          for _, node in pairs(build.spec.allocNodes) do if (node.allocMode or 0) == 2 then n = n + 1 end end
-          return { one = one, two = two, set2 = n }`);
+        const sets = await query<{ one: Json; two: Json }>('build', 'weapon_set_outputs', {
+          loadout: UNARMED,
+          fields: ['Speed', 'AreaOfEffectRadiusMetres'],
+          rebuildAfter: true,
+        });
+        const modes = await query<Record<string, number>>('tree', 'alloc_modes');
+        const figures = (o: Json) => ({ speed: o.Speed, radius: o.AreaOfEffectRadiusMetres });
+        const pob = { one: figures(sets.one), two: figures(sets.two), set2: Object.values(modes).filter((m) => m === 2).length };
         expect(typeof pob.one.speed).toBe('number');
         expect(pob.one.speed).toBeGreaterThan(0);
         expect(pob.two.speed).toBeUndefined();
@@ -196,12 +182,10 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
   it(
     'AC-K73 (B2): lookup_game_data {mode: "mechanic"} with no kind returns its hits, the Data/Misc.lua constant among them, for "Deflected" and "can_evade_spells"',
     async () => {
-      const constants = await lua<{ deflected: string; evade: string }>(`
-        local d = (build and build.data) or data
-        return {
-          deflected = string.format('%.14g', d.gameConstants.BasePercentDamageDeflected),
-          evade = string.format('%.14g', d.characterConstants.can_evade_spells),
-        }`);
+      const constants = {
+        deflected: await query<string>('data', 'constant_text', { table: 'gameConstants', name: 'BasePercentDamageDeflected' }),
+        evade: await query<string>('data', 'constant_text', { table: 'characterConstants', name: 'can_evade_spells' }),
+      };
 
       const evade = await ok('lookup_game_data', { mode: 'mechanic', query: 'can_evade_spells' });
       expect(evade).toMatch(/^1 hit: 0 gem, 0 unique, 0 passive, 0 mod, 0 essence, 0 base, 1 constant\.$/m);
@@ -224,15 +208,15 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
   // B4
 
   /** PoB's own value of each Appendix A field in the main output (null where it is unset or not finite). */
-  const pobFields = () =>
-    lua<Record<string, number | null>>(`
-      local o = build.calcsTab.mainOutput
-      local out = {}
-      for _, k in ipairs(${JSON.stringify(APPENDIX_A_FIELDS).replace('[', '{').replace(/\]$/, '}')}) do
-        local v = o[k]
-        if type(v) == 'number' and v == v and v ~= math.huge and v ~= -math.huge then out[k] = v end
-      end
-      return out`);
+  const pobFields = async () => {
+    const all = await query<Record<string, unknown>>('build', 'main_output_fields', { fields: APPENDIX_A_FIELDS });
+    const out: Record<string, number | null> = {};
+    for (const k of APPENDIX_A_FIELDS) {
+      const v = all[k];
+      if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+    }
+    return out;
+  };
 
   it(
     'AC-K73 (B4): lua_get_stats {category: "defense"} on the golden build prints every Appendix A field PoB sets, each equal to PoB\'s output, and no other of them',
@@ -290,40 +274,13 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
 
       // Why they are read, from PoB itself: the doubled line's MORE mod tests a Multiplier tag on the line's own
       // "Multiplier:EvasionDoubled"; Sorcery Ward's skill mods test Condition tags on the two conditions the nodes set.
-      const pob = await lua<{ doubled: Json; ward: string[]; ablution: string[]; tags: string[] }>(`
-        local list = modLib.parseMod(${JSON.stringify(HYRRI_DOUBLED)})
-        local doubled = { names = {}, tags = {} }
-        for _, mod in ipairs(list) do
-          table.insert(doubled.names, mod.name)
-          for _, tag in ipairs(mod) do
-            if type(tag) == 'table' and tag.var then table.insert(doubled.tags, tag.type .. ':' .. tag.var) end
-          end
-        end
-        local function names(line)
-          local out = {}
-          for _, mod in ipairs(modLib.parseMod(line)) do table.insert(out, mod.name) end
-          return out
-        end
-        local tags, seen = {}, {}
-        local skill = data.skills.SorceryWardPlayer
-        local function fromList(l)
-          for _, mod in ipairs(type(l) == 'table' and l or {}) do
-            for _, tag in ipairs(mod) do
-              if type(tag) == 'table' and tag.type == 'Condition' and tag.var and not seen[tag.var] then
-                seen[tag.var] = true
-                table.insert(tags, tag.var)
-              end
-            end
-          end
-        end
-        fromList(skill.baseMods)
-        for _, ss in ipairs(skill.statSets or {}) do
-          fromList(ss.baseMods)
-          for _, entry in pairs(ss.statMap or {}) do fromList(entry) end
-        end
-        table.sort(tags)
-        return { doubled = doubled, ward = names('Grants Skill: Sorcery Ward'),
-          ablution = names("Sorcery Ward's Barrier can also take Physical and Chaos Damage from Hits"), tags = tags }`);
+      const parsed = (line: string) => query<{ names: string[]; tags: string[] }>('data', 'parsed_mod_tags', { line });
+      const pob = {
+        doubled: await parsed(HYRRI_DOUBLED),
+        ward: (await parsed('Grants Skill: Sorcery Ward')).names,
+        ablution: (await parsed("Sorcery Ward's Barrier can also take Physical and Chaos Damage from Hits")).names,
+        tags: await query<string[]>('data', 'skill_condition_tags', { skill: 'SorceryWardPlayer' }),
+      };
       expect(pob.doubled.names).toEqual(expect.arrayContaining(['Evasion', 'Multiplier:EvasionDoubled']));
       expect(pob.doubled.tags).toContain('Multiplier:EvasionDoubled');
       expect(pob.ward).toContain('Condition:SorceryWard');

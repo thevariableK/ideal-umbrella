@@ -5,7 +5,8 @@
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handlers, session,
  * bridge and luajit) over a private builds folder holding the golden build. Tool outputs are read
  * through MCP; engine replies through the session's bridge client (`session.run`); independent checks
- * are Lua queries (`__test_eval`) against PoB's own state and functions.
+ * are TestOps queries (`skills.groups`, `skills.support_pool`, `skills.support_delta`, `skills.calc_env_probe`,
+ * `item.slot_active`, `item.count`, `build.class_names`) against PoB's own state and functions.
  */
 import fs from 'fs';
 import path from 'path';
@@ -14,7 +15,14 @@ import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { EngineKind } from '../../src/engine/session';
 import { PoBLuaApiClient } from '../../src/pobLuaBridge';
-import type { SupportCandidatesResult } from '../../src/engine/schemas';
+import type { SupportCandidatesResult, TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
+
+/** TestOps' `skills.groups` reply. */
+interface GroupsState {
+  mainSocketGroup: number;
+  groups: Array<{ gemCount: number; displaySkillCount?: number; enabled: boolean; gems: Array<{ id?: string; name?: string }> }>;
+}
 
 const ENGINE_TIMEOUT = 240_000;
 const RUBY_RING = fs.readFileSync(path.resolve(__dirname, '..', 'fixtures', 'items', 'ruby-ring.txt'), 'utf8');
@@ -36,46 +44,6 @@ function exportSlot(xml: string, name: string): string {
   return tags[0];
 }
 
-/**
- * The Lua cross-check of a group's candidate pool: every non-legacy support gem in `data.gems` that
- * `calcLib.canGrantedEffectSupportActiveSkill` accepts for one of the group's active skills
- * (`displaySkillList`), minus the supports already in the group. Sorted names.
- */
-function calcLibPoolQuery(groupIndex: number, asMain = false): string {
-  // asMain: PoB builds a group's displaySkillList only when it is the main group or enabled with its
-  // slot in the active weapon set (CalcSetup), so a group outside that set is read as the main one.
-  return `
-    local group = build.skillsTab.socketGroupList[${groupIndex}]
-    local origMain = build.mainSocketGroup
-    if ${asMain ? 'true' : 'false'} then
-      build.mainSocketGroup = ${groupIndex}
-      build.calcsTab:BuildOutput()
-    end
-    local skills = group.displaySkillList
-    if ${asMain ? 'true' : 'false'} then
-      build.mainSocketGroup = origMain
-      build.calcsTab:BuildOutput()
-    end
-    local inGroup = {}
-    for _, gem in ipairs(group.gemList) do
-      if gem.gemData and gem.gemData.grantedEffect.support then inGroup[gem.gemData.name] = true end
-    end
-    local names = {}
-    for _, gemData in pairs(build.data.gems) do
-      local ge = gemData.grantedEffect
-      if ge.support and not ge.legacy and not inGroup[gemData.name] then
-        for _, activeSkill in ipairs(skills) do
-          if calcLib.canGrantedEffectSupportActiveSkill(ge, activeSkill) then
-            table.insert(names, gemData.name)
-            break
-          end
-        end
-      end
-    end
-    table.sort(names)
-    return names`;
-}
-
 engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', () => {
   let f: SessionFixture;
 
@@ -84,9 +52,28 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
     return value;
   }
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    return run('read', async (client) => (await client.request('__test_eval', { code })).result as T);
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    return run('read', (client) => testOp<T>(client, op, name, args));
   }
+
+  /** PoB's socket groups (TestOps `skills.groups`). */
+  const groups = () => query<GroupsState>('skills', 'groups');
+  /** The number of gems in group `index` (1-based). */
+  const gemCount = async (index: number) => (await groups()).groups[index - 1].gemCount;
+  /** The last gem of group `index` (1-based). */
+  const lastGemOf = async (index: number) => {
+    const gems = (await groups()).groups[index - 1].gems;
+    return gems[gems.length - 1];
+  };
+  const mainGroup = async () => (await groups()).mainSocketGroup;
+  /**
+   * The Lua cross-check of a group's candidate pool (TestOps `skills.support_pool`): every non-legacy support gem that
+   * `calcLib.canGrantedEffectSupportActiveSkill` accepts for one of the group's active skills (`displaySkillList`),
+   * minus the supports already in the group. Sorted names. `asMain`: PoB builds a group's displaySkillList only when
+   * it is the main group or enabled with its slot in the active weapon set (CalcSetup), so a group outside that set is
+   * read as the main one.
+   */
+  const calcLibPool = (group: number, asMain = false) => query<string[]>('skills', 'support_pool', { group, asMain });
 
   async function candidates(groupIndex: number): Promise<SupportCandidatesResult> {
     return run('read', async (client) => (await client.request('list_support_candidates', { groupIndex })).result);
@@ -150,7 +137,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   it(
     'AC-E36: add_gem "Brutality" is an error listing a suggestion that starts with Brutality; a known gem name is added and get_skill_setup shows it',
     async () => {
-      const groupBefore = await luaQuery<number>('return #build.skillsTab.socketGroupList[1].gemList');
+      const groupBefore = await gemCount(1);
 
       const unknown = await f.call('add_gem', { group_index: 1, gem_name: 'Brutality' });
       expect(unknown.isError).toBe(true);
@@ -161,7 +148,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       expect(names.length).toBeLessThanOrEqual(5);
       expect(names.some((n) => n.startsWith('Brutality'))).toBe(true);
       // Rejected means not added.
-      expect(await luaQuery<number>('return #build.skillsTab.socketGroupList[1].gemList')).toBe(groupBefore);
+      expect(await gemCount(1)).toBe(groupBefore);
 
       // A suggested name is a real gem: it is added, and the engine resolved it to PoB's gem data.
       const known = names.find((n) => n.startsWith('Brutality'))!;
@@ -171,9 +158,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       expect(setup.isError).toBe(false);
       const group1 = setup.text.split('**Group ').find((s) => /^1( \(MAIN\))?\*\*/.test(s))!;
       expect(group1).toContain(known);
-      const resolved = await luaQuery<string | null>(
-        `local gl = build.skillsTab.socketGroupList[1].gemList; local g = gl[#gl]; return g.gemData and g.gemData.name`,
-      );
+      const resolved = (await lastGemOf(1)).name;
       expect(resolved).toBe(known);
     },
     ENGINE_TIMEOUT,
@@ -187,7 +172,8 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       const props = toggle.inputSchema.properties as Record<string, { enum?: string[] }>;
       expect(props.slot.enum).toEqual(['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3']);
 
-      const slotActive = () => luaQuery<boolean>(`return build.itemsTab.slots['Charm 1'].active == true`);
+      const charm = () => query<{ slot: boolean; set: boolean }>('item', 'slot_active', { slot: 'Charm 1' });
+      const slotActive = async () => (await charm()).slot;
       const reported = async () => (await run('read', (c) => c.getItems())).find((i) => i.slot === 'Charm 1')?.active;
       const exported = async () => exportSlot(await run('read', (c) => c.exportBuildXml()), 'Charm 1');
 
@@ -198,16 +184,14 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
 
       // get_items reads slot.active, not the item set's flag: with the two made to differ, it follows
       // the slot control's flag both ways.
-      const setActive = () => luaQuery<boolean>(`return build.itemsTab.activeItemSet['Charm 1'].active == true`);
-      await luaQuery(`build.itemsTab.slots['Charm 1'].active = true; return true`);
+      const setActive = async () => (await charm()).set;
+      await query('item', 'set_slot_active', { slot: 'Charm 1', slotActive: true });
       expect(await setActive()).toBe(false);
       expect(await reported()).toBe(true);
-      await luaQuery(
-        `build.itemsTab.slots['Charm 1'].active = false; build.itemsTab.activeItemSet['Charm 1'].active = true; return true`,
-      );
+      await query('item', 'set_slot_active', { slot: 'Charm 1', slotActive: false, setActive: true });
       expect(await slotActive()).toBe(false);
       expect(await reported()).toBe(false);
-      await luaQuery(`build.itemsTab.activeItemSet['Charm 1'].active = false; return true`);
+      await query('item', 'set_slot_active', { slot: 'Charm 1', setActive: false });
 
       const on = await f.call('toggle_flask', { slot: 'Charm 1', active: true });
       expect(on.isError).toBe(false);
@@ -228,14 +212,14 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   it(
     'AC-E39 (i, ii) and analyze_skills: on the main socket group, suggest_supports measures exactly the list_support_candidates pool (= the calcLib.canGrantedEffectSupportActiveSkill set) and orders by delta, ties by name; analyze_skills lists the same set',
     async () => {
-      const main = await luaQuery<number>('return build.mainSocketGroup');
+      const main = await mainGroup();
       expect(main).toBe(11);
 
       // (i) list_support_candidates = PoB's own check, run independently in Lua.
       const pool = await candidates(main);
       const poolNames = pool.candidates.map((c) => c.name).sort();
       expect(poolNames.length).toBeGreaterThan(20);
-      expect(poolNames).toEqual(await luaQuery<string[]>(calcLibPoolQuery(main)));
+      expect(poolNames).toEqual(await calcLibPool(main));
 
       // suggest_supports, with every bridge request recorded on the real client.
       const calls: Array<{ action: string; params: unknown; reply: any }> = [];
@@ -285,35 +269,25 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   it(
     'AC-E39 (iii): suggest_supports on a group that is not the main one measures on that group (a Lua hook records the main socket group whenever a candidate is being calculated) and leaves the build unchanged',
     async () => {
-      const main = await luaQuery<number>('return build.mainSocketGroup');
+      const main = await mainGroup();
       const target = 3;
       expect(target).not.toBe(main);
       const before = await run('read', (c) => c.getStats(['CombinedDPS', 'Life']));
-      const lengthBefore = await luaQuery<number>(`return #build.skillsTab.socketGroupList[${target}].gemList`);
+      const lengthBefore = await gemCount(target);
 
       // Every CALCULATOR-mode environment PoB builds during the call records the main socket group and
       // whether the target group holds an extra gem (a candidate under measurement).
-      await luaQuery(`
-        local calcs = build.calcsTab.calcs
-        _G.__wu11_seen = {}
-        _G.__wu11_initEnv = _G.__wu11_initEnv or calcs.initEnv
-        calcs.initEnv = function(b, mode, ...)
-          if mode == 'CALCULATOR' then
-            table.insert(_G.__wu11_seen, { main = b.mainSocketGroup, len = #b.skillsTab.socketGroupList[${target}].gemList })
-          end
-          return _G.__wu11_initEnv(b, mode, ...)
-        end
-        return true`);
+      await query('skills', 'calc_env_probe', { action: 'start', group: target });
       let suggested: Awaited<ReturnType<SessionFixture['call']>>;
       try {
         suggested = await f.call('suggest_supports', { group_index: target, count: 5 });
       } finally {
-        await luaQuery('build.calcsTab.calcs.initEnv = _G.__wu11_initEnv; return true');
+        await query('skills', 'calc_env_probe', { action: 'stop' });
       }
       expect(suggested.isError).toBe(false);
       expect(suggested.text).toContain(`Measured on group ${target} as the main skill`);
 
-      const seen = await luaQuery<Array<{ main: number; len: number }>>('return _G.__wu11_seen');
+      const seen = await query<Array<{ main: number; len: number }>>('skills', 'calc_env_probe', { action: 'read' });
       const measuring = seen.filter((s) => s.len > lengthBefore);
       const pool = await candidates(target);
       expect(measuring.length).toBeGreaterThanOrEqual(pool.candidates.length);
@@ -323,29 +297,12 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       const top = /^1\. \*\*(.+?)\*\* — ([+-][\d,.]+) /m.exec(suggested.text)!;
       expect(top).not.toBeNull();
       const reportedDelta = Number(top[2].replace(/,/g, ''));
-      const name = top[1].replace(/'/g, "\\'");
-      const independent = await luaQuery<number>(`
-        local group = build.skillsTab.socketGroupList[${target}]
-        local gemData
-        for _, gd in pairs(build.data.gems) do if gd.name == '${name}' then gemData = gd end end
-        local orig = build.mainSocketGroup
-        build.mainSocketGroup = ${target}
-        build.calcsTab:BuildOutput()
-        local base = build.calcsTab.mainOutput.CombinedDPS
-        table.insert(group.gemList, { level = build.skillsTab:ProcessGemLevel(gemData), quality = 0, count = 1,
-          enabled = true, enableGlobal1 = true, enableGlobal2 = true, gemId = gemData.id, nameSpec = gemData.name,
-          skillId = gemData.grantedEffectId, gemData = gemData })
-        build.calcsTab:BuildOutput()
-        local with = build.calcsTab.mainOutput.CombinedDPS
-        table.remove(group.gemList)
-        build.mainSocketGroup = orig
-        build.calcsTab:BuildOutput()
-        return with - base`);
+      const independent = await query<number>('skills', 'support_delta', { group: target, gem: top[1] });
       expect(Math.abs(reportedDelta - independent)).toBeLessThanOrEqual(Math.max(0.1, Math.abs(independent) * 0.001));
 
       // The build is as it was: main group, gem lists and stats.
-      expect(await luaQuery<number>('return build.mainSocketGroup')).toBe(main);
-      expect(await luaQuery<number>(`return #build.skillsTab.socketGroupList[${target}].gemList`)).toBe(lengthBefore);
+      expect(await mainGroup()).toBe(main);
+      expect(await gemCount(target)).toBe(lengthBefore);
       expect(await run('read', (c) => c.getStats(['CombinedDPS', 'Life']))).toEqual(before);
     },
     ENGINE_TIMEOUT,
@@ -354,7 +311,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   it(
     'AC-E39 on a group outside PoB\'s calc set (disabled): list_support_candidates and analyze_skills see its active skills and pool; suggest_supports measures on it; the build is left as it was',
     async () => {
-      const main = await luaQuery<number>('return build.mainSocketGroup');
+      const main = await mainGroup();
       const target = 3;
       expect(target).not.toBe(main);
       const poolEnabled = (await candidates(target)).candidates.map((c) => c.name).sort();
@@ -362,7 +319,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
 
       await run('mutate', (c) => c.request('set_socket_group_enabled', { groupIndex: target, enabled: false }));
       // PoB itself leaves a disabled, non-main group's skill list empty.
-      expect(await luaQuery<number>(`return #build.skillsTab.socketGroupList[${target}].displaySkillList`)).toBe(0);
+      expect((await groups()).groups[target - 1].displaySkillCount).toBe(0);
       const before = await canonicalExport(f.session);
 
       // list_support_candidates: the group's active skill, the calcLib pool built with the group as
@@ -370,7 +327,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       const pool = await candidates(target);
       expect(pool.activeSkills).toEqual(['Flash Grenade']);
       const poolNames = pool.candidates.map((c) => c.name).sort();
-      expect(poolNames).toEqual(await luaQuery<string[]>(calcLibPoolQuery(target, true)));
+      expect(poolNames).toEqual(await calcLibPool(target, true));
       expect(poolNames).toEqual(poolEnabled);
       expect(pool.socketed.length).toBeGreaterThan(0);
       for (const s of pool.socketed) expect(s.supportsActive).toBe(true);
@@ -393,8 +350,8 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       expect(suggested.text).toContain(`Measured on group ${target} as the main skill`);
 
       // Nothing changed: still disabled, main group as it was, and the same build.
-      expect(await luaQuery<boolean>(`return build.skillsTab.socketGroupList[${target}].enabled`)).toBe(false);
-      expect(await luaQuery<number>('return build.mainSocketGroup')).toBe(main);
+      expect((await groups()).groups[target - 1].enabled).toBe(false);
+      expect(await mainGroup()).toBe(main);
       expect(await canonicalExport(f.session)).toBe(before);
     },
     ENGINE_TIMEOUT,
@@ -405,7 +362,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
     async () => {
       const before = await canonicalExport(f.session);
       const revision = f.session.revision;
-      const groupCount = () => luaQuery<number>('return #build.skillsTab.socketGroupList');
+      const groupCount = async () => (await groups()).groups.length;
       const groupsBefore = await groupCount();
 
       const setup = await f.call('setup_skill_with_gems', { active_gem: 'Fireball', support_gems: ['Brutality'] });
@@ -415,7 +372,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       expect(f.session.revision).toBe(revision);
       expect(await canonicalExport(f.session)).toBe(before);
 
-      const itemCount = () => luaQuery<number>('local n = 0; for _ in pairs(build.itemsTab.items) do n = n + 1 end; return n');
+      const itemCount = () => query<number>('item', 'count');
       const itemsBefore = await itemCount();
       for (const [slot, message] of [
         ['Ring 9', 'unknown item slot: Ring 9'],
@@ -448,7 +405,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
     'add_gem resolves names PoB gives several gems the same way in every engine process: base-type name first, then the regular gem; a name still ambiguous is rejected with gem ids, and an id picks the gem',
     async () => {
       const lastGem = () =>
-        luaQuery<string>('local gl = build.skillsTab.socketGroupList[1].gemList; return gl[#gl].gemData.id');
+        lastGemOf(1).then((g) => g.id);
       // [input, the gem id it must pick, how add_gem names it]
       const cases: Array<[string, string, string]> = [
         ['Unleash', 'Metadata/Items/Gems/SkillGemUnleash', 'Added Unleash (L'],
@@ -464,7 +421,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
         expect(await lastGem()).toBe(id);
       }
 
-      const groupBefore = await luaQuery<number>('return #build.skillsTab.socketGroupList[1].gemList');
+      const groupBefore = await gemCount(1);
       const ambiguous = await f.call('add_gem', { group_index: 1, gem_name: 'Mace Strike' });
       expect(ambiguous.isError).toBe(true);
       expect(ambiguous.text).toContain('ambiguous gem name "Mace Strike"');
@@ -474,7 +431,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
         'Metadata/Items/Gems/SkillGemPlayerDefault2HMace',
         'Metadata/Items/Gems/SkillGemPlayerDefaultMaceMace',
       ]);
-      expect(await luaQuery<number>('return #build.skillsTab.socketGroupList[1].gemList')).toBe(groupBefore);
+      expect(await gemCount(1)).toBe(groupBefore);
 
       const byId = await f.call('add_gem', { group_index: 1, gem_name: ids[1] });
       expect(byId.isError).toBe(false);
@@ -495,7 +452,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       expect(info.text).toContain('Class: Monk');
       expect(info.text).toContain('Ascendancy: Invoker');
       // PoB's own spec agrees.
-      expect(await luaQuery<string[]>('return { build.spec.curClassName, build.spec.curAscendClassName }')).toEqual([
+      expect(await query<string[]>('build', 'class_names')).toEqual([
         'Monk',
         'Invoker',
       ]);
@@ -504,7 +461,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       const wrong = await f.call('lua_new_build', { class_name: 'Monk', ascendancy: 'Deadeye' });
       expect(wrong.isError).toBe(true);
       expect(wrong.text).toContain('Invoker');
-      expect(await luaQuery<string[]>('return { build.spec.curClassName, build.spec.curAscendClassName }')).toEqual([
+      expect(await query<string[]>('build', 'class_names')).toEqual([
         'Monk',
         'Invoker',
       ]);

@@ -4,13 +4,14 @@
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handlers, session,
  * bridge and luajit) over a private builds folder holding the golden build. Tool outputs are read
  * through MCP; engine replies through the session's bridge client (`session.run`, a `read` call), and
- * independent checks are Lua queries (`__test_eval`).
+ * independent checks are TestOps queries (`item.jewel_sockets`, `item.add`, `tree.spec_tree_version`).
  */
 import { afterAll, beforeAll, beforeEach, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
-import type { ItemSlot } from '../../src/engine/schemas';
+import type { ItemSlot, TestOpName } from '../../src/engine/schemas';
 import type { PoBLuaApiClient } from '../../src/pobLuaBridge';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 
@@ -40,20 +41,6 @@ const SOCKET_PARENTS = [
   'Belt', 'Ring 1', 'Ring 2', 'Ring 3',
 ];
 
-/** Lua: each socket parent's equipped item's jewelSocketCount, the allocated nodes, the allocated socket nodes. */
-const SOCKET_FACTS = `
-local out = { counts = {}, alloc = {}, allocSockets = {} }
-for _, name in ipairs(${JSON.stringify(SOCKET_PARENTS).replace('[', '{').replace(/]$/, '}')}) do
-  local slot = build.itemsTab.slots[name]
-  local item = slot and slot.selItemId and build.itemsTab.items[slot.selItemId]
-  out.counts[name] = item and item.jewelSocketCount or 0
-end
-for id, node in pairs(build.spec.allocNodes) do
-  out.alloc[#out.alloc + 1] = id
-  if build.itemsTab.sockets[id] then out.allocSockets[#out.allocSockets + 1] = id end
-end
-return out`;
-
 engineDescribe('engine data shapes on the golden build (WU-09)', () => {
   let f: SessionFixture;
 
@@ -63,8 +50,8 @@ engineDescribe('engine data shapes on the golden build (WU-09)', () => {
     return value;
   }
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    return read(async (client) => (await client.request('__test_eval', { code })).result as T);
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    return read((client) => testOp<T>(client, op, name, args));
   }
 
   beforeAll(async () => {
@@ -160,7 +147,7 @@ engineDescribe('engine data shapes on the golden build (WU-09)', () => {
         expect(typeof entry.shown).toBe('boolean');
       }
 
-      const facts = await luaQuery<{ counts: Record<string, number>; alloc: number[]; allocSockets: number[] }>(SOCKET_FACTS);
+      const facts = await query<{ counts: Record<string, number>; alloc: number[]; allocSockets: number[] }>('item', 'jewel_sockets', { parents: SOCKET_PARENTS });
       const allocated = new Set(facts.alloc);
       const visible = items.filter((e) => !e.inactive && e.shown);
       const hidden = items.filter((e) => e.inactive || !e.shown);
@@ -258,11 +245,7 @@ engineDescribe('engine data shapes on the golden build (WU-09)', () => {
     async () => {
       expect((await f.call('lua_new_build')).isError).toBe(false);
       // ItemsTab:AddItem auto-equips without ItemSlotControl:Populate, so the socket flags are stale.
-      const stale = await luaQuery<{ slot: string; inactive: boolean }>(`
-local item = new('Item', ${JSON.stringify(SOCKETED_ARMOUR)})
-build.itemsTab:AddItem(item, false)
-local slot = build.itemsTab.slots['Body Armour']
-return { slot = tostring(slot.selItemId == item.id), inactive = slot.jewelSocketList[1].inactive == true }`);
+      const stale = await query<{ slot: string; inactive: boolean }>('item', 'add', { text: SOCKETED_ARMOUR, slot: 'Body Armour' });
       expect(stale).toEqual({ slot: 'true', inactive: true });
 
       const items = (await read((c) => c.request('get_items'))).items as ItemSlot[];
@@ -287,7 +270,7 @@ return { slot = tostring(slot.selItemId == item.id), inactive = slot.jewelSocket
       const shown = /Tree Version: (\S+)/.exec(info.text);
       expect(shown?.[1]).toBe(tree.treeVersion);
       expect(info.text).not.toContain('Tree Version: 0_1');
-      const lua = await luaQuery<string>('return build.spec.treeVersion');
+      const lua = await query<string>('tree', 'spec_tree_version');
       expect(tree.treeVersion).toBe(lua);
     },
     ENGINE_TIMEOUT,

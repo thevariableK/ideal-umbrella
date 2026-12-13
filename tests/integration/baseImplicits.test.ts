@@ -14,7 +14,7 @@
  *   `variantList`).
  * Every expected value comes from PoB itself: the item its own crafting window makes from the base (ItemsTab:CraftItem,
  * driven through its popup's controls), its parse of the plan's text, its default roll (main.defaultItemAffixQuality),
- * and the compile record.
+ * and the compile record. PoB's items are read through TestOps (`item.facts`, `item.default_affix_quality`, `data.base`).
  */
 import fs from 'fs';
 import path from 'path';
@@ -22,6 +22,7 @@ import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
+import { testOp } from '../helpers/testOps';
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'plans', 'base-implicits', 'plan.json');
 const ENGINE_TIMEOUT = 600_000;
@@ -34,39 +35,19 @@ const LOADOUT: Record<string, string> = {
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** Lua: an item's implicit lines, its granted skills and its mods, comparable across items. */
-const ITEM_FACTS = `
-  local function facts(item)
-    local out = { implicits = {}, explicits = {}, granted = {}, mods = {}, rarity = item.rarity, base = item.baseName }
-    for _, l in ipairs(item.implicitModLines or {}) do out.implicits[#out.implicits + 1] = { line = l.line, range = l.range } end
-    for _, l in ipairs(item.explicitModLines or {}) do out.explicits[#out.explicits + 1] = { line = l.line, range = l.range } end
-    for _, g in ipairs(item.grantedSkills or {}) do out.granted[#out.granted + 1] = { skillId = g.skillId, level = g.level } end
-    for _, m in ipairs(item.modList or (item.slotModList and item.slotModList[1]) or {}) do
-      if type(m.value) == 'number' then out.mods[#out.mods + 1] = { name = m.name, type = m.type, value = m.value } end
-    end
-    table.sort(out.mods, function(a, b) return a.name .. a.type < b.name .. b.type end)
-    return out
-  end`;
-
 engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own crafted item has them (D-435; AC-P78)", () => {
   let f: SessionFixture;
   let record: CompileRecord;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:base-implicits-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  /** A TestOps query, through the session (TestOps' item and data ops). */
+  async function query<T>(op: 'item' | 'data', name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:base-implicits-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
   /** The item a stage's loadout holds in `slot`, as PoB holds it. */
   async function equipped(stage: string, slot: string): Promise<Json> {
-    return lua(`${ITEM_FACTS}
-      build:SetActiveLoadout(build:GetLoadoutByName(${JSON.stringify(LOADOUT[stage])}))
-      local sel = build.itemsTab.activeItemSet[${JSON.stringify(slot)}].selItemId
-      local item = sel ~= 0 and build.itemsTab.items[sel] or nil
-      return item and facts(item) or { missing = true }`);
+    return query('item', 'facts', { loadout: LOADOUT[stage], slot });
   }
 
   /**
@@ -75,33 +56,12 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
    * base (filling the base's implicits) and shows it as the display item.
    */
   async function crafted(base: string): Promise<Json> {
-    return lua(`${ITEM_FACTS}
-      local itemsTab = build.itemsTab
-      local d = build.data
-      local wanted = d.itemBases[${JSON.stringify(base)}]
-      local typeName = wanted.type .. (wanted.subType and (': ' .. wanted.subType) or '')
-      itemsTab:CraftItem()
-      local c = main.popups[1].controls
-      c.rarity.selIndex = 1
-      for i, t in ipairs(d.itemBaseTypeList) do
-        if t == typeName then c.type.selIndex = i; c.type.selFunc(i, t) end
-      end
-      for i, b in ipairs(c.base.list) do
-        if b.name == ${JSON.stringify(base)} then c.base.selIndex = i end
-      end
-      c.save.onClick()
-      local item = itemsTab.displayItem
-      itemsTab:SetDisplayItem(nil)
-      return facts(item)`);
+    return query('item', 'facts', { craft: base });
   }
 
   /** PoB's parse of an item text, its quality normalised as PoB's paste path does (ItemsTab:CreateDisplayItemFromRaw). */
   async function parsed(text: string): Promise<Json> {
-    return lua(`${ITEM_FACTS}
-      local item = new('Item', ${JSON.stringify(text)})
-      item:NormaliseQuality()
-      item:BuildModList()
-      return facts(item)`);
+    return query('item', 'facts', { text });
   }
 
   const planItem = (stage: string, slot: string): string => {
@@ -144,7 +104,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   it(
     "a bare Ruby Ring compiles with its fire resistance at PoB's default roll, the same implicit and mods as PoB's own ring crafted from the base, and the record's fire resistance rises by the mod's value",
     async () => {
-      expect(await lua<number>('return main.defaultItemAffixQuality')).toBe(0.5);
+      expect(await query<number>('item', 'default_affix_quality')).toBe(0.5);
       const own = await crafted('Ruby Ring');
       expect(own.implicits).toEqual([{ line: '+(20-30)% to Fire Resistance', range: 0.5 }]);
       const ring = await equipped('bare', 'Ring 1');
@@ -194,7 +154,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
       const amulet = await equipped('variant', 'Amulet');
       expect(amulet.implicits).toEqual([]);
       expect(amulet.granted).toEqual([]);
-      const variants = await lua<string[]>("return build.data.itemBases['Portent Amulet'].variantList");
+      const variants = (await query<{ variantList: string[] }>('data', 'base', { name: 'Portent Amulet' })).variantList;
       expect(variants.length).toBeGreaterThan(1);
       const found = (id: string) => (record.stages[id].v1?.findings ?? []).filter((x) => x.code === 'implicit-variant');
       const amuletAt = (JSON.parse(fs.readFileSync(FIXTURE, 'utf8')) as Json).stages

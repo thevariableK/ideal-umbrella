@@ -19,6 +19,7 @@ import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord, Finding } from '../../src/plan/record';
+import { testOp } from '../helpers/testOps';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
@@ -77,10 +78,7 @@ engineDescribe('WU-103: V1 reports PoB\'s skill-slot warning as `skill-slots`, n
   /** PoB's own skill slots and its count of the groups no item or passive grants, for the build as compiled. */
   async function pobCount(): Promise<{ allowed: number; groups: number }> {
     const { value } = await f.session.run({ tool: 'test:skill-slots-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', {
-        code: `return { allowed = build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "SkillSlots"), groups = GlobalGemAssignments.GemGroupCount }`,
-      });
-      return reply.result as { allowed: number; groups: number };
+      return testOp<{ allowed: number; groups: number }>(ctx.client, 'skills', 'skill_slots');
     });
     return value;
   }

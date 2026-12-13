@@ -11,7 +11,8 @@
  *   of Ash at level 1, which reserves 30 Spirit (`Data/Skills/act_str.lua`) on both sets, since a plan's group follows
  *   no slot. So set 1 holds its Spirit, set 2 doesn't.
  * Every expected value comes from PoB itself (its own weapon swap: the item set's `useSecondWeaponSet` and a rebuild,
- * as the items tab's swap button does, `Classes/ItemsTab.lua:292-330`; Lua queries of the loaded specs), from the
+ * as the items tab's swap button does, `Classes/ItemsTab.lua:292-330`; read through
+ * TestOps' `build.weapon_set_outputs` and `tree.alloc_modes`), from the
  * game data, or from a second compile; never from the tool's own output.
  *
  * - AC-P76 (1): a stage with set-2 passives and a set-2 weapon records `outputsSet2`, PoB's figures with set 2 active,
@@ -26,9 +27,10 @@ import path from 'path';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
-import type { NodePowerParams } from '../../src/engine/schemas';
+import type { NodePowerParams, TestOpName } from '../../src/engine/schemas';
 import type { CompileRecord } from '../../src/plan/record';
 import { SPIRIT_WARNING } from '../../src/plan/checks/v1';
+import { testOp } from '../helpers/testOps';
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'plans', 'weapon-sets', 'plan.json');
 /** WU-127 (D-467): room in Strength for a pool move under node power's attribute guard (see beforeAll). */
@@ -49,11 +51,8 @@ engineDescribe('WU-101: weapon set 2 measured, Spirit on both sets, and pool mov
   let run: { planPath: string; abs: string };
   let record: CompileRecord;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:weapon-sets-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:weapon-sets-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
 
@@ -80,49 +79,17 @@ engineDescribe('WU-101: weapon set 2 measured, Spirit on both sets, and pool mov
    * its swap button sets them (the item set's useSecondWeaponSet, then a rebuild on an empty skill cache).
    */
   async function pobSets(loadout: string): Promise<{ one: Json; two: Json; warnings: { one: string[]; two: string[] } }> {
-    return lua(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      build:SetActiveLoadout(l)
-      build.characterLevel = 14
-      build.characterLevelAutoMode = false
-      build.configTab:BuildModList()
-      local set = build.itemsTab.activeItemSet
-      local prior = set.useSecondWeaponSet
-      local warnings = {}
-      local function measure(two, key)
-        set.useSecondWeaponSet = two
-        wipeGlobalCache()
-        build.buildFlag = true
-        build.calcsTab:BuildOutput()
-        local o = build.calcsTab.mainOutput
-        local out = {}
-        for _, k in ipairs({ 'Life', 'Spirit', 'SpiritUnreserved', 'FullDPS', 'TotalEHP', 'Str', 'Dex', 'Int', 'Armour' }) do
-          out[k] = o[k]
-        end
-        build:RefreshStatList()
-        local lines = {}
-        for _, line in ipairs(build.controls.warnings.lines or {}) do
-          lines[#lines + 1] = (tostring(line):gsub('%^x%x%x%x%x%x%x', ''):gsub('%^%d', ''))
-        end
-        warnings[key] = lines
-        return out
-      end
-      local two = measure(true, 'two')
-      local one = measure(false, 'one')
-      set.useSecondWeaponSet = prior
-      return { one = one, two = two, warnings = warnings }`);
+    return query('build', 'weapon_set_outputs', {
+      loadout,
+      level: 14,
+      fields: ['Life', 'Spirit', 'SpiritUnreserved', 'FullDPS', 'TotalEHP', 'Str', 'Dex', 'Int', 'Armour'],
+      warnings: true,
+    });
   }
 
   /** A loadout's allocated main-tree nodes by weapon-set tag (0, 1, 2), as PoB holds them. */
   async function tags(loadout: string): Promise<Record<string, number>> {
-    return lua(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      local spec = build.treeTab.specList[l.specId]
-      local out = {}
-      for id, n in pairs(spec.allocNodes) do
-        if not n.ascendancyName and n.type ~= 'ClassStart' and n.type ~= 'AscendClassStart' then out[tostring(id)] = n.allocMode or 0 end
-      end
-      return out`);
+    return query('tree', 'alloc_modes', { loadout, mainOnly: true });
   }
 
   beforeAll(async () => {

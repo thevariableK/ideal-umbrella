@@ -23,6 +23,7 @@ import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
+import { testOp } from '../helpers/testOps';
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'plans', 'weapon-set-slots', 'plan.json');
 const ENGINE_TIMEOUT = 600_000;
@@ -35,63 +36,18 @@ engineDescribe('WU-102 fix round: a group on a weapon set takes the slot whose i
   let f: SessionFixture;
   let record: CompileRecord;
 
-  async function lua<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:weapon-set-slots-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:weapon-set-slots-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, 'skills', name, args));
     return value;
   }
 
   /**
    * A loadout's plan group as PoB holds it (its slot, the slot's weapon set, its slotEnabled with set 1 and with set 2
    * active) and Spear Throw's TotalDPS as the main skill, PoB's own group for the spear's granted skill: with the plan
-   * group where the compile put it, and with it moved to `moveTo` (then put back).
+   * group where the compile put it, and with it moved to `moveTo` (then put back). TestOps `skills.weapon_set_slot`.
    */
   async function pob(loadout: string, moveTo?: string): Promise<Json> {
-    return lua(`
-      local l = build:GetLoadoutByName(${JSON.stringify(loadout)})
-      build:SetActiveLoadout(l)
-      build.characterLevel = 80
-      build.characterLevelAutoMode = false
-      build.configTab:BuildModList()
-      local set = build.itemsTab.activeItemSet
-      local priorMain = build.mainSocketGroup
-      local function rebuild()
-        wipeGlobalCache()
-        build.buildFlag = true
-        build.calcsTab:BuildOutput()
-      end
-      rebuild()
-      local plan, spear
-      for i, g in ipairs(build.skillsTab.socketGroupList) do
-        if not g.source and not plan then plan = g end
-        if g.source and g.gemList[1] and g.gemList[1].nameSpec == 'Spear Throw' then spear = i end
-      end
-      local out = { slot = plan.slot or '', slotSet = plan.slot and build.itemsTab.slots[plan.slot].weaponSet or 0, enabled = {} }
-      for _, two in ipairs({ false, true }) do
-        set.useSecondWeaponSet = two
-        rebuild()
-        out.enabled[two and 'two' or 'one'] = plan.slotEnabled == true
-      end
-      set.useSecondWeaponSet = false
-      local function spearDps()
-        build.mainSocketGroup = spear
-        build.skillsTab.socketGroupList[spear].mainActiveSkill = 1
-        rebuild()
-        return build.calcsTab.mainOutput.TotalDPS
-      end
-      out.spear = spear ~= nil
-      if spear then
-        out.spearDps = spearDps()
-        ${moveTo === undefined ? '' : `local was = plan.slot
-        plan.slot = ${JSON.stringify(moveTo)}
-        out.movedDps = spearDps()
-        plan.slot = was`}
-      end
-      build.mainSocketGroup = priorMain
-      rebuild()
-      return out`);
+    return query('weapon_set_slot', { loadout, level: 80, moveTo });
   }
 
   /** A stage's breakdown entries for Spear Throw, by key, as the record holds them. */

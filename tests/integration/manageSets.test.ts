@@ -4,8 +4,9 @@
  * The real server runs in process (`startSessionFixture`: real `Client`, router, handler, session, bridge
  * and luajit), on the golden build. Every expectation is read from PoB itself, never from the tool's
  * earlier output: the engine's export (`export_build_xml`, parsed with fast-xml-parser so PoB's per-process
- * attribute order doesn't matter), Lua queries (`__test_eval`, test actions on, through `session.run`)
- * and the existing tools (`get_skill_setup`).
+ * attribute order doesn't matter), TestOps queries (`skills.groups`, `skills.gem_stat_set_distinct`,
+ * `item.item_sets`, `build.loadout`, `build.loadout_menu`; test actions on, through `session.run`) and the existing
+ * tools (`get_skill_setup`).
  *
  * - AC-K23 (basics), AC-K24 (per-set authoring), AC-K25 (titles), AC-K26 (second weapon set), AC-K27
  *   (loadouts), AC-K28 (main-skill index), AC-K29 (persistence) and AC-K30 (auto-level) run here.
@@ -23,6 +24,8 @@ import { engineDescribe } from '../helpers/engine';
 import { canonicalize, killEngine, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { TOOL_META } from '../../src/server/toolMeta';
 import { engineKindFor } from '../../src/server/toolRouter';
+import type { TestOpName } from '../../src/engine/schemas';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const REPO = path.resolve(__dirname, '..', '..');
@@ -157,13 +160,14 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
     return parseDoc(await exportXml());
   }
 
-  async function luaQuery<T>(code: string): Promise<T> {
-    const { value } = await f.session.run({ tool: 'test:sets-query', kind: 'read' }, async (ctx) => {
-      const reply = await ctx.client.request('__test_eval', { code });
-      return reply.result as T;
-    });
+  async function query<T>(op: TestOpName, name: string, args: Record<string, unknown> = {}): Promise<T> {
+    const { value } = await f.session.run({ tool: 'test:sets-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
+
+  /** Whether PoB's item set `id` has useSecondWeaponSet on. */
+  const secondWeaponSet = async (id: number) =>
+    (await query<Array<{ id: number; useSecondWeaponSet: boolean }>>('item', 'item_sets')).find((s) => s.id === id)!.useSecondWeaponSet;
 
   async function sets(args: Record<string, unknown>): Promise<string> {
     const out = await f.call('manage_sets', args);
@@ -298,9 +302,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
       expect(content('skill', setById(d, 'skill', 1))).toEqual(set1.skill);
       // And PoB's own tables: set 2's gem has its own stat-set table.
       expect(
-        await luaQuery<boolean>(
-          `local function gem(set) for _, g in ipairs(build.skillsTab.skillSets[set].socketGroupList[${gasIndex}].gemList) do if g.nameSpec == 'Gas Grenade' then return g end end end; return gem(1).statSet ~= gem(2).statSet`,
-        ),
+        await query<boolean>('skills', 'gem_stat_set_distinct', { group: gasIndex, nameSpec: 'Gas Grenade', a: 1, b: 2 }),
       ).toBe(true);
     },
     ENGINE_TIMEOUT,
@@ -321,7 +323,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
       const after = listedLoadouts(await sets({ set_type: 'loadout', action: 'list' })).find((l) => l.name === 'Act 1 {1}');
       expect(after?.detail).toBe('tree spec 2, item set 2, skill set 1, config set 1');
       // PoB's own lookup agrees.
-      expect(await luaQuery<number>("build:SyncLoadouts(); return build:GetLoadoutByName('Act 1 {1}').itemSetId")).toBe(2);
+      expect((await query<{ itemSetId: number }>('build', 'loadout', { name: 'Act 1 {1}' })).itemSetId).toBe(2);
     },
     ENGINE_TIMEOUT,
   );
@@ -397,8 +399,8 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
       expect(listed.find((s) => s.id === 1)).toMatchObject({ detail: 'second weapon set: no' });
       const d = await doc();
       expect(setById(d, 'item', 2)).toMatchObject({ title: 'Swap', useSecondWeaponSet: 'true' });
-      expect(await luaQuery<boolean>('return build.itemsTab.itemSets[2].useSecondWeaponSet == true')).toBe(true);
-      expect(await luaQuery<boolean>('return build.itemsTab.itemSets[1].useSecondWeaponSet == true')).toBe(false);
+      expect(await secondWeaponSet(2)).toBe(true);
+      expect(await secondWeaponSet(1)).toBe(false);
 
       const revision = f.session.revision;
       const bad = await f.call('manage_sets', { set_type: 'skill', action: 'create', title: 'Swap', use_second_weapon_set: true });
@@ -451,9 +453,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
         const loadouts = listedLoadouts(list);
         expect(loadouts.map((l) => l.name)).toContain('Act 1 {1}');
         // The list is PoB's own: the synced loadout menu without its ^7^7 rows.
-        const menu = await luaQuery<string[]>(
-          "build:SyncLoadouts(); local out = {}; for _, e in ipairs(build.controls.buildLoadouts.list) do if e:sub(1, 4) ~= '^7^7' then out[#out + 1] = e end end; return out",
-        );
+        const menu = await query<string[]>('build', 'loadout_menu');
         expect(loadouts.map((l) => l.name)).toEqual(menu);
         expect(loadouts.filter((l) => l.active).map((l) => l.name)).toEqual(['Act 1 {1}']);
       },
@@ -520,7 +520,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
     async () => {
       await freshGolden();
       const text = await sets({ set_type: 'skill', action: 'create', title: 'Empty {2}' });
-      const main = await luaQuery<number>('return build.mainSocketGroup');
+      const main = (await query<{ mainSocketGroup: number }>('skills', 'groups')).mainSocketGroup;
       expect(main).toBe(11);
       expect(text).toContain(`The main socket group index, ${main}, is shared by every skill set`);
       const listed = listedSets(text);
@@ -537,9 +537,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
         `main group ${main}: label ${label ? `"${label}"` : '(none)'}; active skills: ${skills}`,
       );
       // And both agree with PoB: the group's calculated skill list.
-      const pob = await luaQuery<string[]>(
-        `local out = {}; for _, e in ipairs(build.skillsTab.skillSets[1].socketGroupList[${main}].displaySkillList) do out[#out + 1] = e.activeEffect.grantedEffect.name end; return out`,
-      );
+      const pob = (await query<{ groups: Array<{ activeSkills: string[] }> }>('skills', 'groups', { set: 1 })).groups[main - 1].activeSkills;
       expect(skills).toBe(pob.join(', '));
     },
     ENGINE_TIMEOUT,

@@ -11,14 +11,16 @@
  *
  * The fixture `runic-ward-gloves.xml` is written from the game data: a Mercenary wearing rare Runeforged Gold
  * Gloves (the base's Energy Shield 33 and Ward 52, as the game names it "Runic Ward") with a Greater Storm
- * Rune in their one socket. The independent checks are PoB's own state (`__test_eval`): the gloves' sockets
- * and runes, and the main output's Life and lightning resistance, after three changes, each snapshotted.
+ * Rune in their one socket. The independent checks are PoB's own state (TestOps' `item.slot_sockets` and
+ * `build.main_output_fields`): the gloves' sockets and runes, and the main output's Life and lightning resistance,
+ * after three changes, each snapshotted.
  */
 import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const FIXTURE = fs.readFileSync(path.resolve(__dirname, '..', 'fixtures', 'builds', 'runic-ward-gloves.xml'), 'utf8');
@@ -31,18 +33,6 @@ interface GlovesState {
   lightningResist: number;
 }
 
-/** The gloves' sockets and runes, their text's Sockets line, and the figures they feed. */
-const GLOVES_QUERY = `
-  local item = build.itemsTab.items[build.itemsTab.slots['Gloves'].selItemId]
-  local out = build.calcsTab.mainOutput
-  return {
-    sockets = #item.sockets,
-    runes = #item.runes,
-    socketsLine = item.raw:match('Sockets:[^\\n]*') or '',
-    life = out.Life,
-    lightningResist = out.LightningResist,
-  }`;
-
 engineDescribe("D-399: the snapshot after a change leaves the engine's build as it was", () => {
   let f: SessionFixture;
 
@@ -54,9 +44,12 @@ engineDescribe("D-399: the snapshot after a change leaves the engine's build as 
     await f?.close();
   });
 
+  /** The gloves' sockets and runes, their text's Sockets line, and the figures they feed. */
   async function glovesState(): Promise<GlovesState> {
     const { value } = await f.session.run({ tool: 'test:gloves', kind: 'read' }, async (ctx) => {
-      return (await ctx.client.request('__test_eval', { code: GLOVES_QUERY })).result as GlovesState;
+      const item = await testOp<{ sockets: number; runes: number; socketsLine: string }>(ctx.client, 'item', 'slot_sockets', { slot: 'Gloves' });
+      const out = await testOp<{ Life: number; LightningResist: number }>(ctx.client, 'build', 'main_output_fields', { fields: ['Life', 'LightningResist'] });
+      return { ...item, life: out.Life, lightningResist: out.LightningResist };
     });
     return value;
   }
