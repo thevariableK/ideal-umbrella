@@ -31,6 +31,12 @@ function M.get_main_output()
   if skillsTab and skillsTab.socketGroupList and skillsTab.UpdateGlobalGemCountAssignments then
     skillsTab:UpdateGlobalGemCountAssignments()
   end
+  -- U-11: each calculation is a new output revision, as PoB's frame loop counts one before it rebuilds
+  -- (`pob:Modules/Build.lua#"self.outputRevision = self.outputRevision + 1"`). PoB v0.24.0 keeps what it learns of each
+  -- group's weapon sets for one revision (`pob:Classes/SkillsTab.lua#SkillsTabClass:CacheSocketGroupWeaponSetValidity`) and
+  -- moves a group to the one set its skill can be used on by it after a calculation, so without a new revision a
+  -- measure on the other weapon set would move the groups of every later calculation.
+  build.outputRevision = (build.outputRevision or 0) + 1
   if build.calcsTab.BuildOutput then
     build.calcsTab:BuildOutput()
   end
@@ -1180,9 +1186,84 @@ local function minion_of(active)
   }
 end
 
+-- U-11 (T-10): PoB v0.24.0 puts a socket group on weapon set 1, set 2 or both by the group's own `set1`/`set2`, and a
+-- calculation's weapon set follows its main group's (`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`): a group
+-- on both follows the item set's useSecondWeaponSet (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`).
+-- A group's weapon set as the plan and the replies name it: 1 or 2 for a group on one set, 'both' for a group on both,
+-- by PoB's own label of it (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`).
+function M.group_weapon_set(group)
+  local label = build.skillsTab:GetSocketGroupWeaponSetLabel(group)
+  if label == 'Set 1' then return 1 end
+  if label == 'Set 2' then return 2 end
+  return 'both'
+end
+
+-- U-11: a group put on weapon set `set` (1, 2, or 'both' / nil for both), as PoB's checkboxes write `set1`/`set2`.
+-- A group an item in a weapon slot grants (or a default attack) is PoB's to place: PoB locks it to its slot's set
+-- whenever it processes the group (`pob:Classes/SkillsTab.lua#SkillsTabClass:IsSocketGroupWeaponSetLocked`).
+function M.set_group_weapon_set(group, set)
+  group.set1 = set ~= 2
+  group.set2 = set ~= 1
+end
+
+-- U-11: the weapon set the build's main group is calculated on (PoB's own pick: the main group's set, or the item set's
+-- useSecondWeaponSet for a group on both).
+function M.main_weapon_set()
+  local skillsTab = build.skillsTab
+  return skillsTab:GetSocketGroupWeaponSet(skillsTab.socketGroupList[build.mainSocketGroup])
+end
+
+-- U-11: `fn()` run with weapon set `set` (1 or 2) the one every calculation uses, whatever the main group's set: the
+-- item set's useSecondWeaponSet (which a group on both sets follows) set to it, and every calculation PoB starts without
+-- naming a set (calcs.initEnv, which the misc calculator calls too; PoB's own weapon-set contexts and Full DPS name
+-- theirs) given it as its `override.weaponSet`, its main group on both sets for it when the group is on the other set
+-- alone: PoB calculates a main skill only on its group's own set (a main group calculated on the other set loses its
+-- skill to that set's context, `pob:Modules/CalcSetup.lua#replaceWeaponSetActiveSkills`, and a minion's breaks), so the
+-- main skill is calculated with `set`'s weapons, as before PoB v0.24.0 a main group in the other set's weapon slot was.
+-- Except a main group PoB locks to the other set (an item in that set's weapon slot grants it, or a default attack:
+-- `pob:Classes/SkillsTab.lua#SkillsTabClass:IsSocketGroupWeaponSetLocked`): PoB puts its set1/set2 back from the slot
+-- whenever it processes the group, mid-calculation, so it can't be calculated on `set` at all; that calculation is
+-- left on the group's own set, as PoB's own would be.
+-- PoB fits a group to the one set its skill can be used on after a calculation
+-- (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`), so every group's set1/set2, the flag and
+-- initEnv are put back however `fn` ends: the measure leaves the build as it found it.
+function M.with_weapon_set(set, fn)
+  local calcs = build.calcsTab.calcs
+  local skillsTab = build.skillsTab
+  local itemSet = build.itemsTab.activeItemSet
+  local initEnv = calcs.initEnv
+  local priorFlag = itemSet.useSecondWeaponSet
+  local groups = {}
+  for _, g in ipairs(skillsTab.socketGroupList or {}) do groups[#groups + 1] = { g, g.set1, g.set2 } end
+  calcs.initEnv = function(b, mode, override, ...)
+    if override == nil or override.weaponSet == nil then
+      local forced = {}
+      for k, v in pairs(override or {}) do forced[k] = v end
+      forced.weaponSet = set
+      local input = build.calcsTab.input
+      local index = forced.mainSocketGroup or mode == 'CALCS' and input and input.skill_number or build.mainSocketGroup
+      local main = skillsTab.socketGroupList[index]
+      local other = main and skillsTab:GetSocketGroupWeaponSet(main) ~= set
+      if not (other and skillsTab:IsSocketGroupWeaponSetLocked(main)) then
+        if other then main.set1, main.set2 = true, true end
+        override = forced
+      end
+    end
+    return initEnv(b, mode, override, ...)
+  end
+  itemSet.useSecondWeaponSet = set == 2
+  local ok, a, b, c = pcall(fn)
+  calcs.initEnv = initEnv
+  itemSet.useSecondWeaponSet = priorFlag
+  for _, e in ipairs(groups) do e[1].set1, e[1].set2 = e[2], e[3] end
+  if not ok then error(a, 0) end
+  return a, b, c
+end
+
 -- Skills API
 -- Each group lists, besides its skills and gems, every summon among its active skills (`minions`, D-377):
 -- the active skill's index and name, its minion, the minion's skills in order and the selected one.
+-- U-11: and its weapon set (`weaponSet`, group_weapon_set: 1, 2 or 'both').
 function M.get_skills()
   if not build or not build.skillsTab or not build.calcsTab then return nil, 'skills not initialized' end
   local groups = {}
@@ -1240,6 +1321,7 @@ function M.get_skills()
       -- U-10: who added the group: an item's ("Item:<id>:<name>") or a passive's ("Tree:<node>") granted skill, or
       -- PoB v0.24.0's default attack of a weapon set's hands ("Default Attack"); nil for the build's own groups.
       source = g.source,
+      weaponSet = M.group_weapon_set(g),
       enabled = g.enabled,
       includeInFullDPS = g.includeInFullDPS,
       mainActiveSkill = g.mainActiveSkill,
@@ -1463,7 +1545,7 @@ function M.select_minion_skill(params)
       return nil, ('minion stat set %s is not a stat set number (1, 2, …)'):format(tostring(params.statSet))
     end
   end
-  if groupIndex ~= build.mainSocketGroup and not (g.enabled and g.slotEnabled ~= false) then
+  if groupIndex ~= build.mainSocketGroup and not g.enabled then
     return nil, ('socket group %d is disabled and not the main group, so PoB builds none of its skills; enable it or make it the main group'):format(groupIndex)
   end
   rebuild_outputs()
@@ -2401,14 +2483,15 @@ local function measure_candidates(groupIndex, group, candidates)
 end
 
 -- A socket group's active skills as PoB builds them (`displaySkillList`). PoB builds them only for the
--- main group and for the enabled groups whose slot is in the active weapon set (CalcSetup: `index ==
--- env.mainSocketGroup or (group.enabled and group.slotEnabled)`); every other group gets an empty list.
--- For such a group (disabled, or on the inactive weapon swap) the list is built with the group made the
--- main skill, the way PoB shows it when it is selected; the main socket group and the outputs are
--- restored afterwards.
+-- main group and the enabled groups (CalcSetup: `index == env.mainSocketGroup or group.enabled`), and
+-- (U-11, PoB v0.24.0) keeps a group's list only from a calculation on the group's own weapon set
+-- (`pob:Modules/CalcSetup.lua#"group.displaySkillList = socketGroupSkillList"`); every other group keeps an empty or older list.
+-- For such a group (disabled, or on the other weapon set) the list is built with the group made the main skill, the
+-- way PoB shows it when it is selected; the main socket group and the outputs are restored afterwards.
 local function group_active_skills(groupIndex, group)
   if group.displaySkillList == nil then M.get_main_output() end
-  if groupIndex == build.mainSocketGroup or (group.enabled and group.slotEnabled) then
+  local env = build.calcsTab.mainEnv
+  if groupIndex == build.mainSocketGroup or (group.enabled and env and group.usingSkillSet == env.weaponSet) then
     return group.displaySkillList or {}
   end
   local origMain = build.mainSocketGroup

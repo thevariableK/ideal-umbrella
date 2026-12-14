@@ -7,7 +7,8 @@
  *   weapon set;
  * - `docs/build-guide/plan-reference.md` documents `weaponSet`, the record's `skillOutputsSet2` and the clear measure's
  *   `travel`, and V1's `empty-weapon-set`;
- * - the fix round: the clause on a stage measured with set 2 active (N2). Its slot rule, V1's `weapon-skill-supports` and
+ * - the fix round: the clause on a stage measured with set 2 active (N2), which U-11 (PoB v0.24.0's weapon set per group)
+ *   rewrites: a group on set 1 alone keeps set 1's figures there. Its slot rule, V1's `weapon-skill-supports` and
  *   PG-74 are retired by the v0.24.0 upgrade (U-9): plan-reference.md says a plan group is socketed in no slot, and
  *   `docs/build-guide/pob-gaps.md` holds PG-74 closed, with why.
  */
@@ -76,7 +77,8 @@ describe('plan-reference.md documents the weapon set, skillOutputsSet2, travel a
   const ref = folded(read('docs', 'build-guide', 'plan-reference.md'));
 
   it('the field row, the version note, the slots and the record key', () => {
-    expect(ref).toMatch(/\| `stages\[\]\.skills\.groups\[\]\.weaponSet` \| `1` or `2` \| no \| The weapon set the group is on/);
+    // U-11 (the v0.24.0 upgrade): `"both"` joined `1` and `2`.
+    expect(ref).toMatch(/\| `stages\[\]\.skills\.groups\[\]\.weaponSet` \| `1`, `2` or `"both"` \| no \| The weapon set the group is on/);
     expect(ref).toContain("(M-22, D-426) a group's weapon set, `weaponSet` (`stages[].skills.groups[]`)");
     expect(ref).toContain('so the compiler sockets a plan group in no slot');
     expect(ref).toContain('the record gains `stages.<id>.skillOutputsSet2` beside `skillOutputs`');
@@ -93,7 +95,8 @@ describe('plan-reference.md documents the weapon set, skillOutputsSet2, travel a
     expect(ref).toContain('(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:549]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot)');
     expect(citedIn(ref, 'Modules/CalcPerform.lua', '"local slotPriority ="').body).toContain('data.cursePriority[slot');
     expect(citedIn(ref, 'Modules/CalcSetup.lua', 'migrateLegacySlotSupports').body).toContain('legacyGroup.gemList');
-    expect(ref).toContain('except on a stage measured with set 2 active (`items.useSecondWeaponSet` true), where both maps are set 2\'s and no figure is measured on set 1');
+    // U-11: PoB v0.24.0 calculates a group on one set on that set, so N2's clause now says what a set-1 group keeps.
+    expect(ref).toContain('On a stage measured on set 2 it is `skillOutputs` itself, where a group on set 1 alone keeps set 1\'s figures');
     expect(ref).toContain('a clear group with `weaponSet: 2` is read from `skillOutputsSet2`');
   });
 

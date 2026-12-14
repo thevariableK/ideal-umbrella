@@ -2,9 +2,10 @@
  * WU-102 (amendment 9 §24.2; D-426, D-427): the pure parts of a skill on a weapon set and the travel skill, without the
  * engine. The engine-required AC-W81 is `tests/integration/weaponSetGroups.test.ts`.
  *
- * - The plan schema's `skills.groups[].weaponSet`: `1`, `2` or absent; any other value errs at its path; a plan of
- *   version 1 to 5 that names it errs, naming version 6 (D-320, D-332); `stageParams` passes it to `compile_stage`
- *   only when the plan names it.
+ * - The plan schema's `skills.groups[].weaponSet`: `1`, `2`, `"both"` (U-11, the user's answer to the v0.24.0 triage's
+ *   §3 item 6) or absent; any other value errs at its path; a plan of version 1 to 5 that names it errs, naming version 6
+ *   (D-320, D-332); `stageParams` passes it to `compile_stage` only when the plan names one set, 1 or 2 (a group on
+ *   both is written on both, PoB's default); a group with `"both"` shares a skill set with one without `weaponSet`.
  * - V1's `empty-weapon-set`: a group on a set whose two weapon slots the stage leaves empty; either slot of the set holds
  *   a weapon for it; a group on no set is never reported.
  * - The clear measure's `travel` (`travelOf`, `stageMeasures`): the first travel skill, by group, that isn't the clear
@@ -35,14 +36,23 @@ describe('the plan schema: skills.groups[].weaponSet (D-426, §24.2)', () => {
     expect(validatePlan(plan())).toMatchObject({ ok: true });
   });
 
-  it('a weaponSet other than 1 or 2 errs at its path', () => {
-    for (const bad of [0, 3, 1.5, '2', null]) {
+  it('a weaponSet other than 1, 2 or "both" errs at its path, naming the three', () => {
+    for (const bad of [0, 3, 1.5, '2', 'Both', 'none', null]) {
       const p = plan();
       p.stages[0].skills.groups[1].weaponSet = bad;
       const res = validatePlan(p);
       expect({ bad, ok: res.ok }).toEqual({ bad, ok: false });
-      if (!res.ok) expect(res.errors.map((e) => e.path)).toContain('stages[0].skills.groups[1].weaponSet');
+      if (!res.ok) {
+        const at = res.errors.filter((e) => e.path === 'stages[0].skills.groups[1].weaponSet');
+        expect({ bad, messages: at.map((e) => e.message) }).toEqual({ bad, messages: ['weaponSet is 1, 2 or "both"'] });
+      }
     }
+  });
+
+  it('U-11: weaponSet "both" is valid on any group', () => {
+    const p = plan();
+    for (const s of p.stages) for (const g of s.skills.groups) g.weaponSet = 'both';
+    expect(validatePlan(p)).toMatchObject({ ok: true });
   });
 
   it('a plan of version 5 that names a weaponSet errs at the key, naming version 6; without it, it stays valid', () => {
@@ -72,6 +82,23 @@ describe('the plan schema: skills.groups[].weaponSet (D-426, §24.2)', () => {
     expect(groups.some((g) => 'slot' in g)).toBe(false);
     expect('weaponSet' in groups[2]).toBe(false);
     expect(stageParams(stageOf(p, 'both'), true, refs, ['TotalDPS']).groups.some((g) => 'weaponSet' in g)).toBe(false);
+    // U-11: "both" is passed as no weaponSet, so compile_stage puts the group on both sets.
+    const st = stageOf(p, 'ws');
+    st.skills.groups[2].weaponSet = 'both';
+    expect('weaponSet' in stageParams(st, true, refs, ['TotalDPS']).groups[2]).toBe(false);
+  });
+
+  it('U-11: a stage whose group says "both" shares its skill set with one whose group has no weaponSet', () => {
+    const p = plan();
+    const a = stageOf(p, 'both');
+    const b = JSON.parse(JSON.stringify(a)) as Stage;
+    b.id = 'both2';
+    b.skills.groups[0].weaponSet = 'both';
+    const sets = groupSets([a, b]);
+    expect(sets.skill.groupOf.get('both')).toBe(sets.skill.groupOf.get('both2'));
+    b.skills.groups[0].weaponSet = 1;
+    const split = groupSets([a, b]);
+    expect(split.skill.groupOf.get('both')).not.toBe(split.skill.groupOf.get('both2'));
   });
 });
 
@@ -89,8 +116,8 @@ describe("V1's empty-weapon-set (D-426, §24.2)", () => {
         code: 'empty-weapon-set',
         message:
           'skill group 2 (Rolling Slam) is on weapon set 2 (weaponSet 2), whose weapon slots (Weapon 1 Swap, Weapon 2 Swap) are empty: ' +
-          'PoB enables the group only while set 2 is active, and the stage equips no weapon there (D-426). ' +
-          "Equip set 2's weapon, or move the group to the other set or to both (no weaponSet)",
+          "PoB calculates the group with set 2's weapons only, and the stage equips no weapon there (D-426). " +
+          `Equip set 2's weapon, or move the group to the other set or to both (weaponSet "both")`,
         data: { group: 2, weaponSet: 2, slots: ['Weapon 1 Swap', 'Weapon 2 Swap'], path: 'skills.groups[1].weaponSet' },
       },
     ]);
@@ -100,6 +127,10 @@ describe("V1's empty-weapon-set (D-426, §24.2)", () => {
     const p = plan();
     expect(run(stageOf(p, 'ws'))).toEqual([]);
     expect(run(stageOf(p, 'both'))).toEqual([]);
+    // U-11: a group that says "both" isn't on one set either.
+    const said = stageOf(plan(), 'g2');
+    said.skills.groups[1].weaponSet = 'both';
+    expect(run(said)).toEqual([]);
     const st = stageOf(p, 'g2');
     st.items.slots.push({ slot: 'Weapon 2 Swap', text: 'Rarity: Normal\nSplintered Tower Shield' });
     expect(run(st)).toEqual([]);

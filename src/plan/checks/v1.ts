@@ -24,7 +24,7 @@
  * | `tree-shape` | the stage's trees, as `check_tree` computes them, break D-360's rule: each start (the class start, an alternate start whose node is allocated, or (D-463) the start a socketed Split Personality opens) holds at most one tree, a loop through two of its exits being one tree (D-364); an alternate start holds one only while its node is allocated; and the ascendancy nodes form one tree with their start (`checkTreeShape`). A group that leaves by no start, the nodes a radius jewel frees (B3, amendment 12 §15), breaks no rule. Rule `alternate-class-start` (D-463): a Split Personality whose variant names the class's own start, or a start an allocated ascendancy node already opens, adds nothing |
  * | `support-sockets` | a tree-granted skill's group holds more supports than C1's estimated ceiling at the stage's level (`support-sockets.tree-granted`, a `judgment` fact at L, D-359); never an item-granted group, whose supports follow its item's level (Jeweller's Orbs on the item add more, D-512), or a gem's own group (`checkSupportSockets`) |
  * | `not-granted` | a group whose skill gem a passive grants ("Navira, the Last Mirage", node 32705), or whose `minionSkill` one grants (Navira's Fracturing, node 10561), by a `Grants Skill: <name>` line, on a stage that allocates none of those passives (D-380). PoB checks neither (spike A4). Only an enabled group or the main group, and never a gem an item of the stage grants (`checkNotGranted`) |
- * | `empty-weapon-set` | (WU-102, D-426) a group with `weaponSet` 1 or 2 on a stage whose items fill neither of that set's weapon slots (`Weapon 1` and `Weapon 2`; `Weapon 1 Swap` and `Weapon 2 Swap`): PoB enables the group only while that set is active (`checkWeaponSetGroups`) |
+ * | `empty-weapon-set` | (WU-102, D-426) a group with `weaponSet` 1 or 2 on a stage whose items fill neither of that set's weapon slots (`Weapon 1` and `Weapon 2`; `Weapon 1 Swap` and `Weapon 2 Swap`): PoB calculates the group with that set's weapons only (U-11), so its skill is used empty-handed; a group on both sets (`both` or no `weaponSet`) is never reported (`checkWeaponSetGroups`) |
  * | `implicit-variant` | (D-435) an item written without an `Implicits:` line whose base's implicit has variants (`variantList`, three amulet bases at the pin): the compile fills every other bare base's implicits, but can't pick a variant, so PoB measures the item with none; the finding names the base and its variants and asks for the variant's implicit line (`checkImplicitVariants`, from `compile_stage`'s `implicitVariants`) |
  * | `movement-tier` | (WU-111, D-440; schema 7 and later) the stage's boots carry less movement speed than its tier: 30% on `entering-maps`, 35% on `budget` and `non-budget`, on a campaign stage the highest tier its area level allows; unless `items.bootsException` holds (`travel` with a travel skill in the stage, `unique` with unique boots), which makes it a `boots-exception` note, information only (`checkMovementTier`) |
  * | `curse-level-cap` | (WU-119, D-455; schema 8 and later) an enabled gem whose curse, Frost Bomb's exposure or Thunderstorm's Wet stops at a monster level above 0 and below the stage's area level: the rung's (`rungAreaLevel`: 69, 79, 82), a campaign stage's C1 `<progress>.area-level`; a card skeleton is skipped. The cap is PoB's stat at the level PoB calculates the gem at, gear's +levels included (`checks.gems[].curseCap`); PoB never reads it (PG-86) (`checkCurseLevelCap`) |
@@ -860,8 +860,8 @@ export const WEAPON_SET_SLOTS: Readonly<Record<1 | 2, readonly string[]>> = {
 };
 
 /**
- * `empty-weapon-set` (WU-102; D-426, §24.2). A group with `weaponSet` is on that set, and PoB enables
- * it only while that set is active; a set whose weapon slots are both empty holds no weapon to use it with (a set-2
+ * `empty-weapon-set` (WU-102; D-426, §24.2). A group with `weaponSet` 1 or 2 is on that set, and PoB calculates it
+ * with that set's weapons only (U-11: PoB v0.24.0's `set1`/`set2`); a set whose weapon slots are both empty holds no weapon to use it with (a set-2
  * group on a stage that equips nothing in a Swap slot). The stage's planned items decide: `items.slots`, whose items
  * the compile requires PoB to hold (`compareItems`). One finding per group, enabled or not; `data.path` is the key's
  * path in the stage.
@@ -878,8 +878,8 @@ export function checkWeaponSetGroups(stage: Pick<Stage, 'items' | 'skills'>, fin
       code: 'empty-weapon-set',
       message:
         `skill group ${k + 1} (${name}) is on weapon set ${set} (weaponSet ${set}), whose weapon slots (${slots.join(', ')}) ` +
-        `are empty: PoB enables the group only while set ${set} is active, and the stage equips no weapon there (D-426). ` +
-        `Equip set ${set}'s weapon, or move the group to the other set or to both (no weaponSet)`,
+        `are empty: PoB calculates the group with set ${set}'s weapons only, and the stage equips no weapon there (D-426). ` +
+        `Equip set ${set}'s weapon, or move the group to the other set or to both (weaponSet "both")`,
       data: { group: k + 1, weaponSet: set, slots: [...slots], path: `skills.groups[${k}].weaponSet` },
     });
   });

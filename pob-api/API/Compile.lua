@@ -136,14 +136,17 @@
 --     is its number, the same in every stage, and the build's one main group fits each stage's loadout.
 --     Weapon set 2 (D-426): on a stage that uses it (passives tagged to set 2, an item in a Swap slot, a skill
 --     group socketed in one, or a plan group on set 2), the stage is also measured with set 2 active, just before its own measurement, and
---     `outputsSet2` is that measure in `outputs`' form; on a stage whose own measure is set 2's
---     (useSecondWeaponSet), it is `outputs` itself, and a stage that doesn't use set 2 has none.
+--     `outputsSet2` is that measure in `outputs`' form (U-11: set 2 made every calculation's, BuildOps.with_weapon_set,
+--     whatever the main group's set); on a stage whose own measure is set 2's (PoB v0.24.0 calculates on the main
+--     group's set: set 2 alone, or both with useSecondWeaponSet), it is `outputs` itself, and a stage that doesn't use
+--     set 2 has none.
 --     A skill on a weapon set (WU-102, §24.2): a group's `weaponSet` (1 or 2) is no longer socketed in a weapon slot
 --     (U-9): PoB v0.24.0 ties a group to a weapon set by the group's own set1/set2, not its slot, and moves the supports
---     of a plain group socketed in an item's slot into that item's granted group (build_skills). Writing `weaponSet` as
---     set1/set2 is U-11's. A group on set 2 makes the stage one that uses set 2. Such a stage's
---     `skillOutputsSet2` is every group's breakdown with set 2 active, keyed as `skillOutputs` (it is `skillOutputs`
---     itself on a stage measured on set 2). `travelSkills` (D-427) lists each enabled group's active skill whose
+--     of a plain group socketed in an item's slot into that item's granted group (build_skills). U-11: `weaponSet` is
+--     written as the group's set1/set2, a group without one on both (build_skills, and place_groups on a shared skill
+--     set); PoB measures a group as the main skill on its own set. A group on set 2 makes the stage one that uses set 2.
+--     Such a stage's `skillOutputsSet2` is every group's breakdown with set 2 active, keyed as `skillOutputs` (it is
+--     `skillOutputs` itself on a stage measured on set 2). `travelSkills` (D-427) lists each enabled group's active skill whose
 --     granted effect has PoB's Travel skill type, {group, activeSkill, skill}, in the reply's group numbers.
 --     WU-111 (amendment 11 §5, §9b; D-437, D-447): `skillMeta` (and `skillMetaSet2` with `skillOutputsSet2`) gives each
 --     breakdown key's live skill types by name, PoB's own trigger test (`isTriggered`) with the meta gem that triggers it,
@@ -1967,9 +1970,10 @@ end
 -- D-426 (§24.2), U-9: a plan group is socketed in no slot. PoB v0.24.0 ties a group to a weapon set by its own set1/set2
 -- (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), no longer by its slot, and moves the supports of a
 -- plain group socketed in an item's slot into that item's granted group, clearing the slot
--- (`pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`), so WU-102's slot (and PG-74's pick of it) is retired; writing a
--- group's `weaponSet` as set1/set2 is U-11's. Each group is marked as the plan's (PLAN_GROUP_MARK), so it stays the plan's
--- when PoB makes it a granted skill's group (plan_group).
+-- (`pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`), so WU-102's slot (and PG-74's pick of it) is retired. U-11: the
+-- group's `weaponSet` (1 or 2) is written as its set1/set2 (BuildOps.set_group_weapon_set); a group with none is on both,
+-- PoB's own default for a new group. Each group is marked as the plan's (PLAN_GROUP_MARK), so it stays the plan's when PoB
+-- makes it a granted skill's group (plan_group); PoB then places an item's granted group on its slot's set itself.
 local function build_skills(st, fresh)
   if not fresh then return end
   local beast = companion_id(st)
@@ -1979,7 +1983,9 @@ local function build_skills(st, fresh)
       groupCount = group.groupCount,
     }))
     -- The active skill set's list (BuildOps.create_socket_group's `index`).
-    build.skillsTab.socketGroupList[created.index][PLAN_GROUP_MARK] = true
+    local pobGroup = build.skillsTab.socketGroupList[created.index]
+    pobGroup[PLAN_GROUP_MARK] = true
+    BuildOps.set_group_weapon_set(pobGroup, tonumber(group.weaponSet))
     for _, gem in ipairs(list(group.gems)) do
       local captured = beast ~= nil and is_companion_gem(BuildOps.resolve_gem(gem.name))
       local added = must(('adding gem "%s" to group %d'):format(tostring(gem.name), gi), BuildOps.add_gem({
@@ -2164,6 +2170,21 @@ local function mark_switched(st)
   end
 end
 
+-- U-11: each plan group on the weapon set the plan names (its set1/set2, BuildOps.set_group_weapon_set), on a shared
+-- skill set too: after a calculation PoB moves a group on both sets, or on the set its skill can't be used on, to the
+-- set it can (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`), so a stage sharing the set
+-- starts from the plan's sets, not from what the last stage's calculation left. A group PoB locks to its slot's set (an
+-- item's granted group) keeps PoB's.
+local function place_groups(st)
+  local groups = build.skillsTab.socketGroupList
+  for gi, group in ipairs(list(st.groups)) do
+    local pobGroup = groups[pob_index(gi)]
+    if not build.skillsTab:IsSocketGroupWeaponSetLocked(pobGroup) then
+      BuildOps.set_group_weapon_set(pobGroup, tonumber(group.weaponSet))
+    end
+  end
+end
+
 -- Whether the last calculation's main skill stacks its damage over time (D-293): PoB's DotCanStack, which
 -- CalcOffence sets on that skill's stat-set flags (MAIN mode: activeEffect.statSet.skillFlags,
 -- `pob:Modules/CalcOffence.lua#"local skillFlags"`[:537-541], `pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6129-6130]) and calcFullDPS reads (`pob:Modules/Calcs.lua#dotCanStack`[:359]).
@@ -2228,8 +2249,16 @@ end
 -- (SkillType.Travel, Data/Global.lua), in an enabled group: {group, activeSkill, skill}, for the clear measure's
 -- `travel`. WU-111: the fourth is each measured key's `skill_meta`, read in the same wrapper; with `only` (a set of
 -- the reply's group numbers), only those groups are measured.
+-- U-11: each group as the main skill is calculated on its own weapon set, and after that calculation PoB fits every
+-- group to the set its skill can be used on (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`):
+-- a group found unusable on the set it was calculated on is moved to the other. Calculating each group as the main
+-- skill tries every group on sets PoB's own calculation of the stage (its main group's) never would, so what those
+-- moves did is our measure's, not PoB's: every group's set1/set2 is put back afterwards, and the build recalculated
+-- when one moved. (The stage's own calculation may move a group too, a group on a set with no weapon: that one stays.)
 local function skill_outputs(fields, only)
   local out, stacks, travel, meta = {}, {}, {}, {}
+  local placed = {}
+  for _, g in ipairs(build.skillsTab.socketGroupList or {}) do placed[#placed + 1] = { g, g.set1, g.set2 } end
   local data = build.data or _G.data
   local travelType = type(SkillType) == 'table' and SkillType.Travel or nil
   local own = BuildOps.get_main_output
@@ -2274,6 +2303,18 @@ local function skill_outputs(fields, only)
     end
   end)
   BuildOps.get_main_output = own
+  local moved = false
+  for _, e in ipairs(placed) do
+    if e[1].set1 ~= e[2] or e[1].set2 ~= e[3] then
+      moved = true
+      e[1].set1, e[1].set2 = e[2], e[3]
+    end
+  end
+  if moved then
+    if wipeGlobalCache then wipeGlobalCache() end
+    build.buildFlag = true
+    BuildOps.get_main_output()
+  end
   if not ok then error(err, 0) end
   -- Only the measured keys: the wrapper also saw the rebuilds that put the stage's own selection back.
   local measured, metas = {}, {}
@@ -2989,7 +3030,7 @@ local function stage_spirit(st, output)
     end
   end
   table.sort(buffs, function(a, b) return a.group < b.group or (a.group == b.group and a.activeSkill < b.activeSkill) end)
-  return { set = st.useSecondWeaponSet == true and 2 or 1, spirit = finite(output.Spirit) and output.Spirit or nil,
+  return { set = BuildOps.main_weapon_set(), spirit = finite(output.Spirit) and output.Spirit or nil,
     unreserved = finite(output.SpiritUnreserved) and output.SpiritUnreserved or nil, buffs = buffs }
 end
 
@@ -3034,7 +3075,8 @@ local function output_map(output)
 end
 
 -- D-426: whether the stage uses weapon set 2: passives tagged to it, an item in a Swap slot, a plan group on weapon set 2,
--- or a skill group socketed in a Swap slot (PoB's own group for a Swap item's skill).
+-- or a skill group socketed in a Swap slot (PoB's own group for a Swap item's skill). U-11: or any group PoB holds on set
+-- 2 alone (its set1/set2: a group PoB moved to the one set its skill can be used on).
 local function uses_set_two(st)
   if #list(st.weaponSets and st.weaponSets.set2) > 0 then return true end
   for _, it in ipairs(list(st.items)) do
@@ -3046,32 +3088,35 @@ local function uses_set_two(st)
   local slots = build.itemsTab.slots
   for _, group in ipairs(build.skillsTab.socketGroupList or {}) do
     local slot = group.slot and slots[group.slot]
-    if slot and slot.weaponSet == 2 then return true end
+    if slot and slot.weaponSet == 2 or BuildOps.group_weapon_set(group) == 2 then return true end
   end
   return false
 end
 
--- D-426: the stage measured with weapon set 2 active (the item set's useSecondWeaponSet, which every calculation
--- reads: `pob:Modules/CalcSetup.lua#"modDB:NewMod("Condition:WeaponSet""`[:1162], `pob:Modules/CalcSetup.lua#"if slot.weaponSet and"`[:1255], `pob:Modules/CalcSetup.lua#group.slotEnabled`[:1729]), as output_map gives it. The flag and the last weapon-fit flags are
--- put back however it ends, so the stage's own measurement after it sees the build as it would without it; the
--- weapon-fit flags are cleared for it, so PoB's slot check doesn't unequip a set's off-hand against the other set's
--- passives (ValidateWeaponSlots runs only when a calculation loses a flag the last one had).
+-- D-426: the stage measured with weapon set 2 active, as output_map gives it. U-11: PoB v0.24.0 calculates on its main
+-- group's weapon set (`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`), so set 2 is made the calculation's
+-- own (BuildOps.with_weapon_set: the item set's useSecondWeaponSet, which a group on both sets follows, and every
+-- calculation's override.weaponSet), whatever the main group's set: set 2's passives (`pob:Modules/CalcSetup.lua#"modDB:NewMod("Condition:WeaponSet""`[:1162]),
+-- its Swap slots' items in place of set 1's (`pob:Modules/CalcSetup.lua#"if slot.weaponSet and"`[:1255]), and each group on set 1
+-- alone calculated in set 1's own context (`pob:Modules/CalcSetup.lua#replaceWeaponSetActiveSkills`). The flag, the groups' sets and the
+-- last weapon-fit flags are put back however it ends, so the stage's own measurement after it sees the build as it would
+-- without it; the weapon-fit flags are cleared for it, so PoB's slot check doesn't unequip a set's off-hand against the
+-- other set's passives (ValidateWeaponSlots runs only when a calculation loses a flag the last one had).
 -- D-426 (§24.2, WU-102): the second value is every group's breakdown with set 2 active, skill_outputs' map in its
--- form and keys (`skillOutputsSet2`), so a group on either set has a figure measured on its own set. WU-111: the third
+-- form and keys (`skillOutputsSet2`), so a group on either set has a figure measured on its own set (a group on set 1
+-- alone is measured with set 2's weapons here, or on set 1 when PoB locks it there, as with_weapon_set says: figures
+-- nothing reads). WU-111: the third
 -- is that breakdown's `skill_meta` per key (`skillMetaSet2`).
 local function measure_set_two(fields)
   local itemsTab = build.itemsTab
-  local itemSet = itemsTab.activeItemSet
   local flags = itemsTab.lastWeaponFlagState
-  itemSet.useSecondWeaponSet = true
   itemsTab.lastWeaponFlagState = nil
-  local ok, outputs, skills, meta = pcall(function()
+  local ok, outputs, skills, meta = pcall(BuildOps.with_weapon_set, 2, function()
     local output, err = rebuild()
     local map = output_map(must('measuring the stage with weapon set 2 active', output, err))
     local breakdown, _, _, metas = skill_outputs(fields)
     return map, breakdown, metas
   end)
-  itemSet.useSecondWeaponSet = false
   itemsTab.lastWeaponFlagState = flags
   if not ok then error(outputs, 0) end
   return outputs, skills, meta
@@ -3109,32 +3154,16 @@ local function with_config(what, options, fn)
 end
 
 -- WU-111 (D-447): the groups `nums` (the reply's numbers) read with `fields` as skill_outputs reads them, each on its own
--- weapon set: a group the plan puts on weapon set 2, on a stage measured on set 1, with set 2 active (after the others),
--- the others as the stage's own measure; keyed as `skillOutputs`, with each key's `skill_meta`. The caller puts the
--- weapon-set flag back (with_config).
+-- weapon set, keyed as `skillOutputs`, with each key's `skill_meta`. U-11: PoB v0.24.0 calculates a group measured as the
+-- main group on that group's set (`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`): a group the plan puts on one
+-- set on that set, a group on both on the set the stage is measured on, so no weapon-set flag is switched for it.
 local function measure_groups(st, nums, fields)
-  local groups = list(st.groups)
-  local own, two, anyTwo = {}, {}, false
+  local own = {}
   for _, g in ipairs(list(nums)) do
     local n = tonumber(g)
-    local group = n and groups[n]
-    if group and tonumber(group.weaponSet) == 2 and st.useSecondWeaponSet ~= true then
-      two[n] = true
-      anyTwo = true
-    elseif n then
-      own[n] = true
-    end
+    if n then own[n] = true end
   end
   local out, _, _, metas = skill_outputs(fields, own)
-  if anyTwo then
-    local itemsTab = build.itemsTab
-    itemsTab.activeItemSet.useSecondWeaponSet = true
-    itemsTab.lastWeaponFlagState = nil
-    rebuild()
-    local out2, _, _, metas2 = skill_outputs(fields, two)
-    for k, v in pairs(out2) do out[k] = v end
-    for k, v in pairs(metas2) do metas[k] = v end
-  end
   return out, metas
 end
 
@@ -3300,7 +3329,7 @@ end
 
 -- D-518 (amendment 16 §14; WU-161): each switched buff measured once more, with its group on and its `off` groups off, on
 -- the weapon set `set` (the compiler's pick: the group's own set, else the one the stage is measured on), and the groups,
--- the weapon-set flag and the weapon-fit flags put back and the build recalculated however it ends, as with_config puts
+-- the weapon-set flag (and U-11, the groups' sets) and the weapon-fit flags put back and the build recalculated however it ends, as with_config puts
 -- its options back. `st.switches`: {group, off, set} each, the plan's group numbers. Each entry gives them back with PoB's
 -- Spirit, its unreserved Spirit and the main output's key figures (SWITCH_FIGURES). Nil without `switches`.
 local SWITCH_FIGURES = { 'TotalDPS', 'CombinedDPS', 'FullDPS', 'Life', 'EnergyShield', 'Mana', 'Spirit', 'SpiritUnreserved',
@@ -3319,16 +3348,18 @@ local function measure_switches(st)
       priorOffs[k] = offs[k].enabled
     end
     local priorOn = on.enabled
-    local itemSet = itemsTab.activeItemSet
-    local priorSet, flags = itemSet.useSecondWeaponSet, itemsTab.lastWeaponFlagState
+    local flags = itemsTab.lastWeaponFlagState
     local set = tonumber(sw.set) == 2 and 2 or 1
-    local ok, res = pcall(function()
+    -- U-11: on the stage's own weapon set (its main group's, BuildOps.main_weapon_set) as it is; on the other, that set
+    -- made the calculation's (BuildOps.with_weapon_set), whatever the main group's set.
+    local onSet = set == BuildOps.main_weapon_set() and function(fn) return fn() end
+      or function(fn)
+        itemsTab.lastWeaponFlagState = nil
+        return BuildOps.with_weapon_set(set, fn)
+      end
+    local ok, res = pcall(onSet, function()
       on.enabled = true
       for _, g in ipairs(offs) do g.enabled = false end
-      if (set == 2) ~= (priorSet == true) then
-        itemSet.useSecondWeaponSet = set == 2
-        itemsTab.lastWeaponFlagState = nil
-      end
       local output = must(('measuring switched group %s'):format(tostring(sw.group)), rebuild())
       local figures = {}
       for _, k in ipairs(SWITCH_FIGURES) do
@@ -3341,7 +3372,6 @@ local function measure_switches(st)
     end)
     on.enabled = priorOn
     for k, g in ipairs(offs) do g.enabled = priorOffs[k] end
-    itemSet.useSecondWeaponSet = priorSet
     itemsTab.lastWeaponFlagState = flags
     rebuild()
     if not ok then error(res, 0) end
@@ -3389,6 +3419,7 @@ function M.compile_stage(st)
     rebuild()
     plan_groups_first()
     mark_switched(st)
+    place_groups(st)
     local minionSkills = select_minion_skills(st)
     select_main(st)
     local configSetId = deferring(defer, function()
@@ -3397,17 +3428,20 @@ function M.compile_stage(st)
       return id
     end)
     -- D-426: on a stage that uses weapon set 2, set 2's measure, before the stage's own so the build ends as it
-    -- would without it; on a stage measured with set 2 active (useSecondWeaponSet), its own measure is set 2's.
+    -- would without it; on a stage measured with set 2 active, its own measure is set 2's. U-11: the set the stage is
+    -- measured on is PoB's, its main group's (BuildOps.main_weapon_set): set 2 with useSecondWeaponSet for a main group
+    -- on both sets, as before, and also for a main group on set 2 alone.
     -- WU-102: with every group's breakdown on set 2 (skillOutputsSet2), keyed as skillOutputs.
     local setTwo = uses_set_two(st)
+    local ownTwo = BuildOps.main_weapon_set() == 2
     local outputsSet2, skillsSet2, metaSet2
-    if setTwo and st.useSecondWeaponSet ~= true then outputsSet2, skillsSet2, metaSet2 = measure_set_two(list(st.offenseFields)) end
+    if setTwo and not ownTwo then outputsSet2, skillsSet2, metaSet2 = measure_set_two(list(st.offenseFields)) end
     local output = must('measuring the stage', rebuild())
     local mainStacks = main_dot_can_stack()
     local companion = companion_measure(st)
     local spirit = stage_spirit(st, output)
     local outputs, immune = output_map(output)
-    if setTwo and st.useSecondWeaponSet == true then outputsSet2 = outputs end
+    if setTwo and ownTwo then outputsSet2 = outputs end
     local configInputs, configSurvivesDrop = {}, {}
     local cs = build.configTab.configSets[configSetId]
     local stored = {}
@@ -3429,7 +3463,7 @@ function M.compile_stage(st)
     local checks = stage_checks(st, output, configSetId, defer)
     local alloc = allocation()
     local skills, skillStacks, travelSkills, skillMeta = skill_outputs(list(st.offenseFields))
-    if setTwo and st.useSecondWeaponSet == true then skillsSet2, metaSet2 = skills, skillMeta end
+    if setTwo and ownTwo then skillsSet2, metaSet2 = skills, skillMeta end
     -- WU-111: the boss measure, last, so nothing above reads the build while it is set for a Pinnacle boss. WU-120
     -- (amendment 12 §4, §9): then the resisting measure and, on `n`, the conditioned read, each putting its options back.
     local boss = measure_boss(st)

@@ -332,8 +332,14 @@ export interface GrantedCopy {
  */
 function setContent(stage: Stage): { items: Omit<Stage['items'], 'bootsException'>; skills: Omit<Stage['skills'], 'cull' | 'engagement' | 'boss'> } {
   const { bootsException: _boots, ...items } = stage.items;
-  const { cull: _cull, engagement: _engagement, boss: _boss, ...skills } = stage.skills;
-  return { items, skills };
+  const { cull: _cull, engagement: _engagement, boss: _boss, ...rest } = stage.skills;
+  // U-11: a group's weaponSet `both` is the default, the same group as one without it.
+  const groups = rest.groups.map((g) => {
+    if (g.weaponSet !== 'both') return g;
+    const { weaponSet: _both, ...same } = g;
+    return same;
+  });
+  return { items, skills: { ...rest, groups } };
 }
 
 const sha1 = (data: string | Buffer) => crypto.createHash('sha1').update(data).digest('hex');
@@ -597,7 +603,7 @@ export function switchesOf(stage: Pick<Stage, 'skills' | 'items'>): Array<{ grou
   return stage.skills.groups.flatMap((g, k) =>
     g.switch === undefined
       ? []
-      : [{ group: k + 1, off: [...g.switch.off], set: (g.weaponSet ?? (stage.items.useSecondWeaponSet ? 2 : 1)) as 1 | 2 }],
+      : [{ group: k + 1, off: [...g.switch.off], set: g.weaponSet === 1 || g.weaponSet === 2 ? g.weaponSet : stage.items.useSecondWeaponSet ? 2 : 1 }],
   );
 }
 
@@ -1233,8 +1239,9 @@ export function stageParams(
           ...(gem.corrupt !== undefined ? { corrupt: gem.corrupt } : {}),
         })),
         ...minionFields(g),
-        // D-426 (§24.2): the weapon set the group is on; absent, both sets.
-        ...(g.weaponSet !== undefined ? { weaponSet: g.weaponSet } : {}),
+        // D-426 (§24.2), U-11: the weapon set the group is on, 1 or 2; a group on both (`both` or absent) gets none, and
+        // compile_stage writes both, PoB's own default for a new group.
+        ...(g.weaponSet === 1 || g.weaponSet === 2 ? { weaponSet: g.weaponSet } : {}),
         // D-518 (WU-161): a buff switched as needed, written disabled, carries the switched mark for the recount.
         ...(g.switch !== undefined ? { switched: true } : {}),
       };

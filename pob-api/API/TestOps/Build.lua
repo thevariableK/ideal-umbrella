@@ -124,12 +124,17 @@ Q.loadout_menu = function(args)
   return out
 end
 
--- weapon_set_outputs {loadout, fields, level?, warnings?, rebuildAfter?} -> {one, two, warnings?}: the loadout
--- activated (at `level` with auto level off and the config's mods rebuilt, when given), then `fields` of the main output
--- with weapon set 2 active ('two', first) and with set 1 ('one'), each after a rebuild on an empty cache, as PoB's swap
--- button sets them (the item set's useSecondWeaponSet). `warnings`: after each, build:RefreshStatList() and the warning
--- lines, colour codes stripped ({one, two}). The set's flag is put back, then (`rebuildAfter`) the outputs rebuilt.
+-- weapon_set_outputs {loadout, fields, level?, warnings?, rebuildAfter?, force?} -> {one, two, warnings?, sets?}: the
+-- loadout activated (at `level` with auto level off and the config's mods rebuilt, when given), then `fields` of the main
+-- output with weapon set 2 active ('two', first) and with set 1 ('one'), each after a rebuild on an empty cache, as PoB's
+-- swap button sets them (the item set's useSecondWeaponSet; PoB v0.24.0 calculates on the main group's set, a group on
+-- both following the flag). U-11: `sets` ({one, two}) is the main group's weapon set after each (1, 2 or 'both', by
+-- PoB's label: PoB moves a group to the one set its skill can be used on). With `force`, each set is made the
+-- calculation's whatever the main group's set (BuildOps.with_weapon_set, as the compile's set-2 measure and node power's
+-- pools do). `warnings`: after each, build:RefreshStatList() and the warning lines, colour codes stripped ({one, two}).
+-- The set's flag (and the groups' sets) are put back, then (`rebuildAfter`) the outputs rebuilt.
 Q.weapon_set_outputs = function(args)
+  local BuildOps = require('API.BuildOps')
   local l = build:GetLoadoutByName(args.loadout)
   build:SetActiveLoadout(l)
   if args.level then
@@ -139,11 +144,22 @@ Q.weapon_set_outputs = function(args)
   end
   local set = build.itemsTab.activeItemSet
   local prior = set.useSecondWeaponSet
-  local warnings = {}
+  local groups = {}
+  for _, g in ipairs(build.skillsTab.socketGroupList) do groups[#groups + 1] = { g, g.set1, g.set2 } end
+  local warnings, sets = {}, {}
   local function measure(two, key)
-    set.useSecondWeaponSet = two
-    C.rebuild()
-    local o = build.calcsTab.mainOutput
+    local o
+    if args.force then
+      o = BuildOps.with_weapon_set(two and 2 or 1, function()
+        C.rebuild()
+        return build.calcsTab.mainOutput
+      end)
+    else
+      set.useSecondWeaponSet = two
+      C.rebuild()
+      o = build.calcsTab.mainOutput
+    end
+    sets[key] = BuildOps.group_weapon_set(build.skillsTab.socketGroupList[build.mainSocketGroup])
     local out = {}
     for _, k in ipairs(args.fields) do out[k] = o[k] end
     if args.warnings then
@@ -159,8 +175,9 @@ Q.weapon_set_outputs = function(args)
   local two = measure(true, 'two')
   local one = measure(false, 'one')
   set.useSecondWeaponSet = prior
+  for _, e in ipairs(groups) do e[1].set1, e[1].set2 = e[2], e[3] end
   if args.rebuildAfter then C.rebuild() end
-  return { one = one, two = two, warnings = args.warnings and warnings or nil }
+  return { one = one, two = two, warnings = args.warnings and warnings or nil, sets = sets }
 end
 
 local Config = {}

@@ -5,8 +5,9 @@
  * held a granting item. PoB v0.24.0 removed that loop (a granted skill takes its own group's supports,
  * `pob:Modules/CalcSetup.lua#"-- then add supports from crossLinked socketGroups"`), ties a group to a weapon set by its
  * own set setting, not its slot, and moves a slotted plain group's supports into a granting item's group
- * (`pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`), so the compile sockets a plan group in no slot. Writing a
- * group's weapon set as PoB's set1/set2 is U-11's, which revisits this file. In process and engine-required.
+ * (`pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`), so the compile sockets a plan group in no slot. U-11: the
+ * compile writes a group's weapon set as PoB's set1/set2, so the group on set 1 is on set 1 by PoB's own label of it, and
+ * the group with no `weaponSet` on both. In process and engine-required.
  *
  * The fixture is `tests/fixtures/plans/weapon-set-slots/plan.json`, written from the pinned game data: a Warrior / Titan at
  * level 80 (the tree of `tests/fixtures/plans/weapon-sets`' stage 1), one group of Rapid Assault and Brutality I (a
@@ -30,6 +31,7 @@ const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'plans', 'weapon-set-s
 const ENGINE_TIMEOUT = 600_000;
 const ON = 'A group on set 1 beside a spear (L80) {on}';
 const FB = 'A group on set 1 beside a spear and a shield (L80) {fb}';
+const OFF = 'The same group on both sets (L80) {off}';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -43,7 +45,8 @@ engineDescribe('U-9: a group on a weapon set is socketed in no slot, and a grant
   }
 
   /**
-   * A loadout's plan group as PoB holds it (its slot, '' for none) and Spear Throw's TotalDPS as the main skill, PoB's
+   * A loadout's plan group as PoB holds it (its slot, '' for none, and U-11 its weapon set, 1, 2 or 'both') and Spear
+   * Throw's TotalDPS as the main skill, PoB's
    * own group for the spear's granted skill. TestOps `skills.weapon_set_slot`.
    */
   async function pob(loadout: string): Promise<Json> {
@@ -69,12 +72,14 @@ engineDescribe('U-9: a group on a weapon set is socketed in no slot, and a grant
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    'beside a spear, whose Spear Throw is granted, the group on set 1 is socketed in no slot, and PoB holds the spear\'s own Spear Throw group',
+    'beside a spear, whose Spear Throw is granted, the group on set 1 is socketed in no slot and is on set 1 by its own set1/set2 (U-11), and PoB holds the spear\'s own Spear Throw group',
     async () => {
       for (const loadout of [ON, FB]) {
         const held = await pob(loadout);
-        expect({ loadout, slot: held.slot, spear: held.spear }).toEqual({ loadout, slot: '', spear: true });
+        expect({ loadout, slot: held.slot, set: held.set, spear: held.spear }).toEqual({ loadout, slot: '', set: 1, spear: true });
       }
+      const both = await pob(OFF);
+      expect({ slot: both.slot, set: both.set }).toEqual({ slot: '', set: 'both' });
     },
     ENGINE_TIMEOUT,
   );

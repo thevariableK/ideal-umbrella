@@ -44,8 +44,9 @@
  * V1 finding (`missing-reason`), not a schema error. Only `claim` is left out of `buildSha1` (`buildHash.ts`, D-266).
  *
  * **A skill on a weapon set** (D-426, amendment 9 §24.2; WU-102, the user's HG-12 grant). A socket group's `weaponSet`
- * (`1` or `2`, optional) puts it on one weapon set: the compiler sockets it in PoB's slot for that set, so PoB enables
- * it only while that set is active. Absent, the group is active on both sets, as before. It is a version-6 addition,
+ * (`1`, `2` or `"both"`, optional) puts it on one weapon set or both: the compiler writes it as the group's own `set1`
+ * and `set2` (U-11, PoB v0.24.0; PoB calculates the group as the main skill on its own set). Absent, the group is on
+ * both sets, as `"both"` is and as PoB makes a new group. It is a version-6 addition (`"both"` joined in U-11),
  * added to version 6 itself (no new version: it is optional and changes nothing when absent), so a plan of version 1
  * to 5 that names it errs at the key. V1 reports a group on a set whose weapon slots are empty (`empty-weapon-set`).
  *
@@ -478,12 +479,9 @@ const skillsSchema = z
             .int({ message: 'minionStatSet is a whole number' })
             .min(1, { message: 'minionStatSet is at least 1' })
             .optional(),
-          // D-426 (§24.2): the weapon set the group is on; absent, it is active on both sets.
+          // D-426 (§24.2), U-11: the weapon set the group is on, 1, 2 or "both"; absent, both sets (PoB's default).
           weaponSet: z
-            .number()
-            .int({ message: 'weaponSet is 1 or 2' })
-            .min(1, { message: 'weaponSet is 1 or 2' })
-            .max(2, { message: 'weaponSet is 1 or 2' })
+            .union([z.literal(1), z.literal(2), z.literal('both')], { errorMap: () => ({ message: 'weaponSet is 1, 2 or "both"' }) })
             .optional(),
           // D-517 (schema 11): the character's own group, as the file reader took it.
           owned: z.literal(true).optional(),
@@ -1331,14 +1329,18 @@ function samePath(a: readonly (string | number)[], b: readonly (string | number)
 }
 
 /**
- * Flatten zod issues into path-precise errors. A union (a claim's `source`, a config `value`) reports the
- * issues of the branch whose type matches the value, or, when none does, one error listing the types it
- * accepts.
+ * Flatten zod issues into path-precise errors. A union with its own message (a group's `weaponSet`) reports
+ * that message. Any other union (a claim's `source`, a config `value`) reports the issues of the branch whose
+ * type matches the value, or, when none does, one error listing the types it accepts.
  */
 function flattenIssues(issues: readonly z.ZodIssue[]): PlanError[] {
   const out: PlanError[] = [];
   for (const iss of issues) {
     if (iss.code !== z.ZodIssueCode.invalid_union) {
+      out.push({ path: renderPath(iss.path), message: iss.message });
+      continue;
+    }
+    if (iss.message !== 'Invalid input') {
       out.push({ path: renderPath(iss.path), message: iss.message });
       continue;
     }

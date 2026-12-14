@@ -228,6 +228,10 @@ export type ItemSlot = z.infer<typeof itemSlotSchema>;
 
 export const getItemsReply = baseReply.extend({ items: luaArray(itemSlotSchema) });
 
+/** U-11: a socket group's weapon set, as the plan and the replies name it: 1 or 2 for a group on one set, `both` for both. */
+export const weaponSetSchema = z.union([z.literal(1), z.literal(2), z.literal('both')]);
+export type GroupWeaponSet = z.infer<typeof weaponSetSchema>;
+
 const skillGemSchema = z
   .object({
     index: z.number().int(),
@@ -255,6 +259,12 @@ const socketGroupSchema = z
     slot: optString,
     /** U-10: PoB's `source` for a group it added: `Item:<id>:<name>`, `Tree:<node>` or `Default Attack`; absent for the build's own. */
     source: optString,
+    /**
+     * U-11: the group's weapon set, PoB v0.24.0's own setting (`set1`/`set2`, by `SkillsTab:GetSocketGroupWeaponSetLabel`):
+     * 1 or 2 for a group on one set, `both` for a group on both. A group an item in a weapon slot grants, or a default
+     * attack, is on its slot's set.
+     */
+    weaponSet: weaponSetSchema.optional(),
     enabled: z.boolean().optional(),
     includeInFullDPS: z.boolean().optional(),
     mainActiveSkill: optNumber,
@@ -2170,8 +2180,8 @@ export interface CompileStageParams {
     minionSkill?: string;
     /** D-377: that minion skill's stat set (default 1). */
     minionStatSet?: number;
-    /** D-426 (§24.2): the weapon set the group is on; absent, both sets. */
-    weaponSet?: number;
+    /** D-426 (§24.2), U-11: the weapon set the group is on, written as its set1/set2; `both` or absent, both sets. */
+    weaponSet?: 1 | 2 | 'both';
     /** D-518 (WU-161): a group the plan switches as needed (written disabled): PoB's group carries the switched mark. */
     switched?: boolean;
   }>;

@@ -22,7 +22,7 @@
       "_G": 7
     },
     "pob-api/API/NodePower.lua": {
-      "globals": 100,
+      "globals": 99,
       "_G": 0
     },
     "pob-api/API/Overlay.lua": {
@@ -99,11 +99,25 @@
       "why": "U-10 (T-09): main_group_skills reads the main group's skills from the main environment (build.calcsTab.mainEnv), since PoB 0.24 leaves a disabled main group's displaySkillList empty beside a default attack"
     },
     {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 312,
+      "to": 323,
+      "why": "U-11 (T-10): PoB 0.24 weapon sets per group: group_weapon_set, main_weapon_set and with_weapon_set read the skills tab's GetSocketGroupWeaponSet(Label) and IsSocketGroupWeaponSetLocked and the calcs' initEnv, and get_main_output counts build.outputRevision as PoB's frame loop does"
+    },
+    {
       "module": "pob-api/API/Compile.lua",
       "count": "globals",
       "from": 136,
       "to": 137,
       "why": "U-10 (T-09): granted_by reads PoB 0.24's default attacks of a weapon set's hands (data.characterMeleeSkills), as CalcSetup adds them"
+    },
+    {
+      "module": "pob-api/API/Compile.lua",
+      "count": "globals",
+      "from": 137,
+      "to": 142,
+      "why": "U-11 (T-10): a plan group's weaponSet written as PoB 0.24's set1/set2 (place_groups, IsSocketGroupWeaponSetLocked), and skill_outputs puts back the groups PoB's reconcile moved during its measures"
     },
     {
       "module": "pob-api/API/Overlay.lua",
@@ -133,6 +147,13 @@
       "to": 71,
       "why": "U-3 (T-03): the custom_mod_blocks op reads the config set's custom modifier blocks, PoB 0.24's customModsList (build.configTab)",
       "commit": "714f213"
+    },
+    {
+      "module": "pob-api/API/TestOps/Build.lua",
+      "count": "globals",
+      "from": 71,
+      "to": 75,
+      "why": "U-11 (T-10): weapon_set_outputs reads each measure's main group set (GetSocketGroupWeaponSetLabel) and puts the groups' set1/set2 back"
     },
     {
       "module": "pob-api/API/TestOps/Common.lua",
@@ -166,7 +187,7 @@
       "module": "pob-api/API/TestOps/Skills.lua",
       "count": "globals",
       "from": 0,
-      "to": 101,
+      "to": 100,
       "why": "D-534: TestOps skills op, a new test-only module: the tests' reads of socket groups, gems and minions, moved from __test_eval snippets"
     },
     {

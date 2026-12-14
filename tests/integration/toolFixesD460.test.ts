@@ -10,6 +10,12 @@
  *   four passives are tagged to set 2. With set 2 active PoB gives Boneshatter neither an area radius nor a speed, so a
  *   measured set-2 pool move's clear entry is an empty table, which dkjson writes as `[]`; before the fix the reply
  *   failed its contract there (`result.poolSwaps.1.swaps.<k>.clear: Expected object, received array`).
+ *   U-11 (PoB v0.24.0): PoB calculates on the main group's weapon set and, after a calculation, moves a group on both
+ *   sets to the one set its skill can be used on (`SkillsTab:ReconcileSocketGroupWeaponSets`). So PoB's own swap to set 2
+ *   moves Boneshatter's group to set 1 and measures set 1 again: its speed with "set 2 active" is set 1's (0.93 at the
+ *   pin), PoB's answer that Boneshatter can't be used unarmed, not a set-2 figure. Set 2 made the calculation's
+ *   (`BuildOps.with_weapon_set`, as node power's set-2 pool and the compile's set-2 measure make it) gives Boneshatter
+ *   neither a speed nor a radius, as before.
  * - B2: `lookup_game_data {mode: "mechanic"}` with no `kind` returns its hits, Data/Misc.lua's constant among them,
  *   for "Deflected" and "can_evade_spells".
  * - B4: `lua_get_stats {category: "defense"}` prints Appendix A's fields wherever PoB sets them, each equal to PoB's
@@ -107,21 +113,23 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
     }, ENGINE_TIMEOUT);
 
     it(
-      'the fixture: PoB gives Boneshatter a speed with set 1 and, with set 2 active (nothing equipped), neither a speed nor an area radius; four passives are tagged to set 2',
+      'the fixture: PoB gives Boneshatter a speed with set 1 and, with set 2 made the calculation\'s (nothing equipped), neither a speed nor an area radius; PoB\'s own swap moves its group to set 1 (U-11); four passives are tagged to set 2',
       async () => {
-        const sets = await query<{ one: Json; two: Json }>('build', 'weapon_set_outputs', {
-          loadout: UNARMED,
-          fields: ['Speed', 'AreaOfEffectRadiusMetres'],
-          rebuildAfter: true,
-        });
+        const fields = ['Speed', 'AreaOfEffectRadiusMetres'];
+        const forced = await query<{ one: Json; two: Json }>('build', 'weapon_set_outputs', { loadout: UNARMED, fields, force: true, rebuildAfter: true });
+        const swapped = await query<{ one: Json; two: Json; sets: Json }>('build', 'weapon_set_outputs', { loadout: UNARMED, fields, rebuildAfter: true });
         const modes = await query<Record<string, number>>('tree', 'alloc_modes');
         const figures = (o: Json) => ({ speed: o.Speed, radius: o.AreaOfEffectRadiusMetres });
-        const pob = { one: figures(sets.one), two: figures(sets.two), set2: Object.values(modes).filter((m) => m === 2).length };
+        const pob = { one: figures(forced.one), two: figures(forced.two), set2: Object.values(modes).filter((m) => m === 2).length };
         expect(typeof pob.one.speed).toBe('number');
         expect(pob.one.speed).toBeGreaterThan(0);
         expect(pob.two.speed).toBeUndefined();
         expect(pob.two.radius).toBeUndefined();
         expect(pob.set2).toBe(4);
+        // PoB's own swap: the main group (on both sets) is moved to set 1, so "set 2 active" measures set 1's Boneshatter.
+        expect(swapped.sets.two).toBe(1);
+        expect(figures(swapped.two)).toEqual(pob.one);
+        expect(pob.one.speed).toBe(0.93);
       },
       ENGINE_TIMEOUT,
     );

@@ -512,11 +512,13 @@ Q.main_skill = function(args)
     corruption = skill.skillModList:Sum('BASE', skill.skillCfg, 'GemCorruptionLevel') }
 end
 
--- weapon_set_groups {loadout, level, fields} -> {slots[], slotSets[], enabled = {one, two}, active = {one, two},
+-- weapon_set_groups {loadout, level, fields} -> {slots[], slotSets[], sets[], using = {one, two},
 -- figures = {one, two}}: the loadout (activated, at `level`, auto level off) and its plan groups (those without a
--- `source`, in order): each one's slot ('' none) and its slot's weapon set (0 none); with set 1 ('one') and set 2
--- ('two') active, each one's slotEnabled and the player's active skills' names, and `fields` of the main output with
--- each group as the main skill (its first active skill). The weapon set and the main group are put back.
+-- `source`, in order): each one's slot ('' none) and its slot's weapon set (0 none); U-11: each one's weapon set by PoB's
+-- own label of its set1/set2 (1, 2 or 'both'), and with set 1 ('one') and set 2 ('two') active (the item set's
+-- useSecondWeaponSet, as PoB's swap button sets it), the set PoB calculates each one on (its `usingSkillSet`); and
+-- `fields` of the main output with each group as the main skill (its first active skill). The weapon set, the groups'
+-- sets and the main group are put back.
 Q.weapon_set_groups = function(args)
   local l = build:GetLoadoutByName(args.loadout)
   build:SetActiveLoadout(l)
@@ -524,28 +526,31 @@ Q.weapon_set_groups = function(args)
   build.characterLevelAutoMode = false
   build.configTab:BuildModList()
   local set = build.itemsTab.activeItemSet
+  local skillsTab = build.skillsTab
   local prior, priorMain = set.useSecondWeaponSet, build.mainSocketGroup
   local groups = {}
-  for i, g in ipairs(build.skillsTab.socketGroupList) do
-    if not g.source then groups[#groups + 1] = { index = i, g = g } end
+  for i, g in ipairs(skillsTab.socketGroupList) do
+    if not g.source then groups[#groups + 1] = { index = i, g = g, set1 = g.set1, set2 = g.set2 } end
   end
   local rebuild = C.rebuild
-  local out = { slots = {}, slotSets = {}, enabled = {}, active = {}, figures = {} }
+  local function label(g)
+    local l = skillsTab:GetSocketGroupWeaponSetLabel(g)
+    return l == 'Set 1' and 1 or l == 'Set 2' and 2 or 'both'
+  end
+  local out = { slots = {}, slotSets = {}, sets = {}, using = {}, figures = {} }
   for k, e in ipairs(groups) do
     out.slots[k] = e.g.slot or ''
     out.slotSets[k] = e.g.slot and build.itemsTab.slots[e.g.slot].weaponSet or 0
+    out.sets[k] = label(e.g)
   end
   for _, two in ipairs({ false, true }) do
     local key = two and 'two' or 'one'
     set.useSecondWeaponSet = two
     build.mainSocketGroup = priorMain
     rebuild()
-    local en, names = {}, {}
-    for k, e in ipairs(groups) do en[k] = e.g.slotEnabled == true end
-    for _, s in ipairs(build.calcsTab.mainEnv.player.activeSkillList) do
-      names[#names + 1] = s.activeEffect.grantedEffect.name
-    end
-    out.enabled[key], out.active[key] = en, names
+    local using = {}
+    for k, e in ipairs(groups) do using[k] = e.g.usingSkillSet end
+    out.using[key] = using
     local figs = {}
     for k, e in ipairs(groups) do
       build.mainSocketGroup = e.index
@@ -556,6 +561,7 @@ Q.weapon_set_groups = function(args)
       figs[k] = row
     end
     out.figures[key] = figs
+    for _, e in ipairs(groups) do e.g.set1, e.g.set2 = e.set1, e.set2 end
   end
   set.useSecondWeaponSet = prior
   build.mainSocketGroup = priorMain
@@ -563,10 +569,10 @@ Q.weapon_set_groups = function(args)
   return out
 end
 
--- weapon_set_slot {loadout, level, moveTo?} -> {slot, slotSet, enabled = {one, two}, spear, spearDps?, movedDps?}: the
--- loadout (activated, at `level`, auto level off) and its first plan group (no `source`): its slot ('' none), the slot's
--- weapon set (0 none), its slotEnabled with set 1 and with set 2 active; whether a group of an item's granted Spear
--- Throw exists, and that group's TotalDPS as the main skill, also with the plan group moved to slot `moveTo` (then put
+-- weapon_set_slot {loadout, level, moveTo?} -> {slot, slotSet, set, spear, spearDps?, movedDps?}: the loadout
+-- (activated, at `level`, auto level off) and its first plan group (no `source`): its slot ('' none), the slot's weapon
+-- set (0 none), and (U-11) its weapon set by PoB's own label of its set1/set2 (1, 2 or 'both'); whether a group of an
+-- item's granted Spear Throw exists, and that group's TotalDPS as the main skill, also with the plan group moved to slot `moveTo` (then put
 -- back). The main group is put back.
 Q.weapon_set_slot = function(args)
   local l = build:GetLoadoutByName(args.loadout)
@@ -574,7 +580,6 @@ Q.weapon_set_slot = function(args)
   build.characterLevel = args.level
   build.characterLevelAutoMode = false
   build.configTab:BuildModList()
-  local set = build.itemsTab.activeItemSet
   local priorMain = build.mainSocketGroup
   local rebuild = C.rebuild
   rebuild()
@@ -583,13 +588,9 @@ Q.weapon_set_slot = function(args)
     if not g.source and not plan then plan = g end
     if g.source and g.gemList[1] and g.gemList[1].nameSpec == 'Spear Throw' then spear = i end
   end
-  local out = { slot = plan.slot or '', slotSet = plan.slot and build.itemsTab.slots[plan.slot].weaponSet or 0, enabled = {} }
-  for _, two in ipairs({ false, true }) do
-    set.useSecondWeaponSet = two
-    rebuild()
-    out.enabled[two and 'two' or 'one'] = plan.slotEnabled == true
-  end
-  set.useSecondWeaponSet = false
+  local label = build.skillsTab:GetSocketGroupWeaponSetLabel(plan)
+  local out = { slot = plan.slot or '', slotSet = plan.slot and build.itemsTab.slots[plan.slot].weaponSet or 0,
+    set = label == 'Set 1' and 1 or label == 'Set 2' and 2 or 'both' }
   local function spearDps()
     build.mainSocketGroup = spear
     build.skillsTab.socketGroupList[spear].mainActiveSkill = 1

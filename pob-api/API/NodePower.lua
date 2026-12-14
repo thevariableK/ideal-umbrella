@@ -70,7 +70,9 @@
 -- only on its own set (Condition:WeaponSet<n>, `pob:Modules/CalcSetup.lua#"for i, mod in ipairs(modList)"`[:343-358]). For the loadout's own set the pass's
 -- calculator serves; for the other, the item set's useSecondWeaponSet is switched for the search alone and PoB's misc
 -- calculator is built again (Modules/Calcs.lua getMiscCalculator, which reads the flag on every calculation), the
--- global skill cache wiped before and after. A pool's branch is one of its nodes with every node its removal cuts off
+-- global skill cache wiped before and after. U-11: PoB v0.24.0 calculates on the main group's set, so that set is also
+-- given to every calculation as its override.weaponSet (BuildOps.with_weapon_set); the loadout's own set is the main
+-- group's, and a main group on one set holds that set alone (D-437). A pool's branch is one of its nodes with every node its removal cuts off
 -- (under PoB's weapon-set rule a tagged node only holds up nodes of its own set), unprotected by the rules above but
 -- the weapon-set one, ranked by loss per point on that set; for its weakest branches in turn (5 legal tries, at most
 -- 20), remove the branch and add, greedily, nodes tagged to the same pool whose new paths fit the freed points: a
@@ -2274,11 +2276,13 @@ local function measure_call(params, ctx)
     if m ~= 0 and is_main(node) then pools[m][id] = true end
   end
   local itemSet = build.itemsTab.activeItemSet
-  local active = itemSet and itemSet.useSecondWeaponSet and 2 or 1
-  -- D-437: the weapon sets that hold the main group: the set of the weapon slot its socket group is in, else both.
+  -- U-11: the loadout's own set is the one PoB calculates on, its main group's (a main group on both sets follows the
+  -- item set's useSecondWeaponSet).
+  local active = BuildOps.main_weapon_set()
+  -- D-437: the weapon sets that hold the main group: U-11, its own set (PoB v0.24.0's set1/set2), nil for both.
   local mainGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
-  local mainSlot = mainGroup and mainGroup.slot and build.itemsTab.slots[mainGroup.slot]
-  local mainSet = mainSlot and tonumber(mainSlot.weaponSet) or nil
+  local mainSet = mainGroup and BuildOps.group_weapon_set(mainGroup)
+  if mainSet == 'both' then mainSet = nil end
   local fullDps = full_dps_stat()
 
   -- D-467: a pool group's figure on the boss config: the misc calculator's output with the group the main one.
@@ -2436,20 +2440,21 @@ local function measure_call(params, ctx)
     return rows
   end
   -- `fn(c)` with pool m's set active (switched for the call alone, the global skill cache wiped before and after) and
-  -- `c` its context.
+  -- `c` its context. U-11: PoB v0.24.0 calculates on the main group's set, so the other set is made every
+  -- calculation's (BuildOps.with_weapon_set: the flag and override.weaponSet, the misc calculator's included), whatever
+  -- the main group's set; the flag and the groups' sets are put back.
   local function in_pool(m, fn)
-    local prior = itemSet and itemSet.useSecondWeaponSet
     local switched = m ~= active and itemSet ~= nil
-    local ok, res = pcall(function()
-      if switched then
-        itemSet.useSecondWeaponSet = m == 2
-        if wipeGlobalCache then wipeGlobalCache() end
-      end
+    local function run()
+      if switched and wipeGlobalCache then wipeGlobalCache() end
       return fn(pool_context(m))
-    end)
+    end
+    local ok, res
     if switched then
-      itemSet.useSecondWeaponSet = prior
+      ok, res = pcall(BuildOps.with_weapon_set, m, run)
       if wipeGlobalCache then wipeGlobalCache() end
+    else
+      ok, res = pcall(run)
     end
     if not ok then error(res, 0) end
     return res
