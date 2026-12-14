@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "get_nearby_nodes",
+    "args": {
+      "build_name": "tree-3_26.xml",
+      "max_distance": 2
+    },
+    "fixture": "builds/tree-3_26.xml"
+  },
+  "reply": {
+    "isError": true,
+    "text": "Error: Failed to find nearby nodes: the passive tree version \"3_26\" isn't one the pin serves; the versions served: 0_1, 0_2, 0_3, 0_4, 0_5"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

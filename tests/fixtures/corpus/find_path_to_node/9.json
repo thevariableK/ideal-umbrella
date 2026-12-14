@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": true,
-    "text": "Error: Failed to find path: Node 5101 not found in tree data"
+    "text": "Error: Failed to find path: the passive tree version \"3_26\" isn't one the pin serves; the versions served: 0_1, 0_2, 0_3, 0_4, 0_5"
   },
   "normalized": [],
   "pin": "v0.23.1"

@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "get_passive_upgrades",
+    "args": {},
+    "fixture": "builds/weapon-set-2.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Passive Upgrades (focus: both) ===\n\nBase DPS: 79 (CombinedDPS, else TotalDPS)  |  Base EHP: 413\nMeasured 30 nearby passives (every unallocated main-tree node within 6 points of the tree) with PoB's calculator, allocating each one's full path; 28 improve DPS + EHP. Ranked by relative DPS + EHP gain per passive point:\n\n1. **Entropy** [64046]\n   Path cost: 6 points  |  Score per point: 0.0975\n   DPS Δ: +46\n   - 20% increased Chaos Damage\n   - 18% increased Skill Effect Duration\n\n2. **Raw Destruction** [51184]\n   Path cost: 3 points  |  Score per point: 0.0876\n   DPS Δ: +21\n   - 16% increased Spell Damage\n   - Minions deal 16% increased Damage\n\n3. **Chaos Damage** [45522]\n   Path cost: 5 points  |  Score per point: 0.0831\n   DPS Δ: +33\n   - 10% increased Chaos Damage\n\n4. **Spell and Minion Damage** [22314]\n   Path cost: 4 points  |  Score per point: 0.0805\n   DPS Δ: +25\n   - 8% increased Spell Damage\n   - Minions deal 8% increased Damage\n\n5. **Practiced Signs** [36302]\n   Path cost: 5 points  |  Score per point: 0.0753\n   DPS Δ: +30\n   - 6% increased Cast Speed\n\n6. **Cast Speed** [29502]\n   Path cost: 4 points  |  Score per point: 0.0751\n   DPS Δ: +24\n   - 3% increased Cast Speed\n\n7. **Spell and Minion Damage** [1755]\n   Path cost: 1 point  |  Score per point: 0.0678\n   DPS Δ: +5\n   - 8% increased Spell Damage\n   - Minions deal 8% increased Damage\n\n8. **Mana Regeneration** [3242]\n   Path cost: 4 points  |  Score per point: 0.0657\n   DPS Δ: +21\n   - 10% increased Mana Regeneration Rate\n\n9. **Minion Damage** [22821]\n   Path cost: 5 points  |  Score per point: 0.0644\n   DPS Δ: +25\n   - Minions deal 10% increased Damage\n\n10. **Physical Damage** [51968]\n   Path cost: 5 points  |  Score per point: 0.0644\n   DPS Δ: +25\n   - 10% increased Physical Damage\n\n\n## What PoB can't fully measure\n\nNothing: every measured passive's lines are fully parsed, and every measurement returned a value.\n\n💡 Use update_tree_delta to allocate a node; find_path_to_node shows the travel nodes."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

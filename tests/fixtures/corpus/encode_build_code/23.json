@@ -1,0 +1,17 @@
+{
+  "call": {
+    "tool": "encode_build_code",
+    "args": {
+      "build_name": "weapon-set-2.xml"
+    },
+    "fixture": "builds/weapon-set-2.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Import code for weapon-set-2.xml (2437 bytes): eNrNVt9vIjcQfoa_wrLUp0sLyxElPe1yIkBQJMhRNtc8VsPuANZ5bWrPQtDp_vfK9i6BkMupfWj7Nh6Pv_nm52788amQbIvGCq0SHv3S5gxVpnOhVgn__HD78zX_2GvGM6D1p-VNKaS76fSajdgfGNgMVT6QYO09FJjwe62Qs2wNBjJCM8Etyn5JeqpzTPgSpHXXz_aPgrI1Z9LZJbzb5qwAoVKdfUEaG11uEh5xRmBWSL_XPNt_RJxtBe4C6sN8NOKOU8uTctJAq6VYMchIbDEcUiSH1Ws26usUiYk8OBAkMeFDXEIpyRs14ju1KYkttJYIKuFkSuRMedqZVrkgodVIYbGfaWG1wpy3jh9WlqUlXUx1bjmzZHxi30VtRpoN8YnQCNo3313-5BS3wiCboxWWQGUY4OLWga2PMZyceEdY2CpGJ1cRMrvWu5SAhmK5RIMqQ1uzLy2m6Mg_Imy08i9CUbwrh1KlpNecg-P2gd1_mk_7k-ajoDUazNkjqLzpLX11P7Bu29N0qlOUzjnKwJQ5shu9-yHCeXWmIBT7Gn37URiNOJWamCAs7gKAE2eLz_NJwusKhpcsqmt28qTz5hOW7mBTF6eieka7c6DtrNnXzndo-7r8h6yDbJ10rwm90DpI6RchZd1j_lA3WR5GZYzFJMyu0qYAOYUnUZTF8f1vJUhB-4S3Q2tOcAXZfoyFPSwE37HlZqONe_Cw37iO7U8mnNmgsjf74Sytu_hEeStQ5gkf6GIhFObDWRp6uWb75oh7I4YKFhLzGl6oTJY53qnbUsojtxIWLtCwovrPKfHwL3QDkJmt902jEY-xYJkuVUhecDiWegEyquGPlZ1T5YHaKlR6igQ5EITatVwuWt7tGIuRtW7khwaEOizWqB3aId1glvDKhFU2fx4XyKE4F8cwMwl7NJxtwQhQ9PK6bsZA4W8ltqr_P8oss1LTy_7-19M9Eas1KaFWfWP07jsJPxixyurVlJ9CvZL0F77O0l6J9WCH4XXig0Gsh9gTqr6D7nD8DXdO2tX3uVpCQVaERoGsdAVYQrMfLZeYkfWrRuduZLtX73-9iK6vu5cXnfdXUfvistvtXnFm_dYDs--f-lJCvrLdySAefesveRXbBrP_Hevn5f4267jlatBrxq2zf6m_AO9wDRY="
+  },
+  "normalized": [
+    "pob-table-order"
+  ],
+  "pin": "v0.23.1"
+}

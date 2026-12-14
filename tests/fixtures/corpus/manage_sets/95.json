@@ -1,0 +1,16 @@
+{
+  "call": {
+    "tool": "manage_sets",
+    "args": {
+      "set_type": "item",
+      "action": "list"
+    },
+    "fixture": "builds/weapon-set-2.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Item sets (2; active: 1):\n1. \"Main {1}\" [active] | second weapon set: no\n2. \"Swap {2}\" | second weapon set: yes"
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

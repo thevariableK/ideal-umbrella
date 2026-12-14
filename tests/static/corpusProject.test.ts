@@ -110,9 +110,9 @@ describe('AC-W165: the committed corpus holds the call set', () => {
   });
 
   it('the same read tools over every fixture build, node power with its time apart, the trade queries with their requests, and both saves', () => {
-    // Fixture builds added after the capture: the corpus diff shows their entries as new, and M-31's re-capture (WU-179)
-    // takes them; then this list empties (the check below fails while it names a captured build).
-    const NOT_YET_CAPTURED = ['weapon-set-2.xml'];
+    // Fixture builds added after the last capture: the corpus diff shows their entries as new until a re-capture takes
+    // them (M-31's, WU-179, took weapon-set-2.xml); the check below fails while this list names a captured build.
+    const NOT_YET_CAPTURED: string[] = [];
     const builds = fs.readdirSync(path.join(REPO, 'tests', 'fixtures', 'builds')).filter((f) => f.endsWith('.xml') && !NOT_YET_CAPTURED.includes(f)).sort();
     const toolsOn = (b: string) => [...new Set(calls.filter((c) => c.fixture === `builds/${b}`).map((c) => c.tool))].sort();
     for (const b of NOT_YET_CAPTURED) expect({ b, captured: toolsOn(b) }).toEqual({ b, captured: [] });
@@ -155,6 +155,7 @@ describe('AC-W165: the committed corpus holds the call set', () => {
       ['compile_plan', 'plans/tree-0_4/plan.json'],
       ['compile_plan', 'plans/tree-unserved/plan.json'],
       ['plan_from_build', 'builds/tree-0_4.xml', { tree: 'newest' }],
+      ['plan_from_build', 'builds/tree-0_4.xml', { tree: 'keep' }],
       ['search_tree_nodes', 'TreeData/0_5', { ascendancy: 'Ritualist' }],
       ['find_path_to_node', 'builds/grenadator.xml', { target_node_id: 30233 }],
       ['analyze_build', 'builds/no-tree-version.xml'],

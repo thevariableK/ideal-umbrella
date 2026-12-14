@@ -1,0 +1,175 @@
+{
+  "call": {
+    "tool": "plan_from_build",
+    "args": {
+      "run_folder": "compile/2026-12-01-1",
+      "tree": "keep"
+    },
+    "fixture": "builds/tree-0_4.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "Read tree-0_4.xml (Default) into compile/2026-12-01-1/plan.json: stage f, level 20, 1 item (1 owned), 1 group.\nQuestions:\n- main_group: plan group 1, the file's group 1; PoB's choice, possibly its guess (1 Essence Drain)",
+    "files": {
+      "plan.json": {
+        "schemaVersion": 11,
+        "roll": {
+          "className": "Witch",
+          "ascendancy": "None",
+          "skill": "Essence Drain"
+        },
+        "versions": {
+          "pobTag": "v0.23.1",
+          "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+          "treeVersion": "0_4",
+          "enginePatch": "0.5.4",
+          "externalPatch": "0.5.5"
+        },
+        "league": null,
+        "stages": [
+          {
+            "id": "f",
+            "loadoutName": "Default (L20) {f}",
+            "level": 20,
+            "progress": "endgame",
+            "source": {
+              "kind": "builds-folder",
+              "name": "tree-0_4.xml",
+              "sha1": "0f827bb50a01b837c418b287c0e449fcf0871753",
+              "loadout": "Default"
+            },
+            "tree": {
+              "nodes": [
+                4739,
+                22419,
+                18407,
+                47555,
+                53697,
+                3041,
+                19240,
+                46358,
+                5101
+              ],
+              "ascendancyNodes": [],
+              "weaponSetNodes": {
+                "set1": [],
+                "set2": []
+              },
+              "attributeChoices": []
+            },
+            "items": {
+              "slots": [
+                {
+                  "slot": "Weapon 1",
+                  "text": "Rarity: NORMAL\nWithered Wand\nItem Level: 20",
+                  "owned": true
+                }
+              ],
+              "treeJewels": [],
+              "toggles": [],
+              "useSecondWeaponSet": false
+            },
+            "skills": {
+              "groups": [
+                {
+                  "enabled": true,
+                  "role": "single_target",
+                  "gems": [
+                    {
+                      "name": "Essence Drain",
+                      "level": 6,
+                      "quality": 0,
+                      "enabled": true
+                    }
+                  ],
+                  "owned": true
+                }
+              ],
+              "main": {
+                "group": 1,
+                "activeSkill": 1
+              },
+              "rolledGroup": 1
+            },
+            "config": {
+              "earned": [],
+              "scenario": [
+                {
+                  "option": "enemyIsBoss",
+                  "value": "Pinnacle",
+                  "source": {
+                    "file": "source.xml",
+                    "key": "enemyIsBoss"
+                  },
+                  "tag": {
+                    "kind": "judgment",
+                    "ref": "PoB's default: the file doesn't set enemyIsBoss",
+                    "confidence": "M"
+                  }
+                }
+              ],
+              "file": {}
+            },
+            "claims": []
+          }
+        ],
+        "ledger": [],
+        "prices": []
+      },
+      "read.json": {
+        "source": {
+          "kind": "builds-folder",
+          "name": "tree-0_4.xml",
+          "sha1": "0f827bb50a01b837c418b287c0e449fcf0871753",
+          "copy": "source.xml"
+        },
+        "treeVersion": "0_4",
+        "loadouts": [
+          "Default"
+        ],
+        "loadout": "Default",
+        "groups": [
+          {
+            "plan": 1,
+            "file": 1
+          }
+        ],
+        "left": [],
+        "dropped": [],
+        "levels": [],
+        "questions": [
+          {
+            "field": "main_group",
+            "planValue": 1,
+            "fileValue": 1,
+            "note": "PoB's choice, possibly its guess",
+            "groups": [
+              "1 Essence Drain"
+            ]
+          }
+        ],
+        "notRead": [
+          "notes",
+          "playerStats",
+          "characterHash",
+          "tradeWeights",
+          "timelessData",
+          "party"
+        ],
+        "partyFilled": false,
+        "grantedQuality": [],
+        "legacy": [],
+        "doubleDefined": [],
+        "corruptLevels": [],
+        "unconfirmed": [
+          "main_group"
+        ],
+        "answers": {
+          "tree": "keep"
+        }
+      }
+    }
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}

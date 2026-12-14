@@ -1,0 +1,13 @@
+{
+  "call": {
+    "tool": "validate_build",
+    "args": {},
+    "fixture": "builds/weapon-set-2.xml"
+  },
+  "reply": {
+    "isError": false,
+    "text": "=== Build Validation: weapon-set-2.xml (level 40) ===\n\nIssues (9 judged, 18 fact(s)):\n  ⚠ You do not meet the Intelligence requirement of Essence Drain\n  ⚠ Fire resistance is 120% below its maximum (PoB's MissingFireResist).\n  ⚠ Cold resistance is 125% below its maximum (PoB's MissingColdResist).\n  ⚠ Lightning resistance is 125% below its maximum (PoB's MissingLightningResist).\n  ⚠ Chaos resistance is 75% below its maximum (PoB's MissingChaosResist).\n  ⚠ Physical max hit taken (557) is below the configured enemy's Physical hit (979.5).\n  ⚠ Fire max hit taken (384) is below the configured enemy's Fire hit (979.5).\n  ⚠ Cold max hit taken (371) is below the configured enemy's Cold hit (979.5).\n  ⚠ Lightning max hit taken (371) is below the configured enemy's Lightning hit (979.5).\n  ℹ Weapon 2: empty.\n  ℹ Helmet: empty.\n  ℹ Body Armour: empty.\n  ℹ Gloves: empty.\n  ℹ Boots: empty.\n  ℹ Amulet: empty.\n  ℹ Ring 1: empty.\n  ℹ Ring 2: empty.\n  ℹ Belt: empty.\n  ℹ Charm 1: empty.\n  ℹ Charm 2: empty.\n  ℹ Charm 3: empty.\n  ℹ Flask 1: empty.\n  ℹ Flask 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty.\n\nValues (PoB2):\nEffective Hit Pool (TotalEHP): 413\nLife: 557 (unreserved 557) | Energy Shield: 0 | Ward: 0\nMana: 231 (unreserved 231) | Spirit: 100 (unreserved 100)\nResistances:\n  Fire: -45% (missing to its maximum: 120%)\n  Cold: -50% (missing to its maximum: 125%)\n  Lightning: -50% (missing to its maximum: 125%)\n  Chaos: 0% (missing to its maximum: 75%)\nMax hit taken vs the configured enemy's hit:\n  Physical: 557 vs 979.5\n  Fire: 384 vs 979.5\n  Cold: 371 vs 979.5\n  Lightning: 371 vs 979.5\n  Chaos: 557 vs 391.8\n\nJudgments are PoB2's own: its warning lines, what its data says the game won't allow (a passive whose unlock constraint is unmet), resistances below their maximum (Missing<Elem>Resist > 0), and each damage type's max hit taken below the configured enemy's hit of that type (engine comparisons). Facts are stated without judgment."
+  },
+  "normalized": [],
+  "pin": "v0.23.1"
+}
