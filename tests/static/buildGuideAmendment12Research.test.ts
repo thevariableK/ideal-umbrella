@@ -16,6 +16,7 @@
 import { describe, expect, it } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { citedIn } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const SKILL_DIR = path.join(REPO, 'skills', 'build-guide');
@@ -57,8 +58,8 @@ const Q22 = folded(between(rawSection(13), '- **22, ', '\n- **23, '));
 const Q22_OPEN = /for (briefs that leave the ascendancy open)/.exec(Q22)?.[1] ?? '';
 const Q22_PARTS = /: for each candidate ascendancy, (which notables feed the build's layers), (which only defend), (which are dead); when another feeds clearly more, compose a (split) or (successor) card\. (R1a-synthesize asks it in step 5)\./.exec(Q22);
 const Q19 = /Its text: "19\. (.*?)"\./.exec(section(13))?.[1] ?? '';
-/** §11 (D-456, D8): what R1b's checklist item 2 cites, and the 5-hit rule. */
-const D8 = /\*\*Ailment uptime from PoB's figures\*\* \(D8, R1b's checklist item 2[^)]*\): an earned ailment condition's uptime cites (PoB's per-hit chance or buildup) against the rung's enemy, read from the record's `outputs` where PoB computes it for the main skill \(`([^`]+)`, `(CalcOffence\.lua`:[\d–]+)\), else from `([a-z_]+)`; a `judgment` from the gem text only where neither shows it .*?more than (\d+) on the (Pinnacle boss) is a risk and starts the wall rule/.exec(section(11));
+/** §11 (D-456, D8): what R1b's checklist item 2 cites (PoB's code by anchor, D-532), and the 5-hit rule. */
+const D8 = /\*\*Ailment uptime from PoB's figures\*\* \(D8, R1b's checklist item 2[^)]*\): an earned ailment condition's uptime cites (PoB's per-hit chance or buildup) against the rung's enemy, read from the record's `outputs` where PoB computes it for the main skill \(`([^`]+)`, (`pob:Modules\/CalcOffence\.lua#[^`]+`)(?:\[:[\d-]+\])?\), else from `([a-z_]+)`; a `judgment` from the gem text only where neither shows it .*?more than (\d+) on the (Pinnacle boss) is a risk and starts the wall rule/.exec(section(11));
 
 describe('amendment 12 fixes the values these checks read', () => {
   it('reads the Defence line, the bases, the family rule, the Means form, the questions, question 19 and D8', () => {
@@ -91,8 +92,12 @@ describe('amendment 12 fixes the values these checks read', () => {
       Q22_OPEN: 'briefs that leave the ascendancy open',
       q22: ["which notables feed the build's layers", 'which only defend', 'which are dead', 'split', 'successor', 'R1a-synthesize asks it in step 5'],
       Q19: "Bosses. What does the build press on a boss? When the clear skill is capped by a limit or shaped for packs, name the boss button. (Spud's Warcryer: Hammer of the Gods on its own weapon set)",
-      d8: ["PoB's per-hit chance or buildup", '<Ailment>ChancePerHit', 'CalcOffence.lua`:4949–5061', 'lua_get_stats', '5', 'Pinnacle boss'],
+      d8: ["PoB's per-hit chance or buildup", '<Ailment>ChancePerHit', '`pob:Modules/CalcOffence.lua#"local chanceOnHit, chanceOnCrit"`', 'lua_get_stats', '5', 'Pinnacle boss'],
     });
+  });
+
+  it("D8's cite is PoB's per-hit chance: the code that sets each ailment's ChancePerHit", () => {
+    expect(citedIn(section(11), 'Modules/CalcOffence.lua', '"local chanceOnHit, chanceOnCrit"').body).toContain('ChancePerHit');
   });
 });
 

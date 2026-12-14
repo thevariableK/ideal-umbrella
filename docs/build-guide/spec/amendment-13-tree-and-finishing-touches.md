@@ -167,8 +167,8 @@ a stray file in the repository root; a stale session server sent three trade sea
 
 ## 3. What already fits
 
-- **PoB models Split Personality's start.** The jewel parses to `AlternateClassStart` (`Modules/ModParser.lua`:
-  2755–2756, `pob:Classes/Item.lua#"for _, className in ipairs("`[:2075-2077]), and PoB paths through that start while the jewel sits in an allocated
+- **PoB models Split Personality's start.** The jewel parses to `AlternateClassStart` (
+  `pob:Modules/ModParser.lua#"["can allocate passives"`[:2755-2756], `pob:Classes/Item.lua#"for _, className in ipairs("`[:2075-2077]), and PoB paths through that start while the jewel sits in an allocated
   socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1770-1777], `pob:Classes/PassiveSpec.lua#"for _, node in pairs(alternateClassStartNodes"`[:1989-1991]). Only our checks refuse it (§4).
 - **The needs rule exists:** a node that feeds only another damage group is a need (`D1-build.md`:316–317); §8
   makes the list complete enough for a rebuild-first search.
@@ -762,8 +762,8 @@ Amends D-367, D-392, D-432, D-442's display rows, `run-log.mjs`, `checkpoints.md
 
 - **`docs/build-guide/pob-gaps.md`** gains, in a new section "Found in amendment 13 (2026-10-30)": PG-101, Bloodhound's
   Mark's Heavy Stun build-up from Blood Loss isn't modelled (gap, confirmed in code: `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:496-620], whose
-  stat map at `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer.statSets.1.statMap`[:556-560] holds only the explosion threshold; the build-up stat at `pob:Data/Skills/act_dex.lua#"{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", 300"`[:570]); PG-102, timeless jewels' seeds aren't read (gap, confirmed in code: `PassiveSpec.lua`:
-  1528–1571, "FIXME - continue implementing", the lookup commented out). Each in the file's skeleton.
+  stat map at `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer.statSets.1.statMap`[:556-560] holds only the explosion threshold; the build-up stat at `pob:Data/Skills/act_dex.lua#"{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", 300"`[:570]); PG-102, timeless jewels' seeds aren't read (gap, confirmed in code: 
+  `pob:Classes/PassiveSpec.lua#"-- If node is conquered"`[:1528-1571], "FIXME - continue implementing", the lookup commented out). Each in the file's skeleton.
 - **At integration** the coordinator writes V1's new rows (`tree-shape`'s `alternate-class-start` rule, `corruption`)
   into `02-plan-compiler.md`, HG-27 to HG-31 into the spine's §6.3 (written with this amendment, HG-31 resolved at
   approval), the HG-12 grant (written at approval), C-53's cap, the spine's C-4 and NFR-21 for `compile_stage` (§15), and C-14's "search link last"

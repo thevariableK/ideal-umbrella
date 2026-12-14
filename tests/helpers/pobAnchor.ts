@@ -7,6 +7,7 @@
  * An anchor that doesn't resolve, or resolves twice, throws, naming it.
  */
 import { spawnSync } from 'child_process';
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
@@ -72,6 +73,57 @@ export function pobCites(text: string): PobCite[] {
   const out: PobCite[] = [];
   for (const m of text.matchAll(/`pob:([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)#([^`]+)`(?:\[:(\d+)(?:-(\d+))?\])?/g)) {
     out.push({ file: m[1], anchor: m[2], from: m[3] ? Number(m[3]) : null, to: m[4] ? Number(m[4]) : m[3] ? Number(m[3]) : null });
+  }
+  return out;
+}
+
+/** A PoB file of the pin, as lines (line n is `[n - 1]`), CRLF read as LF. */
+const linesCache = new Map<string, string[]>();
+export function pobLines(file: string, src: string = POB_SRC): string[] {
+  const k = `${src}\u0000${file}`;
+  if (!linesCache.has(k)) linesCache.set(k, fs.readFileSync(path.join(src, file), 'utf8').split(/\r?\n/));
+  return linesCache.get(k)!;
+}
+
+/** A cite found in a text and resolved: the anchor, its rendered lines, and the PoB lines it cites. */
+export interface PobCited extends PobAnchor {
+  /** The rendered lines, `[:from-to]` (null when the cite renders none). */
+  from: number | null;
+  to: number | null;
+  /** The cited lines: from the anchor's line, as many as the rendered range holds; unrendered, the anchor's span. */
+  lines: string[];
+  /** `lines` joined with newlines. */
+  body: string;
+}
+
+/**
+ * The cite of `pob:<file>#<anchor>` in a text, resolved in the pin: a test checks what a doc says of PoB's code by the
+ * anchor the doc cites, never by a line number. Throws when the text doesn't cite it. All the text's cites resolve in
+ * one batch, the first time.
+ */
+export function citedIn(text: string, file: string, anchor: string, src: string = POB_SRC): PobCited {
+  const cites = pobCites(text);
+  const cite = cites.find((c) => c.file === file && c.anchor === anchor);
+  if (!cite) throw new Error(`the text doesn't cite pob:${file}#${anchor}`);
+  pobAnchors(cites.map((c) => [c.file, c.anchor] as [string, string]), src);
+  const a = pobAnchor(file, anchor, src);
+  const last = cite.from !== null ? a.line + (cite.to! - cite.from) : a.end;
+  const lines = pobLines(file, src).slice(a.line - 1, last);
+  return { ...a, from: cite.from, to: cite.to, lines, body: lines.join('\n') };
+}
+
+/**
+ * A file's text with WU-174's anchors put back as the `file:line` cites it had before (`tests/fixtures/pob-anchors/
+ * rewritten.json`), for a test that pins the file's earlier text by its hash. Each rewritten line must be there once.
+ */
+export function beforeAnchors(rel: string, text: string): string {
+  const pairs = (JSON.parse(fs.readFileSync(path.join(REPO, 'tests', 'fixtures', 'pob-anchors', 'rewritten.json'), 'utf8')) as { files: Record<string, Array<[string, string]>> }).files[rel];
+  if (!pairs) throw new Error(`beforeAnchors: ${rel} is not in rewritten.json`);
+  let out = text;
+  for (const [now, before] of pairs) {
+    const at = out.indexOf(now);
+    if (at < 0 || out.indexOf(now, at + 1) >= 0) throw new Error(`beforeAnchors: ${rel} holds ${at < 0 ? 'no' : 'more than one'} line ${JSON.stringify(now)}`);
+    out = out.slice(0, at) + before + out.slice(at + now.length);
   }
   return out;
 }

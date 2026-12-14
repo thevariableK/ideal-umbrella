@@ -16,6 +16,7 @@ import fs from 'fs';
 import path from 'path';
 import { describe, expect, it } from '@jest/globals';
 import { getBuildGoalsToolSchemas } from '../../src/server/toolSchemas';
+import { citedIn } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(REPO, ...p), 'utf8');
@@ -47,8 +48,11 @@ describe("AC-W87: plan-reference.md states the base-implicit rule (D-435)", () =
   it('a text with no Implicits: line gets its base implicits, as PoB fills a base, at its default roll', () => {
     expect(ref).toContain("### A base's implicits (D-435)");
     expect(ref).toContain("**An item whose text has no `Implicits:` line gets its base's implicits:**");
-    expect(ref).toContain("as PoB's own rare list and crafting window fill a base's (`Modules/Main.lua:170-176`)");
-    expect(ref).toContain("a range at PoB's default roll, its middle (0.5, `Modules/Main.lua:105`)");
+    // The cites are anchors (D-532): the lines that fill a base's implicits, and the default roll's 0.5.
+    expect(ref).toContain("as PoB's own rare list and crafting window fill a base's (`pob:Modules/Main.lua#\"if newItem.base.implicit\"`[:170-176])");
+    expect(citedIn(ref, 'Modules/Main.lua', '"if newItem.base.implicit"').body).toContain('t_insert(newItem.implicitModLines');
+    expect(ref).toContain("a range at PoB's default roll, its middle (0.5, `pob:Modules/Main.lua#\"self.decimalSeparator = \".\"\"`[:104-105])");
+    expect(citedIn(ref, 'Modules/Main.lua', '"self.decimalSeparator = ".""').body).toContain('self.defaultItemAffixQuality = 0.5');
   });
 
   it('Implicits: 0 and a unique are kept as written; a variant base is not filled and V1 reports implicit-variant', () => {

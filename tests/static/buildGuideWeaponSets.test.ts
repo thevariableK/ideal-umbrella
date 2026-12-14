@@ -19,6 +19,7 @@
 import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { citedIn } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const SKILL_DIR = path.join(REPO, 'skills', 'build-guide');
@@ -126,14 +127,12 @@ describe('AC-W80 (WU-101): the skill text for weapon sets (D-426) and PG-71', ()
     expect(at).toBeGreaterThan(0);
     const entry = folded(gaps.slice(at, gaps.indexOf('\n- **', at + 1)));
     expect(entry).toMatch(/PG-71, socketed supports are counted across both weapon sets\.\*\* bug/);
-    expect(entry).toContain('`Modules/CalcSetup.lua:2101-2105`');
     expect(entry).toMatch(/Gem Studded/);
     expect(entry).toMatch(/2026-10-19/);
     expect(entry).toMatch(/only the active weapon set's socketed supports/);
     // The cited lines are PoB's own comment at the pin.
-    const calcSetup = read(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Modules', 'CalcSetup.lua')).split('\n');
-    if (calcSetup.length > 1) {
-      expect(calcSetup.slice(2100, 2105).join('\n')).toMatch(/it ends up counting all support gems when it should only take into account the active weapon set/);
-    }
+    const comment = citedIn(entry, 'Modules/CalcSetup.lua', '"-- This needs to be done"');
+    expect(comment.lines).toHaveLength(5);
+    expect(comment.body).toMatch(/it ends up counting all support gems when it should only take into account the active weapon set/);
   });
 });

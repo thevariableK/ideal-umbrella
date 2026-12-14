@@ -20,6 +20,7 @@ import { describe, it, expect } from '@jest/globals';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { beforeAnchors } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const read = (...rel: string[]) => fs.readFileSync(path.join(REPO, ...rel), 'utf8');
@@ -209,8 +210,9 @@ describe('AC-W155 (WU-163, D-520): pricing.md moved to the pricing piece', () =>
   });
 
   it('its text is unchanged but for paths: the sha1 at the base, 99c8905, once each path to it is put back', () => {
-    // The project's rename from pob2 to ideal-umbrella changed names only (and "a" to "an" before one): put them back.
-    const text = read('skills', 'pricing', 'references', 'pricing.md')
+    // The project's rename from pob2 to ideal-umbrella changed names only (and "a" to "an" before one): put them back,
+    // and WU-174's anchors (D-532) as the line cites they were.
+    const text = beforeAnchors('skills/pricing/references/pricing.md', read('skills', 'pricing', 'references', 'pricing.md'))
       .split('skills/pricing/references/pricing.md')
       .join(OLD.join('/'))
       .replace(/\b([aA])n ideal-umbrella/g, '$1 pob2')

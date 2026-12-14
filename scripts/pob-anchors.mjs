@@ -40,19 +40,25 @@
 // cite of PoB left) and `history` (stamped with the pin they read, and no longer checked). A history file carries the
 // stamp in its first five lines: `Read at PoB2 <tag> (<commit>); its PoB citations are not maintained.`, inside a
 // comment in a code file. Any other file that cites PoB (an anchor or a `file:line` cite) must carry the stamp; no file
-// may be on both lists. `outside` names what isn't scanned at all, each with its reason.
+// may be on both lists. `outside` names what isn't scanned at all, each with its reason; `examples` names a `file:line`
+// text a maintained file shows as an example of a run's own cite form (not a cite of ours), by path and text.
+// A code file (.lua, .ts, .mjs, .cjs, .js) is read in its comments only: a string literal is output, not a cite.
+// Two `file:line` forms stay: a whole `"ref": "<file>:<lines>"`, a C-30 `pob-data` tag's value that the tools copy
+// as it stands, and a listed example.
 //
 // Usage:
 //   node scripts/pob-anchors.mjs check  [--src <dir>] [--repo <dir>] [--json] [file…]
 //   node scripts/pob-anchors.mjs render [--src <dir>] [--repo <dir>] [--write] [file…]
 //   node scripts/pob-anchors.mjs resolve [--src <dir>] [--json] <file#anchor>…
+//   node scripts/pob-anchors.mjs lines  [--src <dir>] [--repo <dir>] [--json] [file…]
 //   --src  PoB's src/ (default <repo>/vendor/PathOfBuilding-PoE2/src); --repo the repository root (default this one).
 //   With files (repository-relative or absolute), `check` and `render` read only those, as maintained files; without,
 //   `check` reads the lists and the whole repository and `render` the maintained files.
-//   `examples` in the lists names a `file:line` text a maintained file shows as an example of a run's own cite form
-//   (not a cite of ours), by path and text.
 //   `render` without --write prints each rendered line it would change; with --write it rewrites them.
 //   `resolve` prints each anchor's line, span and text (the tests' helper, tests/helpers/pobAnchor.ts, calls it).
+//   `lines` lists each place a test (tests/**/*.ts, fixtures aside) indexes a PoB file by a literal line number
+//   (AC-W173): a `file:line` cite in its code, a call given a PoB file and a number, a literal index or slice on a
+//   line that reads the pin (testLines states the rules).
 // Exit codes: 0 all good; 1 a problem, each named with its file and position; 2 usage, or a list that can't be read.
 // `check` runs in the static tests (tests/static/pobAnchors.test.ts); `render --write` then `check` at each upgrade.
 
@@ -466,7 +472,7 @@ export function pobPathOf(token, pob) {
 export function legacyCites(text, pob) {
   const out = [];
   const starts = lineStarts(text);
-  const re = new RegExp(String.raw`(${FILE_TOKEN})(\x60?:${LINES})?|(\n[ \t]*(?:--|//|#|\*)?[ \t]*\n)|(?<=[\s(,;\x60])\x60?:(${LINES})\b|\b(?:WL|worklog|WU-\d+|HEAD|line|[A-Za-z]+\.[a-z]+\x60?):\d+`, 'g');
+  const re = new RegExp(String.raw`(${FILE_TOKEN})(\x60?:(?:[ \t]*\n[ \t]*(?:--|\/\/|#|\*)?[ \t]*)?${LINES}(?![\d%]))?|(\n[ \t]*(?:--|//|#|\*)?[ \t]*\n)|(?<=[\s(,;\x60])\x60?:(${LINES})\b|\b(?:WL|worklog|WU-\d+|HEAD|line|[A-Za-z]+\.[a-z]+\x60?):\d+`, 'g');
   let context = null;
   for (const m of text.matchAll(re)) {
     if (m[3] !== undefined) { context = null; continue; }
@@ -682,13 +688,13 @@ function checkText(rel, whole, resolver, pob, examples = []) {
   }
   const lines = text.split('\n');
   for (const c of legacyCites(text, pob)) {
-    // A `pob-data` source's `ref` in data/ is a C-30 tag's value, which the tools copy into plans and records as it
-    // stands: a whole `"ref": "<file>:<lines>"` stays a line cite (its file and lines are checked by
+    // A `pob-data` source's `ref` is a C-30 tag's value, which the tools copy into plans and records as it stands: a
+    // whole `"ref": "<file>:<lines>"` (in data/, or a plan shown in a doc) stays a line cite (data/'s are checked by
     // tests/static/referenceData.test.ts), so changing its form would change the tools' output.
     // A listed example (the form a run's output cites PoB in, shown to an agent) is not a cite of ours.
     // The lists file names each example too.
     if (examples.some((e) => (e.path === rel || rel === LISTS_FILE) && e.text === c.raw)) continue;
-    if (json && rel.startsWith('data/') && new RegExp(`"ref":\\s*"${c.raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(lines[c.line - 1])) continue;
+    if (new RegExp(`"ref":\\s*"${c.raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(lines[c.line - 1])) continue;
     problems.push({ file: rel, line: c.line, col: c.col, cite: c.raw, problem: `cites ${c.file} by line number, not by anchor` });
   }
   return problems;
@@ -786,10 +792,75 @@ export function render({ repo = SCRIPT_REPO, src, files, write = false } = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// AC-W173: no test indexes a PoB file by a literal line number
+// ---------------------------------------------------------------------------------------------------------------
+
+/** A code file's text with its comments blanked (the complement of citableText; newlines and spacing kept). */
+export function codeText(rel, text) {
+  const cited = citableText(rel, text);
+  let out = '';
+  for (let k = 0; k < text.length; k++) out += cited[k] === text[k] && !/\s/.test(text[k]) ? ' ' : text[k];
+  return out;
+}
+
+/** The ways a test may index PoB by a literal line number, each a rule `lines` names. */
+const PIN_READ = /\b(?:POB_SRC|PIN_SRC|PathOfBuilding-PoE2|pobLines\(|pinLines\(|pin\()/;
+
+/**
+ * A test file's literal line indexes into the pin's PoB files: [{line, col, rule, text}]. In its code (comments aside):
+ * - `cite`: a `file:line` cite of a PoB file in a string, template or regex (a C-30 `ref` value aside, a plan's data);
+ * - `call`: a call whose arguments are a PoB file's path, then a number (`lines('Modules/X.lua', 120)`);
+ * - `index`: on a line that reads the pin (`POB_SRC`, `PIN_SRC`, `PathOfBuilding-PoE2`, `pin(`, `pinLines(`,
+ *   `pobLines(`) or names a PoB file, a literal index after a call (`…)[569]`) or a slice from a literal line
+ *   (`.slice(317`); on any line, a slice from a literal of three digits or more (`.slice(2100`), the pin read earlier.
+ */
+export function testLines(rel, text, pob, examples = []) {
+  const code = codeText(rel, text);
+  const starts = lineStarts(code);
+  const out = [];
+  const at = (index, rule, raw) => {
+    const line = lineOf(starts, index);
+    out.push({ file: rel, line, col: index - starts[line - 1] + 1, rule, text: raw });
+  };
+  for (const c of legacyCites(code, pob)) {
+    if (c.bare || examples.some((e) => e.text === c.raw)) continue;
+    const lineText = code.slice(starts[c.line - 1], starts[c.line] ?? code.length);
+    if (new RegExp(`\\bref"?\\s*:\\s*['"\x60]${c.raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\x60]`).test(lineText)) continue;
+    at(c.index, 'cite', c.raw);
+  }
+  for (const m of code.matchAll(/(['"\x60])([A-Za-z0-9_./-]+\.lua)\1\s*,\s*\d+/g)) {
+    if (pobPathOf(m[2], pob)) at(m.index, 'call', m[0]);
+  }
+  const lines = code.split('\n');
+  lines.forEach((l, i) => {
+    const namesPob = PIN_READ.test(l) || [...l.matchAll(/['"\x60]([A-Za-z0-9_./-]+\.lua)['"\x60]/g)].some((m) => pobPathOf(m[1], pob));
+    // A slice from a line number of three digits or more reads a long file by number, wherever the file was read.
+    for (const m of l.matchAll(namesPob ? /\)\s*\[\s*\d+\s*\]|\.slice\(\s*\d{2,}/g : /\.slice\(\s*\d{3,}/g)) at(starts[i] + m.index, 'index', m[0]);
+  });
+  return out.sort((a, b) => a.line - b.line || a.col - b.col);
+}
+
+/**
+ * The tests (tests/**\/*.ts, tests/fixtures/ aside) that index PoB by a literal line, or the files given. The lists'
+ * `linesOutside` names the tests whose numbers index something else (each with its reason), and a listed example's
+ * text is the example, quoted.
+ */
+export function lines({ repo = SCRIPT_REPO, src, files = [] } = {}) {
+  const pob = pobFiles(src ?? defaultSrc(repo));
+  const raw = fs.existsSync(path.join(repo, LISTS_FILE)) ? JSON.parse(fs.readFileSync(path.join(repo, LISTS_FILE), 'utf8')) : {};
+  const outside = new Set((raw.linesOutside ?? []).map((e) => e.path));
+  const examples = raw.examples ?? [];
+  const targets = files.length
+    ? files.map((f) => (path.isAbsolute(f) ? path.relative(repo, f) : f).split(path.sep).join('/'))
+    : repoFiles(repo).filter((f) => f.startsWith('tests/') && !f.startsWith('tests/fixtures/') && f.endsWith('.ts') && !outside.has(f));
+  return targets.flatMap((rel) => testLines(rel, fs.readFileSync(path.join(repo, rel), 'utf8'), pob, examples));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // The command line
 // ---------------------------------------------------------------------------------------------------------------
 
-const USAGE = 'usage: node scripts/pob-anchors.mjs check|render|resolve [--src <dir>] [--repo <dir>] [--json] [--write] [file… | file#anchor…]';
+const USAGE = 'usage: node scripts/pob-anchors.mjs check|render|resolve|lines [--src <dir>] [--repo <dir>] [--json] [--write] [file… | file#anchor…]';
 
 function main(argv) {
   const [cmd, ...rest] = argv;
@@ -825,6 +896,15 @@ function main(argv) {
         process.stdout.write(`[pob-anchors] ${changes.length} rendered lines ${write ? 'rewritten' : 'to rewrite (--write rewrites them)'}\n`);
       }
       return 0;
+    }
+    if (cmd === 'lines') {
+      const found = lines({ ...opts, files: args });
+      if (json) process.stdout.write(`${JSON.stringify(found, null, 2)}\n`);
+      else {
+        for (const f of found) process.stdout.write(`${f.file}:${f.line}:${f.col}: ${f.rule}: ${f.text}\n`);
+        process.stdout.write(`[pob-anchors] ${found.length} literal line indexes into PoB in the tests${found.length ? '' : ': ok'}\n`);
+      }
+      return found.length ? 1 : 0;
     }
     if (cmd === 'resolve') {
       const resolver = makeResolver(opts.src ?? defaultSrc(opts.repo));

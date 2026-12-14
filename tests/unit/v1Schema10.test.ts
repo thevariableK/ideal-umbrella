@@ -98,7 +98,7 @@ describe('WU-137: V1 affix-cap (D-485)', () => {
     expect(found[0].message).toContain('each writing a line the item lacks');
   });
 
-  it("a group whose tiers word its line two ways (AdditionalAmmo, Data/ModItem.lua:1242-1243) isn't a hybrid: \"Loads 2 additional bolts\" passes on b", () => {
+  it("a group whose tiers word its line two ways (AdditionalAmmo1 and AdditionalAmmo2 in Data/ModItem.lua) isn't a hybrid: \"Loads 2 additional bolts\" passes on b", () => {
     // compile_stage lists, under the line, the group's tiers that write it: tier 2 ("Loads 2 additional bolts", level 82);
     // tier 1 words it "Loads an additional bolt", a line the item doesn't need.
     const ammo = { key: 'Suffix:AdditionalAmmo', type: 'Suffix' as const, group: 'AdditionalAmmo', tiers: [{ level: 82, max: [2], writes: ['Loads # additional bolts'] }] };

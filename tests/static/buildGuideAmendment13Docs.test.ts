@@ -1,8 +1,8 @@
 /**
  * AC-W105 (WU-134, amendment 13 §17 D-476 and §15's M-25 leftovers; static): the PoB gaps and the fold's leftovers.
  * - `docs/build-guide/pob-gaps.md` has §17's section ("Found in amendment 13 (2026-10-30)") holding PG-101 and PG-102 in
- *   order, each titled as §17 names it, with §17's kind and status and a Where that cites §17's lines; every PoB
- *   `file:line` the section cites is in the pin and says what the entry says it does.
+ *   order, each titled as §17 names it, with §17's kind and status and a Where that cites §17's lines; every PoB anchor
+ *   the section cites (`pob:<file>#<anchor>`, D-532) resolves in the pin, and its lines say what the entry says they do.
  * - Stabilization's `03-trade.md` gives 61 s, the first whole second over the 60 s wait caps (D-461), in AC-T6's and
  *   AC-T34 (a)'s refusal examples, as the unit tests that carry those ids do; the old 40 s is gone from both.
  * - Amendment 12's §19 lists `pob-api/API/Handlers.lua` under WU-117 (B8's `update_tree_delta` reply) and, under WU-120,
@@ -13,12 +13,12 @@ import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
 import { exportIt, exportPobData } from '../helpers/export';
+import { POB_SRC, citedIn, pobAnchor, pobAnchors, pobCites, pobLines } from '../helpers/pobAnchor';
 import { DEFAULT_MAX_WAIT_MS } from '../../src/trade/rateLimiter';
 import { SEARCH_MAX_WAIT_MS } from '../../src/trade/findUpgrades';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const SPEC_DIR = path.join(REPO, 'docs', 'build-guide', 'spec');
-const PIN_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 
 const read = (f: string) => fs.readFileSync(f, 'utf8');
 const folded = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
@@ -36,9 +36,6 @@ const sectionOf = (spec: string, n: number) => {
   return spec.slice(at, next > 0 ? next : undefined);
 };
 
-/** The pin's lines `from`–`to` (1-based), joined. */
-const pin = (rel: string) => read(path.join(PIN_SRC, rel)).split(/\r?\n/);
-const lines = (rel: string, from: number, to = from) => pin(rel).slice(from - 1, to).join('\n');
 const luaFiles = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = path.join(dir, d.name);
@@ -46,16 +43,12 @@ const luaFiles = (dir: string): string[] =>
   });
 /** Every Lua file of the pin, read once: its path under `src/` and its text. */
 let PIN_LUA: { f: string; text: string }[] | null = null;
-const pinLua = () => (PIN_LUA ??= luaFiles(PIN_SRC).map((f) => ({ f: path.relative(PIN_SRC, f).split(path.sep).join('/'), text: read(f) })));
-/** Every `file:line` or `file:from-to` (hyphen or en dash) in a text, a bare `:line` taking the last file named. */
-const citesIn = (text: string, re: RegExp) => {
-  const out: { cite: string; file: string; from: number; to: number }[] = [];
-  let last = '';
-  for (const m of text.matchAll(re)) {
-    last = m[1] ?? last;
-    out.push({ cite: m[0], file: last, from: Number(m[2]), to: Number(m[3] ?? m[2]) });
-  }
-  return out;
+const pinLua = () => (PIN_LUA ??= luaFiles(POB_SRC).map((f) => ({ f: path.relative(POB_SRC, f).split(path.sep).join('/'), text: read(f) })));
+/** A unique's text in a `Data/Uniques/` file, from its name's line (an anchor's) to the `]]` that closes it. */
+const uniqueFrom = (file: string, line: number) => {
+  const all = pobLines(file);
+  const close = all.findIndex((l, i) => i >= line && /^\]\]/.test(l));
+  return all.slice(line - 1, close);
 };
 
 describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17, D-476)', () => {
@@ -66,10 +59,12 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const next = GAPS.indexOf('\n## ', at + 1);
     return at < 0 ? '' : GAPS.slice(at, next > 0 ? next : undefined);
   })();
-  /** §17's entries: `PG-<n>, <name> (<kind>, <status>: `<file>`:<from>–<to> …)`. */
-  const named = [...S17.matchAll(/PG-(\d+), ([^(]+?) \(([a-z]+), ([^:]+): `([^`]+)`:\s*(\d+)–(\d+)[^)]*\)/g)].map((m) => ({
-    n: Number(m[1]), name: m[2], kind: m[3], status: m[4], file: m[5], from: Number(m[6]), to: Number(m[7]),
-  }));
+  /** §17's entries: `PG-<n>, <name> (<kind>, <status>: <cite> …)`, the cite an anchor's, ``pob:<file>#<anchor>`[:a-b]``. */
+  const named = [...S17.matchAll(/PG-(\d+), ([^(]+?) \(([a-z]+), ([^:]+): ([^)]*)\)/g)].map((m) => {
+    const cite = pobCites(m[5])[0];
+    expect({ n: Number(m[1]), anchored: cite !== undefined && m[5].startsWith('`pob:') }).toEqual({ n: Number(m[1]), anchored: true });
+    return { n: Number(m[1]), name: m[2], kind: m[3], status: m[4], file: cite.file, anchor: cite.anchor, from: cite.from!, to: cite.to! };
+  });
   const spec = (n: number) => named.find((e) => e.n === n)!;
 
   /** The entry `- **PG-<n>, …` up to the next entry or section, folded. */
@@ -85,9 +80,11 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const m = new RegExp(`- \\*\\*${name}:\\*\\* (.*?)(?= - \\*\\*[A-Z][a-z ]+:\\*\\*|$)`).exec(entry);
     return m ? m[1] : null;
   };
-  const GAP_CITE = /`((?:Modules|Data|Classes)\/[^`:]+\.lua)?:(\d+)(?:-(\d+))?`/g;
-  const cited = (n: number, cite: string) =>
-    expect({ n, cite, cited: entryOf(n).includes(`\`${cite}\``) }).toEqual({ n, cite, cited: true });
+  /** The entry's cite of `pob:<file>#<anchor>`, resolved (throws when the entry doesn't cite it). */
+  const cited = (n: number, file: string, anchor: string) => citedIn(entryOf(n), file, anchor);
+  /** A Where cite matches §17's: the same file and anchor, from §17's first line. */
+  const matches = (c: { file: string; anchor: string; from: number | null }, s: ReturnType<typeof spec>) =>
+    c.file === s.file && c.anchor === s.anchor && c.from === s.from;
 
   it(`has §17's section, "${SECTION_TITLE}", holding PG-101 and PG-102 in order`, () => {
     expect(SECTION_TITLE).toBe('Found in amendment 13 (2026-10-30)');
@@ -109,24 +106,29 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
   });
 
   it("cites §17's lines in each Where: Bloodhound's Mark from its first line, the conquered-node code as §17 gives it", () => {
-    const where101 = citesIn(field(entryOf(101), 'Where')!, GAP_CITE);
-    const skill = where101.find((c) => path.basename(c.file) === spec(101).file && c.from === spec(101).from)!;
+    const where101 = pobCites(field(entryOf(101), 'Where')!);
+    const skill = where101.find((c) => matches(c, spec(101)))!;
     expect(skill).toBeDefined();
     // The cite covers §17's range: the skill from its first line past its stat map.
     expect(skill.to).toBeGreaterThanOrEqual(spec(101).to);
-    const where102 = citesIn(field(entryOf(102), 'Where')!, GAP_CITE);
-    expect(where102.some((c) => path.basename(c.file) === spec(102).file && c.from === spec(102).from && c.to === spec(102).to)).toBe(true);
+    const where102 = pobCites(field(entryOf(102), 'Where')!);
+    expect(where102.some((c) => matches(c, spec(102)) && c.to === spec(102).to)).toBe(true);
   });
 
-  it('cites PoB only at files and lines the pin holds', () => {
+  it('cites PoB only by anchors the pin resolves, each rendered at the line it resolves to', () => {
     let count = 0;
     for (const n of [101, 102]) {
-      for (const c of citesIn(entryOf(n), GAP_CITE)) {
-        expect({ n, cite: c.cite, file: c.file !== '' }).toEqual({ n, cite: c.cite, file: true });
-        const total = pin(c.file).length;
-        expect({ n, cite: c.cite, inFile: c.from >= 1 && c.from <= c.to && c.to <= total }).toEqual({ n, cite: c.cite, inFile: true });
+      const entry = entryOf(n);
+      // No `file:line` cite of the old form is left beside the anchors.
+      expect({ n, legacy: /`[^`]*\.lua`?:\d+|`:\d+(?:-\d+)?`/.test(entry) }).toEqual({ n, legacy: false });
+      const cites = pobCites(entry);
+      const resolved = pobAnchors(cites.map((c) => [c.file, c.anchor] as [string, string]));
+      cites.forEach((c, i) => {
+        const cite = `pob:${c.file}#${c.anchor}`;
+        const total = pobLines(c.file).length;
+        expect({ n, cite, at: c.from === resolved[i].line && c.to! >= c.from! && c.to! <= total }).toEqual({ n, cite, at: true });
         count++;
-      }
+      });
     }
     expect(count).toBeGreaterThanOrEqual(12);
   });
@@ -136,45 +138,48 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const BUILD_UP = 'hunters_mark_%_of_phys_damage_over_time_as_build_up';
     const THRESHOLD = 'hunters_mark_%_of_max_threshold_to_trigger_explosion_on_death';
     // The skill: its first line is §17's, and the entry's range ends where it ends.
-    cited(101, `${ACT_DEX}:496-620`);
-    expect(lines(ACT_DEX, spec(101).from)).toBe('skills["BloodhoundsMarkPlayer"] = {');
-    expect(lines(ACT_DEX, 620)).toBe('}');
-    expect(lines(ACT_DEX, 621)).toMatch(/^skills\["BloodhoundsMarkExplosionPlayer"\] = \{$/);
+    const skill = cited(101, ACT_DEX, 'skills.BloodhoundsMarkPlayer');
+    expect(skill.from).toBe(spec(101).from);
+    expect(skill.lines[0]).toBe('skills["BloodhoundsMarkPlayer"] = {');
+    expect(skill.line + skill.lines.length - 1).toBe(skill.end);
+    expect(skill.lines[skill.lines.length - 1]).toBe('}');
+    expect(pobLines(ACT_DEX)[skill.end]).toMatch(/^skills\["BloodhoundsMarkExplosionPlayer"\] = \{$/);
     // §17: the lines it names map only the explosion threshold.
-    const head = pin(ACT_DEX).slice(spec(101).from - 1, spec(101).to);
+    const head = skill.lines;
     const mapAt = head.findIndex((l) => /^\s*statMap = \{$/.test(l));
     expect(mapAt).toBeGreaterThan(0);
     const mapEnd = head.findIndex((l, i) => i > mapAt && /^\t\t\t\},$/.test(l));
     const mapped = head.slice(mapAt, mapEnd + 1).flatMap((l) => [...l.matchAll(/^\s*\["([^"]+)"\] = \{$/g)].map((m) => m[1]));
     expect(mapped).toEqual([THRESHOLD]);
-    // The entry's `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer.statSets.1.statMap`[:556-560] is that stat map, and its mod is an `ExplosionThreshold` nothing reads.
-    cited(101, ':556-560');
-    expect(spec(101).from + mapAt).toBe(556);
-    expect(spec(101).from + mapEnd).toBe(560);
-    expect(lines(ACT_DEX, 558)).toContain('mod("ExplosionThreshold", "BASE"');
+    // The entry's stat map cite is that stat map, and its mod is an `ExplosionThreshold` nothing reads.
+    const statMap = cited(101, ACT_DEX, 'skills.BloodhoundsMarkPlayer.statSets.1.statMap');
+    expect(skill.line + mapAt).toBe(statMap.line);
+    expect(skill.line + mapEnd).toBe(statMap.end);
+    expect(statMap.lines).toHaveLength(mapEnd - mapAt + 1);
+    expect(statMap.body).toContain('mod("ExplosionThreshold", "BASE"');
     const holders = pinLua().filter(({ text }) => text.includes('ExplosionThreshold')).map(({ f }) => f);
     expect(holders).toEqual([ACT_DEX]);
     // The build-up stat: its description, its base and quality values.
     const DESC = 'Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua';
-    cited(101, `${DESC}:52`);
-    expect(lines(DESC, 52)).toBe('\t\t\t\ttext="Marked target receives Heavy Stun buildup equal to\\n{0}% of Blood Loss"');
-    expect(lines(DESC, 53, 56)).toContain(`[1]="${BUILD_UP}"`);
-    cited(101, `${ACT_DEX}:570`);
-    expect(lines(ACT_DEX, 570)).toBe(`\t\t\t\t{ "${BUILD_UP}", 300 },`);
-    cited(101, ':505');
-    expect(lines(ACT_DEX, 505)).toBe(`\t\t{ "${BUILD_UP}", 2.5, {  } },`);
+    const desc = cited(101, DESC, '3.1.1.text');
+    expect(desc.body).toBe('\t\t\t\ttext="Marked target receives Heavy Stun buildup equal to\\n{0}% of Blood Loss"');
+    // The description the text is in lists the stat as its first.
+    const stats = pobAnchor(DESC, `${desc.anchor.split('.')[0]}.stats`);
+    expect(stats.line).toBeGreaterThan(desc.line);
+    expect(pobLines(DESC).slice(stats.line - 1, stats.end).join('\n')).toContain(`[1]="${BUILD_UP}"`);
+    expect(cited(101, ACT_DEX, `"{ "${BUILD_UP}", 300"`).body).toBe(`\t\t\t\t{ "${BUILD_UP}", 300 },`);
+    expect(cited(101, ACT_DEX, `"{ "${BUILD_UP}", 2.5"`).body).toBe(`\t\t{ "${BUILD_UP}", 2.5, {  } },`);
     // No map for it anywhere PoB computes: the skill's stat map (above), SkillStatMap.lua or Modules/.
-    const readers = [...luaFiles(path.join(PIN_SRC, 'Modules')), path.join(PIN_SRC, 'Data', 'SkillStatMap.lua')]
+    const readers = [...luaFiles(path.join(POB_SRC, 'Modules')), path.join(POB_SRC, 'Data', 'SkillStatMap.lua')]
       .filter((f) => read(f).includes(BUILD_UP));
     expect(readers).toEqual([]);
     // PoB's Heavy Stun build-up: from the hit's damage, and only when the skill hits.
-    cited(101, 'Modules/CalcOffence.lua:5404-5422');
-    const stun = lines('Modules/CalcOffence.lua', 5404, 5422);
+    const stun = cited(101, 'Modules/CalcOffence.lua', '"for _, ailment in ipairs({"Freeze""').body;
     expect(stun).toContain('for _, ailment in ipairs({"Freeze", "Electrocute", "HeavyStun", "Pin"}) do');
     expect(stun).toContain('= calcMinMaxPoiseSourceDamage(ailment, data.buildupTypes[ailment].ScalesFrom)');
     expect(stun).toContain('if skillFlags.hit and not skillModList:Flag(cfg, "Cannot"..ailment) then');
     expect(stun).toContain('globalOutput[ailment .. "BuildupAvg"] = 0');
-    const source = read(path.join(PIN_SRC, 'Modules', 'CalcOffence.lua'));
+    const source = read(path.join(POB_SRC, 'Modules', 'CalcOffence.lua'));
     const fnAt = source.indexOf('local function calcMinMaxPoiseSourceDamage(');
     const fn = source.slice(fnAt, source.indexOf('return hitMin, hitMax, hitAvg, critMin, critMax, critAvg, poseDamageAvg', fnAt));
     expect(fn).toContain('output[damageType.."HitAverage"]');
@@ -183,8 +188,9 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
 
   it("PG-102: the seed is parsed but its lookup is commented out and never loaded; only keystones and Undying Hate's smalls change", () => {
     const SPEC_FILE = 'Classes/PassiveSpec.lua';
-    cited(102, `${SPEC_FILE}:${spec(102).from}-${spec(102).to}`);
-    const conquered = pin(SPEC_FILE).slice(spec(102).from - 1, spec(102).to);
+    const conqueredCite = cited(102, SPEC_FILE, '"-- If node is conquered"');
+    expect([conqueredCite.from, conqueredCite.to]).toEqual([spec(102).from, spec(102).to]);
+    const conquered = conqueredCite.lines;
     expect(conquered[0]).toContain('-- If node is conquered, replace it or add mods');
     expect(conquered.join('\n')).toContain('-- FIXME - continue implementing');
     expect(conquered.join('\n')).toContain('-- todo: update once we get seed data');
@@ -192,8 +198,7 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     expect(lookups.length).toBeGreaterThan(0);
     for (const l of lookups) expect(l.trim().startsWith('--')).toBe(true);
     // The seed and conqueror are parsed from the jewel's line.
-    cited(102, 'Modules/ModParser.lua:6182-6187');
-    const parse = lines('Modules/ModParser.lua', 6182, 6187);
+    const parse = cited(102, 'Modules/ModParser.lua', '"["remembrancing (%d+"').body;
     expect(parse).toContain('["remembrancing (%d+) songworthy deeds by the line of (.+)"]');
     expect(parse).toContain('["glorifying the defilement of (%d+) souls in tribute to (.+)"]');
     expect(parse.match(/key = "conqueredBy", value = \{ id = num, conqueror = conquerorList\[name:lower\(\)\] \}/g)).toHaveLength(2);
@@ -201,25 +206,30 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const lua = pinLua();
     expect(lua.filter(({ text }) => /data\.readLUT\s*=|function data\.readLUT/.test(text)).map(({ f }) => f)).toEqual([]);
     expect(lua.filter(({ text }) => text.includes('DataLegionLookUpTableHelper')).map(({ f }) => f)).toEqual([]);
-    expect(fs.readdirSync(path.join(PIN_SRC, 'Data', 'TimelessJewelData')).sort()).toEqual(['LegionPassives.lua', 'LegionTradeIds.lua', 'NodeIndexMapping.lua']);
+    expect(fs.readdirSync(path.join(POB_SRC, 'Data', 'TimelessJewelData')).sort()).toEqual(['LegionPassives.lua', 'LegionTradeIds.lua', 'NodeIndexMapping.lua']);
     // The pin's two timeless jewels.
-    cited(102, 'Data/Uniques/jewel.lua:98');
-    cited(102, ':113');
-    expect(lines('Data/Uniques/jewel.lua', 98, 99)).toBe('Heroic Tragedy\nTimeless Jewel');
-    expect(lines('Data/Uniques/jewel.lua', 113, 114)).toBe('Undying Hate\nTimeless Jewel');
+    const JEWEL = 'Data/Uniques/jewel.lua';
+    const heroic = uniqueFrom(JEWEL, cited(102, JEWEL, '"Heroic Tragedy"').line);
+    const undying = uniqueFrom(JEWEL, cited(102, JEWEL, '"Undying Hate"').line);
+    expect(heroic.slice(0, 2).join('\n')).toBe('Heroic Tragedy\nTimeless Jewel');
+    expect(undying.slice(0, 2).join('\n')).toBe('Undying Hate\nTimeless Jewel');
     // What does change: a keystone becomes the conqueror's; Undying Hate's (the Abyssals') small passives give Tribute.
-    cited(102, `${SPEC_FILE}:1653-1660`);
-    const keystone = lines(SPEC_FILE, 1653, 1660);
+    const keystone = cited(102, SPEC_FILE, '"elseif node.type == "Keystone""').body;
     expect(keystone).toMatch(/^\s*elseif node\.type == "Keystone" then/);
     expect(keystone).toContain('local matchStr = conqueredBy.conqueror.type .. "_keystone_" .. conqueredBy.conqueror.id');
     expect(keystone).toContain('self:ReplaceNode(node, legionNode)');
-    cited(102, ':1699-1706');
-    const smalls = lines(SPEC_FILE, 1699, 1706);
-    expect(smalls).toMatch(/^\s*if conqueredBy\.conqueror\.type == "abyss" then/);
+    // The cite starts on the commented-out eternal branch just above the abyss one (its anchor's line): the lines before
+    // the abyss branch are comments.
+    const smallLines = cited(102, SPEC_FILE, '"local legionNode = legionNodes[110"').lines;
+    const abyssAt = smallLines.findIndex((l) => /^\s*if conqueredBy\.conqueror\.type == "abyss" then$/.test(l));
+    expect(abyssAt).toBeGreaterThanOrEqual(0);
+    expect(smallLines.slice(0, abyssAt).every((l) => l.trim().startsWith('--'))).toBe(true);
+    const smalls = smallLines.slice(abyssAt).join('\n');
     expect(smalls).toContain('+3 to Tribute');
     expect(smalls).toContain('legionNodes[201] -- abyss_small_tribute');
-    expect(lines('Modules/ModParser.lua', 1, 80)).toMatch(/\["kulemak"\]\s*=\s*\{ id = 2, type = "abyss" \}/);
-    expect(lines('Data/Uniques/jewel.lua', 113, 130)).toContain('Passives in radius are Conquered by the Abyssals');
+    const conquerors = pobAnchor('Modules/ModParser.lua', 'conquerorList');
+    expect(pobLines('Modules/ModParser.lua').slice(conquerors.line - 1, conquerors.end).join('\n')).toMatch(/\["kulemak"\]\s*=\s*\{ id = 2, type = "abyss" \}/);
+    expect(undying).toContain('Passives in radius are Conquered by the Abyssals');
   });
 
   exportIt("PG-102: the pin's two timeless jewels are the only uniques on the Timeless Jewel base (its uniques from the PoB data export, D-530)", () => {
@@ -314,7 +324,6 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
   describe("§15's B3 cites Voices' own code, apart from From Nothing's", () => {
     const S15 = folded(sectionOf(A12, 15));
     const b3 = S15.slice(S15.indexOf('- **B3, radius jewels**'), S15.indexOf('- **B4, '));
-    const SPEC_CITE = /(?:`((?:Modules|Data|Classes)\/[^`]+\.lua)`)?:(\d+)(?:–(\d+))?/g;
     const [, fromNothing, voices] = /\(From Nothing's code: (.+?); Voices' own code: (.+?)\)\. The check adds the radius nodes of the stage's radius jewel/.exec(b3) ?? [];
 
     it('keeps the bullet around the citation: the three jewels, then the check that adds the radius nodes', () => {
@@ -324,11 +333,16 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
     });
 
     it("From Nothing's lines are From Nothing's code", () => {
-      const cites = citesIn(fromNothing!, SPEC_CITE);
-      expect(cites.map((c) => `${c.file}:${c.from}-${c.to}`)).toEqual([
-        'Classes/PassiveSpec.lua:1378-1380', 'Classes/PassiveSpec.lua:1469-1471', 'Classes/PassiveSpec.lua:1887-1888',
+      const cites = pobCites(fromNothing!);
+      expect(cites.map((c) => [c.file, c.anchor])).toEqual([
+        ['Classes/PassiveSpec.lua', 'PassiveSpecClass:NodesInIntuitiveLeapLikeRadius>"if item.jewelData and"'],
+        ['Classes/PassiveSpec.lua', 'PassiveSpecClass:BuildAllDependsAndPaths>"if item.jewelData and"'],
+        ['Classes/PassiveSpec.lua', '"and self.build.itemsTab.items[itemId].jewelData.fromNothingKeystones"'],
       ]);
-      for (const c of cites) expect({ cite: c.cite, fromNothing: /fromNothingKeystone/.test(lines(c.file, c.from, c.to)) }).toEqual({ cite: c.cite, fromNothing: true });
+      for (const c of cites) {
+        const cite = `pob:${c.file}#${c.anchor}`;
+        expect({ cite, fromNothing: /fromNothingKeystone/.test(citedIn(fromNothing!, c.file, c.anchor).body) }).toEqual({ cite, fromNothing: true });
+      }
     });
 
     exportIt("the pin's Voices carries three variants' \"Allocates N Sinister Jewel sockets\" lines (its text from the PoB data export, D-530)", () => {
@@ -337,21 +351,24 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
     });
 
     it("Voices' lines are its own: the line's parse, the Sinister sockets it resolves to, and their allocation while PoB calculates", () => {
-      const cites = citesIn(voices!, SPEC_CITE);
-      expect(cites.map((c) => `${c.file}:${c.from}-${c.to}`)).toEqual([
-        'Modules/ModParser.lua:5870-5870', 'Classes/PassiveSpec.lua:1067-1093', 'Classes/PassiveSpec.lua:1215-1225',
-        'Modules/CalcSetup.lua:875-883',
+      const cites = pobCites(voices!);
+      expect(cites.map((c) => [c.file, c.anchor])).toEqual([
+        ['Modules/ModParser.lua', '"["allocates (%d+) sinister"'],
+        ['Classes/PassiveSpec.lua', '"local voicesSinisterSocketAliases"'],
+        ['Classes/PassiveSpec.lua', '"for _, mod in ipairs(item.modList"'],
+        ['Modules/CalcSetup.lua', '"local grantedNodes ="'],
       ]);
-      for (const c of cites) {
-        const text = lines(c.file, c.from, c.to);
-        expect({ cite: c.cite, inFile: c.to <= pin(c.file).length }).toEqual({ cite: c.cite, inFile: true });
-        expect({ cite: c.cite, fromNothing: /fromNothing|intuitiveLeap/.test(text) }).toEqual({ cite: c.cite, fromNothing: false });
+      const [parse, resolveCite, collectCite, calcCite] = cites.map((c) => citedIn(voices!, c.file, c.anchor));
+      for (const c of [parse, resolveCite, collectCite, calcCite]) {
+        const cite = `pob:${c.file}#${c.anchor}`;
+        expect({ cite, inFile: c.line + c.lines.length - 1 <= pobLines(c.file).length }).toEqual({ cite, inFile: true });
+        expect({ cite, fromNothing: /fromNothing|intuitiveLeap/.test(c.body) }).toEqual({ cite, fromNothing: false });
       }
       // The jewel's line, as the pin's Voices carries it, parses to a granted passive of Sinister sockets.
       expect(voices).toContain('its line "Allocates N Sinister Jewel sockets" parses to a granted passive');
-      expect(lines('Modules/ModParser.lua', 5870)).toContain('["allocates (%d+) sinister jewel sockets?"] = function(num) return { mod("GrantedPassive", "LIST", { type = "SinisterJewelSockets", count = num }) } end,');
+      expect(parse.body).toContain('["allocates (%d+) sinister jewel sockets?"] = function(num) return { mod("GrantedPassive", "LIST", { type = "SinisterJewelSockets", count = num }) } end,');
       // ResolveGrantedPassiveNodes: the first N of the five aliased sockets.
-      const resolve = lines('Classes/PassiveSpec.lua', 1067, 1093);
+      const resolve = resolveCite.body;
       expect(voices).toContain('`ResolveGrantedPassiveNodes` resolves to the first N of the sockets aliased `voices_jewel_slot1` to `voices_jewel_slot5`');
       expect(resolve).toMatch(/^local voicesSinisterSocketAliases = \{/);
       expect(resolve).toContain('"voices_jewel_slot1",');
@@ -360,11 +377,11 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
       expect(resolve).toContain('if passive.type == "SinisterJewelSockets" then');
       expect(resolve).toContain('for i = 1, m_min(passive.count or 0, #voicesSinisterSocketAliases) do');
       // Allocated while PoB calculates: collected from the items, then added to the calculation's allocated nodes.
-      const collect = lines('Classes/PassiveSpec.lua', 1215, 1225);
+      const collect = collectCite.body;
       expect(collect).toContain('if mod.name == "GrantedPassive" then');
       expect(collect).toContain('for _, node in ipairs(self:ResolveGrantedPassiveNodes(passive)) do');
       expect(collect).toContain('allocNodes[node.id] = specNode');
-      const calc = lines('Modules/CalcSetup.lua', 875, 883);
+      const calc = calcCite.body;
       expect(calc).toContain('env.spec:CollectGrantedPassiveNodesFromItems(build.itemsTab, env.allocNodes');
       expect(calc).toContain('addGrantedPassiveNode(env, node)');
     });

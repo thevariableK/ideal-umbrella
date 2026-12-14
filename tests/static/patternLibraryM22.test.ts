@@ -12,12 +12,13 @@
  *   sentence to the ailment-conversion entry, its pointer to "A second ailment type", ending its Search.
  * - The library under its word cap (§24.1's 13,000; 17,000 since amendment 13 §11, D-470, the user, 2026-10-30, provisional since 2026-10-26: the user set the caps aside while the defence entries landed, to review the new size), which both word-count tests pin.
  * - `pob-gaps.md`: PG-72 closed, PoB matching the game; PG-73 new, a unique tame's tablet modifier with no line in the
- *   pin, each cited line checked against the pin; PG-71 intact.
+ *   pin, each cited line checked against the pin, found by the anchor the entry cites (D-532); PG-71 intact.
  * V1's `skill-slots` is AC-W82's last bullet: `tests/unit/v1SkillSlots.test.ts` and `tests/integration/skillSlots.test.ts`.
  */
 import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
+import { citedIn } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const LIBRARY = path.join(REPO, 'skills', 'game-knowledge', 'references', 'patterns.md');
@@ -176,7 +177,6 @@ describe('AC-W82 (WU-103): pob-gaps.md closes PG-72 and adds PG-73 (§24.1, D-42
     const next = [gaps.indexOf('\n- **PG-', at + 1), gaps.indexOf('\n## ', at)].filter((x) => x > 0);
     return folded(gaps.slice(at, Math.min(...next)));
   };
-  const pin = (rel: string) => read(path.join(PIN_SRC, rel)).split(/\r?\n/);
 
   it('defines the closed status', () => {
     expect(gaps).toContain('- **closed:** suspected, then found to match the game; kept so the question isn\'t asked again.');
@@ -186,13 +186,10 @@ describe('AC-W82 (WU-103): pob-gaps.md closes PG-72 and adds PG-73 (§24.1, D-42
     const e = entryOf(72);
     expect(e).toMatch(/^- \*\*PG-72, Avatar of Fire drops gained cold and lightning\.\*\* closed: PoB matches the game \(the user's ruling, 2026-10-23/);
     expect(e).toContain('"after doing more research that turns out not to be the case"');
-    expect(e).toContain('`Modules/ModParser.lua:2399`');
-    expect(pin('Modules/ModParser.lua')[2398]).toContain('["deal no non%-fire damage"] = { flag("DealNoPhysical"), flag("DealNoLightning"), flag("DealNoCold"), flag("DealNoChaos") }');
-    expect(e).toContain('`Modules/CalcOffence.lua:2238-2241`');
-    const offence = pin('Modules/CalcOffence.lua');
-    expect(offence.slice(2237, 2241).join('\n')).toContain('canDeal[damageType] = not skillModList:Flag(skillCfg, "DealNo"..damageType, "DealNoDamage")');
-    expect(e).toContain('(`:4023`)');
-    expect(offence[4022]).toContain('if skillFlags.hit and canDeal[damageType] then');
+    expect(citedIn(e, 'Modules/ModParser.lua', '"["deal no non%-fire damage""').text).toContain('["deal no non%-fire damage"] = { flag("DealNoPhysical"), flag("DealNoLightning"), flag("DealNoCold"), flag("DealNoChaos") }');
+    expect(citedIn(e, 'Modules/CalcOffence.lua', '"local canDeal = { }"').body).toContain('canDeal[damageType] = not skillModList:Flag(skillCfg, "DealNo"..damageType, "DealNoDamage")');
+    expect(e).toContain('after conversion and gain (`pob:Modules/CalcOffence.lua#');
+    expect(citedIn(e, 'Modules/CalcOffence.lua', '"if skillFlags.hit and canDeal[damageType"').text).toContain('if skillFlags.hit and canDeal[damageType] then');
   });
 
   it("adds PG-73: a unique tame's tablet modifier with no line in the pin, each cited line checked", () => {
@@ -200,17 +197,17 @@ describe('AC-W82 (WU-103): pob-gaps.md closes PG-72 and adds PG-73 (§24.1, D-42
     expect(e).toMatch(/^- \*\*PG-73, a unique tame's tablet modifier has no line in the pin\.\*\* gap, confirmed in code \(amendment 9, D-428\)/);
     expect(e).toContain('Mighty Silverfist');
     expect(e).toContain('Extra Crits');
-    expect(e).toContain('`Data/StatDescriptions/stat_descriptions.lua:193127-193140`');
-    const desc = pin('Data/StatDescriptions/stat_descriptions.lua').slice(193126, 193140).join('\n');
+    const desc = citedIn(e, 'Data/StatDescriptions/stat_descriptions.lua', '"text="Unique Monsters have {0} additional Rare Modifier""').body;
     expect(desc).toContain('text="Unique Monsters have {0} additional Rare Modifier"');
     expect(desc).toContain('[1]="map_unique_monster_num_additional_modifiers"');
-    expect(e).toContain('`Data/TradeSiteStats.lua:15283`, `:33042`');
-    const trade = pin('Data/TradeSiteStats.lua');
-    for (const n of [15283, 33042]) expect(trade[n - 1]).toContain('"Unique Monsters have # additional Rare Modifier"');
-    expect(e).toContain('`Data/ModScalability.lua:14160-14161`');
-    expect(pin('Data/ModScalability.lua')[14159]).toContain('["Unique Monsters have # additional Rare Modifier"]');
-    expect(e).toContain('`Data/Spectres.lua` (Mighty Silverfist at `:23949`');
-    expect(pin('Data/Spectres.lua')[23948]).toContain('name = "Mighty Silverfist"');
+    // The trade site's two stat entries, explicit and enchant: each cited from its id to its text.
+    for (const kind of ['explicit', 'enchant']) {
+      const trade = citedIn(e, 'Data/TradeSiteStats.lua', `"["id"] = "${kind}.stat_3371085671""`);
+      expect({ kind, text: trade.body.includes('"Unique Monsters have # additional Rare Modifier"') }).toEqual({ kind, text: true });
+    }
+    expect(citedIn(e, 'Data/ModScalability.lua', '"["Unique Monsters have # additional Rare Modifier""').text).toContain('["Unique Monsters have # additional Rare Modifier"]');
+    expect(e).toContain('`Data/Spectres.lua` (Mighty Silverfist at `pob:Data/Spectres.lua#');
+    expect(citedIn(e, 'Data/Spectres.lua', '"name = "Mighty Silverfist""').text).toContain('name = "Mighty Silverfist"');
     // Nothing that computes reads the stat or grants the line: only the three text files above name it.
     const named: string[] = [];
     const walk = (dir: string) => {

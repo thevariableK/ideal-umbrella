@@ -259,8 +259,8 @@ end
 local skillDataNames -- the skill data's tag names and more, defined with the strict reading below
 
 -- D-460 (B5): the names PoB reads through mod tags when it evaluates a line's mods: the tags of the line's own
--- mods (a "doubled" line's MORE mod carries a Multiplier tag on its own "Multiplier:<X>Doubled", ModParser.lua:
--- 6802-6817, so Hyrri's Ire's "Evasion Rating is doubled ..." reads its own multiplier), then the tags of the
+-- mods (a "doubled" line's MORE mod carries a Multiplier tag on its own "Multiplier:<X>Doubled", 
+-- `pob:Modules/ModParser.lua#"elseif modForm == "DOUBLED" then"`[:6802-6817], so Hyrri's Ire's "Evasion Rating is doubled ..." reads its own multiplier), then the tags of the
 -- skill data (Sorcery Ward's mods test Condition tags on "SorceryWard" and "CeremonialAblution",
 -- `pob:Data/Skills/other.lua#"mod("ElementalAegisValue""`[:16818-16819], which Obsessive Rituals' grant and Ceremonial Ablution set).
 local function tagged(reader, list)

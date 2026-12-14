@@ -193,7 +193,7 @@ engineDescribe('WU-137: V1 affix-cap and sockets through compile_plan (amendment
       expect(findingsOf('fits', 'affix-cap')).toEqual([]);
     });
 
-    it('a group whose tiers word its line two ways (singular and plural, Data/ModItem.lua:1242-1243) is no hybrid: the plural tier passes on b', () => {
+    it('a group whose tiers word its line two ways (singular and plural, AdditionalAmmo1 and AdditionalAmmo2 in Data/ModItem.lua) is no hybrid: the plural tier passes on b', () => {
       // AdditionalAmmo on a crossbow ("Loads an additional bolt" at 55, "Loads 2 additional bolts" at 82), and on the
       // cannon (Trarthan Cannon, tagged `cannon`) GrenadeCooldownUse ("+1 Cooldown Use" at 72, "+2 Cooldown Uses" at 81) and
       // GrenadeProjectiles ("Fire an additional Projectile" at 72, "Fire 2 additional Projectiles" at 81): each plural line

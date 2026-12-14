@@ -22,6 +22,7 @@ import { describe, it, expect } from '@jest/globals';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { beforeAnchors } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const read = (...rel: string[]) => fs.readFileSync(path.join(REPO, ...rel), 'utf8');
@@ -196,6 +197,8 @@ describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
   it("the references differ from their a8d735c text only in paths (and in amendment 16's league lines, D-507)", () => {
     for (const [name, sha] of Object.entries(A8D735C_WITHOUT_PATHS)) {
       let text = fs.readFileSync(path.join(GK, 'references', name), 'utf8');
+      // WU-174 (D-532) rewrote patterns.md's PoB cites to anchors: put them back.
+      if (name === 'patterns.md') text = beforeAnchors('skills/game-knowledge/references/patterns.md', text);
       for (const [now, before] of D507_EDITS[name] ?? []) {
         expect({ name, edited: text.includes(now) }).toEqual({ name, edited: true });
         text = text.replace(now, before);

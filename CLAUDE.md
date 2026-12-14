@@ -120,6 +120,10 @@ each run); a figure that moves is a finding, never a new rule.
   `vendor/` are never modified.
 - After changing a tool's name, group or description, run `pnpm build && pnpm docs:tools --write` to
   regenerate the README tool table; `tests/static/readme.test.ts` fails until it matches.
+- Maintained text cites PoB by anchor, never by line (D-532, C-70): `` `pob:<file>#<anchor>`[:<line>] ``, the anchor a
+  function, a data key or a quoted fragment (`scripts/pob-anchors.mjs` states the rules; `scripts/pob-anchors.json` lists
+  the maintained and the history files). Tests reach PoB's lines through `pobAnchor`/`citedIn`
+  (`tests/helpers/pobAnchor.ts`), never a literal line number.
 - `tests/fixtures/tool-hygiene-allowlist.json` and `tests/static/poe1-cruft-waivers.json` are empty
   and stay empty: fix the tool or the text instead of adding an entry.
 
@@ -150,7 +154,8 @@ what the script does and what is left:
 4. Update the recorded values where the new release legitimately changed them, and re-check the bridge's
    `construct()` helper and `pob-api/API/Trade.lua` against the new release. Left to judgment: the report names
    `scripts/check-construct.lua` and `Trade.lua`'s lines when a PoB file they mirror changed, and the tree version
-   when PoB's newest isn't `0_5`.
+   when PoB's newest isn't `0_5`. Re-render the PoB citations (D-532): `node scripts/pob-anchors.mjs render --write`,
+   then `check`; an anchor that no longer resolves, or resolves twice, is re-anchored by hand against the new code.
 5. Re-check the skills-tab refresh in `BuildOps.get_main_output` (`pob-api/API/BuildOps.lua`): it calls
    `skillsTab:UpdateGlobalGemCountAssignments()` so PoB's skill-slot warning fires headless (D-428). If the
    new release renames that method, the guard skips it silently and the warning stops; the engine test

@@ -27,6 +27,7 @@ import { engineDescribe } from '../helpers/engine';
 import { exportDescribe, exportPobData } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { testOp } from '../helpers/testOps';
+import { pobAnchor, pobLines } from '../helpers/pobAnchor';
 import type { TestOpName } from '../../src/engine/schemas';
 import { compilePlan, type CompileResult } from '../../src/plan/compiler';
 import { loadConfigBaseline } from '../../src/plan/checks/configBaseline';
@@ -460,8 +461,9 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
   }, ENGINE_TIMEOUT);
 
   it('AC-P40 gem-level-requirement: Blood Hunt at gem level 15 in a level-40 stage', async () => {
-    // The pin's Blood Hunt level table (`pob:Data/Skills/act_dex.lua#skills.BloodHuntPlayer.levels`[:319-338]): level 15's requirement.
-    const table = fs.readFileSync(path.join(POB_SRC, 'Data', 'Skills', 'act_dex.lua'), 'utf8').split('\n').slice(317, 338).join('\n');
+    // The pin's Blood Hunt level table (`pob:Data/Skills/act_dex.lua#skills.BloodHuntPlayer.levels`[:319-360]): level 15's requirement.
+    const levels = pobAnchor('Data/Skills/act_dex.lua', 'skills.BloodHuntPlayer.levels');
+    const table = pobLines('Data/Skills/act_dex.lua').slice(levels.line - 1, levels.end).join('\n');
     const required = Number(/\[15\] = \{[^}]*levelRequirement = (\d+)/.exec(table)![1]);
     expect(required).toBe(64);
     const plan = fixturePlan();

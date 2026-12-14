@@ -57,6 +57,10 @@
     "docs/stabilization/recon.md",
     "docs/stabilization/formalization-gaps.md"
   ],
+  "linesOutside": [
+    { "path": "tests/unit/pinUpgrade.test.ts", "why": "builds an invented PoB tree of its own, and its numbers index that tree, not the pin" },
+    { "path": "tests/unit/corpus.test.ts", "why": "a run's log line naming a Windows path to a PoB file, as a corpus record holds it, to test the path scrub" }
+  ],
   "examples": [
     { "path": "skills/build-guide/references/stages/R1a.md", "text": "Modules/CalcOffence.lua:1234", "why": "the form a researcher's run output cites PoB in, shown as an example; not a cite of ours" },
     { "path": "skills/game-knowledge/references/lookups.md", "text": "Modules/CalcOffence.lua:1234", "why": "the same example, in game knowledge's lookups" }

@@ -64,6 +64,7 @@ import path from 'path';
 import { TOOL_META } from '../../src/server/toolMeta';
 import { parseDataFile, type DataFile } from '../../src/plan/referenceData';
 import { GAME_KNOWLEDGE_DIR, referencePath } from '../helpers/skillPaths';
+import { citedIn, pobCites } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const SKILL_DIR = path.join(REPO, 'skills', 'build-guide');
@@ -4451,13 +4452,17 @@ describe('AC-W109 (WU-141, D-478, D-479, D-489, D-491): the research docs and th
   });
 
   it("patterns.md has the movement-penalty reducers' entry, its game text and its ModParser lines as §17 names them", () => {
-    const [, phrase, parser, from, to] = spec(S17, /names the penalty's reducers \("([^"]+)", `([^`]+)`: (\d+)–(\d+)\)/, 'the reducers');
+    const [, phrase, specCite] = spec(S17, /names the penalty's reducers \("([^"]+)", (`pob:[^`]+`(?:\[:\d+(?:-\d+)?\])?)\)/, 'the reducers');
+    const [parser] = pobCites(specCite);
     const hs = headings(library);
     const at = hs.find((h) => h.level === 3 && h.title === 'Moving while using skills');
     expect(at).toBeDefined();
     const lines = library.split(/\r?\n/);
     const body = folded(lines.slice(at!.line + 1, hs.find((h) => h.line > at!.line)!.line).join('\n'));
-    expect({ phrase: body.toLowerCase().includes(phrase), parser: body.includes(`\`${parser}:${from}-${to}\``), standing: body.includes('standing or walking') }).toEqual({ phrase: true, parser: true, standing: true });
+    // §17 and the entry cite the parser by the same anchor (D-532), whose line reads the phrase.
+    const ours = pobCites(body).find((c) => c.file === parser.file && c.anchor === parser.anchor);
+    const reads = ours ? citedIn(body, parser.file, parser.anchor).text.toLowerCase().includes(phrase) : false;
+    expect({ phrase: body.toLowerCase().includes(phrase), parser: { cited: ours !== undefined, reads }, standing: body.includes('standing or walking') }).toEqual({ phrase: true, parser: { cited: true, reads: true }, standing: true });
   });
 
   it('R1a-synthesize.md and R1a-assemble.md no longer say the display carries the not-confirmed sentence (§4)', () => {

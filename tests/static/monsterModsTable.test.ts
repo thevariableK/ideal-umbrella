@@ -18,6 +18,7 @@ import fs from 'fs';
 import path from 'path';
 import { exportIt, exportPobData } from '../helpers/export';
 import { blockProblems, configVar, creates, parseMonsterTable, pobLines, readVocabulary } from '../helpers/monsterTable';
+import { citedIn } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const TABLE = path.join(REPO, 'data', 'monsters', 'monster-mods.md');
@@ -89,7 +90,8 @@ describe('AC-W72 (WU-86, D-402): the committed monster-modifier table', () => {
   it("the beast's own stats are written as Companions have lines, and Extra Energy Shield's internal id is worded as Energy Shield Aura's stat is", () => {
     const head = table.head.replace(/\s+/g, ' ');
     expect(head).toContain('`the beast`, lines for the companion alone, written as `Companions have …` lines');
-    expect(head).toContain('`Modules/ModParser.lua:1272-1273`');
+    // The parser line it cites gives `Companions have …` lines to companion skills alone.
+    expect(citedIn(head, 'Modules/ModParser.lua', '"["^companions [hd][ae"').body).toContain('addToMinionTag = { type = "SkillType", skillType = SkillType.CreatesCompanion }');
     expect(block('Hasted').fields.get('Note')).toMatch(/^A plan writes its lines as `Companions have …` lines, which PoB gives the companion alone\./);
     const es = block('Extra Energy Shield');
     expect(es.fields.get('Model')).toBe('stats');
@@ -131,7 +133,8 @@ describe('AC-W72 (WU-86, D-402): the committed monster-modifier table', () => {
     expect(gaps).toContain('- **PG-56, PoB has no rare monster modifiers, and no way to give a companion one.** gap, confirmed in code');
     const entry = gaps.slice(gaps.indexOf('- **PG-56,'), gaps.indexOf('\n## ', gaps.indexOf('- **PG-56,')));
     expect(entry).toContain('`Data/Spectres.lua`');
-    expect(entry).toContain('`Modules/CalcActiveSkill.lua:904-905`');
+    // A Companion skill takes its minion list from the build's beast library, at the line the entry cites.
+    expect(citedIn(entry, 'Modules/CalcActiveSkill.lua', '"elseif activeGrantedEffect.minionList and activeGrantedEffect.name:match("').body).toContain('minionList = copyTable(env.build.beastList)');
     expect(entry).toContain('`data/monsters/monster-mods.md`');
   });
 });

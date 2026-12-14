@@ -10,6 +10,8 @@
  * - The repository: `check` passes on the maintained list, every history file carries its stamp, no file is on both
  *   lists, and no other file cites PoB unstamped (`scripts/pob-anchors.json`).
  * - `pobAnchor` (tests/helpers/pobAnchor.ts) resolves through the same script.
+ * - AC-W173: no test indexes a PoB file by a literal line number (`pob-anchors.mjs lines`, its rules in `testLines`):
+ *   the fixture `cites/indexes.ts` holds each form it finds, and the repository's tests hold none.
  */
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -122,6 +124,25 @@ describe('AC-W172: the repository', () => {
     if (!fs.existsSync(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src'))) throw new Error('the pinned PoB checkout is missing: run pob:fetch');
     const r = check([]);
     expect(r.problems).toEqual([]);
+    expect(r.status).toBe(0);
+  });
+});
+
+describe('AC-W173: no test indexes a PoB file by a literal line number', () => {
+  it('finds a file:line string, a call given a PoB file and a number, a literal index and a wide slice; not a comment, a ref or an anchor', () => {
+    const r = run(['lines', '--json', '--src', FIX_SRC, path.join(FIX, 'cites', 'indexes.ts')]);
+    expect(r.status).toBe(1);
+    expect((JSON.parse(r.stdout) as Array<{ line: number; rule: string; text: string }>).map((f) => [f.line, f.rule, f.text])).toEqual([
+      [6, 'cite', 'Modules/Sample.lua:12'],
+      [7, 'call', "'Modules/Sample.lua', 11"],
+      [8, 'index', ')[6]'],
+      [9, 'index', `.slice(${1200}`],
+    ]);
+  });
+
+  it("the repository's tests index PoB only through anchors (pobAnchor, citedIn)", () => {
+    const r = run(['lines', '--json']);
+    expect(JSON.parse(r.stdout)).toEqual([]);
     expect(r.status).toBe(0);
   });
 });

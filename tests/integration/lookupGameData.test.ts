@@ -1031,7 +1031,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   }
 
   it(
-    'AC-K51: the mod hit for Arcane Surge on Crit (ModVeiled.lua:163) lists only gloves with energy shield, exactly the base types whose bases PoB gives it a non-zero spawn weight',
+    'AC-K51: the mod hit for Arcane Surge on Crit (in Data/ModVeiled.lua) lists only gloves with energy shield, exactly the base types whose bases PoB gives it a non-zero spawn weight',
     async () => {
       const id = 'AbyssModGlovesKurgalSuffixArcaneSurgeOnCriticalHit';
       const pob = await pobBaseLists('Desecrated', id);

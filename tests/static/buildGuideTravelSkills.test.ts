@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { describe, expect, it } from '@jest/globals';
 import { getLuaToolSchemas, getTradeToolSchemas } from '../../src/server/toolSchemas';
+import { citedIn } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(REPO, ...p), 'utf8');
@@ -88,8 +89,11 @@ describe('plan-reference.md documents the weapon set, skillOutputsSet2, travel a
   it("the fix round: weapon-skill-supports, the curse priority and triggers, and a stage measured with set 2 active (N2)", () => {
     expect(ref).toContain('the group stays in the main hand, and V1 reports `weapon-skill-supports`, naming the granted skill whose figure PoB overstates');
     expect(ref).toContain('PoB gives an item\'s granted skill the supports of every group in its slot, which the game doesn\'t (PG-74)');
-    expect(ref).toContain('(`Modules/CalcPerform.lua:547`: 1000 in a main hand, 4000 in an off-hand, nothing with no slot)');
-    expect(ref).toContain('PoB matches triggers by slot only with an item-granted skill (`Modules/CalcTriggers.lua:35`)');
+    // The cites are anchors (D-532); each names the line the text says it does.
+    expect(ref).toContain('(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:547]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot)');
+    expect(citedIn(ref, 'Modules/CalcPerform.lua', '"local slotPriority ="').body).toContain('data.cursePriority[slot');
+    expect(ref).toContain('PoB matches triggers by slot only with an item-granted skill (`pob:Modules/CalcTriggers.lua#"local match1 = fromItem"`[:35])');
+    expect(citedIn(ref, 'Modules/CalcTriggers.lua', '"local match1 = fromItem"').body).toContain('skill.socketGroup.slot == env.player.mainSkill.socketGroup.slot');
     expect(ref).toContain('except on a stage measured with set 2 active (`items.useSecondWeaponSet` true), where both maps are set 2\'s and no figure is measured on set 1');
     expect(ref).toContain('a clear group with `weaponSet: 2` is read from `skillOutputsSet2`');
   });
@@ -105,8 +109,15 @@ describe('the fix round: PG-74 in pob-gaps.md (B1)', () => {
 
   it("names the bug, cites PoB's lines and says how the compiler avoids it", () => {
     expect(gaps).toContain("- **PG-74, an item's granted skill takes the supports of every group in its slot.** bug, confirmed in code");
-    for (const line of ['`Modules/CalcSetup.lua:1727-1732`', '(`:1913-1928`', '`Modules/CalcPerform.lua:547`', '`Modules/CalcTriggers.lua:35`']) {
-      expect({ line, cited: gaps.includes(line) }).toEqual({ line, cited: true });
+    // Its cites, as anchors (D-532), and what each cited line holds.
+    const cites: Array<[string, string, string]> = [
+      ['Modules/CalcSetup.lua', '"-- Process support gems"', 'group.slotEnabled = not slot or not slot.weaponSet'],
+      ['Modules/CalcSetup.lua', '"-- if skill granted by"', 'go through all support groups in slot'],
+      ['Modules/CalcPerform.lua', '"local slotPriority ="', 'data.cursePriority[slot'],
+      ['Modules/CalcTriggers.lua', '"local match1 = fromItem"', 'skill.socketGroup.slot == env.player.mainSkill.socketGroup.slot'],
+    ];
+    for (const [file, anchor, holds] of cites) {
+      expect({ file, anchor, holds: citedIn(gaps, file, anchor).body.includes(holds) }).toEqual({ file, anchor, holds: true });
     }
     expect(gaps).toContain("V1's `weapon-skill-supports` names the granted skill whose figure PoB overstates");
   });

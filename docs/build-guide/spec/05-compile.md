@@ -71,8 +71,8 @@ this section gives their detail as built.
   It reads the file as written, never through a load: every item, one on a base the pin lacks included (PG-110);
   every gem of a granted group, which a load drops (D-398); each roll from the item's text, never PoB's misnumbered
   `<ModRange>` copy (PG-109), except that an item with no `{range:` tag reads its `<ModRange>`, numbered by PoB's load
-  rule (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1109-1125]; WL:7514, :7544). Base names match as PoB matches them (`Classes/Item.lua`:
-  781–818); node names come from the tree service.
+  rule (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1109-1125]; WL:7514, :7544). Base names match as PoB matches them (
+  `pob:Classes/Item.lua#"if not self.base and"`[:781-818]); node names come from the tree service.
 - **The read plan** (Appendix A.5): one stage `f`, `progress: "endgame"`, no variant, at the file's level, its
   `loadoutName` "<the loadout's title> (L<level>) {f}", its `source` `{kind, name, sha1, loadout}`; items, groups and
   tree jewels marked `owned: true` (a stand-in also `standIn: true`); `config.file`, the loadout's config set by input

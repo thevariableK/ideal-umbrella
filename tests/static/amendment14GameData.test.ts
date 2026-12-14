@@ -1,8 +1,9 @@
 /**
  * AC-W107 (WU-139, amendment 14 §18, §20, §21, D-492, D-494, D-495; static): the game-data unit's documents.
  * - `docs/build-guide/pob-gaps.md` has §21's section, "Found in amendment 14 (2026-11-02)", holding PG-103 to PG-105 in
- *   order, each titled as §21 names it, with a kind and status of the file's own lists and a Where; every PoB
- *   `file:line` the section cites is in the pin, and the cited lines say what the entries say they do.
+ *   order, each titled as §21 names it, with a kind and status of the file's own lists and a Where; every PoB anchor
+ *   the section cites (`pob:<file>#<anchor>`, D-532) resolves in the pin, and the cited lines say what the entries say
+ *   they do.
  * - `CLAUDE.md`'s pin-upgrade steps name `pob-api/API/ParseFixes.lua`, the bridge's parse fixes (§18).
  * - `data/items/item-only-skills.json` is a C-35 fact file (the loader's schema), its one source the user's ruling (a
  *   `judgment`), and each fact a skill PoB's data has that only a unique grants (§20, Appendix A).
@@ -11,20 +12,16 @@ import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
 import { exportIt, exportPobData } from '../helpers/export';
+import { citedIn, pobAnchors, pobCites, pobLines } from '../helpers/pobAnchor';
 import { parseDataFile } from '../../src/plan/referenceData';
 
 const REPO = path.resolve(__dirname, '..', '..');
-const PIN_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 const read = (f: string) => fs.readFileSync(f, 'utf8');
 const folded = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
 
 const A14 = read(path.join(REPO, 'docs', 'build-guide', 'spec', 'amendment-14-files-specs-and-repairs.md'));
 const GAPS = read(path.join(REPO, 'docs', 'build-guide', 'pob-gaps.md'));
 const CLAUDE = read(path.join(REPO, 'CLAUDE.md'));
-
-/** The pin's lines `from`–`to` (1-based), joined. */
-const pin = (rel: string) => read(path.join(PIN_SRC, rel)).split(/\r?\n/);
-const lines = (rel: string, from: number, to = from) => pin(rel).slice(from - 1, to).join('\n');
 
 const SECTION_TITLE = 'Found in amendment 14 (2026-11-02)';
 const KINDS = ['bug', 'half', 'gap', 'data', 'ours'];
@@ -47,17 +44,6 @@ describe("AC-W107 (WU-139): PG-103 to PG-105 in pob-gaps.md (amendment 14 §21, 
   const field = (entry: string, name: string) => {
     const m = new RegExp(`- \\*\\*${name}:\\*\\* (.*?)(?= - \\*\\*[A-Z][a-z ]+:\\*\\*|$)`).exec(entry);
     return m ? m[1] : null;
-  };
-  const CITE = /`((?:Modules|Data|Classes|TreeData)\/[^`:]+\.lua)?:(\d+)(?:-(\d+))?`/g;
-  /** Every `file:line` or `file:from-to` in a text, a bare `:line` taking the last file named. */
-  const citesIn = (text: string) => {
-    const out: { cite: string; file: string; from: number; to: number }[] = [];
-    let last = '';
-    for (const m of text.matchAll(CITE)) {
-      last = m[1] ?? last;
-      out.push({ cite: m[0], file: last, from: Number(m[2]), to: Number(m[3] ?? m[2]) });
-    }
-    return out;
   };
 
   it(`has §21's section, "${SECTION_TITLE}", holding PG-103, PG-104 and PG-105 in order, each once in the file`, () => {
@@ -83,15 +69,20 @@ describe("AC-W107 (WU-139): PG-103 to PG-105 in pob-gaps.md (amendment 14 §21, 
     }
   });
 
-  it('cites PoB only at files and lines the pin holds', () => {
+  it('cites PoB only by anchors the pin resolves, each rendered at the line it resolves to', () => {
     let count = 0;
     for (const n of [103, 104, 105]) {
-      for (const c of citesIn(entryOf(n))) {
-        expect({ n, cite: c.cite, file: c.file !== '' }).toEqual({ n, cite: c.cite, file: true });
-        const total = pin(c.file).length;
-        expect({ n, cite: c.cite, inFile: c.from >= 1 && c.from <= c.to && c.to <= total }).toEqual({ n, cite: c.cite, inFile: true });
+      const entry = entryOf(n);
+      // No `file:line` cite of the old form is left beside the anchors.
+      expect({ n, legacy: /`[^`]*\.lua`?:\d+|`:\d+(?:-\d+)?`/.test(entry) }).toEqual({ n, legacy: false });
+      const cites = pobCites(entry);
+      const resolved = pobAnchors(cites.map((c) => [c.file, c.anchor] as [string, string]));
+      cites.forEach((c, i) => {
+        const cite = `pob:${c.file}#${c.anchor}`;
+        const total = pobLines(c.file).length;
+        expect({ n, cite, at: c.from === resolved[i].line && c.to! >= c.from! && c.to! <= total }).toEqual({ n, cite, at: true });
         count++;
-      }
+      });
     }
     expect(count).toBeGreaterThanOrEqual(15);
   });
@@ -99,38 +90,39 @@ describe("AC-W107 (WU-139): PG-103 to PG-105 in pob-gaps.md (amendment 14 §21, 
   it("PG-103: the tree's Phylactery line, PoB's older wording only, the cached parse with a remainder, and the bridge's fix", () => {
     const entry = entryOf(103);
     const line = '100% increased Effect of bonuses gained from Socketed Jewel';
-    expect(entry).toContain('`TreeData/0_5/tree.lua:52976`');
-    expect(lines('TreeData/0_5/tree.lua', 52976)).toContain(`"${line}"`);
-    expect(lines('Modules/ModParser.lua', 895, 897)).toContain('["effect of the socketed jewel"] = "SocketedJewelEffect"');
-    expect(lines('Modules/ModParser.lua', 895, 897)).not.toContain('bonuses gained from');
-    const cached = lines('Data/ModCache.lua', 1356);
+    expect(citedIn(entry, 'TreeData/0_5/tree.lua', 'nodes.17788.stats.2').body).toContain(`"${line}"`);
+    const older = citedIn(entry, 'Modules/ModParser.lua', '"["effect of socketed jewels""').body;
+    expect(older).toContain('["effect of the socketed jewel"] = "SocketedJewelEffect"');
+    expect(older).not.toContain('bonuses gained from');
+    const cached = citedIn(entry, 'Data/ModCache.lua', `"c["${line}""`).body;
     expect(cached.startsWith(`c["${line}"]=`)).toBe(true);
     expect(cached).toMatch(/name="LocalEffect".*\},"\s+of bonuses gained from Socketed Jewel\s*"\}$/);
-    expect(lines('Modules/CalcSetup.lua', 1133, 1136)).toContain('node.modList:Sum("INC", nil, "SocketedJewelEffect")');
+    expect(citedIn(entry, 'Modules/CalcSetup.lua', '"if node and node.containJewelSocket"').body).toContain('node.modList:Sum("INC", nil, "SocketedJewelEffect")');
     expect(field(entry, 'Fixed')).toContain('`pob-api/API/ParseFixes.lua`');
     expect(field(entry, 'Fixed')).toContain('`tests/integration/parseFixes.test.ts`');
   });
 
   it("PG-104: Event Horizon's cost line, cached with a remainder, beside its chaos damage", () => {
     const entry = entryOf(104);
-    const node = lines('TreeData/0_5/tree.lua', 110204, 110227);
+    const node = citedIn(entry, 'TreeData/0_5/tree.lua', 'nodes.52191').body;
     expect(node).toContain('name="Event Horizon"');
-    expect(lines('TreeData/0_5/tree.lua', 110225)).toContain('"Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"');
+    expect(citedIn(entry, 'TreeData/0_5/tree.lua', 'nodes.52191.stats.2').body).toContain('"Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"');
     expect(node).toContain('increased Chaos Damage');
-    expect(lines('Data/ModCache.lua', 6137)).toMatch(/^c\["Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"\]=.*,"\s+and Energy Shield when you use a Chaos Skill\s*"\}$/);
-    expect(entry).toContain('`Data/ModCache.lua:6137`');
+    expect(citedIn(entry, 'Data/ModCache.lua', '"c["Lose 3% of maximum"').body).toMatch(/^c\["Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"\]=.*,"\s+and Energy Shield when you use a Chaos Skill\s*"\}$/);
     expect(entry).toContain('exclude list');
   });
 
   it("PG-105: Prism of Belief's generated list, the item-only test it applies, Coiling Bolts' grant and the lookup's filter", () => {
     const entry = entryOf(105);
-    const generated = lines('Data/Uniques/Special/Generated.lua', 78, 104);
-    expect(generated).toContain('"Prism of Belief"');
-    expect(lines('Data/Uniques/Special/Generated.lua', 85)).toContain('not gemData.grantedEffect.fromItem');
-    expect(lines('Data/Uniques/wand.lua', 57, 61)).toMatch(/^Liminal Coil\n[\s\S]*Grants Skill: Level \(1-20\) Coiling Bolts$/);
-    expect(lines('Data/Skills/act_int.lua', 3507, 3508)).toContain('name = "Coiling Bolts"');
-    expect(lines('Data/Skills/act_int.lua', 3507, 3515)).not.toContain('fromItem');
-    expect(lines('Data/Skills/act_int.lua', 22333, 22337)).toMatch(/name = "Volatile Dead"[\s\S]*fromItem = true/);
+    const GENERATED = 'Data/Uniques/Special/Generated.lua';
+    expect(citedIn(entry, GENERATED, '"local excludedGems ="').body).toContain('"Prism of Belief"');
+    expect(citedIn(entry, GENERATED, '"if not gemData.tags.support"').body).toContain('not gemData.grantedEffect.fromItem');
+    expect(citedIn(entry, 'Data/Uniques/wand.lua', '"Liminal Coil"').body).toMatch(/^Liminal Coil\n[\s\S]*Grants Skill: Level \(1-20\) Coiling Bolts$/);
+    const coiling = citedIn(entry, 'Data/Skills/act_int.lua', 'skills.CoilingBoltsPlayer');
+    expect(coiling.body).toContain('name = "Coiling Bolts"');
+    // No item's mark anywhere in the skill's entry.
+    expect(pobLines(coiling.file).slice(coiling.line - 1, coiling.end).join('\n')).not.toContain('fromItem');
+    expect(citedIn(entry, 'Data/Skills/act_int.lua', 'skills.VolatileDeadPlayer').body).toMatch(/name = "Volatile Dead"[\s\S]*fromItem = true/);
     expect(entry).toContain('`data/items/item-only-skills.json`');
   });
 });

@@ -744,8 +744,8 @@ its messages."
   `pob:Modules/CalcDefence.lua#output.EffectiveMovementSpeedMod`[:1909]); a skill's use penalty is never folded in.
 - **Cards stop pitching "hold it as you walk"**: the card template's "How it clears" (`card-template.md`:53–54) says
   whether the clear skill is cast standing or walking and how many casts a pack takes; a pattern entry names the
-  penalty's reducers ("reduced movement speed penalty from using skills while moving", `Modules/ModParser.lua`:
-  6099–6102).
+  penalty's reducers ("reduced movement speed penalty from using skills while moving", 
+  `pob:Modules/ModParser.lua#"["(%d+)%% reduced movement speed penalty from"`[:6099-6102]).
 - **No change** to the clear band (`clearSpeedOf`, D-407's rough label) or node power's pace exchange.
 - **A clear skill with no area** (Coiling Bolts): the record's `clearSpeed` gains `chains` (PoB's `ChainMax`) and
   `projectiles` (`ProjectileCount`) when the clear skill has no radius (both added to `MEASURE_FIELDS`,

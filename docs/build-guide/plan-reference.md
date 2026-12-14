@@ -1438,13 +1438,13 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:1964]", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",
             "value": 0,
             "source": { "file": "campaign/limits.json", "key": "resistance-penalty.act1" },
-            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "resistancePenalty""`[:113]", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:113", "patch": "0.5.4", "confidence": "H" }
           }
         ]
       },
@@ -1457,7 +1457,7 @@ a group's minion skill are shown above.
         {
           "id": "s1-beira",
           "text": "Beira's quest reward is +10% to Cold Resistance.",
-          "source": { "kind": "pob-data", "ref": "`pob:Data/QuestRewards.lua#"["Stat"] = "+10% to Cold"`[:7]", "patch": "0.5.4" }
+          "source": { "kind": "pob-data", "ref": "Data/QuestRewards.lua:7", "patch": "0.5.4" }
         },
         {
           "id": "s1-boneshatter",
@@ -1553,13 +1553,13 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:1964]", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",
             "value": 0,
             "source": { "file": "campaign/limits.json", "key": "resistance-penalty.act1" },
-            "tag": { "kind": "pob-data", "ref": "`pob:Modules/ConfigOptions.lua#"{ var = "resistancePenalty""`[:113]", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:113", "patch": "0.5.4", "confidence": "H" }
           }
         ]
       },
