@@ -116,6 +116,19 @@ describe('AC-W159: the sidecar, from fixture pages (Appendix A.11)', () => {
     ]);
   });
 
+  it('gives a socketable its "Limited to" line as limit and, for a group, PoB\'s limitId', () => {
+    const url = pathToFileURL(path.join(GK_SCRIPTS, 'overlay.mjs')).href;
+    const entry = (limited: string) => ({ name: 'Legacy of Brine', variants: [[{ type: 'property', text: limited }, { type: 'requires', text: 'Requires: Level 65' }, { type: 'mod', text: 'Helmets: +10 to maximum Life' }]] });
+    const code = `import { socketableEntry } from ${JSON.stringify(url)}; const slots = new Map([['Helmets', ['helmet']]]); const pin = { orders: new Map(), max: 10, names: new Set() }; process.stdout.write(JSON.stringify(${JSON.stringify([entry("Limited to: 1 Aldur's Legacy"), entry('Limited to: 2'), entry('Limited to: 1 Brine Pact')])}.map((e) => { const { slots: _s, ...rest } = socketableEntry(e, slots, pin).entry; return rest; })));`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LANG: 'C' } });
+    expect(r.stderr).toBe('');
+    expect(JSON.parse(r.stdout)).toEqual([
+      { name: 'Legacy of Brine', type: 'Rune', rank: [65], socketBound: false, limit: 1, limitId: 'AldursLegacyLimit1' },
+      { name: 'Legacy of Brine', type: 'Rune', rank: [65], socketBound: false, limit: 2 },
+      { name: 'Legacy of Brine', type: 'Rune', rank: [65], socketBound: false, limit: 1, limitId: 'BrinePact' },
+    ]);
+  });
+
   it('maps each slot label to the table\'s PoB keys, keeps a bonded line\'s prefix and splits stats poe2db joins', () => {
     expect(core().slots).toEqual([{ label: 'Helmets', keys: SLOTS.Helmets, lines: ['+60 to maximum Life'], statOrder: [887] }]);
     expect(rune().slots.map((s: Json) => [s.label, s.keys, s.lines])).toEqual([
@@ -483,6 +496,11 @@ describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", (
             core('Bad Rank Core', { rank: ['x'] }),
             core('No Slot Core', { slots: [] }),
             core('Short Order Core', { slots: [{ ...slot, lines: ['+1 to maximum Life', '+1 to maximum Mana'] }] }),
+            // PoB 0.24's socketing fields, optional: a limit from 1 with its group's id, and the flags true or false.
+            core('Limited Core', { limit: 1, limitId: 'AldursLegacyLimit1', localMod: false, canSocketInUniqueItems: true, canSocketInJewellery: false }),
+            core('Bad Limit Core', { limit: 0 }),
+            core('Bad Limit Id Core', { limit: 1, limitId: 7 }),
+            core('Bad Flag Core', { canSocketInUniqueItems: 'yes' }),
           ],
           uniques: [
             { name: 'Good Loop', base: 'Gold Ring', level: 1, implicits: [], explicits: ['+10 to maximum Life'] },
@@ -491,7 +509,7 @@ describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", (
         }),
       ),
     );
-    expect([...overlayItemNames(listSidecars([folder]), fakeExport({ bases: ['Gold Ring'] }))].sort()).toEqual(['Good Core', 'Good Loop']);
+    expect([...overlayItemNames(listSidecars([folder]), fakeExport({ bases: ['Gold Ring'] }))].sort()).toEqual(['Good Core', 'Good Loop', 'Limited Core']);
   });
 
   it("the folders are data/league/ and <stateDir>/league; a stage's overlay names come from its Rune: lines and its uniques' names", () => {

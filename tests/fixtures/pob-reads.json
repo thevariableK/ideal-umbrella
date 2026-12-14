@@ -92,6 +92,20 @@
   },
   "reasons": [
     {
+      "module": "pob-api/API/Overlay.lua",
+      "count": "_G",
+      "from": 3,
+      "to": 4,
+      "why": "U-7 (T-16): itemLib.addRuneforgingBaseVariants is called only when PoB defines it (_G.itemLib)"
+    },
+    {
+      "module": "pob-api/API/Overlay.lua",
+      "count": "globals",
+      "from": 12,
+      "to": 15,
+      "why": "U-7 (T-15, T-16): the overlay builds PoB 0.24's rune list entries as ItemsTab does (modLib.parseMod, modLib.setSource) and gives a unique its rune-forged base variants as Main.lua does (itemLib.addRuneforgingBaseVariants)"
+    },
+    {
       "module": "pob-api/API/TestOps/Build.lua",
       "count": "globals",
       "from": 0,
@@ -118,6 +132,13 @@
       "from": 0,
       "to": 50,
       "why": "D-534: TestOps item op, a new test-only module: the tests' item builds and reads, moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Item.lua",
+      "count": "globals",
+      "from": 50,
+      "to": 52,
+      "why": "U-7 (T-15): overlay_state reads the items tab's rune choices for an item (common.classes.ItemsTab.GetValidRunesForItem) and an overlay socketable's PoB 0.24 entry (data.itemMods.Runes)"
     },
     {
       "module": "pob-api/API/TestOps/Skills.lua",

@@ -3,18 +3,22 @@
 // every digest it writes, committed or not, from the parsed page lines (their implicit, bonded and corrupted flags), not
 // from the Markdown, which loses them.
 //
-// **A socketable** the pin doesn't define: `{name, type, rank: [<level>], socketBound, slots: [{label, keys, lines,
-// statOrder}]}`. `type` is PoB's augment type: poe2db tags every socketable `SoulCore` (its item class), so the name's
-// kind word decides it (a "Soul Core" is a `SoulCore`, an "Idol" an `Idol`, the rest as `socketableType` says). `rank` is
-// its level requirement, as PoB's `rank = {n}`; `socketBound` its "Socket-bound" line. Each slot label poe2db prints before a
+// **A socketable** the pin doesn't define: `{name, type, rank: [<level>], socketBound, limit?, limitId?, slots: [{label,
+// keys, lines, statOrder}]}`. `type` is PoB's augment type: poe2db tags every socketable `SoulCore` (its item class), so the
+// name's kind word decides it (a "Soul Core" is a `SoulCore`, an "Idol" an `Idol`, the rest as `socketableType` says).
+// `rank` is its level requirement (PoB 0.23's `rank = {n}`; pob-api/API/Overlay.lua writes it as PoB 0.24's `levelReq`);
+// `socketBound` its "Socket-bound" line; `limit` and `limitId` its "Limited to: <n> [<group>]" line, the group as PoB's
+// id (`limitIdOf`). The sidecar keeps this shape, PoB 0.23's, across PoB 0.24's reshaped rune data: Overlay.lua turns it
+// into PoB's entry (D-523). Each slot label poe2db prints before a
 // line ("Helmets:", "Martial Weapon:") maps to PoB's slot keys through `data/league/rune-slots.json` (built from the
 // pinned corpus: the in-pin socketables of `runes-of-aldur.md` against the pin's runes, and checked against them by a
-// test). A bonded line keeps PoB's `Bonded: ` prefix. A line poe2db joins with ", " is split where PoB keeps its stats
+// test). A bonded line keeps the `Bonded: ` prefix PoB shows it with (Overlay.lua moves it into PoB's `bonded` table). A
+// line poe2db joins with ", " is split where PoB keeps its stats
 // apart: when every part is a line the pin's runes have, or else when every part starts with a number or a capital
 // and holds a number. Each line's `statOrder` is the pin's number for a rune line of the same text (numbers and case
 // aside), or else a fresh number above the pin's largest, fixed by the text (so the same text in two sidecars merges, as
-// PoB merges a stat, and unrelated lines never do, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local order = mod.statOrder[i"`[:1648-1649]). PoB reads `rank[1]` and
-// `statOrder[1]` of every rune of a slot type (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2272]), so no entry
+// PoB merges a stat, and unrelated lines never do, `pob:Classes/Item.lua#"local orderKey = mod.type"`[:2151-2172]). PoB reads `levelReq` and
+// the first statOrder of every rune of a slot type (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2271-2272]), so no entry
 // goes without them.
 //
 // **A unique** the pin doesn't define, on a base it does: `{name, base, level, implicits, explicits}`, the lines as
@@ -78,13 +82,16 @@ export function pinRunesFromExport(exp) {
   for (const [name, slot] of order) {
     const entry = socketables[name]?.[slot];
     if (!entry) continue;
-    const lines = Array.isArray(entry.lines) ? entry.lines : [];
-    (Array.isArray(entry.statOrder) ? entry.statOrder : []).forEach((n, i) => {
-      if (!Number.isFinite(n)) return;
-      if (n > max) max = n;
-      const key = lines[i] === undefined ? null : strippedLine(lines[i]);
-      if (key !== null && !orders.has(key)) orders.set(key, n);
-    });
+    // Its lines, then its Bonded lines (PoB 0.24 keeps them apart), each with its statOrder.
+    for (const part of [entry, entry.bonded ?? {}]) {
+      const lines = Array.isArray(part.lines) ? part.lines : [];
+      (Array.isArray(part.statOrder) ? part.statOrder : []).forEach((n, i) => {
+        if (!Number.isFinite(n)) return;
+        if (n > max) max = n;
+        const key = lines[i] === undefined ? null : strippedLine(lines[i]);
+        if (key !== null && !orders.has(key)) orders.set(key, n);
+      });
+    }
   }
   return { orders, max, names };
 }
@@ -133,11 +140,20 @@ function joinedLines(lines) {
   return out;
 }
 
+/**
+ * PoB's `limitId` for a limit group poe2db names ("Limited to: 1 Aldur's Legacy"): the ids `Data/ModRunes.lua` gives
+ * the groups the pin knows (checked against the pinned corpus by tests/static/leagueOverlay.test.ts), else the name's
+ * words run together. Socketables of one group count against one limit (`pob:Modules/CalcSetup.lua#"local augmentLimits = { }"`[:1739-1758]).
+ */
+const LIMIT_IDS = { "Aldur's Legacy": 'AldursLegacyLimit1', 'Ancient Augment': 'AncientAugment' };
+export const limitIdOf = (group) => LIMIT_IDS[group] ?? group.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+
 /** A socketable entry of the digest as the sidecar holds it, or `{skip: reason}`. */
 export function socketableEntry(e, slots, pinRunes) {
   if ((e.variants ?? []).length !== 1) return { skip: (e.variants ?? []).length === 0 ? 'poe2db gives it no text' : `it has ${e.variants.length} variants; the overlay writes a socketable with one` };
   let rank = 0;
   let socketBound = false;
+  let limit = null;
   const bySlot = new Map();
   for (const l of joinedLines(e.variants[0])) {
     if (l.type === 'requires') {
@@ -147,6 +163,8 @@ export function socketableEntry(e, slots, pinRunes) {
     }
     if (l.type === 'property') {
       if (/^Socket-bound$/i.test(l.text)) socketBound = true;
+      const m = /^Limited to: (\d+)(?: (.+))?$/i.exec(l.text);
+      if (m) limit = { limit: Number(m[1]), ...(m[2] ? { limitId: limitIdOf(m[2].trim()) } : {}) };
       continue;
     }
     if (l.corrupted || (l.bonded && /^Bonded:?$/i.test(l.text))) continue;
@@ -163,7 +181,7 @@ export function socketableEntry(e, slots, pinRunes) {
     }
   }
   if (bySlot.size === 0) return { skip: 'it has no slot line' };
-  return { entry: { name: e.name, type: socketableType(e.name), rank: [rank], socketBound, slots: [...bySlot.values()] } };
+  return { entry: { name: e.name, type: socketableType(e.name), rank: [rank], socketBound, ...(limit ?? {}), slots: [...bySlot.values()] } };
 }
 
 /** A range as PoB's unique texts write it: `+(8—12)%` → `+(8-12)%`. */

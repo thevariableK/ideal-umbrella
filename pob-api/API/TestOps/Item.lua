@@ -187,14 +187,16 @@ Q.slot_sockets = function(args)
   }
 end
 
--- overlay_state {keys, rune, pinCore, unique} -> {added, isOverlay, pinCore, slots[], runeListHas, runeListBad,
--- runeListSorted, badInData, unique, andvarius}: the league overlay (API/Overlay.lua) as PoB holds it. `added` the
+-- overlay_state {keys, rune, pinCore, unique, bondedRune?} -> {added, isOverlay, pinCore, slots[], runeListHas, runeListBad,
+-- runeListSorted, badInData, unique, andvarius, bonded?}: the league overlay (API/Overlay.lua) as PoB holds it. `added` the
 -- overlay's names; `isOverlay` for the rune, the pin's soul core and Andvarius; `pinCore` the pin's soul core's helmet
 -- line; per slot key, the first base (by name) whose broad or specific augment type is the key, whether PoB's plain item
--- of it parses and whether one holding the rune parses, and its rebuilt rune lines; the items tab's rune list (its
+-- of it parses and whether one holding the rune parses, its rebuilt rune lines, and whether the items tab's rune choices
+-- for it (GetValidRunesForItem) are built and offer the rune; the items tab's rune list (its
 -- file-local upvalue `runeModLines`): holds the rune, holds a malformed entry, every entry has a numeric order; the
 -- malformed entries in data.itemMods.Runes; the overlay unique in PoB's unique database ({base, explicit, implicit}
--- counts, or false), and how many Andvarius it holds.
+-- counts, or false), and how many Andvarius it holds; `bonded`, for `bondedRune`, its helmet entry in PoB 0.24's shape
+-- ({lines, bonded, bondedOrder, levelReq, limit, limitId, socketBound}) and its rune list entry's display lines.
 Q.overlay_state = function(args)
   local Overlay = require('API.Overlay')
   local out = { added = Overlay.names(), slots = {}, pinCore = data.itemMods.Runes[args.pinCore].helmet[1],
@@ -226,6 +228,11 @@ Q.overlay_state = function(args)
       row.parsed = okRune
       row.lines = {}
       if okRune then for _, l in ipairs(item.runeModLines or {}) do row.lines[#row.lines + 1] = l.line end end
+      -- The items tab's rune choices for the item, as find_upgrades and the trade rune list read them: built without error
+      -- and offering the rune.
+      local okValid, valid = pcall(common.classes.ItemsTab.GetValidRunesForItem, nil, okPlain and plain or item)
+      row.offered = false
+      if okValid then for _, r in ipairs(valid) do if r.name == args.rune then row.offered = true end end else row.offeredError = tostring(valid) end
     end
     out.slots[#out.slots + 1] = row
   end
@@ -251,6 +258,16 @@ Q.overlay_state = function(args)
   local andvarius = 0
   for _, it in pairs(main.uniqueDB.list) do if it.title == 'Andvarius' then andvarius = andvarius + 1 end end
   out.andvarius = andvarius
+  local bonded = args.bondedRune and data.itemMods.Runes[args.bondedRune]
+  if bonded and bonded.helmet then
+    local h = bonded.helmet
+    local lines = {}
+    for _, l in ipairs(h) do lines[#lines + 1] = l end
+    local display
+    for _, r in ipairs(list or {}) do if r.name == args.bondedRune and r.slot == 'helmet' then display = r.lines end end
+    out.bonded = { lines = lines, bonded = h.bonded and h.bonded[1] or false, bondedOrder = h.bonded and h.bonded.statOrder and h.bonded.statOrder[1] or false,
+      levelReq = h.levelReq, limit = h.limit or false, limitId = h.limitId or false, socketBound = h.isSocketBound or false, display = display or false }
+  end
   return out
 end
 

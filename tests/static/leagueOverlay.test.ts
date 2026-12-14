@@ -22,11 +22,14 @@ const read = (...p: string[]) => fs.readFileSync(path.join(REPO, ...p), 'utf8');
 const folded = (t: string) => t.replace(/\s+/g, ' ');
 const SLOTS = JSON.parse(read('data', 'league', 'rune-slots.json')).labels as Record<string, string[]>;
 
-/** The pin's socketables (the PoB data export's, D-530; Data/ModRunes.lua as PoB loads it): name → key → its lines. */
+/**
+ * The pin's socketables (the PoB data export's, D-530; Data/ModRunes.lua as PoB loads it): name → key → its lines, its
+ * Bonded lines (PoB 0.24's `bonded`) after them with the `Bonded: ` prefix PoB shows them with.
+ */
 function pinRunes(): Map<string, Map<string, string[]>> {
   const out = new Map<string, Map<string, string[]>>();
   for (const [name, slots] of Object.entries(exportPobData().socketables().socketables)) {
-    out.set(name, new Map(Object.entries(slots).map(([key, entry]) => [key, [...entry.lines]])));
+    out.set(name, new Map(Object.entries(slots).map(([key, entry]) => [key, [...entry.lines, ...(entry.bonded?.lines ?? []).map((l) => `Bonded: ${l}`)]])));
   }
   return out;
 }
@@ -69,7 +72,7 @@ exportDescribe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the
     for (const [name, slots] of Object.entries(exportPobData().socketables().socketables)) {
       types.set(name, new Set(Object.values(slots).map((entry) => String(entry.type))));
     }
-    expect(types.size).toBe(287);
+    expect(types.size).toBe(305);
     for (const [n, ts] of types) expect({ n, types: [...ts].length }).toEqual({ n, types: 1 });
     const names = [...types.keys()];
     const url = pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs')).href;
@@ -112,6 +115,35 @@ exportDescribe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the
     expect(matched).toBeGreaterThan(300);
     // Every label of the table is one the corpus shows.
     expect(Object.keys(SLOTS).filter((l) => !seen.has(l))).toEqual([]);
+  });
+
+  it("gives a \"Limited to\" line the pin's limit and, for a group, the pin's limitId (overlay.mjs's limitIdOf)", () => {
+    const { socketables: all } = exportPobData().socketables();
+    const groups = new Map<string, Set<string>>();
+    let seen = 0;
+    for (const [name, lines] of socketables) {
+      const slots = all[name];
+      if (!slots) continue;
+      for (const { text } of lines) {
+        const m = /^Limited to: (\d+)(?: (.+))?$/.exec(text);
+        if (!m) continue;
+        const entries = Object.values(slots);
+        seen += 1;
+        expect({ name, limit: [...new Set(entries.map((e) => e.limit))] }).toEqual({ name, limit: [Number(m[1])] });
+        if (m[2]) {
+          if (!groups.has(m[2])) groups.set(m[2], new Set());
+          for (const e of entries) groups.get(m[2])!.add(String(e.limitId));
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
+    expect([...groups.keys()].sort()).toEqual(["Aldur's Legacy", 'Ancient Augment']);
+    const url = pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs')).href;
+    const names = [...groups.keys()];
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', `import { limitIdOf } from ${JSON.stringify(url)}; process.stdout.write(JSON.stringify(${JSON.stringify(names)}.map(limitIdOf)));`], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LANG: 'C' } });
+    expect(r.stderr).toBe('');
+    const given = JSON.parse(r.stdout) as string[];
+    expect(names.map((n, i) => ({ n, given: given[i], pin: [...groups.get(n)!] }))).toEqual(names.map((n, i) => ({ n, given: given[i], pin: [given[i]] })));
   });
 });
 

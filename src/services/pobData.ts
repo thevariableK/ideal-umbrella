@@ -109,12 +109,16 @@ export interface ExportUnique {
   text: string;
 }
 
-/** A socketable's entry for one slot key (`socketables.json`). */
+/**
+ * A socketable's entry for one slot key (`socketables.json`): its lines, and its Bonded lines apart, without their
+ * `Bonded: ` prefix (PoB 0.24's `bonded`).
+ */
 export interface ExportSocketableSlot {
   lines: string[];
   statOrder?: number[];
+  bonded?: { lines: string[]; statOrder?: number[] };
   type?: string;
-  rank?: number[];
+  levelReq?: number;
   [field: string]: unknown;
 }
 

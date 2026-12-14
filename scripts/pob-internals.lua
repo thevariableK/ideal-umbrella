@@ -25,7 +25,8 @@
 --   configOptions     every config option the bridge writes is one of Modules/ConfigOptions' vars, of its type, a list
 --                     offering the value written;
 --   runeFields        every entry of data.itemMods.Runes, and of the items tab's rune list, carries the fields
---                     pob-api/API/Overlay.lua writes, of their types, and no field it doesn't write;
+--                     pob-api/API/Overlay.lua writes, of their types (one listed `<type>?`, which PoB sets only on
+--                     some entries, may be absent), and no field it doesn't write;
 --   upvalue.<id>      each debug.getupvalue read resolves to a value of a type the bridge takes (innerShown on a
 --                     conditional config option's control.shown, through the wrappers the read's `via` names,
 --                     pob-api/API/Compile.lua; runeModLines on
@@ -238,12 +239,15 @@ local function named_fields(t)
   return out
 end
 
--- Each of the entry's fields against `want` (field -> type): the missing or mistyped ones, and the fields it has that
--- `want` doesn't name, each counted into `tally`.
+-- Each of the entry's fields against `want` (field -> type, `<type>?` for a field PoB sets only on some entries, which
+-- may be absent but not of another type): the missing or mistyped ones, and the fields it has that `want` doesn't name,
+-- each counted into `tally`.
 local function tally_fields(entry, want, tally)
   local have = named_fields(entry)
-  for field, ty in pairs(want) do
-    if have[field] ~= ty then
+  for field, spec in pairs(want) do
+    local ty, optional = spec:match('^(.-)(%??)$')
+    optional = optional == '?'
+    if have[field] ~= ty and not (optional and have[field] == nil) then
       local key = have[field] == nil and (field .. ' missing') or (field .. ' a ' .. have[field] .. ', not a ' .. ty)
       tally[key] = (tally[key] or 0) + 1
     end
@@ -358,7 +362,8 @@ function probes.runeFields(spec)
         if type(mod) ~= 'table' then
           tally['a slot entry that is a ' .. type(mod)] = (tally['a slot entry that is a ' .. type(mod)] or 0) + 1
         else
-          if type(mod[1]) ~= 'string' then tally['no line'] = (tally['no line'] or 0) + 1 end
+          -- A line in its array part, or (PoB 0.24) only Bonded ones.
+          if type(mod[1]) ~= 'string' and not (type(mod.bonded) == 'table' and type(mod.bonded[1]) == 'string') then tally['no line'] = (tally['no line'] or 0) + 1 end
           tally_fields(mod, spec.entry or {}, tally)
         end
       end

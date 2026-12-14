@@ -223,7 +223,7 @@ function fixtureExport(): { report: null; sections: Record<string, unknown> } {
       bases: { byKey: { 'Iron Ring': { name: 'Iron Ring', type: 'Ring', file: 'ring', kept: true } }, byName: { 'Iron Ring': ['Iron Ring'] } },
       gems: { gems: { 'Metadata/Items/Gems/Arc': { name: 'Arc' } } },
       'config-options': { options: [{ var: 'enemyIsBoss', type: 'list' }, { var: 'conditionX', type: 'check' }] },
-      socketables: { socketables: { 'Adept Rune': { armour: { type: 'Rune', lines: ['+9 to Dexterity'], statOrder: [1], tradeHashes: {}, isSocketBound: false, rank: [15] } } } },
+      socketables: { socketables: { 'Adept Rune': { armour: { type: 'Rune', lines: ['+9 to Dexterity'], statOrder: [1], tradeHashes: {}, bonded: { lines: ['+5 to maximum Life'], statOrder: [2] }, levelReq: 15, localMod: false, canSocketInUniqueItems: true, canSocketInJewellery: true, canSocketInChakraSlots: true, canSocketInCorruptedSanctified: true }, body: { type: 'Rune', lines: ['+1 to Strength'], statOrder: [3], tradeHashes: {}, levelReq: 0, localMod: false, isSocketBound: true, limit: 1, limitId: 'AldursLegacyLimit1' } } } },
     },
   };
 }
@@ -286,8 +286,8 @@ describe('the shape checks (AC-W168)', () => {
   });
 
   it('a socketable field gone fails naming the socketables section', () => {
-    expect(failing(runChecks(`delete s.socketables.socketables['Adept Rune'].armour.isSocketBound;`))).toEqual([
-      { check: 'overlay socketable fields exist', section: 'socketables', failures: ['"isSocketBound" (written by pob-api/API/Overlay.lua) is a field no PoB rune entry carries'] },
+    expect(failing(runChecks(`delete s.socketables.socketables['Adept Rune'].armour.levelReq; delete s.socketables.socketables['Adept Rune'].body.levelReq;`))).toEqual([
+      { check: 'overlay socketable fields exist', section: 'socketables', failures: ['"levelReq" (written by pob-api/API/Overlay.lua) is a field no PoB rune entry carries'] },
     ]);
   });
 
@@ -302,7 +302,7 @@ describe('the shape checks (AC-W168)', () => {
 
   it("the overlay's fields are read from pob-api/API/Overlay.lua", () => {
     expect(mjs<string[]>(`${imp(PROFILE_MJS, 'overlaySocketableFields')} process.stdout.write(JSON.stringify(overlaySocketableFields()));`)).toEqual(
-      ['isSocketBound', 'lines', 'rank', 'statOrder', 'tradeHashes', 'type'],
+      ['bonded', 'canSocketInChakraSlots', 'canSocketInCorruptedSanctified', 'canSocketInJewellery', 'canSocketInUniqueItems', 'isSocketBound', 'levelReq', 'limit', 'limitId', 'lines', 'localMod', 'statOrder', 'tradeHashes', 'type'],
     );
   });
 

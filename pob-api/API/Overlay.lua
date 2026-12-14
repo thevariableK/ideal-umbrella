@@ -7,12 +7,16 @@
 -- `pob:HeadlessWrapper.lua#NewFileSearch`[:83]) and passes their absolute paths in POB2_OVERLAY_SIDECARS, a JSON list. bootstrap.lua's step 5e
 -- (after the patches, 5d) calls M.apply_env() in a pcall, and reads only those files, each in its own pcall:
 --   * a socketable goes into data.itemMods.Runes[<name>][<slot key>], which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1391],
---     `pob:Classes/Item.lua#"local getModRunesForTypes"`[:1615-1672]), with its type, lines, statOrder, rank and isSocketBound (an entry without rank[1] or statOrder[1]
---     breaks every item of its slot type, `pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2272]), and into the items
---     tab's rune list, a file-local PoB builds once (`pob:Classes/ItemsTab.lua#"local runeModLines ="`[:1948-1963]), reached through debug.getupvalue on
---     GetValidRunesForItem; failing that it is logged, and only the trade rune list lacks them;
---   * a unique, as raw text, into data.uniques[<base type>] and main.uniqueDB.list, built as PoB builds its own
---     (`pob:Modules/Main.lua#"self.uniqueDB = { list"`[:151-192]).
+--     `pob:Classes/Item.lua#"for runeName, runeMods in pairs(data.itemMods.Runes)"`[:1525-1559], `pob:Classes/Item.lua#ItemClass:UpdateRunes`[:2140-2212]), in PoB 0.24's
+--     shape (`pob:Data/ModRunes.lua`): its type, its lines as the array part with their statOrder, its Bonded lines
+--     apart in `bonded = { <line>..., statOrder = {...} }`, levelReq (the sidecar's rank), localMod, and isSocketBound, limit,
+--     limitId and the canSocketIn* flags when set (an entry without levelReq breaks every item of its slot type,
+--     `pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726]); and into the items tab's rune list, a
+--     file-local PoB builds once (`pob:Classes/ItemsTab.lua#"runeModLines = { {"`[:2248-2282]), each entry as PoB writes it
+--     (its display lines, modLines and parsed mods too), reached through debug.getupvalue on GetValidRunesForItem; failing
+--     that it is logged, and only the items tab's rune choices lack them;
+--   * a unique, as raw text, into data.uniques[<base type>] and main.uniqueDB.list, built as PoB builds its own, through
+--     Util.construct, with its rune-forged base variants (`pob:Modules/Main.lua#"for type, typeList in pairsYield(data.uniques)"`[:156-168]).
 -- Retirement: an entry whose name the pin already defines (PoB's own rune or unique) is skipped and logged.
 --
 --   M.ENV               the child variable's name
@@ -20,6 +24,8 @@
 --   M.apply(paths)      { added = {name...}, retired = {name...}, failed = {{file, error}...} }
 --   M.is_overlay(name)  whether the overlay added an entry of that name (the lookups mark it "not in PoB's release")
 --   M.names()           the names it added, sorted
+
+local Util = require('API.Util')
 
 local M = {}
 
@@ -55,7 +61,7 @@ local function readFile(p)
   return text
 end
 
--- The items tab's rune list (`pob:Classes/ItemsTab.lua#runeModLines`[:2248]), or nil with why.
+-- The items tab's rune list (`pob:Classes/ItemsTab.lua#"local runeModLines"`[:42], filled at :2248-2282), or nil with why.
 local function runeList()
   local classes = _G.common and common.classes
   local itemsTab = classes and rawget(classes, 'ItemsTab')
@@ -83,16 +89,48 @@ local function sortRunes(list)
   end)
 end
 
--- One socketable's PoB entry: { [slot key] = { type, <lines>, statOrder, tradeHashes, isSocketBound, rank } }.
--- An entry is refused whole unless its type is a string, its rank a number, and every slot has keys and lines, each line
--- a string with a number for its statOrder: PoB reads `order = statOrder[1]` of every rune of a slot type, and a nil there
--- would break the rune list's sort and every item of that type.
+-- A socketable's socketing fields, as PoB 0.24 writes them (`pob:Data/ModRunes.lua`): localMod always, the rest only when
+-- set (a flag only when true). A sidecar may give each (`localMod`, `limit`, `limitId`, `canSocketInUniqueItems`,
+-- `canSocketInJewellery`, `canSocketInChakraSlots`, `canSocketInCorruptedSanctified`); without them, what most of PoB's own
+-- entries carry: not local, no limit, socketable in unique items, jewellery and corrupted or sanctified items, and a Rune
+-- (not a socket-bound one) in the character's rune slots. A field of the wrong type refuses the entry.
+local function socketFields(e)
+  local function flag(key, default)
+    local v = e[key]
+    if v == nil then v = default end
+    if type(v) ~= 'boolean' then error(e.name .. ': its ' .. key .. ' is not true or false', 0) end
+    return v
+  end
+  if e.limit ~= nil and (type(e.limit) ~= 'number' or e.limit < 1) then error(e.name .. ': its limit is not a number', 0) end
+  if e.limitId ~= nil and (type(e.limitId) ~= 'string' or e.limitId == '') then error(e.name .. ': its limitId is not a string', 0) end
+  local socketBound = e.socketBound == true
+  return {
+    isSocketBound = socketBound or nil,
+    localMod = flag('localMod', false),
+    limit = e.limit,
+    limitId = e.limit and e.limitId or nil,
+    canSocketInUniqueItems = flag('canSocketInUniqueItems', true) or nil,
+    canSocketInJewellery = flag('canSocketInJewellery', true) or nil,
+    canSocketInChakraSlots = flag('canSocketInChakraSlots', e.type == 'Rune' and not socketBound) or nil,
+    canSocketInCorruptedSanctified = flag('canSocketInCorruptedSanctified', true) or nil,
+  }
+end
+
+-- One socketable's PoB entry: { [slot key] = { type, <lines>, statOrder, tradeHashes, bonded, levelReq, and the socketing
+-- fields } }, PoB 0.24's shape. The sidecar keeps PoB 0.23's (Appendix A.11): its level requirement as `rank = { n }`,
+-- each slot's lines in one list with a statOrder each, a Bonded line prefixed `Bonded: `; here a Bonded line goes, without
+-- its prefix, into the slot's `bonded = { <line>..., statOrder = {...} }`, as PoB keeps it apart for calculation
+-- (`pob:Classes/ItemsTab.lua#"Bonded stats are stored separately"`[:2252-2253]). An entry is refused whole unless its type is
+-- a string, its rank a number, and every slot has keys and lines, each line a string with a number for its statOrder: PoB
+-- reads `order = statOrder[1]` (or the Bonded lines' first) of every rune of a slot type, and a nil there would break the
+-- rune list's sort and every item of that type.
 local function socketableData(e)
   if type(e.name) ~= 'string' or e.name == '' then error('a socketable with no name', 0) end
   if type(e.type) ~= 'string' or e.type == '' then error(e.name .. ': its type is not a string', 0) end
   if type(e.slots) ~= 'table' or #e.slots == 0 then error(e.name .. ' has no slots', 0) end
   local rank = type(e.rank) == 'table' and e.rank[1] or e.rank
   if type(rank) ~= 'number' then error(e.name .. ': its rank is not a number', 0) end
+  local f = socketFields(e)
   local out = {}
   for _, slot in ipairs(e.slots) do
     if type(slot.keys) ~= 'table' or #slot.keys == 0 or type(slot.lines) ~= 'table' or type(slot.statOrder) ~= 'table' or #slot.lines ~= #slot.statOrder or #slot.lines == 0 then
@@ -108,14 +146,46 @@ local function socketableData(e)
     for _, key in ipairs(slot.keys) do
       local mod = out[key]
       if not mod then
-        mod = { type = e.type, statOrder = {}, tradeHashes = {}, isSocketBound = e.socketBound == true, rank = { rank } }
+        mod = { type = e.type, statOrder = {}, tradeHashes = {}, bonded = { statOrder = {} }, levelReq = rank, isSocketBound = f.isSocketBound, localMod = f.localMod, limit = f.limit, limitId = f.limitId, canSocketInUniqueItems = f.canSocketInUniqueItems, canSocketInJewellery = f.canSocketInJewellery, canSocketInChakraSlots = f.canSocketInChakraSlots, canSocketInCorruptedSanctified = f.canSocketInCorruptedSanctified }
         out[key] = mod
       end
       for i, line in ipairs(slot.lines) do
-        table.insert(mod, line)
-        table.insert(mod.statOrder, slot.statOrder[i])
+        local bonded = line:match('^Bonded: (.+)$')
+        local into = bonded and mod.bonded or mod
+        table.insert(into, bonded or line)
+        table.insert(into.statOrder, slot.statOrder[i])
       end
     end
+  end
+  -- As PoB's own: no statOrder without a line, no bonded table without a Bonded line.
+  for _, mod in pairs(out) do
+    if #mod == 0 then mod.statOrder = nil end
+    if #mod.bonded == 0 then mod.bonded = nil end
+  end
+  return out
+end
+
+-- The items tab's rune list entries for one socketable, as PoB builds each from its entry
+-- (`pob:Classes/ItemsTab.lua#"for name, runeMods in pairs(data.itemMods.Runes)"`[:2249-2273]): its display lines (the Bonded
+-- ones prefixed), its modLines, its parsed mods (the lines outside `bonded`), and the fields GetValidRunesForItem reads.
+local function listEntries(name, entry)
+  local out = {}
+  for slotType, runeMod in pairs(entry) do
+    local lines, modLines, mods = {}, {}, {}
+    for _, line in ipairs(runeMod) do
+      table.insert(lines, line)
+      table.insert(modLines, { line = line, bonded = false })
+    end
+    for _, line in ipairs(runeMod.bonded or {}) do
+      table.insert(lines, 'Bonded: ' .. line)
+      table.insert(modLines, { line = line, bonded = true })
+    end
+    for _, line in ipairs(runeMod) do
+      local modList = modLib.parseMod(line)
+      for _, mod in ipairs(modList or {}) do table.insert(mods, modLib.setSource(mod, 'Rune:' .. name)) end
+    end
+    local order = (runeMod.statOrder and runeMod.statOrder[1]) or (runeMod.bonded and runeMod.bonded.statOrder and runeMod.bonded.statOrder[1]) or 0
+    table.insert(out, { name = name, label = runeMod[1], lines = lines, modLines = modLines, mods = mods, req = runeMod.levelReq, order = order, slot = slotType, type = runeMod.type, group = #lines, isSocketBound = runeMod.isSocketBound, localMod = runeMod.localMod, limit = runeMod.limit, canSocketInChakraSlots = runeMod.canSocketInChakraSlots, canSocketInUniqueItems = runeMod.canSocketInUniqueItems, canSocketInJewellery = runeMod.canSocketInJewellery })
   end
   return out
 end
@@ -153,6 +223,7 @@ local function applyFile(file, result, list, titles)
         return
       end
       local entry = socketableData(e)
+      local entries = list and listEntries(e.name, entry)
       runes[e.name] = entry
       added[e.name] = 'socketable'
       table.insert(result.added, e.name)
@@ -160,9 +231,7 @@ local function applyFile(file, result, list, titles)
         for i = #list, 1, -1 do
           if list[i].name == e.name then table.remove(list, i) end
         end
-        for slotType, mod in pairs(entry) do
-          table.insert(list, { name = e.name, label = mod[1], lines = mod, req = mod.rank[1], order = mod.statOrder[1], slot = slotType, type = mod.type, group = #mod, isSocketBound = mod.isSocketBound })
-        end
+        for _, row in ipairs(entries) do table.insert(list, row) end
       end
     end)
     if not ok then table.insert(result.failed, { file = file, error = tostring(err) }) log(file .. ': ' .. tostring(err)) end
@@ -178,8 +247,9 @@ local function applyFile(file, result, list, titles)
       local base = data.itemBases[e.base]
       if not base then error(e.name .. ': its base ' .. e.base .. ' is not in the pin', 0) end
       local raw = uniqueRaw(e)
-      local item = new('Item', raw, 'UNIQUE', true)
+      local item = Util.construct('Item', raw, 'UNIQUE', true)
       if not item.base then error(e.name .. ': PoB does not read it as an item', 0) end
+      if _G.itemLib and itemLib.addRuneforgingBaseVariants then itemLib.addRuneforgingBaseVariants(item) end
       local key = tostring(base.type or 'overlay'):lower()
       data.uniques[key] = data.uniques[key] or {}
       table.insert(data.uniques[key], raw)

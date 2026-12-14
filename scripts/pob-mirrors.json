@@ -178,11 +178,15 @@
     {
       "id": "unique-loading",
       "kind": "mirror",
-      "copies": "how PoB loads its uniques: data.uniques by type, each raw text made an Item ('UNIQUE') and put into main.uniqueDB.list by name; the overlay adds a league's uniques the same way (D-523)",
+      "copies": "how PoB loads its uniques: data.uniques by type, each raw text made an Item ('UNIQUE') through the class constructor (PoB 0.24's new(\"Item\"):Item(...), Util.construct), given its rune-forged base variants (itemLib.addRuneforgingBaseVariants), and put into main.uniqueDB.list by name; the overlay adds a league's uniques the same way (D-523)",
       "ours": [
         {
           "file": "pob-api/API/Overlay.lua",
-          "anchor": "local item = new('Item', raw, 'UNIQUE', true)"
+          "anchor": "local item = Util.construct('Item', raw, 'UNIQUE', true)"
+        },
+        {
+          "file": "pob-api/API/Overlay.lua",
+          "anchor": "itemLib.addRuneforgingBaseVariants(item)"
         }
       ],
       "fingerprints": [
@@ -190,21 +194,30 @@
           "file": "Modules/Main.lua",
           "from": "for type, typeList in pairsYield(data.uniques) do",
           "to": "self.uniqueDB.loading = nil",
-          "sha1": "ea126d946f78c4e213c16c18577b3d8a74464157"
+          "sha1": "1a00c2ddf33902037e17b39df6ecf148831b0393"
         },
         {
           "file": "Modules/Data.lua",
           "from": "data.uniques = { }",
           "to": "data.uniques['race'] = LoadModule(\"Data/Uniques/Special/race\")",
           "sha1": "e2d3adb665979d8b79f9ae76259c1bfb612b78f2"
+        },
+        {
+          "file": "Modules/ItemTools.lua",
+          "func": "function itemLib.addRuneforgingBaseVariants(item)",
+          "sha1": "5d9c599703f4f620db5000b1e88a734f4120e06a"
         }
       ]
     },
     {
       "id": "rune-list-entries",
       "kind": "mirror",
-      "copies": "the items tab's rune list: an entry per rune and slot type, its fields, and PoB's sort; the overlay adds a league's socketables to it the same way (D-523)",
+      "copies": "the items tab's rune list: an entry per rune and slot type, its fields (PoB 0.24: display lines with the Bonded ones prefixed, modLines, parsed mods, levelReq as req, the socketing flags), and PoB's sort; the overlay adds a league's socketables to it the same way (D-523)",
       "ours": [
+        {
+          "file": "pob-api/API/Overlay.lua",
+          "anchor": "local function listEntries(name, entry)"
+        },
         {
           "file": "pob-api/API/Overlay.lua",
           "anchor": "local function sortRunes(list)"
@@ -213,9 +226,9 @@
       "fingerprints": [
         {
           "file": "Classes/ItemsTab.lua",
-          "from": "local runeModLines = {",
+          "from": "runeModLines = { {",
           "to": "end)",
-          "sha1": "b95e9a02ef88d3abc9fca6a3310d4882cf89fee3"
+          "sha1": "b737fe28c32859bd3cacaae3ece66ea7d360c354"
         }
       ]
     },
@@ -442,13 +455,13 @@
       "fingerprints": [
         {
           "file": "Classes/ItemsTab.lua",
-          "line": "local runeModLines = {",
-          "sha1": "dd7f90dd6580dac357eb66f5bfa9db68677bf0eb"
+          "line": "local runeModLines",
+          "sha1": "1c05ba1065ab6893a3d0ea8f5a2b83683fbb1e80"
         },
         {
           "file": "Classes/ItemsTab.lua",
           "func": "function ItemsTabClass:GetValidRunesForItem(item)",
-          "sha1": "ec325fea759b1fe9fa6c6619b651aa78cffebe25"
+          "sha1": "8eaa9bf115b19c30f7cdcb2865b8006721ba5b11"
         }
       ]
     },

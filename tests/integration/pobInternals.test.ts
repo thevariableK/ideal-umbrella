@@ -72,12 +72,12 @@ const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
     ].join('\n'),
   },
   {
-    what: "the rune entries' rank under another name",
+    what: "the rune entries' level requirement under another name",
     fails: ['runeFields'],
-    says: 'rank missing',
+    says: 'levelReq missing',
     lua: [
       'for _, slots in pairs(data.itemMods.Runes) do',
-      '  for _, mod in pairs(slots) do mod.levelRequirement, mod.rank = mod.rank, nil end',
+      '  for _, mod in pairs(slots) do mod.levelRequirement, mod.levelReq = mod.levelReq, nil end',
       'end',
     ].join('\n'),
   },

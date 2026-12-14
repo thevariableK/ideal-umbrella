@@ -607,10 +607,11 @@ section('uniques', function()
 end)
 
 -- socketables: Data/ModRunes.lua as PoB loads it: name -> slot key -> every field PoB's rune entry carries, the mod
--- lines (the entry's array part) as `lines`. `order` lists each [name, slot key] in the file's order, which the loaded
--- table loses: the overlay's statOrder of a rune line is the first one the file gives it (overlay.mjs). The file's
--- entries are found by their lines (`\t["<name>"] = {`, `\t\t["<slot>"] = {`); an entry the scan misses goes after
--- them, sorted.
+-- lines (the entry's array part) as `lines`, and its Bonded lines (PoB 0.24 keeps them apart, `bonded = { <line>...,
+-- statOrder = {...} }`) as `bonded = { lines, statOrder }`, without the `Bonded: ` prefix PoB shows them with. `order` lists
+-- each [name, slot key] in the file's order, which the loaded table loses: the overlay's statOrder of a rune line is the
+-- first one the file gives it (overlay.mjs). The file's entries are found by their lines (`\t["<name>"] = {`,
+-- `\t\t["<slot>"] = {`); an entry the scan misses goes after them, sorted.
 local function lua_unescape(s)
   return (s:gsub('\\(.)', '%1'))
 end
@@ -625,6 +626,8 @@ section('socketables', function()
         for k, v in pairs(mod) do
           if type(k) == 'number' then
             if type(v) == 'string' then m.lines[k] = v end
+          elseif k == 'bonded' and type(v) == 'table' then
+            m.bonded = { lines = string_list(v), statOrder = plain(v.statOrder) }
           elseif type(v) ~= 'function' then
             m[k] = plain(v)
           end
