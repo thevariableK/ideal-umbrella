@@ -65,6 +65,12 @@ engineDescribe('rules-index.mjs candidates on the pinned PoB (D-401, D-384)', ()
 
   it('lists the uniques with their lines and sockets, and the gems a rule-change phrase finds', () => {
     expect(dump.uniques.find((u) => u.name === "Safrin's Resolve")).toMatchObject({ type: 'Ring', sockets: 'J' });
+    // Since PoB 0.24 a line can be another version's or a rune-forged base's alone, with no variant list: left out, as
+    // the server's unique lookup leaves it (U-15). Olroth's Resolve's "Pre 0.5.0" line, Headhunter's Runeforged implicit.
+    const linesOf = (name: string) => dump.uniques.find((u) => u.name === name)!.lines.map((l) => l.line);
+    expect(linesOf("Olroth's Resolve")).toContain('Gain Guard equal to Current Runic Ward for 10 seconds when Effect ends');
+    expect(linesOf("Olroth's Resolve")).not.toContain('Excess Life Recovery added as Guard for 20 seconds');
+    expect(linesOf('Headhunter')).not.toContain('Flasks gain (0.5-1) charges per Second');
     const verisium = dump.gems.find((g) => g.name === 'Powered by Verisium')!;
     expect(verisium.phrases).toContain('in place of');
     expect(verisium.lines.map((l) => l.line)).toContain('Spends Ward to generate Verisium Infusions, which can be used in place of any Elemental Infusions.');

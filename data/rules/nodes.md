@@ -1,7 +1,7 @@
 # Nodes: every ascendancy notable and keystone
 
-The rule-changer index's node file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.23.1) game
-text: one line per ascendancy notable (22 ascendancies, 208 notables) and keystone (33). A tree focus reads its
+The rule-changer index's node file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.24.0) game
+text: one line per ascendancy notable (22 ascendancies, 209 notables) and keystone (33). A tree focus reads its
 ascendancy's section and the keystones whole; the node's own lines come from a lookup, not from this file.
 
 A line is `- <Name> (<node id>, <Ascendancy or keystone>) — <what it does>.` A node that changes how a standard
@@ -185,6 +185,7 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 
 - As the Whispers Demand (30233, Ritualist) — grants the skill Ritual Sacrifice.
 - Corrupted Lifeforce (37046, Ritualist) — grants the skill Blood Boil, and 15% more damage against enemies it affects.
+- Devotion to the King (38813, Ritualist) — grants the skill Queen's Procession.
 - Intricate Sigils (4891, Ritualist) [rule] — one more Charm slot, and 20% more Charm charges gained. creates: charm | pays off on: none | PoB models it: yes
 - Mind Phylacteries (18280, Ritualist) [rule] — a Charm without enough charges can be triggered by spending 25% of your maximum Mana instead. creates: charm | pays off on: mana | PoB models it: no
 - Mystic Attunement (7068, Ritualist) — 25% increased bonuses from your equipped Rings and Amulet.

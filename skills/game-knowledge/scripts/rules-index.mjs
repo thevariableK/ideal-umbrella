@@ -9,11 +9,12 @@
 // `candidates` boots the pinned PathOfBuilding-PoE2 checkout headless (`luajit`, from mise, with the server's
 // pob-api modules on the path) and lists what an agent reads to write the index: every ascendancy notable and
 // keystone of the latest tree with its lines, every unique with its mod lines (every variant's, legacy "Pre x.y"
-// variants left out, as the server's unique lookup does), and every gem whose text matches a rule-change phrase
-// (RULE_PHRASES), found by the server's own mechanic lookup. Gems PoB marks legacy and uniques it marks no longer
-// obtainable are left out by the server's own tests (`BuildOps.is_legacy_gem`, `BuildOps.is_unobtainable_unique`,
-// D-384) and named at the end. `--kind` keeps one of `nodes`, `keystones`, `uniques` or `gems`; `--type` keeps the
-// uniques of one PoB item type (such as `Gloves`); `--json` prints the whole list as JSON.
+// variants, other versions' lines and rune-forged bases' lines left out, as the server's unique lookup does), and
+// every gem whose text matches a rule-change phrase (RULE_PHRASES), found by the server's own mechanic lookup. Gems
+// PoB marks legacy and uniques it marks no longer obtainable are left out by the server's own tests
+// (`BuildOps.is_legacy_gem`, `BuildOps.is_unobtainable_unique`, D-384) and named at the end. `--kind` keeps one of
+// `nodes`, `keystones`, `uniques` or `gems`; `--type` keeps the uniques of one PoB item type (such as `Gloves`);
+// `--json` prints the whole list as JSON.
 //
 // `check` reads `<dir>` (default data/rules/): nodes.md, uniques.md, gems.md and pairs.md, against the families of
 // `<dir>/vocabulary.md`, and prints one line per problem; it exits 1 when there is one. With `--text`, a JSON file
@@ -505,9 +506,11 @@ for key, item in pairs(main.uniqueDB.list) do
       for _, modLine in ipairs(item[list] or {}) do
         if type(modLine.line) == 'string' then
           local entry = { line = oneLine(modLine.line) }
-          if modLine.variantList and not Lookup.lineIsSelected(item, modLine) then
+          -- Since PoB 0.24 a line with no variant list can be another version's ("Pre 0.5.0") or a rune-forged base's
+          -- alone: left out like a legacy variant's line, as uniqueModLines does (U-15).
+          if not Lookup.lineIsSelected(item, modLine) then
             local names = {}
-            for index in pairs(modLine.variantList) do
+            for index in pairs(modLine.variantList or {}) do
               local v = type(item.variantList) == 'table' and item.variantList[index] or nil
               if not legacyVariant(v) then table.insert(names, v or ('#' .. index)) end
             end
