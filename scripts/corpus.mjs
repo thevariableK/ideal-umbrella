@@ -30,7 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultLockPath, withGateLock } from './gate-lock.mjs';
-import { contextOf, decodeBuildCode, normalize } from './corpus-normalize.mjs';
+import { contextOf, decodeBuildCode, normalize, reorderOnly } from './corpus-normalize.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CORPUS_DIR = path.join(ROOT, 'tests', 'fixtures', 'corpus');
@@ -251,7 +251,8 @@ export function diffEntries(committed, current) {
       continue;
     }
     seen.add(key);
-    const diffs = [...valueDiff(old.entry.reply, cur.entry.reply, 'reply'), ...valueDiff(old.entry.pin, cur.entry.pin, 'pin')];
+    // The reorder-only rule on both sides: a committed entry may predate a reordering the rule gained.
+    const diffs = [...valueDiff(reorderOnly(old.entry.reply), reorderOnly(cur.entry.reply), 'reply'), ...valueDiff(old.entry.pin, cur.entry.pin, 'pin')];
     if (diffs.length === 0) same += 1;
     else differing.push({ file: old.file, call: cur.entry.call, diffs, pg116: isPg116Only(cur.entry.call, diffs.filter((d) => d.path !== 'pin')) });
   }

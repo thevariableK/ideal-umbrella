@@ -174,6 +174,24 @@ process.stdout.write(JSON.stringify([
     ]);
   });
 
+  it("pob-table-order: a spec's node and mastery lists and a weapon set's nodes, which PassiveSpecClass:Save writes from pairs loops; a node added or removed stays", () => {
+    const out = evalModule(
+      `${imp(NORMALIZE, 'RULES, normalize, reorderOnly')}
+const r = RULES.filter((x) => x.name === 'pob-table-order');
+const one = (v) => normalize(v, {}, r).value;
+const spec = (nodes, mastery, ws) => '<PathOfBuilding2>\\n<Tree activeSpec="1">\\n<Spec title="S" nodes="' + nodes + '" masteryEffects="' + mastery + '" treeVersion="0_5">\\n<WeaponSet1 nodes="' + ws + '"/>\\n</Spec>\\n</Tree>\\n</PathOfBuilding2>';
+process.stdout.write(JSON.stringify([
+  one(spec('3936,47175,32534', '{2,5},{1,7}', '9,10,8')) === one(spec('47175,3936,32534', '{1,7},{2,5}', '8,9,10')),
+  one(spec('3936,47175,32534', '', '8')).includes('nodes="3936,32534,47175"'),
+  one(spec('3936,47175,32534', '', '8')) === one(spec('3936,47175', '', '8')),
+  one(spec('3936,47175,32534', '', '8')) === one(spec('3936,47175,32535', '', '8')),
+  one('<PathOfBuilding2>\\n<Item nodes="3,2,1"/>\\n</PathOfBuilding2>').includes('nodes="3,2,1"'),
+  reorderOnly({ text: spec('2,1', '', '') }) .text === one(spec('1,2', '', '')),
+]));`,
+    );
+    expect(out).toEqual([true, true, false, false, true, true]);
+  });
+
   it('every rule together lists the rules it applied, in order, and a reply with nothing to hide is unchanged', () => {
     const out = evalModule(
       `${imp(NORMALIZE, 'normalize, contextOf')}
@@ -261,6 +279,18 @@ describe("AC-W166: the diff shows a change to one tool's reply as that call's di
     expect(r.text).toContain('    - Life: 2,977');
     expect(r.text).toContain('    + Life: 2,978');
     expect(r.text).toContain('corpus diff: not empty');
+  });
+
+  it("a committed entry written before the reorder rule knew a list compares in the rule's order (both sides reordered)", () => {
+    const out = evalModule(
+      `${imp(CORPUS, 'diffEntries')}
+const call = { tool: 'compile_plan', args: { plan_path: 'p.json' }, fixture: 'plans/p.json' };
+const entry = (nodes) => ({ file: 'compile_plan/1.json', entry: { call, reply: { text: '<PathOfBuilding2>\\n<Spec nodes="' + nodes + '"/>\\n</PathOfBuilding2>' }, normalized: [], pin: 'v0.23.1' } });
+const same = diffEntries([entry('3,1,2')], [entry('1,2,3')]);
+const other = diffEntries([entry('3,1,2')], [entry('1,2,4')]);
+process.stdout.write(JSON.stringify([same.differing.length, same.same, other.differing.length]));`,
+    );
+    expect(out).toEqual([0, 1, 1]);
   });
 
   it('a committed call the run did not make is missing, and a call not committed is new', () => {

@@ -128,9 +128,35 @@ export function encodeBuildCode(xml) {
  */
 const PAIRS_PARENTS = new Set(['PathOfBuilding2', 'ConfigSet', 'Calcs', 'ItemSet', 'Sockets']);
 
+/**
+ * The attribute lists PoB writes from a `pairs` loop, by element: a spec's allocated nodes and mastery effects, and a
+ * weapon set's nodes (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:Save`, its loops over `self.allocNodes` and
+ * `self.masterySelections`). Each is a set to PoB's load; its order moves between runs (found at M-31's acceptance, in
+ * three compile records' import codes). Sorted: node ids as numbers, mastery effects (`{mastery,effect}`) as text.
+ */
+const PAIRS_LISTS = { nodes: 'ids', masteryEffects: 'pairs' };
+const sortPairsList = (kind, value) => {
+  if (value === '') return value;
+  if (kind === 'ids') {
+    const ids = value.split(',');
+    return ids.every((x) => /^\d+$/.test(x)) ? ids.sort((a, b) => Number(a) - Number(b)).join(',') : value;
+  }
+  const items = value.match(/\{[^}]*\}/g);
+  return items && items.join(',') === value ? items.sort().join(',') : value;
+};
+const sortListAttr = (element, attr) => {
+  if (element !== 'Spec' && !/^WeaponSet\d+$/.test(element)) return attr;
+  const m = /^([\w:.-]+)="([^"]*)"$/.exec(attr);
+  if (!m || !(m[1] in PAIRS_LISTS)) return attr;
+  return `${m[1]}="${sortPairsList(PAIRS_LISTS[m[1]], m[2])}"`;
+};
+
 const TOKEN = /<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<\/([\w:.-]+)\s*>|<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>/g;
 
-/** PoB's XML with every element's attributes sorted and PAIRS_PARENTS' children sorted; the XML itself when it can't be read. */
+/**
+ * PoB's XML with every element's attributes sorted, PAIRS_PARENTS' children sorted and PAIRS_LISTS' lists sorted; the
+ * XML itself when it can't be read.
+ */
 export function canonicalPobXml(xml) {
   const root = { name: null, children: [] };
   const stack = [root];
@@ -150,7 +176,7 @@ export function canonicalPobXml(xml) {
       top.children.push({ text: m[0] });
       continue;
     }
-    const attrs = (m[3].match(/[\w:.-]+\s*=\s*"[^"]*"/g) ?? []).map((a) => a.replace(/\s*=\s*/, '=')).sort();
+    const attrs = (m[3].match(/[\w:.-]+\s*=\s*"[^"]*"/g) ?? []).map((a) => sortListAttr(m[2], a.replace(/\s*=\s*/, '='))).sort();
     const el = { name: m[2], open: `<${m[2]}${attrs.map((a) => ` ${a}`).join('')}`, selfClosing: m[4] === '/', children: [] };
     top.children.push(el);
     if (!el.selfClosing) stack.push(el);
@@ -194,6 +220,7 @@ RULES.push({
   what:
     "the order of what PoB writes from a `pairs` loop over a table keyed by name, which LuaJIT's per-process string-hash seed " +
     "changes from one process to the next: a saved build's attributes, sections, config inputs and calcs inputs (PAIRS_PARENTS), " +
+    "a spec's allocated nodes and mastery effects (PAIRS_LISTS), " +
     "the same in a build code (decoded, ordered, encoded again) and the hash of the saved file (`pobFile.sha1`), a unique's base " +
     "lines after `Selected Variant:`, and a support's matched skill tags (`matches skill attack/melee`)",
   member: (key, value) => (key === 'pobFile' && value && typeof value === 'object' && typeof value.sha1 === 'string' ? { ...value, sha1: '<sha1>' } : undefined),
@@ -211,6 +238,14 @@ RULES.push({
 });
 
 export const RULE_NAMES = RULES.map((r) => r.name);
+
+/**
+ * The rules that only reorder and need no run context (`pob-table-order`): the diff applies them to both sides, so a
+ * committed entry captured before a reordering was added to them compares in the same order (M-31's acceptance).
+ */
+export function reorderOnly(value) {
+  return normalize(value, {}, RULES.filter((r) => r.name === 'pob-table-order')).value;
+}
 
 /** The run's days, local and UTC, from the section's start and end times (ISO strings). */
 export function daysBetween(fromIso, toIso) {
