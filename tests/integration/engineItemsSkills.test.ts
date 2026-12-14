@@ -165,6 +165,25 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   );
 
   it(
+    "U-10 (T-09): get_skill_setup and analyze_skills show PoB v0.24.0's default attack of the golden build's crossbow, marked as a default attack, not a socketed gem",
+    async () => {
+      const line = 'Default attack: added by PoB for the weapon in Weapon 1, not a socketed gem';
+      const setup = await f.call('get_skill_setup', { main_only: false });
+      expect(setup.isError).toBe(false);
+      const marked = setup.text.split('**Group ').filter((s) => s.includes('Default attack:'));
+      expect(marked.length).toBeGreaterThanOrEqual(1);
+      for (const group of marked) expect(group).toContain(line);
+      expect(marked.some((group) => /Active Skills: .*Crossbow Shot/.test(group))).toBe(true);
+      const analysis = await f.call('analyze_skills', {});
+      expect(analysis.isError).toBe(false);
+      const analysed = analysis.text.split('## Group ').filter((s) => s.includes('Default attack:'));
+      expect(analysed.length).toBe(marked.length);
+      for (const group of analysed) expect(group).toContain(line);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
     'AC-E37: toggle_flask\'s slot enum is Flask 1-2 / Charm 1-3; toggling Charm 1 on sets get_items active (slot.active) and the export\'s ItemSet Slot active="true"; off reverts both',
     async () => {
       const tools = await f.server.client.listTools();
