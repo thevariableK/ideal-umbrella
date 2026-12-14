@@ -8288,3 +8288,116 @@ renumbering of D-506's roadmap (review, discovery and research is amendment 18; 
 the slice folds and the live test amendment 19) in the spine (D-136, D-185, D-499, HG-15, HG-36, HG-37, R-114, R-115,
 R-129 marked, C-57's block, §1, §4, §15.3) and in thirteen lines of slices 01 to 05. Status line: "Folded through
 amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin stays v0.23.1 until M-32's landing.
+
+## 2026-12-13 and 2026-12-14: M-31 (amendment 17 Part I) built
+
+- **Branch** `build-guide/m31`, off `main` at `9e9966a` (the approval commit). Built on native Windows, with no WSL and
+  no mise: the Windows gate (D-528) from WU-169 on. Each unit ran in its own worktree off `build-guide/m31`, was
+  reviewed by the coordinator against its code, and was fast-forwarded onto the branch (rebased first where it had
+  branched before an earlier merge). Every unit's `pnpm run gate` passed: "gate-compare: pass: 52 failure(s), each in
+  the baseline", the baseline unchanged after WU-169. Merged in this order (`git log main..build-guide/m31`):
+- **WU-169** at `ae7b43b`: the Windows gate (`pnpm run gate`, `scripts/gate-compare.mjs`,
+  `tests/fixtures/windows-baseline.json` with 52 entries, 49 tests and 3 whole suites, each with a named Windows
+  platform cause), the gate lock (`scripts/gate-lock.mjs`, one per machine, exit 75 while held, re-entrant through
+  `IDEAL_UMBRELLA_GATE_LOCK`), `pin-upgrade.mjs` without mise, `testSpawnEnv` fixed. Departures accepted at review: a
+  baseline entry with `test: null` covers its whole suite, since two suites flip between failing to run and failing
+  tests with the worker layout (Appendix A.4 says only a suite that fails to run); AC-W164's mise-free path is tested
+  through the script's exported functions with a fake `PATH`, since `pinUpgrade.test.ts` runs only on Linux.
+- **WU-170** at `2a3a41b`, `8c5754f`: the corpus (C-68). `jest.corpus.config.cjs` outside the default run,
+  `scripts/corpus.mjs` (capture, diff; under the gate lock), `scripts/corpus-normalize.mjs`; 901 calls captured on
+  v0.23.1 (about 12 MB under `tests/fixtures/corpus/`); new fixtures `tree-0_4.xml`, `no-tree-version.xml`,
+  `tree-3_26.xml` and the plans `tree-0_4` and `tree-unserved`. Departure: a sixth normalization rule,
+  `pob-table-order`. LuaJIT seeds its string hash per process, so PoB's `pairs` loops write a saved build's attributes
+  and sections (and so build codes, `pobFile.sha1`, a unique's variant base lines, and our "matches skill" tag order)
+  in a different order each run; the rule only reorders and never hides a changed line (unit-tested). Finding: PG-116's
+  layout dependence is very likely the same per-process hash seed. Findings the capture recorded on v0.23.1:
+  `lua_load_build` of `tree-3_26.xml` errors (PoB's conversion popup); `find_path_to_node` fails "not found in tree
+  data" on the three new builds; `plan_from_build` with "newest" drops node 5101 (by design: 0_5 lacks it); the
+  "Devotion to the King" search finds nothing (0_5's nodes that only `tree.json` has).
+- **WU-173** at `966d7bb`: the tree policy (D-531). `compile_check`, `new_build` and `create_spec` take the plan's tree
+  version (the bridge actions' `treeVersion`; `compile_check`'s reply gains `latestTreeVersion` and `treeVersions`); an
+  unserved version is the defect "versions.treeVersion: the pin serves no passive tree version "<v>" (it serves 0_1,
+  …, 0_5)"; `plan_from_build`'s `tree` gains "keep"; `versionNotes` names the plan's tree and the pin's latest without
+  a flag; `record.engine.treeVersion` stays the pin's latest (C-6, the engine as running). The lookups' node table
+  needed no change, being already build-relative (a test shows it); `versions.treeVersion` was already required, so no
+  schema change. Finding: a plan `plan_from_build` reads from a character with no ascendancy fails the compile with
+  `roll: unknown ascendancy "None" for Witch` (the reader writes `None`).
+- **WU-171** at `1a63b03`: the export (C-67). `scripts/pob-export.lua`, `.mjs` and `.json`,
+  `scripts/pob-export-profile.mjs`, `src/engine/pobExport.ts`, `data/pob/export-profile.json`; about 8 MB, 3 to 7 s;
+  regenerated after the MCP handshake (`oninitialized`) and in Jest's global setup, reported by `pinCheck`; the
+  export-reading tools refused with a hint when it can't be generated. Departures accepted at review: two stand-in
+  bases of the unit-test plans ("Iron Cap", "Heavy Hammer") exempted by name from the base check; PoB's output keys in
+  `meta.outputKeys`; a test hook `POB_EXPORT_FAIL_SECTIONS`; the optional `mods` section left out.
+- **WU-175** at `fa1e570`, `51327bb`: the coupling checks (C-71). Six shape probes in `pob-internals.lua`, with a
+  test-only `--inject`; `scripts/pob-mirrors.json`, 17 entries with 30 fingerprints (the 14 mirrors of S-6 S3 §1's
+  list, the two upvalue reads and the `deflectChance` override); the ratchet `scripts/pob-reads.lua` and `.mjs`,
+  `tests/fixtures/pob-reads.json` (704 globals, 55 `_G` reads at WU-175). Departures accepted at review: a rise is
+  checked against the module's count carried up by its reason entries in order (the only form that works offline);
+  the registry also holds the upvalue reads and the override, each with a `kind`.
+- **WU-177** at `6c3d14f`: the dialect and compatibility check (C-74). `scripts/pin-compat.lua` and `.mjs`,
+  `data/pob/ignored-attributes.json` (53 entries), `tests/fixtures/builds/weapon-set-2.xml` (a group bound to weapon
+  set 2); the recorded run against v0.23.0 (`tests/fixtures/pin-compat/v0.23.0-v0.23.1.json` and `.txt`): 0
+  differences over 21 fixtures, as expected, the two releases differing in three files; a simulated loss of the
+  weapon-set binding gives 4 items. Departures accepted at review: the dialect test compares a projection with six
+  named layout rules, since PoB's save rewrites layout; PoB's own content changes are listed per fixture (PG-109,
+  PG-110, Parry clamped); the re-saves' key also hashes `pin-compat.lua`. Finding: PoB reads a spec with no
+  `treeVersion` as tree 0_1 (its default tree version), where our readers take the pin's latest.
+- **WU-172** at `17d2f64`, `792eb5e`, `1e9ae66`, and the coordinator's `c6c8815`: the readers on the export (D-530). The
+  tree service and its tools (the versions served are the export's, another refused by name,
+  `UnservedTreeVersionError`), `fileReader`, `leagueOverlay`, the read-back's and `planHandlers`' config labels,
+  `TREE_JEWEL_SOCKETS` from the profile, the scripts through `skills/game-knowledge/scripts/pob-data.mjs`, 26 test
+  files through `tests/helpers/export.ts`; the static test `tests/static/pobDataReaders.test.ts`. Export schema 2
+  (`out` keeps PoB's order; `socketables.order`). Departure accepted at review: `compile_plan` joined `EXPORT_READERS`,
+  its read-back needing the trees and the config labels. The coordinator's `c6c8815` ported WU-177's `pinCompat`
+  test to the export helper after the rebase.
+- **WU-176** at `bd588cf`, `03a458d` (the contract tests: 51 actions in four `tests/integration/contract.actions.*`
+  files, `tests/static/contractCoverage.test.ts` with a static figure check) and `4385a04` to `1c3fd08` (TestOps: one
+  test action `__test_ops {op, query, args}`, registered only under `POB_API_TEST_ACTIONS=1`, with five operations,
+  build, data, item, skills and tree, in `pob-api/API/TestOps/`; 40 files moved off `__test_eval`; six exceptions in
+  `tests/static/testEval.test.ts`: parseFixes, pg106, pg109, pg114, patches and protocol.lua; the ratchet's reasons for
+  the new modules, 426 globals). Departure: TestOps is about 3,800 lines of Lua and about 250 named queries in five
+  families, not a small surface; the unit was split between two builders in two worktrees, run in parallel.
+- **WU-174** at `4d0f88a` to `9adc3f0`: anchors (C-70). `scripts/pob-anchors.mjs` (check, render, resolve, lines),
+  `scripts/pob-anchors.json` (maintained: 592 files, 1,328 anchors; history: 119 files stamped); about 1,230 cites
+  rewritten and the stale ones fixed (listed in its commits); 20 test files on `tests/helpers/pobAnchor.ts`;
+  `tests/static/pobAnchors.test.ts`. Departures accepted at review: scoped fragments (`scope>"fragment"`); `tests/` on
+  the maintained list; a plan's `"ref": "<file>:<lines>"` stays a line cite (a C-30 tag value); the `examples` and
+  `linesOutside` lists; the stamp replaces a markdown file's blank line 2. The coordinator checked that no code changed:
+  with comments stripped, every touched Lua and TypeScript file compared equal, but `monster-mods.mjs`'s output strings
+  (reported). No tool reply changed.
+- **WU-178** at `eff4261` to `019eae0`: the procedure (C-73). The spine's §1.7 upgrade-record table,
+  `docs/upgrades/README.md`, `docs/upgrades/scoring-key.md` (its form only; the coordinator fills it before the first
+  port, a17 §15), the fold rule's extension in its three texts, `specSpine.test.ts`'s new checks, `CLAUDE.md`'s
+  procedure; `pin-upgrade.mjs`'s new steps (the export, the compatibility check, the dialect, the anchors; the probes
+  and the fingerprints confirmed), `tests/unit/pinUpgradeSteps.test.ts` and `pinUpgradeLock.test.ts`. The proof runs,
+  in `docs/upgrades/rehearsals/`: v0.23.1 → v0.23.1 in 779.8 s, every step ok, no judgment item; v0.23.1 → v0.23.0 on a
+  scratch branch (deleted after) in 666.5 s, every step run, 37 judgment items (1 symbol, 1 `Trade.lua` re-read, 2
+  anchors, 32 gate failures outside the baseline, 1 rules-index change).
+- **WU-179** at `c5be95e`: the export keeps the 13 trap bases PoB never loads (`Data/Bases/traptool.lua` isn't among
+  `Modules/Data.lua`'s item types), the user's choice of 2026-12-14 over adding their loss to a17 §4's list. The export
+  loads the base files PoB skips and marks each definition `loadedByPoB`; export schema 3.
+- **The user's decisions (2026-12-14):**
+  - the trap bases stay in the export (`c5be95e`, above);
+  - the listed change "the tree tools' 0_5 graph is the engine's: nodes 30100 and 38813 leave their answers, link 30233
+    matches the engine's": no corpus call reaches those nodes through the tree service (the Ritualist search goes
+    through the engine, which never had them), so the user took the tree service's unit test (the export's graph equals
+    `tree.json`'s on all five versions but for exactly those differences) as showing it;
+  - HG-8: M-31 is signed onto `main` locally, with no push.
+- **The clean-worktree check passed** (2026-12-14): a detached worktree at `019eae0`, `pnpm run setup:windows`
+  (install, LuaJIT built from source, PoB fetched, build), then `pnpm run smoke`: both rc 0, "smoke: ok", 30 s.
+- **Open findings, not fixed in M-31** (the spine's §1.5):
+  - PoB reads a spec with no `treeVersion` as 0_1; our readers take the pin's latest (WU-177).
+  - `plan_from_build` writes ascendancy `None`, which the compile refuses (WU-173).
+  - `find_path_to_node` fails on the three new fixture builds; `lua_load_build` of a 3_26 build errors (WU-170).
+  - `pinUpgrade.test.ts`'s extensions (WU-175, WU-172, WU-178) have never run: that suite runs only on Linux.
+  - Two anchors could be tightened: PG-90's `ConfigOptions` cite and PG-102's `PassiveSpec` cite (WU-174).
+- **WU-179's documents:** the spine's M-31 rows as built and its status line's middle step, "Folded through amendment
+  17 (approved; as built through 16 and amendment 17's M-31)"; notes in slices 01 and 02 (D-545); the coupling checks
+  in the grounding sheet `ctx-lua.md` (D-545); this section. Next: the corpus re-capture and M-31's gate on the merged
+  tree, then the signing onto `main` with the user (HG-8, local, no push); then M-32, the shake-down, whose first step
+  is HG-11 for v0.24.0.
+- **The corpus diff** against WU-170's capture, after `c5be95e` (AC-W182). Its first reading found three compile records
+  whose import code differed only in the order of a `<Spec>`'s nodes, written by PoB's `pairs` loops; `ada30b8` makes
+  `pob-table-order` sort a spec's `pairs`-written lists (node ids as numbers, mastery effects as text), a node added or
+  removed still showing, and the diff apply the reorder-only rule to the committed side too (unit-tested).
+  <!-- WU-179: corpus diff reading -->
