@@ -10,6 +10,13 @@
  * results and the candidates' dump, by the tree's manifest version; the data export, D-530, from the invented tree's files), `pnpm` (`build`, and Jest's JSON results: the
  * injected gate results, in order) and `mise` (`run pob:fetch` runs the copied fetch-pob.sh; `exec --` runs the rest).
  *
+ * Amendment 17's steps (D-537, WU-178) run here too: the export step reads the two exports the stage wrote; the
+ * compatibility check and the re-saves run scripts/pin-compat.mjs, whose PoB child the fake luajit answers (each fixture
+ * refused by both trees' PoB, and the dump's weapon set moving at v0.0.3); the anchors step runs scripts/pob-anchors.mjs
+ * over a fixture list whose one maintained file cites the invented tree by anchor (its method's anchor stops resolving at
+ * v0.0.3, where the method is renamed). The gate's Windows baseline isn't read here (Linux); its functions are
+ * tests/unit/pinUpgradeSteps.test.ts's, which runs on every platform.
+ *
  * The fixture modules hold five patches: PG-901, whose fingerprint changes at v0.0.2 and whose retirement case passes
  * (listed, kept); PG-902, whose retirement case fails (retired: its entry, its name in M.PATCHES and that case); PG-903,
  * whose test fails on another case (listed, kept); PG-904, a parse fix whose retirement case fails (retired: its list
@@ -245,6 +252,15 @@ function withPin(file: string, pin: { tag: string; commit: string; version: stri
     .split(REAL_PIN.version).join(pin.version);
 }
 
+/** D-532 (WU-178): a maintained file citing the invented tree by anchor; the first anchor's method is renamed at v0.0.3. */
+const POB_NOTES = [
+  '# Notes on the invented tree',
+  '',
+  'The count is `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:2], and the groups are processed',
+  'in `pob:Classes/SkillsTab.lua#SkillsTabClass:ProcessSocketGroup`[:7].',
+  '',
+].join('\n');
+
 // ------------------------------------------------------------------------------------------------------------
 // The fakes: luajit, pnpm and mise
 
@@ -276,6 +292,17 @@ if (args[0].endsWith('pob-internals.lua')) {
   };
   for (const [name, value] of Object.entries(sections)) fs.writeFileSync(path.join(args[1], name + '.json'), JSON.stringify(value));
   fs.writeFileSync(path.join(args[1], 'sections.json'), JSON.stringify({ order: Object.keys(sections), sections: Object.fromEntries(Object.keys(sections).map((n) => [n, { status: 'ok', count: 1 }])) }));
+} else if (args[0].endsWith('pin-compat.lua')) {
+  // D-535 (WU-178): scripts/pin-compat.lua's dump and re-save, by the tree's version.
+  log({ tool: 'pin-compat', mode: args[1], args, cwd: process.cwd(), env, version });
+  const names = fs.readFileSync(args[2], 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t')[0]);
+  if (args[1] === 'dump') {
+    const state = { weaponSet: version === '0.0.3' ? 2 : 1, groups: [], configPresent: [], configConsumed: [], customLines: [], specs: [], slots: {} };
+    fs.writeFileSync(args[3], JSON.stringify({ pob: version, fixtures: Object.fromEntries(names.map((n) => [n, { load: 'ok', loadouts: { '(as loaded)': state } }])) }));
+  } else {
+    // The fixture is a stand-in PoB can't load: refused by both trees, so no difference and no ignored attribute.
+    fs.writeFileSync(path.join(args[3], 'status.json'), JSON.stringify(Object.fromEntries(names.map((n) => [n, { status: 'refused', error: 'a stand-in, not a build' }]))));
+  }
 } else {
   log({ tool: 'candidates', args, cwd: process.cwd(), env, version });
   fs.writeFileSync(args[2], fs.readFileSync(path.join(process.env.FAKE_DIR, 'dump-' + version + '.json')));
@@ -546,10 +573,25 @@ beforeAll(() => {
     'scripts/pob-export.json',
     'scripts/pob-export.lua',
     'scripts/pob-export-profile.mjs',
+    // D-537 (WU-178): the compatibility check and the re-saves, the anchors, and the gate's baseline reader.
+    'scripts/pin-compat.mjs',
+    'scripts/pob-anchors.mjs',
+    'scripts/gate-compare.mjs',
     'package.json',
     'data/rules/vocabulary.md',
   ]) copy(rel);
   fs.symlinkSync(path.join(LANE, 'build'), path.join(REPO, 'build'));
+  // The ignored-attribute list parses the re-saves with the lane's XML parser.
+  fs.symlinkSync(path.join(LANE, 'node_modules'), path.join(REPO, 'node_modules'));
+  // D-535 (WU-178): pin-compat.lua as the re-saves' key reads it, with no PoB reads of its own (the real one fingerprints
+  // PoB files this tree lacks).
+  write(path.join(REPO, 'scripts/pin-compat.lua'), '-- scripts/pin-compat.lua: a fixture of tests/unit/pinUpgrade.test.ts, no PoB reads.\n');
+  // D-532 (WU-178): the anchor lists, one maintained file citing the invented tree, everything else outside.
+  write(
+    path.join(REPO, 'scripts/pob-anchors.json'),
+    `${JSON.stringify({ maintained: ['docs/pob-notes.md'], history: [], outside: ['pob-api/', 'tests/', 'scripts/', 'skills/', 'data/'].map((p) => ({ path: p, why: 'fixture' })) }, null, 2)}\n`,
+  );
+  write(path.join(REPO, 'docs/pob-notes.md'), POB_NOTES);
   const p1 = PINS['v0.0.1'];
   write(path.join(REPO, 'pob-pin.json'), `${JSON.stringify({ repo: `file://${ORIGIN}`, ...p1 }, null, 2)}\n`);
   write(path.join(REPO, 'tests/fixtures/builds/grenadator.xml'), '<PathOfBuilding2/>\n');
@@ -590,7 +632,7 @@ beforeAll(() => {
   fs.mkdirSync(path.join(TMP, 'home'), { recursive: true });
   writeFakeData();
   // The repository is a git checkout, its upgrade files committed, as the script requires.
-  write(path.join(REPO, '.gitignore'), '/vendor/\n/build\n');
+  write(path.join(REPO, '.gitignore'), '/vendor/\n/build\n/node_modules\n');
   git(REPO, 'init', '--quiet', '--initial-branch=main');
   commitRepo('the fixture repository');
 });
@@ -642,10 +684,20 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       const report = reportOf('v0.0.1');
       expect(report.from).toEqual({ tag: 'v0.0.1', commit: PINS['v0.0.1'].commit });
       expect(report.to).toEqual({ tag: 'v0.0.1', commit: PINS['v0.0.1'].commit, version: '0.0.1' });
-      expect(report.done).toEqual(['stage', 'probe', 'fingerprints', 'pin', 'fetch', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
+      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
       expect({ judgment: report.judgment, retired: report.retired, failed: report.failed }).toEqual({ judgment: [], retired: [], failed: null });
       expect({ before: report.treeBefore, after: report.treeAfter }).toEqual({ before: [], after: [] });
       expect(((report.steps as Json).pin as Json).wrote).toEqual([]);
+      // D-537 (WU-178): each new step ran, and a tree against itself gives them nothing to judge or write.
+      const steps = report.steps as Record<string, Json>;
+      expect(steps.export).toEqual(expect.objectContaining({ ok: true, gameData: [], trees: expect.objectContaining({ old: ['0_5'], new: ['0_5'], count: [1, 1] }) }));
+      expect(steps.compat).toEqual(expect.objectContaining({ ok: true, fixtures: 1, items: 0, refusedOnPin: ['grenadator.xml'] }));
+      expect(steps.dialect).toEqual(expect.objectContaining({ ok: true, wrote: [], resaves: { fixtures: 1, refused: ['grenadator.xml'], refusedOnOldPin: ['grenadator.xml'] } }));
+      expect(steps.anchors).toEqual(expect.objectContaining({ ok: true, rendered: 0, anchors: 2, maintained: 1, problems: 0 }));
+      expect(typeof report.startedAt).toBe('string');
+      expect(typeof report.finishedAt).toBe('string');
+      for (const name of ['export', 'compat', 'dialect', 'anchors']) expect(typeof steps[name].elapsedMs).toBe('number');
+      expect(run.stdout).toContain('Sections (D-537):\n  export: trees 0_5 -> 0_5 (1 -> 1)');
       expect(((report.steps as Json).reflag as Json).digests).toEqual({ 'embers.md': { written: false, changed: 0 } });
       expect(run.stdout).toContain('Judgment: none.\n');
       expect(git(REPO, 'status', '--porcelain')).toBe('');
@@ -667,7 +719,7 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       expect({ status: run.status, stderrTail: run.status === 0 ? '' : run.stderr.slice(-2000) }).toEqual({ status: 0, stderrTail: '' });
       expect(report.from).toEqual({ tag: 'v0.0.1', commit: PINS['v0.0.1'].commit });
       expect(report.to).toEqual({ tag: 'v0.0.2', commit: PINS['v0.0.2'].commit, version: '0.0.2' });
-      expect(report.done).toEqual(['stage', 'probe', 'fingerprints', 'pin', 'fetch', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
+      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
       expect(report.failed).toBeNull();
       expect(Array.isArray(report.judgment)).toBe(true);
       for (const j of judgment(report)) expect(typeof j.kind).toBe('string');
@@ -786,6 +838,15 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
 
     it('writes the new pin and its literal values in the tests, and fetches it into vendor/', () => {
       expect(JSON.parse(read(path.join(REPO, 'pob-pin.json')))).toEqual({ repo: `file://${ORIGIN}`, ...PINS['v0.0.2'] });
+      // D-537 (WU-178): the new pin's export profile and ignored-attribute list, written as the pin moves.
+      const steps = report.steps as Record<string, Json>;
+      expect(steps.pin.wrote).toEqual(expect.arrayContaining(['pob-pin.json', 'data/pob/export-profile.json']));
+      expect(JSON.parse(read(path.join(REPO, 'data/pob/export-profile.json'))).pin).toEqual({ tag: 'v0.0.2', commit: PINS['v0.0.2'].commit });
+      expect(steps.dialect.wrote).toEqual(['data/pob/ignored-attributes.json']);
+      expect(JSON.parse(read(path.join(REPO, 'data/pob/ignored-attributes.json')))).toEqual(expect.objectContaining({ pin: { tag: 'v0.0.2', commit: PINS['v0.0.2'].commit }, ignored: [] }));
+      // The game data's diff: the gems and the runes moved; listed, not judged.
+      expect((steps.export.gameData as Json[]).map((s) => s.section)).toEqual(expect.arrayContaining(['gems', 'socketables']));
+      for (const kind of ['exportCheck', 'exportSection', 'exportFields', 'vocabulary', 'jewelSockets', 'compat', 'resaveRefused', 'ignoredAttribute', 'anchor']) expect({ kind, items: ofKind(report, kind) }).toEqual({ kind, items: [] });
       for (const rel of ['tests/unit/pobPin.test.ts', 'tests/integration/protocol.lua.test.ts']) {
         expect({ rel, text: read(path.join(REPO, rel)) }).toEqual({ rel, text: withPin(rel, PINS['v0.0.2']) });
       }
@@ -861,6 +922,17 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       expect(ofKind(report, 'skillSlotMethod')).toEqual([expect.objectContaining({ file: 'Classes/SkillsTab.lua', method: 'SkillsTabClass:UpdateGlobalGemCountAssignments' })]);
       expect(ofKind(report, 'skillSlotWarning')).toEqual([expect.objectContaining({ file: 'Modules/Build.lua', text: 'You have too many gem groups allocated' })]);
       expect(ofKind(report, 'treeVersion')).toEqual([{ kind: 'treeVersion', old: '0_5', new: '0_6', literal: 'scripts/check-construct.lua' }]);
+      // D-537 (WU-178): the tree count from the exports' meta.
+      expect(((report.steps as Json).export as Json).trees).toEqual({ old: ['0_5'], new: ['0_5', '0_6'], count: [1, 2], latest: ['0_5', '0_6'], added: ['0_6'], removed: [] });
+      // The compatibility check, by fixture and loadout: the weapon set the calculation uses moved.
+      expect(ofKind(report, 'compat')).toEqual([
+        { kind: 'compat', line: 'grenadator.xml | (as loaded) | weaponSet: 1 -> 2', fixture: 'grenadator.xml', loadout: '(as loaded)', field: 'weaponSet', old: 1, new: 2 },
+      ]);
+      // The renamed method's anchor no longer resolves: listed, the file left as it was.
+      expect(ofKind(report, 'anchor')).toEqual([
+        expect.objectContaining({ file: 'docs/pob-notes.md', cite: '`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`', problem: expect.stringMatching(/^doesn't resolve/) }),
+      ]);
+      expect(read(path.join(REPO, 'docs/pob-notes.md'))).toBe(POB_NOTES);
       expect(ofKind(report, 'fingerprint').map((j) => [j.pg, j.problem])).toEqual([['PG-901', 'function SkillsTabClass:UpdateGlobalGemCountAssignments() is missing']]);
       // The digest is written for the pin's new label, but no flag changed: not a judgment item.
       expect(ofKind(report, 'digestFlags')).toEqual([]);
@@ -894,8 +966,9 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       expect(r.status).toBe(1);
       const report = reportOf('v0.0.2');
       expect(report.failed).toEqual({ step: 'gate', error: expect.stringContaining('wrote no results') });
-      expect(report.done).toEqual(['stage', 'probe', 'fingerprints', 'pin', 'fetch', 'skillSlotMethod']);
-      const paths = ['pob-pin.json', 'tests/integration/protocol.lua.test.ts', 'tests/unit/pobPin.test.ts'];
+      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod']);
+      // D-537 (WU-178): the export profile and the ignored-attribute list are the new pin's too.
+      const paths = ['data/pob/export-profile.json', 'data/pob/ignored-attributes.json', 'pob-pin.json', 'tests/integration/protocol.lua.test.ts', 'tests/unit/pobPin.test.ts'];
       expect(report.restore).toEqual({ paths, commands: [`git checkout HEAD -- ${paths.join(' ')}`, 'mise run pob:fetch'] });
       expect(r.stdout).toContain(`Changed since HEAD: ${paths.join(', ')}.\nTo restore: git checkout HEAD -- ${paths.join(' ')}, then mise run pob:fetch.\n`);
       expect(git(VENDOR, 'rev-parse', 'HEAD')).toBe(PINS['v0.0.2'].commit);

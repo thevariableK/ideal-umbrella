@@ -12,41 +12,67 @@
 // pin-upgrade-report.json.
 //
 // It starts only from a tree whose upgrade files are as HEAD has them (GUARDED: pob-pin.json, the pin's literal test
-// files, the patch modules and their retirement tests, data/league/), so a half-written upgrade is never read as the
-// current pin; when a step fails, it prints the files it changed and how to restore them (`git checkout HEAD --
-// <paths>`, then the pin's fetch: `mise run pob:fetch`, or `node scripts/fetch-pob.mjs` without mise).
+// files, the patch modules and their retirement tests, data/league/, the export's profile and the ignored-attribute
+// list), so a half-written upgrade is never read as the current pin; when a step fails, it prints the files it changed
+// and how to restore them (`git checkout HEAD -- <paths>`, then the pin's fetch: `mise run pob:fetch`, or
+// `node scripts/fetch-pob.mjs` without mise).
 //
-// The steps, in order (each recorded in the report's `steps` with its result and elapsed time):
+// The steps, in order (each recorded in the report's `steps` with its result and elapsed time; amendment 17 §14, D-537,
+// added export, compat, dialect and anchors, and the Windows baseline in the gate):
 //   stage            pob:fetch makes sure vendor/ is the current pin; `pnpm build`; the tag's commit from
 //                    `git ls-remote --tags`; scripts/fetch-pob.sh's tag-and-destination mode clones it into
 //                    <stage>/pob; its manifest version (pinCheck's parseManifest) and HeadlessWrapper sha1
 //                    (manifestSha1), from the compiled build/; the newest tree of each tree, from its PoB data export
 //                    (scripts/pob-export.mjs, D-530): the pin's at vendor/.pob-export, the new tree's into
-//                    <stage>/export (POB_FORK_PATH), each the last of its meta's treeVersionList.
+//                    <stage>/export (POB_FORK_PATH), each the last of its meta's treeVersionList. A newest tree that
+//                    differs from the pin's, or from scripts/check-construct.lua's literal, is judgment (`treeVersion`).
+//   export           D-537: the two exports' shape checks (a problem the new tree's export has and the pin's hasn't is
+//                    judgment, `exportCheck`); each export's profile (scripts/pob-export-profile.mjs, Appendix A.3,
+//                    the same inventory for both) and their diff, the report's game-data part (<stage>/export-diff.txt):
+//                    a section or a field gone (`exportSection`, `exportFields`), each consumed name gone, with where
+//                    we use it (`vocabulary`), and the jewel sockets moved (`jewelSockets`) are judgment; each tree
+//                    version list and count. The new profile is <stage>/export-profile.json.
 //   probe            scripts/pob-internals.lua on both trees (scripts/pob-internals.symbols.json): every symbol that
 //                    is missing, changed type or changed body; every shape probe (D-533) that fails on the new tree
 //                    (`shape`); and the current pin's rule-index candidates.
 //   fingerprints     every bridge patch's fingerprints on the new tree (scripts/patch-fingerprints.mjs), and every
 //                    entry's of scripts/pob-mirrors.json, the mirrors, upvalue reads and override (D-533,
-//                    `mirrorFingerprint`); the PoB files pob-api/API/Trade.lua and construct()'s check mirror, compared
-//                    between the trees.
-//   pin              pob-pin.json and the pin's literal values in the tests (PIN_LITERAL_FILES).
+//                    `mirrorFingerprint`), and scripts/pin-compat.lua's own PoB reads (D-535, `compatFingerprint`);
+//                    the PoB files pob-api/API/Trade.lua and construct()'s check mirror, compared between the trees.
+//   compat           D-535: the compatibility check, `scripts/pin-compat.mjs check` on the pin and the new tree, each
+//                    difference by fixture and loadout judgment (`compat`, <stage>/compat.json and .txt); and the
+//                    pin's re-saves (`resave`), which fixtures its PoB refuses.
+//   pin              pob-pin.json, the pin's literal values in the tests (PIN_LITERAL_FILES), and, when the pin
+//                    moves, the new export's profile into data/pob/export-profile.json (the profile's diff is what
+//                    gets committed).
 //   fetch            the pin's fetch (`mise run pob:fetch`, without mise `node scripts/fetch-pob.mjs`): vendor/ becomes
 //                    the new tree.
+//   dialect          D-535: the new pin's re-saves (a fixture its PoB refuses that the old pin took is judgment,
+//                    `resaveRefused`) and its ignored-attribute list, whose difference from the committed list (the
+//                    old pin's) is judgment (`ignoredAttribute`), written into data/pob/ignored-attributes.json when
+//                    the pin moves. The dialect test itself, tests/integration/pinCompat.test.ts, runs in the gate;
+//                    its cases' outcome is added to this step's section after the gate.
+//   anchors          D-532: `scripts/pob-anchors.mjs render --write`, then `check` on the new tree: the rendered lines
+//                    rewritten are listed, and each anchor that no longer resolves (or resolves twice) is judgment
+//                    (`anchor`).
 //   skillSlotMethod  SkillsTabClass:UpdateGlobalGemCountAssignments and PoB's skill-slot warning, still in the tree.
 //   gate             mise.toml's test task (GATE_TASK), with Jest's JSON results, at nice 19 under mise. A patch retires only when
 //                    its retirement test fails on its "bug still present" case: its entry and that case are removed
 //                    and the failed suites re-run once. Any other failure of a retirement test is judgment; a golden
-//                    test's failure lists each figure, old and new; any other failure is listed as it is.
+//                    test's failure lists each figure, old and new; any other failure is listed as it is. On Windows
+//                    (D-528) the failures go through scripts/gate-compare.mjs first: a failure the Windows baseline
+//                    (tests/fixtures/windows-baseline.json) lists is counted in the section, not judgment, and the
+//                    section carries gate-compare's line and the baseline entries that now pass.
 //   rulesIndex       the new pin's candidates (written for the agents who rewrite changed entries, amendment 8 §3),
 //                    the entries that differ from the old pin's, and `rules-index.mjs check --text` on them.
 //   reflag           the new pin's PoB data export (scripts/pob-export.mjs: league-digest.mjs reads it, D-530), then
 //                    league-digest.mjs --reflag on each digest in data/league/, offline; a digest is written only
 //                    when a flag or the pin's label changes. From M-30 (D-523) the overlay entries of its sidecar the
 //                    new pin now defines, which retire, are listed as judgment (`overlayRetired`).
-// The probe and the candidates boot PoB: each runs with POB_DIRECTORY, XDG_STATE_HOME, TMPDIR and POB_GUIDES_DIRECTORY
-// at temporary folders, the candidates from a temporary cwd, the probe from the tree's src/ (PoB loads its modules
-// relative to it, as the engine's cwd is), never the repository root.
+// The probe, the candidates, the exports and pin-compat boot PoB: each runs with POB_DIRECTORY, XDG_STATE_HOME, TMPDIR
+// and POB_GUIDES_DIRECTORY at temporary folders, the candidates, pin-compat and the anchors from a temporary cwd, the
+// probe from the tree's src/ (PoB loads its modules relative to it, as the engine's cwd is), never the repository root.
+// The report records when the run started and ended, each step's elapsed time and the whole run's.
 //
 // It runs under the gate lock (scripts/gate-lock.mjs, D-528), refused while another gate or upgrade on this machine
 // holds it; its children inherit the lock through IDEAL_UMBRELLA_GATE_LOCK.
@@ -63,6 +89,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { MODULES, readEntries, checkPatches, checkMirrors } from './patch-fingerprints.mjs';
 import { LOCK_ENV, acquire, defaultLockPath } from './gate-lock.mjs';
+import { readExport, buildProfile, diffProfiles, collectInventory, profileText, PROFILE } from './pob-export-profile.mjs';
+import { diffIgnored, itemLine, checkFingerprints as checkCompatReads } from './pin-compat.mjs';
+import { compare as compareWithBaseline, report as gateCompareReport, BASELINE as WINDOWS_BASELINE } from './gate-compare.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VENDOR = path.join('vendor', 'PathOfBuilding-PoE2');
@@ -74,7 +103,13 @@ export function overlayRetiredOf(stdout) {
 }
 
 /** The steps, in the order they run. */
-export const STEPS = ['stage', 'probe', 'fingerprints', 'pin', 'fetch', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag'];
+export const STEPS = ['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag'];
+
+/** D-537: the steps amendment 17 added, each a section of the report. */
+export const NEW_STEPS = ['export', 'compat', 'dialect', 'anchors'];
+
+/** D-535: the committed ignored-attribute list, the pin's (scripts/pin-compat.mjs ignored --write). */
+export const IGNORED_LIST = 'data/pob/ignored-attributes.json';
 
 /** A release tag: the only ref the upgrade takes (a proceed-on on the pattern, amendment 16 §4). */
 export const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
@@ -113,6 +148,17 @@ const log = (msg) => process.stderr.write(`[pin-upgrade] ${msg}\n`);
 function baseEnv(extra = {}) {
   const env = { ...process.env, ...extra };
   for (const k of DROPPED_VARS) delete env[k];
+  return env;
+}
+
+/**
+ * The environment of a child that boots a PoB tree by itself (the exporter, pin-compat): the base one, without
+ * POB_FORK_PATH (the pin's tree, unless the step names another) and with POB_CMD at the probe's LuaJIT.
+ */
+function pobEnv(extra = {}) {
+  const env = baseEnv(extra);
+  delete env.POB_FORK_PATH;
+  if (!env.POB_CMD) env.POB_CMD = luajit();
   return env;
 }
 
@@ -627,6 +673,174 @@ export function sortFailures(suites, entries) {
 }
 
 // ------------------------------------------------------------------------------------------------------------
+// D-537: the new steps' findings, each a section of the report and its judgment items (pure, for the unit tests)
+
+/**
+ * The export step: the two trees' profiles' difference (scripts/pob-export-profile.mjs `diffProfiles`), their exports'
+ * problems (failed sections and shape checks) and their tree version lists. Returns { section, judgment }: a problem
+ * only the new tree's export has, a section or a field gone, a consumed name gone (with where we use it) and the jewel
+ * sockets moved are judgment; the section counts, schemas and added names are the game-data part, listed only.
+ */
+export function exportFindings({ diff, problems = {}, trees = {} }) {
+  const oldProblems = problems.old ?? [];
+  const had = new Set(oldProblems);
+  const newOnly = (problems.new ?? []).filter((p) => !had.has(p));
+  const judgment = newOnly.map((problem) => ({ kind: 'exportCheck', problem }));
+  for (const s of diff.sections ?? []) {
+    if (s.change === 'removed') judgment.push({ kind: 'exportSection', section: s.section, change: 'removed' });
+    else if ((s.removedKeys ?? []).length > 0) judgment.push({ kind: 'exportFields', section: s.section, removed: s.removedKeys });
+  }
+  const vocabulary = {};
+  for (const [list, d] of Object.entries(diff.vocabulary ?? {})) {
+    vocabulary[list] = { removed: (d.removed ?? []).length, added: (d.added ?? []).length };
+    for (const r of d.removed ?? []) judgment.push({ kind: 'vocabulary', list, name: r.name, usedIn: r.usedIn });
+  }
+  const jewelSockets = { removed: diff.jewelSockets?.removed ?? [], added: diff.jewelSockets?.added ?? [] };
+  if (jewelSockets.removed.length > 0 || jewelSockets.added.length > 0) judgment.push({ kind: 'jewelSockets', ...jewelSockets });
+  const oldTrees = trees.old ?? [];
+  const newTrees = trees.new ?? [];
+  const section = {
+    trees: {
+      old: oldTrees,
+      new: newTrees,
+      count: [oldTrees.length, newTrees.length],
+      latest: [oldTrees[oldTrees.length - 1] ?? null, newTrees[newTrees.length - 1] ?? null],
+      added: newTrees.filter((v) => !oldTrees.includes(v)),
+      removed: oldTrees.filter((v) => !newTrees.includes(v)),
+    },
+    checks: { old: oldProblems.length, new: (problems.new ?? []).length, newOnly: newOnly.length },
+    gameData: (diff.sections ?? []).map((s) => ({ ...s })),
+    vocabulary,
+    jewelSockets,
+    differences: (diff.lines ?? []).length,
+  };
+  return { section, judgment };
+}
+
+/** The compat step: `pin-compat.mjs check`'s report; each item, by fixture and loadout, is judgment (`compat`). */
+export function compatFindings(report, { refusedOnPin = [] } = {}) {
+  const items = report?.items ?? [];
+  return {
+    section: { fixtures: (report?.fixtures ?? []).length, items: items.length, old: report?.old ?? null, new: report?.new ?? null, refusedOnPin },
+    judgment: items.map((item) => ({ kind: 'compat', line: itemLine(item), ...item })),
+  };
+}
+
+/** The fixtures a re-save manifest records as refused by PoB's load, sorted. */
+export function refusedOf(manifest) {
+  return Object.entries(manifest?.fixtures ?? {})
+    .filter(([, f]) => f.status !== 'ok')
+    .map(([name]) => name)
+    .sort();
+}
+
+/**
+ * The dialect step: the new pin's re-saves against the old pin's (a fixture the new PoB refuses that the old took is
+ * judgment, `resaveRefused`) and the ignored-attribute list against the committed one (each difference is judgment,
+ * `ignoredAttribute`). Returns { section, judgment }.
+ */
+export function dialectFindings({ oldManifest = null, newManifest = null, oldList = { ignored: [] }, newList = { ignored: [] } }) {
+  const before = new Set(refusedOf(oldManifest));
+  const now = refusedOf(newManifest);
+  const judgment = now
+    .filter((n) => !before.has(n))
+    .map((fixture) => ({ kind: 'resaveRefused', fixture, error: newManifest.fixtures[fixture].error ?? null }));
+  const d = diffIgnored(oldList, newList);
+  for (const attribute of d.removed) judgment.push({ kind: 'ignoredAttribute', change: 'removed', attribute });
+  for (const attribute of d.added) judgment.push({ kind: 'ignoredAttribute', change: 'added', attribute });
+  return {
+    section: {
+      resaves: { fixtures: Object.keys(newManifest?.fixtures ?? {}).length, refused: now, refusedOnOldPin: [...before].sort() },
+      ignored: { old: (oldList.ignored ?? oldList).length, new: (newList.ignored ?? newList).length, removed: d.removed.length, added: d.added.length },
+    },
+    judgment,
+  };
+}
+
+/** The anchors step: `render --write`'s changes and `check`'s result; each problem `check` names is judgment (`anchor`). */
+export function anchorFindings({ rendered = [], checked = { problems: [], counts: {} } }) {
+  return {
+    section: {
+      rendered: rendered.length,
+      files: [...new Set(rendered.map((c) => c.file))].sort(),
+      anchors: checked.counts?.anchors ?? null,
+      maintained: checked.counts?.maintained ?? null,
+      problems: (checked.problems ?? []).length,
+    },
+    judgment: (checked.problems ?? []).map((p) => ({ kind: 'anchor', file: p.file, line: p.line, ...(p.cite ? { cite: p.cite } : {}), problem: p.problem })),
+  };
+}
+
+/** D-528: the Windows baseline's file when the gate runs on native Windows, else null (every failure is judgment). */
+export function baselineFor(platform = process.platform) {
+  return platform === 'win32' ? WINDOWS_BASELINE : null;
+}
+
+/**
+ * D-528: the gate's suites (readJestResults' form) with each failure the Windows baseline lists marked `baselined`,
+ * so sortFailures leaves it out: { suites, baselined: [{suite, test}] } (test null for a suite that failed to run). A
+ * suite listed whole (test null) covers every failure in it, as scripts/gate-compare.mjs reads the baseline.
+ */
+export function applyBaseline(suites, baseline) {
+  const entries = baseline?.entries ?? [];
+  const whole = new Set(entries.filter((e) => e.test === null).map((e) => e.suite));
+  const listed = new Set(entries.filter((e) => e.test !== null).map((e) => `${e.suite}\u0000${e.test}`));
+  const baselined = [];
+  const out = suites.map((s) => {
+    const all = whole.has(s.file);
+    let changed = false;
+    const tests = s.tests.map((t) => {
+      if (t.status !== 'failed' || !(all || listed.has(`${s.file}\u0000${t.fullName}`))) return t;
+      changed = true;
+      baselined.push({ suite: s.file, test: t.fullName });
+      return { ...t, status: 'baselined' };
+    });
+    const stillFailing = tests.some((t) => t.status === 'failed');
+    if (all && s.status === 'failed' && !stillFailing && !changed) {
+      // The suite failed to run (or failed outside its tests): listed whole, it is the baseline's.
+      baselined.push({ suite: s.file, test: null });
+      return { ...s, status: 'baselined', tests };
+    }
+    if (!changed) return s;
+    return { ...s, tests, status: stillFailing ? s.status : 'passed' };
+  });
+  return { suites: out, baselined };
+}
+
+/** The dialect test's cases (AC-W178, tests/integration/pinCompat.test.ts) in the gate's suites: their outcome. */
+export const DIALECT_TEST = { file: 'tests/integration/pinCompat.test.ts', marker: 'AC-W178' };
+export function dialectTestOf(suites) {
+  const suite = suites.find((s) => s.file === DIALECT_TEST.file);
+  if (!suite) return { test: DIALECT_TEST.file, ran: false };
+  const cases = suite.tests.filter((t) => t.fullName.includes(DIALECT_TEST.marker));
+  const count = (status) => cases.filter((t) => t.status === status).length;
+  return { test: DIALECT_TEST.file, ran: true, cases: cases.length, passed: count('passed'), failed: count('failed'), baselined: count('baselined') };
+}
+
+/** The new steps' sections and the gate's baseline, as lines for the summary a reader gets (D-537). */
+export function sectionLines(report) {
+  const out = [];
+  const s = report.steps ?? {};
+  const list = (xs) => (xs && xs.length > 0 ? xs.join(', ') : 'none');
+  if (s.export?.ok) {
+    const e = s.export;
+    out.push(`  export: trees ${list(e.trees.old)} -> ${list(e.trees.new)} (${e.trees.count[0]} -> ${e.trees.count[1]}); shape-check problems ${e.checks.old} -> ${e.checks.new}, ${e.checks.newOnly} new; ${e.gameData.length} section(s) differ; vocabulary gone: ${Object.entries(e.vocabulary).map(([k, v]) => `${k} ${v.removed}`).join(', ') || 'none'}; jewel sockets -${e.jewelSockets.removed.length} +${e.jewelSockets.added.length}`);
+  }
+  if (s.compat?.ok) out.push(`  compat: ${s.compat.items} difference(s) over ${s.compat.fixtures} fixtures; refused on the pin: ${list(s.compat.refusedOnPin)}`);
+  if (s.dialect?.ok) {
+    const d = s.dialect;
+    const t = d.test ? (d.test.ran ? `the dialect test ${d.test.passed} passed, ${d.test.failed} failed` : 'the dialect test not in the gate\'s results') : 'the dialect test runs in the gate';
+    out.push(`  dialect: re-saves ${d.resaves.fixtures}, refused ${list(d.resaves.refused)}; ignored attributes ${d.ignored.old} -> ${d.ignored.new} (-${d.ignored.removed} +${d.ignored.added}); ${t}`);
+  }
+  if (s.anchors?.ok) out.push(`  anchors: ${s.anchors.rendered} rendered line(s) rewritten in ${s.anchors.files.length} file(s); ${s.anchors.anchors} anchors in ${s.anchors.maintained} maintained files; ${s.anchors.problems} problem(s)`);
+  if (s.gate?.ok && s.gate.baseline) {
+    const b = s.gate.baseline;
+    out.push(`  gate on Windows: ${b.line} ${b.baselined} failure(s) in the baseline; ${b.nowPassing.length} baseline entr${b.nowPassing.length === 1 ? 'y' : 'ies'} now pass${b.nowPassing.length === 0 ? '' : ` (remove from tests/fixtures/windows-baseline.json): ${b.nowPassing.join('; ')}`}`);
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------------------------------------------------
 // The steps
 
 function readJson(file) {
@@ -655,15 +869,36 @@ function exportOf({ src = null, out = null } = {}) {
   return { root: out ?? path.join(REPO, 'vendor', '.pob-export'), problems };
 }
 
-/** An export's newest passive tree, as the tree service takes it (D-530): the last of its meta's treeVersionList. */
-function newestTree(exportRoot) {
+/** An export's folder: <exportRoot>/<its current.json's key>, or null. */
+function exportDirOf(exportRoot) {
   try {
-    const key = readJson(path.join(exportRoot, 'current.json')).key;
-    const list = readJson(path.join(exportRoot, key, 'meta.json')).treeVersionList;
-    return Array.isArray(list) && list.length > 0 ? list[list.length - 1] : null;
+    return path.join(exportRoot, readJson(path.join(exportRoot, 'current.json')).key);
   } catch {
     return null;
   }
+}
+
+/** An export's tree versions, its meta's treeVersionList (D-530), or []. */
+function treeList(exportRoot) {
+  try {
+    const list = readJson(path.join(exportDirOf(exportRoot), 'meta.json')).treeVersionList;
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+/** An export's newest passive tree, as the tree service takes it (D-530): the last of its meta's treeVersionList. */
+function newestTree(exportRoot) {
+  const list = treeList(exportRoot);
+  return list.length > 0 ? list[list.length - 1] : null;
+}
+
+/** `node scripts/pin-compat.mjs <args> --json` on the pin, from the temporary folders `t`: its JSON. Throws unless it exits 0. */
+function pinCompatJson(args, t) {
+  const r = run(process.execPath, [path.join(REPO, 'scripts', 'pin-compat.mjs'), ...args, '--json'], { cwd: t.cwd, env: pobEnv(t.env) });
+  if (r.status !== 0) throw new Error(`node scripts/pin-compat.mjs ${args.join(' ')} exited ${r.status}: ${tail(r.stderr || r.stdout)}`);
+  return JSON.parse(r.stdout);
 }
 
 /** The tree version scripts/check-construct.lua names, its one code literal. */
@@ -707,7 +942,7 @@ export function guardedPaths() {
       return [];
     }
   });
-  return [...new Set(['pob-pin.json', ...PIN_LITERAL_FILES, ...MODULES, ...tests, 'data/league/'])];
+  return [...new Set(['pob-pin.json', ...PIN_LITERAL_FILES, ...MODULES, ...tests, 'data/league/', PROFILE.split(path.sep).join('/'), IGNORED_LIST])];
 }
 
 /** The guarded files that differ from HEAD (`git status --porcelain` lines), or null outside a git checkout. */
@@ -734,6 +969,8 @@ export async function pinUpgrade(tag) {
   const pinFile = path.join(REPO, 'pob-pin.json');
   const pin = readJson(pinFile);
   const report = {
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
     from: { tag: pin.tag, commit: pin.commit },
     to: { tag, commit: null, version: null },
     done: [],
@@ -770,9 +1007,35 @@ export async function pinUpgrade(tag) {
       // D-530: each tree's newest passive tree from its data export, the current pin's and the new tree's.
       const oldExport = exportOf();
       const newExport = exportOf({ src: path.join(ctx.pob, 'src'), out: path.join(stage, 'export') });
+      ctx.exports = { old: oldExport, new: newExport };
       const trees = { old: newestTree(oldExport.root), new: newestTree(newExport.root), literal: constructTreeLiteral() };
       if (trees.new !== trees.literal || trees.new !== trees.old) report.judgment.push({ kind: 'treeVersion', old: trees.old, new: trees.new, literal: 'scripts/check-construct.lua' });
       return { tree: rel(ctx.pob), commit, version: manifest.version, headlessWrapperSha1: wrapperSha1, treeVersion: trees, exportProblems: { old: oldExport.problems, new: newExport.problems } };
+    },
+
+    // D-537: the two exports' shape checks, their profiles' diff (the game-data part) and the vocabulary diff.
+    async export() {
+      const inv = collectInventory(REPO);
+      const profileOf = (root) => {
+        const dir = exportDirOf(root);
+        if (!dir) throw new Error(`no export at ${rel(root)} (its current.json is missing)`);
+        return buildProfile(readExport(dir), inv, REPO);
+      };
+      const oldProfile = profileOf(ctx.exports.old.root);
+      // The new tree's profile names the new pin, as the committed one will once the pin moves.
+      const newProfile = { ...profileOf(ctx.exports.new.root), pin: { tag: ctx.newPin.tag, commit: ctx.newPin.commit } };
+      ctx.newProfile = newProfile;
+      const diff = diffProfiles(oldProfile, newProfile, inv);
+      const { section, judgment } = exportFindings({
+        diff,
+        problems: { old: ctx.exports.old.problems, new: ctx.exports.new.problems },
+        trees: { old: treeList(ctx.exports.old.root), new: treeList(ctx.exports.new.root) },
+      });
+      report.judgment.push(...judgment);
+      fs.writeFileSync(path.join(stage, 'export-profile.json'), profileText(newProfile));
+      fs.writeFileSync(path.join(stage, 'export-diff.json'), `${JSON.stringify(diff, null, 1)}\n`);
+      fs.writeFileSync(path.join(stage, 'export-diff.txt'), diff.lines.length > 0 ? `${diff.lines.join('\n')}\n` : 'no differences\n');
+      return { ...section, profile: rel(path.join(stage, 'export-profile.json')), diff: rel(path.join(stage, 'export-diff.txt')) };
     },
 
     // 2. The internals probe on both trees; the current pin's candidates, before the fetch replaces its tree.
@@ -843,14 +1106,44 @@ export async function pinUpgrade(tag) {
           item.run = 'cd vendor/PathOfBuilding-PoE2/src && luajit ../../../scripts/check-construct.lua';
         } else {
           const text = fs.readFileSync(path.join(REPO, m.file), 'utf8').split('\n');
-          const cited = text.flatMap((l, i) => (differ.some((f) => l.includes(`${path.basename(f)}:`)) ? [i + 1] : []));
+          // A line citing a changed file, by its name and a line number or by an anchor on it (D-532).
+          const cited = text.flatMap((l, i) => (differ.some((f) => l.includes(`${path.basename(f)}:`) || l.includes(`pob:${f}#`)) ? [i + 1] : []));
           item.lines = m.lines;
           item.cited = cited.join(', ');
         }
         item.mirrors = differ;
         report.judgment.push(item);
       }
-      return { patches: result.entries.length, fingerprints: result.entries.reduce((n, e) => n + e.fingerprints.length, 0), changed, registry: registry.entries.length, registryFingerprints: registry.entries.reduce((n, e) => n + e.fingerprints.length, 0), registryChanged: mirrorChanged, reread: mirrored };
+      // D-535: scripts/pin-compat.lua's own PoB reads, in the same form; a changed one means re-check the state dump.
+      const compatReads = checkCompatReads({ root: REPO, src: path.join(ctx.pob, 'src') });
+      let compatChanged = 0;
+      for (const entry of compatReads.entries) {
+        for (const fp of entry.fingerprints) {
+          if (fp.ok) continue;
+          compatChanged += 1;
+          const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
+          report.judgment.push({ kind: 'compatFingerprint', id: entry.pg, ours: 'scripts/pin-compat.lua', file: fp.file, ...anchor, problem: fp.problem });
+        }
+      }
+      return { patches: result.entries.length, fingerprints: result.entries.reduce((n, e) => n + e.fingerprints.length, 0), changed, registry: registry.entries.length, registryFingerprints: registry.entries.reduce((n, e) => n + e.fingerprints.length, 0), registryChanged: mirrorChanged, compatReads: compatReads.entries.reduce((n, e) => n + e.fingerprints.length, 0), compatChanged, reread: mirrored };
+    },
+
+    // D-535, D-537: the compatibility check, the pin against the new tree, by fixture and loadout; the pin's re-saves.
+    async compat() {
+      const t = tempFolders('compat');
+      try {
+        const out = path.join(stage, 'compat.json');
+        fs.rmSync(out, { force: true });
+        const r = run(process.execPath, [path.join(REPO, 'scripts', 'pin-compat.mjs'), 'check', '--old', ctx.vendor, '--new', ctx.pob, '--json', '--out', out], { cwd: t.cwd, env: pobEnv(t.env) });
+        if ((r.status !== 0 && r.status !== 1) || !fs.existsSync(out)) throw new Error(`node scripts/pin-compat.mjs check exited ${r.status}: ${tail(r.stderr || r.stdout)}`);
+        // The pin's re-saves (D-535), before the fetch replaces its tree: which fixtures the old PoB refuses.
+        ctx.oldResaves = pinCompatJson(['resave'], t);
+        const { section, judgment } = compatFindings(readJson(out), { refusedOnPin: refusedOf(ctx.oldResaves.manifest) });
+        report.judgment.push(...judgment);
+        return { ...section, report: rel(out), text: rel(out.replace(/\.json$/, '.txt')) };
+      } finally {
+        t.remove();
+      }
     },
 
     // 4. pob-pin.json and the tests' literal values.
@@ -874,6 +1167,17 @@ export async function pinUpgrade(tag) {
           wrote.push(f);
         }
       }
+      // D-537: the new pin's export profile, when the pin moves (the profile's diff is what gets committed).
+      if (next.commit !== pin.commit && ctx.newProfile) {
+        const file = path.join(REPO, PROFILE);
+        const text = profileText(ctx.newProfile);
+        const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
+        if (before !== text) {
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          fs.writeFileSync(file, text);
+          wrote.push(PROFILE.split(path.sep).join('/'));
+        }
+      }
       return { wrote, literals };
     },
 
@@ -883,6 +1187,52 @@ export async function pinUpgrade(tag) {
       const head = runOk('git', ['-C', ctx.vendor, 'rev-parse', 'HEAD']).stdout.trim();
       if (head !== ctx.newPin.commit) throw new Error(`vendor/ is at ${head} after the fetch, not ${ctx.newPin.commit}`);
       return { head };
+    },
+
+    // D-535, D-537: the new pin's re-saves and its ignored-attribute list against the committed one (the old pin's).
+    async dialect() {
+      const t = tempFolders('dialect');
+      try {
+        const resaves = pinCompatJson(['resave'], t);
+        const list = pinCompatJson(['ignored'], t);
+        const file = path.join(REPO, IGNORED_LIST);
+        const committed = fs.existsSync(file) ? readJson(file) : { ignored: [] };
+        const { section, judgment } = dialectFindings({ oldManifest: ctx.oldResaves?.manifest ?? null, newManifest: resaves.manifest, oldList: committed, newList: list });
+        report.judgment.push(...judgment);
+        const wrote = [];
+        if (ctx.newPin.commit !== pin.commit) {
+          const text = `${JSON.stringify(list, null, 2)}\n`;
+          if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== text) {
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, text);
+            wrote.push(IGNORED_LIST);
+          }
+        }
+        fs.writeFileSync(path.join(stage, 'ignored-attributes.json'), `${JSON.stringify(list, null, 2)}\n`);
+        return { ...section, wrote, test: null };
+      } finally {
+        t.remove();
+      }
+    },
+
+    // D-532, D-537: the PoB citations re-rendered on the new tree, then checked.
+    async anchors() {
+      const t = tempFolders('anchors');
+      try {
+        const script = path.join(REPO, 'scripts', 'pob-anchors.mjs');
+        const r = run(process.execPath, [script, 'render', '--write', '--json'], { cwd: t.cwd, env: baseEnv() });
+        if (r.status !== 0) throw new Error(`node scripts/pob-anchors.mjs render --write exited ${r.status}: ${tail(r.stderr || r.stdout)}`);
+        const rendered = JSON.parse(r.stdout);
+        ctx.rendered = [...new Set(rendered.map((c) => c.file))];
+        const c = run(process.execPath, [script, 'check', '--json'], { cwd: t.cwd, env: baseEnv() });
+        if (c.status !== 0 && c.status !== 1) throw new Error(`node scripts/pob-anchors.mjs check exited ${c.status}: ${tail(c.stderr || c.stdout)}`);
+        const { section, judgment } = anchorFindings({ rendered, checked: JSON.parse(c.stdout) });
+        report.judgment.push(...judgment);
+        fs.writeFileSync(path.join(stage, 'anchors-rendered.json'), `${JSON.stringify(rendered, null, 1)}\n`);
+        return section;
+      } finally {
+        t.remove();
+      }
     },
 
     // 6. The skill-slot refresh's method and PoB's warning text.
@@ -898,6 +1248,10 @@ export async function pinUpgrade(tag) {
     // 7. The gate, its failures sorted; retirement; the failed suites re-run once.
     async gate() {
       const entries = MODULES.flatMap((m) => readEntries(fs.readFileSync(path.join(REPO, m), 'utf8'), m));
+      const baselineFile = baselineFor();
+      const baseline = baselineFile ? readJson(baselineFile) : null;
+      const raw = [];
+      const baselined = [];
       const gateRun = (lines, label) => {
         const suites = [];
         let n = 0;
@@ -913,11 +1267,20 @@ export async function pinUpgrade(tag) {
             continue;
           }
           if (!fs.existsSync(out)) throw new Error(`${line} wrote no results (exit ${r.status}): ${tail(r.stderr)}`);
-          suites.push(...readJestResults(readJson(out)));
+          const json = readJson(out);
+          raw.push(json);
+          suites.push(...readJestResults(json));
         }
-        return { suites, build: null };
+        if (!baseline) return { suites, build: null };
+        // D-528: on Windows, a failure the baseline lists is the platform's, counted, not judgment.
+        const b = applyBaseline(suites, baseline);
+        baselined.push(...b.baselined);
+        return { suites: b.suites, build: null };
       };
       const first = gateRun(GATE_TASK, 'run');
+      // The first run's results: gate-compare reads them, and its baselined failures are the section's count.
+      const firstRaw = raw.length;
+      const firstBaselined = baselined.length;
       const counts = (suites) => ({
         suites: suites.length,
         tests: suites.reduce((k, s) => k + s.tests.length, 0),
@@ -964,6 +1327,15 @@ export async function pinUpgrade(tag) {
       }
       report.judgment.push(...judgment);
       result.judgment = judgment.length;
+      if (baseline) {
+        // gate-compare's own reading of the first run (the re-run, if any, only narrows it).
+        const c = compareWithBaseline(raw.slice(0, firstRaw), baseline, REPO);
+        const lines = gateCompareReport(c).split('\n');
+        const name = (e) => (e.test === null ? `${e.suite} (the suite)` : `${e.suite} › ${e.test}`);
+        result.baseline = { file: rel(baselineFile), line: lines[lines.length - 1], ok: c.ok, failures: c.failures, newFailures: c.newFailures.length, baselined: firstBaselined, nowPassing: c.nowPassing.map(name), notRun: c.notRun.length };
+      }
+      // D-537: the dialect test's cases, which the gate ran, in the dialect step's section.
+      if (report.steps.dialect?.ok) report.steps.dialect.test = dialectTestOf(first.suites);
       return result;
     },
 
@@ -1052,10 +1424,11 @@ export async function pinUpgrade(tag) {
     }
   }
   report.elapsedMs = Math.round(performance.now() - started);
+  report.finishedAt = new Date().toISOString();
   report.treeAfter = gitStatus();
   // A failed run leaves what it wrote: name it and how to restore it, so a re-run never starts from it.
   if (report.failed) {
-    report.restore = restoreOf(changedGuarded(guarded) ?? []);
+    report.restore = restoreOf(changedGuarded([...guarded, ...(ctx.rendered ?? [])]) ?? []);
     // vendor/ changes only from the fetch step on; before it, with no file changed, there is nothing to restore.
     if (report.restore.paths.length === 0 && STEPS.indexOf(report.failed.step) < STEPS.indexOf('fetch')) report.restore.commands = [];
   }
@@ -1108,6 +1481,8 @@ function summary(report, reportFile) {
     const detail = ok ? JSON.stringify(rest) : `FAILED: ${error}`;
     out.push(`  ${name.padEnd(16)} ${ok ? 'ok    ' : 'failed'} ${(elapsedMs / 1000).toFixed(1).padStart(7)} s  ${detail.length > 300 ? `${detail.slice(0, 299)}…` : detail}`);
   }
+  const sections = sectionLines(report);
+  if (sections.length > 0) out.push('Sections (D-537):', ...sections);
   out.push(report.judgment.length === 0 ? 'Judgment: none.' : `Judgment (${report.judgment.length}):`);
   for (const j of report.judgment) out.push(`  - ${describe(j)}`);
   if (report.retired.length > 0) out.push(`Retired: ${report.retired.map((r) => r.pg).join(', ')}.`);

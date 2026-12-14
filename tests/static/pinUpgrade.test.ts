@@ -60,7 +60,9 @@ describe('AC-W138 (WU-155): the upgrade script\'s committed parts (D-508)', () =
   });
 
   it("the steps are §4's, in order", () => {
-    expect(exported('STEPS')).toEqual(['stage', 'probe', 'fingerprints', 'pin', 'fetch', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
+    // §4's steps, in their order, with amendment 17's four between them (D-537): export and compat need both trees, so
+    // they run before the fetch; dialect and anchors read the new pin, before the gate checks what they wrote.
+    expect(exported('STEPS')).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
     expect(exported('PIN_LITERAL_FILES')).toEqual(['tests/unit/pobPin.test.ts', 'tests/integration/protocol.lua.test.ts']);
   });
 
