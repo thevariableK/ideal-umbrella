@@ -222,7 +222,7 @@ export class RateLimiter {
 **Policies.** State is kept per **server policy**.
 - Before the first response, an endpoint class has no policy yet. Its first request is sent alone, and
   further requests for that class wait until it **settles**. A response with headers, one without, and
-  an error all count as settling (PoB, `pob:Classes/TradeQueryRateLimiter.lua#TradeQueryRateLimiterClass:NextRequestTime`[:152-164], without PoB's "never
+  an error all count as settling (PoB, `pob:Classes/TradeQueryRateLimiter.lua#TradeQueryRateLimiterClass:NextRequestTime`[:156-168], without PoB's "never
   settles" flaw).
 - A response carrying `X-Rate-Limit-Policy` maps the class to that policy.
 - A response without a policy name applies to the class's last known policy, else to the synthetic
@@ -474,7 +474,7 @@ the flow checks the caller's `signal`; an abort stops it, and the lock is releas
     | `rank_by` | Order |
     |---|---|
     | `stat_value` | score, descending |
-    | `stat_value_per_price` | `score − 0.1 × log10(convert(price → divine))`, descending (PoB `pob:Classes/TradeQuery.lua#"local k = 0.1"`[:960-963]) |
+    | `stat_value_per_price` | `score − 0.1 × log10(convert(price → divine))`, descending (PoB `pob:Classes/TradeQuery.lua#"local k = 0.1"`[:1068-1071]) |
     | `price` | normalized price, ascending |
     | `trade_weight` | the order trade2 returned (needs no rates) |
 

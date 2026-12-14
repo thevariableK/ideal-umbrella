@@ -19,7 +19,7 @@
 -- A skill set copy also unshares each gem's stat-set choice tables, which PoB's copy leaves shared.
 -- rename runs Rename...Set; select runs SetActive...Set. Every action except list rebuilds the outputs.
 -- A title holds at most one {...} tag, at its end, of comma-separated non-empty ids of [A-Za-z0-9]
--- ({1}, {1,2}): PoB links a set by its title's first tag only (vendor `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:641], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:669]; D-245).
+-- ({1}, {1,2}): PoB links a set by its title's first tag only (vendor `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:661], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:689]; D-245).
 -- Any other title fails the call and nothing changes.
 --
 -- Loadouts: build:SyncLoadouts() runs first; the list is build.controls.buildLoadouts.list without its
@@ -82,7 +82,7 @@ local function rebuild()
 end
 
 -- PoB links a set to loadouts through the first {...} in its title, read with %{([%w,]+)%} (vendor
--- `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:641], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:669]) and split at its commas. D-245: a title holds at most one tag, at its end, of
+-- `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:661], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:689]) and split at its commas. D-245: a title holds at most one tag, at its end, of
 -- comma-separated non-empty ids of letters and digits. Anything else would link nothing, or not what it
 -- says ({1, 2}, {,}, {1,}, "X {1} Y {2}"), so it is refused.
 local TITLE_RULE = 'a title may end with one {...} tag of comma-separated loadout ids of letters and digits '
@@ -109,7 +109,7 @@ local function copyTitle(set)
   return base .. ' (Copy)'
 end
 
--- PoB's CopySkillSet copies each gem shallowly (vendor `pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1503-1520]), so a gem's
+-- PoB's CopySkillSet copies each gem shallowly (vendor `pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1745-1762]), so a gem's
 -- per-instance choice tables (its stat set per granted effect, PoB2's skill part, and the minion ones)
 -- would stay shared with the source set's gem. Each is copied, so a choice in one set never changes the
 -- other.

@@ -394,7 +394,7 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
  *   deflected hit survived; `nA`: the same with +6000 armour, where PoB applies armour to the full hit before deflection;
  * - `nCI`: Chaos Inoculation with +2000 energy shield: immune to chaos; `bP`: the plain stage, with neither evasion nor
  *   deflection at the Arbiter's accuracy; `nW`: `nE` with Forgotten Warden's companion line at its top roll, 15%
- *   (`pob:Data/Uniques/body.lua#"(10-15)% of Damage from"`[:747]), whose hits survived PoB's max hit makes read high (PG-100).
+ *   (`pob:Data/Uniques/body.lua#"(10-15)% of Damage from"`[:765]), whose hits survived PoB's max hit makes read high (PG-100).
  *
  * The data copies (`tests/fixtures/enemies/`) are the Arbiter's data with the slam, or the smaller slam, unevadable, and
  * with a chaos hit; they are compiled through `compilePlan` itself with that data.
@@ -414,10 +414,10 @@ const MAX_HIT = (t: string) => `${t[0].toUpperCase()}${t.slice(1)}MaximumHitTake
 const TYPES = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
 /** PoB's `round` (Modules/Common.lua): half up. */
 const pobRound = (x: number) => Math.floor(x + 0.5);
-/** PoB's melee evade chance for a build with no evade-chance modifiers: 100 − calcs.monsterHitChance (`pob:Modules/CalcDefence.lua#calcs.monsterHitChance`[:40-46]), capped at 95. */
+/** PoB's melee evade chance for a build with no evade-chance modifiers: 100 − calcs.monsterHitChance (`pob:Modules/CalcDefence.lua#calcs.monsterHitChance`[:41-47]), capped at 95. */
 const evadeAt = (evasion: number, accuracy: number) =>
   Math.min(95, 100 - Math.max(Math.min(pobRound((1 - (0.95 * evasion) / (evasion + 4 * accuracy)) * 100), 100), 5));
-/** PoB's calcs.deflectChance (`pob:Modules/CalcDefence.lua#calcs.deflectChance`[:48-54]), with its 95% cap. */
+/** PoB's calcs.deflectChance (`pob:Modules/CalcDefence.lua#calcs.deflectChance`[:49-55]), with its 95% cap. */
 const deflectAt = (deflection: number, accuracy: number) =>
   deflection < 1 ? 0 : Math.max(Math.min(100 - pobRound((accuracy / (accuracy + deflection * 0.12)) * 150 - 50), 95), 0);
 

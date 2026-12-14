@@ -29,7 +29,7 @@ Citations are in [recon §4, §8](../recon.md) and [grounding/ctx-lua.md](../gro
   - **Warnings:** `build.controls.warnings.lines` holds PoB's own warnings: unmet attribute requirements,
     unreserved Life/Mana/Spirit below zero, too many points, gem-group limits, and so on. It is rebuilt
     only by `build:RefreshStatList()`. That also sets `characterLevel` when `characterLevelAutoMode` is
-    on. Loading a build runs it (`pob:Modules/Build.lua#buildMode:Init>"self.calcsTab:BuildOutput("`[:583-584]); bridge mutations don't (they only call
+    on. Loading a build runs it (`pob:Modules/Build.lua#buildMode:Init>"self.calcsTab:BuildOutput("`[:603-604]); bridge mutations don't (they only call
     `BuildOutput`).
   - **Outputs:** `Missing<Elem>Resist`, `<Type>MaximumHitTaken`, `<Type>EnemyDamage`, `TotalEHP`,
     `PhysicalDamageReduction`, `EvadeChance`, `DeflectChance` and `EffectiveBlockChance` exist. **No

@@ -38,9 +38,9 @@ describe('D-336: modListCallLiterals', () => {
 describe('D-336: skillNameTemplates', () => {
   it('keeps the templates of mod-list reads built from activeGrantedEffect.name, and no others', () => {
     const lua = [
-      // `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:866-869]'s shape.
+      // `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:890-893]'s shape.
       'if skillModList:Sum("BASE", activeSkill.skillCfg, "Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."MaxStages") > 0 then end',
-      // A NewMod built from the name adds a mod; it isn't a read (`pob:Modules/CalcActiveSkill.lua#"skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage""`[:872]).
+      // A NewMod built from the name adds a mod; it isn't a read (`pob:Modules/CalcActiveSkill.lua#"skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage""`[:896]).
       'skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage", "BASE", 1, "Base")',
       // A read whose name isn't built from the skill's name (`pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar.."UptimeRatio"] ="`[:3452]'s output field is no read at all).
       'local x = modDB:Sum("BASE", nil, damageType.."Chance")',

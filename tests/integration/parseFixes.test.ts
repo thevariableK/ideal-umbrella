@@ -3,7 +3,7 @@
  * Phylactery.
  *
  * PoB's tree at the pin gives node 17788 (the Lich's jewel socket, and its Abyssal Lich copy) the line "100% increased
- * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1356]), so a jewel
+ * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1821]), so a jewel
  * there counts once. `pob-api/API/ParseFixes.lua`, applied by `bootstrap.lua`, sets the line's parse-cache entry to
  * `SocketedJewelEffect INC 100` and re-processes the node and its switch copies.
  *
@@ -168,7 +168,7 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
           }
           off = { cached, parsed, rubies };
 
-          // The fix's mod is what PoB's parser gives the older wording it does read (`pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:895-897]).
+          // The fix's mod is what PoB's parser gives the older wording it does read (`pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:901-903]).
           const older = await evalLua<Parse>(
             `local list, extra = require('API.ParseFixes').pob_parse('100% increased Effect of the Socketed Jewel') return { list = list, extra = extra }`,
           );

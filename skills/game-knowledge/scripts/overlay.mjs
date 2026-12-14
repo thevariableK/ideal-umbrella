@@ -14,7 +14,7 @@
 // and holds a number. Each line's `statOrder` is the pin's number for a rune line of the same text (numbers and case
 // aside), or else a fresh number above the pin's largest, fixed by the text (so the same text in two sidecars merges, as
 // PoB merges a stat, and unrelated lines never do, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local order = mod.statOrder[i"`[:1648-1649]). PoB reads `rank[1]` and
-// `statOrder[1]` of every rune of a slot type (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1262-1265], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:1952]), so no entry
+// `statOrder[1]` of every rune of a slot type (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2272]), so no entry
 // goes without them.
 //
 // **A unique** the pin doesn't define, on a base it does: `{name, base, level, implicits, explicits}`, the lines as

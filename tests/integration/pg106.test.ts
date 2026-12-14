@@ -2,7 +2,7 @@
  * AC-W134 (WU-152, amendment 16 §6, D-510, PG-106; engine, Lua-direct): the bridge's gem-group recount.
  *
  * PoB's skills tab counts a group against the skill slots once any enabled gem in it is granted by neither an item nor
- * the tree, supports included (`pob:Classes/SkillsTab.lua#"if gemInstance.enabled"`[:1577-1582]), so a support placed in a granted skill counts the
+ * the tree, supports included (`pob:Classes/SkillsTab.lua#"if gemInstance.enabled"`[:1812-1817]), so a support placed in a granted skill counts the
  * group (PG-106). The game's rule, which `pob-api/API/Patches.lua`'s PG-106 entry applies over PoB's own count: an
  * enabled group counts when its first enabled active gem (not a support) isn't granted; a group the compile marks
  * switched (`Patches.SWITCHED`, D-518) counts as if enabled.
@@ -11,8 +11,8 @@
  * holding a Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:53-73]), whose skill PoB
  * marks `fromItem` (`pob:Data/Skills/act_int.lua#skills.PurityOfIcePlayer.fromItem`[:16240]), so PoB adds its own granted group from the sceptre; beside it
  * nine plain one-gem groups and a plain Purity of Ice copy carrying Clarity I, as an import writes one
- * (`pob:Classes/ImportTab.lua#"for _, skillData in pairs("`[:1062-1078]). `pg106-switched.xml` adds a tenth plain group, Shield Charge, disabled. The
- * skill slots are PoB's 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:728]). Every count is PoB's own `GlobalGemAssignments.GemGroupCount`
+ * (`pob:Classes/ImportTab.lua#"for _, skillData in pairs("`[:1245-1261]). `pg106-switched.xml` adds a tenth plain group, Shield Charge, disabled. The
+ * skill slots are PoB's 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:1018]). Every count is PoB's own `GlobalGemAssignments.GemGroupCount`
  * and every warning PoB's own line, read through the engine's `get_warnings` (which refreshes the count as every
  * calculation does, D-428).
  */
@@ -28,7 +28,7 @@ const ENGINE_TIMEOUT = 180_000;
 
 const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES, name), 'utf8');
 
-/** PoB's skill-slot warning (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2222]), by its opening words. */
+/** PoB's skill-slot warning (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2536]), by its opening words. */
 const SLOT_WARNING = 'You have too many gem groups allocated.';
 
 interface Count {

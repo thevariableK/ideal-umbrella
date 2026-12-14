@@ -260,7 +260,7 @@ type LevelCost = NonNullable<LookupGem["levelCosts"]>[number];
 /**
  * C-37a: one level's row text: `Cost <costs>`, `Spirit <n>` (a support's `Additional Spirit <n>`), `Cooldown <s> s
  * (<n> uses)`, and the `Cost multiplier <100 + n>%` and `Reservation multiplier <100 + n>%` a support's level holds
- * (an item-granted skill's may hold them too), as PoB's gem tooltip shows them (`pob:Classes/GemTooltip.lua#"if not levelRange and grantedEffect.support"`[:111-160]), separated
+ * (an item-granted skill's may hold them too), as PoB's gem tooltip shows them (`pob:Classes/GemTooltip.lua#"if not levelRange and grantedEffect.support"`[:129-178]), separated
  * by `; `; `(none)` for a level that holds none.
  */
 export function levelCostText(row: LevelCost, support: boolean): string {

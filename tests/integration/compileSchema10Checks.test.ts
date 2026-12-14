@@ -5,7 +5,7 @@
  * `tests/unit/v1Schema10.test.ts`.
  *
  * Every cap is read from the pinned `Data/ModItem.lua` (a mod group's tiers that roll on the base, PoB's spawn weight: the
- * weight of the first of its weightKey tags the base has, `pob:Classes/Item.lua#ItemClass:GetModSpawnWeight`[:1377]), never written in: at item level 82 they
+ * weight of the first of its weightKey tags the base has, `pob:Classes/Item.lua#ItemClass:GetModSpawnWeight`[:1838]), never written in: at item level 82 they
  * are the live test's four (an intelligence body armour's flat Energy Shield 96, a helmet's 73, gloves' 60, a belt's maximum
  * Mana 124).
  *

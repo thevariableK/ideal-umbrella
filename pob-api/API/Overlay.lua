@@ -6,13 +6,13 @@
 -- The server lists the sidecars in Node (headless PoB can't list a folder: NewFileSearch is a stub,
 -- `pob:HeadlessWrapper.lua#NewFileSearch`[:83]) and passes their absolute paths in POB2_OVERLAY_SIDECARS, a JSON list. bootstrap.lua's step 5e
 -- (after the patches, 5d) calls M.apply_env() in a pcall, and reads only those files, each in its own pcall:
---   * a socketable goes into data.itemMods.Runes[<name>][<slot key>], which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1050],
+--   * a socketable goes into data.itemMods.Runes[<name>][<slot key>], which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1391],
 --     `pob:Classes/Item.lua#"local getModRunesForTypes"`[:1615-1672]), with its type, lines, statOrder, rank and isSocketBound (an entry without rank[1] or statOrder[1]
---     breaks every item of its slot type, `pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1262-1265], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:1952]), and into the items
+--     breaks every item of its slot type, `pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2272]), and into the items
 --     tab's rune list, a file-local PoB builds once (`pob:Classes/ItemsTab.lua#"local runeModLines ="`[:1948-1963]), reached through debug.getupvalue on
 --     GetValidRunesForItem; failing that it is logged, and only the trade rune list lacks them;
 --   * a unique, as raw text, into data.uniques[<base type>] and main.uniqueDB.list, built as PoB builds its own
---     (`pob:Modules/Main.lua#"self.uniqueDB = { list"`[:148-189]).
+--     (`pob:Modules/Main.lua#"self.uniqueDB = { list"`[:151-192]).
 -- Retirement: an entry whose name the pin already defines (PoB's own rune or unique) is skipped and logged.
 --
 --   M.ENV               the child variable's name
@@ -55,7 +55,7 @@ local function readFile(p)
   return text
 end
 
--- The items tab's rune list (`pob:Classes/ItemsTab.lua#runeModLines`[:1948]), or nil with why.
+-- The items tab's rune list (`pob:Classes/ItemsTab.lua#runeModLines`[:2248]), or nil with why.
 local function runeList()
   local classes = _G.common and common.classes
   local itemsTab = classes and rawget(classes, 'ItemsTab')
@@ -70,7 +70,7 @@ local function runeList()
   return nil, 'GetValidRunesForItem has no runeModLines upvalue'
 end
 
--- PoB's order for the list (`pob:Classes/ItemsTab.lua#"table.sort(runeModLines"`[:1955-1962]).
+-- PoB's order for the list (`pob:Classes/ItemsTab.lua#"table.sort(runeModLines"`[:2275-2282]).
 local function sortRunes(list)
   table.sort(list, function(a, b)
     if a.order == b.order then

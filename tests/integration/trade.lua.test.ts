@@ -216,7 +216,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       expect(result.items.map((i) => i.id)).toEqual(entries.map((e) => e.id));
 
       // PoB's own route, computed independently in the same engine from the raw fixture block, as the
-      // trader pane's "Find best" does it (`pob:Classes/TradeQuery.lua#"function(items, errMsg)"`[:1028-1068]): FetchResultBlock over the whole
+      // trader pane's "Find best" does it (`pob:Classes/TradeQuery.lua#"function(items, errMsg)"`[:1143-1183]): FetchResultBlock over the whole
       // response, FilterToSafeItems, "Copy Current" (CopyAnointsAndAugments then BuildRaw), then
       // GetResultEvaluation with the default weights.
       const reference = await testOp<Array<{ id: string; score: number; itemText: string }>>(engine, 'item', 'trade_reference_scores', {

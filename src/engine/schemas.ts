@@ -1597,7 +1597,7 @@ export const stageChecksSchema = z
     /**
      * D-519 (WU-161): on a read stage (`fileConfig`), the inputs PoB marks invalid: a conditional option set away from its
      * default whose show gate finds nothing in the build ("conditional with missing source and is invalid",
-     * `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:578-631]), for V2's `unproduced-state`. Absent on any other stage.
+     * `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:735-788]), for V2's `unproduced-state`. Absent on any other stage.
      */
     invalidOptions: luaArray(z.string()).optional(),
     /**

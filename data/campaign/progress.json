@@ -311,7 +311,7 @@
       "source": "pob-quest-row-2",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-1-freythorn-king-in-the-mists.region": {
       "value": "act1",
@@ -374,7 +374,7 @@
       "source": "pob-quest-row-4",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-1-ogham-manor-candlemass.region": {
       "value": "act1",
@@ -440,7 +440,7 @@
       "source": "pob-quest-row-6",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-2-valley-of-the-titans-medallion.region": {
       "value": "act2",
@@ -508,7 +508,7 @@
       "source": "pob-quest-row-8",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-2-spires-of-deshar-sisters-of-garukhan-shrine.region": {
       "value": "act2",
@@ -574,7 +574,7 @@
       "source": "pob-quest-row-10",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-3-azak-bog-ignagduk.region": {
       "value": "act3",
@@ -708,7 +708,7 @@
       "source": "pob-quest-row-14",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-4-isle-of-kin-blind-beast.region": {
       "value": "act4",
@@ -740,7 +740,7 @@
       "source": "pob-quest-row-15",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-4-eye-of-hinekora-silent-hall.region": {
       "value": "act4",
@@ -950,7 +950,7 @@
       "source": "pob-quest-row-21",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.act-4-abandoned-prison-goddess-of-justice.region": {
       "value": "act4",
@@ -1019,7 +1019,7 @@
       "source": "pob-quest-row-23",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.interlude-2-khari-bazaar-clearing-the-way.region": {
       "value": "interlude",
@@ -1052,7 +1052,7 @@
       "source": "pob-quest-row-24",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.interlude-2-khari-crossing-molten-shrine.region": {
       "value": "interlude",
@@ -1194,7 +1194,7 @@
       "source": "pob-quest-row-28",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     },
     "q.epilog-kingsmarch-siege-of-oriath.region": {
       "value": "interlude",
@@ -1228,7 +1228,7 @@
       "source": "pob-quest-row-29",
       "patch": "0.5.4",
       "confidence": "H",
-      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:79-98], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1007]); S11 and S12 agree"
+      "note": "questPoints = 2: PoB counts each book's questPoints toward the regular passive cap, 99 + 24 = 123 (`pob:Modules/Build.lua#\"-- calculate acts Table\"`[:83-102], `pob:Modules/Build.lua#\"99 + maxWeaponSets + extra\"`[:1031]); S11 and S12 agree"
     }
   }
 }

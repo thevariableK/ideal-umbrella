@@ -32,7 +32,7 @@ local M = {}
 -- ---------------------------------------------------------------------------------------------------
 -- Constants (mirroring PoB's trade dialog on the pinned tag)
 
--- PoB's currencyTable (`pob:Classes/TradeQueryGenerator.lua#currencyTable`[:755-767]); a nil id is "Exalted Orb Equivalent".
+-- PoB's currencyTable (`pob:Classes/TradeQueryGenerator.lua#currencyTable`[:760-772]); a nil id is "Exalted Orb Equivalent".
 local CURRENCIES = {
   { id = nil, label = 'Exalted Orb Equivalent' },
   { id = 'exalted', label = 'Exalted Orb' },
@@ -51,7 +51,7 @@ for _, c in ipairs(CURRENCIES) do
   if c.id then CURRENCY_IDS[c.id] = true end
 end
 
--- The trade types (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:954-960]) and the trader pane's labels (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:298-304]),
+-- The trade types (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:960-966]) and the trader pane's labels (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:375-381]),
 -- in PoB's order: the index is the generator's tradeTypeIndex.
 local STATUSES = {
   { id = 'securable', label = 'Instant buyout' },
@@ -63,7 +63,7 @@ local STATUSES = {
 local STATUS_INDEX = {}
 for i, s in ipairs(STATUSES) do STATUS_INDEX[s.id] = i end
 
--- PoB's default sort weights when the build has none saved (`pob:Classes/TradeQuery.lua#initStatSortSelectionList`[:179-190]).
+-- PoB's default sort weights when the build has none saved (`pob:Classes/TradeQuery.lua#initStatSortSelectionList`[:256-267]).
 local DEFAULT_WEIGHTS = {
   { stat = 'FullDPS', weight = 1.0 },
   { stat = 'TotalEHP', weight = 0.5 },
@@ -153,7 +153,7 @@ local function ensureBuild()
   if not _G.build or not build.itemsTab or not build.calcsTab then fail('no build loaded') end
 end
 
--- The sort stats PoB's weight dialog offers (`pob:Classes/TradeQuery.lua#"for _, stat in ipairs(data.powerStatList"`[:636-648]), minus the *TakenHit stats (D-57):
+-- The sort stats PoB's weight dialog offers (`pob:Classes/TradeQuery.lua#"for _, stat in ipairs(data.powerStatList"`[:713-725]), minus the *TakenHit stats (D-57):
 -- an ordered list and a map by stat.
 local selectableCache
 local function selectableStats()
@@ -171,7 +171,7 @@ local function selectableStats()
   return selectableCache
 end
 
--- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1168-1185]), minus what can't be searched by:
+-- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1318-1335]), minus what can't be searched by:
 -- [{stat, weight}] or nil when there are none.
 local function savedWeights()
   local tq = build.itemsTab.tradeQuery
@@ -232,7 +232,7 @@ local function isJewelSlot(slotName)
   return slotName:find('Jewel') ~= nil
 end
 
--- Which of the dialog's options PoB shows for a slot (`pob:Classes/TradeQueryGenerator.lua#"local isJewelSlot = slot"`[:1105-1225]).
+-- Which of the dialog's options PoB shows for a slot (`pob:Classes/TradeQueryGenerator.lua#"local isJewelSlot = slot"`[:1148-1268]).
 local function slotShows(slotName)
   local jewel = isJewelSlot(slotName)
   local function has(s) return slotName:find(s, 1, true) ~= nil end
@@ -314,7 +314,7 @@ local generator
 local function getGenerator()
   local itemsTab = build.itemsTab
   if not generator then
-    -- The generator reads only queryTab.itemsTab (`pob:Classes/TradeQueryGenerator.lua#"local TradeQueryGeneratorClass"`[:114-122]); InitMods loads the
+    -- The generator reads only queryTab.itemsTab (`pob:Classes/TradeQueryGenerator.lua#"local TradeQueryGeneratorClass"`[:116-124]); InitMods loads the
     -- shipped Data/QueryMods.lua once.
     generator = construct('TradeQueryGenerator', { itemsTab = itemsTab })
   end
@@ -600,7 +600,7 @@ end
 -- trade_evaluate_items
 
 -- One /fetch result entry -> PoB's parsed entry ({item_string, ...}), through PoB's own parser: the
--- FetchResultBlock callback (`pob:Classes/TradeQueryRequests.lua#TradeQueryRequestsClass:FetchResultBlock`[:273-450]), fed a one-entry response.
+-- FetchResultBlock callback (`pob:Classes/TradeQueryRequests.lua#TradeQueryRequestsClass:FetchResultBlock`[:288-465]), fed a one-entry response.
 local function parseFetchEntry(entry)
   if type(entry.itemText) == 'string' then
     -- Additive form: an entry may carry PoB item text instead of trade JSON.
@@ -649,14 +649,14 @@ function M.evaluate_items(params)
     if type(entry) ~= 'table' then error('the entry is not an object', 0) end
     local e = parseFetchEntry(entry)
 
-    -- PoB keeps only items that parse and fit the slot (FilterToSafeItems, `pob:Classes/TradeQuery.lua#TradeQueryClass:FilterToSafeItems`[:985-994]).
+    -- PoB keeps only items that parse and fit the slot (FilterToSafeItems, `pob:Classes/TradeQuery.lua#TradeQueryClass:FilterToSafeItems`[:1093-1102]).
     if #tq:FilterToSafeItems({ e }, slotName) == 0 then
       local probe = construct('Item', e.item_string)
       if not probe.base then error('PoB could not parse the item', 0) end
       error('the item does not fit slot ' .. slotName, 0)
     end
 
-    -- Rune and anoint handling, as the "Find best" callback does it (`pob:Classes/TradeQuery.lua#"if self.tradeQueryGenerator.lastAugmentBehaviour == "Copy"`[:1040-1068]).
+    -- Rune and anoint handling, as the "Find best" callback does it (`pob:Classes/TradeQuery.lua#"if self.tradeQueryGenerator.lastAugmentBehaviour == "Copy"`[:1155-1183]).
     if runeBehaviour == 'copy' or anointBehaviour == 'copy' then
       local item = construct('Item', e.item_string)
       if item.base and item.type then
@@ -737,7 +737,7 @@ function M.query_options(params)
     return reply
   end
 
-  -- The "+ Add Required Stat" choices (getModList, `pob:Classes/TradeQueryGenerator.lua#getModList`[:1341-1362]): the slot
+  -- The "+ Add Required Stat" choices (getModList, `pob:Classes/TradeQueryGenerator.lua#getModList`[:1384-1405]): the slot
   -- category's Explicit, Implicit and Corrupted entries. A jewel slot lists the "Base" jewel type's,
   -- the dialog's default.
   local queryStr, category = tradeHelpers().getTradeCategory(slotName, item)

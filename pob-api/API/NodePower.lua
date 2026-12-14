@@ -6,7 +6,7 @@
 --               rebuild?, free[]?, targets?, paceExchange?, poolGroups?, exclude[]?}
 --   node_power {upgrades {fields[]}, maxDistance?}         (get_passive_upgrades' candidates)
 --
--- The pass is CalcsTab:PowerBuilder's (vendor `pob:Classes/CalcsTab.lua#"function CalcsTabClass:PowerBuilder("`[:521-680]), run once for every stat asked for:
+-- The pass is CalcsTab:PowerBuilder's (vendor `pob:Classes/CalcsTab.lua#"function CalcsTabClass:PowerBuilder("`[:551-710]), run once for every stat asked for:
 -- every Normal, Notable and Keystone node of the main tree whose modKey isn't empty, that no item grants and that no
 -- locked ascendancy node hides, within `maxDistance` of the tree (node.pathDist, as PowerBuilder adjusts it for an
 -- intuitive leap). PoB's own misc calculator (build.calcsTab:GetMiscCalculator()) measures each one: an unallocated
@@ -21,7 +21,7 @@
 -- is caught and reported against its node, never as a failed call.
 --
 -- Stats are the entries of data.powerStatList that have a `stat` and aren't ignoreForNodes, minion versions included
--- (`pob:Modules/Data.lua#"data.powerStatList ="`[:127-232]), named by PoB's id or label, case ignored. The combined "Offence/Defence" has no stat:
+-- (`pob:Modules/Data.lua#"data.powerStatList ="`[:131-236]), named by PoB's id or label, case ignored. The combined "Offence/Defence" has no stat:
 -- it gives a node's own offence and defence only, with no path figure and no loss, so it is refused, as is an
 -- unknown name, each with the list. Beside them, `MainDamage` (D-437): the main group's damage figure, read from each
 -- output by the compile record's Count rule (src/plan/record.ts COUNT_RULE): TotalDPS × Count, TotalDot × Count only
@@ -66,7 +66,7 @@
 --
 -- The pool moves (C-55a, D-426): beside the main swap, a second search for each weapon-set pool that has nodes (the
 -- allocated main-tree nodes tagged 1, or 2), measured with that weapon set active, since a tagged node's lines apply
--- only on its own set (Condition:WeaponSet<n>, `pob:Modules/CalcSetup.lua#"for i, mod in ipairs(modList)"`[:263-278]). For the loadout's own set the pass's
+-- only on its own set (Condition:WeaponSet<n>, `pob:Modules/CalcSetup.lua#"for i, mod in ipairs(modList)"`[:343-358]). For the loadout's own set the pass's
 -- calculator serves; for the other, the item set's useSecondWeaponSet is switched for the search alone and PoB's misc
 -- calculator is built again (Modules/Calcs.lua getMiscCalculator, which reads the flag on every calculation), the
 -- global skill cache wiped before and after. A pool's branch is one of its nodes with every node its removal cuts off
@@ -120,7 +120,7 @@
 --   config.
 -- - Always on, the attribute guard: a move is legal only when its result meets PoB's own ReqStr, ReqDex and ReqInt
 --   (Str ≥ ReqStr and so on, as V1's `attributes` reads them, PoB's satisfaction flags already applied,
---   `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:1832-1910]).
+--   `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:1915-1993]).
 -- D-490 (amendment 14 §16):
 -- - `exclude` [ids]: no swap, rebuild, repair (toughness or attribute), pool move or free refill adds an excluded node or
 --   paths through one; an excluded node the loadout has allocated refuses the call, naming it.
@@ -130,7 +130,7 @@
 --   A node the loadout already holds keeps its choice.
 -- - Always on, the attribute repair: after a refill (a swap's, the rebuild's or a free's) and the toughness repair, when
 --   the result's Str, Dex or Int is under its requirement (requirements come only from items and gems,
---   `pob:Modules/CalcSetup.lua#"t_insert(env.requirementsTableItems"`[:1165], so the tree doesn't move them): (1) the move's added attribute nodes are re-pointed, each
+--   `pob:Modules/CalcSetup.lua#"t_insert(env.requirementsTableItems"`[:1503], so the tree doesn't move them): (1) the move's added attribute nodes are re-pointed, each
 --   to the attribute with the largest shortfall left (what each attribute would be without them, 5 a node), else the
 --   class's main attribute: no points, one measure; (2) on a main-tree move, while a shortfall is left (at most
 --   MAX_ATTRIBUTE_STEPS steps): the refilled tree's branch with the least first-stat loss per point (as the toughness
@@ -709,7 +709,7 @@ end
 -- untagged branch; removing such a branch disconnects that node. This walks the tree itself.
 
 -- D-463: the starts the socketed jewels of `alloc` (an id set over `spec`'s nodes) outside `removed` name: Split
--- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2075-2077]), the class start PoB paths through
+-- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2676-2678]), the class start PoB paths through
 -- (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412]). A start that is the class's own adds nothing, so it is left out. Each entry is
 -- {socket, start}.
 local function jewel_starts(spec, alloc, removed)
@@ -954,7 +954,7 @@ end
 M.num2 = num2
 
 -- C-55a: whether PoB can tag a node to a weapon set (PassiveSpec:AllocNode gives a keystone, a jewel socket or an
--- ascendancy node allocMode 0, `pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:931-936]).
+-- ascendancy node allocMode 0, `pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1017-1022]).
 local function taggable(node)
   return is_main(node) and node.type ~= 'Keystone' and node.type ~= 'Socket' and not node.containJewelSocket
 end

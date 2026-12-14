@@ -168,8 +168,8 @@ a stray file in the repository root; a stale session server sent three trade sea
 ## 3. What already fits
 
 - **PoB models Split Personality's start.** The jewel parses to `AlternateClassStart` (
-  `pob:Modules/ModParser.lua#"["can allocate passives"`[:2755-2756], `pob:Classes/Item.lua#"for _, className in ipairs("`[:2075-2077]), and PoB paths through that start while the jewel sits in an allocated
-  socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1770-1777], `pob:Classes/PassiveSpec.lua#"for _, node in pairs(alternateClassStartNodes"`[:1989-1991]). Only our checks refuse it (§4).
+  `pob:Modules/ModParser.lua#"["can allocate passives"`[:2787-2788], `pob:Classes/Item.lua#"for _, className in ipairs("`[:2676-2678]), and PoB paths through that start while the jewel sits in an allocated
+  socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1879-1886], `pob:Classes/PassiveSpec.lua#"for _, node in pairs(alternateClassStartNodes"`[:2103-2105]). Only our checks refuse it (§4).
 - **The needs rule exists:** a node that feeds only another damage group is a need (`D1-build.md`:316–317); §8
   makes the list complete enough for a rebuild-first search.
 - **The rebuild exists** (`NodePower.lua`:84–89) and so do the guards (:50–56, :115–125); §8 adds a repair and
@@ -182,10 +182,10 @@ a stray file in the repository root; a stale session server sent three trade sea
   (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279-2297]); our compiler mirrors it (`pob-api/API/Compile.lua`:830–843, :1085–1088), so
   a comment can be written once the compiler expects it (§10).
 - **Gem corruption is modelled:** PoB keeps `corrupted` and `corruptLevel` per gem and adds the level
-  (`pob:Modules/CalcSetup.lua#"local activeEffect ="`[:1874-1885]); our bridge sets PoB's four states (`pob-api/API/BuildOps.lua`:2006–2014).
+  (`pob:Modules/CalcSetup.lua#"local activeEffect ="`[:2294-2305]); our bridge sets PoB's four states (`pob-api/API/BuildOps.lua`:2006–2014).
 - **Item corruption lines are enchants** in PoB2: the corrupt dialog writes its outcome as an enchant line
-  (`pob:Classes/ItemsTab.lua#"-- currently enchants"`[:2767], "currently enchants are always either corruptions or anoints"), and a `Corrupted` line
-  marks the item (`pob:Classes/Item.lua#"elseif line == "Corrupted""`[:438-442]).
+  (`pob:Classes/ItemsTab.lua#"-- currently enchants"`[:3132], "currently enchants are always either corruptions or anoints"), and a `Corrupted` line
+  marks the item (`pob:Classes/Item.lua#"elseif line == "Corrupted""`[:688-692]).
 - **The pace floor exists** (D-461, `src/server/createServer.ts`:254–262); only its visibility is missing (§15).
 - **The run's revision mark is ordered** (`run-log.mjs`:206, amendment 12 §22); this amendment stamps 13.
 
@@ -207,7 +207,7 @@ a stray file in the repository root; a stale session server sent three trade sea
 ## 4. D-463: Split Personality's start
 
 The user's request (2026-10-28). Split Personality, a Ruby limited to 1, has one variant per start (Mercenary, Ranger,
-Shadow, Sorceress, Templar, Warrior; `pob:Data/Uniques/jewel.lua#"Split Personality"`[:66-82], itself `Corrupted`). Today the connection check
+Shadow, Sorceress, Templar, Warrior; `pob:Data/Uniques/jewel.lua#"Split Personality"`[:64-80], itself `Corrupted`). Today the connection check
 seeds only the class start and the ascendancy start (`Compile.lua`:605–607), and `tree_starts` adds only an
 ascendancy's alternate starts (:344–366), so a tree grown from the jewel's start is refused. As M-25 did for Voices:
 - **The compiler** (`check_tree`, `tree_starts`): when the stage socketed Split Personality in a socket connected
@@ -261,7 +261,7 @@ part, `D1-gate.md`:95, W1 and the guide templates' gear lines, `plan-reference.m
 ## 6. D-465: over-budget runes only on request
 
 The "Legacy of …" soul cores are made with Aldur's Legacy and cost hundreds of divines; `n`'s whole budget is 100–200
-divines (`pricing.md`:90). The Raven-Touched Shard (`pob:Data/ModRunes.lua#"["Raven-Touched Shard""`[:5675]), the helmet rune that adds a second
+divines (`pricing.md`:90). The Raven-Touched Shard (`pob:Data/ModRunes.lua#"["Raven-Touched Shard""`[:10238]), the helmet rune that adds a second
 anoint, cost 196 divines on 2026-10-30. Today nothing keeps them out: pricing sends a Legacy core to the trade site by
 name (`pricing.md`:242), and D1-build's culling example is one ("Legacy of Deathblow's Culling Strike",
 `D1-build.md`:219).
@@ -379,7 +379,7 @@ caps (`D1-tree.md`:55–60).
   with pace, nothing else).
 - **The attribute guard**, always on: a move is legal only when its result meets PoB's own `ReqStr`, `ReqDex` and
   `ReqInt` (PoB has already applied its satisfaction flags to them: `IgnoreAttributeRequirements`,
-  `StrengthSatisfiesMeleeWeaponsAndSkills` and gems met by the highest attribute, `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:1832-1910]).
+  `StrengthSatisfiesMeleeWeaponsAndSkills` and gems met by the highest attribute, `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:1915-1993]).
   A tree V1's `attributes` finding would refuse is never a legal swap (proceed-on: on by default).
 - **`pool_groups {"1"?: <group>, "2"?: <group>}`**: a weapon-set pool ranks by that group's figure (the `MainDamage`
   Count rule on that group) on the boss config, in place of what it ranks by today (§2's set-2 finding). Node power sets
@@ -530,18 +530,18 @@ modifier rules, the guide templates' PoB note, `plan-reference.md`.
   generic lines scale each, so a second type takes every generic line again.
 - **Search:** the skill's other damage types; `tree "ailments"`; and lines that change how ailments work: another type
   feeds an ailment ("Contributes to … Magnitude": Blistering Bond, "Fire Damage also Contributes to Bleeding
-  Magnitude", `pob:Data/Uniques/ring.lua#"{variant:2}{tags:fire}Fire"`[:86-89]; Blood Barbs, `pob:TreeData/0_5/tree.lua#nodes.26282.stats.1`[:66284]; Plaguefinger, every hit to poison,
-  `pob:Data/Uniques/gloves.lua#"All Damage from Hits Contributes to Poison Magnitude"`[:377]; and, for the non-damaging ailments, Vestige of Darkness, physical to chill and freeze,
+  Magnitude", `pob:Data/Uniques/ring.lua#"{variant:2}{tags:fire}Fire"`[:87-90]; Blood Barbs, `pob:TreeData/0_5/tree.lua#nodes.26282.stats.1`[:69865]; Plaguefinger, every hit to poison,
+  `pob:Data/Uniques/gloves.lua#"All Damage from Hits Contributes to Poison Magnitude"`[:378]; and, for the non-damaging ailments, Vestige of Darkness, physical to chill and freeze,
   `pob:Data/Uniques/helmet.lua#"Physical damage from Hits Contributes to Chill Magnitude"`[:462]); a type
-  feeds a different ailment (fire to shock and the like, `pob:Modules/ModParser.lua#"["fire damage from hits contributes"`[:3027-3036]); an ailment ties into stun
-  (Rupture, `pob:Data/Skills/sup_str.lua#skills.SupportRupturePlayer.description`[:6424]; Bloodhound's Mark, a skill, "Marked target receives Heavy Stun buildup equal to 300% of
-  Blood Loss", `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:496-620] (the build-up stat at `pob:Data/Skills/act_dex.lua#"{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", 300"`[:570]), `Data/StatDescriptions/Specific_Skill_Stat_Descriptions/
+  feeds a different ailment (fire to shock and the like, `pob:Modules/ModParser.lua#"["fire damage from hits contributes"`[:3060-3069]); an ailment ties into stun
+  (Rupture, `pob:Data/Skills/sup_str.lua#skills.SupportRupturePlayer.description`[:6425]; Bloodhound's Mark, a skill, "Marked target receives Heavy Stun buildup equal to 300% of
+  Blood Loss", `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:495-619] (the build-up stat at `pob:Data/Skills/act_dex.lua#"{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", 300"`[:569]), `Data/StatDescriptions/Specific_Skill_Stat_Descriptions/
   `pob:Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua#3.1.1.text`[:52]). Search skills as well as modifier lines, in the game's words ("Blood Loss").
-- **PoB:** modelled for the types (one instance unless `<Ailment>CanStack`, `pob:Modules/CalcOffence.lua#"-- We will be using a"`[:5063-5069]); Bloodhound's
+- **PoB:** modelled for the types (one instance unless `<Ailment>CanStack`, `pob:Modules/CalcOffence.lua#"-- We will be using a"`[:5228-5234]); Bloodhound's
   Mark's stun build-up isn't (PG-101).
 - **Examples:** `[spud]` (Warbringer's ignite beside bleed through Blistering Bond, already a library source).
 - **Cautions:** Contagion, Essence Drain and Decaying Hex's debuff aren't ailments: in PoB they take "damage over time"
-  and "chaos damage over time" lines but not the four ailment lines (`pob:Modules/CalcOffence.lua#"-- Calculate skill DOT"`[:5874-5882] against `pob:Modules/CalcOffence.lua#"activeSkill[pass.label"`[:5041-5048];
+  and "chaos damage over time" lines but not the four ailment lines (`pob:Modules/CalcOffence.lua#"-- Calculate skill DOT"`[:6039-6047] against `pob:Modules/CalcOffence.lua#"activeSkill[pass.label"`[:5206-5213];
   PoB's model, needs in-game testing); each type needs its own chance and damage type; duration raises damage only where
   stacks or uptime are short; a second ailment pays only with its chance sources ([finishing]: Poison III and
   Supercritical together in r2-s-2's Shield Wall cut it 20%, §2).
@@ -581,7 +581,7 @@ over, while a cheap unique or a low-level gem can be bought in numbers and corru
   divine"), in `references/corruption.json`, converted at the run's rates.
 - **The level-21 gem:** the plan writes the gem at its level with `corrupt: "plus_one_level"` (schema 9); the
   compiler sets PoB's corruption state (`BuildOps.lua`:2010–2014), so PoB calculates it one level higher
-  (`pob:Modules/CalcSetup.lua#"if activeEffect.corruptLevel"`[:1884-1885]). V1's `gem-availability` reads the written level, so a level-20 gem with the corruption
+  (`pob:Modules/CalcSetup.lua#"if activeEffect.corruptLevel"`[:2304-2305]). V1's `gem-availability` reads the written level, so a level-20 gem with the corruption
   passes (`v1.ts`:301–316). V1 **`corruption`**: a corrupt gem on `m` or a campaign stage, or a corrupt support gem.
 - **Uniques that always come corrupted** (Split Personality's data carries `Corrupted`) are the item as it drops: no
   rule applies. A designed corruption is an enchant line on a unique (other than the amulet's `Allocates` anoint) with a
@@ -604,7 +604,7 @@ flask effect; charm slots stay empty for now.
   `pob:Data/Bases/flask.lua#"itemBases["Ultimate Life"`[:195], `pob:Data/Bases/flask.lua#"itemBases["Ultimate Mana"`[:277]); no mana flask on a build that spends no mana (Blood Magic), with its reason in a
   claim (proceed-on).
 - **Toggles** (proceed-on): each flask's toggle is written `active: false`, unless the build uses a flask-effect line ("during any
-  flask effect", PoB's `UsingFlask`, `pob:Modules/ModParser.lua#"["while using a flask""`[:1862-1866]): then the designer picks the flask's lines for uptime,
+  flask effect", PoB's `UsingFlask`, `pob:Modules/ModParser.lua#"["while using a flask""`[:1876-1880]): then the designer picks the flask's lines for uptime,
   writes the toggle `active: true` with its uptime (earned state, D-114), and measures it.
 - **Not priced** (proceed-on): a plain flask costs nothing worth counting. D1-finish writes no price entry for a Flask
   slot (today it prices "a flask, a charm" by trade search, `D1-finish.md`:74, :118; `pricing.md`:28, :76, :92), and
@@ -632,7 +632,7 @@ Items 11a, 11b, 11f, 11j, 11k and 11l, on `b` and `n` unless said.
   skill (the default weights read the main skill).
 - **Unique jewels:** D1-build proposes candidates by lookup: Heart of the Well with the build's extra-damage element,
   a Time-Lost jewel with radius lines, Prism of Belief for a skill the build uses, From Nothing for a keystone's radius,
-  Megalomaniac by what it allocates (`pob:Data/Uniques/Special/Generated.lua#""From Nothing","`[:60], `pob:Data/Uniques/Special/Generated.lua#""Prism of Belief","`[:92], `pob:Data/Uniques/Special/Generated.lua#""Megalomaniac","`[:112], `pob:Data/Uniques/Special/Generated.lua#""Heart of the Well","`[:233]; Time-Lost bases,
+  Megalomaniac by what it allocates (`pob:Data/Uniques/Special/Generated.lua#""From Nothing","`[:60], `pob:Data/Uniques/Special/Generated.lua#""Prism of Belief","`[:92], `pob:Data/Uniques/Special/Generated.lua#""Megalomaniac","`[:112], `pob:Data/Uniques/Special/Generated.lua#""Heart of the Well","`[:236]; Time-Lost bases,
   `pob:Data/Bases/jewel.lua#"itemBases["Time-Lost Ruby""`[:30-56]). D1-tree's socket test measures them beside the rare jewel; "Limited to" (one each)
   is D1-tree's to hold when it sockets them (nothing in V1 or the bridge checks it today; a static D1-tree row, AC-W103,
   holds the rule). Each is priced by name (or
@@ -645,9 +645,9 @@ Items 11a, 11b, 11f, 11j, 11k and 11l, on `b` and `n` unless said.
   test (proceed-on; no agent sends a trade request during the build); until then such a jewel's price may be
   `unavailable` with its note.
 - **Timeless jewels are out** (the user: "Skip for now"; PoB's conquered-node code is unfinished,
-  `pob:Classes/PassiveSpec.lua#"-- If node is conquered"`[:1528-1571], PG-102). Follow-up in amendment 14's list.
+  `pob:Classes/PassiveSpec.lua#"-- If node is conquered"`[:1637-1680], PG-102). Follow-up in amendment 14's list.
 - **Anoint-only notables** (16 at the pin: a notable with a `recipe`, no connections and the anoint frame,
-  `TreeData/0_5/tree.lua`, e.g. Thaumaturgic Generator at `pob:TreeData/0_5/tree.lua#nodes.56666`[:117918-117941]) are always among D1-finish's anoint
+  `TreeData/0_5/tree.lua`, e.g. Thaumaturgic Generator at `pob:TreeData/0_5/tree.lua#nodes.56666`[:123867-123890]) are always among D1-finish's anoint
   candidates.
 - **Rotation conditions:** D1-build sweeps the conditions the rotation's own skills produce, shown or hidden in PoB
   (fully broken armour when the build breaks armour), and turns each on with its uptime and reason (earned state,
@@ -761,9 +761,9 @@ Amends D-367, D-392, D-432, D-442's display rows, `run-log.mjs`, `checkpoints.md
 ## 17. D-476: the PoB gaps, and the fold
 
 - **`docs/build-guide/pob-gaps.md`** gains, in a new section "Found in amendment 13 (2026-10-30)": PG-101, Bloodhound's
-  Mark's Heavy Stun build-up from Blood Loss isn't modelled (gap, confirmed in code: `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:496-620], whose
-  stat map at `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer.statSets.1.statMap`[:556-560] holds only the explosion threshold; the build-up stat at `pob:Data/Skills/act_dex.lua#"{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", 300"`[:570]); PG-102, timeless jewels' seeds aren't read (gap, confirmed in code: 
-  `pob:Classes/PassiveSpec.lua#"-- If node is conquered"`[:1528-1571], "FIXME - continue implementing", the lookup commented out). Each in the file's skeleton.
+  Mark's Heavy Stun build-up from Blood Loss isn't modelled (gap, confirmed in code: `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:495-619], whose
+  stat map at `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer.statSets.1.statMap`[:555-559] holds only the explosion threshold; the build-up stat at `pob:Data/Skills/act_dex.lua#"{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", 300"`[:569]); PG-102, timeless jewels' seeds aren't read (gap, confirmed in code: 
+  `pob:Classes/PassiveSpec.lua#"-- If node is conquered"`[:1637-1680], "FIXME - continue implementing", the lookup commented out). Each in the file's skeleton.
 - **At integration** the coordinator writes V1's new rows (`tree-shape`'s `alternate-class-start` rule, `corruption`)
   into `02-plan-compiler.md`, HG-27 to HG-31 into the spine's §6.3 (written with this amendment, HG-31 resolved at
   approval), the HG-12 grant (written at approval), C-53's cap, the spine's C-4 and NFR-21 for `compile_stage` (§15), and C-14's "search link last"

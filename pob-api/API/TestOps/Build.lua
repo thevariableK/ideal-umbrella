@@ -227,7 +227,7 @@ Q.config_check_defaults = function(args)
   return { on = on, off = off }
 end
 
--- config_default_on {} -> [{option, value}]: the options a new config set holds on (`pob:Classes/ConfigTab.lua#"-- there are default"`[:979-987]): a
+-- config_default_on {} -> [{option, value}]: the options a new config set holds on (`pob:Classes/ConfigTab.lua#"-- there are default"`[:1322-1330]): a
 -- checkbox or number whose default is true or non-zero, a list whose default isn't its first entry
 Q.config_default_on = function(args)
   local varList = LoadModule('Modules/ConfigOptions')
@@ -250,7 +250,7 @@ end
 
 -- config_placeholder_driven {set} -> [{option, value}]: config set `set`'s placeholder-driven options and their
 -- placeholders: a numeric option with no effective input (nil, or 0 for a count) whose placeholder is set (non-zero
--- for a count), and enemyLevel when its input isn't above 0 and its placeholder is (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:870-900])
+-- for a count), and enemyLevel when its input isn't above 0 and its placeholder is (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:1157-1187])
 Q.config_placeholder_driven = function(args)
   local cs = build.configTab.configSets[args.set]
   local types = {}

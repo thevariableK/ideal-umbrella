@@ -236,7 +236,7 @@ function isDroppedGroup(value: unknown): value is DroppedSupportGroup {
 /**
  * D-398: one warning line per granted socket group a load took gems from (the engine's `droppedSupports`).
  * PoB v0.23.1 rebuilds a passive's or an item's granted skill group from its grant on every calculation
- * (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1503-1542]), so the supports a file keeps there are gone, and every figure is
+ * (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1881-1920]), so the supports a file keeps there are gone, and every figure is
  * measured without them. A group nothing grants (`grantMissing`: the passive isn't allocated, the item isn't
  * equipped) is removed with its supports, and its line says that instead. With `file` (a temporary load of a
  * build file), each line names the file. A reply without the field (or with none) gives no line.

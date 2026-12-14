@@ -412,7 +412,7 @@ writes each kept modifier as its row in `data/monsters/monster-mods.md` says.
 The game gives every item its base's implicit (a spear's Spear Throw, a ring's resistance, an amulet's attribute),
 but PoB reads only the lines an item's text holds, so a bare base would have none. **An item whose text has no
 `Implicits:` line gets its base's implicits:** the compile writes the base's implicit lines (`Data/Bases/*.lua`'s
-`implicit`) into the item as PoB's own rare list and crafting window fill a base's (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:170-176]), a
+`implicit`) into the item as PoB's own rare list and crafting window fill a base's (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:175-181]), a
 range at PoB's default roll, its middle (0.5, `pob:Modules/Main.lua#"self.decimalSeparator = ".""`[:104-105]). So `Rarity: Normal` and `Ruby Ring` is a ring
 with +25% to Fire Resistance, and a bare Hardwood Spear grants Spear Throw, which PoB measures in a group of its own.
 The compile lists PoB's own groups after the plan's, so a plan group's number in PoB is its number in the plan and the
@@ -515,7 +515,7 @@ own weapon set: a group with `weaponSet: 2` from set 2's measure. The record's `
 - **`bossGroups[]`** (variant stages): each rotation entry against a Pinnacle boss, `{group, activeSkill, statSet,
   figure, usesPerSecond, triggered, triggeredBy, turns, ignite, bleed, poison}`: `figure` its damage figure,
   `usesPerSecond` its `Speed` (a minion's `MinionSpeed`), `triggered` PoB's own trigger test (`isTriggered`,
-  `pob:Modules/CalcTriggers.lua#isTriggered`[:40-41]: a triggered skill type or flag, an inbuilt trigger, an item's trigger) and
+  `pob:Modules/CalcTriggers.lua#isTriggered`[:42-43]: a triggered skill type or flag, an inbuilt trigger, an item's trigger) and
   `triggeredBy` the meta gem that triggers it (null for an inbuilt or item trigger), `turns` the plan's, and `ignite`,
   `bleed` and `poison` its ailment figures when PoB doesn't let that ailment stack (no `<Ailment>CanStack`; each stacks to
   1 by default), else 0. A spell a totem casts isn't triggered. A minion's ailments (`MinionIgniteDPS` and so on) are
@@ -685,7 +685,7 @@ clear measure's chains and projectiles hold on any schema.
   `node`. The compile sockets the jewel before the tree goes in, and its stats reach the record at their face value
   (PoB parses the node's "100% increased Effect of bonuses gained from Socketed Jewel" only partly; the bridge's parse
   fix, WU-139, doubles them). PoB refuses a unique, or a jewel with a subtype (a Time-Lost or Timeless jewel), in that
-  socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2289-2294]), so the compile's check reports one as a defect and nothing compiles; V1's
+  socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2654-2659]), so the compile's check reports one as a defect and nothing compiles; V1's
   `ascendancy-jewel` reports any other base than a basic jewel (Ruby, Emerald, Sapphire) PoB takes there, such as a rare
   Diamond, since the node takes only a "non-Unique Basic Jewel".
 - **V1's item checks** (D-485, any schema), each finding with `data.path` the item's text:
@@ -990,9 +990,9 @@ of the set's slots hold an item that grants a skill (a spear and a shield), the 
 reports `weapon-skill-supports`, naming the granted skill whose figure PoB overstates, its `data` `{group, weaponSet,
 slot, skills, supports, path}` (an enabled group, or the main group, with an enabled support). Stages whose items put
 the same groups in different slots get separate skill sets. The slot also raises the group's curses in PoB's curse
-priority, when more curses are cast than the limit allows (`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:547]: 1000 in a main hand, 4000 in
+priority, when more curses are cast than the limit allows (`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:549]: 1000 in a main hand, 4000 in
 an off-hand, nothing with no slot); PoB matches triggers by slot only with an item-granted skill
-(`pob:Modules/CalcTriggers.lua#"local match1 = fromItem"`[:35]), which the chosen slot doesn't hold. A group without `weaponSet` gets no slot and is
+(`pob:Modules/CalcTriggers.lua#"local match1 = fromItem"`[:37]), which the chosen slot doesn't hold. A group without `weaponSet` gets no slot and is
 active on both sets, as before: a buff or a reservation in it counts on each. A group on set 2 makes its stage one that
 uses set 2. On such a stage the record gains `stages.<id>.skillOutputsSet2` beside `skillOutputs`: every group's figures
 measured with set 2 active, keyed as `skillOutputs` is (`g<group>s<skill>p<statSet>`), so a skill on either set has a
