@@ -107,6 +107,32 @@ bridge actions that the spine delegates to this slice.
 > ([`05-compile.md`](05-compile.md), §2.1 and §2.3). `guide_run {new_run}`'s reply also names the server's league
 > folder (C-50, D-523; slice 02 §3.8's note). Detail: a16 §13, §19; the spine's C-1, C-50 and C-62.
 
+> **Note (amendment 17, D-529…D-531; M-31).** Since M-31 the server reads PoB's data from the PoB data export (C-67,
+> D-529; WU-171, WU-172): `scripts/pob-export.lua` boots PoB on its own path and writes its data through PoB's own
+> loaders into `vendor/.pob-export/<key>/` (ignored by git), the key being the pin's commit, a sha1 of the exporter's
+> sources and its `schemaVersion` (3 since WU-179). The server checks it after the MCP handshake and regenerates a
+> stale or missing one then. The tools that read it, `EXPORT_READERS` in `src/engine/pobExport.ts`
+> (`search_tree_nodes`, `find_path_to_node`, `get_nearby_nodes`, `compare_trees`, `analyze_build`, `plan_from_build`
+> and `compile_plan`), wait for that check and are refused with a hint (run `node scripts/pob-export.mjs` to see why)
+> when it can't be generated; the other tools serve as before. These replies change, inside amendment 17's HG-12
+> grant for M-31 (a17 §29):
+> - **The tree tools** (D-530; §2.3, §2.11): they serve exactly the export's tree versions (0_1 to 0_5 at the pin)
+>   and refuse another by name ("the passive tree version "<v>" isn't one the pin serves; the versions served: …")
+>   instead of answering from the newest; their 0_5 graph is the engine's, read through PoB's loader, so nodes 30100
+>   and 38813, which only PoB's JSON tree file has, leave their answers, and link 30233 matches the engine's; a build
+>   naming no tree version is read on the pin's latest, and `analyze_build` takes the pin's latest, not "3_26". No
+>   corpus call reaches those two nodes through the tree service: the tree service's unit test (the export's graph
+>   equal to the JSON file's on all five versions but for exactly those differences) shows the change, at the user's
+>   word (2026-12-14).
+> - **`add_item`'s jewel slots** (C-46): `TREE_JEWEL_SOCKETS` is the committed profile's `jewelSockets`
+>   (`data/pob/export-profile.json`, 19 at the pin), so the schema and the README's table don't depend on an export.
+> - **`plan_from_build`** (C-62, D-531): its `tree` answer gains "keep", which stays on the file's own tree version,
+>   the compile honouring it; "newest" reads as before. Its game data and trees come from the export.
+>
+> Known gaps (the spine's §1.5): `find_path_to_node` fails "not found in tree data" on the three fixture builds M-31
+> added; PoB reads a spec with no `treeVersion` as tree 0_1, where the readers take the pin's latest. Detail: a17 §6 to
+> §8; the spine's C-43, C-46, C-62, C-67 and the path tools' block. This slice is folded at amendment 19 (D-545).
+
 ### 2.1 Bridge changes (C-2, C-5; modified)
 
 > **Note (amendment 16, D-509…D-512; M-29).** Since M-29 the bridge corrects three PoB bugs with function patches in
@@ -158,6 +184,16 @@ bridge actions that the spine delegates to this slice.
 >
 > Detail: a16 §19 and Appendix A.11; the spine's C-66, and slice 04 ([`04-game-knowledge.md`](04-game-knowledge.md))
 > for the digest script's sidecar and `ideal-umbrella-league-digest`.
+
+> **Note (amendment 17, D-531, D-534; M-31).** Since M-31 the bridge actions `new_build` and `create_spec` take a
+> `treeVersion` (C-2, D-531; WU-173), so a plan's tree version is honoured where the pin's latest tree was taken:
+> `new_build`'s class check and first spec, `create_spec`, and so the lookups' node table, which reads the build's
+> spec. `compile_check` replies `latestTreeVersion` and `treeVersions` beside the plan's tree; a version the pin
+> doesn't serve is refused, naming the versions served (slice 02 §3.6's note). No tool argument changes. The tests
+> reach PoB through one test-only action, `__test_ops {op, query, args}` (C-72, D-534; WU-176), registered only under
+> `POB_API_TEST_ACTIONS=1`, its five operations (build, data, item, skills, tree) in `pob-api/API/TestOps/`; a contract
+> test checks every action's reply shape and behaviour on a synthetic build, never a figure. Detail: a17 §8, §11; the
+> spine's C-2 and C-72.
 
 | Lua action | Module | Params (camelCase) | Reply | WU |
 |---|---|---|---|---|

@@ -581,6 +581,19 @@ real keys.
 >
 > Detail: a16 §14, §15; slice 05 ([`05-compile.md`](05-compile.md), §2.3); the spine's C-41, D-518 and D-519.
 
+> **Note (amendment 17, D-530, D-531; M-31).** Since M-31 the compile honours the plan's `versions.treeVersion`
+> (WU-173): `compile_check` builds and reports the plan's own tree, `new_build`'s class check and first spec and
+> `create_spec` take it (a bridge parameter; slice 01 §2.1's note), and the lookups' node table follows the build's
+> spec. A plan naming a version the pin doesn't serve fails `compile_check` with "versions.treeVersion: the pin serves
+> no passive tree version "<v>" (it serves 0_1, …, 0_5)". The record's `versionNotes` names a plan's tree beside the
+> pin's latest, without a flag ("versions.treeVersion is "<v>": the plan compiles on its own passive tree; the pin's
+> latest is "<latest>""), and a plan on the latest gets none (C-33); `engine.treeVersion` stays the pin's latest, the
+> engine as running (C-6). New designs start on the pin's latest tree (R1b, `plan-reference.md`). No schema change:
+> `versions.treeVersion` was already required, and `RECORD_VERSION` stays 2. As built, `compile_plan` waits for the PoB
+> data export and is refused with a hint when it can't be generated, since its read-back names nodes and config inputs
+> from the export (D-530, WU-172; a departure from a17 §7's list of readers). Detail: a17 §7, §8; the spine's C-33 and
+> C-41. This slice is folded at amendment 19 (D-545).
+
 **Modes.** Only these argument combinations are allowed. Any other is `isError` naming the conflict, and
 nothing is done. Creating a run folder and validating a plan are `guide_run`'s modes (§3.8, D-216);
 `compile_plan`'s schema has no `new_run` or `validate_only` argument.
@@ -1884,6 +1897,18 @@ before the fix:
   - a group whose skill is the player's keeps `TotalDPS`.
 
 ## 7. Test strategy and migration (this slice)
+
+> **Note (amendment 17, D-527; M-31).** Since M-31 the characterization corpus (C-68; WU-170) records every tool's
+> reply over the fixtures, the compile records of the compile tests' plans, node power's ranks, the trade queries,
+> each fixture build saved and four scripts' outputs: 901 calls captured on v0.23.1 under `tests/fixtures/corpus/`, by
+> `scripts/corpus.mjs capture`, a Jest project of its own (`jest.corpus.config.cjs`) outside the default run, run
+> in-process with all HTTP through `fixtureFetch`, from temporary folders, under the gate lock. `scripts/corpus.mjs
+> diff` compares a new capture with the committed one after six named normalization rules: timings, temporary paths,
+> dates, snapshot and backup names, PoB's item ids, and `pob-table-order`, which reorders what PoB's `pairs` loops
+> write in a per-process order (a saved build's attributes and sections, a spec's node lists) and hides no changed
+> line. It runs at M-31's acceptance, after each refactor slice and at each upgrade, not in the gate; a difference
+> confined to PG-116's figure is recorded, not a failure. The compile's new fixture plans are `tree-0_4` and
+> `tree-unserved`. Detail: a17 §4; the spine's C-68 and D-527. This slice is folded at amendment 19 (D-545).
 
 - **Test classes.** Unit: guides paths, schema and error paths, ledger, loader, encoder, the allocation
   comparison (real temp dirs for filesystem cases). Static: the reference against zod, no `eval`, C1/E1

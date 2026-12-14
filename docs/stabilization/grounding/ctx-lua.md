@@ -387,3 +387,33 @@ All of the above [V] from `pob-api/API/Handlers.lua` and `pob-api/API/BuildOps.l
 - **Flask toggling.** The runtime effect of `set_flask_active` on calcs (X12) wasn't measured.
 - **Wedge cause.** The wedge needs `unsaved=true`. Every XML load sets `modFlag=true`, so one successful load is enough. Whether any *other* state reaches the `savers=nil` + `SaveDB` path (e.g. a failed `treeTab:Load` after `abortSave=true`) wasn't exhaustively tested; `abortSave=true` blocks the autosave.
 - **Process exit.** The luajit exit code and stderr text on an encode crash or on EOF weren't re-measured. S-2 reports the crash text, and EOF → exit is inferred from the end of the script.
+
+## 8. Since amendment 17's M-31: the coupling checks (D-533, C-71)
+
+Added 2026-12-14 (WU-179), after this sheet's snapshot: the checks that name, at a pin upgrade, each place the bridge
+relies on PoB's internals. The upgrade script (`scripts/pin-upgrade.mjs`, D-537) runs them on both trees and lists
+each failure as a judgment item; `CLAUDE.md`'s "Upgrading the PoB2 pin" (steps 3 and 8) says what to do with each.
+- **The shape probes**, in `scripts/pob-internals.lua` beside its symbol list (`scripts/pob-internals.symbols.json`):
+  six probes of the shapes the bridge reads or writes, among them `data.itemBases`' key shape, the config options the
+  bridge writes, the socketable fields the overlay writes, the type each `debug.getupvalue` read finds, and
+  `TradeQueryGenerator:FinishQuery`'s callback shape; a test-only `--inject` makes each fail
+  (`tests/integration/pobInternals.test.ts`).
+- **The fingerprints**, in D-509's form (the sha1 of the PoB lines a piece of ours relies on): the bridge patches'
+  (`pob-api/API/Patches.lua`, `ParseFixes.lua`) and, in `scripts/pob-mirrors.json`, 17 more entries with 30
+  fingerprints: the 14 mirrors of PoB code or constants in our Lua or TypeScript, the two `debug.getupvalue` reads
+  (`invalid_options` in `pob-api/API/Compile.lua`, the rune list in `pob-api/API/Overlay.lua`) and the
+  `calcs.deflectChance` override, each with a `kind`. `scripts/patch-fingerprints.mjs` reads them;
+  `tests/static/patchFingerprints.test.ts` and `tests/static/pobMirrors.test.ts` fail on a changed line, naming the entry
+  and the file. A changed fingerprint means re-reading the PoB diff and writing what it changes, then updating the sha1.
+- **The ratchet**: `scripts/pob-reads.lua` (a bytecode scanner, S-6's) counts each bridge module's reads of PoB
+  globals, and its `_G` and `rawget(_G, …)` reads apart, into `tests/fixtures/pob-reads.json` (`modules`, `reasons`);
+  `tests/static/pobReads.test.ts` fails on a difference. A fall updates the file; a rise passes only with a reason
+  entry in the same commit, checked against the module's count carried up by its reasons in order.
+- **The test surface** (D-534, C-72): tests reach PoB through `__test_ops {op, query, args}`, a test-only action
+  registered under `POB_API_TEST_ACTIONS=1` (`pob-api/API/TestOps.lua` and `pob-api/API/TestOps/`), not through
+  `__test_eval`, which only the files `tests/static/testEval.test.ts` lists may name; its PoB reads count in the
+  ratchet. The contract tests (`tests/integration/contract.*.test.ts`) check every action's reply shape on synthetic
+  builds.
+- **The data export** (D-529, C-67): PoB's data (the trees, bases, gems, skills, uniques, socketables, config options,
+  quests) reaches the server and the scripts as JSON written by `scripts/pob-export.lua` through PoB's own loaders, not
+  by reading PoB's source files; `tests/static/pobDataReaders.test.ts` fails on a new reader of PoB source.
