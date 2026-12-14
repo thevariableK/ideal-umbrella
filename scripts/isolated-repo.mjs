@@ -216,6 +216,19 @@ export function dropLeftOutEntries(text) {
   return kept.join(eol);
 }
 
+/**
+ * The checkout's path as the upgrade report writes it: any run of slashes or backslashes between its segments (JSON
+ * escapes them once or twice), and its last segment possibly cut short where the report truncates a message.
+ */
+export function checkoutPathPattern(repo) {
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const segs = repo.split(/[\\/]+/).filter(Boolean);
+  const last = segs.pop();
+  const prefixes = [];
+  for (let i = last.length; i >= 1; i--) prefixes.push(esc(last.slice(0, i)));
+  return new RegExp(segs.map(esc).join('[\\\\/]+') + '(?:[\\\\/]+(?:' + prefixes.join('|') + '))?', 'gi');
+}
+
 export function cutWorklog(text) {
   const m = WORKLOG_CUT.exec(text);
   if (!m) throw new Error('isolated-repo: the work-log has no "amendment 17 approved" heading to cut at');
@@ -335,13 +348,12 @@ function make(dest, from) {
   }
   const report = path.join(abs, 'vendor', '.pin-upgrade');
   if (fs.existsSync(report)) {
-    const fwd = repo.replace(/\\/g, '/');
-    const back = repo.replace(/\//g, '\\');
+    const checkout = checkoutPathPattern(repo);
     for (const f of fs.readdirSync(report, { recursive: true })) {
       const p = path.join(report, f);
       if (!fs.statSync(p).isFile() || !/\.(json|txt|md|log)$/.test(p)) continue;
       const t = fs.readFileSync(p, 'utf8');
-      const r = t.split(fwd).join(abs.replace(/\\/g, '/')).split(back).join(abs).split(back.replace(/\\/g, '\\\\')).join(abs.replace(/\\/g, '\\\\'));
+      const r = t.replace(checkout, abs.replace(/\\/g, '/'));
       if (r !== t) fs.writeFileSync(p, r);
     }
   }

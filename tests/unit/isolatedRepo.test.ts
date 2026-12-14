@@ -114,6 +114,14 @@ describe('the work-log and the anchors list', () => {
   });
 });
 
+describe("the report's paths", () => {
+  it("rewrites the checkout's path in any escaping, and cut short, to the folder's", () => {
+    const texts = ['open E:\\\\Code\\\\wt\\\\up-v1\\\\vendor', 'at (E:\\\\Code\\\\wt\\\\up-…', 'E:/Code/wt/up-v1/src', 'E:\\Code\\keep\\tools'];
+    expect(run(`const re = m.checkoutPathPattern('E:\\\\Code\\\\wt\\\\up-v1'); return ${JSON.stringify(texts)}.map((t) => t.replace(re, 'D:/iso'));`))
+      .toEqual(['open D:/iso\\\\vendor', 'at (D:/iso…', 'D:/iso/src', 'E:\\Code\\keep\\tools']);
+  });
+});
+
 describe('the tool-log check', () => {
   it('lists paths outside the folder, searches with no path, unanchored shells and git reaching out', () => {
     const use = (name: string, input: Record<string, unknown>) => ({ message: { content: [{ type: 'tool_use', name, input }] } });
