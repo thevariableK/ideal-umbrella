@@ -418,7 +418,7 @@ local function tieFlag(entry, list, flag)
     flag({
       flag = COLOUR_TIE, source = entry.source, line = entry.line,
       note = 'PoB applies this line only when its colour is the most numerous of your socketed support gems, '
-        .. 'and on a tie it applies only one colour: red, then green, then blue (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2155-2162]). '
+        .. 'and on a tie it applies only one colour: red, then green, then blue (Modules/CalcSetup.lua:2155-2162). '
         .. 'The text gives every colour that ties.',
     })
   end
@@ -698,7 +698,7 @@ local function gemFlags(gem, level, flag)
         flag({
           flag = SUPPORT_LEVEL, source = source,
           note = string.format('PoB computes %s (%s), the skill this support grants, at the support gem\'s level, '
-            .. '%d (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:1850-1876]). The game may use another level.%s', skill, tostring(effect.id),
+            .. '%d (Modules/CalcSetup.lua:1851-1876). The game may use another level.%s', skill, tostring(effect.id),
             level, switch),
         })
       end
@@ -710,7 +710,7 @@ local function gemFlags(gem, level, flag)
     if not d.skills[id] then
       flag({
         flag = UNDEFINED, source = source,
-        note = string.format('This gem grants %s, which PoB has no skill data for (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:987-998]), '
+        note = string.format('This gem grants %s, which PoB has no skill data for (Modules/Data.lua:987-998), '
           .. 'so PoB never computes that skill.', tostring(id)),
       })
     end
