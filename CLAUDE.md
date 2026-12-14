@@ -103,7 +103,13 @@ each run); a figure that moves is a finding, never a new rule.
   status line reads "Folded through amendment <n> (approved; as built through <n−1>)"; the last unit of the build
   marks the rows as built and drops the parenthesis. An amendment built in two milestones adds a middle step: the first
   milestone's docs unit marks that milestone's rows built, and the line reads "(approved; as built through <n−1> and
-  amendment <n>'s M-<m>)". `tests/static/specSpine.test.ts` fails when the spine falls behind.
+  amendment <n>'s M-<m>)". An amendment built in more than two milestones lists each one built: "(approved; as built
+  through <n−1> and amendment <n>'s M-<a>, M-<b> and M-<c>)"; a milestone a gate declines is listed "M-<m> declined",
+  one waiting on an open user decision "M-<m> deferred (HG-<k> open)", both counting as done. While a later amendment
+  is approved and this one is still open, the line names the later one and keeps this one's list: "Folded through
+  amendment <n+1> (approved; as built through <n−1> and amendment <n>'s M-<a>)" (amendment 17 Appendix A.10). An
+  upgrade is an upgrade record: a `U-<tag>` row in the spine's §1.7, status open, done or not merged (shake-down), and
+  `docs/upgrades/<tag>.md`. `tests/static/specSpine.test.ts` fails when the spine falls behind.
 
 ## Code conventions
 
@@ -130,12 +136,38 @@ each run); a figure that moves is a finding, never a new rule.
 ## Upgrading the PoB2 pin
 
 The pin is `pob-pin.json` (`repo`, `tag`, `commit`, `version`, `headlessWrapperSha1`). Upgrading it is
-a user decision, because the golden values move. Once the user decides, run the upgrade script on a branch:
-`node scripts/pin-upgrade.mjs <tag>` (D-508), a tagged release `v<n>.<n>.<n>` only, never a branch or a commit. It
-does the mechanical part of the steps below, commits nothing, and writes the list of what needs judgment to
-`vendor/.pin-upgrade/<tag>/pin-upgrade-report.json`. It runs the full gate, so run it like one: in the background, one
-at a time, at `nice -n 19`. The procedure (spike S-2, `docs/stabilization/spikes/S-2-pin-v0.23.1.md`), each step with
-what the script does and what is left:
+a user decision each time (HG-11), because the golden values move. An upgrade needs an amendment only for a new design
+question; otherwise it runs by this standing procedure (D-536) on a branch, `upgrade/<tag>`, and is recorded as an
+upgrade record: a `U-<tag>` row in the spine's §1.7 and `docs/upgrades/<tag>.md` (its form: `docs/upgrades/README.md`),
+which ends with the elapsed time from the tag to `main`.
+
+**On the day a release lands:** the coordinator reads the canary's latest report when there is one (D-544), tells the
+user what the release holds and what the canary already listed, and on the user's HG-11 commits the record's
+predictions, then runs the upgrade script first: `node scripts/pin-upgrade.mjs <tag>` (D-508, D-537), a tagged release
+`v<n>.<n>.<n>` only, never a branch or a commit. It does the mechanical part of the steps below, commits nothing, and
+writes the list of what needs judgment to `vendor/.pin-upgrade/<tag>/pin-upgrade-report.json`, a section per step with
+its elapsed time. It takes the gate lock and runs the full gate, so run it like one: in the background, one at a time,
+at `nice -n 19`. On native Windows it reads the gate's failures against the Windows baseline, so only the failures
+outside it are judgment.
+
+**The kinds of work, and their gates:**
+- **Mechanical, by the script:** the PoB data export on both trees and its diff, the game data's and the vocabulary's
+  (each name we consume that is gone, with where we use it); the symbol and shape probes; the fingerprints; the
+  compatibility check, the re-saves and the ignored-attribute list; the anchors re-rendered; the digests re-flagged; the
+  gate; a patch's retirement when its "bug still present" case fails. Each is reported; its judgment items are the rest.
+- **By agents, reviewed by the coordinator:** the triage of the gate's failures by cluster; the rule-changer candidates
+  and their rewrite (step 7), so the gate passes on the new tree; the anchors that no longer resolve; the fixtures
+  refreshed onto a new tree; each changed fingerprint re-checked against its PoB diff (step 8); the vocabulary migrated
+  through PoB's rename maps. The merge waits for all of it.
+- **Gated by the user, by id:** HG-11 (the pin, the user's words in the record); HG-12 (tool contracts: each contract
+  change an upgrade makes is listed and granted in its record before it reaches `main`); HG-40 (the golden figures:
+  before `tests/integration/golden.test.ts`'s changed values reach `main`, the user accepts the table of moved figures,
+  each traced to the PoB code or data that moved it; a figure traced to a PoB bug is patched first under D-509, or
+  accepted as a named exception with a PG entry); HG-8 (signing onto `main`); HG-10 (dependencies); C-53 (a new
+  vocabulary family); and any game fact. Stop at each and report; the record holds each answer.
+
+The steps (spike S-2, `docs/stabilization/spikes/S-2-pin-v0.23.1.md`), each with what the script does and what is
+left:
 
 1. Update `pob-pin.json` to the new tag and commit, its `manifest.xml` version, and the CRLF-normalized
    sha1 of `src/HeadlessWrapper.lua`. The script writes them, and the pin's values in `tests/unit/pobPin.test.ts`
@@ -147,15 +179,18 @@ what the script does and what is left:
    `scripts/pob-internals.symbols.json`) on both trees and lists each symbol missing or changed and each shape probe
    (D-533: the bases' keys, the config options we write, the rune fields, the upvalue reads, `FinishQuery`'s callback)
    that fails on the new tree, then the gate, listing each golden figure that moved, old and new, and every other
-   failure. Not yet in the script (D-535): run the compatibility check,
-   `node scripts/pin-compat.mjs check --old <old tree> --new <new tree>`, and the ignored-attribute list's difference,
-   `node scripts/pin-compat.mjs ignored --against data/pob/ignored-attributes.json` on the new pin. Each difference they
-   report (the check's by fixture and loadout) is judgment.
+   failure. Beside them it runs (D-537) the PoB data export on both trees, with its shape checks and the profiles'
+   diff (`data/pob/export-profile.json`, written for the new pin: its diff is what gets committed), each consumed name
+   that is gone listed with where we use it; the compatibility check,
+   `node scripts/pin-compat.mjs check --old <old tree> --new <new tree>`, each difference by fixture and loadout; and,
+   on the new pin, the re-saves and the ignored-attribute list (`data/pob/ignored-attributes.json`, written for the new
+   pin), whose difference from the old pin's is judgment (D-535).
 4. Update the recorded values where the new release legitimately changed them, and re-check the bridge's
    `construct()` helper and `pob-api/API/Trade.lua` against the new release. Left to judgment: the report names
    `scripts/check-construct.lua` and `Trade.lua`'s lines when a PoB file they mirror changed, and the tree version
-   when PoB's newest isn't `0_5`. Re-render the PoB citations (D-532): `node scripts/pob-anchors.mjs render --write`,
-   then `check`; an anchor that no longer resolves, or resolves twice, is re-anchored by hand against the new code.
+   when the new export's newest tree (the last of its meta's `treeVersionList`) isn't the pin's. The script re-renders
+   the PoB citations (D-532), `node scripts/pob-anchors.mjs render --write` then `check`, and lists each anchor that
+   no longer resolves, or resolves twice: re-anchor it by hand against the new code.
 5. Re-check the skills-tab refresh in `BuildOps.get_main_output` (`pob-api/API/BuildOps.lua`): it calls
    `skillsTab:UpdateGlobalGemCountAssignments()` so PoB's skill-slot warning fires headless (D-428). If the
    new release renames that method, the guard skips it silently and the warning stops; the engine test

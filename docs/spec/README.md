@@ -102,19 +102,32 @@ compile, measure and price) · D1 endgame design · D2 campaign plan · W1 guide
 now the runner: the user's session following `SKILL.md` (D-267).
 
 **The fold rule** (the user's direction, 2026-11-04; its status line in two steps since amendment 15 §13, with a middle
-step for a two-milestone amendment since a16 §21). This spine never falls behind an approved amendment:
+step for a two-milestone amendment since a16 §21, and a milestone list and upgrade records since a17 §13, D-536). This
+spine never falls behind an approved amendment:
 - when the user approves an amendment, the approval commit enters its spine rows (decisions, contracts, envelope rows,
   its milestone, work units and risks) with status approved, and moves the status line to "Folded through amendment
   <n> (approved; as built through <n−1>)";
 - an amendment built in two milestones adds a middle step: the first milestone's docs unit marks that milestone's rows
   built and moves the status line to "Folded through amendment <n> (approved; as built through <n−1> and amendment
   <n>'s M-<m>)", M-<m> being that first milestone (a16 §21);
+- an amendment built in more than two milestones lists them: each milestone's docs unit marks its rows built and adds
+  the milestone to the parenthesis, "Folded through amendment <n> (approved; as built through <n−1> and amendment
+  <n>'s M-<a>, M-<b> and M-<c>)" (a17 Appendix A.10). A milestone a gate declines is listed as "M-<m> declined", and one
+  waiting on an open user decision as "M-<m> deferred (HG-<k> open)" (or a part of one, "M-<m>'s slice 3 deferred
+  (HG-<k> open)"); both count as done for the parenthesis;
+- while a later amendment is approved and this one is still open, the status line names the later one and keeps this
+  one's list: "Folded through amendment <n+1> (approved; as built through <n−1> and amendment <n>'s M-<a>)";
+- an upgrade the procedure runs (D-536) is an upgrade record: a `U-<tag>` row in §1.7's table, its status open, done
+  or not merged (shake-down), and its record in `docs/upgrades/<tag>.md`; a done record names its four gates (HG-11,
+  HG-12, HG-40, HG-8);
 - the last unit of its build updates those rows to as built (the work-log's record wins over the amendment's text, the
   difference stated beside the row) and drops the status line's parenthesis, so it reads "Folded through amendment
   <n>";
 - `tests/static/specSpine.test.ts` fails when the spine falls behind: when a decision an approved amendment's headings
-  name has no row in §7, when the status doesn't name the newest approved amendment, when a row of either old spine is
-  missing here, or when an old spine doesn't say at its top that it is superseded by this one;
+  name has no row in §7, when the status doesn't name the newest approved amendment or its parenthesis isn't one of
+  the forms above (a milestone list, "declined", "deferred (HG-<k> open)"), when a row of either old spine is missing
+  here, when an old spine doesn't say at its top that it is superseded by this one, or when an upgrade record's row has
+  another status, no file, or, done, a record that doesn't name its four gates;
 - when a later approved decision contradicts an older one without naming it, the older row is marked amended by it,
   unless the coordinator judges the newer one problematic, which then goes to the user (D-496);
 - the slices are folded separately, and §4 records how far each one is.
@@ -402,6 +415,19 @@ As recorded at each gate; a later build may have fixed one without saying so.
   the verification checklist) against D-492 (the bridge's parse fix) and D-436 (`damage-missing` fails a card's
   attempt); D-393 (the run reads only what the user named) against D-445 (published guides allowed, and cited).
 
+### 1.7 Upgrade records (D-536, C-73)
+
+An upgrade of the PoB2 pin that needs no new design question runs by the standing procedure (D-536; its short form is
+`CLAUDE.md`'s "Upgrading the PoB2 pin") and is recorded here, one row per upgrade, with its full record in
+`docs/upgrades/<tag>.md` (the form: `docs/upgrades/README.md`, a17 Appendix A.7). A row's status is **open** (under
+way), **done** (landed on `main`, its gates recorded: HG-11, HG-12, HG-40 and HG-8) or **not merged (shake-down)** (a
+branch kept as a tagged ref, gated by HG-11 only). The record of the upgrade that lands on `main` carries HG-12 and
+HG-40 for everything since `main`'s pin, a shake-down branch's included. `tests/static/specSpine.test.ts` checks
+each row: its status, its file, and a done record's four gates. The upgrade script's own runs, proof of the script and
+no upgrade (WU-178's run to itself and its rehearsal on v0.23.0), are in `docs/upgrades/rehearsals/`, not here.
+
+| Upgrade | From → to | Status | Record |
+|---|---|---|---|
 
 ## 2. Problem and goals
 

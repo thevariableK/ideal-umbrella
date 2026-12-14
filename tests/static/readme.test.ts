@@ -169,8 +169,9 @@ describe('WU-19: stale docs removed, README and CLAUDE.md clean (AC-G2)', () => 
     ];
     expect(stale.filter((f) => fs.existsSync(path.join(REPO, f)))).toEqual([]);
     // Each epic keeps its docs in its own folder (build-guide worklog, 2026-10-08), and the project spine has its own,
-    // `docs/spec/` (2026-11-04); no loose files.
-    expect(fs.readdirSync(path.join(REPO, 'docs')).sort()).toEqual(['build-guide', 'design', 'spec', 'stabilization']);
+    // `docs/spec/` (2026-11-04), and the upgrade records theirs, `docs/upgrades/` (amendment 17 §13, D-536, C-73); no
+    // loose files.
+    expect(fs.readdirSync(path.join(REPO, 'docs')).sort()).toEqual(['build-guide', 'design', 'spec', 'stabilization', 'upgrades']);
   });
 
   it('AC-G2: outside the migration block, the AC-F20 scanner finds no banned phrase in README.md or CLAUDE.md', () => {

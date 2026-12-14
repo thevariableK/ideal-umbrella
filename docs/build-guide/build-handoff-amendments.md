@@ -13,8 +13,14 @@ amendment's rows into the spine with status approved and sets the status line to
 (approved; as built through <n−1>)"; the build's last unit updates the rows as built (the work-log's record wins, the
 difference stated beside the row) and drops the parenthesis (amendment 15 §13). An amendment built in two milestones
 adds a middle step: the first milestone's docs unit marks that milestone's rows built, and the line reads "(approved;
-as built through <n−1> and amendment <n>'s M-<m>)" (amendment 16 §21). `tests/static/specSpine.test.ts` fails when
-the spine falls behind.
+as built through <n−1> and amendment <n>'s M-<m>)" (amendment 16 §21). An amendment built in more than two milestones
+lists each one its docs unit marks built: "(approved; as built through <n−1> and amendment <n>'s M-<a>, M-<b> and
+M-<c>)"; a milestone a gate declines is listed "M-<m> declined", one waiting on an open user decision "M-<m> deferred
+(HG-<k> open)", both counting as done; while a later amendment is approved and this one is still open, the line names
+the later one and keeps this one's list, "Folded through amendment <n+1> (approved; as built through <n−1> and
+amendment <n>'s M-<a>)" (amendment 17 §13, Appendix A.10). An upgrade run by the standing procedure (D-536) is an
+upgrade record, not an amendment: a `U-<tag>` row in the spine's §1.7 (open, done, or not merged (shake-down)) and
+`docs/upgrades/<tag>.md`. `tests/static/specSpine.test.ts` fails when the spine falls behind.
 
 ## M-29: amendment 16 Part I, what 1.0 needs, and the shared fixes (read this first)
 
