@@ -1490,14 +1490,53 @@ end
 -- jewels; the granting passives its tree and ascendancy nodes (each node's ExtraSkill lines, as PoB reads them,
 -- `pob:Modules/CalcSetup.lua#"node.grantedSkills ="`[:321-329]). A gem's `quality` comes only from schema 11 (the compiler's checkStageOf), so an older
 -- plan is never refused for it.
+-- U-10 (PoB v0.24.0): the class PoB keys a hand's default attacks by, a copy of CalcSetup's local
+-- `pob:Modules/CalcSetup.lua#getCharacterMeleeSkillClass` (registered in scripts/pob-mirrors.json, default-attack-class):
+-- a buckler's "Buckler", a weapon's sub-type or type, anything else "Unarmed".
+local function melee_class(item)
+  if item and item.base then
+    if item.base.tags and item.base.tags.buckler then
+      return 'Buckler'
+    elseif item.base.weapon then
+      return item.base.subType or item.base.type
+    end
+  end
+  return 'Unarmed'
+end
+
+-- U-10: each weapon set's hands, as CalcSetup's `pob:Modules/CalcSetup.lua#defaultAttackSlots` pairs them.
+local DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' } }
+
+-- U-10: the default attacks PoB gives a weapon set's main and off hand (`Data/CharacterMeleeSkills.lua`, resolved to gems
+-- by Modules/Data.lua), each a `Default Attack` group (`pob:Modules/CalcSetup.lua#"source = "Default Attack","`); a
+-- spear's Spear Throw is one. Calls add(skillId, item, slot) for each, the item the hand whose class isn't "Unarmed"
+-- (the main hand's first); a set with neither hand armed is skipped, as its attacks are no item's.
+local function default_attacks(bySlot, add)
+  local melee = data.characterMeleeSkills
+  if type(melee) ~= 'table' then return end
+  for _, slots in ipairs(DEFAULT_ATTACK_SLOTS) do
+    local main, off = bySlot[slots[1]], bySlot[slots[2]]
+    local byMain = melee[melee_class(main)]
+    local gems = byMain and byMain[melee_class(off)]
+    local hand = melee_class(main) ~= 'Unarmed' and slots[1] or (melee_class(off) ~= 'Unarmed' and slots[2] or nil)
+    if hand then
+      for _, gemData in ipairs(gems or {}) do
+        if gemData then add(gemData.grantedEffectId, bySlot[hand], hand) end
+      end
+    end
+  end
+end
+
 local function granted_by(tree, st)
   local out = {}
   local function add(skillId, source)
     if skillId ~= nil and out[skillId] == nil then out[skillId] = source end
   end
+  local bySlot = {}
   for _, it in ipairs(list(st.items)) do
     if it.sameAs == nil then
       local ok, item = pcall(construct, 'Item', item_text(it))
+      if ok and item then bySlot[tostring(it.slot)] = item end
       if ok and item and type(item.grantedSkills) == 'table' then
         -- The item's quality as PoB holds it once the compile adds it (BuildOps.add_item_text's NormaliseQuality; an owned
         -- item keeps its text's, D-519, keepQuality).
@@ -1510,6 +1549,12 @@ local function granted_by(tree, st)
       end
     end
   end
+  for _, it in ipairs(list(st.items)) do
+    if it.sameAs ~= nil then bySlot[tostring(it.slot)] = bySlot[tostring(it.sameAs)] end
+  end
+  default_attacks(bySlot, function(skillId, item, slot)
+    add(skillId, { item = item, where = 'in ' .. slot, default = true })
+  end)
   for _, j in ipairs(parse_jewels(st)) do
     if j.item and type(j.item.grantedSkills) == 'table' then
       for _, g in ipairs(j.item.grantedSkills) do add(g.skillId, { item = j.item, where = 'on node ' .. tostring(j.node) }) end
@@ -1894,13 +1939,13 @@ end
 -- level, that skill's granted group, keeping its supports and settings and giving it the grant's `source`
 -- (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`). Such a group is still the plan's
 -- (plan_group): one build_skills made (PLAN_GROUP_MARK, in this process), or, as a saved file holds it, a passive's or
--- an item's granted group with more than its granted gem or with a label (build_skills labels a bare copy). PoB's
--- own groups are the bare ones it makes, Thorns and monster explosions.
+-- an item's granted group, or a weapon's default attack (U-10), with more than its granted gem or with a label
+-- (build_skills labels a bare copy). PoB's own groups are the bare ones it makes, Thorns and monster explosions.
 local PLAN_GROUP_MARK = '__idealUmbrellaPlanGroup'
 local function plan_group(group)
   if not group.source or group[PLAN_GROUP_MARK] == true then return true end
   local source = tostring(group.source)
-  if not (source:match('^Item:') or source:match('^Tree:')) then return false end
+  if not (source:match('^Item:') or source:match('^Tree:') or source == 'Default Attack') then return false end
   return #(group.gemList or {}) > 1 or (type(group.label) == 'string' and group.label:match('%S') ~= nil)
 end
 M.plan_group = plan_group

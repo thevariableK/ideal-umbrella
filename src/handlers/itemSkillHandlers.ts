@@ -3,7 +3,7 @@ import { wrapHandler } from "../utils/errorHandling.js";
 import { visibleItemSlots } from "../utils/itemSlots.js";
 import { ACTIVATABLE_SLOTS } from "../server/toolSchemas.js";
 import { GEM_CORRUPTION_STATES, type GemCorruptionState } from "../engine/schemas.js";
-import { minionSkillsLine } from "../services/poe2SkillService.js";
+import { defaultAttackLine, minionSkillsLine } from "../services/poe2SkillService.js";
 import { legacyGemWarning, unobtainableUniqueWarning } from "../advice/judge.js";
 
 export interface ItemSkillHandlerContext {
@@ -285,6 +285,11 @@ export async function handleGetSkillSetup(context: ItemSkillHandlerContext, main
         }
         if (group.slot) {
           text += `  Slot: ${group.slot}\n`;
+        }
+        // U-10: PoB v0.24.0 adds each weapon set's default attacks as groups of their own (Spear Stab, Spear Throw,
+        // Crossbow Shot…); one is marked, as it's no gem the build socketed.
+        if (group.source === 'Default Attack') {
+          text += `  ${defaultAttackLine(group.slot)}\n`;
         }
         text += `  Enabled: ${group.enabled ? 'Yes' : 'No'}\n`;
         text += `  Contributes to Full DPS: ${group.includeInFullDPS ? 'Yes' : 'No'}\n`;

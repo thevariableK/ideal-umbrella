@@ -21,6 +21,8 @@
  * - PG-108: PoB's own granted groups aren't written; per granted skill the copy with the most enabled supports is kept,
  *   an unsupported one only when its level differs from PoB's group's, a granted group with supports added in desktop PoB
  *   when no plain copy has more; the kept copy takes its granting items' weapon set;
+ * - U-10: a weapon set's default attack (PoB v0.24.0's `Default Attack` group) is a granted skill of that set: kept, by
+ *   PG-108's rules, only when the file supports it; the rest are listed in `read.json`'s `defaultAttacks`, unnumbered;
  * - PG-114: a granted skill's gem is written at quality 0, a file's other value named;
  * - PG-113: the main skill is a question; the file's value stands, unconfirmed, until it's answered;
  * - PG-107: `buffs_on` and `buffs_swap` answer the measure's Spirit question; the other Spirit buffs become switched,
@@ -355,6 +357,8 @@ export const SWITCH_AS_NEEDED = 'as needed';
 
 const PLAIN_BASE = 'plain base';
 const WEAPON_SET_OF: Record<string, 1 | 2> = { 'Weapon 1': 1, 'Weapon 2': 1, 'Weapon 1 Swap': 2, 'Weapon 2 Swap': 2 };
+/** U-10: the `source` PoB v0.24.0 gives a weapon set's default attack group (`pob:Modules/CalcSetup.lua#"source = "Default Attack","`). */
+const DEFAULT_ATTACK = 'Default Attack';
 const isPlanSlot = (slot: string): boolean => (ITEM_SLOTS as readonly string[]).includes(slot);
 const isActivatable = (slot: string): boolean => (ACTIVATABLE_SLOTS as readonly string[]).includes(slot);
 
@@ -676,8 +680,18 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       if (m[1] !== undefined) entry.levels.push(Number(m[1]));
     }
   }
+  const defaultAttacks: Array<Record<string, unknown>> = [];
   for (const g of groupsRead) {
     if (g.group.source === '' || g.first === undefined) continue;
+    // U-10: PoB v0.24.0's default attack of a weapon set's hands (Spear Stab, Spear Throw, Crossbow Shot…), its group in
+    // its set's main-hand slot: a granted skill of that set, kept as a plan group only when the file supports it.
+    if (g.group.source === DEFAULT_ATTACK) {
+      const entry = grant(g.first.name);
+      entry.sets.add(WEAPON_SET_OF[g.group.slot] ?? 0);
+      entry.levels.unshift(g.first.level);
+      entry.sourceGroups.push(g);
+      continue;
+    }
     const item = /^Item:(\d+):/.exec(g.group.source);
     const node = /^Tree:(\d+)$/.exec(g.group.source);
     const live = item !== null ? slotOfItem.has(item[1]) && grantsBySlot.some((s) => itemSet.slots.get(s.slot) === item[1]) : node !== null && allocatedAny.has(Number(node[1]));
@@ -717,6 +731,12 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     kept.set(best, entry);
   }
   dropped.sort((a, b) => Number(a.fileGroup) - Number(b.fileGroup));
+  // U-10: the file's default attacks the plan doesn't hold, shown as such, out of the plan's numbering (PoB adds them).
+  for (const g of groupsRead) {
+    if (g.group.source === DEFAULT_ATTACK && g.first !== undefined && !kept.has(g)) {
+      defaultAttacks.push({ fileGroup: g.file, skill: g.first.name, slot: g.group.slot, reason: "a weapon's default attack, which PoB adds itself (U-10)" });
+    }
+  }
 
   // The plan's groups, in the file's order.
   const planGroups: Array<Record<string, unknown>> = [];
@@ -938,6 +958,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     groups: groupMap,
     left,
     dropped,
+    defaultAttacks,
     levels,
     questions,
     notRead: ['notes', 'playerStats', 'characterHash', 'tradeWeights', 'timelessData', 'party'],

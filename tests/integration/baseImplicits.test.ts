@@ -12,6 +12,9 @@
  * - `unique`: Cracklecreep, a unique Ruby Ring (`Data/Uniques/ring.lua`), written without an `Implicits:` line;
  * - `variant`: beside `zero`'s items, a bare Portent Amulet, whose implicit has variants (`Data/Bases/amulet.lua`'s
  *   `variantList`).
+ * On PoB v0.24.0 a spear's Spear Throw is a default attack (`pob:Data/CharacterMeleeSkills.lua#Spear`, added by
+ * `pob:Modules/CalcSetup.lua#defaultAttackSlots`), and its "Grants Skill: Spear Throw" implicit grants nothing: so the
+ * spear's `granted` is empty, written bare or with `Implicits: 0`, and both stages measure Spear Throw (U-10, T-09).
  * Every expected value comes from PoB itself: the item its own crafting window makes from the base (ItemsTab:CraftItem,
  * driven through its popup's controls), its parse of the plan's text, its default roll (main.defaultItemAffixQuality),
  * and the compile record. PoB's items are read through TestOps (`item.facts`, `item.default_affix_quality`, `data.base`).
@@ -85,7 +88,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    "a bare Hardwood Spear compiles with its base's Spear Throw, the same implicit and granted skill as PoB's own spear crafted from the base, and the record holds Spear Throw's group",
+    "a bare Hardwood Spear compiles with its base's implicit, the same implicit and granted skills (none) as PoB's own spear crafted from the base, and the record holds Spear Throw's default attack",
     async () => {
       const own = await crafted('Hardwood Spear');
       expect(own.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Spear Throw']);
@@ -93,8 +96,8 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
       expect(spear.base).toBe('Hardwood Spear');
       expect(spear.implicits).toEqual(own.implicits);
       expect(spear.granted).toEqual(own.granted);
-      expect(spear.granted.length).toBe(1);
-      // PoB's own group for the granted skill was measured.
+      expect(spear.granted).toEqual([]);
+      // PoB's default attack group for the spear's Spear Throw was measured.
       expect(spearThrow('bare').length).toBeGreaterThan(0);
       expect(spearThrow('bare').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
     },
@@ -119,7 +122,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   );
 
   it(
-    'items written with Implicits: 0 compile as written: no implicit, no Spear Throw, the same item as PoB parses the text',
+    "items written with Implicits: 0 compile as written: no implicit, the same item as PoB parses the text, and the spear's Spear Throw is still measured as its default attack",
     async () => {
       for (const slot of ['Weapon 1', 'Ring 1']) {
         const item = await equipped('zero', slot);
@@ -128,7 +131,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
         expect(item.explicits).toEqual(own.explicits);
         expect(item.mods).toEqual(own.mods);
       }
-      expect(spearThrow('zero')).toEqual([]);
+      expect(spearThrow('zero').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
     },
     ENGINE_TIMEOUT,
   );

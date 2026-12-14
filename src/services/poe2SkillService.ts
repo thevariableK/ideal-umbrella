@@ -187,6 +187,17 @@ export interface AnalyzedGroup {
   issues: string[];
   /** D-377: the group's summons, each with its minion's skills and the selected one. */
   minions: GroupMinion[];
+  /** U-10: a weapon set's default attack, a group PoB v0.24.0 adds itself (its `source` is `Default Attack`). */
+  defaultAttack: boolean;
+}
+
+/**
+ * U-10: the line a skill listing gives a weapon set's default attack (Spear Stab, Mace Strike, Crossbow Shot…), the group
+ * PoB v0.24.0 adds for the weapons in a set's hands (`pob:Modules/CalcSetup.lua#defaultAttackSlots`), so it isn't read as
+ * a gem the build socketed.
+ */
+export function defaultAttackLine(slot: string | undefined): string {
+  return `Default attack: added by PoB for the weapon in ${slot ?? 'its weapon set'}, not a socketed gem`;
 }
 
 export interface SkillAnalysis {
@@ -350,6 +361,7 @@ export class Poe2SkillService {
         candidates: pool.candidates.map((c) => c.name),
         issues,
         minions: g.minions ?? [],
+        defaultAttack: g.source === "Default Attack",
       });
     }
 

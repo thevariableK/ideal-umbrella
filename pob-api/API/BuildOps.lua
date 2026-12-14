@@ -439,6 +439,23 @@ end
 -- slowed with them, so each snapshot after a change took longer than the last and changed the build (D-399). The
 -- export writes the same document, each item's text built from its state as the save builds it, but leaves the
 -- items' state as it was.
+-- U-10 (T-09, D-9): a group PoB makes in a calculation (v0.24.0's default attack of a weapon set, a granted skill new
+-- to the file) has no includeInFullDPS, mainActiveSkillCalcs or stat set yet, which PoB's save writes as "nil"
+-- (`pob:Classes/SkillsTab.lua#"includeInFullDPS = tostring(socketGroup.includeInFullDPS),"`) or leaves out, and which
+-- its load reads as false, 1 and 1 (`pob:Classes/SkillsTab.lua#"socketGroup.mainActiveSkillCalcs = tonumber"`,
+-- `pob:Classes/SkillsTab.lua#"gemInstance.statSet = { index = tonumber(child.attrib.statSetIndex) or 1 }"`). Written
+-- as a load reads them, an export is the same before and after a reload of it, so a temporary load restores the
+-- working build's export byte for byte (AC-E51).
+local function settle_unset(xml)
+  xml = xml:gsub('<Skill [^>]*>', function(tag)
+    return (tag:gsub(' includeInFullDPS="nil"', ' includeInFullDPS="false"'):gsub(' mainActiveSkillCalcs="nil"', ' mainActiveSkillCalcs="1"'))
+  end)
+  xml = xml:gsub('<Gem [^>]*>', function(tag)
+    return (tag:gsub(' statSetIndex="nil"', ''):gsub(' statSetIndexCalcs="nil"', ''))
+  end)
+  return xml
+end
+
 function M.export_build_xml()
   if not build or not build.SaveDB then
     return nil, 'build not initialized'
@@ -455,7 +472,7 @@ function M.export_build_xml()
   end
   if not saved then return nil, 'failed to compose xml: ' .. tostring(xml) end
   if not xml then return nil, 'failed to compose xml' end
-  return xml
+  return settle_unset(xml)
 end
 
 -- Set player level and rebuild. `autoMode` true also turns on PoB's auto-level mode, so the saved file
@@ -1220,6 +1237,9 @@ function M.get_skills()
       index = idx,
       label = g.label,
       slot = g.slot,
+      -- U-10: who added the group: an item's ("Item:<id>:<name>") or a passive's ("Tree:<node>") granted skill, or
+      -- PoB v0.24.0's default attack of a weapon set's hands ("Default Attack"); nil for the build's own groups.
+      source = g.source,
       enabled = g.enabled,
       includeInFullDPS = g.includeInFullDPS,
       mainActiveSkill = g.mainActiveSkill,
@@ -1409,6 +1429,24 @@ end
 --
 -- The selection: { minion (its name), minionId, summon (the active skill's name), activeSkill (its index),
 -- skills (the minion's skill names, in order), index, name, statSet, statSets (the skill's stat-set labels) }.
+-- U-10 (PoB v0.24.0): the main group's active skills, as the main calculation built them (its activeSkillList's skills
+-- of that group, in order), else its displaySkillList. On v0.24.0 a disabled group made the main group, beside a weapon
+-- set's default attack, comes out of the calculation with an empty displaySkillList though the main environment holds
+-- its skills (seen on compileMinion.test.ts's disabled Pounce; PoB writes the list at
+-- `pob:Modules/CalcSetup.lua#"group.displaySkillList = socketGroupSkillList"`, from whichever MAIN-mode environment
+-- runs last), so the main environment is read.
+local function main_group_skills(g)
+  local env = build.calcsTab and build.calcsTab.mainEnv
+  if env and env.player and g == (build.skillsTab.socketGroupList or {})[build.mainSocketGroup] then
+    local out = {}
+    for _, skill in ipairs(env.player.activeSkillList or {}) do
+      if skill.socketGroup == g then out[#out + 1] = skill end
+    end
+    if #out > 0 then return out end
+  end
+  return g.displaySkillList or {}
+end
+
 function M.select_minion_skill(params)
   if not build or not build.skillsTab or not build.calcsTab then return nil, 'skills not initialized' end
   if type(params) ~= 'table' then return nil, 'invalid minion skill params' end
@@ -1432,7 +1470,8 @@ function M.select_minion_skill(params)
 
   -- The group's one summon.
   local actives, summons = {}, {}
-  for i, active in ipairs(g.displaySkillList or {}) do
+  local skills = main_group_skills(g)
+  for i, active in ipairs(skills) do
     local ge = active.activeEffect and active.activeEffect.grantedEffect
     actives[i] = ge and effect_name(ge, active.activeEffect.srcInstance) or '?'
     if minion_of(active) then table.insert(summons, i) end
@@ -1455,7 +1494,7 @@ function M.select_minion_skill(params)
       or ('it has no active skill %s'):format(tostring(params.activeSkill))
     return nil, ('socket group %d\'s %s: its summon is active skill %d (%s)'):format(groupIndex, what, summonIndex, actives[summonIndex])
   end
-  local summon = g.displaySkillList[summonIndex]
+  local summon = skills[summonIndex]
   local before = minion_of(summon)
 
   -- The name, resolved against the live list.
@@ -1497,7 +1536,7 @@ function M.select_minion_skill(params)
     src[key][summonId][index] = statSet
   end
   rebuild_outputs()
-  local after = minion_of(g.displaySkillList and g.displaySkillList[summonIndex])
+  local after = minion_of(main_group_skills(g)[summonIndex])
   if not (after and after.index == index and after.name == tostring(skillGe.name) and after.statSet == statSet) then
     restore_gem(src, prior)
     rebuild_outputs()
@@ -1558,7 +1597,7 @@ function M.set_main_selection(params)
   if params.statSet == nil then return minion and { minion = minion } or true end
 
   -- The group's main active skill, as the rebuild settled it (CalcSetup clamps mainActiveSkill).
-  local active = g.displaySkillList and g.displaySkillList[g.mainActiveSkill or 1]
+  local active = main_group_skills(g)[g.mainActiveSkill or 1]
   local effect = active and active.activeEffect
   local ge = effect and effect.grantedEffect
   local refuse = nil
@@ -1618,7 +1657,7 @@ function M.stats_breakdown(params)
     build.calcsTab.input.skill_number = groupIndex
     rebuild_outputs()
     local skills = {}
-    for i, active in ipairs(g.displaySkillList or {}) do
+    for i, active in ipairs(main_group_skills(g)) do
       local effect = active.activeEffect
       local ge = effect and effect.grantedEffect
       if ge and effect.srcInstance then
@@ -1641,7 +1680,7 @@ function M.stats_breakdown(params)
           local v = output_field(output, k)
           if SCALAR_TYPES[type(v)] then values[k] = v end
         end
-        if j == 1 then entry.minion = minion_of(g.displaySkillList and g.displaySkillList[s.index]) end
+        if j == 1 then entry.minion = minion_of(main_group_skills(g)[s.index]) end
         table.insert(entry.statSets, { index = j, label = stat_set_label(s.ge, j, src), output = values })
       end
       -- This skill's own choice goes back before the next skill is measured.

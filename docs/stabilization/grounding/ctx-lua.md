@@ -401,8 +401,8 @@ each failure as a judgment item; `CLAUDE.md`'s "Upgrading the PoB2 pin" (steps 3
   `TradeQueryGenerator:FinishQuery`'s callback shape; a test-only `--inject` makes each fail
   (`tests/integration/pobInternals.test.ts`).
 - **The fingerprints**, in D-509's form (the sha1 of the PoB lines a piece of ours relies on): the bridge patches'
-  (`pob-api/API/Patches.lua`, `ParseFixes.lua`) and, in `scripts/pob-mirrors.json`, 17 more entries with 30
-  fingerprints: the 14 mirrors of PoB code or constants in our Lua or TypeScript, the two `debug.getupvalue` reads
+  (`pob-api/API/Patches.lua`, `ParseFixes.lua`) and, in `scripts/pob-mirrors.json`, 18 more entries with 43
+  fingerprints: the 15 mirrors of PoB code or constants in our Lua or TypeScript, the two `debug.getupvalue` reads
   (`invalid_options` in `pob-api/API/Compile.lua`, the rune list in `pob-api/API/Overlay.lua`) and the
   `calcs.deflectChance` override, each with a `kind`. `scripts/patch-fingerprints.mjs` reads them;
   `tests/static/patchFingerprints.test.ts` and `tests/static/pobMirrors.test.ts` fail on a changed line, naming the entry

@@ -290,6 +290,34 @@
       ]
     },
     {
+      "id": "default-attack-class",
+      "kind": "mirror",
+      "copies": "PoB's default attacks of a weapon set (U-10, PoB v0.24.0): the class it keys a hand by (a buckler's Buckler, a weapon's sub-type or type, else Unarmed) and the two sets' hand slots, which the compile's granted_by reads data.characterMeleeSkills with",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function melee_class(item)"
+        },
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' } }"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcSetup.lua",
+          "func": "local function getCharacterMeleeSkillClass(item)",
+          "sha1": "6118a56399dc15b9481e42b95ac0060ff1699b10"
+        },
+        {
+          "file": "Modules/CalcSetup.lua",
+          "from": "local defaultAttackSlots = {",
+          "to": "}",
+          "sha1": "fe352fb2fdb548b7c090083ff0c7f44753ebf688"
+        }
+      ]
+    },
+    {
       "id": "trade-currencies",
       "kind": "mirror",
       "copies": "the trade dialog's currencies (currencyTable): the max-price currency ids and their labels, in PoB's order",

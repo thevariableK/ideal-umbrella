@@ -2731,8 +2731,8 @@ function M.node_power(params)
     -- D-435 (C-55): `clearGroup` is the plan's group number, as the compile record numbers it, mapped to PoB's index
     -- here, after the loadout's skill set is selected and calculated: Compile.lua's group_indices numbers the plan's
     -- groups first, in order (Compile.plan_group: those without a `source`, and a granted group holding a support or a
-    -- label, which PoB v0.24.0 keeps, U-9), then PoB's own (a bare group of a skill an item or the tree grants), which
-    -- PoB may list before them. A build not compiled from a plan is numbered the same way: its own groups in order,
+    -- label, which PoB v0.24.0 keeps, U-9), then PoB's own (a bare group of a skill an item or the tree grants, or of
+    -- a weapon's default attack, U-10), which PoB may list before them. A build not compiled from a plan is numbered the same way: its own groups in order,
     -- PoB's bare granted ones after them. Without `clearGroup`, the main group.
     local groups = build.skillsTab.socketGroupList or {}
     local _, number = Compile.group_indices()

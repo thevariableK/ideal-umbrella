@@ -253,6 +253,8 @@ const socketGroupSchema = z
     index: z.number().int(),
     label: optString,
     slot: optString,
+    /** U-10: PoB's `source` for a group it added: `Item:<id>:<name>`, `Tree:<node>` or `Default Attack`; absent for the build's own. */
+    source: optString,
     enabled: z.boolean().optional(),
     includeInFullDPS: z.boolean().optional(),
     mainActiveSkill: optNumber,

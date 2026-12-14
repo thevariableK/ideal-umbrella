@@ -3,6 +3,7 @@ import { wrapHandler } from "../utils/errorHandling.js";
 import {
   POSSIBLY_UNMODELLED,
   Poe2SkillService,
+  defaultAttackLine,
   minionSkillsLine,
   possiblyUnmodelledGems,
   type CoverageScan,
@@ -44,6 +45,7 @@ export async function handleAnalyzeSkillsPoe2(context: LuaHandlerContext) {
       const disabledTag = g.enabled ? "" : " [DISABLED]";
       lines.push(`## Group ${g.index}: ${g.label}${mainTag}${disabledTag}`);
       if (g.slot) lines.push(`  Slot: ${g.slot}`);
+      if (g.defaultAttack) lines.push(`  ${defaultAttackLine(g.slot)}`);
       lines.push(`  Active skills: ${g.activeSkills.length > 0 ? g.activeSkills.join(", ") : "(none)"}`);
       // D-377: each summon's minion and its skills; suggest_supports measures the selected one.
       for (const m of g.minions) lines.push(`  ${minionSkillsLine(m)}`);

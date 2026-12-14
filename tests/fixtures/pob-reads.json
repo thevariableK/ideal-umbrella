@@ -92,6 +92,20 @@
   },
   "reasons": [
     {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 308,
+      "to": 312,
+      "why": "U-10 (T-09): main_group_skills reads the main group's skills from the main environment (build.calcsTab.mainEnv), since PoB 0.24 leaves a disabled main group's displaySkillList empty beside a default attack"
+    },
+    {
+      "module": "pob-api/API/Compile.lua",
+      "count": "globals",
+      "from": 136,
+      "to": 137,
+      "why": "U-10 (T-09): granted_by reads PoB 0.24's default attacks of a weapon set's hands (data.characterMeleeSkills), as CalcSetup adds them"
+    },
+    {
       "module": "pob-api/API/Overlay.lua",
       "count": "globals",
       "from": 12,
