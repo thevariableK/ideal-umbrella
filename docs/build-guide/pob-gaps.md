@@ -868,6 +868,33 @@ its check didn't hold at M-29 (D-512).
     across versions only after the base check above.
   - **Upstream:** not reported.
 
+## Found in the v0.24.0 upgrade (2026-12-13)
+
+Found by the upgrade's compatibility check and triage (T-06), on the pin v0.24.0.
+
+- **PG-117, every load after a load PoB raised on fails in the import tab.** bug, confirmed by probe; new in v0.24.0.
+  - **Where:** v0.24.0 added an "Export to in-game build planner" section to the import tab, whose constructor fills
+    three dropdowns (passive tree, skill set, item set) from the build's tabs
+    (`pob:Classes/ImportTab.lua#"self:RefreshBuildPlannerSets()"`[:389], `pob:Classes/ImportTab.lua#ImportTabClass:RefreshBuildPlannerSets`[:494-531]). `Build:Init` makes the import tab before the
+    tree, items and skills tabs (`pob:Modules/Build.lua#"self.importTab = new("ImportTab")"`[:523]), so the constructor reads the previous build's tabs. When that
+    build raised mid-load (a spec with an unknown class, in the probe), its tree tab's spec list is empty, `SetSel(1)` on
+    the empty dropdown calls its select function with no entry (`pob:Classes/DropDownControl.lua#DropDownClass:SetSel`[:166-175]), and the select function's
+    `value.key` raises. The tabs stay as they were, so every later load, a new blank build included, raises the same way.
+  - **Effect:** one load PoB raised on left the engine unable to load anything until it restarted: every
+    `load_build_xml` after it failed `LOAD_FAILED` (PoB's error, in the import tab: "attempt to index local 'value'
+    (a nil value)"). The upgrade's compatibility check, which loads every fixture in one process, reported
+    `weapon-set-2.xml` refused because it came
+    after `tree-3_26.xml`, which PoB refuses on both pins.
+  - **Seen in:** `tests/integration/protocol.lua.test.ts` (AC-E6's raising load, then the golden build), the compatibility
+    check's `weapon-set-2.xml`.
+  - **Workaround:** corrected in the bridge (D-509). `pob-api/API/Patches.lua`'s PG-117 entry wraps
+    `ImportTabClass:RefreshBuildPlannerSets` and skips it when one of its three lists would be empty, as PoB's own guard
+    skips it when a tab is missing; the load's last step refreshes the dropdowns from the new build's tabs
+    (`pob:Modules/Build.lua#"self.importTab:RefreshBuildPlannerSets()"`[:735]). Its retirement test, `tests/integration/pg117.test.ts`, fails once a release
+    stops reading an empty list there. The compatibility check (`scripts/pin-compat.lua`) runs PoB without the bridge's
+    patches, so it drops a refused fixture's half-loaded tabs before the next fixture instead.
+  - **Upstream:** not checked (no network in the unit that found it).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

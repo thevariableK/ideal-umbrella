@@ -39,6 +39,10 @@ local READS = {
     { file = 'HeadlessWrapper.lua',
       func = 'function loadBuildFromXML(xmlText, name)',
       sha1 = 'e09ad23a60246317974b99575bdfbace50ac2b76' },
+    -- After a refused load: the import tab's guard that skips a build without its tabs (PG-117).
+    { file = 'Classes/ImportTab.lua',
+      func = 'function ImportTabClass:RefreshBuildPlannerSets()',
+      sha1 = '6175260840cecbb13a8b5052222c6f9ba9b9ca89' },
     -- The re-save.
     { file = 'Modules/Build.lua',
       func = 'function buildMode:SaveDB(fileName)',
@@ -249,7 +253,15 @@ local function load(xml, name)
     while #main.popups > popupsBefore do main:ClosePopup() end
   end
   launch.promptMsg = nil
-  if #problems > 0 then return table.concat(problems, '; ') end
+  if #problems > 0 then
+    -- PG-117 (docs/build-guide/pob-gaps.md): since PoB 0.24 the next Build:Init's import tab reads this build's tabs
+    -- before it replaces them, and a tab a raised load left half-filled (an empty spec list) makes that load, and
+    -- every later one, raise too. The engine patches PoB for it (pob-api/API/Patches.lua); this script runs PoB
+    -- unpatched, so it drops the refused build's tabs instead, and the import tab's own guard skips them
+    -- (`pob:Classes/ImportTab.lua#ImportTabClass:RefreshBuildPlannerSets`[:494-531]): each fixture loads as after a fresh start, whatever came before it.
+    if _G.build then build.treeTab, build.skillsTab, build.itemsTab = nil, nil, nil end
+    return table.concat(problems, '; ')
+  end
   return nil
 end
 

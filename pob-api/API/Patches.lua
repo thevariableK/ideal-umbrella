@@ -30,6 +30,7 @@
 --   M.apply_all()     bootstrap's step 5d; returns { applied = {pg…}, failed = {{pg, error}…} }
 --   M.apply(pg), M.revert(pg), M.applied()   one entry on or off, and which are on (for tests)
 --   M.gem_group_count(groups)                PG-106's recount of a socket group list
+--   M.planner_set_list_empty(build)          PG-117's test: whether a build-planner export list would be empty
 
 local M = {}
 
@@ -248,7 +249,66 @@ local PG114 = {
   end,
 }
 
-M.PATCHES = { PG106, PG109, PG114 }
+-- PG-117's test: whether one of the three lists PoB's RefreshBuildPlannerSets fills would be empty, each built as PoB
+-- builds it (`pob:Classes/ImportTab.lua#ImportTabClass:RefreshBuildPlannerSets`[:494-531]): every spec, every
+-- skill set and every item set its order list names and its table holds.
+function M.planner_set_list_empty(build)
+  if #(build.treeTab.specList or {}) == 0 then return true end
+  local function none(order, sets)
+    for _, setId in ipairs(order or {}) do
+      if sets and sets[setId] then return false end
+    end
+    return true
+  end
+  return none(build.skillsTab.skillSetOrderList, build.skillsTab.skillSets)
+    or none(build.itemsTab.itemSetOrderList, build.itemsTab.itemSets)
+end
+
+-- PG-117 (T-06 of the v0.24.0 upgrade): a load after a load PoB raised on fails in the import tab. Build:Init makes
+-- its import tab before its tree, items and skills tabs (`pob:Modules/Build.lua#"self.importTab = new("ImportTab")"`[:523]),
+-- and the import tab's constructor fills its build-planner export dropdowns from the build's tabs
+-- (`pob:Classes/ImportTab.lua#"self:RefreshBuildPlannerSets()"`[:389]), so it reads the previous build's. When that build
+-- raised mid-load, a tab it was loading holds an empty list (the tree tab's spec list, for a spec PoB refused), and
+-- `SetSel(1)` on an empty dropdown calls the select function with no entry
+-- (`pob:Classes/DropDownControl.lua#DropDownClass:SetSel`[:166-175]), whose `value.key` raises.
+-- Every later load then raises the same way. The wrap skips the refresh when a list would be empty, as PoB's own
+-- guard skips it when a tab is missing; the load's last step, SyncLoadouts, refreshes the dropdowns again from the new
+-- build's tabs (`pob:Modules/Build.lua#"self.importTab:RefreshBuildPlannerSets()"`[:735]).
+local restorePG117
+local PG117 = {
+  pg = 'PG-117',
+  fingerprints = {
+    { file = 'Classes/ImportTab.lua',
+      func = 'function ImportTabClass:RefreshBuildPlannerSets()',
+      sha1 = '6175260840cecbb13a8b5052222c6f9ba9b9ca89' },
+    { file = 'Classes/DropDownControl.lua',
+      func = 'function DropDownClass:SetSel(newSel, noCallSelFunc)',
+      sha1 = '3f6fd97c92748156daf98f2f6bcd16df760d85a0' },
+    { file = 'Modules/Build.lua',
+      from = 'self.importTab = new("ImportTab"):ImportTab(self)',
+      to = 'self.skillsTab = new("SkillsTab"):SkillsTab(self)',
+      sha1 = 'a53a5d9923c2a3931ba847318b1b6d01285fb4dc' },
+  },
+  test = { file = 'tests/integration/pg117.test.ts',
+    case = "with the wrap reverted, a load after a load PoB raised on fails in PoB's import tab (if this fails, PoB no longer reads an empty build-planner list after a failed load: remove PG-117's entry from pob-api/API/Patches.lua)" },
+  apply = function()
+    restorePG117 = M.wrap('ImportTab', 'RefreshBuildPlannerSets', function(pob)
+      return function(self, ...)
+        local build = self.build
+        if build and build.treeTab and build.skillsTab and build.itemsTab and M.planner_set_list_empty(build) then
+          return
+        end
+        return pob(self, ...)
+      end
+    end)
+  end,
+  revert = function()
+    if restorePG117 then restorePG117() end
+    restorePG117 = nil
+  end,
+}
+
+M.PATCHES = { PG106, PG109, PG114, PG117 }
 
 local applied = {}
 
