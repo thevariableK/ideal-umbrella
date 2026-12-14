@@ -227,10 +227,13 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
 
   const configSetOf = (record: CompileRecord, id: string) => record.sets.find((s) => s.kind === 'config' && s.stages.includes(id))!.id;
 
-  /** The show gates ConfigTab builds its shownFuncs from (`if varData.<gate> then`, Classes/ConfigTab.lua). */
+  /**
+   * The show gates ConfigTab builds its shownFuncs from: every `varData.<if…>` field Classes/ConfigTab.lua reads, each a
+   * gate (`if varData.ifSkill then`, and since PoB 0.24 `local ifFlag = varData.ifPlayerFlag or varData.ifFlag`, U-6).
+   */
   const SHOW_GATES = [
     ...new Set(
-      [...fs.readFileSync(path.join(POB_SRC, 'Classes', 'ConfigTab.lua'), 'utf8').matchAll(/\bif varData\.(if[A-Za-z]+) then/g)].map((m) => m[1]),
+      [...fs.readFileSync(path.join(POB_SRC, 'Classes', 'ConfigTab.lua'), 'utf8').matchAll(/\bvarData\.(if[A-Z][A-Za-z]*)\b/g)].map((m) => m[1]),
     ),
   ];
 
@@ -239,7 +242,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
    * calculation): every option with a show gate whose ConfigTab control says it is shown.
    */
   async function shownConditional(): Promise<Set<string>> {
-    expect(SHOW_GATES).toEqual(expect.arrayContaining(['ifSkill', 'ifCond', 'ifFlag', 'ifOption']));
+    expect(SHOW_GATES).toEqual(expect.arrayContaining(['ifSkill', 'ifCond', 'ifFlag', 'ifOption', 'ifPlayerFlag', 'ifMinionFlag']));
     const vars = await query<string[]>('build', 'config_shown_conditional', { gates: SHOW_GATES });
     return new Set(vars);
   }

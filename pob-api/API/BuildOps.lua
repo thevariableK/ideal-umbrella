@@ -990,6 +990,16 @@ end
 -- checkbox back to PoB's default, its defaultState (what a new config set holds, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:1324]): on
 -- for a checkbox PoB defaults to on, cleared (off) for any other. Every other caller (set_config, the compile's
 -- check and writes) has an empty value on a checkbox refused, as before.
+--
+-- U-6 (the PoB2 pin v0.24.0's T-14): PoB 0.24 made the enemy's base resistances countAllowZero options
+-- (`pob:Modules/ConfigOptions.lua#"{ var = "enemyFireResist""`[:2171]) and gave a countAllowZero option the integer's number control,
+-- which takes a minus sign (`pob:Classes/ConfigTab.lua#"(varData.type == "integer" or varData.type == "countAllowZero") and "^%-%d""`[:315]).
+-- PoB still takes a negative base resistance, so the bridge does too, as while they were integer options. Every other
+-- countAllowZero option keeps the bridge's refusal of a negative value (their control took no minus sign before 0.24).
+local NEGATIVE_ALLOWED = {
+  enemyFireResist = true, enemyColdResist = true, enemyLightningResist = true, enemyChaosResist = true,
+}
+
 local function config_value(option, v, checkDefaults)
   local key, t = option.var, option.type
   if t == 'check' then
@@ -1015,7 +1025,7 @@ local function config_value(option, v, checkDefaults)
     if t ~= 'float' and n ~= math.floor(n) then
       return false, string.format("config option '%s' takes a whole number", key)
     end
-    if t ~= 'integer' and t ~= 'float' and n < 0 then
+    if t ~= 'integer' and t ~= 'float' and not NEGATIVE_ALLOWED[key] and n < 0 then
       return false, string.format("config option '%s' takes a number of 0 or more", key)
     end
     return true, n

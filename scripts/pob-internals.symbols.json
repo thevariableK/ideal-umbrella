@@ -211,17 +211,17 @@
         },
         {
           "var": "enemyFireResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "pob-api/API/Compile.lua"
         },
         {
           "var": "enemyColdResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "pob-api/API/Compile.lua"
         },
         {
           "var": "enemyLightningResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "pob-api/API/Compile.lua"
         },
         {
@@ -252,7 +252,7 @@
         },
         {
           "var": "enemyChaosResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "src/handlers/configHandlers.ts"
         },
         {
@@ -335,12 +335,15 @@
       }
     },
     "upvalues": {
-      "note": "Each debug.getupvalue read of the bridge: the function it reads, the upvalue's name and the types the bridge takes.",
+      "note": "Each debug.getupvalue read of the bridge: the function it reads, the upvalue's name, the types the bridge takes and, in `via`, the upvalues naming the wrappers the read follows down to the function holding it.",
       "reads": [
         {
           "id": "innerShown",
           "reader": "pob-api/API/Compile.lua",
-          "of": "each conditional config option's control.shown (build.configTab.varControls)",
+          "of": "each conditional config option's control.shown (build.configTab.varControls), which PoB 0.24 wraps once more for its collapsible sections",
+          "via": [
+            "eligibleShown"
+          ],
           "types": [
             "function",
             "boolean"

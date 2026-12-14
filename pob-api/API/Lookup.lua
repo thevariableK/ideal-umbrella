@@ -1600,10 +1600,12 @@ local function stripEscapes(text)
   return (tostring(text):gsub('%^x%x%x%x%x%x%x', ''):gsub('%^%d', ''))
 end
 
--- ConfigOptions' `if…` fields, in this order; any other `if…` field after them, by name.
+-- ConfigOptions' `if…` fields, in this order; any other `if…` field after them, by name. PoB 0.24's player and minion
+-- flags (ifPlayerFlag, ifMinionFlag, U-6) follow ifFlag, which ConfigTab reads ifPlayerFlag in place of.
 local CONDITION_KEYS = {
   'ifOption', 'ifCond', 'ifMinionCond', 'ifEnemyCond', 'ifMult', 'ifEnemyMult', 'ifStat', 'ifEnemyStat', 'ifFlag',
-  'ifMod', 'ifSkill', 'ifSkillType', 'ifSkillFlag', 'ifSkillData', 'ifGemFamily', 'ifTagType', 'ifNode',
+  'ifPlayerFlag', 'ifMinionFlag', 'ifMod', 'ifSkill', 'ifSkillType', 'ifSkillFlag', 'ifSkillData', 'ifGemFamily',
+  'ifTagType', 'ifNode',
 }
 
 local function conditionValues(key, v)

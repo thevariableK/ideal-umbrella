@@ -27,7 +27,8 @@
 --   runeFields        every entry of data.itemMods.Runes, and of the items tab's rune list, carries the fields
 --                     pob-api/API/Overlay.lua writes, of their types, and no field it doesn't write;
 --   upvalue.<id>      each debug.getupvalue read resolves to a value of a type the bridge takes (innerShown on a
---                     conditional config option's control.shown, pob-api/API/Compile.lua; runeModLines on
+--                     conditional config option's control.shown, through the wrappers the read's `via` names,
+--                     pob-api/API/Compile.lua; runeModLines on
 --                     ItemsTabClass.GetValidRunesForItem, pob-api/API/Overlay.lua);
 --   finishQuery       TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it, receives
 --                     (context, the query as a JSON string, nil or an error string), the JSON holding what Trade.lua
@@ -391,7 +392,25 @@ end
 -- Each debug.getupvalue read resolves to a value of a type the bridge takes.
 local upvalueReads = {}
 
--- Compile.lua's invalid_options: `innerShown` on each conditional option's control.shown.
+-- The named upvalue of `fn`, or of the function it wraps: each wrapper reached through an upvalue named in `via` (in
+-- the list's order, as Compile.lua's invalid_options follows SHOWN_WRAPPERS). Found, value.
+local function upvalue_via(fn, wanted, via)
+  for _ = 1, #via + 1 do
+    local ok, value = upvalue(fn, wanted)
+    if ok then return ok, value end
+    local wrapped = nil
+    for _, name in ipairs(via) do
+      local okWrap, inner = upvalue(fn, name)
+      if okWrap and type(inner) == 'function' then wrapped = inner break end
+    end
+    if wrapped == nil then return false, nil end
+    fn = wrapped
+  end
+  return false, nil
+end
+
+-- Compile.lua's invalid_options: `innerShown` on each conditional option's control.shown, through the wrappers the
+-- read names (`via`: PoB 0.24 keeps the shown it wraps for collapsible sections as eligibleShown, U-6).
 function upvalueReads.innerShown(read)
   local ct = build.configTab
   if type(ct) ~= 'table' or type(ct.varControls) ~= 'table' then return false, 'build.configTab.varControls is missing' end
@@ -408,7 +427,7 @@ function upvalueReads.innerShown(read)
     if gated and varData.var and not varData.hideIfInvalid and not seen[varData.var] and ct.varControls[varData.var] then
       seen[varData.var] = true
       conditional = conditional + 1
-      local ok, value = upvalue(ct.varControls[varData.var].shown, read.id)
+      local ok, value = upvalue_via(ct.varControls[varData.var].shown, read.id, type(read.via) == 'table' and read.via or {})
       if ok and type_in(value, read.types) then found = found + 1 else missing[#missing + 1] = varData.var end
     end
   end

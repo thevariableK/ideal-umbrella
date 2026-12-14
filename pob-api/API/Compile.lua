@@ -1267,9 +1267,12 @@ local function scalar(v)
 end
 
 -- The fields by which ConfigTab shows an option only for some builds (its shownFuncs,
--- `pob:Classes/ConfigTab.lua#"if varData.ifNode then"`[:392-692]): an option with any of them is conditional.
+-- `pob:Classes/ConfigTab.lua#"if varData.ifNode then"`[:392-702]): an option with any of them is conditional. PoB 0.24
+-- (U-6) added ifPlayerFlag, read in ifFlag's place (`pob:Classes/ConfigTab.lua#"local ifFlag = varData.ifPlayerFlag or varData.ifFlag"`[:592]),
+-- and ifMinionFlag (`pob:Classes/ConfigTab.lua#"if varData.ifMinionFlag then"`[:612]).
 local SHOW_GATES = { 'ifNode', 'ifOption', 'ifCond', 'ifMinionCond', 'ifEnemyCond', 'ifMult', 'ifEnemyMult', 'ifStat',
-  'ifEnemyStat', 'ifTagType', 'ifFlag', 'ifMod', 'ifSkill', 'ifSkillType', 'ifSkillFlag', 'ifSkillData', 'ifGemFamily' }
+  'ifEnemyStat', 'ifTagType', 'ifFlag', 'ifPlayerFlag', 'ifMinionFlag', 'ifMod', 'ifSkill', 'ifSkillType', 'ifSkillFlag',
+  'ifSkillData', 'ifGemFamily' }
 
 local function is_conditional(varData)
   for _, gate in ipairs(SHOW_GATES) do
@@ -2732,9 +2735,13 @@ end
 -- D-519 (amendment 16 §15's callout (a); WU-161): the inputs PoB itself marks invalid on a read stage's config set (with
 -- `fileConfig` only): a conditional option set away from its default whose show gate finds nothing in the build it comes
 -- from or applies to, the option PoB draws with a red border and whose tooltip says "This config option is conditional
--- with missing source and is invalid" (`pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:735-788]). PoB keeps the gate as `innerShown`, an upvalue of
--- the control's replaced `shown`, read here as PoB reads it there: `not shown and cur ~= nil and cur ~= def`. Without it
--- (a pin that renames it) nothing is reported.
+-- with missing source and is invalid" (`pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:735-838]). PoB keeps the gate as `innerShown`, an upvalue of
+-- the control's replaced `shown`, read here as PoB reads it there: `not shown and cur ~= nil and cur ~= def`. PoB 0.24
+-- (U-6) wraps that `shown` once more for its collapsible sections, keeping it as `eligibleShown`
+-- (`pob:Classes/ConfigTab.lua#"local eligibleShown = control.shown"`[:842-848]), so the read follows `eligibleShown` down to the
+-- function holding `innerShown`. Without either (a pin that renames one) nothing is reported.
+local SHOWN_WRAPPERS = { 'eligibleShown' }
+
 local function invalid_options(cs)
   local out = {}
   local ct = build.configTab
@@ -2742,11 +2749,19 @@ local function invalid_options(cs)
     local control = entry.conditional and ct.varControls and ct.varControls[var]
     local fn = control and control.shown
     local inner, found = nil, false
-    for i = 1, 60 do
-      if type(fn) ~= 'function' then break end
-      local name, value = debug.getupvalue(fn, i)
-      if name == nil then break end
-      if name == 'innerShown' then inner, found = value, true break end
+    for _ = 1, #SHOWN_WRAPPERS + 1 do
+      local wrapped = nil
+      for i = 1, 60 do
+        if type(fn) ~= 'function' then break end
+        local name, value = debug.getupvalue(fn, i)
+        if name == nil then break end
+        if name == 'innerShown' then inner, found = value, true break end
+        for _, wrapper in ipairs(SHOWN_WRAPPERS) do
+          if name == wrapper and type(value) == 'function' then wrapped = value end
+        end
+      end
+      if found or wrapped == nil then break end
+      fn = wrapped
     end
     if found then
       local ok, shown = true, inner

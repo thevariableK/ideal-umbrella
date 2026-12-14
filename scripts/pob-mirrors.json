@@ -75,7 +75,7 @@
           "file": "Classes/ConfigTab.lua",
           "from": "if varData.ifNode then",
           "to": "if varData.tooltipFunc then",
-          "sha1": "d63c0d90c1b17bd062792d1d9181792cd7488be7"
+          "sha1": "3d1975c1acbdaa328e1a21d1b196e2d0cfb69587"
         }
       ]
     },
@@ -94,7 +94,7 @@
           "file": "Classes/ConfigTab.lua",
           "from": "if varData.ifNode then",
           "to": "if varData.tooltipFunc then",
-          "sha1": "d63c0d90c1b17bd062792d1d9181792cd7488be7"
+          "sha1": "3d1975c1acbdaa328e1a21d1b196e2d0cfb69587"
         }
       ]
     },
@@ -390,7 +390,7 @@
     {
       "id": "upvalue-innerShown",
       "kind": "upvalue",
-      "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519)",
+      "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519); since PoB 0.24 reached through the wrapper ConfigTab adds for collapsible sections, which keeps that shown as 'eligibleShown' (U-6)",
       "ours": [
         {
           "file": "pob-api/API/Compile.lua",
@@ -403,6 +403,12 @@
           "from": "local innerShown = control.shown",
           "to": "return not shown and cur ~= nil and cur ~= def or shown",
           "sha1": "58424776da61579d21c0c994557f2f718bd4e11c"
+        },
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "local eligibleShown = control.shown",
+          "to": "t_insert(self.controls, control)",
+          "sha1": "3e12c6408a98b0037dd8c1f1ee97834778f571ad"
         }
       ]
     },
