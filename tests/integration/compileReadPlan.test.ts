@@ -116,13 +116,22 @@ function configSets(xml: string): Record<string, Record<string, string>> {
   }
   return out;
 }
-/** The quality of each Purity of Ice gem in a plan group (no `source`) of a compiled file. */
+/**
+ * A compiled file's plan groups, in order: each <Skill> PoB doesn't hold aside (`removed`), with no `source`, or with a
+ * label, as a plan's copy of a granted skill is PoB's granted group since v0.24.0 (U-9: it keeps the plan's label, while
+ * PoB's own granted groups have none).
+ */
+const planSkills = (xml: string): Array<{ attrs: string; body: string }> =>
+  [...xml.matchAll(/<Skill ([^>]*)>([\s\S]*?)<\/Skill>/g)]
+    .filter((m) => !/\bremoved="true"/.test(m[1]) && (!/\bsource=/.test(m[1]) || /\blabel="[^"]+"/.test(m[1])))
+    .map((m) => ({ attrs: m[1], body: m[2] }));
+/** The quality of each Purity of Ice gem in a plan group of a compiled file. */
 const purityQualities = (xml: string): string[] =>
-  [...xml.matchAll(/<Skill (?![^>]*source=)[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
-    [...g[1].matchAll(/<Gem [^>]*nameSpec="Purity of Ice"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
+  planSkills(xml).flatMap((g) =>
+    [...g.body.matchAll(/<Gem [^>]*nameSpec="Purity of Ice"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
   );
 /** Each plan group's enabled flag in a compiled file's skill sets, in order. */
-const groupsEnabled = (xml: string): boolean[] => [...xml.matchAll(/<Skill (?![^>]*source=)([^>]*)>/g)].map((m) => /enabled="true"/.test(m[1]));
+const groupsEnabled = (xml: string): boolean[] => planSkills(xml).map((g) => /enabled="true"/.test(g.attrs));
 
 engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D-519)', () => {
   let f: SessionFixture;

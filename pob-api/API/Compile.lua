@@ -1894,7 +1894,7 @@ end
 -- level, that skill's granted group, keeping its supports and settings and giving it the grant's `source`
 -- (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`). Such a group is still the plan's
 -- (plan_group): one build_skills made (PLAN_GROUP_MARK, in this process), or, as a saved file holds it, a passive's or
--- an item's granted group with more than its granted gem or with a label (plan_groups_first labels a bare one). PoB's
+-- an item's granted group with more than its granted gem or with a label (build_skills labels a bare copy). PoB's
 -- own groups are the bare ones it makes, Thorns and monster explosions.
 local PLAN_GROUP_MARK = '__idealUmbrellaPlanGroup'
 local function plan_group(group)
@@ -1904,6 +1904,20 @@ local function plan_group(group)
   return #(group.gemList or {}) > 1 or (type(group.label) == 'string' and group.label:match('%S') ~= nil)
 end
 M.plan_group = plan_group
+
+-- U-9: a plan group whose first gem is a skill an item or the tree grants (a copy PoB may make that skill's group, at
+-- this calculation or a later one, once the character's level gives the grant the copy's level) and that has no label
+-- gets its gem's name as its label, so a saved file still tells it from PoB's own bare groups (plan_group).
+local function copy_label(group)
+  if type(group.label) == 'string' and group.label:match('%S') then return group.label end
+  local first = list(group.gems)[1]
+  local gemData = first and BuildOps.resolve_gem(first.name)
+  local effect = type(gemData) == 'table' and gemData.grantedEffect
+  if type(effect) == 'table' and not effect.support and (effect.fromItem or effect.fromTree) then
+    return tostring(gemData.name or first.name)
+  end
+  return group.label
+end
 
 -- D-426 (§24.2), U-9: a plan group is socketed in no slot. PoB v0.24.0 ties a group to a weapon set by its own set1/set2
 -- (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), no longer by its slot, and moves the supports of a
@@ -1916,7 +1930,7 @@ local function build_skills(st, fresh)
   local beast = companion_id(st)
   for gi, group in ipairs(list(st.groups)) do
     local created = must('creating socket group ' .. gi, BuildOps.create_socket_group({
-      label = group.label, enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
+      label = copy_label(group), enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
       groupCount = group.groupCount,
     }))
     -- The active skill set's list (BuildOps.create_socket_group's `index`).
@@ -1975,18 +1989,12 @@ M.group_indices = group_indices
 -- (Build.lua's mainSocketGroup, saved once), so the saved file would show another stage's loadout with the wrong main
 -- skill. PoB finds its own groups by their `source`, wherever they are (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1866-2033]), so the list
 -- is reordered in place.
--- U-9: a plan group PoB made a granted skill's group with nothing but its granted gem and no label gets the gem's name as
--- its label, so the saved file still tells it from PoB's own groups (plan_group).
 local function plan_groups_first()
   local groups = build.skillsTab.socketGroupList
   if type(groups) ~= 'table' then return end
   local plan, own = {}, {}
   for _, group in ipairs(groups) do
     if plan_group(group) then
-      if group.source and #(group.gemList or {}) <= 1 and not (type(group.label) == 'string' and group.label:match('%S')) then
-        local gem = group.gemList and group.gemList[1]
-        group.label = tostring(gem and (gem.nameSpec or (gem.gemData and gem.gemData.name)) or '')
-      end
       plan[#plan + 1] = group
     else
       own[#own + 1] = group
