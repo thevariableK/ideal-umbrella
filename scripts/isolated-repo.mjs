@@ -250,7 +250,8 @@ function under(p, dir) {
   return a === b || a.startsWith(b + '/');
 }
 
-const PATH_RE = /(?:[A-Za-z]:[\\/]|(?<=^|[\s"'`=(:])\/[a-zA-Z]\/|(?<=^|[\s"'`=(])\/(?:tmp|mnt|home|Users|usr|etc)\/|(?<=^|[\s"'`=(])~[\\/]|\$HOME|%USERPROFILE%|\$env:USERPROFILE)[^\s"'`;|&<>)]*/g;
+// A drive path starts a word and has a path character after its separators (not `set:\` or a regex's `E:\\[`).
+const PATH_RE = /(?:(?<![A-Za-z0-9_])[A-Za-z]:[\\/]+(?=[A-Za-z0-9_.~$%-])|(?<=^|[\s"'`=(:])\/[a-zA-Z]\/|(?<=^|[\s"'`=(])\/(?:tmp|mnt|home|Users|usr|etc)\/|(?<=^|[\s"'`=(])~[\\/]|\$HOME|%USERPROFILE%|\$env:USERPROFILE)[^\s"'`;|&<>)]*/g;
 
 function strings(v, acc = []) {
   if (typeof v === 'string') acc.push(v);

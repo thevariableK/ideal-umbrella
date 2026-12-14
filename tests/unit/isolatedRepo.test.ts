@@ -133,10 +133,11 @@ describe('the tool-log check', () => {
       use('Bash', { command: 'ls docs' }),
       use('Bash', { command: 'cd /d/iso/v1 && git -C D:/work/repo log' }),
       use('Read', { file_path: 'T:/tmp/probe/out.json' }),
+      use('Bash', { command: "cd /d/iso/v1 && sed -i 's/set:\\\\/x/' a && node -e 'r.replace(/E:\\\\\\\\[^ ]/, 1)'" }),
       { message: { content: [{ type: 'text', text: 'D:/work/repo is not a tool call' }] } },
     ];
     const r = run(`return m.scanLog(${JSON.stringify(entries)}, 'D:/iso/v1', { tools: 'D:/tools', temp: 'T:/tmp' });`) as Record<string, unknown[]>;
-    expect(r.calls).toBe(7);
+    expect(r.calls).toBe(8);
     expect((r.outside as string[]).map((s) => s.split(' ')[0])).toEqual(['D:/work/repo/docs/upgrades/scoring-key.md', 'D:/work/repo']);
     expect(r.temp).toHaveLength(1);
     expect(r.noPath).toHaveLength(1);
