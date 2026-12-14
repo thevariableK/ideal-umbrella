@@ -235,7 +235,7 @@
     {
       "id": "variant-filter",
       "kind": "mirror",
-      "copies": "ItemClass:CheckModLineVariant, whether an item's selected variants have a mod line; the lookups' fallback reads variantList[item.variant] as it does",
+      "copies": "ItemClass:CheckModLineVariant, whether an item's selection has a mod line: its variant(s), and since PoB 0.24 its version, variant groups and base variant (with the helpers it calls, HasVariantGroups, HasIndependentVariants, UsesVersionedOrGroupedVariants); the lookups ask PoB's own and their fallback copies it",
       "ours": [
         {
           "file": "pob-api/API/Lookup.lua",
@@ -246,7 +246,22 @@
         {
           "file": "Classes/Item.lua",
           "func": "function ItemClass:CheckModLineVariant(modLine)",
-          "sha1": "05bc8dffbc184cac189f3d4d6443d515b4ea23b2"
+          "sha1": "3afd4d699258f8fcbf972ca6249935d7fe367fb3"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "func": "function ItemClass:HasVariantGroups()",
+          "sha1": "d4fd8ac6063928bc9e2342fdc7e5b3213802efad"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "func": "function ItemClass:HasIndependentVariants()",
+          "sha1": "5a2bd8bfb0da91a88ebe8195492d21d976fe2dbf"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "func": "function ItemClass:UsesVersionedOrGroupedVariants()",
+          "sha1": "2c059539c7a8e3e0a8c32d62807abbc60074e3e4"
         }
       ]
     },

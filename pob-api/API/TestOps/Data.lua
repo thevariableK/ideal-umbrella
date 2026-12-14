@@ -229,7 +229,8 @@ end
 
 -- unique_lines_matching {query} -> [{id, name, type, lines}]: every unique's mod lines (enchant, rune, implicit,
 -- explicit, class requirement) containing the (lower-case) query, each flattened to one line, by C-37's variant rule:
--- a line of the selected variant counts; another variant's line counts when one of its variants isn't a legacy
+-- a line of the selected variant counts (PoB 0.24's CheckModLineVariant: also its version and base); another variant's line
+-- counts when one of its variants isn't a legacy
 -- "Pre x.y" one. Uniques with no such line are left out.
 Q.unique_lines_matching = function(args)
   local q = args.query
@@ -243,9 +244,9 @@ Q.unique_lines_matching = function(args)
       for _, ml in ipairs(item[list] or {}) do
         local line = tostring(ml.line):gsub('%s*\n%s*', ' ')
         if line:lower():find(q, 1, true) then
-          local counts = (not ml.variantList) or item:CheckModLineVariant(ml)
+          local counts = item:CheckModLineVariant(ml) and true or false
           if not counts then
-            for index in pairs(ml.variantList) do
+            for index in pairs(ml.variantList or {}) do
               if not legacy(item.variantList and item.variantList[index]) then counts = true end
             end
           end

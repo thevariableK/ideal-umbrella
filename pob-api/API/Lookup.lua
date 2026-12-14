@@ -865,11 +865,36 @@ local function isLegacyVariant(name)
   return type(name) == 'string' and (name:find('^Pre %d') ~= nil or name:find('%(Pre %d') ~= nil)
 end
 
--- Whether the item's selected variants have the line (PoB's ItemClass:CheckModLineVariant).
+-- Whether the item's selection has the line: its variant(s), and since PoB 0.24 its version ("Pre 0.5.0", "Current"),
+-- its variant groups and its base variant (a unique's rune-forged bases), as PoB's ItemClass:CheckModLineVariant decides
+-- it (`pob:Classes/Item.lua#ItemClass:CheckModLineVariant`[:2323-2358]). PoB's own is asked when the item has it; the
+-- fallback copies it. A line with no variant list can still be another version's or another base's.
 local function lineIsSelected(item, modLine)
-  if not modLine.variantList then return true end
   if type(item.CheckModLineVariant) == 'function' then return item:CheckModLineVariant(modLine) and true or false end
-  return modLine.variantList[item.variant] ~= nil
+  local variants = modLine.variantList
+  local groups = type(item.variantGroups) == 'table' and next(item.variantGroups) ~= nil
+  if item.versionList ~= nil or groups then
+    if modLine.versionList and (not item.selectedVersion or not modLine.versionList[item.selectedVersion]) then return false end
+    if modLine.baseVariantList and (not item.selectedBase or not modLine.baseVariantList[item.selectedBase]) then return false end
+    if modLine.variantGroupList then
+      if not variants then return false end
+      for groupId in pairs(modLine.variantGroupList) do
+        local selected = item.variantGroupSelections and item.variantGroupSelections[groupId]
+        if selected and variants[selected] then return true end
+      end
+      return false
+    end
+    -- Independent variants: a version list and a variant list, no groups.
+    if item.versionList ~= nil and item.variantList ~= nil and not groups and variants then return variants[item.variant] and true or false end
+    return not variants
+  end
+  if item.baseList and modLine.baseVariantList and not modLine.baseVariantList[item.selectedBase] then return false end
+  if not variants then return true end
+  if variants[item.variant] then return true end
+  for _, suffix in ipairs({ '', '2', '3', '4', '5' }) do
+    if item['hasAltVariant' .. suffix] and variants[item['variantAlt' .. suffix]] then return true end
+  end
+  return false
 end
 M.lineIsSelected = lineIsSelected
 
@@ -972,7 +997,9 @@ local function uniqueModLines(item)
         local entry = { line = oneLine(modLine.line) }
         if not lineIsSelected(item, modLine) then
           local variants = {}
-          for index in pairs(modLine.variantList) do
+          -- A line left out by its version or its base alone (no variant list: another version's, or a rune-forged
+          -- base's implicit) is skipped, as a legacy variant's is.
+          for index in pairs(modLine.variantList or {}) do
             local name = type(item.variantList) == 'table' and item.variantList[index] or nil
             if not isLegacyVariant(name) and not (drop and drop.dropped[index]) then
               table.insert(variants, { index = drop and drop.newIndex[index] or index, name = name })
