@@ -8400,4 +8400,11 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   whose import code differed only in the order of a `<Spec>`'s nodes, written by PoB's `pairs` loops; `ada30b8` makes
   `pob-table-order` sort a spec's `pairs`-written lists (node ids as numbers, mastery effects as text), a node added or
   removed still showing, and the diff apply the reorder-only rule to the committed side too (unit-tested).
-  <!-- WU-179: corpus diff reading -->
+  Its second reading: 901 calls matched, 10 differed, none missing,
+  35 new. The ten: the unserved 3_26 tree refused by name (analyze_build/21, get_nearby_nodes/21 and /24,
+  find_path_to_node/8 and /9, compare_trees/4), the 0_4 plan compiled on 0_4 (compile_plan/21), the unserved plan
+  refused (compile_plan/22), "keep" offered on `tree-0_4.xml` (plan_from_build/4), and PG-116's figures alone
+  (compile_plan/8). The 35 new: the 34 calls on WU-177's `weapon-set-2.xml` and plan_from_build/6, the "keep" call.
+  Each is a listed change; the 0_5 graph change no corpus call reaches is the tree service's unit test's, at the
+  user's word. The re-capture (936 calls) then made the corpus M-31's, `corpusProject.test.ts`'s not-yet-captured list emptied
+  and the "keep" call listed; the diff after it is empty but for PG-116 (rc 0).

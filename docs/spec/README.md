@@ -3247,7 +3247,11 @@ used), HG-6 (the user's builds folder; it now covers the user's guides folder to
   setup:windows` then `pnpm run smoke`, both rc 0, "smoke: ok", 30 s; WL:8386–8387); on 2026-12-14 the user kept the 13
   trap-tool bases PoB never loads in the export (`c5be95e`, export schema 3) rather than add their loss to a17 §4's
   list, and took the tree service's unit test as showing the listed 0_5 graph change, which no corpus call reaches
-  (WL:8379–8385). The corpus diff against WU-170's capture, after `c5be95e` and `ada30b8`: <!-- WU-179: corpus diff reading -->
+  (WL:8379–8385). The corpus diff against WU-170's capture, after `c5be95e` and `ada30b8`: 901 calls matched, 10 differed, none
+  missing, 35 new, each a listed change: the unserved 3_26 tree refused by name (six calls on `tree-3_26.xml`), the 0_4
+  plan compiled on 0_4, the unserved plan refused, "keep" offered on `tree-0_4.xml`, and PG-116's figures alone
+  (compile_plan/8); the new are the 34 calls on WU-177's `weapon-set-2.xml` and plan_from_build/6's "keep". The
+  re-capture then made the corpus M-31's: 936 calls, its diff empty but for PG-116.
   Then the re-capture, M-31's gate on the merged tree and the signing onto `main` with the user (HG-8: locally, with
   no push, the user's choice of 2026-12-14) follow WU-179 in the work-log. Open findings, none fixed in M-31: §1.5.
 - **M-32, The shake-down, and the decision point** (amendment 17 Part II, D-538…D-541): the scoring key and the
