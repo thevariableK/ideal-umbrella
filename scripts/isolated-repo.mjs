@@ -238,7 +238,7 @@ export function cutWorklog(text) {
 // ---------------------------------------------------------------- check-log
 
 function norm(p) {
-  let s = p.replace(/\\/g, '/').replace(/\/+$/, '');
+  let s = p.replace(/[\\/]+/g, '/').replace(/\/+$/, '');
   const gb = /^\/([a-zA-Z])(\/|$)/.exec(s);
   if (gb) s = `${gb[1]}:/${s.slice(3)}`;
   return s.toLowerCase();
