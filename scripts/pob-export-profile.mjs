@@ -13,7 +13,8 @@
 //   the judge's (src/advice/judge.ts);
 // - config vars, in two groups: those the bridge writes (Compile.lua's and NodePower.lua's writes, and the options the
 //   TypeScript hands it: set_enemy_stats', the reference hits', the boss scenario's), and those named in fixtures,
-//   baselines and plans (every plan.json's config, data/config-baseline.json, data/monsters/monster-mods.md);
+//   baselines and plans (every plan.json's config, data/config-baseline.json, data/monsters/monster-mods.md), but the
+//   bridge's own names (`customMods`, BuildOps' CUSTOM_MODS: a config set's custom modifier blocks since PoB 0.24);
 // - base names: every plan's item texts, the league overlays' uniques, the socket table's named bases (v1.ts);
 // - gem names: every plan's gems.
 // The profile's vocabulary is each list's names that the export has, so a name PoB drops leaves it, and the diff of two
@@ -133,12 +134,20 @@ export function collectInventory(root = REPO) {
     for (const k of literalsIn(blockAfter(read(judge), /JUDGE_STAT_FIELDS\s*:[^=]*=\s*\[/))) add(inv.outputKeys, k, judge);
   }
 
+  // The bridge's own config names, which are no PoB config var (U-3 of the PoB2 pin v0.24.0): `customMods`, a config set's
+  // custom modifiers, PoB's text option until 0.24 and since then its custom modifier blocks, which BuildOps reads and
+  // writes under that name (its CUSTOM_MODS). A plan's `config.file.customMods`, or a version-1 plan's entry for it,
+  // names those blocks, so neither list takes it.
+  const own = new Set([...read('pob-api/API/BuildOps.lua').matchAll(/^local CUSTOM_MODS = '(\w+)'/gm)].map((m) => m[1]));
+  const addVar = (map, name, file) => {
+    if (!own.has(name)) add(map, name, file);
+  };
+
   // Config vars the bridge writes.
   {
     const bridge = inv.configVars.bridge;
     const compile = 'pob-api/API/Compile.lua';
     const c = read(compile);
-    for (const m of c.matchAll(/^local CUSTOM_MODS = '(\w+)'/gm)) add(bridge, m[1], compile);
     for (const k of literalsIn(blockAfter(c, /^local RESIST_OPTIONS = \{/m))) add(bridge, k, compile);
     for (const m of (blockAfter(c, /^local CONDITIONED = \{/m) ?? '').matchAll(/(\w+)\s*=/g)) add(bridge, m[1], compile);
     for (const m of c.matchAll(/with_config\('[^']*', \{([^}]*)\}/g)) for (const k of m[1].matchAll(/(\w+)\s*=/g)) add(bridge, k[1], compile);
@@ -177,8 +186,8 @@ export function collectInventory(root = REPO) {
       }
       for (const st of Array.isArray(plan?.stages) ? plan.stages : []) {
         const cfg = st?.config ?? {};
-        if (cfg.file && typeof cfg.file === 'object') for (const k of Object.keys(cfg.file)) add(inv.configVars.fixtures, k, rel);
-        for (const e of [...(Array.isArray(cfg.earned) ? cfg.earned : []), ...(Array.isArray(cfg.scenario) ? cfg.scenario : [])]) add(inv.configVars.fixtures, e?.option, rel);
+        if (cfg.file && typeof cfg.file === 'object') for (const k of Object.keys(cfg.file)) addVar(inv.configVars.fixtures, k, rel);
+        for (const e of [...(Array.isArray(cfg.earned) ? cfg.earned : []), ...(Array.isArray(cfg.scenario) ? cfg.scenario : [])]) addVar(inv.configVars.fixtures, e?.option, rel);
         const items = st?.items ?? {};
         for (const it of [...(Array.isArray(items.slots) ? items.slots : []), ...(Array.isArray(items.treeJewels) ? items.treeJewels : [])]) {
           if (typeof it?.text !== 'string') continue;

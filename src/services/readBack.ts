@@ -91,10 +91,58 @@ export interface PobSkillSet extends PobSet {
 }
 
 export interface PobConfigSet extends PobSet {
-  /** Input name → its value as written (`string`, `number` or `boolean`). */
+  /**
+   * Input name → its value as written (`string`, `number` or `boolean`). U-3: the set's custom modifiers are its
+   * `customMods` (`CUSTOM_MODS_INPUT`), the text `customModsText` makes of its blocks, absent for none.
+   */
   inputs: Map<string, string>;
-  /** D-517: input name → its value typed as its attribute names it (a `number` input a number, a `boolean` one true or false). */
+  /** D-517: input name → its value typed as its attribute names it (a `number` input a number, a `boolean` one true or false); `customMods` as in `inputs`. */
   typed: Map<string, string | number | boolean>;
+  /** U-3: the set's `<CustomModifierBlock>` elements (PoB 0.24), in the file's order. */
+  customModBlocks: CustomModBlock[];
+}
+
+/** The custom-modifiers input (PoB's `customMods` before 0.24, one modifier per line), compared line by line. */
+export const CUSTOM_MODS_INPUT = 'customMods';
+
+/** U-3: one custom modifier block of a config set, as PoB 0.24's load reads a `<CustomModifierBlock title enabled>text</CustomModifierBlock>`. */
+export interface CustomModBlock {
+  title: string;
+  /** PoB's rule: enabled when the attribute is absent or "true". */
+  enabled: boolean;
+  /** The element's text, without the white space at either end that PoB's XML reader drops. */
+  text: string;
+}
+
+/**
+ * U-3 (the PoB2 pin v0.24.0): a config set's custom modifiers as one text, as PoB 0.24 loads and applies them, or
+ * undefined for none. PoB keeps them in blocks and applies each enabled block's lines
+ * (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]); an older file's `customMods` input (`legacy`) fills
+ * the set's blocks when it has none or one empty block, and is dropped otherwise
+ * (`pob:Classes/ConfigTab.lua#"-- Migration check for legacy builds"`[:962-974]). The text is the enabled blocks' texts
+ * that hold any, in order, joined by a line break.
+ */
+export function customModsText(blocks: readonly CustomModBlock[], legacy: string | undefined): string | undefined {
+  if (legacy !== undefined && legacy !== '' && (blocks.length === 0 || (blocks.length === 1 && blocks[0].text === ''))) return legacy;
+  const texts = blocks.filter((b) => b.enabled && b.text !== '').map((b) => b.text);
+  return texts.length > 0 ? texts.join('\n') : undefined;
+}
+
+/**
+ * U-3: the `<CustomModifierBlock>` children of a config set's node, parsed with attributes unprefixed: an element with
+ * text and attributes is an object (its text `#text`), one with text alone a string.
+ */
+export function customModBlocksOf(value: unknown): CustomModBlock[] {
+  const list = Array.isArray(value) ? value : value === undefined ? [] : [value];
+  return list.map((b) => {
+    const node: Record<string, unknown> = typeof b === 'object' && b !== null ? (b as Record<string, unknown>) : { '#text': b };
+    const attr = (k: string): string | undefined => (node[k] === undefined ? undefined : String(node[k]));
+    return {
+      title: attr('title') || 'Default',
+      enabled: attr('enabled') === undefined || attr('enabled') === 'true',
+      text: String(node['#text'] ?? '').replace(/^\s+|\s+$/g, ''),
+    };
+  });
 }
 
 /** D-517: one `<ModRange>` of an item, PoB's second copy of a roll: the mod line it numbers and the roll. */
@@ -124,6 +172,7 @@ export interface PobFile {
 
 const ARRAYS = new Set([
   'Spec', 'Socket', 'AttributeOverride', 'Item', 'ItemSet', 'Slot', 'SkillSet', 'Skill', 'Gem', 'ConfigSet', 'Input', 'ModRange',
+  'CustomModifierBlock',
 ]);
 
 type Node = Record<string, unknown>;
@@ -261,14 +310,22 @@ export function parsePobXml(xml: string): PobFile {
     }
     return typed;
   };
-  let configSets: PobConfigSet[] = asNodes(configNode?.ConfigSet).map((set) => ({
-    id: str(set.id),
-    title: str(set.title) || 'Default',
-    inputs: inputsOf(set),
-    typed: typedOf(set),
-  }));
+  // U-3: the set's custom modifier blocks, and their text (customModsText) as its `customMods`, in place of a legacy input.
+  const configSetOf = (n: Node, id: string, title: string): PobConfigSet => {
+    const inputs = inputsOf(n);
+    const typed = typedOf(n);
+    const customModBlocks = customModBlocksOf(n.CustomModifierBlock);
+    const legacy = inputs.get(CUSTOM_MODS_INPUT);
+    const text = customModsText(customModBlocks, legacy);
+    for (const m of [inputs, typed] as Map<string, unknown>[]) {
+      if (text === undefined) m.delete(CUSTOM_MODS_INPUT);
+      else m.set(CUSTOM_MODS_INPUT, text);
+    }
+    return { id, title, inputs, typed, customModBlocks };
+  };
+  let configSets: PobConfigSet[] = asNodes(configNode?.ConfigSet).map((set) => configSetOf(set, str(set.id), str(set.title) || 'Default'));
   if (configSets.length === 0 && configNode !== undefined) {
-    configSets = [{ id: '1', title: 'Default', inputs: inputsOf(configNode), typed: typedOf(configNode) }];
+    configSets = [configSetOf(configNode, '1', 'Default')];
   }
 
   // D-517: what the file reader needs of the rest of the file.
@@ -500,9 +557,6 @@ function compareTree(base: PobFile, edited: PobFile, a: PobSpec, b: PobSpec, nam
   }
   return tree;
 }
-
-/** The custom-modifiers input (PoB's `customMods`, one modifier per line), compared line by line. */
-export const CUSTOM_MODS_INPUT = 'customMods';
 
 function compareConfig(a: PobConfigSet, b: PobConfigSet, names: ReadBackNames): ReadBackConfigChange[] {
   const out: ReadBackConfigChange[] = [];

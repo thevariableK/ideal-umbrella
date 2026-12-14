@@ -260,9 +260,12 @@ exportDescribe('the compatibility state (Appendix A.8)', () => {
   it("the config consumed against present, the custom lines, the specs and the slots; no figures", () => {
     const s = state.loadouts['Swap {2}'];
     expect(Object.keys(s).sort()).toEqual(['configConsumed', 'configPresent', 'customLines', 'groups', 'slots', 'specs', 'weaponSet']);
-    expect(s.configPresent).toEqual(expect.arrayContaining(['conditionEnemyPoisoned', 'customMods']));
-    expect(s.configConsumed).toEqual(expect.arrayContaining(['conditionEnemyPoisoned', 'customMods']));
+    expect(s.configPresent).toEqual(expect.arrayContaining(['conditionEnemyPoisoned']));
+    expect(s.configConsumed).toEqual(expect.arrayContaining(['conditionEnemyPoisoned']));
     expect(s.configConsumed.every((k: string) => s.configPresent.includes(k))).toBe(true);
+    // U-3: PoB 0.24's load moves the file's customMods input into a custom modifier block, so it is no input, and the
+    // lines still apply.
+    expect(s.configPresent).not.toContain('customMods');
     expect(s.customLines).toEqual(['+10 to Dexterity', '+5% to Fire Resistance']);
     expect(s.specs).toEqual([{ title: 'Main {1}', treeVersion: '0_5', nodeCount: 4 }, { title: 'Swap {2}', treeVersion: '0_5', nodeCount: 4 }]);
     expect(s.slots).toEqual({ 'Weapon 1': 'Withered Wand', 'Weapon 1 Swap': 'Crude Bow' });

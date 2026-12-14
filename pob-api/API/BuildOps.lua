@@ -869,6 +869,42 @@ end
 -- label without PoB's colour codes (C-37c); `varData` is PoB's own entry, for the lookup's config mode.
 local configOptionsCache
 
+-- U-3 (the PoB2 pin v0.24.0's T-03): a config set's custom modifiers. PoB 0.24 dropped its `customMods` text option: a
+-- config set holds its custom modifiers as blocks, `customModsList` = { {title, enabled, text}, … }, which
+-- ConfigTab:BuildModList applies, each enabled block's lines (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]),
+-- and which its load fills from a legacy `customMods` input, moved into a "Default" block
+-- (`pob:Classes/ConfigTab.lua#"-- Migration check for legacy builds"`[:962-974]). The bridge and the server keep the name
+-- `customMods` for a config set's custom modifiers as one text, an option of type text in config_options' list: read, the
+-- enabled blocks' texts, one after another (custom_mods_text); written, one enabled block titled "Default" that replaces
+-- the set's blocks (write_custom_mods).
+local CUSTOM_MODS = 'customMods'
+M.CUSTOM_MODS = CUSTOM_MODS
+
+-- A config set's custom modifiers as one text, or nil for none: each enabled block's text with text, in order, joined by
+-- a line break. With no such block, a legacy `customMods` input's text, which BuildModList still applies then
+-- (`pob:Classes/ConfigTab.lua#"-- Fallback for tests/headless"`[:1224]).
+function M.custom_mods_text(configSet)
+  if type(configSet) ~= 'table' then return nil end
+  local parts = {}
+  for _, block in ipairs(type(configSet.customModsList) == 'table' and configSet.customModsList or {}) do
+    if type(block) == 'table' and block.enabled ~= false and type(block.text) == 'string' and block.text ~= '' then
+      parts[#parts + 1] = block.text
+    end
+  end
+  if #parts > 0 then return table.concat(parts, '\n') end
+  local legacy = type(configSet.input) == 'table' and configSet.input[CUSTOM_MODS] or nil
+  if type(legacy) == 'string' and legacy ~= '' then return legacy end
+  return nil
+end
+
+-- Write `text` (nil or '' for none) as the config set's custom modifiers: one enabled block titled "Default", as PoB's
+-- new config set holds one (`pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet`[:1317]), in place of its blocks;
+-- a legacy input is dropped, as PoB's load drops it. The caller rebuilds the mod list.
+function M.write_custom_mods(configSet, text)
+  configSet.customModsList = { { title = 'Default', enabled = true, text = text or '' } }
+  if type(configSet.input) == 'table' then configSet.input[CUSTOM_MODS] = nil end
+end
+
 local function strip_colour_codes(text)
   return (tostring(text):gsub('%^x%x%x%x%x%x%x', ''):gsub('%^%d', ''))
 end
@@ -897,6 +933,13 @@ local function config_options()
       list[#list + 1] = option
       byVar[varData.var] = option
     end
+  end
+  -- U-3: the config set's custom modifiers, last, where PoB's list had its customMods option, unless PoB has one again.
+  if not byVar[CUSTOM_MODS] then
+    local varData = { var = CUSTOM_MODS, type = 'text', label = '' }
+    local option = { var = CUSTOM_MODS, type = 'text', section = 'Custom Modifiers', varData = varData, customBlocks = true }
+    list[#list + 1] = option
+    byVar[CUSTOM_MODS] = option
   end
   configOptionsCache = { list = list, byVar = byVar }
   return configOptionsCache
@@ -929,6 +972,7 @@ function M.get_config()
   local input, defaults, options = {}, {}, {}
   for _, option in ipairs(opts.list) do
     local v = configSet.input[option.var]
+    if option.customBlocks then v = M.custom_mods_text(configSet) end
     if is_scalar(v) then
       input[option.var] = v
     else
@@ -1009,7 +1053,7 @@ M.CHECK_DEFAULTS = CHECK_DEFAULTS
 -- Set config options and rebuild. params: { <config option key> = value, ... } (see config_value), and
 -- CHECK_DEFAULTS = true from load_config_preset only. Every key is checked before anything changes: an unknown
 -- key or a bad value changes nothing. Values go into the active config set's input, as PoB's config controls
--- write them, then ConfigTab's BuildModList recomputes the config mods (and the enemy level, from
+-- write them (`customMods` into its custom modifier blocks, write_custom_mods), then ConfigTab's BuildModList recomputes the config mods (and the enemy level, from
 -- input.enemyLevel).
 function M.set_config(params)
   local ct = build and build.configTab
@@ -1041,7 +1085,13 @@ function M.set_config(params)
     if not ok then return nil, value end
     values[k] = { value = value }
   end
-  for _, k in ipairs(keys) do configSet.input[k] = values[k].value end
+  for _, k in ipairs(keys) do
+    if opts.byVar[k].customBlocks then
+      M.write_custom_mods(configSet, values[k].value)
+    else
+      configSet.input[k] = values[k].value
+    end
+  end
   ct:BuildModList()
   M.get_main_output()
   return true

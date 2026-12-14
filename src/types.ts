@@ -110,6 +110,8 @@ export interface ConfigSet {
   title?: string;
   Input?: ConfigInput | ConfigInput[];
   Placeholder?: ConfigInput | ConfigInput[];
+  /** U-3: PoB 0.24's custom modifier blocks, `<CustomModifierBlock title enabled>text</CustomModifierBlock>`. */
+  CustomModifierBlock?: unknown;
 }
 
 export interface ParsedConfiguration {

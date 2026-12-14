@@ -66,12 +66,17 @@ function canonicalLine(line: string): string {
   return `<${m[1]} ${attrs.join(' ')}/>`;
 }
 
-/** A saved file's config sets: each set's lines, attributes in name order, sorted, by the set's title. */
+/**
+ * A saved file's config sets: each set's lines, attributes in name order, sorted, by the set's title. An empty custom
+ * modifier block is left out: PoB 0.24 saves one in every set that holds no custom modifier (U-3), where the recorded
+ * sets, saved before 0.24, have nothing.
+ */
 function configSets(xml: string): Record<string, string[]> {
   const sets: Record<string, string[]> = {};
   for (const m of xml.matchAll(/<ConfigSet\b([^>]*)>([\s\S]*?)<\/ConfigSet>/g)) {
     const title = /\btitle="([^"]*)"/.exec(m[1])![1];
-    sets[title] = m[2].split('\n').map((l) => l.trim()).filter((l) => l !== '').map(canonicalLine).sort();
+    const body = m[2].replace(/<CustomModifierBlock\b[^>]*>\s*<\/CustomModifierBlock>/g, '');
+    sets[title] = body.split('\n').map((l) => l.trim()).filter((l) => l !== '').map(canonicalLine).sort();
   }
   return sets;
 }

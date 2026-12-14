@@ -329,9 +329,13 @@ describe('the shape checks (AC-W168)', () => {
     const inv = mjs<{ outputKeys: Record<string, string[]>; configVars: { bridge: Record<string, string[]>; fixtures: Record<string, string[]> } }>(
       `${imp(PROFILE_MJS, 'collectInventory, inventoryJson')} process.stdout.write(JSON.stringify(inventoryJson(collectInventory())));`,
     );
-    for (const v of ['customMods', 'enemyIsBoss', 'enemyFireResist', 'conditionBeenHitRecently', 'EHPUnluckyWorstOf', 'enemyPhysicalDamage', 'enemyLevel']) {
+    for (const v of ['enemyIsBoss', 'enemyFireResist', 'conditionBeenHitRecently', 'EHPUnluckyWorstOf', 'enemyPhysicalDamage', 'enemyLevel']) {
       expect(Object.keys(inv.configVars.bridge)).toContain(v);
     }
+    // U-3 (PoB 0.24): `customMods` is the bridge's own name for a config set's custom modifier blocks, no PoB config
+    // var, so neither list takes it, though the bridge writes it and read plans' `config.file` names it.
+    expect(Object.keys(inv.configVars.bridge)).not.toContain('customMods');
+    expect(Object.keys(inv.configVars.fixtures)).not.toContain('customMods');
     expect(inv.configVars.bridge.enemyIsBoss).toEqual(expect.arrayContaining(['pob-api/API/Compile.lua', 'pob-api/API/NodePower.lua']));
     expect(inv.configVars.fixtures['questAct 1ClearfellBeira']).toEqual(expect.arrayContaining(['data/config-baseline.json']));
     expect(inv.outputKeys.Life).toEqual(['pob-api/API/BuildOps.lua']);

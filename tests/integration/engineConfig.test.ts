@@ -103,10 +103,12 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
       const notScalar = [...lines].filter(([, v]) => !SCALAR_VALUE.test(v));
       expect(notScalar).toEqual([]);
 
-      // The keys are exactly PoB2's own config options (Modules/ConfigOptions, as ConfigTab loads them).
+      // The keys are exactly PoB2's own config options (Modules/ConfigOptions, as ConfigTab loads them), and customMods:
+      // PoB 0.24 keeps custom modifiers in a config set's blocks, not an option, and the bridge lists them as before (U-3).
       const pobKeys = await query<string[]>('build', 'config_option_vars');
       expect(pobKeys.length).toBeGreaterThan(400);
-      expect([...lines.keys()].sort()).toEqual([...pobKeys].sort());
+      expect(pobKeys).not.toContain('customMods');
+      expect([...lines.keys()].sort()).toEqual([...pobKeys, 'customMods'].sort());
 
       // Each option the build sets shows PoB's own value; the others are marked (default).
       const input = await engineInput();

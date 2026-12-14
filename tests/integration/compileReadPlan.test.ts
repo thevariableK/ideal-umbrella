@@ -96,7 +96,8 @@ const unescape = (v: string): string => v.replace(/&apos;/g, "'").replace(/&quot
 
 /**
  * Each config set's inputs in a compiled file, by its title: name → the value attribute's text. PoB's save orders an
- * element's attributes differently from process to process, so they are read by name.
+ * element's attributes differently from process to process, so they are read by name. PoB 0.24 keeps custom modifiers
+ * in a set's `<CustomModifierBlock>`s, not an input (U-3): their enabled blocks' text reads as `customMods`.
  */
 function configSets(xml: string): Record<string, Record<string, string>> {
   const out: Record<string, Record<string, string>> = {};
@@ -107,6 +108,11 @@ function configSets(xml: string): Record<string, Record<string, string>> {
       const attrs = Object.fromEntries([...input[1].matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], unescape(m[2])]));
       out[title][attrs.name] = attrs.string ?? attrs.number ?? attrs.boolean;
     }
+    const custom = [...set[2].matchAll(/<CustomModifierBlock\b([^>]*)>([\s\S]*?)<\/CustomModifierBlock>/g)]
+      .filter((b) => !/\benabled="false"/.test(b[1]))
+      .map((b) => unescape(b[2].trim()))
+      .filter((t) => t !== '');
+    if (custom.length > 0) out[title].customMods = custom.join('\n');
   }
   return out;
 }

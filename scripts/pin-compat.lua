@@ -67,17 +67,19 @@ local READS = {
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:LoadSkill(node, skillSetId)',
       sha1 = 'f5ea87f1e3f2b9658ba272f5cb48cc63c678fd63' },
-    -- The config: its inputs, the modifiers built from them, the calculation's read of them, the custom lines.
+    -- The config: its inputs, the modifiers built from them (since PoB 0.24 the custom lines too, from the set's
+    -- blocks, each mod's source `Custom:<block title>`), the calculation's read of them, and the load's move of a
+    -- legacy customMods input into a block, which takes it out of the inputs (U-3).
     { file = 'Classes/ConfigTab.lua',
       func = 'function ConfigTabClass:BuildModList()',
-      sha1 = 'b512049fcd3b610812392fd3fd8934b263f84d3d' },
+      sha1 = '2037fbbabd157626e0942c7e4add065a10975585' },
     { file = 'Modules/CalcSetup.lua',
       line = 'env.configInput = build.configTab.input',
       sha1 = '33a697a6c63f509e77f0cdfcc1f45b94e367ef32' },
-    { file = 'Modules/ConfigOptions.lua',
-      from = '{ var = "customMods", type = "text"',
-      to = 'inactiveText = function(val)',
-      sha1 = 'c279efeeb1a1016548ab9ca14d2cc1c2dd4b57af' },
+    { file = 'Classes/ConfigTab.lua',
+      from = '-- Migration check for legacy builds',
+      to = 'self:SetActiveConfigSet(tonumber(xml.attrib.activeConfigSet) or 1)',
+      sha1 = 'b8fbfce58277749ddad4db8e1dbe153379fdf99f' },
     -- The specs and the slots.
     { file = 'Classes/PassiveSpec.lua',
       func = 'function PassiveSpecClass:Load(xml, dbFileName)',

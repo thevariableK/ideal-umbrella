@@ -158,7 +158,7 @@ export function isTemporaryStage(id: string): boolean {
 const LEDGER_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PRICE_ID_RE = /^[A-Za-z0-9_-]+$/;
 const ENEMY_IS_BOSS = 'enemyIsBoss';
-/** PoB's text option the compiler writes `config.customMods` into, one line per entry (D-293). */
+/** The name of a config set's custom modifiers the compiler writes `config.customMods` into, one line per entry (D-293): PoB's text option until 0.24, since then the set's one custom modifier block, which the bridge takes under this name (U-3). */
 export const CUSTOM_MODS_OPTION = 'customMods';
 
 const text = (field: string) => z.string().min(1, { message: `${field} must not be empty` });

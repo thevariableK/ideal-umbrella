@@ -192,13 +192,28 @@ Q.set_titles = function(args)
 end
 
 -- config_set_input {set?} -> {<option> = value}: config set `set`'s input (default the active set's), its string,
--- number and boolean values
+-- number and boolean values, and its custom modifier text as `customMods` (U-3: its enabled blocks,
+-- BuildOps.custom_mods_text)
 Q.config_set_input = function(args)
   local ct = build.configTab
   local out = {}
-  for k, v in pairs(ct.configSets[args.set or ct.activeConfigSetId].input) do
+  local set = ct.configSets[args.set or ct.activeConfigSetId]
+  for k, v in pairs(set.input) do
     local t = type(v)
     if t == 'string' or t == 'number' or t == 'boolean' then out[k] = v end
+  end
+  local B = require('API.BuildOps')
+  out[B.CUSTOM_MODS] = B.custom_mods_text(set)
+  return out
+end
+
+-- custom_mod_blocks {set?} -> [{title, enabled, text}]: config set `set`'s custom modifier blocks (default the active
+-- set's), as PoB holds them (U-3)
+Q.custom_mod_blocks = function(args)
+  local ct = build.configTab
+  local out = {}
+  for _, block in ipairs(ct.configSets[args.set or ct.activeConfigSetId].customModsList or {}) do
+    out[#out + 1] = { title = block.title, enabled = block.enabled ~= false, text = block.text }
   end
   return out
 end
@@ -305,11 +320,13 @@ Q.enemy_level = function(args)
   return { input = build.configTab.input.enemyLevel, level = build.configTab.enemyLevel }
 end
 
--- custom_mod_names {} -> [name]: the names of the config's mods from its custom modifiers (source Custom), sorted
+-- custom_mod_names {} -> [name]: the names of the config's mods from its custom modifiers (source Custom, or since PoB
+-- 0.24 `Custom:<block title>`), sorted
 Q.custom_mod_names = function(args)
   local out = {}
   for _, mod in ipairs(build.configTab.modList) do
-    if mod.source == 'Custom' then out[#out + 1] = mod.name end
+    local source = tostring(mod.source)
+    if source == 'Custom' or source:sub(1, 7) == 'Custom:' then out[#out + 1] = mod.name end
   end
   table.sort(out)
   return out

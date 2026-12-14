@@ -3,6 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 import type { PoBBuild, ParsedConfiguration, ConfigInput, ConfigSet, Flask, FlaskAnalysis, Jewel, JewelAnalysis } from "../types.js";
 import { canonicalBuildPath } from "../utils/pathSanitizer.js";
+import { CUSTOM_MODS_INPUT, customModBlocksOf, customModsText } from "./readBack.js";
 
 /** The build-parse cache holds at most this many builds, least recently used out first (D-58). */
 const CACHE_MAX_SIZE = 20;
@@ -356,8 +357,13 @@ export class BuildService {
       }
     }
 
-    // Parse custom mods
-    const customMods = this.getStringInput(allInputs, 'customMods');
+    // Parse custom mods (U-3): PoB 0.24's enabled custom modifier blocks, or an older file's customMods input.
+    const legacyCustomMods = inputs.find((i) => i.name === CUSTOM_MODS_INPUT);
+    const customMods =
+      customModsText(
+        customModBlocksOf(activeConfigSet.CustomModifierBlock),
+        legacyCustomMods?.string === undefined ? undefined : String(legacyCustomMods.string),
+      ) ?? '';
 
     // Parse enemy settings
     const enemySettings: ParsedConfiguration['enemySettings'] = {
@@ -419,10 +425,6 @@ export class BuildService {
 
   private getBooleanInput(inputs: Map<string, ConfigInput>, name: string): boolean {
     return this.parseBoolean(inputs.get(name)?.boolean);
-  }
-
-  private getStringInput(inputs: Map<string, ConfigInput>, name: string): string {
-    return inputs.get(name)?.string || '';
   }
 
   private getNumberInput(inputs: Map<string, ConfigInput>, name: string): number | undefined {

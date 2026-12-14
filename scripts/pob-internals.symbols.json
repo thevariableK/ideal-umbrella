@@ -201,13 +201,8 @@
       ]
     },
     "configOptions": {
-      "note": "Every config option the bridge writes by name, with the file that writes it: each must be one of Modules/ConfigOptions' vars, of its type; a list option must offer the value written.",
+      "note": "Every config option the bridge writes by name, with the file that writes it: each must be one of Modules/ConfigOptions' vars, of its type; a list option must offer the value written. Not customMods: since PoB 0.24 the bridge writes a config set's custom modifiers into its blocks (customModsList), registered in scripts/pob-mirrors.json's custom-mod-lines (U-3).",
       "options": [
-        {
-          "var": "customMods",
-          "type": "text",
-          "writer": "pob-api/API/Compile.lua"
-        },
         {
           "var": "enemyIsBoss",
           "type": "list",

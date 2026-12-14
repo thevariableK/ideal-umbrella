@@ -134,8 +134,8 @@ Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6
     - As built, the compiler creates every group with Full DPS off and sets no `groupCount` (D-306,
       `pob-api/API/Compile.lua:632`). The named source's groups go in Full DPS with
       their Count in every compile (WU-55, D-337; built).
-  - **Custom modifiers.** `customMods` is a `text` config option (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279]). Each line
-    PoB parses whole is added as a `Custom` modifier; a line it can't parse whole is skipped.
+  - **Custom modifiers.** `customMods` was a `text` config option until PoB 0.24; since then a config set holds custom modifier blocks, which the bridge writes as one block titled "Default" and reads as one text under the name `customMods` (U-3 of the v0.24.0 pin upgrade; `pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]). Each line of an enabled block
+    PoB parses whole is added as a `Custom:<block title>` modifier; a line it can't parse whole is skipped.
   - **For amendment 4** (the issues report, `../studies/2026-10-11-run-a-issues.md`; built since, M-15):
     - **Anoints.** An anoint is the amulet line `Allocates <notable>`, which PoB grants with no path or point
       (`pob:Modules/CalcSetup.lua#addGrantedPassiveNode`[:19-22], `pob:Modules/CalcSetup.lua#"-- Add granted passives"`[:1766-1775]); 875 notables have a three-emotion recipe. It compiles today, but no

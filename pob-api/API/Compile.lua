@@ -26,8 +26,8 @@
 --     WU-137) a unique or a subtyped jewel in an ascendancy jewel socket, which PoB refuses there (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2654-2659]);
 --     an unknown config option or a bad value (BuildOps' own config check); a main group or main active
 --     skill outside the stage's groups or their active skills; a custom modifier line (`customMods[]`,
---     D-293) PoB can't parse whole, which PoB's customMods option would skip without a word
---     (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279-2297]).
+--     D-293) PoB can't parse whole, which PoB's custom modifier block would skip without a word
+--     (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]).
 --     It also reports (WU-42), for V2: `producers`, whether each `{kind, name}` producer the plan's earned
 --     config names exists in the game data (by kind: an item base or unique; a gem, as C-37's lookup finds
 --     it; a passive or ascendancy node; an active skill; a flask or charm base or unique), names compared
@@ -113,8 +113,8 @@
 --     so PoB calculates it one level higher), each group with the includeInFullDPS and groupCount it is given
 --     (the compiler puts only the named source's group in Full DPS, D-293, D-337, and gives every group with a plan
 --     count that Count, D-493); every listed config option, then the custom modifier lines, joined by newlines into
---     PoB's customMods text option (D-293; D-469, schema 9: each after its `customModReasons` entry's comment line
---     `# <reason>`, which PoB skips). A pinned weapon (D-464, schema 9): an item with `sameAs` puts the item its
+--     the config set's one custom modifier block, "Default" (D-293, U-3: BuildOps.write_custom_mods; D-469, schema 9:
+--     each after its `customModReasons` entry's comment line `# <reason>`, which PoB skips). A pinned weapon (D-464, schema 9): an item with `sameAs` puts the item its
 --     set-1 slot got in the Swap slot too (pin), so the item set holds one item in both weapon sets.
 --     Then each group's minion skill (WU-78, D-377: select_minion_skills,
 --     by name against the minion's live list, each group the main group for its call, so a disabled one is built
@@ -201,7 +201,8 @@
 --     `items` is what the stage's item set holds in each of `itemSlots` after the measurement, and
 --     `addedItems` what this stage equipped when it created the set, so the compiler can tell an item PoB
 --     unequipped from the plan's. `configInputs` are the stored values of the stage's listed options (and
---     of customMods when the stage writes custom modifiers, so the saved file is checked for them too), and
+--     of customMods, the config set's custom modifier text (BuildOps.custom_mods_text), when the stage writes custom
+--     modifiers, so the saved file is checked for them too), and
 --     `configSurvivesDrop` says, per option, whether a reload gives it the same value when PoB's save
 --     leaves it out (D-248: the new set's default is that value, or no default or placeholder replaces it).
 --     Weapon-fit flags (WU-41 review): whether an off-hand fits (a Focus with a Staff, a second weapon with
@@ -224,7 +225,8 @@
 --     A failure names the stage; the build holds what was built until then.
 --     A read plan (WU-161; amendment 16 §13 to §15, D-517 to D-519): an item or tree jewel with `owned` keeps its text's
 --     quality (add_item_text's keepQuality); `fileConfig` (the plan's `config.file`) goes into the config set as PoB's
---     load puts it (write_file_config), and the plan's own custom lines follow its customMods text; a group with
+--     load puts it (write_file_config), and the plan's own custom lines follow its custom modifier text (its
+--     `customMods`) in the set's one block; a group with
 --     `switched` (written disabled) carries Patches.SWITCHED, so PG-106's recount counts its slot (mark_switched); with
 --     `referenceHits` (option -> value, a rung's hits the stage doesn't write) the reply's `toughness {outputs, immune}`
 --     is the stage measured at those hits (measure_toughness), which the conditioned read sets too; with `switches`
@@ -918,23 +920,24 @@ end
 -- so the stage build checks them.
 local OFF_HAND = { ['Weapon 2'] = true, ['Weapon 2 Swap'] = true }
 
--- A custom modifier line as PoB's customMods option parses it (D-293): stripped of colour codes and of spaces and '?'
--- at either end, then modLib.parseMod (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279-2285]). Returns its mods and any unparsed rest.
+-- A custom modifier line as PoB's custom modifier block parses it (D-293; U-3, PoB 0.24's blocks): stripped of colour
+-- codes and of white space at either end, then modLib.parseMod
+-- (`pob:Classes/ConfigTab.lua#"for line in block.text:gmatch("`[:1207-1210]). Returns its mods and any unparsed rest.
 local function parse_custom_line(line)
   if type(modLib) ~= 'table' or type(modLib.parseMod) ~= 'function' then fail("PoB's modifier parser is not available") end
-  local stripped = StripEscapes(tostring(line)):gsub('^[%s?]+', ''):gsub('[%s?]+$', '')
+  local stripped = StripEscapes(tostring(line)):match('^%s*(.-)%s*$')
   return modLib.parseMod(stripped)
 end
 
--- Whether PoB's customMods option adds `line` as modifiers (D-293): its apply keeps a line only when modLib.parseMod
--- parses all of it.
+-- Whether PoB's custom modifier block adds `line` as modifiers (D-293): BuildModList keeps a line only when
+-- modLib.parseMod parses all of it.
 local function parses_whole(line)
   local mods, extra = parse_custom_line(line)
   return mods ~= nil and not extra
 end
 
 -- D-469 (amendment 13 §10): the comment line written before a schema-9 custom modifier line, from its reason, or nil
--- for none. PoB adds a line only when it parses whole (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279-2297]), so this one reads as a
+-- for none. PoB adds a line only when it parses whole (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]), so this one reads as a
 -- comment unless parses_whole says otherwise, which check_stage refuses.
 local function comment_line(reason)
   if reason == nil or tostring(reason) == '' then return nil end
@@ -942,7 +945,7 @@ local function comment_line(reason)
 end
 
 -- D-451 (amendment 12 §6): each custom modifier line the stage writes (`st.customMods`, in order), with the names of
--- the modifiers PoB's parser makes of it as its customMods option does (parse_custom_line), each once in parse order,
+-- the modifiers PoB's parser makes of it as its custom modifier block does (parse_custom_line), each once in parse order,
 -- for V1's `custom-defence`: {text, modNames[]}.
 local function custom_mod_names(st)
   local out = {}
@@ -2023,10 +2026,12 @@ local function select_main(st)
   end
 end
 
--- PoB's text option that holds custom modifiers, one per line (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279]).
-local CUSTOM_MODS = 'customMods'
+-- The name the bridge gives a config set's custom modifiers, one per line (BuildOps.CUSTOM_MODS, U-3): PoB 0.24 keeps
+-- them in the set's custom modifier blocks, not in an option, and BuildOps' config check, set_config and get_config take
+-- them under this name, written as one block titled "Default".
+local CUSTOM_MODS = BuildOps.CUSTOM_MODS
 
--- The stage's custom modifier lines as PoB's customMods text: one line per entry, in order; nil for none. D-469
+-- The stage's custom modifier lines as one custom modifier text: one line per entry, in order; nil for none. D-469
 -- (schema 9): each line follows its reason's comment line (`st.customModReasons`, comment_line), which PoB skips.
 local function custom_mods_text(st)
   local lines = {}
@@ -2044,19 +2049,22 @@ end
 -- `config.file`, input name -> value): each input goes into the config set as PoB's own load puts it (ConfigTab:Load,
 -- `pob:Classes/ConfigTab.lua#setInputAndPlaceholder`[:883-903]), as typed and unchecked, after the listed options (which leave out every input the
 -- file sets, so none overrides one); an input the pin's PoB doesn't know is kept, as PoB keeps it, and does nothing.
+-- The file's custom modifiers (its `customMods`, U-3) are no input: build_config writes them into the set's block.
 local function write_file_config(st)
   local fileConfig = type(st.fileConfig) == 'table' and st.fileConfig or nil
   if fileConfig == nil or next(fileConfig) == nil then return end
   local ct = build.configTab
   local cs = ct.configSets[ct.activeConfigSetId]
   if not cs then fail('writing the file\'s configuration needs the stage\'s config set') end
-  for name, value in pairs(fileConfig) do cs.input[tostring(name)] = value end
+  for name, value in pairs(fileConfig) do
+    if tostring(name) ~= CUSTOM_MODS then cs.input[tostring(name)] = value end
+  end
   ct:BuildModList()
 end
 
 -- A new config set gets the listed options, then the custom modifier lines (D-293) in a write of their own. D-519: a
 -- read plan's file inputs after the listed options (write_file_config); the plan's own custom lines, if any, follow the
--- file's custom modifiers in PoB's customMods text, so neither replaces the other.
+-- file's custom modifiers in the set's one custom modifier block, so neither replaces the other.
 local function build_config(st)
   local id, fresh = stage_set('config', st.configSet, st.first)
   if fresh and type(st.config) == 'table' and next(st.config) ~= nil then
@@ -2064,9 +2072,10 @@ local function build_config(st)
   end
   if fresh then write_file_config(st) end
   local custom = custom_mods_text(st)
+  local own = type(st.fileConfig) == 'table' and st.fileConfig[CUSTOM_MODS] or nil
+  if type(own) ~= 'string' or not own:match('%S') then own = nil end
+  if own and custom then custom = own .. '\n' .. custom else custom = custom or own end
   if fresh and custom ~= nil then
-    local own = type(st.fileConfig) == 'table' and st.fileConfig[CUSTOM_MODS] or nil
-    if type(own) == 'string' and own:match('%S') then custom = own .. '\n' .. custom end
     must('writing the custom modifiers', BuildOps.set_config({ [CUSTOM_MODS] = custom }))
   end
   return id
@@ -2802,6 +2811,9 @@ local function stage_checks(st, output, configSetId, defer)
     end
   end
   table.sort(shownOptions)
+  -- U-3: the set's custom modifiers among its inputs, as when PoB kept them in its customMods input.
+  local configInput = scalars(cs and cs.input)
+  configInput[CUSTOM_MODS] = BuildOps.custom_mods_text(cs)
   return {
     counts = { used = used, ascendancy = ascUsed, secondaryAscendancy = secondaryAscUsed, sockets = sockets,
       weaponSet1 = ws1, weaponSet2 = ws2 },
@@ -2814,7 +2826,7 @@ local function stage_checks(st, output, configSetId, defer)
     warnings = warnings.lines or {},
     nodeNames = nodeNames,
     activeSkills = activeSkills,
-    config = { input = scalars(cs and cs.input), placeholder = scalars(cs and cs.placeholder) },
+    config = { input = configInput, placeholder = scalars(cs and cs.placeholder) },
     shownOptions = shownOptions,
     -- D-519: on a read stage, the inputs PoB marks invalid (invalid_options).
     invalidOptions = type(st.fileConfig) == 'table' and invalid_options(cs) or nil,
@@ -3315,10 +3327,12 @@ function M.compile_stage(st)
     for option in pairs(type(st.config) == 'table' and st.config or {}) do stored[#stored + 1] = option end
     -- D-519: a read plan's file inputs, so the saved file keeps each as the file set it.
     for option in pairs(type(st.fileConfig) == 'table' and st.fileConfig or {}) do stored[#stored + 1] = tostring(option) end
-    -- The custom modifiers' option too (D-293), so the saved file is checked for it like a listed option.
+    -- The custom modifiers too (D-293), so the saved file is checked for them like a listed option: the set's text
+    -- (U-3: its enabled blocks, BuildOps.custom_mods_text).
     if custom_mods_text(st) ~= nil then stored[#stored + 1] = CUSTOM_MODS end
     for _, option in ipairs(stored) do
       local v = cs and cs.input[option]
+      if option == CUSTOM_MODS then v = BuildOps.custom_mods_text(cs) end
       if type(v) == 'boolean' or type(v) == 'string' or finite(v) then
         configInputs[option] = v
         configSurvivesDrop[option] = survives_drop(cs, option, v)

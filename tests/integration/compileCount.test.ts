@@ -10,7 +10,7 @@
  * - AC-P53: a group with count n records its hit figure × n and a stacking damage-over-time figure × n; a
  *   non-stacking one stays as measured; the raw figures stay as they were.
  * - AC-P54: each custom modifier reaches PoB's customMods option, one line per entry, after the stage's
- *   config options.
+ *   config options. Since PoB 0.24 (U-3) that is the config set's one custom modifier block, "Default", enabled.
  * - AC-P55: every figure of a stage measured with a custom modifier present is marked, defences included, and
  *   so is a ledger value reading it; a stage without one has no mark. A version-1 plan that lists PoB's
  *   customMods option as an earned entry is marked the same way (D-332).
@@ -248,14 +248,22 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const inputOf = (id: string) => query<Record<string, unknown>>('build', 'config_set_input', { set: setOf(id) });
     expect((await inputOf('2')).customMods).toBe(lines.join('\n'));
     expect((await inputOf('1')).customMods ?? 'none').toBe('none');
+    // U-3 (PoB 0.24): one enabled block titled "Default" holds them, and no input does.
+    const blocks = (id: string) => query<{ title: string; enabled: boolean; text: string }[]>('build', 'custom_mod_blocks', { set: setOf(id) });
+    expect(await blocks('2')).toEqual([{ title: 'Default', enabled: true, text: lines.join('\n') }]);
+    expect(await blocks('1')).toEqual([{ title: 'Default', enabled: true, text: '' }]);
     // PoB applies each line: both are Custom modifiers of the stage's config.
     const custom = await query<string[]>('build', 'custom_mod_names');
     expect(custom).toEqual(['Life', 'Speed'].sort());
-    // The saved XML keeps the option in stage 2's config set, so a reload reproduces the record.
-    // PoB's SaveDB writes attributes in any order, so each <Input> is read attribute by attribute.
+    // The saved XML keeps the block in stage 2's config set, so a reload reproduces the record.
+    // PoB's SaveDB writes attributes in any order, so each <CustomModifierBlock> is read attribute by attribute.
     const xml = fs.readFileSync(path.join(r!.abs, 'compiled-build.xml'), 'utf8');
     const inputs = [...xml.matchAll(/<Input\b([^>]*?)\/>/g)].map((m) => Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], a[2]])));
-    expect(inputs.filter((a) => a.name === 'customMods').map((a) => a.string)).toEqual([lines.join('\n')]);
+    expect(inputs.filter((a) => a.name === 'customMods')).toEqual([]);
+    const saved = [...xml.matchAll(/<CustomModifierBlock\b([^>]*)>([\s\S]*?)<\/CustomModifierBlock>/g)]
+      .map((m) => ({ ...Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], a[2]])), text: m[2].trim() }))
+      .filter((b) => b.text !== '');
+    expect(saved).toEqual([{ title: 'Default', enabled: 'true', text: lines.join('\n') }]);
   }, ENGINE_TIMEOUT);
 
   it('AC-P55 (D-321): every figure of the stage measured with custom modifiers is marked, defences included; a ledger value reading it too', () => {

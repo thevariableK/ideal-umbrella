@@ -179,7 +179,7 @@ a stray file in the repository root; a stale session server sent three trade sea
 - **The write ledger and the writer** (D-211, `src/plan/compiler.ts`:921–949; `src/services/buildFileWriter.ts`:
   1–25, the backup step at :17) already decide when a builds-folder file may be replaced; §7 adds a draft and a delete.
 - **The custom-modifier parse rule** is PoB's own: a line is applied only when it parses whole
-  (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279-2297]); our compiler mirrors it (`pob-api/API/Compile.lua`:830–843, :1085–1088), so
+  (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]); our compiler mirrors it (`pob-api/API/Compile.lua`:830–843, :1085–1088), so
   a comment can be written once the compiler expects it (§10).
 - **Gem corruption is modelled:** PoB keeps `corrupted` and `corruptLevel` per gem and adds the level
   (`pob:Modules/CalcSetup.lua#"local activeEffect ="`[:2294-2305]); our bridge sets PoB's four states (`pob-api/API/BuildOps.lua`:2006–2014).
@@ -502,7 +502,7 @@ D1-build), D-448's floor (a target D1-tree holds), `D1-build.md`:222–235, `D1-
 
 ## 10. D-469: comment lines in the custom modifiers
 
-PoB adds a custom line only when it parses whole and skips the rest silently (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279-2297]), so a
+PoB adds a custom line only when it parses whole and skips the rest silently (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]), so a
 line that doesn't parse reads as a comment. Today our compiler refuses such a line (`Compile.lua`:1085–1088, D-293).
 - **The compiler writes the comment** on schema-9 plans: before each `config.customMods` line it writes
   `# <the entry's reason>` into PoB's `customMods` text (`Compile.lua`:1749–1756 writes the lines). The reason already

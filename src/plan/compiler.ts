@@ -19,7 +19,7 @@
  *     unequips an off-hand that doesn't fit without a word, so any difference is an error. The named
  *     source's group (`rolledGroup`) is created in PoB's Full DPS, and every other group out of it, in both
  *     modes (D-293, D-337); every group with a plan `count` gets it as its Count (`groupCount`, D-493), the
- *     named source's 1 when it has none; the custom modifiers go into PoB's `customMods`
+ *     named source's 1 when it has none; the custom modifiers go into PoB's `customMods` (since PoB 0.24 the config set's custom modifier block, U-3)
  *     option after the listed config options (D-293);
  *  8. `compile_finish` checks the loadouts, selects the highest stage's and saves its level in auto mode;
  *     every item set is compared with the plan again;

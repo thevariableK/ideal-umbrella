@@ -260,9 +260,10 @@ describe('AC-W174 (WU-175): the shape probes\' list, and the upgrade script\'s j
       const named = [`'${o.var}'`, `"${o.var}"`, ` ${o.var} = `, `{ ${o.var} = `].some((form) => text.includes(form));
       expect({ var: o.var, writer: o.writer, named }).toEqual({ var: o.var, writer: o.writer, named: true });
     }
-    // The bridge's own writes are all listed.
+    // The bridge's own writes are all listed. Not customMods: since PoB 0.24 the bridge writes a config set's custom
+    // modifiers into its blocks, no option (U-3), which the custom-mod-lines entry fingerprints.
     const bridge = options.filter((o) => o.writer.startsWith('pob-api/')).map((o) => o.var).sort();
-    expect(bridge).toEqual(['EHPUnluckyWorstOf', 'conditionBeenHitRecently', 'conditionEnemyBlinded', 'customMods', 'enemyColdResist', 'enemyFireResist', 'enemyIsBoss', 'enemyLightningResist', 'windDancerStacks'].sort());
+    expect(bridge).toEqual(['EHPUnluckyWorstOf', 'conditionBeenHitRecently', 'conditionEnemyBlinded', 'enemyColdResist', 'enemyFireResist', 'enemyIsBoss', 'enemyLightningResist', 'windDancerStacks'].sort());
   });
 
   it('names the two upvalue reads by the module that makes them', () => {

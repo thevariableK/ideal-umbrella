@@ -2206,7 +2206,7 @@ export interface CompileStageParams {
   switches?: Array<{ group: number; off: number[]; set: 1 | 2 }>;
   /** D-518, D-519 (WU-161): a read stage: the reply gives the Spirit question's figures (`spirit`). */
   spiritBuffs?: boolean;
-  /** D-293: the custom modifier lines, written into PoB's `customMods` option after `config`, one line each. */
+  /** D-293: the custom modifier lines, written into the config set's `customMods` (PoB 0.24: its one custom modifier block, U-3) after `config`, one line each. */
   customMods: string[];
   /**
    * D-469 (schema 9): each line's reason, in `customMods`' order: the engine writes `# <reason>` before the line (none for

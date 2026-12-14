@@ -1463,7 +1463,7 @@ export interface StageRecord {
   /** Every option the stage lists, earned and scenario, as written into its config set (C-32). */
   configWritten: Record<string, ConfigValue>;
   /**
-   * D-293: the lines written into PoB's `customMods` option, the stage's `config.customMods` texts in order: the modifier
+   * D-293: the lines written into PoB's `customMods` (since PoB 0.24 the config set's custom modifier block, U-3), the stage's `config.customMods` texts in order: the modifier
    * lines only. D-469: on a schema-9 plan the compile also writes each line's reason as the comment line `# <reason>`
    * before it, which PoB skips and this list leaves out (the saved file's text holds them).
    */
