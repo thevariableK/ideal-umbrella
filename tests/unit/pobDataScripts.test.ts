@@ -7,7 +7,8 @@
  *   `loadedByPoB: false` (the user's choice at M-31's acceptance).
  *   `rules-index.mjs candidates` still boots the engine (the corpus project runs it).
  * - With no export (`POB_EXPORT_DIR` at an empty folder), `check-run.mjs` skips its base and unique rules with its
- *   stated line, and `league-digest.mjs` and `overlay.mjs` stop naming the missing export: none reads PoB's source.
+ *   stated line (a warning of the whole checker's run, which still passes), and `league-digest.mjs` and `overlay.mjs`
+ *   stop naming the missing export: none reads PoB's source.
  *
  * Each script runs in a child node with an explicit environment, from a temporary cwd.
  */
@@ -18,6 +19,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { afterAll, describe, expect, it } from '@jest/globals';
 import { exportDescribe } from '../helpers/export';
+import { TEST_NOW } from '../helpers/runningDigests';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pob-data-scripts-'));
@@ -102,6 +104,26 @@ console.log(JSON.stringify({ bases: d.bases.size, sockets: d.uniqueSockets.size,
     expect(out.warning).toMatch(
       /^PoB's item data isn't there \(the PoB data export is missing .*\), so the corruption rule's base and unique checks \(D-484: a unique that drops corrupted, one bought with the extra socket\) are skipped$/,
     );
+  });
+
+  // T-02 of the v0.24.0 pin upgrade: a revision-14 build's check reached the stated line through a name out of scope
+  // and crashed. The whole checker, on a run that passes, states the line once as a warning and still passes.
+  it('check-run.mjs on a revision-14 run states the skipped checks as a warning and passes', () => {
+    const dir = path.join(TMP, 'file-run-root', 'file', '2026-12-01-1');
+    fs.mkdirSync(path.dirname(dir), { recursive: true });
+    fs.cpSync(path.join(REPO, 'tests', 'fixtures', 'file-run'), dir, { recursive: true });
+    const log = JSON.parse(fs.readFileSync(path.join(dir, 'run-log.json'), 'utf8')) as Json;
+    log.runFolder = dir;
+    fs.writeFileSync(path.join(dir, 'run-log.json'), `${JSON.stringify(log, null, 2)}\n`);
+    const r = run([CHECK_RUN, dir], { POB_EXPORT_DIR: EMPTY, BUILD_GUIDE_TEST_NOW: TEST_NOW });
+    const warnings = r.stderr.split('\n').filter((l) => l.startsWith('check-run: warning: '));
+    expect({ status: r.status, stdout: r.stdout.trim(), other: r.stderr.split('\n').filter((l) => l !== '' && !warnings.includes(l)) }).toEqual({
+      status: 0,
+      stdout: `check-run: ok: ${dir}`,
+      other: [],
+    });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/^check-run: warning: PoB's item data isn't there \(the PoB data export is missing .*\), so the corruption rule's base and unique checks .* are skipped$/);
   });
 });
 
