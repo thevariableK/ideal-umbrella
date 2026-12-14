@@ -11,7 +11,8 @@
 //
 // check: scripts/pin-compat.lua's `dump` on two PoB trees, the old and the new (each a checkout holding src/ and
 //   runtime/, or its src/; both default to the pin's, vendor/PathOfBuilding-PoE2), and their difference by fixture and
-//   loadout (Appendix A.8): the weapon set the calculation uses, each group's enabled and included-in-calc flags, the
+//   loadout (Appendix A.8): the weapon set the calculation uses, each group's enabled and included-in-calc flags and
+//   (U-11) its weapon set, the
 //   config inputs present and consumed, the custom lines applied, each spec's tree version and node count, each slot's
 //   item. Each difference is a judgment item. The report: { "old": {tree, pob}, "new": {tree, pob}, "fixtures": [...],
 //   "items": [ { fixture, loadout?, field, old?, new?, removed?, added?, group?, spec?, slot? } ] }, and with --with-states
@@ -215,13 +216,15 @@ function diffState(fixture, loadout, a, b) {
       continue;
     }
     const [h] = bLeft.splice(i, 1);
-    if (g.enabled !== h.enabled || g.includedInCalc !== h.includedInCalc) {
+    // U-11: a group's weapon set, compared when both dumps give it (a dump from before it was read has none).
+    const sets = g.weaponSet !== undefined && h.weaponSet !== undefined;
+    if (g.enabled !== h.enabled || g.includedInCalc !== h.includedInCalc || (sets && g.weaponSet !== h.weaponSet)) {
       items.push({
         ...at,
         field: 'groups',
         group: groupName(g),
-        old: { enabled: g.enabled, includedInCalc: g.includedInCalc },
-        new: { enabled: h.enabled, includedInCalc: h.includedInCalc },
+        old: { enabled: g.enabled, includedInCalc: g.includedInCalc, ...(sets ? { weaponSet: g.weaponSet } : {}) },
+        new: { enabled: h.enabled, includedInCalc: h.includedInCalc, ...(sets ? { weaponSet: h.weaponSet } : {}) },
       });
     }
   }

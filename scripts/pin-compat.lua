@@ -15,7 +15,10 @@
 --   skill and config sets), selected and calculated, its observable state (Appendix A.8):
 --     weaponSet       the weapon set PoB's calculation uses (its `Condition:WeaponSet<n>` flag);
 --     groups          every skill group after the calculation, in order: label (its label, else its gems' names),
---                     enabled, includedInCalc (an active skill of the calculation comes from it), source when granted;
+--                     enabled, includedInCalc (an active skill of the calculation comes from it), source when granted,
+--                     and weaponSet (1, 2 or "both"): from PoB v0.24.0 the group's own set1/set2, by PoB's label of it
+--                     (SkillsTab:GetSocketGroupWeaponSetLabel); before, the set of the weapon slot it is socketed in,
+--                     else "both";
 --     configPresent   the config set's inputs as loaded; configConsumed, those PoB read while building the config's
 --                     modifiers and calculating (an input no option reads any more is present and not consumed);
 --     customLines     the custom modifier lines PoB parsed and applied;
@@ -57,10 +60,10 @@ local READS = {
     { file = 'Modules/Build.lua',
       func = 'function buildMode:SetActiveLoadout(loadout)',
       sha1 = '838c2ba764442f8e403fa8c139ae38c5b332ba6c' },
-    -- The weapon set: the calculation's flag.
+    -- The weapon set: the calculation's flag (from PoB v0.24.0 its env.weaponSet, the main group's set).
     { file = 'Modules/CalcSetup.lua',
       line = 'modDB:NewMod("Condition:WeaponSet"',
-      sha1 = 'de17af99e6b7faa213b928190f8d1cf3891bab1a' },
+      sha1 = '5502e0d3484f7f8559a2d828c447f814a84cfd19' },
     -- The groups: each active skill keeps the group it came from; the calculation's environment.
     { file = 'Modules/CalcActiveSkill.lua',
       func = 'function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGroup, summonSkill)',
@@ -68,9 +71,13 @@ local READS = {
     { file = 'Classes/CalcsTab.lua',
       line = 'self.mainEnv = self.calcs.buildOutput(self.build, "MAIN")',
       sha1 = '591a99f72bf6d4d3d54c330bf4ec3df2884d25f9' },
+    -- A group's weapon set: its set1/set2 as loaded (PoB v0.24.0), and PoB's label of it.
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:LoadSkill(node, skillSetId)',
-      sha1 = 'f5ea87f1e3f2b9658ba272f5cb48cc63c678fd63' },
+      sha1 = '4d1f4ccf825223ac13a9f8af2562535b78616d8d' },
+    { file = 'Classes/SkillsTab.lua',
+      func = 'function SkillsTabClass:GetSocketGroupWeaponSetLabel(socketGroup)',
+      sha1 = '5a8afac0da72698c1c4bd279101540db10e6cb50' },
     -- The config: its inputs, the modifiers built from them (since PoB 0.24 the custom lines too, from the set's
     -- blocks, each mod's source `Custom:<block title>`), the calculation's read of them, and the load's move of a
     -- legacy customMods input into a block, which takes it out of the inputs (U-3).
@@ -90,7 +97,7 @@ local READS = {
       sha1 = '8bdb1cc8e59da5bfaa42c5d4bf2e92a4c2fefdaf' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:SetActiveItemSet(itemSetId, deferSync)',
-      sha1 = '8604848c03b1a6956e271416182d35e6c32b241a' },
+      sha1 = 'dd3172531357eb4518f1b4796c13d0e75d3e99f7' },
   },
   test = { file = 'tests/static/pinCompat.test.ts',
     case = "pin-compat.lua's PoB reads match the pin's fingerprints" },
@@ -324,6 +331,18 @@ local function group_label(group)
   return table.concat(names, ', ')
 end
 
+-- A group's weapon set: 1, 2 or 'both'. From PoB v0.24.0 PoB's own label of the group's set1/set2; on an older PoB,
+-- which has no such label, the set of the weapon slot the group is socketed in, else 'both'.
+local function group_weapon_set(group)
+  local skillsTab = build.skillsTab
+  if skillsTab.GetSocketGroupWeaponSetLabel then
+    local label = skillsTab:GetSocketGroupWeaponSetLabel(group)
+    return label == 'Set 1' and 1 or label == 'Set 2' and 2 or 'both'
+  end
+  local slot = group.slot and build.itemsTab.slots[group.slot]
+  return slot and tonumber(slot.weaponSet) or 'both'
+end
+
 -- Select nothing new; calculate the current sets and read their state.
 local function measure()
   local configTab = build.configTab
@@ -386,7 +405,8 @@ local function measure()
   end
   state.groups = array()
   for _, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    local g = { label = group_label(group), enabled = group.enabled == true, includedInCalc = included[group] == true }
+    local g = { label = group_label(group), enabled = group.enabled == true, includedInCalc = included[group] == true,
+      weaponSet = group_weapon_set(group) }
     if type(group.source) == 'string' then g.source = group.source end
     state.groups[#state.groups + 1] = g
   end

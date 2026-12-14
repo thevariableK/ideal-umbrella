@@ -201,36 +201,42 @@ exportDescribe('AC-W179: the compatibility check on the pin against itself (D-53
 });
 
 exportDescribe("AC-W179: the check sees a group's weapon-set binding lost, by fixture and loadout (S-8 K7)", () => {
-  // v0.25.0 still writes a plain group's `slot` but no longer binds the group to that slot's weapon set (D-426). A copy of
-  // the pin whose calculation ignores the binding stands in for it: the old pin against it must name the weapon-set-2
-  // fixture's swap-bound group on the loadout that leaves set 2 unused.
+  // v0.25.0 still writes a plain group's `slot` but no longer binds the group to that slot's weapon set (D-426). U-11:
+  // from PoB v0.24.0 the binding is the group's own set1/set2, which PoB sets after a calculation to the one set the
+  // group's skill can be used on (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`): the
+  // weapon-set-2 fixture's Lightning Arrow, saved before v0.24.0 with no set1/set2, goes to set 2, where the bow is. A
+  // copy of the pin whose calculation never does that stands in for a lost binding: the pin against it must name the
+  // group's weapon set, by fixture and loadout. (Every group is in the calculation now, one on the other set in that
+  // set's own context, so `includedInCalc` no longer shows the binding.)
   let report: Json;
   let status: number | null;
   beforeAll(() => {
     const pin = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2');
     const lost = path.join(TMP, 'lost-slot', 'PathOfBuilding-PoE2');
     fs.cpSync(pin, lost, { recursive: true, filter: (src) => path.basename(src) !== '.git' && path.basename(src) !== '.pob-export' });
-    const calcSetup = path.join(lost, 'src', 'Modules', 'CalcSetup.lua');
-    const text = fs.readFileSync(calcSetup, 'utf8');
-    const edited = text.replace('group.slotEnabled = not slot or not slot.weaponSet', 'group.slotEnabled = true or not slot or not slot.weaponSet');
+    const calcsTab = path.join(lost, 'src', 'Classes', 'CalcsTab.lua');
+    const text = fs.readFileSync(calcsTab, 'utf8');
+    const reconcile = 'if self.build.skillsTab:ReconcileSocketGroupWeaponSets(self.mainEnv, validateWeaponSets) then';
+    const edited = text.replace(reconcile, reconcile.replace('if ', 'if false and '));
     expect(edited).not.toBe(text);
-    fs.writeFileSync(calcSetup, edited);
+    fs.writeFileSync(calcsTab, edited);
     const r = run(['check', '--new', lost]);
     status = r.status;
     report = r.result;
   }, 900000);
 
-  it("names the swap-bound group on the set-1 loadout: included in the calculation now, by fixture and loadout", () => {
+  it("names the swap-bound group on each loadout: on both weapon sets now, by fixture and loadout", () => {
     expect(status).toBe(1);
-    expect(report.items).toContainEqual({
-      fixture: 'weapon-set-2.xml',
-      loadout: 'Main {1}',
-      field: 'groups',
-      group: 'Lightning Arrow',
-      old: { enabled: true, includedInCalc: false },
-      new: { enabled: true, includedInCalc: true },
-    });
-    expect(report.items.filter((i: Json) => i.fixture === 'weapon-set-2.xml' && i.loadout === 'Swap {2}')).toEqual([]);
+    for (const loadout of ['Main {1}', 'Swap {2}']) {
+      expect(report.items).toContainEqual({
+        fixture: 'weapon-set-2.xml',
+        loadout,
+        field: 'groups',
+        group: 'Lightning Arrow',
+        old: { enabled: true, includedInCalc: true, weaponSet: 2 },
+        new: { enabled: true, includedInCalc: true, weaponSet: 'both' },
+      });
+    }
     for (const item of report.items) expect({ fixture: typeof item.fixture, loadout: typeof item.loadout }).toEqual({ fixture: 'string', loadout: 'string' });
     expect(report.new.tree).toBe('a staged tree, .../PathOfBuilding-PoE2');
   });
@@ -246,15 +252,19 @@ exportDescribe('the compatibility state (Appendix A.8)', () => {
     state = JSON.parse(r.stdout).fixtures['weapon-set-2.xml'];
   }, 600000);
 
-  it('per loadout: the weapon set the calculation uses, and the swap-bound group included only on set 2', () => {
+  it('per loadout: the weapon set the calculation uses, and the swap-bound group on set 2 (U-11: included in both)', () => {
     expect(state.load).toBe('ok');
     expect(Object.keys(state.loadouts)).toEqual(['Main {1}', 'Swap {2}']);
     const main = state.loadouts['Main {1}'];
     const swap = state.loadouts['Swap {2}'];
     expect([main.weaponSet, swap.weaponSet]).toEqual([1, 2]);
-    const flags = (s: Json) => s.groups.map((g: Json) => [g.label, g.enabled, g.includedInCalc]);
-    expect(flags(main)).toEqual([['Essence Drain', true, true], ['Lightning Arrow', true, false]]);
-    expect(flags(swap)).toEqual([['Essence Drain', true, true], ['Lightning Arrow', true, true]]);
+    // U-11: each group's weapon set (PoB v0.24.0's set1/set2): Lightning Arrow on set 2, where PoB moves it (the bow is
+    // there), and the bow's default attack (U-10) on set 2 too; every group is in the calculation, one on the other set
+    // in that set's own context (`pob:Modules/CalcSetup.lua#replaceWeaponSetActiveSkills`).
+    const flags = (s: Json) => s.groups.map((g: Json) => [g.label, g.enabled, g.includedInCalc, g.weaponSet]);
+    const groups = [['Essence Drain', true, true, 'both'], ['Lightning Arrow', true, true, 2], ['Bow Shot', true, true, 2]];
+    expect(flags(main)).toEqual(groups);
+    expect(flags(swap)).toEqual(groups);
   });
 
   it("the config consumed against present, the custom lines, the specs and the slots; no figures", () => {

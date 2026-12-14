@@ -2,8 +2,8 @@
  * AC-W174's static half (WU-175, amendment 17 §10, D-533, C-71): the coupling registry, `scripts/pob-mirrors.json`, and
  * the shape probes' list, no engine.
  *
- * The registry names the 15 mirrors of PoB code or constants (Lua or TypeScript; S-6 S3 §1's 14 and U-10's default
- * attack classes), the bridge's two
+ * The registry names the 16 mirrors of PoB code or constants (Lua or TypeScript; S-6 S3 §1's 14, U-10's default
+ * attack classes and U-11's group weapon set), the bridge's two
  * `debug.getupvalue` reads and its override of `calcs.deflectChance`, each with our copy and the fingerprints of the PoB
  * code it relies on in D-509's form (amendment 16 Appendix A.3). `scripts/patch-fingerprints.mjs` checks them as it
  * checks the patches': on the pin every one matches, and a changed line inside one fails naming the entry and the PoB
@@ -76,15 +76,18 @@ beforeAll(() => {
   onPin = check();
 });
 
-/** S-6 S3 §1's 14 mirrors (9 drifted by v0.25.0, 5 held), and the v0.24.0 upgrade's default attack classes (U-10). */
+/**
+ * S-6 S3 §1's 14 mirrors (9 drifted by v0.25.0, 5 held), and the v0.24.0 upgrade's default attack classes (U-10) and
+ * a group's weapon set as PoB loads it (U-11).
+ */
 const MIRRORS = [
   'trade-query-driver', 'trade-filter-budget', 'config-show-gates', 'config-condition-keys', 'custom-mod-lines',
   'unique-loading', 'rune-list-entries', 'variant-filter', 'gem-group-count', 'default-attack-class',
-  'trade-currencies', 'trade-types', 'trade-sort-weights', 'trade-dialog-defaults', 'arbiter-evade',
+  'group-weapon-set', 'trade-currencies', 'trade-types', 'trade-sort-weights', 'trade-dialog-defaults', 'arbiter-evade',
 ];
 
 describe('AC-W174 (WU-175): the coupling registry names every mirror, upvalue read and override (D-533, C-71)', () => {
-  it('holds the 15 mirrors, the two upvalue reads and the deflectChance override, each id once', () => {
+  it('holds the 16 mirrors, the two upvalue reads and the deflectChance override, each id once', () => {
     const entries = onPin.result.mirrors;
     expect(entries.filter((e) => e.kind === 'mirror').map((e) => e.id)).toEqual(MIRRORS);
     expect(entries.filter((e) => e.kind === 'upvalue').map((e) => e.id)).toEqual(['upvalue-innerShown', 'upvalue-runeModLines']);

@@ -318,6 +318,31 @@
       ]
     },
     {
+      "id": "group-weapon-set",
+      "kind": "mirror",
+      "copies": "PoB's weapon set of a socket group as it loads one (U-11, PoB v0.24.0): a set is off only when its set1/set2 attribute is written and isn't true, a group with both off is on both, and an item's granted group in a weapon slot is on that slot's set; the file reader and the compile read-back take a group's weaponSet by it",
+      "ours": [
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function groupWeaponSet("
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/SkillsTab.lua",
+          "from": "socketGroup.set1 = node.attrib.set1 and",
+          "to": "socketGroup.set2 = node.attrib.set2 and",
+          "sha1": "5a822ed7f96f1dd03580ccea6c5f771a185bb8d8"
+        },
+        {
+          "file": "Classes/SkillsTab.lua",
+          "from": "if sourceSlot and sourceSlot.weaponSet then",
+          "to": "socketGroup.set2 = true",
+          "sha1": "493c675cf30ee68b90f25485e6eeb291290df28c"
+        }
+      ]
+    },
+    {
       "id": "trade-currencies",
       "kind": "mirror",
       "copies": "the trade dialog's currencies (currencyTable): the max-price currency ids and their labels, in PoB's order",

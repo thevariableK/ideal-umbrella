@@ -9,7 +9,7 @@
  *   lacks, is listed in `unmatched`, never compared.
  * - **Per matched loadout:** items by slot (each line removed or added, as a multiset of the item text's lines, so a
  *   changed line is one of each), gems by group (removed, added, level, quality, enabled; groups matched in order by
- *   their label, else their first gem, and their slot), tree nodes (added, removed, ascendancy nodes apart, the jewels
+ *   their label, else their first gem, and their slot) and (U-11) each matched group's weapon set, tree nodes (added, removed, ascendancy nodes apart, the jewels
  *   by socket as item lines, the attribute choices), and config (each `<Input>` changed, added or removed, by the
  *   option's label; the custom modifiers line by line). Every node is named from the passive tree of the spec's version,
  *   every config input by PoB's label (`Modules/ConfigOptions.lua`). Notes, PoB's computed `PlayerStat`s and config
@@ -84,6 +84,23 @@ export interface PobGroup {
   groupCount: string;
   enabledAttr: string;
   activeAttr: string;
+  /** U-11: PoB v0.24.0's `set1` and `set2` as written (`""` when absent); `groupWeaponSet` reads them as PoB does. */
+  set1Attr: string;
+  set2Attr: string;
+}
+
+/**
+ * U-11: a group's weapon set as PoB v0.24.0 loads it (`pob:Classes/SkillsTab.lua#"socketGroup.set1 = node.attrib.set1 and"`): a set
+ * is off only when its attribute is written and isn't `true`, and a group with both off is on both
+ * (`pob:Classes/SkillsTab.lua#"if not socketGroup.set1 and not socketGroup.set2 then"`). 1 or 2 for a group on one set, `both` for both.
+ * A group an item in a weapon slot grants is on that slot's set whatever it says; the file reader reads that from the slot.
+ */
+export function groupWeaponSet(g: Pick<PobGroup, 'set1Attr' | 'set2Attr'>): 1 | 2 | 'both' {
+  const one = g.set1Attr === '' || g.set1Attr === 'true';
+  const two = g.set2Attr === '' || g.set2Attr === 'true';
+  if (one && !two) return 1;
+  if (two && !one) return 2;
+  return 'both';
 }
 
 export interface PobSkillSet extends PobSet {
@@ -278,6 +295,8 @@ export function parsePobXml(xml: string): PobFile {
     groupCount: str(skill.groupCount),
     enabledAttr: str(skill.enabled),
     activeAttr: str(skill.active),
+    set1Attr: str(skill.set1),
+    set2Attr: str(skill.set2),
   });
   let skillSets: PobSkillSet[] = asNodes(skillsNode?.SkillSet).map((set) => ({
     id: str(set.id),
@@ -487,6 +506,7 @@ function compareItems(base: PobFile, edited: PobFile, a: PobItemSet, b: PobItemS
 
 const groupKey = (g: PobGroup): string => `${g.label || g.gems[0]?.name || ''}\u0000${g.slot}`;
 const groupSkill = (g: PobGroup): string => g.label || g.gems[0]?.name || 'unnamed group';
+const setName = (set: 1 | 2 | 'both'): string => (set === 'both' ? 'both' : String(set));
 
 function compareGroups(a: PobSkillSet, b: PobSkillSet): ReadBackGemChange[] {
   const out: ReadBackGemChange[] = [];
@@ -501,6 +521,10 @@ function compareGroups(a: PobSkillSet, b: PobSkillSet): ReadBackGemChange[] {
     const h = b.groups[j];
     const changes: string[] = [];
     if (g.enabled !== h.enabled) changes.push(`group ${h.enabled ? 'enabled' : 'disabled'}`);
+    // U-11: the group's weapon set (PoB v0.24.0's set1/set2).
+    const setA = groupWeaponSet(g);
+    const setB = groupWeaponSet(h);
+    if (setA !== setB) changes.push(`weapon set ${setName(setA)} → ${setName(setB)}`);
     const taken = new Set<number>();
     for (const gem of g.gems) {
       const k = h.gems.findIndex((x, n) => !taken.has(n) && x.name === gem.name);

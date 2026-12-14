@@ -9,7 +9,7 @@
  * The tag helpers below (`effectiveTagSet`, `rankSupportsForSkillTags`, `resolveActiveSkillTags`) serve
  * the leveling planner, which works from a skill *name* that need not be socketed in the build.
  */
-import type { ActionParams, CheckCoverageResult, GroupMinion, MinionSelection, SkillsResult, SupportCandidate, SupportCandidatesResult } from "../engine/schemas.js";
+import type { ActionParams, CheckCoverageResult, GroupMinion, GroupWeaponSet, MinionSelection, SkillsResult, SupportCandidate, SupportCandidatesResult } from "../engine/schemas.js";
 
 /** The slice of the Lua bridge the skill analysis needs. */
 export interface SkillEngine {
@@ -189,6 +189,16 @@ export interface AnalyzedGroup {
   minions: GroupMinion[];
   /** U-10: a weapon set's default attack, a group PoB v0.24.0 adds itself (its `source` is `Default Attack`). */
   defaultAttack: boolean;
+  /** U-11: the group's weapon set (PoB v0.24.0's set1/set2): 1, 2 or `both`; absent when the engine gave none. */
+  weaponSet?: GroupWeaponSet;
+}
+
+/**
+ * U-11: the line a skill listing gives a group's weapon set: PoB v0.24.0 puts a group on weapon set 1, set 2 or both
+ * (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`), and calculates a skill on its own set.
+ */
+export function weaponSetLine(set: GroupWeaponSet): string {
+  return `Weapon set: ${set === 'both' ? 'both' : set}`;
 }
 
 /**
@@ -362,6 +372,7 @@ export class Poe2SkillService {
         issues,
         minions: g.minions ?? [],
         defaultAttack: g.source === "Default Attack",
+        ...(g.weaponSet !== undefined ? { weaponSet: g.weaponSet } : {}),
       });
     }
 

@@ -33,7 +33,7 @@ import { ITEM_SLOTS, ACTIVATABLE_SLOTS } from '../server/toolSchemas.js';
 import type { PassiveTreeData } from '../types.js';
 import { assertPoe2BuildXml } from '../utils/buildCode.js';
 import { ExportMissingError, keptBases, type PobData } from './pobData.js';
-import { loadoutsOf, parsePobXml, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
+import { groupWeaponSet, loadoutsOf, parsePobXml, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
 
 // ---------------------------------------------------------------------------------------------------
 // The pin's game data, from the PoB data export (D-530)
@@ -793,10 +793,12 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       group.count = count;
       group.countReason = 'from the file';
     }
-    let sets: Set<0 | 1 | 2>;
-    if (keptGrant !== undefined) sets = keptGrant.sets;
-    else sets = new Set([WEAPON_SET_OF[g.group.slot] ?? 0]);
-    if (sets.size === 1 && !sets.has(0)) group.weaponSet = [...sets][0];
+    // U-11: the group's weapon set. A copy of a skill an item in a weapon slot grants is on that slot's set (PoB locks
+    // the item's granted group to it); any other group is on the set its own set1/set2 name (PoB v0.24.0, groupWeaponSet),
+    // its slot no longer. A group on both gets no weaponSet: both is the plan's default.
+    const slotSets = keptGrant !== undefined ? keptGrant.sets : new Set<0 | 1 | 2>();
+    const set = slotSets.size === 1 && !slotSets.has(0) ? [...slotSets][0] : groupWeaponSet(g.group);
+    if (set !== 'both') group.weaponSet = set;
     group.owned = true;
     planGroups.push(group);
     planOf.set(g, planNumber);
@@ -836,7 +838,9 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     const g = [...planOf].find(([, k]) => k === n)![0];
     const names = g.gems.filter((x) => !x.support && x.known).map((x) => x.name);
     const which = names.length > 1 ? ` (mainActiveSkill ${int(g.group.mainActiveSkill, 1)}: ${names[Math.min(names.length, Math.max(1, int(g.group.mainActiveSkill, 1))) - 1]})` : '';
-    return `${n} ${names.join(', ')}${which}${g.enabled ? '' : ' (off)'}`;
+    // U-11: a group on one weapon set says so; one on both (no weaponSet) doesn't.
+    const set = planGroups[n - 1].weaponSet;
+    return `${n} ${names.join(', ')}${which}${set === 1 || set === 2 ? ` (weapon set ${set})` : ''}${g.enabled ? '' : ' (off)'}`;
   };
   if (answers.main_group === undefined) {
     questions.push({
