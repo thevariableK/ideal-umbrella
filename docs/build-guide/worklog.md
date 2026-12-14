@@ -8408,3 +8408,9 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   Each is a listed change; the 0_5 graph change no corpus call reaches is the tree service's unit test's, at the
   user's word. The re-capture (936 calls) then made the corpus M-31's, `corpusProject.test.ts`'s not-yet-captured list emptied
   and the "keep" call listed; the diff after it is empty but for PG-116 (rc 0).
+- **M-31's gate and onto `main` (HG-8, 2026-12-14).** On `816101d`, the merged tree: `pnpm run pob:fetch`, `pnpm build`
+  and `pnpm run gate` each rc 0, "gate-compare: pass: 52 failure(s), each in the baseline". The 37 commits from
+  `9e9966a` were fast-forwarded into `main` locally, unsigned and not pushed, the user's choice; the main checkout was
+  rebuilt, its export generated and `pnpm run smoke` passed ("smoke: ok"). The worktrees and the merged branches
+  (`build-guide/m31`, the units', `design/pob-upgrades`) are removed; `pin/v0.25.0` and its stash stay. Next: M-32,
+  whose first step is HG-11 for v0.24.0.
