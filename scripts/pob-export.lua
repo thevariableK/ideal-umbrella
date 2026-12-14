@@ -72,9 +72,12 @@ if type(_G.utf8) ~= 'table' then
 end
 
 -- ---------------------------------------------------------------------------------------------------------------
--- PoB's loader, watched: HeadlessWrapper defines the global LoadModule, and Modules/Data.lua loads each base file
--- into data.itemBases with it. Watching the assignments records every base definition in PoB's own load order, the
--- ones a later file overwrites included (PG-111), and the skill files each skill comes from.
+-- PoB's loader, watched: HeadlessWrapper's _SimpleGraphic.def.lua defines the global LoadModule. A Data/Bases/ or
+-- Data/Skills/ module returns a function that fills the table it is called with (`LoadModule("Data/Bases/" .. type)
+-- (data.itemBases)` in Modules/Data.lua; PoB 0.24's convention). The watcher wraps that function so it fills a proxy of
+-- the table: watching the assignments records every base definition in PoB's own load order, the ones a later file
+-- overwrites included (PG-111), and the skill files each skill comes from. A module that returns anything else
+-- (Data/Skills/SkillAssets, a table) is passed through.
 
 local baseDefs = {}   -- { name, file, def } in load order
 local skillFile = {}  -- skill id -> its Data/Skills file
@@ -83,8 +86,12 @@ do
     return function(fileName, ...)
       local baseFile = type(fileName) == 'string' and fileName:match('^Data/Bases/([%w_]+)')
       local skillsFile = type(fileName) == 'string' and fileName:match('^Data/Skills/([%w_]+)')
-      local target = ...
-      if (baseFile or skillsFile) and type(target) == 'table' then
+      -- Any other module is PoB's call as it is, every value it returns kept (Modules/ModParser returns two).
+      if not (baseFile or skillsFile) then return orig(fileName, ...) end
+      local loaded = orig(fileName, ...)
+      if type(loaded) ~= 'function' then return loaded end
+      return function(target, ...)
+        if type(target) ~= 'table' then return loaded(target, ...) end
         local proxy = setmetatable({}, {
           __index = target,
           __newindex = function(_, k, v)
@@ -96,9 +103,8 @@ do
             target[k] = v
           end,
         })
-        return orig(fileName, proxy, select(2, ...))
+        return loaded(proxy, ...)
       end
-      return orig(fileName, ...)
     end
   end
   setmetatable(_G, {
@@ -431,7 +437,7 @@ section('bases', function()
   for _, d in ipairs(baseDefs) do loadedFiles[d.file] = true end
   for _, file in ipairs(UNLOADED_BASE_FILES) do
     if not loadedFiles[file] then
-      local ok = pcall(LoadModule, 'Data/Bases/' .. file, {})
+      local ok = pcall(function() LoadModule('Data/Bases/' .. file)({}) end)
       if not ok then
         -- A release without the file: nothing to add. Definitions recorded before the error are dropped.
         for i = #baseDefs, pobDefs + 1, -1 do
@@ -698,9 +704,7 @@ end)
 
 -- misc: Data/Misc.lua's tables (the monster tables among them) and data.costs, as PoB loads them.
 section('misc', function()
-  local misc = {}
-  LoadModule('Data/Misc', misc)
-  local tables = plain(misc)
+  local tables = plain(LoadModule('Data/Misc'))
   tables.costs = plain(LoadModule('Data/Costs'))
   return { tables = tables }, count_keys(tables)
 end)
