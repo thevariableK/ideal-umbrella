@@ -31,8 +31,8 @@
 --                     pob-api/API/Compile.lua; runeModLines on
 --                     ItemsTabClass.GetValidRunesForItem, pob-api/API/Overlay.lua);
 --   finishQuery       TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it, receives
---                     (context, the query as a JSON string, nil or an error string), the JSON holding what Trade.lua
---                     decodes.
+--                     (context, the query table, nil or an error string), the table holding what Trade.lua wraps into
+--                     the search body (since PoB 0.24 the query itself, not its JSON).
 -- `--inject <file.lua>` runs that file after the build loads and before the shape probes: the tests' way to give a probe
 -- the PoB it must fail on (tests/integration/pobInternals.test.ts). The upgrade script never passes it.
 
@@ -480,17 +480,16 @@ function probes.finishQuery(spec)
   gen.calcContext.co = nil
   gen:FinishQuery()
   if not got then return false, 'the callback was not called' end
-  local queryJson, errMsg = got[2], got[3]
-  if type(queryJson) ~= 'string' then return false, 'the callback received a ' .. type(queryJson) .. ' for the query, not a JSON string' end
+  local query, errMsg = got[2], got[3]
+  if type(query) ~= 'table' then return false, 'the callback received a ' .. type(query) .. ' for the query, not a table' end
   if errMsg ~= nil and type(errMsg) ~= 'string' then return false, 'the callback received a ' .. type(errMsg) .. ' for the error' end
-  local query = json.decode(queryJson)
-  if type(query) ~= 'table' or type(query.query) ~= 'table' then return false, 'the JSON holds no query table' end
-  if type(query.query.filters) ~= 'table' then return false, 'the query has no filters table' end
-  local stats = query.query.stats
+  if query.query ~= nil then return false, 'the query table is a search body (it holds query), not the query' end
+  if type(query.filters) ~= 'table' then return false, 'the query has no filters table' end
+  local stats = query.stats
   if type(stats) ~= 'table' or type(stats[1]) ~= 'table' or type(stats[1].filters) ~= 'table' then return false, 'the query has no stats[1] with filters' end
   if type(stats[1].value) ~= 'table' or type(stats[1].value.min) ~= 'number' then return false, 'the query\'s stats[1] has no value.min' end
   -- No filter count: the generator's order over pairs() isn't stable between processes (D-55), and two runs agree.
-  return true, 'a JSON query with a weighted stats group' .. (errMsg and (', and the error ' .. errMsg) or '')
+  return true, 'a query table with a weighted stats group' .. (errMsg and (', and the error ' .. errMsg) or '')
 end
 
 local shapes = nil

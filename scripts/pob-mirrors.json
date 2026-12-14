@@ -4,19 +4,22 @@
     {
       "id": "trade-query-driver",
       "kind": "mirror",
-      "copies": "PoB's weighted-query request flow, driven headless: the generator's constructor (queryTab.itemsTab), StartQuery's sticky last* values, OnFrame's coroutine drive, and the callback FinishQuery calls with the query",
+      "copies": "PoB's weighted-query request flow, driven headless: the generator's constructor (queryTab.itemsTab), StartQuery's sticky last* values, OnFrame's coroutine drive, the callback FinishQuery calls with the query table (since PoB 0.24, not its JSON), and the search body \"Find best\" wraps it in (the query under query, sorted by the weighted sum)",
       "ours": [
         {
           "file": "pob-api/API/Trade.lua",
-          "anchor": "gen.requesterCallback = function(_, queryJson, errMsg)"
+          "anchor": "gen.requesterCallback = function(_, queryTable, errMsg)"
+        },
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local query = dkjson.decode(dkjson.encode({ query = result.queryTable, sort = { ['statgroup.0'] = 'desc' } }))"
         }
       ],
       "fingerprints": [
         {
           "file": "Classes/TradeQueryGenerator.lua",
-          "from": "local TradeQueryGeneratorClass = newClass(\"TradeQueryGenerator\", function(self, queryTab)",
-          "to": "end)",
-          "sha1": "3b19ea2241859ed1dd24c57a18e25b81a4ba109b"
+          "func": "function TradeQueryGeneratorClass:TradeQueryGenerator(queryTab)",
+          "sha1": "8611ba2e89eebbbdd1a7c8b8eca20f7fa1cc4be9"
         },
         {
           "file": "Classes/TradeQueryGenerator.lua",
@@ -32,14 +35,20 @@
         {
           "file": "Classes/TradeQueryGenerator.lua",
           "line": "self.requesterCallback(",
-          "sha1": "1ef771597edc4d6536fa6819b3bb1b33bb1d8880"
+          "sha1": "5d1482ba62a5df66930bd454fc83af88cf17f90e"
+        },
+        {
+          "file": "Classes/TradeQuery.lua",
+          "from": "query = dkjson.encode({",
+          "to": "})",
+          "sha1": "b242b2e727b86aba9757e900f2191b0549c541d7"
         }
       ]
     },
     {
       "id": "trade-filter-budget",
       "kind": "mirror",
-      "copies": "FinishQuery's filter budget: MAX_FILTERS and the extra filters it reserves (mirrored items, a price, a max level, a rune-socket minimum, the required mods), which the prefit's complexity estimate models",
+      "copies": "FinishQuery's complexity budget (since PoB 0.24; it was a 35-filter count): 200 - 54 - 4 - 4, charged 2 a query extra, 4 a required or blocked stat, 3 each for the mirrored, price, account, level and rune-socket filters, then 4 a weighted stat while at least 8 is left; the prefit's complexity estimate models it",
       "ours": [
         {
           "file": "src/trade/prefit.ts",
@@ -49,14 +58,14 @@
       "fingerprints": [
         {
           "file": "Classes/TradeQueryGenerator.lua",
-          "line": "local MAX_FILTERS =",
-          "sha1": "3ed63cfaf010f498395796f626c3aa3c04c90087"
+          "line": "local complexityBudget = 200 - 54 - 4 - 4",
+          "sha1": "b22ffb2ef42ff8c75fc3f7bbece4d9e39a345448"
         },
         {
           "file": "Classes/TradeQueryGenerator.lua",
-          "from": "local num_extra = 2",
-          "to": "local effective_max = MAX_FILTERS - num_extra",
-          "sha1": "18506688eda51bea1c86f55515e35dd5117f3e51"
+          "from": "for k, v in pairs(self.calcContext.special.queryExtra or {}) do",
+          "to": "t_insert(weightGroup.filters, entry)",
+          "sha1": "039e9e1c2f063e6b78d6fdc8ada6a6076de6bf4d"
         }
       ]
     },
@@ -337,18 +346,22 @@
     {
       "id": "trade-dialog-defaults",
       "kind": "mirror",
-      "copies": "the weighted-search dialog: which options it shows for a slot, and its defaults (corrupted mods unless the item is corrupted, mirrored items on, runes weighted only on Keep)",
+      "copies": "the weighted-search dialog: which options it shows for a slot, its defaults (corrupted mods unless the item is corrupted, mirrored items on, runes weighted only on Keep), and its required-stat selectors (five since PoB 0.24, with five blocked-stat selectors; the bridge keeps three, MAX_REQUIRED_MODS)",
       "ours": [
         {
           "file": "pob-api/API/Trade.lua",
           "anchor": "local function slotShows(slotName)"
+        },
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local MAX_REQUIRED_MODS = 3"
         }
       ],
       "fingerprints": [
         {
           "file": "Classes/TradeQueryGenerator.lua",
           "func": "function TradeQueryGeneratorClass:RequestQuery(slot, context, statWeights, callback)",
-          "sha1": "96b5207683decbf16c9e5453a42da5a832cd471d"
+          "sha1": "9e59330927ba5a4ca93a0b20ebe6660924b2290e"
         }
       ]
     },

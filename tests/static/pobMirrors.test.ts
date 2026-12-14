@@ -194,10 +194,10 @@ describe('AC-W174 (WU-175): the registry matches the pin, and a changed line fai
       says: 'the code changed',
     },
     {
-      what: 'the filter budget raised (the TypeScript prefit models it)',
+      what: 'the complexity budget raised (the TypeScript prefit models it)',
       id: 'trade-filter-budget',
       file: 'Classes/TradeQueryGenerator.lua',
-      edit: replaceLine('local MAX_FILTERS = 35', 'local MAX_FILTERS = 40'),
+      edit: replaceLine('local complexityBudget = 200 - 54 - 4 - 4', 'local complexityBudget = 250 - 54 - 4 - 4'),
       says: 'the code changed',
     },
     {

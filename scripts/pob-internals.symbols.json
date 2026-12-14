@@ -360,7 +360,7 @@
       ]
     },
     "finishQuery": {
-      "note": "TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it on this slot of the build: it must receive (context, the query as a JSON string, nil or an error string), the JSON a table with query.filters and query.stats[1].",
+      "note": "TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it on this slot of the build: it must receive (context, the query table, nil or an error string), the table (since PoB 0.24 the query itself, not its JSON) with filters and stats[1].",
       "slot": "Amulet"
     }
   }

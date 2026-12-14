@@ -103,9 +103,9 @@ const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
     ].join('\n'),
   },
   {
-    what: "FinishQuery's callback given the query table, not its JSON",
+    what: "FinishQuery's callback given the query's JSON, not the table (PoB 0.23's form)",
     fails: ['finishQuery'],
-    says: 'the callback received a table for the query, not a JSON string',
+    says: 'the callback received a string for the query, not a table',
     lua: [
       "local dkjson = require('dkjson')",
       "if not common.classes.TradeQueryGenerator then LoadModule('Classes/TradeQueryGenerator') end",
@@ -113,7 +113,7 @@ const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
       'local pob = Generator.FinishQuery',
       'Generator.FinishQuery = function(self)',
       '  local callback = self.requesterCallback',
-      '  self.requesterCallback = function(context, queryJson, errMsg) callback(context, dkjson.decode(queryJson), errMsg) end',
+      '  self.requesterCallback = function(context, queryTable, errMsg) callback(context, dkjson.encode({ query = queryTable }), errMsg) end',
       '  pob(self)',
       '  self.requesterCallback = callback',
       'end',
@@ -191,7 +191,7 @@ engineDescribe('AC-W174 (WU-175): the shape probes on the pin, and on a PoB chan
     expect(out.shapes!.runeFields.detail).toMatch(/^[1-9]\d* Runes entries and [1-9]\d* rune list entries carry the overlay's fields$/);
     expect(out.shapes!['upvalue.innerShown'].detail).toMatch(/^[1-9]\d* conditional options read innerShown$/);
     expect(out.shapes!['upvalue.runeModLines'].detail).toMatch(/^runeModLines is a table of [1-9]\d* entries$/);
-    expect(out.shapes!.finishQuery.detail).toMatch(/^a JSON query with a weighted stats group/);
+    expect(out.shapes!.finishQuery.detail).toMatch(/^a query table with a weighted stats group/);
   }, 180_000);
 
   it.each(BREAKS.map((b, i) => ({ ...b, i })))('fails $fails with $what', ({ i, fails, says, lua }) => {

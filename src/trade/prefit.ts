@@ -4,15 +4,19 @@
  *
  * trade2 rejects a query whose complexity is over its budget (about 200 for a logged-in search, A-3)
  * with a 400, and every 4xx counts toward GGG's invalid-request threshold. So before sending, the
- * query's complexity is estimated with PoB dev head's budget model, which over-estimates on every
- * fixture data point (A-3):
+ * query's complexity is estimated with PoB's budget model, which over-estimates on every fixture data
+ * point (A-3). Since PoB 0.24 it is the pin's own (`pob:Classes/TradeQueryGenerator.lua#"local complexityBudget = 200 - 54 - 4 - 4"`[:1001]):
  *
  *   estimate = 54 (weight group) + 4 (category + rarity) + 4 (and group)
  *            + 4 per filter in the and / not / weight groups
  *            + 3 per each of: mirrored:false, a price, a max level, a rune-socket minimum
  *            + 2 per extra top-level query key
  *
- * and the lowest-weight weighted filters are dropped until `200 - estimate >= 4`.
+ * and the lowest-weight weighted filters are dropped until `200 - estimate >= 4`. PoB's FinishQuery fills
+ * the weight group while at least 8 of that budget is left, so a query as PoB built it always leaves 4
+ * and the prefit drops nothing from it; it trims only what the bridge adds outside PoB's model (D-488's
+ * `corrupted` filter is not charged, as PoB charges no such filter). PoB also charges 3 for an account
+ * filter, which the bridge never sets.
  */
 
 /** trade2's complexity budget (A-3). */

@@ -677,7 +677,11 @@ const statWeightSchema = z.object({ stat: z.string(), label: z.string(), weight:
 /** One stat filter of a trade query group: `{id, value: {weight} | {min} | …}`. */
 const tradeStatFilterSchema = z.object({ id: z.string(), value: luaMap(z.unknown()).optional() }).passthrough();
 
-/** PoB's trade query, as `FinishQuery` built it (the weight group first, then the always-present `and` group). */
+/**
+ * PoB's trade search body: the query `FinishQuery` built (the weight group first, then the always-present `and` group and,
+ * since PoB 0.24, the always-present `not` group) under `query`, and the sort PoB's "Find best" sends with it. PoB 0.24
+ * dropped the body's `engine` key.
+ */
 export const tradeQuerySchema = z
   .object({
     query: z
@@ -696,7 +700,6 @@ export const tradeQuerySchema = z
       })
       .passthrough(),
     sort: luaMap(z.string()),
-    engine: z.string(),
   })
   .passthrough();
 export type TradeQuery = z.infer<typeof tradeQuerySchema>;
@@ -705,7 +708,7 @@ export const tradeGenerateQueryReply = baseReply.extend({
   result: z
     .object({
       query: tradeQuerySchema,
-      /** The full ranked list before PoB's 35-filter cap, in D-55 order. */
+      /** The full ranked list before PoB's complexity budget trims the weight group (D-23), in D-55 order. */
       rankedWeights: luaArray(
         // weight = meanStatDiff / the tested mod value, so a zero test value gives inf (encoded null). D-494: `text`,
         // the trade mod's text (`find_upgrades {link_only}`'s ranking).

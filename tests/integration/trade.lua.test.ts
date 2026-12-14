@@ -17,6 +17,7 @@ import type { TradeGenerateQueryResult } from '../../src/engine/schemas';
 import { resolvePobApiDir, resolvePobSrc } from '../../src/engine/pobPath';
 import { readPin } from '../../src/engine/pinCheck';
 import { testOp } from '../helpers/testOps';
+import { COMPLEXITY_BUDGET, COMPLEXITY_HEADROOM, estimateComplexity, type TradeQueryBody } from '../../src/trade/prefit';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURES = path.join(REPO, 'tests', 'fixtures');
@@ -142,7 +143,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
   });
 
   it(
-    'AC-T21: Body Armour generates armour.chest with a ≤ 33-filter weight group and an and group; rankedWeights are in D-55 order; every id is a trade2 stat; two fresh processes agree',
+    'AC-T21: Body Armour generates armour.chest with a weight group inside PoB\'s complexity budget (33 filters at most, with no other filter), an and group and a not group; rankedWeights are in D-55 order; every id is a trade2 stat; two fresh processes agree',
     async () => {
       const first = await freshEngine(GOLDEN, 'grenadator');
       const second = await freshEngine(GOLDEN, 'grenadator');
@@ -150,11 +151,17 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       const b = await second.tradeGenerateQuery({ slot: 'Body Armour' });
 
       expect(a.itemCategory).toBe('armour.chest');
-      const [weightGroup, andGroup] = a.query.query.stats;
+      // PoB 0.24's FinishQuery: three groups, and the weight group filled while 8 of the 200 - 54 - 4 - 4 budget is left,
+      // 4 a filter: 33 with no other filter, so the prefit's estimate leaves at least its headroom (D-23).
+      const [weightGroup, andGroup, notGroup] = a.query.query.stats;
+      expect(a.query.query.stats).toHaveLength(3);
       expect(weightGroup.type).toBe('weight');
       expect(weightGroup.filters.length).toBeGreaterThan(0);
-      expect(weightGroup.filters.length).toBeLessThanOrEqual(33);
-      expect(andGroup.type).toBe('and');
+      expect(weightGroup.filters.length).toBe(Math.min(33, a.rankedWeights.length));
+      expect(andGroup).toMatchObject({ type: 'and', filters: [] });
+      expect(notGroup).toMatchObject({ type: 'not', filters: [] });
+      expect(COMPLEXITY_BUDGET - estimateComplexity(a.query as unknown as TradeQueryBody)).toBeGreaterThanOrEqual(COMPLEXITY_HEADROOM);
+      expect(a.query.sort).toEqual({ 'statgroup.0': 'desc' });
       expect(a.query.query.filters).toMatchObject({ type_filters: { filters: { category: { option: 'armour.chest' } } } });
 
       expect(a.rankedWeights.length).toBeGreaterThanOrEqual(weightGroup.filters.length);
