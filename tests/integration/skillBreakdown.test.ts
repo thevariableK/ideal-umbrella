@@ -23,7 +23,7 @@ import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const GOLDEN_MAIN_GROUP = 11;
-const GOLDEN_COMBINED_DPS = 104489.78;
+const GOLDEN_COMBINED_DPS = 108094.5;
 
 interface GasGrenade {
   group: number;
@@ -187,7 +187,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     );
 
     it(
-      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 104489.78',
+      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 108094.50',
       async () => {
         await freshGolden();
         expect(await canonicalExport(f.session)).not.toContain('<StatSetIndex');
