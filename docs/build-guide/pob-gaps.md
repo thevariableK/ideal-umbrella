@@ -680,23 +680,19 @@ generated list (§20). Every `file:line` below was checked against the pin on 20
 From a character imported through poe.ninja and left unmodified (the user's "ResurrectForbidden", a level 100 Gemling
 Legionnaire), read in the session; nothing copied. The user sees the first two on nearly every imported character.
 
-- **PG-106, a support in a granted skill makes its group count against the skill slots.** bug, confirmed in code.
-  - **Where:** the skills tab counts a group once any enabled gem in it is neither an item's nor the tree's
-    (`pob:Classes/SkillsTab.lua#"if gemInstance.enabled"`[:1812-1816], the total at `pob:Classes/SkillsTab.lua#GlobalGemAssignments.GemGroupCount`[:1849]), so a support gem placed in a granted skill counts the
-    group. The warning compares that total with the slots (`pob:Modules/CalcPerform.lua#allowedGemGroups`[:3708]; 9 base,
-    `pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:1018], plus one per "Grants 1 additional Skill Slot").
-  - **Effect:** the character runs 10 gem groups on its 10 slots and also its spear's Spear Throw (with Frost Nexus)
-    and its sceptre's Purity of Ice (with four supports); PoB reads 12 and warns. Turning those two groups off clears
-    the warning; a Spear Throw group with no support doesn't count. V1's `skill-slots` (D-428) repeated PoB's count
-    until the bridge's recount.
-  - **Workaround:** corrected in the bridge (D-509, D-510). `pob-api/API/Patches.lua`'s PG-106 entry wraps
-    `SkillsTabClass:UpdateGlobalGemCountAssignments`, keeps PoB's lineage bookkeeping, and recounts by the rule the
-    character shows: a group counts when its first enabled active gem (not a support) isn't granted, and a group the
-    compile marks switched (D-518) counts as if enabled. Its retirement test, `tests/integration/pg106.test.ts`, fails
-    once a release counts the group itself.
-  - **Upstream:** fixed on PoB's `dev` after our pin (PR #2411, 2026-08-26), in no release yet (`pob-upstream.md`).
-    Its rule skips supports, which gives the same count on the character; the two differ for a group whose granted
-    active gem comes before an ungranted one, so re-check that case when a release carries it.
+- **PG-106, a support in a granted skill makes its group count against the skill slots.** closed: retired by PoB
+  v0.24.0 (the v0.24.0 upgrade, U-9b, 2026-12-14; the user's answer to the triage's §3 item 8).
+  - **Was:** v0.23.1's skills tab counted a group once any enabled gem in it was neither an item's nor the tree's,
+    supports included, so a support gem placed in a granted skill counted the group. The user's character (10 gem groups
+    on its 10 slots, its spear's Spear Throw with Frost Nexus and its sceptre's Purity of Ice with four supports) read 12
+    and warned. The bridge recounted by the game's rule (D-509, D-510): `pob-api/API/Patches.lua`'s PG-106 entry wrapped
+    `SkillsTabClass:UpdateGlobalGemCountAssignments` and counted a group when its first enabled active gem wasn't granted.
+  - **Why it's retired:** v0.24.0 carries the upstream fix (PR #2411): a support no longer decides whether a group counts
+    (`pob:Classes/SkillsTab.lua#"if not (grantedEffect and grantedEffect.support) then"`). Its rule counts a group once
+    any enabled active gem in it isn't granted, where the recount read the first; the two differ only for a group whose
+    granted active gem comes before an ungranted one, which the game counts too, so PoB's rule stands. The retirement
+    test's "bug still present" case failed on v0.24.0 (PoB's own count of its fixture is 9, not 10), and the entry, its
+    recount and that case were removed. The part of the wrap a switched group still needs is PG-118.
 - **PG-107, an imported character has every skill turned on.** gap, confirmed in code.
   - **Where:** the importer makes each skill of the game's character data an enabled group of enabled gems
     (`pob:Classes/ImportTab.lua#gemInstance.enabled`[:1173], `pob:Classes/ImportTab.lua#"for _, skillData in pairs("`[:1245-1261]) and reads no on or off state.
@@ -892,6 +888,22 @@ Found by the upgrade's compatibility check and triage (T-06), on the pin v0.24.0
     stops reading an empty list there. The compatibility check (`scripts/pin-compat.lua`) runs PoB without the bridge's
     patches, so it drops a refused fixture's half-loaded tabs before the next fixture instead.
   - **Upstream:** not checked (no network in the unit that found it).
+
+- **PG-118, a group switched off as needed doesn't count against the skill slots.** gap, confirmed in code; split from
+  PG-106's wrap in the v0.24.0 upgrade (U-9b).
+  - **Where:** PoB counts only enabled groups against the skill slots
+    (`pob:Classes/SkillsTab.lua#"if socketGroup.enabled then"`), and has no state for a skill that is socketed but switched
+    off as needed. The compile writes such a group, a plan group with `switched` (D-518), disabled, so PoB measures the
+    build without it.
+  - **Effect:** in the game a skill switched off still fills its slot; PoB without the patch counts one slot fewer per
+    switched group and misses its skill-slot warning (`pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount" then"`),
+    and V1's `skill-slots` (D-428) with it.
+  - **Workaround:** corrected in the bridge (D-509, D-518). `pob-api/API/Patches.lua`'s PG-118 entry wraps
+    `SkillsTabClass:UpdateGlobalGemCountAssignments`, keeps PoB's count and lineage bookkeeping, and adds each disabled
+    group the compile marks switched (`Patches.SWITCHED`) that PoB's own rule would count were it enabled
+    (`M.switched_group_count`). Its retirement test, `tests/integration/pg118.test.ts`, fails once a release counts a
+    marked group itself.
+  - **Upstream:** none; the mark is ours (PoB doesn't save it).
 
 ## Data: missing, out of range, or stale
 

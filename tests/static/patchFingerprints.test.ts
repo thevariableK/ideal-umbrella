@@ -71,10 +71,10 @@ beforeAll(() => {
 });
 
 describe('AC-W133 (WU-152): every patch entry has a PG id, fingerprints and its test (D-509, Appendix A.3)', () => {
-  it('reads both modules: PG-103 in ParseFixes.lua; PG-106, PG-109, PG-114 and PG-117 in Patches.lua', () => {
+  it('reads both modules: PG-103 in ParseFixes.lua; PG-109, PG-114, PG-117 and PG-118 in Patches.lua', () => {
     const byModule = (m: string) => onPin.result.entries.filter((e) => e.module === m).map((e) => e.pg);
     expect(byModule(MODULES[0])).toEqual(['PG-103']);
-    expect(byModule(MODULES[1])).toEqual(['PG-106', 'PG-109', 'PG-114', 'PG-117']);
+    expect(byModule(MODULES[1])).toEqual(['PG-109', 'PG-114', 'PG-117', 'PG-118']);
   });
 
   it('each entry has a PG id, at least one fingerprint of a known form with a sha1, and a test with a file and a case', () => {
@@ -101,7 +101,7 @@ describe('AC-W133 (WU-152): every patch entry has a PG id, fingerprints and its 
   it('the three fingerprint forms are in use: a function, a data line (PG-103) and a line range (PG-114)', () => {
     const forms = (pg: string) => onPin.result.entries.find((e) => e.pg === pg)!.fingerprints.map((fp) => fp.form);
     expect(forms('PG-103')).toEqual(['line']);
-    expect(forms('PG-106')).toEqual(['function']);
+    expect(forms('PG-118')).toEqual(['function']);
     expect(forms('PG-114')).toEqual(['function', 'range']);
   });
 });
@@ -148,8 +148,8 @@ describe('AC-W133 (WU-152): the fingerprints match the pin, and a changed line f
 
   it.each([
     {
-      what: "a line changed inside PG-106's function",
-      pg: 'PG-106',
+      what: "a line changed inside PG-118's function",
+      pg: 'PG-118',
       file: 'Classes/SkillsTab.lua',
       edit: (t: string) => t.replace('\tlocal countSocketGroups = 0\n', '\tlocal countSocketGroups = 1\n'),
       says: 'the code changed',

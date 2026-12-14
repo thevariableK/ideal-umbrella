@@ -231,7 +231,7 @@
 --     quality (add_item_text's keepQuality); `fileConfig` (the plan's `config.file`) goes into the config set as PoB's
 --     load puts it (write_file_config), and the plan's own custom lines follow its custom modifier text (its
 --     `customMods`) in the set's one block; a group with
---     `switched` (written disabled) carries Patches.SWITCHED, so PG-106's recount counts its slot (mark_switched); with
+--     `switched` (written disabled) carries Patches.SWITCHED, so PG-118's wrap counts its slot (mark_switched); with
 --     `referenceHits` (option -> value, a rung's hits the stage doesn't write) the reply's `toughness {outputs, immune}`
 --     is the stage measured at those hits (measure_toughness), which the conditioned read sets too; with `switches`
 --     ({group, off, set} each) the reply's `switches` is each switched buff measured with its group on and its `off`
@@ -2102,7 +2102,7 @@ local function build_config(st)
 end
 
 -- D-518, D-510 (amendment 16 §6, §14; WU-161): each plan group the plan switches as needed (`switched`, written disabled)
--- carries the switched mark on PoB's socket group (Patches.SWITCHED), so PG-106's recount counts its skill slot, as the
+-- carries the switched mark on PoB's socket group (Patches.SWITCHED), so PG-118's wrap counts its skill slot, as the
 -- game does. PoB doesn't save the mark, so it is set at every compile, on a shared skill set's group too.
 local function mark_switched(st)
   local groups = build.skillsTab.socketGroupList

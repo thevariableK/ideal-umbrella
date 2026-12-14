@@ -115,7 +115,7 @@
  * `spirit`, the Spirit question's figures. Owned content (an item, tree jewel or group marked `owned`) keeps its quality,
  * is measured though PoB marks it legacy or no longer obtainable (the owned-legacy exemption), and passes V1's `sockets`,
  * `affix-cap`, `corruption` and `movement-tier`; the record lists it (`owned`). A group with `switch` is written disabled
- * and marked for PG-106's recount, measured once more with its `off` groups off (`switches`), and V1 reports
+ * and marked for PG-118's count, measured once more with its `off` groups off (`switches`), and V1 reports
  * `switched-spirit` for one that leaves Spirit below 0.
  *
  * When the stages differ in a weapon-fit flag (Giant's Blood, Instruments of Power, Lord of the Wilds), the

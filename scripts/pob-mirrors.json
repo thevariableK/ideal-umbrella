@@ -268,11 +268,11 @@
     {
       "id": "gem-group-count",
       "kind": "mirror",
-      "copies": "PoB's count of the socket groups that take a skill slot, and the warning that reads it; PG-106's recount (D-510) keeps PoB's test of an item's or the tree's gem",
+      "copies": "PoB's count of the socket groups that take a skill slot, and the warning that reads it; PG-118's count of the switched groups (D-518) keeps PoB's rule: a group counts once a gem in it that isn't a support is neither an item's nor the tree's",
       "ours": [
         {
           "file": "pob-api/API/Patches.lua",
-          "anchor": "function M.gem_group_count(groups)"
+          "anchor": "function M.switched_group_count(groups)"
         }
       ],
       "fingerprints": [
@@ -280,7 +280,7 @@
           "file": "Classes/SkillsTab.lua",
           "from": "local countSocketGroups = 0",
           "to": "countGroup = not provided",
-          "sha1": "777d2bdfb16af9dd1d03a6a607c8162adad4bf37"
+          "sha1": "df98aa176e15c031d16ca8c537dfb998a687c42a"
         },
         {
           "file": "Modules/CalcPerform.lua",

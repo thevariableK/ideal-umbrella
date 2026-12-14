@@ -29,14 +29,14 @@
 --   M.wrap(c, m, f)   wraps PoB's method `m` of class `c` with f(pobMethod); returns the function that restores it
 --   M.apply_all()     bootstrap's step 5d; returns { applied = {pg…}, failed = {{pg, error}…} }
 --   M.apply(pg), M.revert(pg), M.applied()   one entry on or off, and which are on (for tests)
---   M.gem_group_count(groups)                PG-106's recount of a socket group list
+--   M.switched_group_count(groups)           PG-118's count of the groups marked switched
 --   M.planner_set_list_empty(build)          PG-117's test: whether a build-planner export list would be empty
 
 local M = {}
 
 -- D-510, D-518: the field the compile sets on a PoB socket group it writes disabled because the plan switches it as
 -- needed (`switch`, amendment 16 §14). PoB counts only enabled groups against the skill slots, but a skill switched
--- off in the game still fills its slot, so PG-106's recount counts a marked group as if enabled. PoB doesn't save the
+-- off in the game still fills its slot, so PG-118's wrap counts a marked group as if enabled. PoB doesn't save the
 -- field, so a reload loses it and the compile sets it at every compile.
 M.SWITCHED = 'pob2Switched'
 
@@ -64,55 +64,6 @@ function M.wrap(className, method, make)
     if rawget(c, method) == wrapped then c[method] = pob end
   end
 end
-
--- PG-106's rule (D-510, the game's): an enabled group counts against the skill slots when its first enabled active gem
--- (not a support) is granted by neither an item nor the tree; a group with no enabled active gem counts nothing. A
--- gem PoB can't resolve (no granted effect: a gem id the pin lacks, as in a file a newer PoB saved) is an ungranted
--- active gem, as PoB and the game count it. A group marked switched counts as if enabled. PoB counts a group once any
--- enabled gem in it isn't granted, supports included (`pob:Classes/SkillsTab.lua#"if gemInstance.enabled"`[:1812-1817]).
-function M.gem_group_count(groups)
-  local count = 0
-  for _, group in ipairs(groups or {}) do
-    if group.enabled or group[M.SWITCHED] then
-      for _, gem in ipairs(group.gemList or {}) do
-        local effect = gem.grantedEffect or (gem.gemData and gem.gemData.grantedEffect)
-        if gem.enabled and not (effect and effect.support) then
-          if not (gem.fromItem or gem.fromTree or (effect and (effect.fromItem or effect.fromTree))) then count = count + 1 end
-          break
-        end
-      end
-    end
-  end
-  return count
-end
-
--- PG-106 (D-510, amendment 16 §6): a support in a granted skill makes its group count against the skill slots. The
--- wrap runs PoB's own count, so its lineage bookkeeping (GlobalGemAssignments[<gem>], :1583-1600) stays PoB's, then
--- overwrites the group total, which only PoB's skill-slot warning reads (`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3706-3712]). Both
--- callers reach it: UpdateGemSlots (`pob:Classes/SkillsTab.lua#"self:UpdateGlobalGemCountAssignments("`[:1229]) and BuildOps.get_main_output's refresh (D-428).
-local restorePG106
-local PG106 = {
-  pg = 'PG-106',
-  fingerprints = {
-    { file = 'Classes/SkillsTab.lua',
-      func = 'function SkillsTabClass:UpdateGlobalGemCountAssignments()',
-      sha1 = 'e865d9624d6ef21085b2be1e9f82cdedbf58d985' },
-  },
-  test = { file = 'tests/integration/pg106.test.ts',
-    case = "with the patch reverted, PoB's own count of the first fixture is 10 (if this fails, PoB no longer counts a granted skill's supports: remove PG-106's entry from pob-api/API/Patches.lua)" },
-  apply = function()
-    restorePG106 = M.wrap('SkillsTab', 'UpdateGlobalGemCountAssignments', function(pob)
-      return function(self, ...)
-        pob(self, ...)
-        GlobalGemAssignments.GemGroupCount = M.gem_group_count(self.socketGroupList)
-      end
-    end)
-  end,
-  revert = function()
-    if restorePG106 then restorePG106() end
-    restorePG106 = nil
-  end,
-}
 
 -- PG-109's helpers: whether an <Item> node's text carries a `{range:` tag, and a copy of the node without its
 -- <ModRange> children. PoB's XML nodes (runtime/lua/xml.lua) hold `elem`, `attrib`, `empty` and their children in
@@ -308,7 +259,60 @@ local PG117 = {
   end,
 }
 
-M.PATCHES = { PG106, PG109, PG114, PG117 }
+-- PG-118's count (D-518): the disabled groups marked switched that PoB's own rule would count were they enabled. PoB
+-- counts an enabled group once any enabled gem in it that isn't a support is granted by neither an item nor the tree
+-- (`pob:Classes/SkillsTab.lua#"if not (grantedEffect and grantedEffect.support) then"`); a gem PoB can't resolve (no
+-- granted effect) counts, as there. An enabled group is PoB's to count, so this counts only the disabled ones.
+function M.switched_group_count(groups)
+  local count = 0
+  for _, group in ipairs(groups or {}) do
+    if not group.enabled and group[M.SWITCHED] then
+      for _, gem in ipairs(group.gemList or {}) do
+        local effect = gem.grantedEffect or (gem.gemData and gem.gemData.grantedEffect)
+        if gem.enabled and not (effect and effect.support)
+          and not (gem.fromItem or gem.fromTree or (effect and (effect.fromItem or effect.fromTree))) then
+          count = count + 1
+          break
+        end
+      end
+    end
+  end
+  return count
+end
+
+-- PG-118 (D-518; the v0.24.0 upgrade, U-9b): a group the compile writes disabled because the plan switches it as needed
+-- still fills its skill slot in the game, but PoB counts only enabled groups against the skill slots
+-- (`pob:Classes/SkillsTab.lua#"if socketGroup.enabled then"`). The wrap runs PoB's own count, so its lineage
+-- bookkeeping (GlobalGemAssignments[<gem>]) and its total stay PoB's, then adds the marked groups; only PoB's
+-- skill-slot warning reads the total (`pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount" then"`). Both callers
+-- reach it: UpdateGemSlots and BuildOps.get_main_output's refresh (D-428). (PG-106's recount, the wrap this replaces,
+-- retired with v0.24.0, whose own count skips supports.)
+local restorePG118
+local PG118 = {
+  pg = 'PG-118',
+  fingerprints = {
+    { file = 'Classes/SkillsTab.lua',
+      func = 'function SkillsTabClass:UpdateGlobalGemCountAssignments()',
+      sha1 = '6d1b14b74dcb7b1b58263ed427cab642d2e33704' },
+  },
+  test = { file = 'tests/integration/pg118.test.ts',
+    case = "with the patch reverted, PoB's own count with the disabled group marked switched is 9 (if this fails, PoB counts a switched group itself: remove PG-118's entry from pob-api/API/Patches.lua)" },
+  apply = function()
+    restorePG118 = M.wrap('SkillsTab', 'UpdateGlobalGemCountAssignments', function(pob)
+      return function(self, ...)
+        pob(self, ...)
+        local assignments = GlobalGemAssignments
+        assignments.GemGroupCount = (assignments.GemGroupCount or 0) + M.switched_group_count(self.socketGroupList)
+      end
+    end)
+  end,
+  revert = function()
+    if restorePG118 then restorePG118() end
+    restorePG118 = nil
+  end,
+}
+
+M.PATCHES = { PG109, PG114, PG117, PG118 }
 
 local applied = {}
 

@@ -21,7 +21,7 @@
  *   set 2 with its `off` groups off; V1 reports `switched-spirit` for Blasphemy (below 0) and not for the others. On a
  *   stage measured on set 1, a switched group on set 2 is measured with set 2 active, the others on set 1. On a
  *   plan of ten ungranted groups, the tenth disabled, PoB's skill-slot warning comes only when that group is switched
- *   (marked for PG-106's recount). A stage without `switch` or owned content gets none of the record's new fields.
+ *   (marked for PG-118's count). A stage without `switch` or owned content gets none of the record's new fields.
  */
 import fs from 'fs';
 import path from 'path';

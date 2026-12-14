@@ -834,7 +834,7 @@ addition (a plan of version 10 or older errs at it):
   checker's `runes`, item `corruption`, both parts of `flasks` (a read stage's empty Flask 1 among them), `rare-title`
   and pricing's `spec` and `listing` pass it too. The record lists its slots (`stages.<id>.owned`). The same content
   without the mark meets every rule.
-- **A switched group** is written disabled and carries the switched mark, so PG-106's recount counts its skill slot. Each
+- **A switched group** is written disabled and carries the switched mark, so PG-118's patch counts its skill slot. Each
   is measured once more with its group on and its `off` groups off, on its own weapon set or else the set the stage is
   measured on: the record's `stages.<id>.switches [{group, off, weaponSet, spiritUnreserved, keyFigures}]`. V1's
   `switched-spirit` names a switch whose measure leaves unreserved Spirit below 0.

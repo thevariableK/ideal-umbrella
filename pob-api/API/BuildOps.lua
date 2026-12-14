@@ -25,8 +25,8 @@ function M.get_main_output()
   -- groups (GlobalGemAssignments, `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1805-1843]), which the tab refreshes only at load and as it draws
   -- or shows a group (`pob:Classes/SkillsTab.lua#"self:SetDisplayGroup(self.socketGroupList[1"`[:1797], `pob:Classes/SkillsTab.lua#SkillsTabClass:SetDisplayGroup>"self:UpdateGemSlots("`[:1552], `pob:Classes/SkillsTab.lua#"self:UpdateGlobalGemCountAssignments("`[:1229]), so it goes stale once the bridge edits groups headless. Refresh it before
   -- each calculation, as the GUI keeps it current. It also feeds PoB's one-copy-per-lineage-support warning
-  -- (`pob:Modules/CalcPerform.lua#"local maxLineageCount"`[:3714-3718]); nothing else reads it. The method is the bridge's PG-106 wrap (API/Patches.lua, D-510),
-  -- which recounts the groups by the game's rule after PoB's own count.
+  -- (`pob:Modules/CalcPerform.lua#"local maxLineageCount"`[:3714-3718]); nothing else reads it. The method is the bridge's PG-118 wrap (API/Patches.lua, D-518),
+  -- which adds the groups the compile marks switched to PoB's own count.
   local skillsTab = build.skillsTab
   if skillsTab and skillsTab.socketGroupList and skillsTab.UpdateGlobalGemCountAssignments then
     skillsTab:UpdateGlobalGemCountAssignments()
