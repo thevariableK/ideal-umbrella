@@ -54,8 +54,9 @@
 -- default 2%), and the clear entry's radius and uses per second (default 0 each), read as
 -- src/plan/record.ts reads them (the minion's when the clear skill summons one), measured with `clearGroup`
 -- (default the main group) as the main group. `clearGroup` is the plan's group number, as the compile record numbers
--- it (D-435): Compile.lua's group_indices, the groups without a `source` in order, then PoB's own, mapped to PoB's
--- index at call time; the reply's clear entry carries that number.
+-- it (D-435): Compile.lua's group_indices, the plan's groups in order (Compile.plan_group: those without a `source`, and
+-- a granted group holding a support or a label, U-9), then PoB's own, mapped to PoB's index at call time; the reply's
+-- clear entry carries that number.
 --
 -- Protected, never removed with any branch containing them: `keep`; a node with a "Grants Skill:" line; a jewel
 -- socket that holds a jewel in the loadout (the plan's treeJewels name it, so a tree without it can't compile); a
@@ -2728,10 +2729,11 @@ function M.node_power(params)
     ctx.figure = figure_params()
 
     -- D-435 (C-55): `clearGroup` is the plan's group number, as the compile record numbers it, mapped to PoB's index
-    -- here, after the loadout's skill set is selected and calculated: Compile.lua's group_indices numbers the groups
-    -- without a `source` first, in order, then PoB's own (a skill an item or the tree grants), which PoB may list
-    -- before them. A build not compiled from a plan is numbered the same way: its own groups in order, PoB's granted
-    -- ones after them. Without `clearGroup`, the main group.
+    -- here, after the loadout's skill set is selected and calculated: Compile.lua's group_indices numbers the plan's
+    -- groups first, in order (Compile.plan_group: those without a `source`, and a granted group holding a support or a
+    -- label, which PoB v0.24.0 keeps, U-9), then PoB's own (a bare group of a skill an item or the tree grants), which
+    -- PoB may list before them. A build not compiled from a plan is numbered the same way: its own groups in order,
+    -- PoB's bare granted ones after them. Without `clearGroup`, the main group.
     local groups = build.skillsTab.socketGroupList or {}
     local _, number = Compile.group_indices()
     if params.clearGroup == nil then

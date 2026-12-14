@@ -136,25 +136,11 @@ export const versionReply = baseReply.extend({
 export const buildNameReply = baseReply.extend({ result: z.object({ name: z.string().nullable() }).passthrough() });
 
 /**
- * D-398: one granted socket group (a passive's or an item's skill) the load took gems from: its label or granted
- * skill, its PoB source (`Tree:<node id>` or `Item:<id>:<name>`), the passive's or item's name, `grantMissing`
- * when nothing grants the skill (PoB removed the group; the granted skill isn't among the gems), and the gems
- * PoB dropped, in the document's order.
+ * `load_build_xml`: the build's name. D-398's `droppedSupports` is retired: from PoB v0.24.0 a granted skill's group keeps
+ * the supports a file holds in it (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`).
  */
-const droppedSupportGroupSchema = z
-  .object({
-    group: z.string(),
-    source: z.string(),
-    grantedBy: optString,
-    grantMissing: z.boolean().optional(),
-    gems: z.array(z.string()),
-  })
-  .passthrough();
-export type DroppedSupportGroup = z.infer<typeof droppedSupportGroupSchema>;
-
-/** `load_build_xml`: the build's name, and the gems PoB dropped from its granted groups (D-398; `[]` for none). */
 export const loadBuildXmlReply = buildNameReply.extend({
-  result: z.object({ name: z.string(), droppedSupports: z.array(droppedSupportGroupSchema) }).passthrough(),
+  result: z.object({ name: z.string() }).passthrough(),
 });
 
 /** `new_build`: the build name, plus the new build's engine class and ascendancy names. */
@@ -1411,11 +1397,12 @@ export const compileCheckReply = baseReply.extend({
       /** D-402: each stage's valid companion; `[]` for none. */
       companions: luaArray(companionCheckSchema),
       /**
-       * WU-102 (PG-74): each stage's weapon slots whose item grants a skill, with the skills' PoB names, for the
-       * compiler's pick of a group's weapon-set slot; `[]` for none.
+       * U-9 (PoB v0.24.0): each plan group whose first gem is a skill the stage's items or allocated passives grant, which
+       * PoB makes that skill's granted group: its stage, group (from 1), skill, and `by`, `item` or `tree:<node>`, so the
+       * compiler shares a skill set only between stages that grant the copies alike; `[]` for none.
        */
-      weaponGrants: luaArray(
-        z.object({ stage: z.string(), slot: z.string(), skills: luaArray(z.string()) }).passthrough(),
+      grantedCopies: luaArray(
+        z.object({ stage: z.string(), group: z.number(), skill: z.string(), by: z.string() }).passthrough(),
       ),
       /**
        * WU-111 (amendment 11 §8, D-440): the boots' movement-speed tiers in the game data (the `MovementVelocity` item
@@ -2181,10 +2168,8 @@ export interface CompileStageParams {
     minionSkill?: string;
     /** D-377: that minion skill's stat set (default 1). */
     minionStatSet?: number;
-    /** D-426 (§24.2): the weapon set the group is on, socketed in that set's slot; absent, both sets. */
+    /** D-426 (§24.2): the weapon set the group is on; absent, both sets. */
     weaponSet?: number;
-    /** WU-102 (PG-74): which of the set's weapon slots, the compiler's pick (`groupWeaponSlot`); with `weaponSet` only. */
-    slot?: string;
     /** D-518 (WU-161): a group the plan switches as needed (written disabled): PoB's group carries the switched mark. */
     switched?: boolean;
   }>;

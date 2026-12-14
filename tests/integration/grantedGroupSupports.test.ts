@@ -1,23 +1,20 @@
 /**
- * M-19 (D-398): a load names the supports PoB drops from a granted skill's socket group. In process and
- * engine-required.
+ * U-9 (the v0.24.0 upgrade): PoB keeps the supports a file holds in a granted skill's socket group, so D-398's load
+ * warning and `load_build_xml`'s `droppedSupports` are retired (the user's answer to the triage's §3 item 4). In process
+ * and engine-required.
  *
- * PoB v0.23.1 rebuilds a granted skill's group (a passive's or an item's) from its grant on every calculation
- * (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1881-1920]): a matched group's gem list is wiped back to the granted gem, and a group
- * whose gem level differs from the grant is removed for a new one. So a file that keeps supports in such a group
- * loses them on load. Every tool path that loads or imports a build file (a file load, a reload, an import from a
- * code, the session's reload of a file changed on disk, a temporary load of a file) then carries one warning line
- * per group, naming the dropped gems, the group and the passive or item that grants it; a temporary load's lines
- * name the file too, so compare_builds' two files tell apart. A group nothing grants (its passive isn't
- * allocated) is removed with its supports: its line says so and doesn't name the granted skill. A load that drops
- * nothing says nothing new.
+ * PoB v0.23.1 rebuilt a granted skill's group (a passive's or an item's) from its grant on every calculation, dropping
+ * the supports a file kept there; M-19 (D-398) named them on every load. From v0.24.0 PoB keeps a granted group's gems
+ * after the granted one (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`), matches the
+ * group by its source and slot whatever its saved level, and sets aside a group whose grant is gone, with its supports,
+ * in its skill set (saved as a `<Skill removed="true">`, `pob:Modules/CalcSetup.lua#cacheGrantedSkillGroupState`), to
+ * restore it when the grant returns. So no load drops a support, and no tool path says it did.
  *
- * The fixture `granted-supports.xml` is written from the game data: a Mercenary with the Gemling Legionnaire
- * passive Essence of Virtue (node 11641, "Grants Skill: Virtuous Barrier", through node 34882), whose granted
- * group holds Virtuous Barrier with Precision I and Clarity I; a Stoic Sceptre ("Grants Skill: Level 10
- * Discipline") in Weapon 1, whose granted group holds Discipline with Precision II and Clarity II; and a socketed
- * Flash Grenade group with Heft that PoB keeps. The golden build's granted group holds no support. The
- * independent check is PoB's own state (TestOps `skills.groups`): each granted group holds only its granted skill.
+ * The fixture `granted-supports.xml` is written from the game data: a Mercenary with the Gemling Legionnaire passive
+ * Essence of Virtue (node 11641, "Grants Skill: Virtuous Barrier", through node 34882), whose granted group holds
+ * Virtuous Barrier with Precision I and Clarity I; a Stoic Sceptre ("Grants Skill: Level 10 Discipline") in Weapon 1,
+ * whose granted group holds Discipline with Precision II and Clarity II; and a socketed Flash Grenade group with Heft.
+ * The independent check is PoB's own state (TestOps `skills.groups`) and its saved file.
  */
 import fs from 'fs';
 import path from 'path';
@@ -29,7 +26,7 @@ import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const FIXTURE = fs.readFileSync(path.resolve(__dirname, '..', 'fixtures', 'builds', 'granted-supports.xml'), 'utf8');
-/** The fixture with the passive's granted gem at level 20 against the grant's 1: PoB's unmatched-group path. */
+/** The fixture with the passive's granted gem at level 20 against the grant's 1. */
 const FIXTURE_LEVEL_20 = FIXTURE.replace(
   'variantId="AscendancyGemlingVirtuousBarrier" level="1"',
   'variantId="AscendancyGemlingVirtuousBarrier" level="20"',
@@ -37,19 +34,18 @@ const FIXTURE_LEVEL_20 = FIXTURE.replace(
 /** The fixture without Essence of Virtue allocated: nothing grants Virtuous Barrier. */
 const FIXTURE_UNALLOCATED = FIXTURE.replace('nodes="34882,11641"', 'nodes="34882"');
 
-const REASON = ": PoB rebuilds a granted skill's group from its grant on every calculation, so no figure includes them.";
-const TREE =
-  'PoB dropped Precision I, Clarity I from the group "Virtuous Barrier", granted by the passive Essence of Virtue ' +
-  `(node 11641)${REASON}`;
-const ITEM = `PoB dropped Precision II, Clarity II from the group "Discipline", granted by the item Stoic Sceptre${REASON}`;
-const WARNINGS = [`Warning: ${TREE}`, `Warning: ${ITEM}`];
+/** PoB's granted groups in the fixture, each with the supports the file holds in it. */
+const KEPT = {
+  'Tree:11641': ['Virtuous Barrier', 'Precision I', 'Clarity I'],
+  'Item:1:Stoic Sceptre': ['Discipline', 'Precision II', 'Clarity II'],
+};
 
-/** The reply's D-398 lines. */
+/** Any line of D-398's retired warning. */
 function droppedLines(text: string): string[] {
-  return text.split('\n').filter((line) => /^Warning: (in \S+, )?PoB dropped /.test(line));
+  return text.split('\n').filter((line) => /PoB dropped /.test(line));
 }
 
-engineDescribe('D-398: a load names the supports PoB drops from a granted group', () => {
+engineDescribe("U-9: PoB v0.24.0 keeps a granted group's supports, so no load names dropped supports (D-398 retired)", () => {
   let f: SessionFixture;
 
   beforeAll(async () => {
@@ -72,126 +68,100 @@ engineDescribe('D-398: a load names the supports PoB drops from a granted group'
     await f?.close();
   });
 
-  /** The engine's granted groups (source → their gems' skill ids), as PoB holds them. */
+  /** The engine's granted groups (source → their gems' names), as PoB holds them. */
   async function grantedGroups(): Promise<Record<string, string[]>> {
     const { value } = await f.session.run({ tool: 'test:granted-group', kind: 'read' }, async (ctx) => {
-      const state = await testOp<{ groups: Array<{ source?: string; skillIds: string[] }> }>(ctx.client, 'skills', 'groups');
+      const state = await testOp<{ groups: Array<{ source?: string; gems: Array<{ name?: string; nameSpec?: string }> }> }>(
+        ctx.client,
+        'skills',
+        'groups',
+      );
       const out: Record<string, string[]> = {};
-      for (const g of state.groups) if (g.source) out[g.source] = g.skillIds;
+      for (const g of state.groups) if (g.source) out[g.source] = g.gems.map((gem) => gem.name ?? gem.nameSpec ?? '?');
       return out;
     });
     return value;
   }
 
+  /** The engine's build as PoB saves it. */
+  async function savedXml(): Promise<string> {
+    const { value } = await f.session.run({ tool: 'test:granted-export', kind: 'read' }, async (ctx) => ctx.client.exportBuildXml());
+    return String(value);
+  }
+
   it(
-    'D-398: lua_load_build of a file whose granted groups hold supports names them, the group and its passive or item, one line per group',
+    'lua_load_build of a file whose granted groups hold supports: no warning line, and PoB holds each group with its supports',
     async () => {
       const load = await f.call('lua_load_build', { build_name: 'granted-supports.xml' });
       expect(load.isError).toBe(false);
-      expect(droppedLines(load.text)).toEqual(WARNINGS);
-      // PoB's own state: each group keeps only its granted skill.
-      expect(await grantedGroups()).toEqual({
-        'Tree:11641': ['VirtuousBarrierPlayer'],
-        'Item:1:Stoic Sceptre': ['DisciplinePlayer'],
-      });
-      // The socketed group's support is kept, and not named.
-      expect(load.text).not.toMatch(/Heft/);
+      expect(droppedLines(load.text)).toEqual([]);
+      expect(await grantedGroups()).toEqual(KEPT);
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    'D-398: a granted gem whose level differs from the grant (PoB replaces the group) gets the same line',
+    "a granted gem saved at another level than the grant's: PoB matches the group by its source and keeps its supports",
     async () => {
       const load = await f.call('lua_load_build', { build_name: 'granted-supports-l20.xml' });
       expect(load.isError).toBe(false);
-      expect(droppedLines(load.text)).toEqual(WARNINGS);
-      expect((await grantedGroups())['Tree:11641']).toEqual(['VirtuousBarrierPlayer']);
+      expect(droppedLines(load.text)).toEqual([]);
+      expect((await grantedGroups())['Tree:11641']).toEqual(KEPT['Tree:11641']);
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    "D-398: a group whose passive isn't allocated is removed: its line says so, and doesn't name the granted skill",
+    "a group whose passive isn't allocated is set aside with its supports, saved as removed, not dropped",
     async () => {
       const load = await f.call('lua_load_build', { build_name: 'granted-unallocated.xml' });
       expect(load.isError).toBe(false);
-      expect(droppedLines(load.text)).toEqual([
-        'Warning: PoB dropped Precision I, Clarity I with the group "Virtuous Barrier": the passive Essence of Virtue ' +
-          "(node 11641), which grants its skill, isn't allocated, so PoB removed the group.",
-        `Warning: ${ITEM}`,
-      ]);
-      expect(await grantedGroups()).toEqual({ 'Item:1:Stoic Sceptre': ['DisciplinePlayer'] });
+      expect(droppedLines(load.text)).toEqual([]);
+      expect(await grantedGroups()).toEqual({ 'Item:1:Stoic Sceptre': KEPT['Item:1:Stoic Sceptre'] });
+      const removed = /<Skill [^>]*removed="true"[^>]*>([\s\S]*?)<\/Skill>/.exec(await savedXml());
+      expect(removed).not.toBeNull();
+      expect(removed![0]).toMatch(/removedSource="Tree:11641"/);
+      expect([...removed![1].matchAll(/nameSpec="([^"]*)"/g)].map((m) => m[1])).toEqual(['Precision I', 'Clarity I']);
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    'D-398: lua_reload_build and import_build (a PoB code) name them too',
+    'no other tool path that loads a file names dropped supports: a reload, an import, a reload after a change on disk, analyze_build and compare_builds',
     async () => {
       await f.call('lua_load_build', { build_name: 'granted-supports.xml' });
       const reload = await f.call('lua_reload_build', {});
       expect(reload.isError).toBe(false);
-      expect(droppedLines(reload.text)).toEqual(WARNINGS);
+      expect(droppedLines(reload.text)).toEqual([]);
 
       const imported = await f.call('import_build', { source: encodePobCode(FIXTURE) });
       expect(imported.isError).toBe(false);
-      expect(droppedLines(imported.text)).toEqual(WARNINGS);
-    },
-    ENGINE_TIMEOUT,
-  );
+      expect(droppedLines(imported.text)).toEqual([]);
 
-  it(
-    "D-398: the session's reload of a file changed on disk names them",
-    async () => {
-      const load = await f.call('lua_load_build', { build_name: 'changing.xml' });
-      expect(load.isError).toBe(false);
-      expect(droppedLines(load.text)).toEqual([]);
+      await f.call('lua_load_build', { build_name: 'changing.xml' });
       writeBuild(path.join(f.builds, 'changing.xml'), FIXTURE);
       const read = await f.call('lua_get_build_info', {});
       expect(read.isError).toBe(false);
       expect(read.text).toContain('Reloaded changing.xml');
-      expect(droppedLines(read.text)).toEqual(WARNINGS);
-    },
-    ENGINE_TIMEOUT,
-  );
+      expect(droppedLines(read.text)).toEqual([]);
 
-  it(
-    "D-398: a temporary load of the file (analyze_build) names them and the file, and the working build's next call doesn't",
-    async () => {
       await f.call('lua_load_build', { build_name: 'grenadator.xml' });
       const analysis = await f.call('analyze_build', { build_name: 'granted-supports.xml' });
       expect(analysis.isError).toBe(false);
-      expect(droppedLines(analysis.text)).toEqual([`Warning: in granted-supports.xml, ${TREE}`, `Warning: in granted-supports.xml, ${ITEM}`]);
-      const next = await f.call('lua_get_build_info', {});
-      expect(droppedLines(next.text)).toEqual([]);
-    },
-    ENGINE_TIMEOUT,
-  );
-
-  it(
-    "D-398: compare_builds of two files with the same groups gives each file's lines, told apart by the file",
-    async () => {
-      await f.call('lua_load_build', { build_name: 'grenadator.xml' });
+      expect(droppedLines(analysis.text)).toEqual([]);
       const comparison = await f.call('compare_builds', { build1: 'granted-supports.xml', build2: 'granted-copy.xml' });
       expect(comparison.isError).toBe(false);
-      expect(droppedLines(comparison.text)).toEqual([
-        `Warning: in granted-supports.xml, ${TREE}`,
-        `Warning: in granted-supports.xml, ${ITEM}`,
-        `Warning: in granted-copy.xml, ${TREE}`,
-        `Warning: in granted-copy.xml, ${ITEM}`,
-      ]);
+      expect(droppedLines(comparison.text)).toEqual([]);
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    'D-398: a build whose granted group holds no support (the golden build) gets no line',
+    "the golden build: its passive's granted group holds no support, as before",
     async () => {
       const load = await f.call('lua_load_build', { build_name: 'grenadator.xml' });
       expect(load.isError).toBe(false);
-      expect(droppedLines(load.text)).toEqual([]);
-      expect(await grantedGroups()).toEqual({ 'Tree:11641': ['VirtuousBarrierPlayer'] });
+      expect((await grantedGroups())['Tree:11641']).toEqual(['Virtuous Barrier']);
     },
     ENGINE_TIMEOUT,
   );

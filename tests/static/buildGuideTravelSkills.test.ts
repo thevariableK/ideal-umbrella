@@ -7,9 +7,9 @@
  *   weapon set;
  * - `docs/build-guide/plan-reference.md` documents `weaponSet`, the record's `skillOutputsSet2` and the clear measure's
  *   `travel`, and V1's `empty-weapon-set`;
- * - the fix round: plan-reference.md gives the slot rule (the set's slot whose item grants no skill), V1's
- *   `weapon-skill-supports`, what the slot changes for curse priority and triggers, and the clause on a stage measured
- *   with set 2 active (N2); `docs/build-guide/pob-gaps.md` holds PG-74 with its lines.
+ * - the fix round: the clause on a stage measured with set 2 active (N2). Its slot rule, V1's `weapon-skill-supports` and
+ *   PG-74 are retired by the v0.24.0 upgrade (U-9): plan-reference.md says a plan group is socketed in no slot, and
+ *   `docs/build-guide/pob-gaps.md` holds PG-74 closed, with why.
  */
 import fs from 'fs';
 import path from 'path';
@@ -78,7 +78,7 @@ describe('plan-reference.md documents the weapon set, skillOutputsSet2, travel a
   it('the field row, the version note, the slots and the record key', () => {
     expect(ref).toMatch(/\| `stages\[\]\.skills\.groups\[\]\.weaponSet` \| `1` or `2` \| no \| The weapon set the group is on/);
     expect(ref).toContain("(M-22, D-426) a group's weapon set, `weaponSet` (`stages[].skills.groups[]`)");
-    expect(ref).toContain('The slot is the set\'s main hand (`Weapon 1` for set 1, `Weapon 1 Swap` for set 2, PoB\'s "Socketed in" choice) unless the item there grants a skill, then its off-hand (`Weapon 2`, `Weapon 2 Swap`; an empty slot grants none');
+    expect(ref).toContain('so the compiler sockets a plan group in no slot');
     expect(ref).toContain('the record gains `stages.<id>.skillOutputsSet2` beside `skillOutputs`');
     expect(ref).toContain('keyed as `skillOutputs` is');
     expect(ref).toContain("V1 reports a group on a set whose weapon slots are both empty as `empty-weapon-set`");
@@ -86,14 +86,13 @@ describe('plan-reference.md documents the weapon set, skillOutputsSet2, travel a
     expect(ref).not.toContain("A plan's group names no slot");
   });
 
-  it("the fix round: weapon-skill-supports, the curse priority and triggers, and a stage measured with set 2 active (N2)", () => {
-    expect(ref).toContain('the group stays in the main hand, and V1 reports `weapon-skill-supports`, naming the granted skill whose figure PoB overstates');
-    expect(ref).toContain('PoB gives an item\'s granted skill the supports of every group in its slot, which the game doesn\'t (PG-74)');
+  it("U-9: PG-74's slot rule and weapon-skill-supports are retired; the curse priority with no slot, and a stage measured with set 2 active (N2)", () => {
+    expect(ref).not.toContain('weapon-skill-supports`, naming');
+    expect(ref).toContain('PG-74, and the slot rule and V1\'s `weapon-skill-supports` that worked around it, are retired');
     // The cites are anchors (D-532); each names the line the text says it does.
-    expect(ref).toContain('(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:547]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot)');
+    expect(ref).toContain('(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:549]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot)');
     expect(citedIn(ref, 'Modules/CalcPerform.lua', '"local slotPriority ="').body).toContain('data.cursePriority[slot');
-    expect(ref).toContain('PoB matches triggers by slot only with an item-granted skill (`pob:Modules/CalcTriggers.lua#"local match1 = fromItem"`[:35])');
-    expect(citedIn(ref, 'Modules/CalcTriggers.lua', '"local match1 = fromItem"').body).toContain('skill.socketGroup.slot == env.player.mainSkill.socketGroup.slot');
+    expect(citedIn(ref, 'Modules/CalcSetup.lua', 'migrateLegacySlotSupports').body).toContain('legacyGroup.gemList');
     expect(ref).toContain('except on a stage measured with set 2 active (`items.useSecondWeaponSet` true), where both maps are set 2\'s and no figure is measured on set 1');
     expect(ref).toContain('a clear group with `weaponSet: 2` is read from `skillOutputsSet2`');
   });
@@ -104,21 +103,23 @@ describe('plan-reference.md documents the weapon set, skillOutputsSet2, travel a
   });
 });
 
-describe('the fix round: PG-74 in pob-gaps.md (B1)', () => {
+describe('U-9: PG-74 in pob-gaps.md, closed by PoB v0.24.0', () => {
   const gaps = folded(read('docs', 'build-guide', 'pob-gaps.md'));
 
-  it("names the bug, cites PoB's lines and says how the compiler avoids it", () => {
-    expect(gaps).toContain("- **PG-74, an item's granted skill takes the supports of every group in its slot.** bug, confirmed in code");
+  it('says it is retired, what it was and why, citing the code that retires it', () => {
+    // The entry alone, so another entry's cite doesn't decide this one's.
+    const at = gaps.indexOf('- **PG-74,');
+    const entry = gaps.slice(at, gaps.indexOf(' - **PG-', at + 1));
+    expect(entry).toContain("- **PG-74, an item's granted skill takes the supports of every group in its slot.** closed: retired by PoB v0.24.0");
     // Its cites, as anchors (D-532), and what each cited line holds.
     const cites: Array<[string, string, string]> = [
-      ['Modules/CalcSetup.lua', '"-- Process support gems"', 'group.slotEnabled = not slot or not slot.weaponSet'],
-      ['Modules/CalcSetup.lua', '"-- if skill granted by"', 'go through all support groups in slot'],
-      ['Modules/CalcPerform.lua', '"local slotPriority ="', 'data.cursePriority[slot'],
-      ['Modules/CalcTriggers.lua', '"local match1 = fromItem"', 'skill.socketGroup.slot == env.player.mainSkill.socketGroup.slot'],
+      ['Modules/CalcSetup.lua', '"-- then add supports from crossLinked socketGroups"', 'crossLinked'],
+      ['Classes/SkillsTab.lua', 'SkillsTabClass:GetSocketGroupWeaponSet', 'socketGroup.set2'],
+      ['Modules/CalcSetup.lua', 'migrateLegacySlotSupports', 'legacyGroup.gemList'],
     ];
     for (const [file, anchor, holds] of cites) {
-      expect({ file, anchor, holds: citedIn(gaps, file, anchor).body.includes(holds) }).toEqual({ file, anchor, holds: true });
+      expect({ file, anchor, holds: citedIn(entry, file, anchor).body.includes(holds) }).toEqual({ file, anchor, holds: true });
     }
-    expect(gaps).toContain("V1's `weapon-skill-supports` names the granted skill whose figure PoB overstates");
+    expect(entry).toContain('the slot pick and `weapon-skill-supports` are gone with this entry');
   });
 });

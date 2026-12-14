@@ -45,8 +45,8 @@ and its granted group (`source="Item:1:Stoic Sceptre"`) holds Discipline with Pr
 
 | | |
 |---|---|
-| Effect | On PoB2 `v0.23.1`, the load keeps only Virtuous Barrier and Discipline in the granted groups, and `load_build_xml`'s `droppedSupports` names the four supports, one entry per group (`tests/integration/grantedGroupSupports.test.ts`). |
-| Re-check | On a PoB pin bump: whether PoB still rebuilds granted groups (`Modules/CalcSetup.lua`, the granted-skill loop). |
+| Effect | On PoB2 `v0.23.1`, the load kept only Virtuous Barrier and Discipline in the granted groups, and `load_build_xml`'s `droppedSupports` named the four supports (D-398). From `v0.24.0` PoB keeps each group's supports, and sets the passive's group aside with them when the passive isn't allocated (`tests/integration/grantedGroupSupports.test.ts`; D-398 and PG-54 retired, U-9). |
+| Re-check | On a PoB pin bump: whether PoB still keeps a granted group's supports (`Modules/CalcSetup.lua`, the granted-skill loop). |
 
 ## `runic-ward-gloves.xml` (an item PoB's save changes, D-399)
 

@@ -17,8 +17,8 @@
  * Every expected value comes from PoB itself (its weapon swap, the item set's `useSecondWeaponSet`, and its main socket
  * group, then a rebuild, as the items and skills tabs set them), from the saved XML, or from the game data's files.
  *
- * - AC-W81: a group with `weaponSet: 1` and one with `weaponSet: 2` compile with PoB's slots for their sets (`Weapon 1`,
- *   tagged set 1, and `Weapon 1 Swap`, tagged set 2, in PoB and in the saved file); each is enabled only while its set is
+ * - AC-W81: a group with `weaponSet: 1` and one with `weaponSet: 2` compile with no slot since U-9 (the v0.24.0 upgrade
+ *   retired PG-74's slot pick; U-11 writes each group's own `set1`/`set2`, PoB v0.24.0's weapon set of a group); each is enabled only while its set is
  *   active (PoB's `slotEnabled`, and its active skills); the stage records `skillOutputsSet2` with the set-2 group's
  *   figure and `skillOutputs` with the set-1 group's, each PoB's own on that set; a group with no `weaponSet` keeps
  *   today's figures (no slot, and the same figures as in a plan that names no set); a group on a set with no weapon
@@ -108,19 +108,19 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    "AC-W81: groups with weaponSet 1 and 2 compile with PoB's slots for their sets, in PoB and in the saved file; a group with no weaponSet gets no slot",
+    "AC-W81, as U-9 left it: no plan group is socketed in a slot, in PoB or in the saved file, whatever its weaponSet (PG-74's slot pick retired; U-11 writes the group's own set1/set2)",
     async () => {
       const ws = await pobGroups(WS, []);
-      expect({ slots: ws.slots, sets: ws.slotSets }).toEqual({ slots: ['Weapon 1', 'Weapon 1 Swap', ''], sets: [1, 2, 0] });
+      expect({ slots: ws.slots, sets: ws.slotSets }).toEqual({ slots: ['', '', ''], sets: [0, 0, 0] });
       const both = await pobGroups(BOTH, []);
       expect({ slots: both.slots, sets: both.slotSets }).toEqual({ slots: ['', '', ''], sets: [0, 0, 0] });
-      // The saved build keeps the slots: PoB writes a group's slot as its <Skill slot="…"> attribute.
+      // The saved build has no slot on them: PoB would write a group's slot as its <Skill slot="…"> attribute.
       const xml = fs.readFileSync(path.join(run.abs, 'compiled-build.xml'), 'utf8');
       const skills = [...xml.matchAll(/<Skill\b[^>]*>/g)].map((m) => m[0]);
       const slotOf = (label: string) =>
         [...new Set(skills.filter((s) => s.includes(`label="${label}"`)).map((s) => /\bslot="([^"]*)"/.exec(s)?.[1] ?? ''))].sort();
-      expect(slotOf('Boneshatter')).toEqual(['', 'Weapon 1']);
-      expect(slotOf('Rolling Slam')).toEqual(['', 'Weapon 1 Swap']);
+      expect(slotOf('Boneshatter')).toEqual(['']);
+      expect(slotOf('Rolling Slam')).toEqual(['']);
       expect(slotOf('Leap Slam')).toEqual(['']);
     },
     ENGINE_TIMEOUT,

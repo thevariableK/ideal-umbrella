@@ -67,10 +67,9 @@
  * skill types, trigger test and stacking flags), each item's `rarity` and `movementSpeed`, and with `boss` in its params
  * the boss measure (`boss {skillOutputs, skillMeta}`; absent without it).
  *
- * D-398 (M-19; AC-B3, AC-B4): `load_build_xml` replies with `droppedSupports`, the gems PoB dropped from the
- * build's granted groups: each granted group with supports (`granted-supports.xml`: a passive's and an item's) gives
- * one entry with the group, its source, the grantor's name and the gems, a group nothing grants carries
- * `grantMissing`, and the golden build gives `[]`.
+ * U-9 (the v0.24.0 upgrade; AC-B3, AC-B4): `load_build_xml` replies with the build's name only. D-398's
+ * `droppedSupports` is retired: PoB v0.24.0 keeps the supports a file holds in a granted group (`granted-supports.xml`:
+ * a passive's and an item's), and sets a group nothing grants aside with them.
  */
 import fs from 'fs';
 import path from 'path';
@@ -457,32 +456,16 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
   }
 
   it(
-    'AC-B4 (D-398): load_build_xml replies with droppedSupports, one entry per granted group that lost gems, and [] for none',
+    "AC-B4 (U-9, D-398 retired): load_build_xml replies with the build's name only, a build whose granted groups hold supports too",
     async () => {
-      const golden = await engine.request('load_build_xml', { xml: GOLDEN, name: 'Grenadator' }, { timeoutMs: 120_000 });
-      expect(replySchemas.load_build_xml!.safeParse(golden).success).toBe(true);
-      expect(golden.result.droppedSupports).toEqual([]);
-
-      const reply = await engine.request('load_build_xml', { xml: GRANTED_SUPPORTS, name: 'Granted' }, { timeoutMs: 120_000 });
-      const parsed = replySchemas.load_build_xml!.safeParse(reply);
-      expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
-      expect(reply.result.droppedSupports).toEqual([
-        { group: 'Virtuous Barrier', source: 'Tree:11641', grantedBy: 'Essence of Virtue', gems: ['Precision I', 'Clarity I'] },
-        { group: 'Discipline', source: 'Item:1:Stoic Sceptre', grantedBy: 'Stoic Sceptre', gems: ['Precision II', 'Clarity II'] },
-      ]);
-
-      // A group nothing grants: `grantMissing`, and the granted skill isn't among the gems.
       const unallocated = GRANTED_SUPPORTS.replace('nodes="34882,11641"', 'nodes="34882"');
       expect(unallocated).not.toBe(GRANTED_SUPPORTS);
-      const missing = await engine.request('load_build_xml', { xml: unallocated, name: 'Granted' }, { timeoutMs: 120_000 });
-      expect(replySchemas.load_build_xml!.safeParse(missing).success).toBe(true);
-      expect(missing.result.droppedSupports[0]).toEqual({
-        group: 'Virtuous Barrier',
-        source: 'Tree:11641',
-        grantedBy: 'Essence of Virtue',
-        grantMissing: true,
-        gems: ['Precision I', 'Clarity I'],
-      });
+      for (const [xml, name] of [[GOLDEN, 'Grenadator'], [GRANTED_SUPPORTS, 'Granted'], [unallocated, 'Granted']]) {
+        const reply = await engine.request('load_build_xml', { xml, name }, { timeoutMs: 120_000 });
+        const parsed = replySchemas.load_build_xml!.safeParse(reply);
+        expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
+        expect(reply.result).toEqual({ name });
+      }
     },
     ENGINE_TIMEOUT,
   );

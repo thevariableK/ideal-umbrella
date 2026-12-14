@@ -14,8 +14,8 @@
       "_G": 4
     },
     "pob-api/API/Handlers.lua": {
-      "globals": 26,
-      "_G": 16
+      "globals": 21,
+      "_G": 15
     },
     "pob-api/API/Lookup.lua": {
       "globals": 32,

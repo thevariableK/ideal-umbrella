@@ -154,7 +154,7 @@ describe('WU-161 (AC-W151, AC-W152): the compile on a read plan, as pure functio
 
     it('compile_check checks only the listed options; compile_stage gets the file inputs as fileConfig, after them', () => {
       expect(checkStageOf(stage, undefined, 0, 11).config).toEqual([]);
-      const params = stageParams(stage, true, REFS, [], undefined, undefined, {}, MEASURE, 11);
+      const params = stageParams(stage, true, REFS, [], undefined, undefined, MEASURE, 11);
       expect(params.config).toEqual({});
       expect(params.fileConfig).toEqual(stage.config.file);
     });
@@ -226,14 +226,14 @@ describe('WU-161 (AC-W151, AC-W152): the compile on a read plan, as pure functio
       const rung = measuredRung(stage, 'non-budget');
       const hits = fileStageHits(stage, rung, ref)!;
       expect(hits).toEqual(Object.fromEntries(referenceHits('non-budget', ref).map((e) => [e.option, e.value])));
-      const params = stageParams(stage, true, REFS, [], undefined, undefined, {}, MEASURE, 11, { rung, referenceHits: hits });
+      const params = stageParams(stage, true, REFS, [], undefined, undefined, MEASURE, 11, { rung, referenceHits: hits });
       expect(params.boss).toMatchObject({ groups: [stage.skills.main.group], arbiter: { accuracy: MEASURE.arbiterAccuracy } });
       expect(params.resisting).toMatchObject({ groups: [stage.skills.main.group], resist: MEASURE.resist });
       expect(params.conditioned).toBe(true);
       expect(params.referenceHits).toEqual(hits);
       expect(params.spiritBuffs).toBe(true);
       // Without measure_as the read stage is a card skeleton's shape: none of the rung's passes.
-      const bare = stageParams(stage, true, REFS, [], undefined, undefined, {}, MEASURE, 11);
+      const bare = stageParams(stage, true, REFS, [], undefined, undefined, MEASURE, 11);
       for (const k of ['boss', 'resisting', 'conditioned', 'referenceHits']) expect(bare).not.toHaveProperty(k);
       expect(fileStageHits(stage, undefined, ref)).toBeUndefined();
     });
@@ -262,7 +262,7 @@ describe('WU-161 (AC-W151, AC-W152): the compile on a read plan, as pure functio
       expect(check.items.every((it) => it.owned === true)).toBe(true);
       expect(check.groups.every((g) => g.owned === true)).toBe(true);
       expect(check.jewels.every((j) => j.owned === true)).toBe(true);
-      expect(stageParams(stage, true, REFS, [], undefined, undefined, {}, MEASURE, 11).items.every((it) => it.owned === true)).toBe(true);
+      expect(stageParams(stage, true, REFS, [], undefined, undefined, MEASURE, 11).items.every((it) => it.owned === true)).toBe(true);
       const plainCheck = checkStageOf(valid(unmarked(plan))[0], undefined, 0, 11);
       expect(plainCheck.items.some((it) => 'owned' in it) || plainCheck.groups.some((g) => 'owned' in g)).toBe(false);
     });
@@ -334,7 +334,7 @@ describe('WU-161 (AC-W151, AC-W152): the compile on a read plan, as pure functio
       const s = valid(switched)[0];
       const groups = s.skills.groups.flatMap((g, k) => (g.switch ? [k + 1] : []));
       expect(groups).toEqual([2, 7, 9, 10]);
-      const params = stageParams(s, true, REFS, [], undefined, undefined, {}, MEASURE, 11);
+      const params = stageParams(s, true, REFS, [], undefined, undefined, MEASURE, 11);
       expect(params.groups.flatMap((g, k) => (g.switched === true ? [{ group: k + 1, enabled: g.enabled }] : []))).toEqual(groups.map((group) => ({ group, enabled: false })));
       expect(params.switches).toEqual([
         { group: 2, off: [], set: 1 },
@@ -354,7 +354,7 @@ describe('WU-161 (AC-W151, AC-W152): the compile on a read plan, as pure functio
       delete plain.stages[0].source;
       delete plain.stages[0].config.file;
       for (const x of [...plain.stages[0].items.slots, ...plain.stages[0].items.treeJewels, ...plain.stages[0].skills.groups]) delete x.owned;
-      const params = stageParams(valid(plain)[0], true, REFS, [], undefined, undefined, {}, MEASURE, 11);
+      const params = stageParams(valid(plain)[0], true, REFS, [], undefined, undefined, MEASURE, 11);
       for (const k of ['switches', 'fileConfig', 'referenceHits', 'spiritBuffs', 'boss', 'resisting', 'conditioned']) expect(params).not.toHaveProperty(k);
       expect(params.groups.some((g) => 'switched' in g)).toBe(false);
       expect(params.items.some((it) => 'owned' in it)).toBe(false);

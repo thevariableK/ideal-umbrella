@@ -73,8 +73,11 @@
 --     one that is disabled or in a disabled group (`groupsEnabled`, per group). A valid one is reported in
 --     `companions`: the beast's id, name and Spirit percentage (companionReservation), and whether PoB parses each of
 --     `lines` whole (`parsed`), the custom modifier lines its kept modifiers write.
---     `weaponGrants` (WU-102, PG-74): each stage's weapon slots whose item grants a skill, with the skills' names, as
---     PoB parses the item (a base's `Grants Skill:` implicit included), for the compiler's pick of a group's slot.
+--     `grantedCopies` (U-9, PoB v0.24.0): each plan group whose first gem is a skill the stage's items or allocated
+--     passives grant, {stage, group, skill, by}, `by` 'item' or 'tree:<node>': PoB makes such a group that skill's
+--     granted group (plan_group), so the compiler shares a skill set only between stages that grant its copies alike.
+--     (WU-102's `weaponGrants`, PG-74's slot pick, is retired: PoB v0.24.0 no longer gives an item's granted skill the
+--     supports of the groups in its slot.)
 --     WU-111 (amendment 11): a stage's `bossEntries[{at, group, activeSkill, statSet}]` (its boss rotation, D-447) are
 --     checked as the main selection is: an active skill beyond the group's upper bound, or a stat set beyond the most
 --     any of its active skills has, is a defect naming the entry's path `at`. `movementTiers` (D-440) are the boots'
@@ -89,7 +92,7 @@
 --     on the measured copy.
 --     -> {defects[], treeVersion, latestTreeVersion, treeVersions[], stageCount, producers[{kind, name, exists}],
 --         configBaseline{var: {...}},
---         anoints[{stage, notable, node, recipe[], emotions[]}], gemTexts{name: text}, weaponGrants[{stage, slot, skills[]}],
+--         anoints[{stage, notable, node, recipe[], emotions[]}], gemTexts{name: text}, grantedCopies[{stage, group, skill, by}],
 --         movementTiers[{value, itemLevel}], grantedQualities[{stage, group, gem, quality, skill, item}],
 --         trees[{stage, starts[{node?, name, exits[], grantedBy?, grantedByName?, granted?}],
 --                main[{nodes[], exits[]}], ascendancy?{start, name, trees[{nodes[]}]}}],
@@ -97,7 +100,7 @@
 --
 --   compile_stage  {id, first, title, level, tree, jewels[], itemSet, items[{slot, text, sameAs?}], toggles[],
 --                   useSecondWeaponSet, skillSet, groups[{label, enabled, includeInFullDPS, groupCount, gems[{..., corrupt?}],
---                   minionSkill?, minionStatSet?, weaponSet?, slot?}], main, configSet, config, customMods[],
+--                   minionSkill?, minionStatSet?, weaponSet?}], main, configSet, config, customMods[],
 --                   customModReasons[]?, offenseFields[], itemSlots[], anoint?, companion?{id}, boss?{groups[], fields[]}}
 --     Builds one stage into the engine's build and measures it (C-41 step 7). The tree: stage 1 retitles
 --     spec 1, every other stage gets a new spec; the tree jewels go in, then the nodes through set_tree with
@@ -126,18 +129,19 @@
 --     D-382: the stage's skill set is selected before its first calculation, so the groups PoB adds for what the
 --     stage's tree and items grant go into it. PoB's own groups have a `source` and land anywhere in the list
 --     (before the plan's when a calculation runs before the groups are built: the off-hand check), so the plan's
---     groups are found as the groups without one, in order (group_indices). Every group number in the reply is
+--     groups are found by plan_group, in order (group_indices): the groups without one, and (U-9, PoB v0.24.0) a plan
+--     group PoB made a granted skill's group, keeping its supports. Every group number in the reply is
 --     the plan's: the plan's groups first, in plan order, then PoB's own, in PoB's order. D-435: once the stage's
 --     groups are built and calculated, the list is put in that order (plan_groups_first), so a plan group's PoB index
 --     is its number, the same in every stage, and the build's one main group fits each stage's loadout.
---     Weapon set 2 (D-426): on a stage that uses it (passives tagged to set 2, an item in a Swap slot, or a skill
---     group socketed in one), the stage is also measured with set 2 active, just before its own measurement, and
+--     Weapon set 2 (D-426): on a stage that uses it (passives tagged to set 2, an item in a Swap slot, a skill
+--     group socketed in one, or a plan group on set 2), the stage is also measured with set 2 active, just before its own measurement, and
 --     `outputsSet2` is that measure in `outputs`' form; on a stage whose own measure is set 2's
 --     (useSecondWeaponSet), it is `outputs` itself, and a stage that doesn't use set 2 has none.
---     A skill on a weapon set (WU-102, §24.2): a group's `weaponSet` (1 or 2) sockets it in one of that set's weapon
---     slots, `slot`, the compiler's pick (the set's slot whose item grants no skill, compile_check's `weaponGrants`;
---     PG-74), else the set's main hand (WEAPON_SET_SLOT: `Weapon 1`, `Weapon 1 Swap`); PoB enables it only while that
---     set is active (`pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]). A group on set 2 makes the stage one that uses set 2. Such a stage's
+--     A skill on a weapon set (WU-102, §24.2): a group's `weaponSet` (1 or 2) is no longer socketed in a weapon slot
+--     (U-9): PoB v0.24.0 ties a group to a weapon set by the group's own set1/set2, not its slot, and moves the supports
+--     of a plain group socketed in an item's slot into that item's granted group (build_skills). Writing `weaponSet` as
+--     set1/set2 is U-11's. A group on set 2 makes the stage one that uses set 2. Such a stage's
 --     `skillOutputsSet2` is every group's breakdown with set 2 active, keyed as `skillOutputs` (it is `skillOutputs`
 --     itself on a stage measured on set 2). `travelSkills` (D-427) lists each enabled group's active skill whose
 --     granted effect has PoB's Travel skill type, {group, activeSkill, skill}, in the reply's group numbers.
@@ -195,7 +199,7 @@
 --     calculates the gem at (gear's +levels included), absent for a gem without such a stat; and `customMods` (D-451),
 --     each custom modifier line the stage writes with the names of the modifiers PoB's parser makes of it,
 --     {text, modNames[]}, for V1's `custom-defence`.
---     A base's implicits (D-435): every item text the stage equips, and compile_check's `weaponGrants` reads, that has
+--     A base's implicits (D-435): every item text the stage equips, and compile_check's granted_by reads, that has
 --     no `Implicits:` line and isn't a unique gets its base's implicit lines first, as PoB's rare list and its
 --     crafting window fill a base's (base_implicits, below).
 --     `items` is what the stage's item set holds in each of `itemSlots` after the measurement, and
@@ -1477,33 +1481,6 @@ local function gem_texts(names)
   return out
 end
 
--- The weapon slots, each set's main hand first (WU-102).
-local WEAPON_SLOT = { ['Weapon 1'] = true, ['Weapon 2'] = true, ['Weapon 1 Swap'] = true, ['Weapon 2 Swap'] = true }
-
--- WU-102 (PG-74): the stage's weapon slots whose item grants a skill, as PoB parses the item (Item:BuildModList's
--- grantedSkills, from its `Grants Skill:` lines, a base's implicit included: a spear's Spear Throw, a shield's Raise
--- Shield). PoB gives such an item's skill the supports of every group socketed in the same slot, " Swap" stripped
--- (`pob:Modules/CalcSetup.lua#"-- Process support gems"`[:2172-2178], `pob:Modules/CalcSetup.lua#"-- if skill granted by"`[:1913-1928]), so the compiler puts a group on a weapon set in that set's slot whose
--- item grants none. Appends {stage, slot, skills[]} to `out`, the skills by PoB's names. The item is read as the
--- compile equips it, its base's implicits filled (D-435), so a bare spear's Spear Throw counts.
-local function weapon_grants(st, out)
-  local d = game_data()
-  for _, it in ipairs(list(st.items)) do
-    local slot = tostring(it.slot)
-    if WEAPON_SLOT[slot] then
-      local ok, item = pcall(construct, 'Item', item_text(it))
-      if ok and item and type(item.grantedSkills) == 'table' and #item.grantedSkills > 0 then
-        local names = {}
-        for _, g in ipairs(item.grantedSkills) do
-          local skill = d and d.skills and d.skills[g.skillId]
-          names[#names + 1] = tostring(skill and skill.name or g.skillId)
-        end
-        out[#out + 1] = { stage = tostring(st.id), slot = slot, skills = names }
-      end
-    end
-  end
-end
-
 -- D-512 (amendment 16 §8, plan schema 11; WU-154): a quality on a granted skill's gem. The game gives a skill an item or a
 -- passive grants no quality of its own: on a wand, a staff (not a quarterstaff) or a sceptre it takes the item's quality
 -- (PG-114's bridge patch, API/Patches.lua's gives_quality), and any other only quality modifiers. So the plan's gem for
@@ -1609,6 +1586,27 @@ local function granted_qualities(st, grants, out)
   end
 end
 
+-- U-9 (PoB v0.24.0): each plan group PoB makes a granted skill's group (plan_group): its first gem is a skill the stage's
+-- items or allocated passives grant (granted_by), the gem PoB compares with each grant
+-- (`pob:Modules/CalcSetup.lua#"local gemInstance = socketGroup.gemList[1]"`). Appends {stage, group (from 1), skill, by} to
+-- `out`: `by` is 'item' for an item's grant, whose group's source names the item's id in the stage's item set, or
+-- 'tree:<node>' for a passive's. A group PoB then holds with another source would be removed, with its supports kept
+-- aside, in a stage that grants the skill otherwise, so the compiler shares a skill set only between stages whose copies
+-- PoB gives the same source.
+local function granted_copies(st, grants, out)
+  for gi, group in ipairs(list(st.groups)) do
+    local gem = list(group.gems)[1]
+    local gemData = gem and BuildOps.resolve_gem(gem.name)
+    local effect = type(gemData) == 'table' and gemData.grantedEffect or nil
+    local skillId = type(gemData) == 'table' and not (effect and effect.support) and (gemData.grantedEffectId or (effect and effect.id))
+    local source = skillId and grants()[skillId]
+    if source then
+      out[#out + 1] = { stage = tostring(st.id), group = gi, skill = tostring(gemData.name or gem.name),
+        by = source.item and 'item' or ('tree:' .. tostring(source.node.id)) }
+    end
+  end
+end
+
 -- WU-111 (amendment 11 §8, D-440): the boots' movement-speed tiers in the game data, {value, itemLevel}, lowest item
 -- level first: the item mods of group MovementVelocity that boots roll (`pob:Data/ModItem.lua#"["MovementVelocity1""`[:450-455]: 10% at item level 1
 -- up to 35% at 82), for V1's `movement-tier`.
@@ -1638,7 +1636,7 @@ function M.compile_check(params)
   if not version then
     return { defects = { 'versions.treeVersion: ' .. versionErr }, treeVersion = tostring(params.treeVersion),
       latestTreeVersion = latest, treeVersions = served, stageCount = #list(params.stages), producers = {},
-      configBaseline = {}, anoints = {}, gemTexts = {}, trees = {}, companions = {}, weaponGrants = {},
+      configBaseline = {}, anoints = {}, gemTexts = {}, trees = {}, companions = {}, grantedCopies = {},
       movementTiers = {}, grantedQualities = {} }
   end
   local tree = main and main.LoadTree and main:LoadTree(version)
@@ -1648,13 +1646,12 @@ function M.compile_check(params)
   if not roll then defects[#defects + 1] = 'roll: ' .. rollErr end
   if roll then roll.starts = tree_starts(tree, roll) end
   local stages = list(params.stages)
-  local anoints, trees, companions, grants, qualities = {}, {}, {}, {}, {}
+  local anoints, trees, companions, copies, qualities = {}, {}, {}, {}, {}
   for _, st in ipairs(stages) do
     local function defect(msg) defects[#defects + 1] = 'stage ' .. tostring(st.id) .. ': ' .. msg end
     trees[#trees + 1] = check_stage(tree, roll, st, defect)
     anoints[#anoints + 1] = check_anoint(tree, st, defect)
     companions[#companions + 1] = check_companion(st, defect)
-    weapon_grants(st, grants)
     local grantsOf
     local function grants()
       grantsOf = grantsOf or granted_by(tree, st)
@@ -1662,6 +1659,7 @@ function M.compile_check(params)
     end
     check_granted_quality(st, grants, defect)
     granted_qualities(st, grants, qualities)
+    granted_copies(st, grants, copies)
   end
   local producers = {}
   for _, p in ipairs(list(params.producers)) do
@@ -1671,7 +1669,7 @@ function M.compile_check(params)
   return { defects = defects, treeVersion = version, latestTreeVersion = latest, treeVersions = served,
     stageCount = #stages, producers = producers,
     configBaseline = config_baseline(), anoints = anoints, gemTexts = gem_texts(params.describeGems), trees = trees,
-    companions = companions, weaponGrants = grants, movementTiers = movement_tiers(), grantedQualities = qualities }
+    companions = companions, grantedCopies = copies, movementTiers = movement_tiers(), grantedQualities = qualities }
 end
 
 -- ---------------------------------------------------------------------------------------------------
@@ -1732,12 +1730,6 @@ end
 
 -- The off-hand slots, in order (OFF_HAND above is the same set as a lookup).
 local OFF_HAND_SLOTS = { 'Weapon 2', 'Weapon 2 Swap' }
-
--- D-426 (§24.2): the slot a plan group on weapon set n is socketed in by default: the set's main hand, whose slot control PoB
--- tags with that set (ItemsTab: `Weapon 1` weaponSet 1, `Weapon 1 Swap` weaponSet 2, `pob:Classes/ItemsTab.lua#"local swapSlot"`[:232-243]),
--- so the group is enabled only while that set is active (`pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]). Its label in PoB's
--- "Socketed in" list is `Weapon 1` and `Weapon 1 (Swap)` (`pob:Classes/SkillsTab.lua#groupSlotDropList`[:13-17]).
-local WEAPON_SET_SLOT = { [1] = 'Weapon 1', [2] = 'Weapon 1 Swap' }
 
 -- Select or create the stage's set of one type: `ref.reuse` (an id an earlier stage created) is selected;
 -- otherwise the first stage retitles the build's first set and every other stage creates one. Returns
@@ -1898,23 +1890,37 @@ end
 -- D-402: with a companion, the stage's Tame Beast gem goes in as PoB's companion gem, as the game turns the gem when
 -- it captures the beast, with the beast as its minion (skillMinion, which CalcActiveSkill picks from the beast library,
 -- `pob:Modules/CalcActiveSkill.lua#"elseif activeGrantedEffect.minionList and activeGrantedEffect.name:match("`[:928-953]).
--- D-426 (§24.2): a group with a `weaponSet` is socketed in one of that set's weapon slots, which PoB enables only while
--- its set is active (`pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]): `slot`, the compiler's pick of the set's slots (the one whose item
--- grants no skill, PG-74), else the set's main hand (WEAPON_SET_SLOT); a group without one gets no slot, as before.
+-- U-9 (PoB v0.24.0): PoB makes a plain group whose first gem is a skill the tree or an item grants, at the grant's
+-- level, that skill's granted group, keeping its supports and settings and giving it the grant's `source`
+-- (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`). Such a group is still the plan's
+-- (plan_group): one build_skills made (PLAN_GROUP_MARK, in this process), or, as a saved file holds it, a passive's or
+-- an item's granted group with more than its granted gem or with a label (plan_groups_first labels a bare one). PoB's
+-- own groups are the bare ones it makes, Thorns and monster explosions.
+local PLAN_GROUP_MARK = '__idealUmbrellaPlanGroup'
+local function plan_group(group)
+  if not group.source or group[PLAN_GROUP_MARK] == true then return true end
+  local source = tostring(group.source)
+  if not (source:match('^Item:') or source:match('^Tree:')) then return false end
+  return #(group.gemList or {}) > 1 or (type(group.label) == 'string' and group.label:match('%S') ~= nil)
+end
+M.plan_group = plan_group
+
+-- D-426 (§24.2), U-9: a plan group is socketed in no slot. PoB v0.24.0 ties a group to a weapon set by its own set1/set2
+-- (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), no longer by its slot, and moves the supports of a
+-- plain group socketed in an item's slot into that item's granted group, clearing the slot
+-- (`pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`), so WU-102's slot (and PG-74's pick of it) is retired; writing a
+-- group's `weaponSet` as set1/set2 is U-11's. Each group is marked as the plan's (PLAN_GROUP_MARK), so it stays the plan's
+-- when PoB makes it a granted skill's group (plan_group).
 local function build_skills(st, fresh)
   if not fresh then return end
   local beast = companion_id(st)
   for gi, group in ipairs(list(st.groups)) do
-    local weaponSet = tonumber(group.weaponSet)
-    local slot = weaponSet ~= nil and (group.slot or WEAPON_SET_SLOT[weaponSet]) or nil
-    local tagged = slot ~= nil and WEAPON_SLOT[slot] and build.itemsTab.slots[slot]
-    if weaponSet ~= nil and not (tagged and tagged.weaponSet == weaponSet) then
-      fail(('group %d: weapon set %s has no weapon slot %s'):format(gi, tostring(group.weaponSet), tostring(slot)))
-    end
     local created = must('creating socket group ' .. gi, BuildOps.create_socket_group({
       label = group.label, enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
-      groupCount = group.groupCount, slot = slot,
+      groupCount = group.groupCount,
     }))
+    -- The active skill set's list (BuildOps.create_socket_group's `index`).
+    build.skillsTab.socketGroupList[created.index][PLAN_GROUP_MARK] = true
     for _, gem in ipairs(list(group.gems)) do
       local captured = beast ~= nil and is_companion_gem(BuildOps.resolve_gem(gem.name))
       local added = must(('adding gem "%s" to group %d'):format(tostring(gem.name), gi), BuildOps.add_gem({
@@ -1944,11 +1950,12 @@ end
 -- (a skill the tree or an item grants, Thorns, monster explosions) have one, and a MAIN-mode calculation adds them
 -- at the end of the list and removes stale ones (vendor `pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1866-2033]), so they come before the
 -- plan's groups when a calculation runs before those are built. Returns PoB's index of each plan group, and each
--- PoB group's number in the reply: the plan's groups first, in plan order, then PoB's own, in PoB's order.
+-- PoB group's number in the reply: the plan's groups first, in plan order, then PoB's own, in PoB's order; a plan
+-- group is one plan_group names.
 local function group_indices()
   local pob, number, own = {}, {}, {}
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if group.source then
+    if not plan_group(group) then
       own[#own + 1] = i
     else
       pob[#pob + 1] = i
@@ -1968,12 +1975,22 @@ M.group_indices = group_indices
 -- (Build.lua's mainSocketGroup, saved once), so the saved file would show another stage's loadout with the wrong main
 -- skill. PoB finds its own groups by their `source`, wherever they are (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1866-2033]), so the list
 -- is reordered in place.
+-- U-9: a plan group PoB made a granted skill's group with nothing but its granted gem and no label gets the gem's name as
+-- its label, so the saved file still tells it from PoB's own groups (plan_group).
 local function plan_groups_first()
   local groups = build.skillsTab.socketGroupList
   if type(groups) ~= 'table' then return end
   local plan, own = {}, {}
   for _, group in ipairs(groups) do
-    if group.source then own[#own + 1] = group else plan[#plan + 1] = group end
+    if plan_group(group) then
+      if group.source and #(group.gemList or {}) <= 1 and not (type(group.label) == 'string' and group.label:match('%S')) then
+        local gem = group.gemList and group.gemList[1]
+        group.label = tostring(gem and (gem.nameSpec or (gem.gemData and gem.gemData.name)) or '')
+      end
+      plan[#plan + 1] = group
+    else
+      own[#own + 1] = group
+    end
   end
   for i, group in ipairs(plan) do groups[i] = group end
   for k, group in ipairs(own) do groups[#plan + k] = group end
@@ -2861,7 +2878,7 @@ local function companion_measure(st)
   local env = build.calcsTab and build.calcsTab.mainEnv
   local _, number = group_indices()
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if not group.source and number[i] then
+    if plan_group(group) and number[i] then
       for k, skill in ipairs(group.displaySkillList or {}) do
         local effect = skill.activeEffect
         local ge = effect and effect.grantedEffect
@@ -2901,7 +2918,7 @@ local function stage_spirit(st, output)
   local _, number = group_indices()
   local buffs = {}
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if not group.source and number[i] then
+    if plan_group(group) and number[i] then
       for k, skill in ipairs(group.displaySkillList or {}) do
         local effect = skill.activeEffect
         local measured = nil
@@ -2963,13 +2980,15 @@ local function output_map(output)
   return outputs, immune
 end
 
--- D-426: whether the stage uses weapon set 2: passives tagged to it, an item in a Swap slot, or a skill group
--- socketed in one (PoB's own group for a Swap item's skill, or a plan group on weapon set 2, which build_skills
--- sockets in `Weapon 1 Swap`: a group follows a set only through its slot, `pob:Modules/CalcSetup.lua#group.slotEnabled`[:1729]).
+-- D-426: whether the stage uses weapon set 2: passives tagged to it, an item in a Swap slot, a plan group on weapon set 2,
+-- or a skill group socketed in a Swap slot (PoB's own group for a Swap item's skill).
 local function uses_set_two(st)
   if #list(st.weaponSets and st.weaponSets.set2) > 0 then return true end
   for _, it in ipairs(list(st.items)) do
     if tostring(it.slot):match(' Swap$') then return true end
+  end
+  for _, group in ipairs(list(st.groups)) do
+    if tonumber(group.weaponSet) == 2 then return true end
   end
   local slots = build.itemsTab.slots
   for _, group in ipairs(build.skillsTab.socketGroupList or {}) do

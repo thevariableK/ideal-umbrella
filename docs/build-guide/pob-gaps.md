@@ -92,22 +92,23 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     group with four supports. Which level the game uses needs a source.
   - **Seen in:** Varashta; the baseline guide's PoB models a socketed group.
   - **Workaround:** model the summon as a socketed level-20 group, with supports by D-359's estimate.
-- **PG-54, loading a PoB drops the supports in a granted skill's group.** bug (possible), confirmed in code and on
-  load (the Varashta comparison, 2026-10-17; D-398). The load side of PG-51.
-  - **Where:** PoB rebuilds every granted group, a passive's (`Tree:<node>`) or an item's skill, from its grant on
-    every calculation (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1881-1920]). A group whose granted gem's level differs from the grant
-    isn't matched: PoB adds a new group with the granted gem alone (`pob:Modules/CalcSetup.lua#"source = grantedSkill.source, slot = grantedSkill.slotName"`[:1940-1943]) and removes the old one
-    (`pob:Modules/CalcSetup.lua#"-- Remove any socket"`[:2086-2096]). A matched group's gem list is wiped back to the granted gem (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:1971-1972]). PoB marks a passive's
-    granted skill `noSupports` (`pob:Modules/CalcSetup.lua#"noSupports = true,"`[:253]).
-  - **Effect:** a file, probably saved by a newer PoB, that holds supports in such a group loses them silently on
-    load, and every figure after that is measured without them. A save writes the group back without them.
-  - **Seen in:** Varashta: Navira's PoB holds supports in Navira's and Kelari's granted groups and in its sceptre's
-    Purity of Ice group.
-  - **Warning:** every tool reply that loads or imports a build file (a load, a reload, an import, the session's
-    reload of a changed file, a temporary load) names each dropped gem, its group and the passive or item that
-    grants it, one line per group (D-398). A temporary load's lines name the file. A group nothing grants (its
-    passive isn't allocated, its item isn't equipped) is removed with its supports, and its line says so.
-  - **Workaround:** PG-51's: model the skill as a socketed group and put the supports there.
+- **PG-54, loading a PoB drops the supports in a granted skill's group.** closed: retired by PoB v0.24.0 (the
+  v0.24.0 upgrade, U-9, 2026-12-13; the user's answer to the triage's §3 item 4). The load side of PG-51.
+  - **Was:** v0.23.1 rebuilt every granted group, a passive's (`Tree:<node>`) or an item's skill, from its grant on every
+    calculation: a matched group's gem list was wiped back to the granted gem, and a group whose granted gem's level
+    differed from the grant was removed for a new one. A file that held supports in such a group lost them silently on
+    load (Varashta: Navira's PoB held supports in Navira's and Kelari's granted groups and in its sceptre's Purity of Ice
+    group), and every tool reply that loaded a build file named the dropped gems (D-398, `load_build_xml`'s
+    `droppedSupports`).
+  - **Why it's retired:** v0.24.0 keeps a granted group's gems after the granted one, matching it by its source and slot
+    whatever its saved level (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`); it makes a
+    plain group whose first gem is the granted skill, at the grant's level, that skill's group, with its supports; and it
+    sets aside a group whose grant is gone, supports and settings included, in its skill set
+    (`pob:Modules/CalcSetup.lua#cacheGrantedSkillGroupState`, saved as `<Skill removed="true">`), restoring it when the
+    grant returns. Nothing is dropped, so D-398's warning and `droppedSupports` are retired with this entry
+    (`tests/integration/grantedGroupSupports.test.ts` shows PoB keeping them). The compiler now writes a plan's copy of
+    a granted skill so PoB makes it that skill's group, with its supports (`pob-api/API/Compile.lua`'s plan_group).
+
 - **PG-71, socketed supports are counted across both weapon sets.** bug, confirmed in code and in game (the user's
   test on Gem Studded, 2026-10-19).
   - **Where:** `pob:Modules/CalcSetup.lua#"-- This needs to be done"`[:2547-2551], PoB's own comment: "Currently PoB2 doesn't associate weapon skill
@@ -133,27 +134,24 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     creator's video agrees with PoB (`studies/2026-10-23-spud-warcryer-comparison.md` §5). The library's damage-order
     rule records it (`references/patterns.md`, How to read an entry).
   - **Workaround:** none needed; a build under Avatar of Fire rolls gained fire, not gained cold or lightning.
-- **PG-74, an item's granted skill takes the supports of every group in its slot.** bug, confirmed in code
-  (amendment 9 §24.2, WU-102's fix round, 2026-10-23).
-  - **Where:** PoB files each enabled group's supports under its slot, " Swap" stripped, when the group is socketed in
-    one (`pob:Modules/CalcSetup.lua#"-- Process support gems"`[:2172-2178], then `supportLists[slotName][group]`); an item-granted group (one with a
-    `source`) then takes every support filed under its slot, from every other group there (`pob:Modules/CalcSetup.lua#"-- if skill granted by"`[:1913-1928], "if skill
-    granted by unique item, go through all support groups in slot"). A plain group's own supports stay its own.
-    The slot also feeds curse priority (`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:549]: `Weapon 1` adds 1000 and `Weapon 2` 4000,
-    `pob:Modules/Data.lua#"["Weapon 1"] = 1000,"`[:356-359], a group with no slot nothing) and trigger matching with an item-granted skill
-    (`pob:Modules/CalcTriggers.lua#"local match1 = fromItem"`[:37], `pob:Modules/CalcTriggers.lua#"local match1 = env.player.mainSkill.activeEffect.grantedEffect.fromItem"`[:233]).
-  - **Effect:** in the game a skill gem's supports support it alone, and a weapon's granted skill (a spear's Spear
-    Throw, a shield's Raise Shield, a wand's or a sceptre's skill) has none of them. A group socketed in a weapon slot
-    overstates that weapon's granted skill. WU-102's probe: a Hardwood Spear beside a group of Rapid Assault and
-    Brutality I in `Weapon 1` raises Spear Throw's TotalDPS from 2.66 to 3.15 and its explosion's from 4.84 to 5.93.
-  - **Seen in:** WU-102's verification (a group with `weaponSet`, socketed in its set's main hand).
-  - **How the compiler avoids it:** a plan group with `weaponSet` goes in its set's weapon slot whose item grants no
-    skill, the off-hand (an empty slot grants none) when the main hand's does (`groupWeaponSlot`). When both of the
-    set's slots hold a granting item (a spear and a shield), it stays in the main hand, and V1's
-    `weapon-skill-supports` names the granted skill whose figure PoB overstates. A group with no `weaponSet` has no
-    slot, so it leaks nothing.
-  - **Workaround:** put the group on the other weapon set or on both, or don't read the granted skill's figure from
-    that stage.
+- **PG-74, an item's granted skill takes the supports of every group in its slot.** closed: retired by PoB v0.24.0
+  (the v0.24.0 upgrade, U-9, 2026-12-13; the user's answer to the triage's §3 item 10).
+  - **Was:** on v0.23.1 PoB gave an item-granted group (one with a `source`) every support filed under its slot, from
+    every other group socketed there ("if skill granted by unique item, go through all support groups in slot"), while a
+    plain group's own supports stayed its own. In the game a skill gem's supports support it alone, so a group socketed
+    in a weapon slot overstated that weapon's granted skill: WU-102's probe, a Hardwood Spear beside a group of Rapid
+    Assault and Brutality I in `Weapon 1`, raised Spear Throw's TotalDPS from 2.66 to 3.15 (amendment 9 §24.2, WU-102's
+    fix round, 2026-10-23). The compiler put a group on a weapon set in that set's slot whose item granted no skill
+    (`groupWeaponSlot`), and V1's `weapon-skill-supports` named the overstated skill when both of the set's slots held a
+    granting item.
+  - **Why it's retired:** v0.24.0 removed that loop, so a granted skill takes only its own group's supports, besides a
+    cross-linked slot's (`pob:Modules/CalcSetup.lua#"-- then add supports from crossLinked socketGroups"`). The same
+    release ties a group to a weapon set by the group's own set setting, not its slot
+    (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), and moves the supports of a plain group socketed
+    in a granting item's slot into that item's granted group, clearing the slot
+    (`pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`). So the compiler sockets a plan group in no slot, and the slot
+    pick and `weapon-skill-supports` are gone with this entry. A group's curses then take no slot weight in PoB's curse
+    priority (`pob:Modules/CalcPerform.lua#"local slotPriority ="`), as a group on both sets never did.
 
 ## Gaps: triggers and engines (the build's damage engine is invisible)
 

@@ -83,11 +83,14 @@ function wandStage(id: string, text: string): Json {
   return s;
 }
 
-/** The quality of each Chaos Bolt gem in a plan group (no `source`) of each skill set in a compiled file, by set title. */
+/**
+ * The quality of each Chaos Bolt gem in the plan's copy (its group labelled "Chaos Bolt") of each skill set in a compiled
+ * file, by set title. U-9: PoB v0.24.0 makes the copy the wand's granted group, so the group carries the wand's `source`.
+ */
 function copyQualities(xml: string): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const set of xml.matchAll(/<SkillSet [^>]*title="([^"]*)"[^>]*>([\s\S]*?)<\/SkillSet>/g)) {
-    out[set[1]] = [...set[2].matchAll(/<Skill (?![^>]*source=)[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
+    out[set[1]] = [...set[2].matchAll(/<Skill [^>]*label="Chaos Bolt"[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
       [...g[1].matchAll(/<Gem [^>]*nameSpec="Chaos Bolt"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
     );
   }
@@ -233,10 +236,16 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
       expect(Object.entries(q).find(([title]) => title.includes('{w20}'))?.[1]).toEqual(['20']);
     });
 
-    it("at schema 10 the copy keeps the plan's quality 0: the two stages measure alike and share one skill set (§26)", () => {
-      expect(speed('copy10', 'w20')).toBe(speed('copy10', 'w0'));
-      expect(speed('copy10', 'w20')).toBe(speed('copy11', 'w0'));
-      expect(Object.values(copyQualities(files.copy10))).toEqual([['0']]);
+    it("U-9: the copy is the wand's granted group, whose group source names the wand, so the two stages don't share a skill set", () => {
+      const sets = records.copy11.sets.filter((x) => x.kind === 'skill').map((x) => [...x.stages].sort()).sort();
+      expect(sets.sort()).toEqual([['w0'], ['w20']]);
+      expect(files.copy11).toMatch(/<Skill (?=[^>]*label="Chaos Bolt")(?=[^>]*source="Item:\d+:[^"]*Withered Wand")[^>]*>/);
+    });
+
+    it("at schema 10 the copy is the wand's granted group too (U-9), so it takes the wand's quality as at schema 11 (no longer §26's quality 0)", () => {
+      expect(speed('copy10', 'w20')).toBe(speed('copy11', 'w20'));
+      expect(speed('copy10', 'w0')).toBe(speed('copy11', 'w0'));
+      expect(Object.values(copyQualities(files.copy10)).sort()).toEqual([['0'], ['20']]);
     });
   });
 
