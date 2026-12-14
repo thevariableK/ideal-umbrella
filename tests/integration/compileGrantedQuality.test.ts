@@ -13,7 +13,10 @@
  * - `tests/fixtures/plans/m27-wu137/lich/plan.json` (schema 10, a level-90 Witch, Lich): a stage holding a quality 20
  *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:53-73], written with its
  *   `Implicits:` line, PG-111), with a plain Purity of Ice copy; and one holding a quality 20 Hardwood Spear, whose base
- *   grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]), with a plain Spear Throw copy;
+ *   grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]; from PoB v0.24.0 a default attack of
+ *   the spear, `pob:Data/CharacterMeleeSkills.lua#Spear`, which the compile counts among the stage's granted skills, U-10),
+ *   with a plain Spear Throw copy. From PoB v0.24.0 a granted skill's level is capped by the character's level and
+ *   attributes (U-12, T-08): the wand's level 20 Chaos Bolt is the Lich's level 3;
  * - `tests/fixtures/plans/varashta-navira/plan.json` (schema 4, a Disciple of Varashta): its ascendancy node Barya of
  *   Navira (32705, `TreeData/0_5/tree.json`: "Grants Skill: Navira, the Last Mirage") grants the group's skill.
  *
@@ -92,6 +95,21 @@ function copyQualities(xml: string): Record<string, string[]> {
   for (const set of xml.matchAll(/<SkillSet [^>]*title="([^"]*)"[^>]*>([\s\S]*?)<\/SkillSet>/g)) {
     out[set[1]] = [...set[2].matchAll(/<Skill [^>]*label="Chaos Bolt"[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
       [...g[1].matchAll(/<Gem [^>]*nameSpec="Chaos Bolt"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
+    );
+  }
+  return out;
+}
+
+/**
+ * Each Chaos Bolt gem's level in the plan's copy, by set title, as `copyQualities` reads its quality. U-12 (T-08): PoB
+ * v0.24.0 levels an item's granted skill at the highest level the character's level and attributes meet
+ * (`pob:Modules/CalcSetup.lua#getGrantedSkillLevel`), and the copy, its granted group, has that level.
+ */
+function copyLevels(xml: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const set of xml.matchAll(/<SkillSet [^>]*title="([^"]*)"[^>]*>([\s\S]*?)<\/SkillSet>/g)) {
+    out[set[1]] = [...set[2].matchAll(/<Skill [^>]*label="Chaos Bolt"[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
+      [...g[1].matchAll(/<Gem [^>]*nameSpec="Chaos Bolt"[^>]*>/g)].map((m) => /\blevel="(\d+)"/.exec(m[0])![1]),
     );
   }
   return out;
@@ -234,6 +252,10 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
       const q = copyQualities(files.copy11);
       expect(Object.values(q).sort()).toEqual([['0'], ['20']]);
       expect(Object.entries(q).find(([title]) => title.includes('{w20}'))?.[1]).toEqual(['20']);
+    });
+
+    it("U-12 (T-08): the copy's Chaos Bolt, written at level 20, is at PoB's granted level 3, capped by the Lich's attributes, in both stages", () => {
+      expect(Object.values(copyLevels(files.copy11))).toEqual([['3'], ['3']]);
     });
 
     it("U-9: the copy is the wand's granted group, whose group source names the wand, so the two stages don't share a skill set", () => {

@@ -816,7 +816,11 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1236-1237]). The game's rule (the user, 2026-11-08): a granted skill gains base quality only on a wand, a staff or
     a sceptre, and it is the item's own quality, raised with Arcanist's Etchers; a quarterstaff (PoB's staff bases with
     `subType = "Warstaff"`, `pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]) passes none, and a skill another item or a passive grants
-    has no quality of its own. Skill level and quality modifiers apply to every granted skill on top.
+    has no quality of its own. Skill level and quality modifiers apply to every granted skill on top. From PoB v0.24.0 a granted
+    skill's level is the highest whose level and Str/Dex/Int requirements the character meets
+    (`pob:Modules/CalcSetup.lua#getGrantedSkillLevel`), which matches the game (the user, 2026-12-13); the quality is
+    still 0, so this gap stands. A spear's Spear Throw is now a weapon's default attack (`source` "Default Attack",
+    `pob:Data/CharacterMeleeSkills.lua#Spear`), not an item's grant, so no item's quality reaches it.
   - **Effect:** each Purity gives +0.4% to its resistance per 1% quality (`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_fire_damage_resistance_%_to_apply""`[:16123], `pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16246],
     `pob:Data/Skills/act_int.lua#"{ "base_skill_buff_lightning_damage_resistance_%_to_apply""`[:16369]), so a 20% Shrine Sceptre's aura reads 8 points of resistance low. Imported characters and compiled
     builds are both exposed. In both real cases every copy of a granted skill reads quality 0 beside its item's
@@ -829,16 +833,20 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     gets the item's quality, so an import's 0 and a value saved on the group don't stand; every other group keeps
     PoB's value. In both real cases PoB's own granted group then has its item's quality; the plain copies the import
     adds (PG-108) keep their 0. Its retirement test, `tests/integration/pg114.test.ts`,
-    fails once a release gives the sceptre's Purity its quality itself. A plan's gem for a granted skill has quality 0,
+    fails once a release gives the sceptre's Purity its quality itself. Its fixtures' Witch has no passives, so on
+    v0.24.0 the test records PoB's capped levels: the sceptre's Purity of Ice at level 3, the wand's Chaos Bolt at 3 and
+    5 with the wand's +2 (U-12). A plan's gem for a granted skill has quality 0,
     and from plan schema 11 `compile_check` refuses more (`docs/build-guide/plan-reference.md`).
   - **Upstream:** issue #2575 (open); PR #2577 (open) gives every item-granted skill its item's quality, wider than
-    the game's rule, so re-check a quarterstaff's and a spear's granted skill when a release carries it.
+    the game's rule, so re-check a quarterstaff's granted skill when a release carries it (a spear's Spear Throw is a
+    default attack from v0.24.0, with no source item).
 
 ## Found in amendment 16 (2026-11-09)
 
 Found by WU-161's gate verifier, compiling all 22 committed fixture plans before and after the unit (WL:7768–7778).
 PG-115, the number amendment 16 kept for an item-only granted skill missing level and quality modifiers, stays unused:
-its check didn't hold at M-29 (D-512).
+its check didn't hold at M-29 (D-512). On v0.24.0 it still doesn't: the fixture wand's granted Chaos Bolt takes the wand's +2 levels
+(PoB's capped level 3, then 5) and a quality modifier (`tests/integration/pg114.test.ts`, U-12).
 
 - **PG-116, a skill's area figure moves with the engine's memory layout.** bug, confirmed by probe; its cause isn't
   located in code.
