@@ -405,7 +405,7 @@ export async function handleLuaGetStats(
         'Life', 'LifeRegen', 'LifeRegenRecovery', 'LifeLeechGainRate', 'LifeUnreserved',
         'Mana', 'ManaRegen', 'ManaRegenRecovery', 'ManaLeechGainRate', 'ManaUnreserved',
         'EnergyShield', 'EnergyShieldRegen', 'EnergyShieldRegenRecovery', 'EnergyShieldLeechGainRate',
-        'Ward', 'Armour', 'Evasion', 'EvadeChance', 'DeflectionRating', 'DeflectChance',
+        'Ward', 'WardRegenRecovery', 'Armour', 'Evasion', 'EvadeChance', 'DeflectionRating', 'DeflectChance',
         'PhysicalDamageReduction', 'BlockChance', 'SpellBlockChance', 'EffectiveBlockChance',
         'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist',
         'FireResistOverCap', 'ColdResistOverCap', 'LightningResistOverCap', 'ChaosResistOverCap',

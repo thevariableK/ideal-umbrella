@@ -64,7 +64,7 @@ const LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
   cost: ['BaseManaCostAsLifeCost', 'CostLifeInsteadOfMana', 'ExtraLifeReserved', 'GrantReservedLifeAsAura',
     'GrantReservedManaAsAura', 'HybridManaAndLifeCost_Life', 'LifeCost', 'LifeCostBase', 'LifeCostEfficiency',
     'LifeReservationEfficiency', 'LifeReservationPercent', 'ManaCost', 'ManaCostAsEnergyShieldCost', 'ManaCostBase',
-    'ManaCostEfficiency', 'ManaReservationEfficiency', 'ManaReserved'],
+    'ManaCostEfficiency', 'ManaReservationEfficiency', 'ManaReserved', 'WardCostEfficiency'],
   // stun
   stun: ['BlockRecovery', 'StunThresholdBasedOnEnergyShieldInsteadOfLife', 'StunThresholdBasedOnManaInsteadOfLife',
     'StunThresholdEnergyShieldPercent', 'StunThresholdManaPercent'],
@@ -97,7 +97,11 @@ const LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
     'MaxEnergyShieldLeechInstance', 'MaxEnergyShieldLeechRate', 'MaxLifeLeechInstance', 'MaxLifeLeechRate',
     'MaxManaLeechInstance', 'MaxManaLeechRate', 'NoEnergyShieldRecharge', 'NoEnergyShieldRegen', 'NoLifeRegen',
     'NoManaRegen', 'PhysicalDamageMitigatedEnergyShieldPseudoRecoup', 'PhysicalDamageMitigatedLifePseudoRecoup',
-    'PhysicalDamageMitigatedLifePseudoRecoupDuration', 'PhysicalLifeRecoup', 'WardRechargeFaster'],
+    'PhysicalDamageMitigatedLifePseudoRecoupDuration', 'PhysicalLifeRecoup', 'WardRechargeFaster',
+    // PoB 0.24's runic ward and its recovery (T-18): regeneration, gain on block, other recovery applying to it; and life
+    // degeneration without it, life regeneration applying to mana, movement speed to energy shield recharge
+    'WardRegen', 'WardOnBlock', 'LifeFlaskRecoveryAppliesToWard', 'ManaRegenerationRecoversWard', 'LifeDegenPercent',
+    'LifeRegenAppliesToManaRegen', 'MovementSpeedAppliesToEnergyShieldRecharge'],
 };
 
 describe("WU-119: custom-defence's stats are PoB's pool and defence names (D-451)", () => {
