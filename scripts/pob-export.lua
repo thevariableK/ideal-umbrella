@@ -414,16 +414,37 @@ local function tree_section(version)
 end
 for _, v in ipairs(treeVersionList) do section('tree-' .. v, tree_section(v)) end
 
+-- The base files PoB ships but its Modules/Data.lua list (`itemTypes`) leaves out, so data.itemBases never holds
+-- them: `traptool` (the 13 trap bases). The repository's readers took them from PoB's source before the export, and
+-- the user chose to keep them (M-31's acceptance, 2026-12-14): they are loaded here through the same watched loader,
+-- after PoB's own load, and each definition is marked `loadedByPoB = false`. A file PoB starts to load is skipped
+-- (its definitions are already PoB's); a file a release removes is skipped too.
+local UNLOADED_BASE_FILES = { 'traptool' }
+
 -- bases: every definition PoB loads, under PoB's own key (the name) for the one data.itemBases keeps, and
 -- `<name>#<n>` for an earlier one a later definition overwrote; byName lists a name's keys in load order, PoB's kept
--- one last.
+-- one last. Then the definitions of UNLOADED_BASE_FILES, `loadedByPoB = false`.
 section('bases', function()
   if #baseDefs == 0 then error('no base definitions were seen loading (Data/Bases/ through LoadModule)') end
+  local pobDefs = #baseDefs
+  local loadedFiles = {}
+  for _, d in ipairs(baseDefs) do loadedFiles[d.file] = true end
+  for _, file in ipairs(UNLOADED_BASE_FILES) do
+    if not loadedFiles[file] then
+      local ok = pcall(LoadModule, 'Data/Bases/' .. file, {})
+      if not ok then
+        -- A release without the file: nothing to add. Definitions recorded before the error are dropped.
+        for i = #baseDefs, pobDefs + 1, -1 do
+          if baseDefs[i].file == file then table.remove(baseDefs, i) end
+        end
+      end
+    end
+  end
   local byName, perName = {}, {}
   for _, d in ipairs(baseDefs) do perName[d.name] = (perName[d.name] or 0) + 1 end
   local seen = {}
   local byKey, count = {}, 0
-  for _, d in ipairs(baseDefs) do
+  for i, d in ipairs(baseDefs) do
     seen[d.name] = (seen[d.name] or 0) + 1
     local kept = seen[d.name] == perName[d.name]
     local key = kept and d.name or (d.name .. '#' .. seen[d.name])
@@ -431,6 +452,7 @@ section('bases', function()
     entry.name = d.name
     entry.file = d.file
     entry.kept = kept
+    entry.loadedByPoB = i <= pobDefs
     byKey[key] = entry
     byName[d.name] = byName[d.name] or {}
     table.insert(byName[d.name], key)

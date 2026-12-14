@@ -24,10 +24,10 @@
     "commit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
     "tag": "v0.23.1"
   },
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "sections": {
     "bases": {
-      "count": 1820,
+      "count": 1833,
       "keys": [
         "armour",
         "charm",
@@ -39,6 +39,7 @@
         "implicit",
         "implicitModTypes",
         "kept",
+        "loadedByPoB",
         "name",
         "quality",
         "req",
@@ -50,7 +51,7 @@
         "variantList",
         "weapon"
       ],
-      "schemaSha1": "e34fe29ca633cd72a3cc3deed5a0fa37a8b4947c"
+      "schemaSha1": "dd650cad922293647a5a4f610d2c10804b126a21"
     },
     "config-options": {
       "count": 560,
