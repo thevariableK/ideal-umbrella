@@ -23,7 +23,7 @@
  *   core needs kept, the repair's steps run and the line names them in Appendix A's form, and PoB agrees on compile. A
  *   shortfall the repair can't close (`free: [62677]`, a Dexterity node, with every node that gives Dexterity excluded) reads
  *   `Dexterity would be <x>, under the <y> its gear and gems need, after repair`, the figures PoB's own.
- * - AC-K81 (3) the attribute choice: `free: [62677]` leaves the tree short of Dexterity; the repair's added attribute node
+ * - AC-K81 (3) the attribute choice: `free: [62677]` (Spaghettification excluded since PoB 0.24, U-15) leaves the tree short of Dexterity; the repair's added attribute node
  *   takes Dexterity, and an added attribute node with no shortfall takes the class's main attribute (Intelligence).
  * - AC-K81 (4) the tolerance: a figure 0.4 under its target meets it (no repair runs); 0.6 under doesn't (the repair runs).
  * - AC-K81 (5) every figure in the replies' reasons has at most 2 decimals.
@@ -65,6 +65,12 @@ const MIND_OVER_MATTER = 45918;
 const CORE_NEEDS = [42245, 50485];
 /** A Dexterity attribute node of `n` (its plan's attributeChoices) whose branch freed leaves Dexterity short. */
 const DEX_NODE = 62677;
+/**
+ * Spaghettification, whose "+13 to all Attributes" PoB 0.24's figures make the refill of `free: [DEX_NODE]` take (with
+ * Chaos Inoculation): it closes the Dexterity shortfall alone, so no repair runs, and the move loses Main damage. The
+ * cases that need the shortfall and a gaining refill exclude it (U-15; on v0.23.1 the refill left it out by itself).
+ */
+const ALL_ATTRIBUTES_NOTABLE = 34473;
 /** A Strength attribute node of `n` with no dependants (the live run's own swap freed it). */
 const STR_LEAF = 61403;
 
@@ -360,7 +366,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     it(
       `AC-K81 (3): free [${DEX_NODE}] leaves n short of Dexterity; the repair's added attribute node takes Dexterity, and the result meets it, PoB agreeing`,
       async () => {
-        dexFree = await nodePower({ free: [DEX_NODE], stats: ['MainDamage', 'TotalEHP'], limit: 0 });
+        dexFree = await nodePower({ free: [DEX_NODE], exclude: [ALL_ATTRIBUTES_NOTABLE], stats: ['MainDamage', 'TotalEHP'], limit: 0 });
         const s = dexFree.reply.swaps[0];
         const rep = s.attributeRepair!;
         expect(rep).toBeDefined();
@@ -492,7 +498,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     it(
       'a limit with many decimals reads at most 2 in its reason; every figure in the suite\'s reasons has at most 2 decimals',
       async () => {
-        const out = await nodePower({ free: [DEX_NODE], stats: ['MainDamage', 'TotalEHP'], limit: 0, max_loss: 2.123456 });
+        const out = await nodePower({ free: [DEX_NODE], exclude: [ALL_ATTRIBUTES_NOTABLE], stats: ['MainDamage', 'TotalEHP'], limit: 0, max_loss: 2.123456 });
         const s = out.reply.swaps[0];
         expect(s.verdict).toBe('over-loss');
         expect(s.reason).toMatch(/^TotalEHP would fall \d+\.\d{2}%, more than 2\.12%$/);
