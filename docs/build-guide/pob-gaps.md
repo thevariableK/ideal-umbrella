@@ -939,7 +939,7 @@ Found by the upgrade's compatibility check and triage (T-06), on the pin v0.24.0
 
 ## Found in the v0.25.0 upgrade (2026-12-14)
 
-Found by the upgrade's triage (G-13), on the pin v0.25.0.
+Found by the upgrade's triage (G-13) and its units, on the pin v0.25.0.
 
 - **PG-119, a file on an older tree lists none of its title-paired loadouts.** bug, confirmed by probe; reached by every
   0_5 file since v0.25.0 made 1_0 the latest tree.
@@ -960,6 +960,25 @@ Found by the upgrade's triage (G-13), on the pin v0.25.0.
     (`src/services/readBack.ts`'s `loadoutsOf`) already pairs by the plain title. Its retirement test,
     `tests/integration/pg119.test.ts`, fails once a release pairs an older tree's loadout by its title.
   - **Upstream:** not checked (no network in the unit that found it).
+
+- **PG-120, the path tools don't leave the start a loaded 1_0 file's Path Seeker opens.** ours (a gap of our tools, not
+  PoB's); found by reading PoB v0.25.0 (U-8, T-05), not reached by any fixture.
+  - **Where:** PoB v0.25.0 paths from the start any allocated passive names with "Can Allocate Passive Skills from the
+    <class>'s starting point" (`pob:Classes/PassiveSpec.lua#"for _, className in ipairs(node.modList:List(nil, "AlternateClassStart")) do"`),
+    where it read only socketed jewels before. On the 1_0 tree Pathfinder's Path Seeker (16433) is a multiple-choice
+    node whose options Path of the Sorceress (effect 12795) and Path of the Warrior (effect 57253) name a start. Our
+    path tools leave only the class start, the ascendancy start and the starts socketed Split Personalities open
+    (D-463, `get_tree`'s `jewelStarts`).
+  - **Effect:** on a loaded 1_0 file holding Path Seeker on one of them, `find_path_to_node` and `get_nearby_nodes` path
+    from the class start only, so a node PoB reaches from the opened start is shown farther than it is, or unreachable.
+    The server never makes that choice itself (G-14: `lua_set_tree`, `update_tree_delta` and a plan refuse the node by
+    name), so only a file made in PoB reaches it. On 0_5 the option is a node of its own (12795) that links the
+    Sorceress start's exits, which the path tools already follow.
+  - **Seen in:** no fixture (the fixtures stay on 0_5, G-1).
+  - **Workaround:** none; `lua_get_tree` names the file's choice ("Path Seeker [16433]: Path of the Sorceress (effect
+    12795)"), so the start it opens can be read from it. The amendment that designs 1_0's multiple-choice nodes (G-14)
+    takes it in.
+  - **Upstream:** not a PoB gap.
 
 ## Data: missing, out of range, or stale
 
