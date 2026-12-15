@@ -1372,8 +1372,8 @@ a group's minion skill are shown above.
   "schemaVersion": 3,
   "roll": { "className": "Warrior", "ascendancy": "Titan", "skill": "Boneshatter" },
   "versions": {
-    "pobTag": "v0.24.0",
-    "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+    "pobTag": "v0.23.1",
+    "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
     "treeVersion": "0_5",
     "enginePatch": "0.5.4",
     "externalPatch": "0.5.5"

@@ -39,13 +39,18 @@ describe("AC-W132 (WU-151, D-507): the committed digests' line 3", () => {
     const line = (file: string) => read('data', 'league', file).split('\n')[2];
     expect(line('runes-of-aldur.md')).toMatch(new RegExp(`^Runes of Aldur \\(Return of the Ancients 0\\.5\\) on poe2db\\.tw, fetched 2026-10-18\\. League: from ${aldur} UTC until ${end} UTC\\. In-pin flags: `));
     expect(line('forbidden-rites.md')).toMatch(new RegExp(`^Forbidden Rites \\(0\\.5\\.5\\) on poe2db\\.tw, fetched 2026-11-07\\. League: from ${rites} UTC until ${end} UTC\\. In-pin flags: `));
-    // A.1's example line is Forbidden Rites' own, verbatim.
+    // A.1's example line is Forbidden Rites' own, verbatim up to its in-pin flags, which a pin upgrade's re-flag
+    // rewrites with the new pin and date (checked by form below).
     const example = /The line 3 it writes[^\n]*\n\n```\n([^\n]+)\n```/.exec(section('### A.1', '### A.2'));
     expect(example).not.toBeNull();
-    expect(line('forbidden-rites.md')).toBe(example![1]);
+    const beforeFlags = (s: string) => s.slice(0, s.indexOf(' In-pin flags: '));
+    expect(beforeFlags(line('forbidden-rites.md'))).toBe(beforeFlags(example![1]));
     // Nothing else in either digest moved: the sentence sits between the fetch date and the in-pin flags.
     for (const file of ['runes-of-aldur.md', 'forbidden-rites.md']) {
       expect(line(file).replace(/ League: from [^.]*\.(?= In-pin flags: )/, '')).toMatch(/^.+ on poe2db\.tw, fetched \d{4}-\d{2}-\d{2}\. In-pin flags: checked against the PoB2 pin v[\d.]+ on \d{4}-\d{2}-\d{2}\.$/);
+      // The flags are the pin's: a pin upgrade re-flags each digest (CLAUDE.md, step 7).
+      const pin = (JSON.parse(read('pob-pin.json')) as { tag: string }).tag;
+      expect(line(file)).toContain(`In-pin flags: checked against the PoB2 pin ${pin} on `);
     }
   });
 });
