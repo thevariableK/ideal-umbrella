@@ -249,6 +249,9 @@ engineDescribe('Contract: the tree and set actions (D-534)', () => {
     expect(await exportXml()).toBe(before);
 
     await engine.refused('node_power', { stats: ['NotAStat'] }, /^unknown power stat "NotAStat"/);
+    // U-14: PoB v0.25.0 renamed the leech stats; an old id (case ignored, as every stat name is) names its new one.
+    await engine.refused('node_power', { stats: ['lifeleechrate'] }, /^LifeLeechRate is LifeLeechRateTotal since PoB v0\.25\.0$/);
+    await engine.refused('node_power', { stats: ['MinionEnergyShieldLeechRate'] }, 'MinionEnergyShieldLeechRate is MinionEnergyShieldLeechRateTotal since PoB v0.25.0');
     await engine.refused('node_power', { stats: [] }, 'stats must name 1 to 3 stats');
     await engine.refused('node_power', { stats: ['Life', 'Life'] }, 'is named twice');
     await engine.refused('node_power', { upgrades: { fields: [] } }, 'upgrades.fields must list output fields');

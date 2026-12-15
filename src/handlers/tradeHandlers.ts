@@ -10,6 +10,7 @@ import { modTexts } from '../trade/modLines.js';
 import { tradeSearchUrl } from '../trade/links.js';
 import {
   currencyInputValue,
+  droppedSavedWeightNote,
   parseFindUpgradesInput,
   runUpgradeSearch,
   type Env,
@@ -622,6 +623,7 @@ export function renderTradeQueryOptions(options: TradeQueryOptionsResult, slot: 
       : "Weights (the default sort_stats): PoB's defaults (the build has no saved trade search weights)",
   );
   lines.push(...listLines(weights, (w) => `${w.stat} ×${w.weight}`));
+  for (const w of options.droppedSavedWeights ?? []) lines.push(`  Note: ${droppedSavedWeightNote(w)}`);
 
   lines.push('', `Required-mod choices (find_upgrades required_mods[].trade_id), ${options.requiredModChoices.length}:`);
   if (options.requiredModChoices.length === 0) lines.push('  (none for this slot)');

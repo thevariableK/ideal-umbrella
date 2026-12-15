@@ -1,6 +1,6 @@
 /**
- * Lua trade actions (C-13, `pob-api/API/Trade.lua`): AC-T21, AC-T23…AC-T27 and AC-T42, engine-required. AC-T22,
- * the generation-time NFR, runs alone in `tradeQueryNfr.test.ts`.
+ * Lua trade actions (C-13, `pob-api/API/Trade.lua`): AC-T21, AC-T23…AC-T27, AC-T42 and U-14's renamed leech stats,
+ * engine-required. AC-T22, the generation-time NFR, runs alone in `tradeQueryNfr.test.ts`.
  *
  * Bridge-level: a real `PoBLuaApiClient` against real luajit, the pinned PoB checkout and the golden
  * build, with the test actions on. Independent checks are TestOps queries (`item` and `build` ops). Trade
@@ -404,6 +404,56 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       expect(own.rejected).toEqual([]);
       expect(own.items).toHaveLength(1);
       expect(Math.abs((own.items[0].score as number) - (own.baselineScore as number))).toBeLessThanOrEqual(1e-9);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    "U-14 (v0.25.0's leech rewrite): an old leech stat id is refused naming its new one, as a weight or a report stat, never taken as an alias; a saved weight PoB's load dropped is in the replies that weigh by the saved weights",
+    async () => {
+      for (const [old, renamed] of [
+        ['LifeLeechRate', 'LifeLeechRateTotal'],
+        ['ManaLeechRate', 'ManaLeechRateTotal'],
+        ['EnergyShieldLeechRate', 'EnergyShieldLeechRateTotal'],
+        ['MinionLifeLeechRate', 'MinionLifeLeechRateTotal'],
+      ]) {
+        const weight = await failure(engine.tradeGenerateQuery({ slot: 'Body Armour', statWeights: [{ stat: old, weight: 1 }] }));
+        expect(weight.message).toContain(`${old} is ${renamed} since PoB v0.25.0`);
+        const evaluated = await failure(
+          engine.tradeEvaluateItems({ slot: 'Body Armour', items: [], statWeights: [{ stat: old, weight: 1 }] }),
+        );
+        expect(evaluated.message).toContain(`${old} is ${renamed} since PoB v0.25.0`);
+      }
+      const report = await failure(engine.tradeGenerateQuery({ slot: 'Body Armour', reportStats: ['Life', 'ManaLeechRate'] }));
+      expect(report.message).toContain('reportStats[2]: ManaLeechRate is ManaLeechRateTotal since PoB v0.25.0');
+
+      // A build saved before v0.25.0 with a Life leech weight (and one on a stat PoB never had): PoB's ItemsTab load keeps
+      // only the Life weight, so the dropped ones are named in the replies that default to the saved weights.
+      const saved = GOLDEN.replace(
+        '</Items>',
+        '<TradeSearchWeights><Stat stat="LifeLeechRate" label="Life leech" weightMult="0.5"/>'
+          + '<Stat stat="NotAStat" label="Not a stat" weightMult="0.25"/>'
+          + '<Stat stat="Life" label="Life" weightMult="1"/></TradeSearchWeights></Items>',
+      );
+      expect(saved).not.toBe(GOLDEN);
+      const client = await freshEngine(saved, 'saved-leech-weight');
+      const dropped = [
+        { stat: 'LifeLeechRate', weight: 0.5, renamedTo: 'LifeLeechRateTotal' },
+        { stat: 'NotAStat', weight: 0.25, renamedTo: null },
+      ];
+      const options = await client.tradeQueryOptions('Body Armour');
+      expect(options.savedWeights).toEqual([{ stat: 'Life', weight: 1 }]);
+      expect(options.droppedSavedWeights).toEqual(dropped);
+      const byDefault = await client.tradeGenerateQuery({ slot: 'Body Armour' });
+      expect(byDefault.statWeights.map((w) => w.stat)).toEqual(['Life']);
+      expect(byDefault.droppedSavedWeights).toEqual(dropped);
+      const given = await client.tradeGenerateQuery({ slot: 'Body Armour', statWeights: [{ stat: 'Life', weight: 1 }] });
+      expect(given.droppedSavedWeights).toBeUndefined();
+
+      // The next load forgets them, and the golden build has none.
+      await client.loadBuildXml(GOLDEN, 'grenadator');
+      expect((await client.tradeQueryOptions('Body Armour')).droppedSavedWeights).toBeUndefined();
+      expect((await engine.tradeQueryOptions('Body Armour')).droppedSavedWeights).toBeUndefined();
     },
     ENGINE_TIMEOUT,
   );

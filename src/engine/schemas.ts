@@ -743,6 +743,15 @@ export const tradeQuerySchema = z
   .passthrough();
 export type TradeQuery = z.infer<typeof tradeQuerySchema>;
 
+/**
+ * A saved trade search weight PoB's own load dropped (its stat isn't one of PoB's sort stats), with the stat PoB renamed
+ * it to (`LifeLeechRate` is `LifeLeechRateTotal` since PoB v0.25.0) or null.
+ */
+const droppedSavedWeightSchema = z
+  .object({ stat: z.string(), weight: z.number().nullable(), renamedTo: z.string().nullable() })
+  .passthrough();
+export type DroppedSavedWeight = z.infer<typeof droppedSavedWeightSchema>;
+
 export const tradeGenerateQueryReply = baseReply.extend({
   result: z
     .object({
@@ -756,6 +765,8 @@ export const tradeGenerateQueryReply = baseReply.extend({
       minWeight: luaNumber,
       itemCategory: z.string(),
       statWeights: luaArray(statWeightSchema),
+      /** The build's saved weights PoB dropped at load, when the call weighs by the saved weights (none given). */
+      droppedSavedWeights: luaArray(droppedSavedWeightSchema).optional(),
       baselineScore: luaNumber,
       /**
        * D-488 (the trade links): the slot's item, its socket category (the socket table's key, `body-armour`, …, or
@@ -809,6 +820,8 @@ export const tradeQueryOptionsReply = baseReply.extend({
       sortStats: luaArray(z.object({ stat: z.string(), label: z.string() }).passthrough()),
       defaultWeights: luaArray(weightSchema),
       savedWeights: luaArray(weightSchema).nullable(),
+      /** The build's saved weights PoB dropped at load (absent when none was). */
+      droppedSavedWeights: luaArray(droppedSavedWeightSchema).optional(),
       requiredModChoices: luaArray(
         z
           .object({ tradeId: z.string(), text: z.string(), kind: z.enum(['explicit', 'implicit', 'corrupted']) })

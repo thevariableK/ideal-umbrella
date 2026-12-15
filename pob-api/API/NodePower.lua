@@ -156,7 +156,8 @@
 
 local BuildOps = require('API.BuildOps')
 local Compile = require('API.Compile')
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 local M = {}
 
@@ -280,6 +281,8 @@ local function resolve_stat(name)
         .. 'path figure and no loss for an allocated node; name a stat instead. The stats are: %s'):format(name, stat_list_text()))
     end
   end
+  local old, renamed = Util.renamed_stat(name, true)
+  if old then fail(Util.renamed_stat_message(old, renamed)) end
   fail(('unknown power stat "%s"; the stats are: %s'):format(name, stat_list_text()))
 end
 

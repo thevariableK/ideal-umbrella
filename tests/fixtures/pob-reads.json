@@ -238,6 +238,20 @@
       "from": 81,
       "to": 83,
       "why": "U-8 (T-05, v0.25.0): multiple_choice_notables lists the 1_0 tree's variant nodes and their inline options (build.spec.tree, build.spec.allocNodes)"
+    },
+    {
+      "module": "pob-api/API/Trade.lua",
+      "count": "globals",
+      "from": 22,
+      "to": 25,
+      "why": "U-14 (v0.25.0's leech rewrite): note_load lists the saved trade weights PoB's ItemsTab load drops, those whose stat isn't in data.powerStatList, kept with the load's build.itemsTab"
+    },
+    {
+      "module": "pob-api/API/Trade.lua",
+      "count": "_G",
+      "from": 3,
+      "to": 4,
+      "why": "U-14 (v0.25.0's leech rewrite): note_load runs only when a build is loaded (_G.build)"
     }
   ]
 }

@@ -191,6 +191,53 @@ local function savedWeights()
   return out
 end
 
+-- The saved weights PoB's own load drops: it keeps a <TradeSearchWeights> <Stat> only when its stat is one of
+-- data.powerStatList's (its load, cited above savedWeights), so a weight on a stat PoB no longer has (one it renamed,
+-- as v0.25.0 did the leech stats) is gone from the build and from its next save, with no word. load_build_xml hands
+-- each loaded document to M.note_load, which keeps those entries with the ItemsTab the load made, so the next load
+-- forgets them. trade_query_options names them, and trade_generate_query when it weighs by the saved weights.
+local droppedSaved = nil
+
+-- M.note_load(dbXML): PoB's parsed document of the build just loaded.
+function M.note_load(dbXML)
+  droppedSaved = nil
+  local root = type(dbXML) == 'table' and dbXML[1] or nil
+  local itemsTab = _G.build and build.itemsTab
+  if type(root) ~= 'table' or not itemsTab then return end
+  local known = {}
+  for _, entry in ipairs(data.powerStatList) do
+    if entry.stat then known[entry.stat] = true end
+  end
+  local list = {}
+  for _, section in ipairs(root) do
+    if type(section) == 'table' and section.elem == 'Items' then
+      for _, node in ipairs(section) do
+        if type(node) == 'table' and node.elem == 'TradeSearchWeights' then
+          for _, child in ipairs(node) do
+            local stat = type(child) == 'table' and type(child.attrib) == 'table' and child.attrib.stat or nil
+            if type(stat) == 'string' and not known[stat] then
+              local old, renamed = Util.renamed_stat(stat)
+              local weight = tonumber(child.attrib.weightMult)
+              list[#list + 1] = {
+                stat = stat,
+                weight = isFiniteNumber(weight) and weight or NULL,
+                renamedTo = old and renamed or NULL,
+              }
+            end
+          end
+        end
+      end
+    end
+  end
+  if #list > 0 then droppedSaved = { tab = itemsTab, list = list } end
+end
+
+-- [{stat, weight, renamedTo}] or nil: the loaded build's saved weights PoB dropped (M.note_load).
+local function droppedSavedWeights()
+  if droppedSaved and droppedSaved.tab == build.itemsTab then return droppedSaved.list end
+  return nil
+end
+
 -- [{stat, weight}] (or nil = the build's saved weights, else PoB's default) -> PoB's statWeights entries.
 local function resolveWeights(list, field)
   field = field or 'statWeights'
@@ -208,7 +255,11 @@ local function resolveWeights(list, field)
       fail('stat ' .. req.stat .. ' is not supported for upgrade search')
     end
     local entry = byStat[req.stat]
-    if not entry then fail('unknown stat ' .. req.stat .. ' (not one of PoB\'s sort stats)') end
+    if not entry then
+      local old, renamed = Util.renamed_stat(req.stat)
+      if old then fail(Util.renamed_stat_message(old, renamed)) end
+      fail('unknown stat ' .. req.stat .. ' (not one of PoB\'s sort stats)')
+    end
     if seen[req.stat] then fail('stat ' .. req.stat .. ' is listed twice') end
     seen[req.stat] = true
     if not isFiniteNumber(req.weight) or req.weight <= 0 then
@@ -377,8 +428,11 @@ local function reportStatList(weights, requested, baseOutput)
     if type(name) ~= 'string' then fail('reportStats[' .. i .. ']: must be a string') end
     if not seen[name] then
       seen[name] = true
+      local old, renamed = Util.renamed_stat(name)
       if byStat[name] then
         list[#list + 1] = byStat[name]
+      elseif old then
+        fail('reportStats[' .. i .. ']: ' .. Util.renamed_stat_message(old, renamed))
       elseif type(baseOutput[name]) == 'number' then
         list[#list + 1] = { stat = name, label = name }
       else
@@ -443,6 +497,8 @@ function M.generate_query(params)
   local slot, existingItem = requireSlot(slotName)
   local jewelType = checkJewelType(slotName, params.jewelType)
   local weights = resolveWeights(params.statWeights)
+  local givenWeights = optional(params.statWeights)
+  local savedDefault = givenWeights == nil or arrayLength(givenWeights) == 0
   local shows = slotShows(slotName)
 
   local requiredMods
@@ -600,6 +656,8 @@ function M.generate_query(params)
     minWeight = minWeight,
     itemCategory = itemCategory,
     statWeights = weightsReply(weights),
+    -- The saved weights PoB dropped at load, when the call weighs by the build's saved weights (none given).
+    droppedSavedWeights = savedDefault and droppedSavedWeights() or nil,
     baselineScore = baseline,
     -- D-488: the slot's item, and the rune-socket minimum the query asks for.
     item = existingItem and {
@@ -743,6 +801,7 @@ function M.query_options(params)
     sortStats = sortStats,
     defaultWeights = defaults,
     savedWeights = savedWeights() or NULL,
+    droppedSavedWeights = droppedSavedWeights(),
     requiredModChoices = {},
     currencies = currencies,
     statuses = statuses,

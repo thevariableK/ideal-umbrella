@@ -195,6 +195,8 @@ handlers.load_build_xml = function(params)
   if #problems > 0 then
     return load_failed('load failed: ' .. table.concat(problems, '; '))
   end
+  -- The saved trade weights PoB's load dropped, for the trade replies (API/Trade.lua, M.note_load).
+  require('API.Trade').note_load(dbXML)
   -- keepLevel (the session's put-back after a temporary load, D-9): every load ends in PoB's
   -- RefreshStatList, whose level estimate moves an auto-mode level to PoB's estimate. Reloading an
   -- export must give back the build that was exported, so the recorded level and flag are put back.
