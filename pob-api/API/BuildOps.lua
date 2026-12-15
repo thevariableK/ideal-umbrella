@@ -23,7 +23,7 @@ function M.get_main_output()
   end
   -- D-428: PoB's warning past its skill slots (`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3770-3776]) reads the skills tab's count of
   -- groups (GlobalGemAssignments, `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1881-1919]), which the tab refreshes only at load and as it draws
-  -- or shows a group (`pob:Classes/SkillsTab.lua#"self:SetDisplayGroup(self.socketGroupList[1"`[:1873], `pob:Classes/SkillsTab.lua#SkillsTabClass:SetDisplayGroup>"self:UpdateGemSlots("`[:1624], `pob:Classes/SkillsTab.lua#"self:UpdateGlobalGemCountAssignments("`[:1229]), so it goes stale once the bridge edits groups headless. Refresh it before
+  -- or shows a group (`pob:Classes/SkillsTab.lua#"self:SetDisplayGroup(self.socketGroupList[1"`[:1873], `pob:Classes/SkillsTab.lua#SkillsTabClass:SetDisplayGroup>"self:UpdateGemSlots("`[:1624], `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGemSlots>"self:UpdateGlobalGemCountAssignments("`[:1250]), so it goes stale once the bridge edits groups headless. Refresh it before
   -- each calculation, as the GUI keeps it current. It also feeds PoB's one-copy-per-lineage-support warning
   -- (`pob:Modules/CalcPerform.lua#"local maxLineageCount"`[:3778-3782]); nothing else reads it. The method is the bridge's PG-118 wrap (API/Patches.lua, D-518),
   -- which adds the groups the compile marks switched to PoB's own count.
