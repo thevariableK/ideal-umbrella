@@ -86,7 +86,7 @@ Q.facts = function(args)
   if args.craft then
     local itemsTab = build.itemsTab
     local d = build.data
-    local wanted = d.itemBases[args.craft]
+    local wanted = d.getItemBase(args.craft)
     local typeName = wanted.type .. (wanted.subType and (': ' .. wanted.subType) or '')
     itemsTab:CraftItem()
     local c = main.popups[1].controls
@@ -95,7 +95,7 @@ Q.facts = function(args)
       if t == typeName then c.type.selIndex = i; c.type.selFunc(i, t) end
     end
     for i, b in ipairs(c.base.list) do
-      if b.name == args.craft then c.base.selIndex = i end
+      if b.id == wanted.id then c.base.selIndex = i end
     end
     c.save.onClick()
     local item = itemsTab.displayItem
@@ -202,7 +202,7 @@ Q.overlay_state = function(args)
   local out = { added = Overlay.names(), slots = {}, pinCore = data.itemMods.Runes[args.pinCore].helmet[1],
     isOverlay = { rune = Overlay.is_overlay(args.rune), pinCore = Overlay.is_overlay(args.pinCore), andvarius = Overlay.is_overlay('Andvarius') } }
   local names = {}
-  for name in pairs(data.itemBases) do names[#names + 1] = name end
+  for name in pairs(data.itemBasesByName) do names[#names + 1] = name end
   table.sort(names)
   local byKey = {}
   for _, name in ipairs(names) do

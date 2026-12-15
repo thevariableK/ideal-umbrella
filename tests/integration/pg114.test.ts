@@ -5,7 +5,7 @@
  * PoB makes a granted skill's group with quality 0 and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2007-2012]); a group a
  * file saved keeps its saved value. The game's rule (the user, 2026-11-08): a granted skill gains base quality only on a
  * wand, a staff or a sceptre, and it is the item's own quality; a quarterstaff (PoB's Staff base with subType "Warstaff",
- * `pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]) passes none, and a skill another item grants has no quality of its own.
+ * `pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:180-182]) passes none, and a skill another item grants has no quality of its own.
  * `pob-api/API/Patches.lua`'s PG-114 entry wraps `SkillsTabClass:ProcessSocketGroup`, which the calculation setup calls on
  * every granted group (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:2028-2031]), to give such a group its item's quality.
  *
@@ -28,11 +28,11 @@
  *   it (the importer starts every gem at 0, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:1172], `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1235-1236]; PoB then saves its own group);
  * - `pg114-wand.xml`: a rare Withered Wand, "Grants Skill: Level 20 Chaos Bolt" (`Data/Bases/wand.lua`), with the wand
  *   suffix "+2 to Level of all Spell Skills" (`Data/ModItem.lua`'s GlobalSpellGemsLevelWeapon2);
- * - `pg114-staff.xml`: an Ashen Staff, "Grants Skill: Level 20 Firebolt" (`pob:Data/Bases/staff.lua#"itemBases["Ashen Staff""`[:5-12]);
+ * - `pg114-staff.xml`: an Ashen Staff, "Grants Skill: Level 20 Firebolt" (`pob:Data/Bases/staff.lua#"name = "Ashen Staff""`[:6-13]);
  * - `pg114-quarterstaff.xml`: a rare Long Quarterstaff with "Grants Skill: Level 20 Firebolt" written by hand: no
  *   quarterstaff base or unique in the pinned data grants a skill, so the line is the test's, to show the subtype's rule;
  * - `pg114-spear.xml`: a Hardwood Spear, whose base's "Grants Skill: Spear Throw" grants nothing from PoB v0.24.0
- *   (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]): its Spear Throw is a default attack (`pob:Data/CharacterMeleeSkills.lua#Spear`), which no item is the source of.
+ *   (`pob:Data/Bases/spear.lua#"name = "Hardwood Spear""`[:6-14]): its Spear Throw is a default attack (`pob:Data/CharacterMeleeSkills.lua#Spear`), which no item is the source of.
  *
  * PG-115 (§8): PoB applies skill level and quality modifiers (`GemProperty`) to an active skill only when it has a gem
  * (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2367-2372]), so an item-only granted skill would miss them. The check runs on the

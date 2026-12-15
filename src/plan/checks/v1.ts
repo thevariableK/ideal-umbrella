@@ -25,7 +25,7 @@
  * | `support-sockets` | a tree-granted skill's group holds more supports than C1's estimated ceiling at the stage's level (`support-sockets.tree-granted`, a `judgment` fact at L, D-359); never an item-granted group, whose supports follow its item's level (Jeweller's Orbs on the item add more, D-512), or a gem's own group (`checkSupportSockets`) |
  * | `not-granted` | a group whose skill gem a passive grants ("Navira, the Last Mirage", node 32705), or whose `minionSkill` one grants (Navira's Fracturing, node 10561), by a `Grants Skill: <name>` line, on a stage that allocates none of those passives (D-380). PoB checks neither (spike A4). Only an enabled group or the main group, and never a gem an item of the stage grants (`checkNotGranted`) |
  * | `empty-weapon-set` | (WU-102, D-426) a group with `weaponSet` 1 or 2 on a stage whose items fill neither of that set's weapon slots (`Weapon 1` and `Weapon 2`; `Weapon 1 Swap` and `Weapon 2 Swap`): PoB calculates the group with that set's weapons only (U-11), so its skill is used empty-handed; a group on both sets (`both` or no `weaponSet`) is never reported (`checkWeaponSetGroups`) |
- * | `implicit-variant` | (D-435) an item written without an `Implicits:` line whose base's implicit has variants (`variantList`, three amulet bases at the pin): the compile fills every other bare base's implicits, but can't pick a variant, so PoB measures the item with none; the finding names the base and its variants and asks for the variant's implicit line (`checkImplicitVariants`, from `compile_stage`'s `implicitVariants`) |
+ * | `implicit-variant` | (D-435) an item written without an `Implicits:` line whose base's implicit has variants (`variantList`, three amulet bases at the pin): the compile fills every other bare base's implicits, but can't pick a variant, so PoB measures the item with none; the finding names the base and its variants and asks for the variant's implicit line. A note (PG-111): an item written as a bare base PoB holds more than once with differing implicits, which the compile fills with the one PoB resolves it to (the fewest implicit lines, the first on a tie), naming PoB's pick (`picked`) beside the others (`checkImplicitVariants`, from `compile_stage`'s `implicitVariants`) |
  * | `movement-tier` | (WU-111, D-440; schema 7 and later) the stage's boots carry less movement speed than its tier: 30% on `entering-maps`, 35% on `budget` and `non-budget`, on a campaign stage the highest tier its area level allows; unless `items.bootsException` holds (`travel` with a travel skill in the stage, `unique` with unique boots), which makes it a `boots-exception` note, information only (`checkMovementTier`) |
  * | `curse-level-cap` | (WU-119, D-455; schema 8 and later) an enabled gem whose curse, Frost Bomb's exposure or Thunderstorm's Wet stops at a monster level above 0 and below the stage's area level: the rung's (`rungAreaLevel`: 69, 79, 82), a campaign stage's C1 `<progress>.area-level`; a card skeleton is skipped. The cap is PoB's stat at the level PoB calculates the gem at, gear's +levels included (`checks.gems[].curseCap`); PoB never reads it (PG-86) (`checkCurseLevelCap`) |
  * | `corruption` | (WU-128, D-471) a gem written with `corrupt` (schema 9) that is a support gem (PoB's kind, `checks.gems`), or on a stage other than `b` and `n`: the entering-maps rung `m`, a campaign stage or a card skeleton. Corruption is for the finishing-touch rungs, on skill gems only (`checkCorruption`) |
@@ -890,23 +890,35 @@ export function checkWeaponSetGroups(stage: Pick<Stage, 'items' | 'skills'>, fin
  * the game gives every item its base's, except when the base's implicit has variants (`Data/Bases/amulet.lua`'s
  * `variantList`: the Lament, Portent and Absent Amulets at the pin, each variant granting another skill): which
  * variant an item has is the item's, so the compile leaves it unfilled and PoB measures it with no implicit.
- * `compile_stage` names each such item (`checks.implicitVariants`). One finding per item; `data.path` is its text's
- * path in the stage.
+ * PG-111: a base name PoB holds more than once with differing implicits (Two-Stone Ring, Shrine Sceptre, Tournament and
+ * Shrouded Mail at the pin) has no `variantList`; PoB resolves a bare text to the one with the fewest implicit lines, the
+ * first in its order on a tie (`pob:Classes/Item.lua#ItemClass:ResolveBaseCandidate`), and the compile fills that one's
+ * implicits: the item is measured as PoB reads it, so it is a note (`picked` set), not a finding, naming PoB's pick beside
+ * the others for a designer who meant another.
+ * `compile_stage` names each such item (`checks.implicitVariants`). One finding (or note) per item; `data.path` is its
+ * text's path in the stage.
  */
 export function checkImplicitVariants(
   stage: Pick<Stage, 'items'>,
   checks: Pick<StageChecks, 'implicitVariants'>,
   findings: Finding[],
+  notes: Finding[],
 ): void {
   for (const v of checks.implicitVariants ?? []) {
     const k = stage.items.slots.findIndex((s) => s.slot === v.slot);
-    findings.push({
+    const picked = typeof v.picked === 'string' ? v.picked : undefined;
+    (picked === undefined ? findings : notes).push({
       code: 'implicit-variant',
       message:
-        `the item in ${v.slot} is a ${v.base} written without an Implicits: line, and the base's implicit has variants ` +
-        `(${v.variants.join(', ')}): the compile can't pick one, so PoB measures the item with no implicit (D-435). ` +
-        `Write the variant's implicit line in the item's text, after an "Implicits: <n>" line`,
-      data: { slot: v.slot, base: v.base, variants: [...v.variants], path: `items.slots[${k}].text` },
+        picked === undefined
+          ? `the item in ${v.slot} is a ${v.base} written without an Implicits: line, and the base's implicit has variants ` +
+            `(${v.variants.join(', ')}): the compile can't pick one, so PoB measures the item with no implicit (D-435). ` +
+            `Write the variant's implicit line in the item's text, after an "Implicits: <n>" line`
+          : `the item in ${v.slot} is a ${v.base} written without an Implicits: line, and the pin holds ${v.variants.length} ` +
+            `bases of that name (${v.variants.join('; ')}): PoB picks the one with the fewest implicit lines, the first on a tie, ` +
+            `so the compile filled ${picked} (a note, D-435, PG-111). If the item is another, write its implicit line in the ` +
+            `item's text, after an "Implicits: <n>" line`,
+      data: { slot: v.slot, base: v.base, variants: [...v.variants], ...(picked !== undefined ? { picked } : {}), path: `items.slots[${k}].text` },
     });
   }
 }
@@ -1616,7 +1628,7 @@ export function checkV1(input: V1Input): V1Result {
   checkSupportSockets(stage, checks, facts, findings);
   checkNotGranted(stage, checks, findings);
   checkWeaponSetGroups(stage, findings);
-  checkImplicitVariants(stage, checks, findings);
+  checkImplicitVariants(stage, checks, findings, notes);
   checkMovementTier(stage, checks, input, facts, findings, notes);
   checkCurseLevelCap(stage, checks, input, facts, findings);
   checkCustomDefence(stage, checks, input, findings);

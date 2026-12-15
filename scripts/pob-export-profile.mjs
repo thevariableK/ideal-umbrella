@@ -244,18 +244,18 @@ function usage(inv) {
 // ------------------------------------------------------------------------------------------------------------
 // The shape checks
 
-/** The base name PoB would look up for a name as written (ParseRaw's "Superior " and Two-Toned Boots). */
+/** The base name PoB would look up for a name as written (ParseRaw's "Superior ", and a " (…)" suffix an older PoB saved). */
 function resolveBase(name, match, byName) {
-  const twoToned = (b) => (b === 'Two-Toned Boots' ? 'Two-Toned Boots (Armour/Energy Shield)' : b);
   if (byName[name]) return name;
   if (match === 'within') {
     let best = null;
     for (const base of Object.keys(byName)) if (name.includes(base) && (best === null || base.length > best.length)) best = base;
     if (best !== null) return best;
-    if (name.includes('Two-Toned Boots')) return twoToned('Two-Toned Boots');
   }
-  const stripped = twoToned(name.replace(/^Superior /, ''));
-  return byName[stripped] ? stripped : null;
+  const stripped = name.replace(/^Superior /, '');
+  if (byName[stripped]) return stripped;
+  const unsuffixed = stripped.replace(/ \(.+\)$/, '');
+  return byName[unsuffixed] ? unsuffixed : null;
 }
 
 /**

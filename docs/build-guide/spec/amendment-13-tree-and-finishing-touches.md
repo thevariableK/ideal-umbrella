@@ -601,7 +601,7 @@ The user's rule (2026-10-30): life and mana flasks go in the build; their lines 
 flask effect; charm slots stay empty for now.
 - **D1-build writes**, on `m`, `b` and `n`, `Flask 1` a life flask and `Flask 2` a mana flask: plain normal items of
   the best base the rung's level allows (Ultimate Life Flask and Ultimate Mana Flask, level 60,
-  `pob:Data/Bases/flask.lua#"itemBases["Ultimate Life"`[:195], `pob:Data/Bases/flask.lua#"itemBases["Ultimate Mana"`[:277]); no mana flask on a build that spends no mana (Blood Magic), with its reason in a
+  `pob:Data/Bases/flask.lua#"name = "Ultimate Life"`[:217], `pob:Data/Bases/flask.lua#"name = "Ultimate Mana"`[:308]); no mana flask on a build that spends no mana (Blood Magic), with its reason in a
   claim (proceed-on).
 - **Toggles** (proceed-on): each flask's toggle is written `active: false`, unless the build uses a flask-effect line ("during any
   flask effect", PoB's `UsingFlask`, `pob:Modules/ModParser.lua#"["while using a flask""`[:1876-1880]): then the designer picks the flask's lines for uptime,
@@ -633,7 +633,7 @@ Items 11a, 11b, 11f, 11j, 11k and 11l, on `b` and `n` unless said.
 - **Unique jewels:** D1-build proposes candidates by lookup: Heart of the Well with the build's extra-damage element,
   a Time-Lost jewel with radius lines, Prism of Belief for a skill the build uses, From Nothing for a keystone's radius,
   Megalomaniac by what it allocates (`pob:Data/Uniques/Special/Generated.lua#""From Nothing","`[:60], `pob:Data/Uniques/Special/Generated.lua#""Prism of Belief","`[:92], `pob:Data/Uniques/Special/Generated.lua#""Megalomaniac","`[:112], `pob:Data/Uniques/Special/Generated.lua#""Heart of the Well","`[:236]; Time-Lost bases,
-  `pob:Data/Bases/jewel.lua#"itemBases["Time-Lost Ruby""`[:30-56]). D1-tree's socket test measures them beside the rare jewel; "Limited to" (one each)
+  `pob:Data/Bases/jewel.lua#"name = "Time-Lost Ruby""`[:35-61]). D1-tree's socket test measures them beside the rare jewel; "Limited to" (one each)
   is D1-tree's to hold when it sockets them (nothing in V1 or the bridge checks it today; a static D1-tree row, AC-W103,
   holds the rule). Each is priced by name (or
   by `search_trade_items` on the line it allocates), with no `target` in its query, which would send it to the weighted

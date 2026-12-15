@@ -151,7 +151,7 @@ local PG109 = {
 -- on the group doesn't stand either. The game's rule
 -- (the user's, 2026-11-08): a granted skill gains base quality only on a wand, a staff or a sceptre, and it is the
 -- item's own quality (raised with Arcanist's Etchers). A quarterstaff passes none: PoB's staff bases with subType
--- "Warstaff" (`pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]). A skill another item or a passive grants has no quality of its own; quality
+-- "Warstaff" (`pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:180-182]). A skill another item or a passive grants has no quality of its own; quality
 -- modifiers (PoB's GemProperty) apply on top as PoB applies them.
 --
 -- M.gives_quality(item): whether `item`'s base passes its quality to the skills it grants (a wand, a staff that isn't a

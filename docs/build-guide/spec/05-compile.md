@@ -125,7 +125,9 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
   - PG-110, an unknown base: the item and a gem the pin lacks are left out and asked about (`stand_in`). As built, a
     gem's question is informational (field `gem`), and a tree jewel on an unknown base is asked as `stand_in.Jewel
     <node>` (WL:7509–7510, :7549–7551, :7590–7591);
-  - PG-111: the 19 double-defined bases keep their `Implicits:` line;
+  - PG-111: the 19 double-defined bases keep their `Implicits:` line (PG-111 closed at the v0.25.0 upgrade, U-2: PoB
+    keeps every definition and writes a `Base Type Id:` line for such a base, which the reader keeps in the text and
+    reads as a spec line; `doubleDefined` names a text with neither that line nor an `Implicits:` line);
   - PG-113, the main skill: asked, the file's `mainSocketGroup` marked as PoB's choice, possibly its guess;
   - PG-114, granted quality: the kept copy is written at quality 0, and a file's other value is named.
 - **The Spirit question** (PG-107; a16 §14, §15). Only when unreserved Spirit is below 0 on the measured set, the

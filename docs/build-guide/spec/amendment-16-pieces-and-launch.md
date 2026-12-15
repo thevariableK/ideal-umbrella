@@ -446,7 +446,7 @@ omission. `pob-gaps.md`'s PG-109 workaround (write a rolled line as its number) 
 between skills, but it's always allowed"; made exact by the answer to choice E, WL:6993–6999):
 - a granted skill gains base quality only on a wand, a staff or a sceptre, whose own quality, raised with Arcanist's
   Etchers, is the skill's. Quarterstaves aren't staves: PoB's staff bases with `subType = "Warstaff"`
-  (`pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]) pass nothing;
+  (`pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:180-182]) pass nothing;
 - a skill another item grants, or a passive grants, has no quality of its own. Skill level and quality modifiers, local
   and global (Dialla's Desire and Loreweave give quality), apply to every granted skill, though many item-only skills
   have no quality effect;

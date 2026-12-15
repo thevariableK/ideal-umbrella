@@ -61,8 +61,8 @@ Every `pob-gaps.md` entry not listed here (about 75 of them) has no issue or PR 
 | A support in a granted skill counts its group against the skill slots (PG-106) | PR #2411 | Merged 2026-08-26; checked on dev (`Classes/SkillsTab.lua` skips supports). Issues #2400, #2412 still open. In v0.24.0: PG-106 retired with the pin upgrade (U-9b). |
 | An imported character has every skill turned on (PG-107) | Issue #2401, an exact match | Open. Checked on dev: a re-import keeps your on/off choices; a first import still turns all on. |
 | A saved item's rolls move to other lines when it holds a rune (PG-109) | Issue #2275: a reopened build resets rolls with a decimal step to the middle of their range | Open; no PR. Checked on dev: the load still skips the rune lines. |
-| An item on a base the pin lacks is dropped without a word (PG-110) | Issue #2582; PR #2583 adds the missing quarterstaff bases | Open |
-| A base name defined more than once keeps its last definition (PG-111) | Noted in issue #2582 | Open; PR #2583 doesn't change it |
+| An item on a base the pin lacks is dropped without a word (PG-110) | Issue #2582; PR #2583 adds the missing quarterstaff bases | Open. In v0.25.0: PR #2583's quarterstaffs are in the pin (its state not re-checked); an unknown base is still dropped silently. |
+| A base name defined more than once keeps its last definition (PG-111) | Noted in issue #2582 | In v0.25.0: PG-111 closed with the pin upgrade (U-2); the bases are keyed by base-type id, every definition kept, an item resolved by its `Base Type Id:` line or its implicits. |
 | Node power gives a node the score of another with the same lines (PG-112, ours) | PR #2559 fixes the same cache in PoB | Open |
 | An imported character's main skill is the group with the most gems (PG-113) | Issue #2536; PR #1401 guesses by DPS | Open |
 | An item's quality doesn't reach the skill it grants (PG-114) | Issue #2575; PR #2577 | Open |

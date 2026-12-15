@@ -13,7 +13,7 @@
  * - `tests/fixtures/plans/m27-wu137/lich/plan.json` (schema 10, a level-90 Witch, Lich): a stage holding a quality 20
  *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:58-78], written with its
  *   `Implicits:` line, PG-111), with a plain Purity of Ice copy; and one holding a quality 20 Hardwood Spear, whose base
- *   grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]; from PoB v0.24.0 a default attack of
+ *   grants Spear Throw (`pob:Data/Bases/spear.lua#"name = "Hardwood Spear""`[:6-14]; from PoB v0.24.0 a default attack of
  *   the spear, `pob:Data/CharacterMeleeSkills.lua#Spear`, which the compile counts among the stage's granted skills, U-10),
  *   with a plain Spear Throw copy. From PoB v0.24.0 a granted skill's level is capped by the character's level and
  *   attributes (U-12, T-08): the wand's level 20 Chaos Bolt is the Lich's level 3;

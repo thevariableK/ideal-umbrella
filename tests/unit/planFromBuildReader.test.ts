@@ -152,9 +152,9 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect(stage.skills.groups[4].gems.map((g: Json) => g.name)).toEqual(['Herald of Ice', 'Elemental Armament II']);
   });
 
-  it("PG-111: a text on a base the pin defines twice with no Implicits: line is named; one with its line isn't", () => {
+  it("PG-111: a text on a base the pin defines twice with neither a Base Type Id: nor an Implicits: line is named; one with its line isn't", () => {
     expect(read.doubleDefined).toEqual([
-      { slot: 'Ring 1', base: 'Two-Stone Ring', reason: 'the pin defines this base more than once and keeps the last; the text has no Implicits: line (PG-111)' },
+      { slot: 'Ring 1', base: 'Two-Stone Ring', reason: 'the pin defines this base more than once; the text has neither a Base Type Id: nor an Implicits: line, so PoB picks the one with the fewest implicit lines (PG-111)' },
     ]);
     expect(slot('Weapon 2 Swap')?.text).toContain('Implicits: 1\nGrants Skill: Level 20 Purity of Ice');
   });
@@ -438,5 +438,22 @@ exportDescribe('AC-W149 (WU-160): rolls from <ModRange> are numbered as PoB\'s l
       '{range:0.2}+(10-20) to maximum Life',
       '{range:1}Recover (40-60) Life when Used',
     ]);
+  });
+
+  it("PoB v0.25.0's Base Type Id: line is a spec line, never a numbered mod; an older PoB's suffixed name finds its base (PG-111)", () => {
+    // PoB writes the id for a base name it holds more than once (Classes/Item.lua, BuildRaw).
+    const lines = ['Rarity: RARE', 'Gale Loop', 'Two-Stone Ring', 'Base Type Id: Metadata/Items/Rings/FourRing13c', 'Implicits: 1', '+(12-16)% to Cold and Lightning Resistances', '+(10-20) to maximum Life'];
+    const item = readItem(lines, data);
+    expect(item).toMatchObject({ baseLine: 'Two-Stone Ring', hasImplicitsLine: true, hasBaseTypeId: true });
+    expect(item.base?.name).toBe('Two-Stone Ring');
+    // id 1 the implicit, id 2 the life line: the Base Type Id: line takes none.
+    expect(withModRanges(lines, [{ id: 1, range: 0.5 }, { id: 2, range: 0.1 }], item)).toEqual([
+      ...lines.slice(0, 5),
+      '{range:0.5}+(12-16)% to Cold and Lightning Resistances',
+      '{range:0.1}+(10-20) to maximum Life',
+    ]);
+    expect(readItem(['Rarity: RARE', 'Gale Loop', 'Two-Stone Ring'], data).hasBaseTypeId).toBe(false);
+    // v0.24.0 named some same-named bases with a suffix; PoB v0.25.0 drops it to find the base, and so does the reader.
+    expect(readItem(['Rarity: RARE', 'Old Rod', 'Shrine Sceptre (Purity of Fire)'], data).base?.name).toBe('Shrine Sceptre');
   });
 });

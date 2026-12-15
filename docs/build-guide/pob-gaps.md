@@ -761,12 +761,15 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
   - **Upstream:** issue #2275 (open), no pull request. Its thread blames hybrid mods and doesn't name this cause.
     Unchanged on `dev` (checked 2026-11-06).
 - **PG-110, an item on a base the pin lacks is dropped without a word.** data, confirmed by probe.
-  - **Where:** the pin has no Runeforged quarterstaff and one Runemastered one, the Warding Quarterstaff
-    (`pob:Data/Bases/staff.lua#"itemBases["Warding Quarterstaff"]"`[:440-487]). A character import skips an item whose base isn't in the data, with only a
+  - **Where:** since v0.25.0 the pin holds the Runeforged Wrapped, Long, Gothic, Crescent and Steelpoint and the
+    Runemastered Long and Gothic Quarterstaffs (`pob:Data/Bases/staff.lua#"name = "Runeforged Wrapped Quarterstaff""`[:394-475]) beside the
+    Warding Quarterstaff and its three Runemastered bases (`pob:Data/Bases/staff.lua#"name = "Warding Quarterstaff""`[:568-615]); a base a league
+    adds before PoB does is still missing. A character import skips an item whose base isn't in the data, with only a
     console line (`pob:Classes/ImportTab.lua#"Unrecognised base in imported item"`[:1377], `pob:Classes/ImportTab.lua#"-- Add and equip the new item"`[:1564-1567]). A load keeps an item only when it has a base
     (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if item.base then"`[:1278-1285]), and the item set still points at the missing id.
-  - **Effect:** the slot reads empty. In the probe, Pillar of the Caged God saved on a Long Quarterstaff and renamed
-    to a Runemastered Long Quarterstaff in the file loaded without an error, with Weapon 1 empty and one item fewer.
+  - **Effect:** the slot reads empty. In the probe on v0.24.0, Pillar of the Caged God saved on a Long Quarterstaff and
+    renamed to a Runemastered Long Quarterstaff in the file loaded without an error, with Weapon 1 empty and one item
+    fewer; v0.25.0 holds that base, so the probe's file now loads whole, and the same happens on any base the pin lacks.
     `get_build_issues` then states "Weapon 1: empty." as a fact (`src/advice/judge.ts:176-177`), and a skill that
     needs the weapon reads 0 DPS (the issue). An imported character is exposed. A compile isn't: PoB parses such a
     text with no base, and `compile_check` refuses it.
@@ -774,21 +777,26 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     it).
   - **Workaround:** ask the player what the empty slot holds. Type the item on its plain base, which loses what the
     Runeforged or Runemastered base adds.
-  - **Upstream:** issue #2582 (open); PR #2583 (open) adds the Runeforged Wrapped, Long, Gothic, Crescent and
-    Steelpoint and the Runemastered Long and Gothic Quarterstaff. Neither warns about an unknown base.
-- **PG-111, a base name the data defines more than once keeps only its last definition.** data, confirmed by probe.
-  - **Where:** `Data/Bases/*.lua` define 19 base names more than once with different implicits, one per variant, and
-    each definition replaces the one before. Two-Stone Ring keeps Cold and Lightning (`pob:Data/Bases/ring.lua#"to Cold and Lightning Resistances"`[:129]),
-    Shrine Sceptre Purity of Lightning (`pob:Data/Bases/sceptre.lua#"req = { level = 65, int = 114, },"`[:168-203]), Tournament Mail and Shrouded Mail Lightning
-    Resistance (`pob:Data/Bases/body.lua#"itemBases["Heroic Armour"]"`[:1904-1947], `pob:Data/Bases/body.lua#"armour = { Armour = 303, Evasion = 276"`[:2221-2256]); the rest are Runeforged or Runemastered bases.
-  - **Effect:** a text that carries its implicit line reads right, so an imported character is safe. A plan's bare
-    base isn't: the compile fills a text with no `Implicits:` line from the base's data (D-435) and checks only PoB's
-    `variantList`, which these bases lack. A bare "Two-Stone Ring" compiles with cold and lightning resistance and a
-    bare "Shrine Sceptre" with Purity of Lightning, whatever the designer meant, and V1's `implicit-variant` stays
-    quiet.
-  - **Seen in:** issue #2582's note (Runemastered Runic Fork); the probe read the four bases above from the pin.
-  - **Workaround:** on these bases, write the `Implicits:` line and the implicit.
-  - **Upstream:** noted in issue #2582 (open); PR #2583 doesn't change it.
+  - **Upstream:** issue #2582; PR #2583's quarterstaffs are in v0.25.0 (the issue's and the PR's state not re-checked
+    at the v0.25.0 upgrade). Neither warns about an unknown base, which v0.25.0 still drops silently.
+- **PG-111, a base name the data defines more than once keeps only its last definition.** closed: fixed by PoB
+  v0.25.0 (the v0.25.0 upgrade, U-2, 2026-12-14; the user's answer to the triage's §3 G-10).
+  - **Was:** v0.24.0 keyed `data.itemBases` by a base's display name, so of the 19 names `Data/Bases/*.lua` defined
+    more than once with different implicits each kept its last definition: a plan's bare "Two-Stone Ring" compiled with
+    cold and lightning resistance and a bare "Shrine Sceptre" with Purity of Lightning, whatever the designer meant, and
+    V1's `implicit-variant` stayed quiet. A text carrying its implicit line read right.
+  - **Why it's closed:** v0.25.0 keys the bases by GGG's base-type id and keeps every definition of a name
+    (`pob:Modules/Data.lua#"data.itemBasesByName = { }"`[:1164], its default `pob:Modules/Data.lua#data.getItemBase`[:1187]). An item
+    resolves among them by its `Base Type Id:` line, which PoB writes for such a base
+    (`pob:Classes/Item.lua#"t_insert(rawLines, "Base Type Id: " .. self.base.id)"`[:1996]), else by the implicit lines, level and attributes its
+    text carries (`pob:Classes/Item.lua#ItemClass:ResolveBaseCandidate`[:1897]). The export, the bridge and the readers moved onto
+    the by-name index (U-1, U-2).
+  - **What stays (a note, not a gap):** a bare text carries no implicit line, so PoB resolves it to the definition with
+    the fewest implicit lines, the first in its order on a tie (visible, then level, then id): at the pin a bare
+    Two-Stone Ring reads Fire and Cold, a bare Shrine Sceptre Purity of Fire, a bare Tournament or Shrouded Mail Fire
+    Resistance. The compile fills that pick's implicits (D-435) and V1's `implicit-variant` notes it (a note, not a
+    finding), `picked` beside the others; the file reader names a text on such a base with neither a `Base Type Id:` nor an `Implicits:` line
+    (`read.json`'s `doubleDefined`). Write the `Implicits:` line and the implicit when the item is another.
 - **PG-112, node power gives a node the score of another with the same lines.** ours, confirmed by probe.
   - **Where:** `pob-api/API/NodePower.lua` caches each node's measure by its `modKey`, the text of its lines
     (`:603-614`, `:651`, `:662`, `:669`), on purpose, to match PoB's own power pass (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes"`[:654-659],
@@ -830,7 +838,7 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     starts every gem at quality 0 and sets it only from a `Quality` property (`pob:Classes/ImportTab.lua#gemInstance.enabled`[:1172],
     `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1235-1236]). The game's rule (the user, 2026-11-08): a granted skill gains base quality only on a wand, a staff or
     a sceptre, and it is the item's own quality, raised with Arcanist's Etchers; a quarterstaff (PoB's staff bases with
-    `subType = "Warstaff"`, `pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]) passes none, and a skill another item or a passive grants
+    `subType = "Warstaff"`, `pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:180-182]) passes none, and a skill another item or a passive grants
     has no quality of its own. Skill level and quality modifiers apply to every granted skill on top. From PoB v0.24.0 a granted
     skill's level is the highest whose level and Str/Dex/Int requirements the character meets
     (`pob:Modules/CalcSetup.lua#getGrantedSkillLevel`), which matches the game (the user, 2026-12-13); the quality is

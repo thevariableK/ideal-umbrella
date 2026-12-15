@@ -492,12 +492,19 @@ export function lineDiff(a: readonly string[], b: readonly string[]): { removed:
   return { removed, added };
 }
 
+/**
+ * A line the item comparison reads: every line but `Base Type Id: <id>`, which PoB v0.25.0 writes for a base name it holds
+ * more than once (`pob:Classes/Item.lua#"t_insert(rawLines, "Base Type Id: " .. self.base.id)"`); it is PoB's record of the
+ * base it resolved, not a mod, and a change of base shows in the implicit lines it brings.
+ */
+const isItemLine = (line: string): boolean => !/^Base Type Id: /.test(line);
+
 function compareItems(base: PobFile, edited: PobFile, a: PobItemSet, b: PobItemSet): ReadBackItemChange[] {
   const slots = [...a.slots.keys(), ...[...b.slots.keys()].filter((s) => !a.slots.has(s))];
   const out: ReadBackItemChange[] = [];
   for (const slot of slots) {
-    const before = base.items.get(a.slots.get(slot) ?? '') ?? [];
-    const after = edited.items.get(b.slots.get(slot) ?? '') ?? [];
+    const before = (base.items.get(a.slots.get(slot) ?? '') ?? []).filter(isItemLine);
+    const after = (edited.items.get(b.slots.get(slot) ?? '') ?? []).filter(isItemLine);
     const diff = lineDiff(before, after);
     if (diff.removed.length > 0 || diff.added.length > 0) out.push({ slot, ...diff });
   }

@@ -902,14 +902,14 @@ Q.gem_levels = function(args)
   return { support = ge.support == true, maxLevel = gem.naturalMaxLevel, levels = levels, costs = costs }
 end
 
--- item_bases_of_type {type} -> [{name, type, level, str, dex, int, implicit, armour}]: data.itemBases of that type,
--- hidden ones left out.
+-- item_bases_of_type {type} -> [{name, type, level, str, dex, int, implicit, armour}]: data.itemBases of that type (each
+-- definition, under its id since PoB 0.25, by its display name), hidden ones left out.
 Q.item_bases_of_type = function(args)
   local out = {}
-  for name, base in pairs(data.itemBases) do
+  for _, base in pairs(data.itemBases) do
     if base.type == args.type and not base.hidden then
       local req = base.req or {}
-      table.insert(out, { name = name, type = base.type, level = req.level or 0, str = req.str, dex = req.dex, int = req.int,
+      table.insert(out, { name = base.name, type = base.type, level = req.level or 0, str = req.str, dex = req.dex, int = req.int,
         implicit = base.implicit, armour = base.armour })
     end
   end
@@ -1270,9 +1270,9 @@ Q.undefined_granted_skills = function(args)
 end
 
 -- base {name} -> {type, subType, implicit, variantList, tags, req, socketLimit, armour, weapon} | nil: a base as PoB's
--- build data holds it (build.data.itemBases[name]).
+-- build data holds it (its name's default, build.data.getItemBase(name)).
 Q.base = function(args)
-  local b = build.data.itemBases[args.name]
+  local b = build.data.getItemBase(args.name)
   if not b then return nil end
   return {
     type = b.type, subType = b.subType, implicit = b.implicit, variantList = b.variantList, tags = b.tags,
@@ -1334,9 +1334,9 @@ Q.gem_first_named = function(args)
   end
 end
 
--- base_requirements {name} -> req: data.itemBases[name].req (level, str, dex, int as the base gives them)
+-- base_requirements {name} -> req: data.getItemBase(name).req (level, str, dex, int as the name's default base gives them)
 Q.base_requirements = function(args)
-  return data.itemBases[args.name].req
+  return data.getItemBase(args.name).req
 end
 
 -- emotion_names {} -> [name]: the names of data.emotions' entries that aren't radius jewels (pairs order)

@@ -1627,11 +1627,13 @@ export const stageChecksSchema = z
     ),
     /**
      * D-435: the stage's items the compile left without their base's implicits because the base's implicit has
-     * variants (`variantList`, three amulet bases at the pin), each with its slot, base and the variants' names, for
-     * V1's `implicit-variant`. Optional, so a hand-made `checks` without it reads as none.
+     * variants (`variantList`, three amulet bases at the pin), each with its slot, base and the variants' names; and
+     * (PG-111) those written as a bare base PoB holds more than once with differing implicits, filled with the one PoB
+     * resolves the text to, `picked` its label among `variants` (PoB's labels); for V1's `implicit-variant`.
+     * Optional, so a hand-made `checks` without it reads as none.
      */
     implicitVariants: luaArray(
-      z.object({ slot: z.string(), base: z.string(), variants: luaArray(z.string()) }).passthrough(),
+      z.object({ slot: z.string(), base: z.string(), variants: luaArray(z.string()), picked: z.string().optional() }).passthrough(),
     ).optional(),
     /**
      * D-451 (amendment 12 §6): each custom modifier line the stage writes, in order (the plan's `config.customMods`, then a

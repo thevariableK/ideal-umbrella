@@ -16,7 +16,9 @@
  * - items, as owned: each slot's text whole, its rolls from the text, or for an item with no `{range:` tag from its
  *   `<ModRange>` numbered as PoB's load numbers them (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1256-1270]); a slot the plan's slot list
  *   lacks, and an item on a base the pin lacks (PG-110), go to `left`, the latter with a `stand_in` question;
- * - PG-111: a text on a base the pin defines more than once, with differing implicits, and no `Implicits:` line is named;
+ * - PG-111: a text on a base the pin defines more than once, with differing implicits, that names neither its
+ *   `Base Type Id:` (PoB v0.25.0 writes one for such a base) nor an `Implicits:` line is named: PoB then picks the
+ *   definition with the fewest implicit lines (`pob:Classes/Item.lua#ItemClass:ResolveBaseCandidate`);
  * - legacy gems and uniques PoB says are no longer obtainable are read, owned and named (D-384);
  * - PG-108: PoB's own granted groups aren't written; per granted skill the copy with the most enabled supports is kept,
  *   an unsupported one only when its level differs from PoB's group's, a granted group with supports added in desktop PoB
@@ -195,6 +197,8 @@ export interface ItemRead {
   /** The base PoB matches, or null when the pin lacks it (PG-110). */
   base: BaseInfo | null;
   hasImplicitsLine: boolean;
+  /** Whether the text names its base's id (`Base Type Id: <id>`, which PoB v0.25.0 writes for a name it holds more than once). */
+  hasBaseTypeId: boolean;
   quality: number;
   /** Each "Grants Skill:" line: the skill's name and its level (null when the line names none). */
   grants: Array<{ name: string; level: number | null }>;
@@ -202,18 +206,20 @@ export interface ItemRead {
 
 const stripTags = (line: string): string => line.replace(/^(?:\{[^}]*\})+/, '');
 
-/** A base name as PoB's `ParseRaw` matches it (`pob:Classes/Item.lua#"if not self.base and"`[:1069-1106]). */
+/**
+ * A base name as PoB's `ParseRaw` matches it (`pob:Classes/Item.lua#"if not self.base and"`[:1069-1106]): a name it
+ * doesn't hold loses a " (…)" suffix, as an older PoB saved some same-named bases (`pob:Classes/Item.lua#"Older builds saved some same-named bases"`).
+ */
 function matchBase(rarity: string, name: string, baseLine: string, data: ReaderGameData): BaseInfo | null {
-  const twoToned = (b: string) => (b === 'Two-Toned Boots' ? 'Two-Toned Boots (Armour/Energy Shield)' : b);
+  const lookup = (b: string): BaseInfo | null => data.bases.get(b) ?? data.bases.get(b.replace(/ \(.+\)$/, '')) ?? null;
   if (rarity === 'NORMAL' || rarity === 'MAGIC') {
     if (data.bases.has(name)) return data.bases.get(name) ?? null;
     let best: string | null = null;
     for (const base of data.bases.keys()) if (name.includes(base) && (best === null || base.length > best.length)) best = base;
     if (best !== null) return data.bases.get(best) ?? null;
-    if (name.includes('Two-Toned Boots')) return data.bases.get(twoToned('Two-Toned Boots')) ?? null;
-    return data.bases.get(twoToned(name.replace(/^Superior /, ''))) ?? null;
+    return lookup(name.replace(/^Superior /, ''));
   }
-  return data.bases.get(twoToned(baseLine.replace(/^Superior /, ''))) ?? null;
+  return lookup(baseLine.replace(/^Superior /, ''));
 }
 
 export function readItem(lines: readonly string[], data: ReaderGameData): ItemRead {
@@ -234,6 +240,7 @@ export function readItem(lines: readonly string[], data: ReaderGameData): ItemRe
     baseLine,
     base: matchBase(rarity, name, baseLine, data),
     hasImplicitsLine: lines.some((l) => /^Implicits: \d+$/.test(l)),
+    hasBaseTypeId: lines.some((l) => /^Base Type Id: /.test(l)),
     quality,
     grants,
   };
@@ -241,7 +248,7 @@ export function readItem(lines: readonly string[], data: ReaderGameData): ItemRe
 
 /** The spec lines PoB reads before an item's mods (`Classes/Item.lua`, `ParseRaw`): never a mod line. */
 const SPEC_NAMES = new Set([
-  'Unique ID', 'Item Level', 'Requires Class', 'Class:', 'Charm Slots', 'Spirit', 'Quality', 'Sockets', 'Rune', 'Radius', 'Limited to',
+  'Unique ID', 'Base Type Id', 'Item Level', 'Requires Class', 'Class:', 'Charm Slots', 'Spirit', 'Quality', 'Sockets', 'Rune', 'Radius', 'Limited to',
   'Variant', 'Talisman Tier', 'Armour', 'Evasion Rating', 'Evasion', 'Energy Shield', 'Ward', 'Level', 'Requires Level', 'LevelReq',
   'Has Alt Variant', 'Has Alt Variant Two', 'Has Alt Variant Three', 'Has Alt Variant Four', 'Has Alt Variant Five', 'Selected Variant',
   'Selected Alt Variant', 'Selected Alt Variant Two', 'Selected Alt Variant Three', 'Selected Alt Variant Four',
@@ -610,8 +617,8 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       grantsBySlot.push({ slot, item: readItem(replaced.split('\n'), data) });
       continue;
     }
-    if (data.doubleDefined.has(found.item.base.name) && !found.item.hasImplicitsLine) {
-      doubleDefined.push({ slot, base: found.item.base.name, reason: 'the pin defines this base more than once and keeps the last; the text has no Implicits: line (PG-111)' });
+    if (data.doubleDefined.has(found.item.base.name) && !found.item.hasImplicitsLine && !found.item.hasBaseTypeId) {
+      doubleDefined.push({ slot, base: found.item.base.name, reason: 'the pin defines this base more than once; the text has neither a Base Type Id: nor an Implicits: line, so PoB picks the one with the fewest implicit lines (PG-111)' });
     }
     checkLegacyUnique(found.item, slot);
     slots.push({ slot, text, owned: true });

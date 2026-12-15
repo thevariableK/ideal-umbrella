@@ -291,7 +291,7 @@ on its base (amendment 2, `amendment-2-guide-style.md:365`):
   base that can is `<list>`, or `<list> (<n> of <m> bases: <names>)` when only some can
   (`Jewel (2 of 4 bases: Diamond, Ruby)`). With no such base: `none (no base has a spawn weight for it)`.
 - **Only the tables PoB rolls on a base.** A mod of an item affix table (`Item`, `Flask`, `Charm`, `Jewel`)
-  counts only on the bases whose items take their affixes from that table (`pob:Classes/Item.lua#"self.affixes = (self.base.subType"`[:1101-1103]); a
+  counts only on the bases whose items take their affixes from that table (`pob:Classes/Item.lua#ItemClass:SetBase>"self.affixes = (base.subType"`[:1881-1883]); a
   `Corruption` mod, and a `Desecrated` mod with a desecrated tag (`ulaman_mod`, `amanamu_mod`, `kurgal_mod`,
   `unveiled_mod`), are weighed on the item as PoB's lists weigh them (`pob:Classes/ItemsTab.lua#"for modId, mod in pairs(data.itemMods.Corruption"`[:3097-3098],
   `pob:Classes/ItemsTab.lua#"local function isDesecratedMod("`[:3545-3562]). Every other table, whatever its weights say, gets a `notRolled` reason and the line

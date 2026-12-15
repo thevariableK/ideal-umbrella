@@ -1106,7 +1106,7 @@ end
 -- a non-zero weight (`pob:Classes/Item.lua#ItemClass:GetModSpawnWeight`[:1962]: the weight of the first of the mod's weightKey tags the base
 -- has, times its weightMultiplier). PoB weighs only these mods on a base, so only these get base types:
 -- - a mod of an item affix table (Item, Flask, Charm or Jewel), only on the bases whose items take their
---   affixes from that table (`pob:Classes/Item.lua#"self.affixes = (self.base.subType"`[:1101-1103]), as PoB's prefix and suffix lists weigh the item's own
+--   affixes from that table (`pob:Classes/Item.lua#ItemClass:SetBase>"self.affixes = (base.subType"`[:1881-1883]), as PoB's prefix and suffix lists weigh the item's own
 --   affixes (`pob:Classes/ItemsTab.lua#"if sourceId == "PREFIX""`[:3448-3450]);
 -- - a Corruption mod, as PoB's corrupted-enchant list weighs that table on the item (`pob:Classes/ItemsTab.lua#"for modId, mod in pairs(data.itemMods.Corruption"`[:3097-3098]);
 -- - a Desecrated mod with a desecrated tag (ulaman_mod, amanamu_mod, kurgal_mod or unveiled_mod), as PoB's
@@ -1141,7 +1141,7 @@ local function spawnWeight(base, mod)
   return Item.GetModSpawnWeight({ base = base }, mod)
 end
 
--- The affix table an item of `base` takes its affixes from (`pob:Classes/Item.lua#"self.affixes = (self.base.subType"`[:1101-1103]).
+-- The affix table an item of `base` takes its affixes from (`pob:Classes/Item.lua#ItemClass:SetBase>"self.affixes = (base.subType"`[:1881-1883]).
 local function affixTableOf(d, base)
   return (base.subType and d.itemMods[base.type .. base.subType]) or d.itemMods[base.type] or d.itemMods.Item
 end
@@ -1422,8 +1422,10 @@ end
 -- Item-base implicits (WU-53, D-299; PG-48)
 --
 -- Every base in PoB's base lists (data.itemBaseLists, as the mod base types use them; hidden bases left
--- out), each name once, with its implicit lines (`implicit`, split at "\n" as `pob:Classes/Item.lua#"for implicitLine in base.implicit:gmatch("`[:120] splits it). A
--- line's leading `{variant:<n>}` tag is removed, and the variant is named from the base's `variantList`.
+-- out), each name once, with its implicit lines (`implicit`, split at "\n" as `pob:Modules/Data.lua#"for line in (base.implicit or ""):gmatch("`[:1168] splits it into `base.implicitLines`). A
+-- line's leading `{variant:<n>}` tag is removed, and the variant is named from the base's `variantList`. Since PoB 0.25 a
+-- name PoB holds more than once (PG-111, closed) has each visible definition in the lists; the first the lists give
+-- stands for the name here, as one definition did before.
 
 local baseImplicitsCache = setmetatable({}, { __mode = 'k' })
 

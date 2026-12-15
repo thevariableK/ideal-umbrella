@@ -197,7 +197,8 @@
 --     (D-380), each group whose skill gem, or whose minionSkill, a passive's "Grants Skill: <name>" line grants,
 --     with those passives and whether the stage allocates any of them; and `implicitVariants` (D-435), each of the
 --     stage's items left without its base's implicits because the base's implicit has variants, {slot, base,
---     variants[]}, for V1's `implicit-variant`. Amendment 12: each gem's `curseCap {cap, of, level}` (D-455), the
+--     variants[]}, and each written as a bare base PoB holds more than once with differing implicits, filled with the
+--     one PoB resolves it to, {slot, base, variants[], picked} (PG-111), for V1's `implicit-variant`. Amendment 12: each gem's `curseCap {cap, of, level}` (D-455), the
 --     level above which its curse, Frost Bomb's exposure or Thunderstorm's Wet doesn't apply, read at the level PoB
 --     calculates the gem at (gear's +levels included), absent for a gem without such a stat; and `customMods` (D-451),
 --     each custom modifier line the stage writes with the names of the modifiers PoB's parser makes of it,
@@ -1235,8 +1236,12 @@ end
 
 -- An item base or unique named `wanted` (lowercase); `itemType` ('Flask', 'Charm') keeps only that type.
 local function item_exists(wanted, itemType)
-  for baseName, base in pairs(game_data().itemBases or {}) do
-    if lower(baseName) == wanted and (not itemType or base.type == itemType) then return true end
+  for baseName, bases in pairs(game_data().itemBasesByName or {}) do
+    if lower(baseName) == wanted then
+      for _, base in ipairs(bases) do
+        if not itemType or base.type == itemType then return true end
+      end
+    end
   end
   local db = main and main.uniqueDB and main.uniqueDB.list or {}
   for key, item in pairs(db) do
@@ -1394,6 +1399,13 @@ end
 -- own), an item PoB already reads implicit lines on, and a text PoB can't parse (compile_check reports it). A base
 -- whose implicit has variants (`variantList`: three amulet bases at the pin, Data/Bases/amulet.lua) isn't filled; the
 -- second value names it, {base, variants[]}, for V1's `implicit-variant`, so the designer writes the variant's line.
+-- PG-111: PoB v0.25.0 holds every definition of a base name (`data.itemBasesByName`) and resolves a text among them
+-- itself (`pob:Classes/Item.lua#ItemClass:ResolveBaseCandidate`): by a `Base Type Id:` line, else by the implicit lines
+-- the text carries, so a bare text, which carries none, gets the one with the fewest implicit lines, the first in PoB's
+-- order on a tie. The fill takes that base's implicits, and PoB's re-read writes its `Base Type Id:`; when the name's
+-- visible definitions differ in their implicits, the second value names it too, {base, variants[], picked}, each
+-- definition by PoB's own distinction (`pob:Modules/Data.lua#data.getItemBaseDistinction`), so V1 asks the designer to
+-- write the implicit line of the one meant. A text with a `Base Type Id:` line is PoB's choice already, not named.
 -- Cached by text: the result depends only on the game data.
 local implicitCache, implicitCached = {}, 0
 
@@ -1404,6 +1416,36 @@ local function has_implicits_line(text)
   return false
 end
 
+local function has_base_type_id(text)
+  for line in (text .. '\n'):gmatch('([^\n]*)\n') do
+    if line:match('^%s*Base Type Id:') then return true end
+  end
+  return false
+end
+
+-- PG-111: the visible definitions of `base`'s name, when PoB holds more than one and their implicits differ: {labels[],
+-- picked}, each by PoB's distinction ("no implicit" for one without), `picked` the label of `base` (the one PoB resolved
+-- the text to); else nil.
+local function same_named(base)
+  local d = game_data()
+  local list = d.itemBasesByName and d.itemBasesByName[base.name] or {}
+  local visible, implicits, distinct = {}, {}, 0
+  for _, b in ipairs(list) do
+    if not b.hidden then
+      visible[#visible + 1] = b
+      local key = table.concat(b.implicitLines or {}, '\n')
+      if not implicits[key] then implicits[key] = true distinct = distinct + 1 end
+    end
+  end
+  if distinct < 2 then return nil end
+  local labels, picked = {}, nil
+  for i, b in ipairs(visible) do
+    labels[i] = #(b.implicitLines or {}) == 0 and 'no implicit' or tostring(d.getItemBaseDistinction(b, visible))
+    if b == base then picked = labels[i] end
+  end
+  return { labels = labels, picked = picked or tostring(base.name) }
+end
+
 local function base_implicits(text)
   text = tostring(text)
   local hit = implicitCache[text]
@@ -1412,6 +1454,11 @@ local function base_implicits(text)
   if not has_implicits_line(text) then
     local ok, item = pcall(construct, 'Item', text)
     local base = ok and item and item.base or nil
+    if base and item.rarity ~= 'UNIQUE' and item.rarity ~= 'RELIC' and #(item.implicitModLines or {}) == 0
+        and not has_base_type_id(text) then
+      local named = same_named(base)
+      if named then variant = { base = tostring(item.baseName), variants = named.labels, picked = named.picked } end
+    end
     if base and item.rarity ~= 'UNIQUE' and item.rarity ~= 'RELIC' and type(base.implicit) == 'string'
         and #(item.implicitModLines or {}) == 0 then
       if base.variantList then
@@ -1442,13 +1489,16 @@ local function item_text(it)
 end
 
 -- D-435: the stage's items whose base's implicit has variants and whose text has no `Implicits:` line, left unfilled:
--- {slot, base, variants[]} each, in the stage's item order.
+-- {slot, base, variants[]} each; and those on a base name PoB holds more than once (PG-111), filled with PoB's pick:
+-- {slot, base, variants[], picked}; in the stage's item order.
 local function implicit_variants(st)
   local out = {}
   for _, it in ipairs(list(st.items)) do
     -- D-464: a pinned weapon's Swap slot shares its set-1 slot's item, reported there.
     local _, variant = base_implicits(it.text)
-    if variant and it.sameAs == nil then out[#out + 1] = { slot = tostring(it.slot), base = variant.base, variants = variant.variants } end
+    if variant and it.sameAs == nil then
+      out[#out + 1] = { slot = tostring(it.slot), base = variant.base, variants = variant.variants, picked = variant.picked }
+    end
   end
   return out
 end

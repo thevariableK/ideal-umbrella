@@ -205,7 +205,7 @@
         {
           "file": "Modules/ItemTools.lua",
           "func": "function itemLib.addRuneforgingBaseVariants(item)",
-          "sha1": "5d9c599703f4f620db5000b1e88a734f4120e06a"
+          "sha1": "f52de144cb56e67c8ea7c11a14b69ca888d5286b"
         }
       ]
     },

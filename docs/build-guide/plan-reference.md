@@ -428,6 +428,11 @@ record, in every loadout. The saved build holds the filled item. Kept as written
   without an implicit, and V1 reports `implicit-variant`, naming the base and its variants, its `data` `{slot, base,
   variants, path}` (`path` the item's `items.slots[<k>].text`): write the variant's implicit line after an
   `Implicits:` line.
+- **A base name the pin holds more than once** (PG-111: at the pin the Two-Stone Ring, Shrine Sceptre, Tournament Mail
+  and Shrouded Mail, one base per implicit) is filled with the one PoB resolves a bare text to, the one with the fewest
+  implicit lines, the first in PoB's order on a tie, and V1 notes it (`implicit-variant` as a note, which doesn't fail
+  the stage) with `picked`, PoB's pick, in its `data` beside the others (`variants`, PoB's labels): if the item is
+  another, write its implicit line after an `Implicits:` line. A text with a `Base Type Id:` line, as PoB writes it for such a base, names the base already.
 
 ```json
 { "slot": "Weapon 1", "text": "Rarity: Normal\nHardwood Spear" }
