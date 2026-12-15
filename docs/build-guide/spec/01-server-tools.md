@@ -125,7 +125,8 @@ bridge actions that the spine delegates to this slice.
 >   equal to the JSON file's on all five versions but for exactly those differences) shows the change, at the user's
 >   word (2026-12-14).
 > - **`add_item`'s jewel slots** (C-46): `TREE_JEWEL_SOCKETS` is the committed profile's `jewelSockets`
->   (`data/pob/export-profile.json`, 19 at the pin), so the schema and the README's table don't depend on an export.
+>   (`data/pob/export-profile.json`, 67 at the pin since v0.25.0's 1_0 tree; 19 on 0_5), so the schema and the README's
+>   table don't depend on an export.
 > - **`plan_from_build`** (C-62, D-531): its `tree` answer gains "keep", which stays on the file's own tree version,
 >   the compile honouring it; "newest" reads as before. Its game data and trees come from the export.
 >
@@ -638,9 +639,9 @@ change to the allocated node set.
 **C-40 output.** The tags per weapon set, the choices by node, and the resulting Str, Dex and Int.
 
 **C-46.** `add_item`'s `slot_name` enum becomes `ITEM_SLOTS` followed by `Jewel <id>`, ascending, for each
-jewel socket of the pinned tree (19 at the pin). `ITEM_SLOTS` itself, and so the enums AC-E38 pins, are
-unchanged (D-223). Jewels reach `spec.jewels` through the existing slot path, and `IsItemValidForSlot` still
-rejects non-jewels.
+jewel socket of the pinned tree (67 at the pin, the latest tree 1_0's, since v0.25.0; 19 before). `ITEM_SLOTS`
+itself, and so the enums AC-E38 pins, are unchanged (D-223). Jewels reach `spec.jewels` through the existing slot
+path, and `IsItemValidForSlot` still rejects non-jewels.
 
 **C-48 (D-194).** Added nodes are processed in the order given.
 - **Auto-path.** An unallocated node takes PoB's own path (`node.path`, as `search_nodes` exposes it);
@@ -1291,7 +1292,7 @@ Cross-checks compare against PoB's own data and functions, never against the too
   `lua_load_build` keep the `WeaponSetN` and `<AttributeOverride>` node lists equal as sets.
 - **AC-K35 (C-46 enum).** Static and engine-required. `add_item`'s enum is `ITEM_SLOTS` followed by
   `Jewel <id>`, ascending, for exactly the ids a Lua query finds with `type == "Socket"` or
-  `containJewelSocket` in `build.latestTree.nodes` (19 at the pin). `ITEM_SLOTS` is unchanged, and AC-E38
+  `containJewelSocket` in `build.latestTree.nodes` (67 at the pin since v0.25.0). `ITEM_SLOTS` is unchanged, and AC-E38
   passes unchanged.
 - **AC-K36 (C-46 socketing).** With `tests/fixtures/items/jewel.txt`, `add_item` into `Jewel <s>`, for an
   allocated, empty socket s, adds `<Socket nodeId="s" itemId="<new id>">` to the active `<Spec>`. After

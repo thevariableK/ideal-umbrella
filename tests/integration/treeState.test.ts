@@ -29,6 +29,12 @@ const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const JEWEL = fs.readFileSync(path.join(FIXTURES, 'items', 'jewel.txt'), 'utf8');
 const RUBY_RING = fs.readFileSync(path.join(FIXTURES, 'items', 'ruby-ring.txt'), 'utf8');
 
+/**
+ * The pin's latest passive tree's jewel sockets (C-46): 67 on v0.25.0's 1_0 (0_5 had 19, every one of them among 1_0's;
+ * the upgrade's G-2 grants the enum's growth).
+ */
+const LATEST_TREE_SOCKETS = 67;
+
 /** The 18 PoE2 equipment slots WU-11 settled (AC-E38): `ITEM_SLOTS` must stay exactly these (D-223). */
 const WU11_ITEM_SLOTS = [
   'Weapon 1', 'Weapon 1 Swap', 'Weapon 2', 'Weapon 2 Swap',
@@ -284,10 +290,10 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   );
 
   it(
-    'AC-K35: add_item lists ITEM_SLOTS then Jewel <id>, ascending, for exactly the 19 tree sockets a Lua query finds',
+    'AC-K35: add_item lists ITEM_SLOTS then Jewel <id>, ascending, for exactly the latest tree\'s sockets a Lua query finds (67)',
     async () => {
       const ids = await tree<number[]>('tree_sockets');
-      expect(ids).toHaveLength(19);
+      expect(ids).toHaveLength(LATEST_TREE_SOCKETS);
       const listed = (await f.server.client.listTools()).tools.find((t) => t.name === 'add_item');
       const values = (listed!.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties.slot_name.enum;
       expect(values).toEqual([...WU11_ITEM_SLOTS, ...ids.map((id) => `Jewel ${id}`)]);
@@ -563,13 +569,13 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
 });
 
 describe('AC-K35: add_item slot enum (static)', () => {
-  it('AC-K35: add_item\'s enum is ITEM_SLOTS followed by 19 Jewel <id> slots, ascending; ITEM_SLOTS and the AC-E38 enums are unchanged (D-223)', () => {
+  it('AC-K35: add_item\'s enum is ITEM_SLOTS followed by the latest tree\'s 67 Jewel <id> slots, ascending; ITEM_SLOTS and the AC-E38 enums are unchanged (D-223)', () => {
     const schemas = getLuaToolSchemas() as Array<{ name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }>;
     const values = schemas.find((s) => s.name === 'add_item')!.inputSchema.properties.slot_name.enum!;
     expect([...ITEM_SLOTS]).toEqual(WU11_ITEM_SLOTS);
     expect(values.slice(0, WU11_ITEM_SLOTS.length)).toEqual(WU11_ITEM_SLOTS);
     const jewels = values.slice(WU11_ITEM_SLOTS.length);
-    expect(jewels).toHaveLength(19);
+    expect(jewels).toHaveLength(LATEST_TREE_SOCKETS);
     for (const slot of jewels) expect(slot).toMatch(/^Jewel \d+$/);
     const ids = jewels.map((slot) => Number(slot.slice('Jewel '.length)));
     expect(ids).toEqual(sorted([...new Set(ids)]));

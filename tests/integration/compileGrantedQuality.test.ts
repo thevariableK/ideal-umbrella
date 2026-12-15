@@ -31,6 +31,7 @@ import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture, type ToolOutcome } from '../helpers/engineSession';
+import { exportLatestTreeVersion } from '../helpers/export';
 import type { CompileRecord } from '../../src/plan/record';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -54,17 +55,23 @@ const WAND = (quality: number, corrupted = false) =>
 
 /**
  * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
- * `engine.pobTag` and `pobCommit` and the version notes its plan gave then; compared on today's pin, those fields are
- * the pin's and the notes the plan's `versions` give against it (C-6), so an upgrade moves no literal here.
+ * `engine.pobTag`, `pobCommit` and `treeVersion` (the pin's latest tree, D-531) and the version notes its plan gave
+ * then; compared on today's pin, those fields are the pin's and the notes the plan's `versions` give against it (C-6),
+ * so an upgrade moves no literal here.
  */
 const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
 function onThePin(before: Json, plan: Json): Json {
-  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit };
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: exportLatestTreeVersion() };
   const tagNotes = (['pobTag', 'pobCommit'] as const)
     .filter((k) => plan.versions[k] !== engine[k])
     .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
-  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.pob(Tag|Commit) is /.test(n));
-  return { ...before, engine, versionNotes: [...tagNotes, ...otherNotes] };
+  // A plan on a tree older than the pin's latest compiles on its own tree, noted beside the engine's (D-531).
+  const treeNotes =
+    plan.versions.treeVersion !== engine.treeVersion
+      ? [`versions.treeVersion is "${plan.versions.treeVersion}": the plan compiles on its own passive tree; the pin's latest is "${engine.treeVersion}"`]
+      : [];
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.(pobTag|pobCommit|treeVersion) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...treeNotes, ...otherNotes] };
 }
 
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included), as compileSchema8's. */

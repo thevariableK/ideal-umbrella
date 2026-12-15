@@ -47,7 +47,10 @@ export function profileJewelSockets(root: string = packageRoot()): number[] {
   return [...(list as number[])].sort((x, y) => x - y);
 }
 
-/** The pinned passive tree's jewel sockets (C-46, D-530): the committed export profile's (19 at the pin). */
+/**
+ * The pinned passive tree's jewel sockets (C-46, D-530): the committed export profile's (67 at the pin, the latest
+ * tree 1_0's).
+ */
 export const TREE_JEWEL_SOCKETS: readonly number[] = profileJewelSockets();
 
 /**

@@ -33,6 +33,7 @@ import {
   type SessionFixture,
 } from '../helpers/engineSession';
 import { startTestServer } from '../helpers/server';
+import { exportLatestTreeVersion } from '../helpers/export';
 import { testOp } from '../helpers/testOps';
 import type { TestOpName } from '../../src/engine/schemas';
 import { PoBLuaApiClient } from '../../src/pobLuaBridge';
@@ -186,13 +187,18 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
     expect(record.activeLoadout).toBe('Act 1 Ogham Manor (L14) {2}');
     // D-508: the engine is the pin, read from pob-pin.json as protocol.lua.test.ts reads it, so a pin upgrade moves no
     // literal here; the fixture plan's versions name v0.23.1, so a newer pin gives a note per field that differs (C-6).
-    expect(record.engine).toEqual({ pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: '0_5' });
+    // The engine's treeVersion is the pin's latest tree (D-531), not the plan's (0_5, in its versions).
+    expect(record.engine).toEqual({ pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: exportLatestTreeVersion() });
     const planned = fixturePlan().versions as Record<string, string>;
-    expect(record.versionNotes).toEqual(
-      (['pobTag', 'pobCommit'] as const)
+    // A plan on a tree older than the pin's latest is noted too: it compiles on its own tree (D-531).
+    expect(record.versionNotes).toEqual([
+      ...(['pobTag', 'pobCommit'] as const)
         .filter((k) => planned[k] !== record.engine[k])
         .map((k) => `versions.${k} is "${planned[k]}", but the engine runs "${record.engine[k]}"`),
-    );
+      ...(planned.treeVersion !== record.engine.treeVersion
+        ? [`versions.treeVersion is "${planned.treeVersion}": the plan compiles on its own passive tree; the pin's latest is "${record.engine.treeVersion}"`]
+        : []),
+    ]);
     // Every stage holds the same weapon-fit flags and keeps its config through a PoB2 save: no warnings.
     expect(record.loadoutWarnings).toEqual([]);
     expect(record.saveWarnings).toEqual([]);

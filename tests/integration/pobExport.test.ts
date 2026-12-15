@@ -67,8 +67,8 @@ exportDescribe('the PoB data export on the pin (AC-W167)', () => {
   it('writes every section under the expected key', () => {
     const meta = readJson(path.join(exportDir(), 'meta.json'));
     const trees = meta.treeVersionList as string[];
-    expect(trees).toEqual(['0_1', '0_2', '0_3', '0_4', '0_5']);
-    expect(meta.latestTreeVersion).toBe('0_5');
+    expect(trees).toEqual(['0_1', '0_2', '0_3', '0_4', '0_5', '1_0']);
+    expect(meta.latestTreeVersion).toBe('1_0');
     expect(meta.pobVersion).toBe(readPin(REPO).version);
     const sections = ['meta', ...trees.map((v) => `tree-${v}`), 'bases', 'gems', 'skills', 'uniques', 'socketables', 'config-options', 'misc', 'quests'];
     expect(report.order).toEqual(sections);
@@ -203,7 +203,8 @@ exportDescribe("the export's checks and profile (AC-W168)", () => {
 
 exportDescribe('what the readers will read (D-530)', () => {
   it("the latest tree's jewel sockets are add_item's (C-46), and the profile holds them", () => {
-    const tree = readJson(path.join(exportDir(), 'tree-0_5.json'));
+    const meta = readJson(path.join(exportDir(), 'meta.json'));
+    const tree = readJson(path.join(exportDir(), `tree-${meta.latestTreeVersion}.json`));
     expect(tree.jewelSockets).toEqual([...TREE_JEWEL_SOCKETS]);
     expect(readJson(path.join(REPO, 'data', 'pob', 'export-profile.json')).jewelSockets).toEqual([...TREE_JEWEL_SOCKETS]);
   });
