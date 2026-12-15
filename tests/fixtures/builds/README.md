@@ -164,6 +164,6 @@ The skill set holds an Essence Drain group with no slot and a plain Lightning Ar
 
 | | |
 |---|---|
-| Effect | On PoB2 `v0.23.1` the calculation includes the Lightning Arrow group on `Swap {2}` only; `pin-compat.mjs check` records it per loadout (`includedInCalc`), so a pin that drops the binding is named by fixture and loadout (`tests/integration/pinCompat.test.ts`). |
-| Corpus | Added after the corpus's capture: `tests/static/corpusProject.test.ts` lists it as not yet captured, and M-31's re-capture (WU-179) takes it. |
+| Effect | On PoB2 `v0.23.1` the calculation includes the Lightning Arrow group on `Swap {2}` only; `pin-compat.mjs check` records it per loadout (`includedInCalc`), so a pin that drops the binding is named by fixture and loadout (`tests/integration/pinCompat.test.ts`). From `v0.24.0` the binding is the group's own `set1`/`set2`, which PoB sets to set 2 (where the bow is) after a calculation, and every group is in the calculation, a set-2 group in set 2's context (U-11): on `Main {1}` the Lightning Arrow group is included too, its Dexterity requirement unmet ("You do not meet the Dexterity requirement of Lightning Arrow"), and the check reads the binding from the group's `weaponSet`. |
+| Corpus | Added after the corpus's first capture; in it since M-31's re-capture (WU-179). |
 | Re-check | On a PoB pin bump: the compatibility check's report on it, and whether the bases and gems are still in the pin. |
