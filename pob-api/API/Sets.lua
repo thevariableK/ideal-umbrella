@@ -12,7 +12,8 @@
 --     useSecondWeaponSet  item sets only: written on the set the action targets (the new set, or `id`)
 --   -> {setType, activeId?, sets[], targetId?, mainSocketGroup?, loadouts?, targetName?}
 --      sets[]     {id, title, active}; an item set adds `useSecondWeaponSet`; a skill set adds `mainGroup`
---                 {index, label?, skills[]}, its group at the build-wide `mainSocketGroup`, when it has one
+--                 {index, label?, skills[], defaultAttack?, slot?}, its group at the build-wide `mainSocketGroup`, when it
+--                 has one; `defaultAttack` (with its weapon's `slot`) marks a weapon set's default attack (U-18)
 --      loadouts[] {name, active, specId?, itemSetId?, skillSetId?, configSetId?} (loadout type only)
 --
 -- create runs New...Set(#sets+1, title) and copy runs Copy...Set(id, title); neither activates the set.
@@ -178,7 +179,12 @@ local function mainGroupOf(set, active)
   local index = tonumber(build.mainSocketGroup)
   local group = index and set.socketGroupList and set.socketGroupList[index]
   if not group then return nil end
-  return { index = index, label = group.label, skills = groupSkills(group, active) }
+  -- U-18: a weapon set's default attack (PoB v0.24.0's `Default Attack` group, U-10) is marked, with its weapon's slot.
+  local defaultAttack = group.source == 'Default Attack' or nil
+  return {
+    index = index, label = group.label, skills = groupSkills(group, active),
+    defaultAttack = defaultAttack, slot = defaultAttack and group.slot or nil,
+  }
 end
 
 local function listSets(setType)

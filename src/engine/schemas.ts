@@ -1242,7 +1242,14 @@ export const setEntrySchema = z
     active: z.boolean(),
     useSecondWeaponSet: z.boolean().optional(),
     mainGroup: z
-      .object({ index: z.number().int(), label: optString, skills: luaArray(z.string()) })
+      .object({
+        index: z.number().int(),
+        label: optString,
+        skills: luaArray(z.string()),
+        /** U-18: the group is a weapon set's default attack (`Default Attack`, U-10); `slot` is its weapon's. */
+        defaultAttack: z.boolean().optional(),
+        slot: optString,
+      })
       .passthrough()
       .optional(),
   })

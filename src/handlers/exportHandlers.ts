@@ -5,6 +5,7 @@ import type { EngineCallContext } from "../engine/session.js";
 import type { ExportContext } from "../utils/contextBuilder.js";
 import { xmlRootName } from "../utils/buildCode.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { defaultAttackLine } from "../services/poe2SkillService.js";
 
 export interface ExportHandlerContext {
   buildService: BuildService;
@@ -256,6 +257,9 @@ export async function handleExportBuildSummary(context: ExportContext) {
     const gemNames = (mainGroup.gems || []).map((g: any) => g.name || g).filter(Boolean);
     output += `## Main Skill\n\n`;
     output += `**${mainGroup.label || 'Main'}:** ${gemNames.join(' + ')}\n\n`;
+    // U-18: a weapon set's default attack as the main skill (PoB v0.24.0's `Default Attack` group, U-10) is marked, as
+    // get_skill_setup marks it, so it isn't read as a gem the build socketed.
+    if (mainGroup.source === 'Default Attack') output += `_${defaultAttackLine(mainGroup.slot || undefined)}._\n\n`;
   }
 
   // Keystone passives

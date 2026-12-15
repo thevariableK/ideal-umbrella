@@ -26,6 +26,7 @@ import {
   type SetType,
 } from "../engine/schemas.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { defaultAttackLine } from "../services/poe2SkillService.js";
 
 export type SetsContext = Pick<LuaHandlerContext, "getLuaClient" | "ensureLuaClient">;
 
@@ -126,6 +127,8 @@ function setLine(setType: Exclude<SetType, "loadout">, set: SetEntry, mainSocket
       const skills = arr(group.skills);
       const label = group.label && group.label.trim() !== "" ? `"${group.label}"` : "(none)";
       line += ` | main group ${group.index}: label ${label}; active skills: ${skills.length > 0 ? skills.join(", ") : "none"}`;
+      // U-18: a weapon set's default attack as the main group (U-10) is marked, as get_skill_setup marks it.
+      if (group.defaultAttack) line += ` (${defaultAttackLine(group.slot ?? undefined)})`;
     } else {
       line += ` | main group ${mainSocketGroup ?? "-"}: none`;
     }
