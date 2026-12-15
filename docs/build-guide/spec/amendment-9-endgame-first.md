@@ -117,13 +117,13 @@ D2 gate's.
 
 ## 4. The spike: PoB's node power in our engine
 
-**PoB's code** (pin): `CalcsTab:PowerBuilder` (`pob:Classes/CalcsTab.lua#CalcsTabClass:PowerBuilder`[:551]) visits
+**PoB's code** (pin): `CalcsTab:PowerBuilder` (`pob:Classes/CalcsTab.lua#CalcsTabClass:PowerBuilder`[:570]) visits
 every node with modifiers, not ascendancy-locked, within `nodePowerMaxDepth` of the tree. With a stat selected, an
 unallocated node gets its gain alone (`singleStat`) and with its whole path (`pathPower`); an allocated node gets its
-loss alone and with every node that depends on it (`node.depends`). Ascendancy nodes get no path figure (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes) do"`[:622-630],
-`pob:Classes/CalcsTab.lua#"if node.depends and not"`[:658]). The stat is an entry of `data.powerStatList` (`pob:Modules/Data.lua#data.powerStatList`[:131]), to which PoB appends minion versions
-at load (`pob:Modules/Data.lua#"for i = 1, #data.powerStatList"`[:228-238]). Its combined "Offence/Defence" entry has no `stat`, and gives a node's own offence and defence
-only, with no path figure and no allocated loss (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes) do"`[:622-661]). The tree tab's power report
+loss alone and with every node that depends on it (`node.depends`). Ascendancy nodes get no path figure (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes) do"`[:654-662],
+`pob:Classes/CalcsTab.lua#"if node.depends and not"`[:658]). The stat is an entry of `data.powerStatList` (`pob:Modules/Data.lua#data.powerStatList`[:132]), to which PoB appends minion versions
+at load (`pob:Modules/Data.lua#"for i = 1, #data.powerStatList"`[:234-244]). Its combined "Offence/Defence" entry has no `stat`, and gives a node's own offence and defence
+only, with no path figure and no allocated loss (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes) do"`[:654-693]). The tree tab's power report
 (`Classes/TreeTab.lua`, `BuildPowerReportList`) divides `pathPower` by the path's points (`node.power.distance`), or an
 allocated node's by its dependants' count.
 
@@ -557,7 +557,7 @@ Built after M-21 and its live test (choice 3).
   buff's effect measured on set 2 and carried to set 1 as a custom modifier with its reason (Mobalytics §6, two
   findings); the guide says what a swap costs in Life when set 2's tree holds less; the swap loop (D-418) learns to
   move weapon-set nodes within their own pool. **PG-71:** PoB counts socketed support gems across both sets
-  (`pob:Modules/CalcSetup.lua#"-- This needs to be done"`[:2547-2550]); the game counts the active set's only (the user's test on Gem Studded,
+  (`pob:Modules/CalcSetup.lua#"-- This needs to be done"`[:2620-2623]); the game counts the active set's only (the user's test on Gem Studded,
   2026-10-19), so PoB overstates a per-support count on a build with a set-2 skill.
 - **D-427, travel skills and the clear band.** The library's "Travel by action" gains the user's mechanism (a
   fixed-distance travel skill covers ground faster as attack, cast or skill speed rises; Leap Slam's travel adds up
@@ -806,12 +806,12 @@ read-only survey of the server the same day.
   > PoB agrees).
   
   Reworded on 2026-10-26 by the user's ruling: the first wording had gain-as-extra apply last, on the increased hit.
-  PoB takes a gain from the damage after conversion and before any increase (`pob:Modules/CalcOffence.lua#calcGainedDamage`[:158-175]) and
-  converts in two steps, the skill's own conversion and then every other once (`pob:Modules/CalcOffence.lua#"-- First step: Process"`[:2444-2501]); a creator's in-game test
+  PoB takes a gain from the damage after conversion and before any increase (`pob:Modules/CalcOffence.lua#calcGainedDamage`[:162-179]) and
+  converts in two steps, the skill's own conversion and then every other once (`pob:Modules/CalcOffence.lua#"-- First step: Process"`[:2594-2651]); a creator's in-game test
   agrees (a gained cold slice unchanged by added chaos increases).
 - **The ailment-conversion lens (the user, 2026-10-23),** a library entry after "Type conversion so another mechanic
-  applies" (WU-103), checked against the pin (`pob:Modules/Data.lua#data.defaultAilmentDamageTypes`[:445], `data.defaultAilmentDamageTypes`;
-  `pob:Data/Misc.lua#"["BleedingHitDamagePercentPerMinute""`[:87-97]), in this wording, `[spud]` a new source key for the 2026-10-23 comparison study:
+  applies" (WU-103), checked against the pin (`pob:Modules/Data.lua#data.defaultAilmentDamageTypes`[:453], `data.defaultAilmentDamageTypes`;
+  `pob:Data/Misc.lua#"["BleedingHitDamagePercentPerMinute""`[:88-98]), in this wording, `[spud]` a new source key for the 2026-10-23 comparison study:
   > ### Convert into the ailment's type
   >
   > - **Shape:** an ailment reads one type of the hit (ignite fire; bleeding physical; poison physical and chaos).
@@ -821,8 +821,8 @@ read-only survey of the server the same day.
   > - **Search:** from a conversion line (Avatar of Fire, "Converted to"), the ailment's magnitude, chance and
   >   duration (`mechanic "Ignite Magnitude"`, "Magnitude of Bleeding", "Flammability"), lines that let another type
   >   count ("also Contributes to": Blistering Bond), and the base shares (kind `constant`).
-  > - **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `pob:Modules/Data.lua#data.defaultAilmentDamageTypes`[:445],
-  >   `pob:Data/Misc.lua#"["BleedingHitDamagePercentPerMinute""`[:87-97]).
+  > - **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `pob:Modules/Data.lua#data.defaultAilmentDamageTypes`[:453],
+  >   `pob:Data/Misc.lua#"["BleedingHitDamagePercentPerMinute""`[:88-98]).
   > - **Examples:** Spud's warcry Warbringer: Avatar of Fire makes every hit fire, so the whole hit ignites, and
   >   Blistering Bond lets the same fire set bleeding's magnitude [spud].
   > - **Cautions:** the keystone forbids every other type, so an ailment that reads another type needs a line like
@@ -836,7 +836,7 @@ read-only survey of the server the same day.
   >   corpse, and its Full DPS counts it once a second ([spud] §9).
 - **A skill on a weapon set (the user, 2026-10-23: "Add the field in M-22", with HG-12 granted for it).** PoB tied a
   skill group to a weapon set only through the slot it is socketed in (PoB 0.23; since PoB 0.24 a group names its own
-  sets, `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`[:1398-1405]), and a
+  sets, `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`[:1425-1432]), and a
   plan's group names no slot, so every gem skill was active on both sets and a build like the reference one (Hammer
   of the Gods on set 1, the warcries on set 2, `../studies/2026-10-23-spud-warcryer-comparison.md` §9) couldn't be
   expressed. D-426's "measure every set a card's skills use" needs it. Amendment 10's review found it (NB1). The plan

@@ -95,52 +95,52 @@ Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6
 - **PoB facts the compiler relies on.**
   - S-a's recipe (pin §C); `SyncLoadouts`' brace pattern `%{([%w,]+)%}`; `CopyLoadout` crashes on `{id}`
     names (pin §B1).
-  - Config sets save only non-default inputs (`pob:Classes/ConfigTab.lua#"if v ~= self:GetDefaultState"`[:1010]); a new set's `input` is filled
+  - Config sets save only non-default inputs (`pob:Classes/ConfigTab.lua#"if v ~= self:GetDefaultState"`[:1036]); a new set's `input` is filled
     from each option's `defaultState` or `list[defaultIndex].val`, and its `placeholder` from
-    `defaultPlaceholderState` (`pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet`[:1317-1333]). `ConfigTab` gets that option list from
+    `defaultPlaceholderState` (`pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet`[:1373-1389]). `ConfigTab` gets that option list from
     `LoadModule("Modules/ConfigOptions")` (`pob:Classes/ConfigTab.lua#varList`[:13]); `CreateConfigSet` adds a set to the build.
   - **Placeholders are applied as values** (D-212). `BuildModList` applies a `count`, `integer`,
     `countAllowZero` or `float` option's placeholder when it has no input (nil, or 0 for `count`)
-    (`pob:Classes/ConfigTab.lua#"local modList = new("`[:1170-1187]); `UpdateLevel` uses `placeholder.enemyLevel` the same way (`pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1157-1167]).
+    (`pob:Classes/ConfigTab.lua#"local modList = new("`[:1226-1243]); `UpdateLevel` uses `placeholder.enemyLevel` the same way (`pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1183-1193]).
     `enemyIsBoss`'s `apply` sets the placeholders of the enemy's level, damage per type, resistances,
-    penetration, armour, evasion, speed and crit (`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:1982-2015]), so they are
+    penetration, armour, evasion, speed and crit (`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:2011-2044]), so they are
     known only after a calculation. Save skips an `<Input>` equal to `GetDefaultState`, which returns the
-    *active* config set's placeholder when it has one, not the saved set's (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:980-983], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1009-1010]). So a non-active stage can lose an explicit option in the file, which the compiler puts back
+    *active* config set's placeholder when it has one, not the saved set's (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:1006-1009], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1035-1036]). So a non-active stage can lose an explicit option in the file, which the compiler puts back
     (D-248, §3.6 step 9).
   - **A new build has default sets.** Tree spec 1 and item, skill and config set 1 exist from the start,
-    titled `Default` when untitled (e.g. `pob:Classes/ItemsTab.lua#"self.itemSetOrderList = { 1"`[:1211-1212], `pob:Classes/ConfigTab.lua#"if xml.empty then"`[:924-925]), so a compile that
+    titled `Default` when untitled (e.g. `pob:Classes/ItemsTab.lua#"self.itemSetOrderList = { 1"`[:1214-1215], `pob:Classes/ConfigTab.lua#"if xml.empty then"`[:950-951]), so a compile that
     creates every stage's sets anew leaves an extra `Default` loadout (D-215).
-  - **Weapon-set connectivity.** `CanPathThroughAllocMode` (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:CanPathThroughAllocMode`[:897-901]): an
+  - **Weapon-set connectivity.** `CanPathThroughAllocMode` (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:CanPathThroughAllocMode`[:949-953]): an
     untagged node paths only through untagged nodes; a node tagged weapon set n also through nodes tagged
     n. Nodes PoB can't connect are pruned without an error (D-213).
   - Quest-reward options are named `"quest"..Description..Area..Info`, and the checkbox ones default to on
     (`pob:Modules/ConfigOptions.lua#"local key = "quest" .. quest.Description"`[:72-82]); books have `useConfig = false`, so no option.
-  - `ImportFromNodeList` silently skips unknown node ids (`pob:Classes/PassiveSpec.lua#"for _, id in pairs(hashList"`[:416-427]).
-    `CountAllocNodes` is `pob:Classes/PassiveSpec.lua#PassiveSpecClass:CountAllocNodes`[:1078-1103]; PoB's regular-point count is `PointsUsed − min(ws1,
-    ws2)` (`pob:Modules/Build.lua#normalPassives`[:1053]). Attribute nodes carry `isAttribute` (`pob:Classes/PassiveTree.lua#"if node.isSwitchable or"`[:592]).
-  - PoB's warning lines are `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1054-1079] and `pob:Modules/Build.lua#"if actor.output[statData.stat.."Warning""`[:2427-2501]; only "You have N Weapon set 2 passives
-    available" (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1075-1079]) is informational.
+  - `ImportFromNodeList` silently skips unknown node ids (`pob:Classes/PassiveSpec.lua#"for _, id in pairs(hashList"`[:468-479]).
+    `CountAllocNodes` is `pob:Classes/PassiveSpec.lua#PassiveSpecClass:CountAllocNodes`[:1138-1163]; PoB's regular-point count is `PointsUsed − min(ws1,
+    ws2)` (`pob:Modules/Build.lua#normalPassives`[:1060]). Attribute nodes carry `isAttribute` (`pob:Classes/PassiveTree.lua#"if node.isSwitchable or"`[:593]).
+  - PoB's warning lines are `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1061-1086] and `pob:Modules/Build.lua#"if actor.output[statData.stat.."Warning""`[:2436-2510]; only "You have N Weapon set 2 passives
+    available" (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1080-1084]) is informational.
   - **Count and Full DPS** (D-293). Each socket group has an "Include in Full DPS" flag and a "Count:" box
-    (`pob:Classes/SkillsTab.lua#"self.controls.groupCountLabel ="`[:225-230]), saved as `includeInFullDPS` and `groupCount` (`pob:Classes/SkillsTab.lua#socketGroup.groupCount`[:296], `pob:Classes/SkillsTab.lua#node.attrib.groupCount`[:484]).
+    (`pob:Classes/SkillsTab.lua#"self.controls.groupCountLabel ="`[:238-243]), saved as `includeInFullDPS` and `groupCount` (`pob:Classes/SkillsTab.lua#socketGroup.groupCount`[:309], `pob:Classes/SkillsTab.lua#node.attrib.groupCount`[:503]).
     PoB reads `groupCount` in three places only (WU-55's review):
-    - Full DPS (`pob:Modules/Calcs.lua#"local activeSkillCount"`[:334-403]): hits by the count, damage over time only when it can stack
+    - Full DPS (`pob:Modules/Calcs.lua#"local activeSkillCount"`[:337-406]): hits by the count, damage over time only when it can stack
       (`dotScale`), the ailments once. So PoB's raw `FullDPS` and `FullDotDPS` already include Count. The
       main skill's own DPS (`TotalDPS`) ignores it;
     - reservation, for skills reserved per copy and for totems with Ancestral Bond
       (`pob:Modules/CalcDefence.lua#"if activeSkill.skillTypes[SkillType.MultipleReservation"`[:286-290]);
-    - Umbral Well buffs (`pob:Modules/CalcPerform.lua#"local count = calcs.getActiveSkillCount(activeSkill)"`[:1367]).
+    - Umbral Well buffs (`pob:Modules/CalcPerform.lua#"local count = calcs.getActiveSkillCount(activeSkill)"`[:1438]).
     - Count adds no calculation: PoB runs one `calcs.perform` per Full DPS skill and multiplies when it
-      merges the results (S-N2's note, `pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:178], `pob:Modules/Calcs.lua#"activeSkillCount, enabled = calcs.getActiveSkillCount(activeSkill)"`[:336]).
+      merges the results (S-N2's note, `pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:179], `pob:Modules/Calcs.lua#"activeSkillCount, enabled = calcs.getActiveSkillCount(activeSkill)"`[:339]).
     - As built, the compiler creates every group with Full DPS off and sets no `groupCount` (D-306,
       `pob-api/API/Compile.lua:632`). The named source's groups go in Full DPS with
       their Count in every compile (WU-55, D-337; built).
-  - **Custom modifiers.** `customMods` was a `text` config option until PoB 0.24; since then a config set holds custom modifier blocks, which the bridge writes as one block titled "Default" and reads as one text under the name `customMods` (U-3 of the v0.24.0 pin upgrade; `pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]). Each line of an enabled block
+  - **Custom modifiers.** `customMods` was a `text` config option until PoB 0.24; since then a config set holds custom modifier blocks, which the bridge writes as one block titled "Default" and reads as one text under the name `customMods` (U-3 of the v0.24.0 pin upgrade; `pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1256-1278]). Each line of an enabled block
     PoB parses whole is added as a `Custom:<block title>` modifier; a line it can't parse whole is skipped.
   - **For amendment 4** (the issues report, `../studies/2026-10-11-run-a-issues.md`; built since, M-15):
     - **Anoints.** An anoint is the amulet line `Allocates <notable>`, which PoB grants with no path or point
-      (`pob:Modules/CalcSetup.lua#addGrantedPassiveNode`[:19-22], `pob:Modules/CalcSetup.lua#"-- Add granted passives"`[:1766-1775]); 875 notables have a three-emotion recipe. It compiles today, but no
+      (`pob:Modules/CalcSetup.lua#addGrantedPassiveNode`[:19-22], `pob:Modules/CalcSetup.lua#"-- Add granted passives"`[:1822-1831]); 875 notables have a three-emotion recipe. It compiles today, but no
       step, template or tool has a place for it (I-1).
-    - **Support sockets.** PoB2 has no support-socket rule for granted skills (`pob:Modules/CalcSetup.lua#"node.grantedSkills ="`[:321-330], `pob:Modules/CalcSetup.lua#"activeGemInstance.fromItem"`[:1954-1964]), our data has no thresholds, and nothing checks support counts (I-2).
+    - **Support sockets.** PoB2 has no support-socket rule for granted skills (`pob:Modules/CalcSetup.lua#"node.grantedSkills ="`[:318-327], `pob:Modules/CalcSetup.lua#"activeGemInstance.fromItem"`[:2011-2021]), our data has no thresholds, and nothing checks support counts (I-2).
     - **Tree roots.** `check_tree` (`pob-api/API/Compile.lua:182-285`) tests only reachability. PoB2 keeps a
       separate Sorceress tree: Path of the Sorceress (node 12795) links the Sorceress exits 4739 and 44871.
       v0.23.1 enforces one exit per start neither in its UI code nor on import (a headless probe confirms
@@ -153,12 +153,12 @@ Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6
       default, and supports can append skills to the list, so an index isn't stable. PoB never checks the
       passive that unlocks a command: Navira's Fracturing measured 1,027 DPS with node 10561 unallocated (A4).
     - **PoB's own granted groups.** On every MAIN-mode calculation PoB appends a group, with a `source`, for
-      each granted skill that has no group yet, and removes stale ones (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1866-2028];
+      each granted skill that has no group yet, and removes stale ones (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1923-2085];
       node 32705's Navira is `source = "Tree:32705"`). So a plan group's position isn't PoB's
       `socketGroupList` index once a calculation has run, and a stage with an off-hand calculates before its
       skills are built (D-382).
     - **Unlock constraints.** A node with an `unlockConstraint` is allocatable only while every node it names
-      is allocated (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1435-1438]); 197 of the pin's 200 constraints name the Oracle's
+      is allocated (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1497-1500]); 197 of the pin's 200 constraints name the Oracle's
       The Unseen Path (5571). PoB applies a locked node anyway (D-383).
 - **Data and dependencies.** `data/` doesn't exist. zod 3 is a runtime dependency; `zod-to-json-schema`
   is dev-only.
@@ -657,7 +657,7 @@ nothing is done. Creating a run folder and validating a plan are `guide_run`'s m
      (`defaultState`, or `list[defaultIndex].val`), its `defaultPlaceholderState`, its first list entry,
      and whether PoB shows it only for some builds (`conditional`: a show gate such as `ifSkill`, D-250).
      It comes from the defaults loop over `LoadModule("Modules/ConfigOptions")`, as `ConfigTab.lua`
-     fills a new set (`pob:Classes/ConfigTab.lua#"-- there are default"`[:1322-1330]), and never from `CreateConfigSet`, so no set is added to the loaded
+     fills a new set (`pob:Classes/ConfigTab.lua#"-- there are default"`[:1378-1386]), and never from `CreateConfigSet`, so no set is added to the loaded
      build (review S21).
 
    Any defect → `isError` listing `stage <id>: <defect>` for every stage; nothing is written and the
@@ -763,7 +763,7 @@ nothing is done. Creating a run folder and validating a plan are `guide_run`'s m
    with the plan again; any difference → `isError` (D-310).
 9. **Export:** `export_build_xml`.
    - **Config the save dropped** (D-248). PoB's `ConfigTab:Save` compares each input with the *active* set's
-     placeholder or default (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:980-983], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1009-1010]), so a non-active stage can lose an explicit
+     placeholder or default (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:1006-1009], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1035-1036]), so a non-active stage can lose an explicit
      option. The compiler puts every listed option the save left out back into its stage's `<ConfigSet>`
      in the XML. Then it checks that every listed option is in the file with its value
      (`src/plan/savedConfig.ts`).
@@ -891,7 +891,7 @@ back what the save dropped (D-248).
   - Per stage, `countedOutputs: {group, count, dotCanStack, fields}`, the main skill's figures with the main
     group's Count, and `countedSkillOutputs: Record<"g<g>s<s>p<p>", {skill, statSetLabel, count,
     dotCanStack, fields}>`, each `skillOutputs` entry under the same key with its group's Count.
-  - The counted `fields`, by PoB's own Full DPS rule (`pob:Modules/Calcs.lua#"local activeSkillCount"`[:334-403], `COUNT_RULE` in
+  - The counted `fields`, by PoB's own Full DPS rule (`pob:Modules/Calcs.lua#"local activeSkillCount"`[:337-406], `COUNT_RULE` in
     `src/plan/record.ts`): `TotalDPS` and `ImpaleDPS` × count; `TotalDot` × count only when `dotCanStack`
     (PoB's `DotCanStack`) is true; the ailment and ground DPS figures (bleed, corrupting blood, ignite,
     burning ground, poison, caustic ground, decay) unchanged, since Full DPS takes the best one once. A
@@ -1006,7 +1006,7 @@ run in one `--runInBand` Jest call, so both run when one fails and either failur
 > V1 skips owned content for `sockets`, `affix-cap`, `corruption` and `movement-tier`. V2's findings on a stage with
 > `config.file` are callouts (`kind: "from-file"`), never a failed verdict, and a read stage's checks gain
 > `unproduced-state`: a file input PoB itself marks invalid, read from PoB's own gate (`invalid_options`,
-> `pob-api/API/Compile.lua`, through `debug.getupvalue`; `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:735-788]), callout (a) of a16 §15 as
+> `pob-api/API/Compile.lua`, through `debug.getupvalue`; `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:753-806]), callout (a) of a16 §15 as
 > built (the coordinator's call, WL:7762–7767). It is partial (inputs PoB doesn't gate get none) and fails closed at a
 > pin that renames the upvalue. Detail: a16 §14, §15; slice 05 ([`05-compile.md`](05-compile.md), §2.3).
 
@@ -1018,7 +1018,7 @@ usage comes from PoB's own counts.
 
 | Code | Finding when |
 |---|---|
-| `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, `pob:Modules/Build.lua#"local normalPassives = PointsUsed"`[:1053]) exceeds (level − 1) + the passive points of all quests up to `progress` + `ExtraPoints`. At `endgame` the Martyr point is allowed, with a note (M) |
+| `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, `pob:Modules/Build.lua#"local normalPassives = PointsUsed"`[:1060]) exceeds (level − 1) + the passive points of all quests up to `progress` + `ExtraPoints`. At `endgame` the Martyr point is allowed, with a note (M) |
 | `weapon-set-points` | `ws1` or `ws2` exceeds the weapon-set points of all quests up to `progress` + `PassivePointsToWeaponSetPoints` |
 | `ascendancy-points` | `AscUsed` exceeds the points of the trials whose `available-from` ≤ `progress` (trial gates from C1). On a variant stage, also when `AscUsed` > `ascendancyPoints` or `ascendancyPoints` exceeds that sum (D-193) |
 | `gem-availability` | a skill gem's tier or level exceeds the highest uncut skill-gem level available at `progress`, or a support gem's tier exceeds the highest uncut support level. Spirit gems get a note instead (C1 has no table for them, A-31) |
@@ -1027,7 +1027,7 @@ usage comes from PoB's own counts.
 | `item-level-requirement` | an equipped item's `requirements.level` exceeds the stage level |
 | `attributes` | PoB's `Str < ReqStr`, `Dex < ReqDex` or `Int < ReqInt`, with the attribute choices applied; the finding names the source item or gem |
 | `resistance-penalty` | the stage lists `resistancePenalty` with a value other than C1's for its `progress` region. At a region's last progress key, the next region's entry value is also accepted, with a note naming the boundary (D-251) |
-| `pob-warning` | any PoB warning line except the filtered ones, which go to `pobWarnings.filtered`. Two patterns are filtered. `^You have \d+ Weapon set 2 passives available$` (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1075-1079]) is always informational. `^You have too many passive points allocated$` is filtered only when the stage's regular points pass `passive-points` with the Martyr point alone: PoB's cap (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1031], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1054]) doesn't know that point, which V1 notes instead (A-29) |
+| `pob-warning` | any PoB warning line except the filtered ones, which go to `pobWarnings.filtered`. Two patterns are filtered. `^You have \d+ Weapon set 2 passives available$` (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1080-1084]) is always informational. `^You have too many passive points allocated$` is filtered only when the stage's regular points pass `passive-points` with the Martyr point alone: PoB's cap (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1038], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1061]) doesn't know that point, which V1 notes instead (A-29) |
 | `tree-continuity` | schema 7 and earlier only (D-452: a schema-8 plan carries one tree per loadout, so no rung keeps the one before it). The stage's nodes and ascendancy nodes don't contain its predecessor's apart from `respec.dropped`, or `respec.dropped` isn't exactly the dropped set (D-144). The predecessor (`predecessorOf`, `src/plan/checks/v1.ts`; built by WU-61, D-282): stages without `variant` form the campaign track, in plan order; the endgame stages form one ladder, `m` → `b` → `n`, by rung whatever the plan order (plan order only within a rung; a rung the plan lacks is skipped). The ladder's first stage continues from the last campaign stage in the plan, wherever the rung is listed, and from none when there is no campaign stage. So each rung's `respec.dropped` is checked against the rung before it; its gold cost gets only its schema check, since it carries a `judgment` tag (A-32). This replaced A-P3's per-variant tracks |
 | `missing-reason` (WU-55, D-322; built) | a group with `count` above 1 and no `countReason`, or a `config.customMods` entry without a `reason`; `data.path` names the field. It is a V1 finding, so the stage's `v1.pass` is false; it is not a schema error (AC-P51, AC-P52). On schema 9 a custom modifier without a reason is a schema error instead (WU-128, D-469) |
 | `tree-shape` (WU-66, D-360, D-364; built) | the stage's main-tree nodes, class starts not joining their exits, break the rule (D-364): a tree is a connected group of allocated nodes, the start not counted; each start holds at most one tree (`one-tree-per-start`); an alternate start holds a tree only while its granting node is allocated (`alternate-start`; Path of the Sorceress, 12795, links exits 4739 and 44871); the ascendancy nodes form one tree with their own start, over ascendancy links (`ascendancy`). A tree that touches two exits of its start through its own nodes is one tree, and legal: amendment 4's "exactly one start exit", `one-exit-per-tree`, is dropped. So a build has at most two trees with Path of the Sorceress, one without. Computed in `check_tree`; one finding per broken rule, its `data` `{stage, rule, start, startName, trees[{exits, nodes}]}` (AC-P65). As built it groups trees across weapon sets (rare; left). **Split Personality** (WU-128, D-463; built): a socketed Split Personality whose socket the stage reaches without the start its variant names opens that start (`jewel`, `grantedBy` the socket, `grantedByName` "Split Personality"), holding at most one tree; `alternate-class-start`: the variant names the class's own start, or one an allocated ascendancy node already opens, `data {stage, rule, start, startName, grantedBy, grantedByName, openedBy}`. A tree leaving a jewel start whose socket isn't reached without it is `alternate-start` |
@@ -1043,7 +1043,7 @@ usage comes from PoB's own counts.
 | `corruption` (WU-128, D-471; built) | schema 9: a gem with `corrupt` that PoB reads as a support gem (`rule: support`; PoB's setter refuses to corrupt a support, so the compile leaves it as written), or on a stage other than `b` and `n` (`m`, a campaign stage or a card skeleton; `rule: rung`). `data {gem, group, index, rule, variant?, path}`, `variant` on `rule: rung` only, `path` the gem's `corrupt` |
 | `affix-cap` (WU-137, D-485; built) | any schema: an explicit line of a rare (not a rune, enchant or implicit line) over the best its base can roll at the stage's item level (69 on `m`, 82 on `b` and `n`, a campaign stage's C1 area level; a card skeleton's rares are counted, not capped), summed over the mod groups that write the line (the base's affix table, its tagged desecrated mods and an essence's), one mod a group, a mod counted only when every line it writes is on the item, within 3 prefixes and 3 suffixes (2 and 2 on a rare jewel) and leaving room for the item's other lines; a rare needing more affixes than its limit; a line only a hybrid writes, its other line missing; a unique's line outside its data's range. The finding names the cap (`the best is "+96 to maximum Energy Shield"`). A line no mod matches is a note, never a finding |
 | `sockets` (WU-137, D-485; built) | any schema: more rune sockets than the item can have (a unique's `Sockets:` or "Has n Augment Sockets" line, else its base's count from `data/items/sockets.json`, a C-35 `judgment` fact file of the user's ruling; +1 on a `Corrupted` unique only; the Exceptional +1 never counted on a designed item), a `Rune:` line beyond the sockets, or a rune on an item with no `Sockets:` line (which the compile drops) |
-| `ascendancy-jewel` (WU-137, D-492; built) | any schema: a jewel other than a non-unique Ruby, Emerald or Sapphire in an ascendancy socket whose node takes only a "non-Unique Basic Jewel" (Crystalline Phylactery, 17788). A unique, or a jewel with a subtype, there is refused earlier by the compile's check as a defect naming D-492, since PoB refuses it (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2654-2659]), and nothing compiles |
+| `ascendancy-jewel` (WU-137, D-492; built) | any schema: a jewel other than a non-unique Ruby, Emerald or Sapphire in an ascendancy socket whose node takes only a "non-Unique Basic Jewel" (Crystalline Phylactery, 17788). A unique, or a jewel with a subtype, there is refused earlier by the compile's check as a defect naming D-492, since PoB refuses it (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2664-2669]), and nothing compiles |
 | `custom-defence` (WU-119, D-451; built) | schema 8 and later: a `config.customMods` line whose parsed mods include a pool or defence stat (an explicit list of PoB's mod names, `DEFENCE_MODS` in `src/plan/checks/v1.ts`: life, mana, energy shield, ward, armour, evasion, deflection, block, resistances, damage taken; never the enemy's side or a damage line) and whose `reason` gives no coverage result (`coverage: unparsed`, `partly parsed`, `parsed to nothing` or `possibly unread`). `data {path, text, stats}` |
 
 **V2: config** (D-114, C-32).
@@ -1060,7 +1060,7 @@ usage comes from PoB's own counts.
 **Placeholder-driven** (D-212). An option is placeholder-driven in a config set when it has no effective
 input (nil, or 0 for a `count`) and PoB applies its placeholder: a `count`, `integer`, `countAllowZero` or
 `float` option with an `apply` whose placeholder is set (and non-zero for a `count`), as `BuildModList`
-decides (`pob:Classes/ConfigTab.lua#"local modList = new("`[:1170-1187]), plus `enemyLevel` (`UpdateLevel`, `pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1157-1167]). V2 reads it from the
+decides (`pob:Classes/ConfigTab.lua#"local modList = new("`[:1226-1243]), plus `enemyLevel` (`UpdateLevel`, `pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1183-1193]). V2 reads it from the
 stage's `input` and `placeholder` tables after the recalculation, so `enemyIsBoss`'s placeholders count.
 V2 also fills the stage's `configEffective` in the record.
 
@@ -1147,7 +1147,7 @@ These are formalizer's choices where the inputs fix a requirement but not its me
 | A-P1 | Stage ids match `[A-Za-z0-9]+`, so they work as brace ids. `loadoutName` contains `(L<level>)` and ends with ` {<id>}` | D-103; D-138's `Act 2 (L25) {2}` | Change the rule in `schema.ts` and the reference |
 | A-P2 | Sets are shared by deep equality of `items`, `skills` or `config`, and titled as in §3.6 step 4 | C-31: "the compiler names shared sets" | Add explicit set keys to the schema |
 | A-P3 | *Replaced → D-282 (built, WU-61):* the continuity predecessor was: stages without `variant` form the campaign track, each variant its own track, each in plan order, a variant track's first stage continuing from the last campaign stage before it. Now the endgame stages form one track, `m` → `b` → `n` (§3.7) | D-144 names only "the previous stage"; D-282 (amendment 2) | Re-scope `tree-continuity` |
-| A-P4 | An option is on by default when its default value (`defaultState`, or `list[defaultIndex].val`, from the defaults loop over `ConfigOptions`, as `pob:Classes/ConfigTab.lua#"-- there are default"`[:1322-1330] fills a new set) is on (A-P5). **Corrected by D-212:** placeholders are not hints. PoB applies a numeric option's placeholder as its value when it has no input (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:1157-1187]), and `enemyIsBoss` sets the enemy-stat placeholders (`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:1982-2015]), so the audit also covers placeholder-driven options (§3.7), read after each stage's recalculation. Every stage lists `enemyIsBoss`, which the compiler writes into every config set | C-32, D-79, D-119, D-212 | Widen or narrow the audit |
+| A-P4 | An option is on by default when its default value (`defaultState`, or `list[defaultIndex].val`, from the defaults loop over `ConfigOptions`, as `pob:Classes/ConfigTab.lua#"-- there are default"`[:1378-1386] fills a new set) is on (A-P5). **Corrected by D-212:** placeholders are not hints. PoB applies a numeric option's placeholder as its value when it has no input (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:1183-1213]), and `enemyIsBoss` sets the enemy-stat placeholders (`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:2011-2044]), so the audit also covers placeholder-driven options (§3.7), read after each stage's recalculation. Every stage lists `enemyIsBoss`, which the compiler writes into every config set | C-32, D-79, D-119, D-212 | Widen or narrow the audit |
 | A-P5 | "On" is as defined in §3.2. An earned entry whose value is off needs no producer | C-32 (nothing to produce) | Require producers on every entry |
 | A-P6 | The measure-only XML is named `compiled-build.xml`, beside the plan | D-208 names no file | Rename it |
 | A-P7 | A slug matches `^[a-z0-9]+(-[a-z0-9]+)*$`, at most 64 characters, which is safe on drvfs | C-50's "one safe path segment" (the `new_run` slug) | Loosen the pattern |
@@ -1814,7 +1814,7 @@ network (D-34). A "Lua query" is a `__test_eval` call, with test actions on. "Th
   gives a V1 finding on that stage; with one, no finding. A plan without `customMods` is valid.
 - **AC-P53 (WU-55, D-293).** A group with `count` n records its hit figure × n and a stacking
   damage-over-time figure × n. A non-stacking damage-over-time figure stays unchanged (PoB's rule,
-  `pob:Modules/Calcs.lua#"local activeSkillCount"`[:334-403]). The raw figures stay as they were.
+  `pob:Modules/Calcs.lua#"local activeSkillCount"`[:337-406]). The raw figures stay as they were.
 - **AC-P54 (WU-55, D-293).** Each `customMods` entry reaches PoB's `customMods` option, one line per entry,
   written after the stage's config options.
 - **AC-P55 (WU-55, D-293).** Every record figure computed while a custom modifier was present is marked,

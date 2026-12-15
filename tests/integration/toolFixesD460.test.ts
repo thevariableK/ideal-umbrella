@@ -24,7 +24,7 @@
  *   skill, `Data/Skills/act_str.lua`).
  * - B5: `check_model_coverage` reports none of Hyrri's Ire's, Obsessive Rituals' and Ceremonial Ablution's lines
  *   `possibly unread`: PoB reads their mods through mod tags, the doubled line's own Multiplier tag
- *   (`pob:Modules/ModParser.lua#"elseif modForm == "DOUBLED""`[:6933-6948]) and Sorcery Ward's Condition tags (`pob:Data/Skills/other.lua#"mod("ElementalAegisValue""`[:16854-16855]).
+ *   (`pob:Modules/ModParser.lua#"elseif modForm == "DOUBLED""`[:6932-6947]) and Sorcery Ward's Condition tags (`pob:Data/Skills/other.lua#"mod("ElementalAegisValue""`[:16855-16856]).
  * Every expected value comes from PoB itself (TestOps queries of the loaded data and output: `build.weapon_set_outputs`,
  * `tree.alloc_modes`, `data.constant_text`, `build.main_output_fields`, `data.parsed_mod_tags`, `data.skill_condition_tags`)
  * or the game data.

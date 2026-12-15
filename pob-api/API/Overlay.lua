@@ -6,13 +6,13 @@
 -- The server lists the sidecars in Node (headless PoB can't list a folder: NewFileSearch is a stub,
 -- `pob:_SimpleGraphic.def.lua#NewFileSearch`[:362]) and passes their absolute paths in POB2_OVERLAY_SIDECARS, a JSON list. bootstrap.lua's step 5e
 -- (after the patches, 5d) calls M.apply_env() in a pcall, and reads only those files, each in its own pcall:
---   * a socketable goes into data.itemMods.Runes[<name>][<slot key>], which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1391],
---     `pob:Classes/Item.lua#"for runeName, runeMods in pairs(data.itemMods.Runes)"`[:1525-1559], `pob:Classes/Item.lua#ItemClass:UpdateRunes`[:2140-2212]), in PoB 0.24's
+--   * a socketable goes into data.itemMods.Runes[<name>][<slot key>], which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1436],
+--     `pob:Classes/Item.lua#"for runeName, runeMods in pairs(data.itemMods.Runes)"`[:1570-1604], `pob:Classes/Item.lua#ItemClass:UpdateRunes`[:2274-2346]), in PoB 0.24's
 --     shape (`pob:Data/ModRunes.lua`): its type, its lines as the array part with their statOrder, its Bonded lines
 --     apart in `bonded = { <line>..., statOrder = {...} }`, levelReq (the sidecar's rank), localMod, and isSocketBound, limit,
 --     limitId and the canSocketIn* flags when set (an entry without levelReq breaks every item of its slot type,
---     `pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726]); and into the items tab's rune list, a
---     file-local PoB builds once (`pob:Classes/ItemsTab.lua#"runeModLines = { {"`[:2248-2282]), each entry as PoB writes it
+--     `pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1768-1771]); and into the items tab's rune list, a
+--     file-local PoB builds once (`pob:Classes/ItemsTab.lua#"runeModLines = { {"`[:2258-2292]), each entry as PoB writes it
 --     (its display lines, modLines and parsed mods too), reached through debug.getupvalue on GetValidRunesForItem; failing
 --     that it is logged, and only the items tab's rune choices lack them;
 --   * a unique, as raw text, into data.uniques[<base type>] and main.uniqueDB.list, built as PoB builds its own, through
@@ -61,7 +61,7 @@ local function readFile(p)
   return text
 end
 
--- The items tab's rune list (`pob:Classes/ItemsTab.lua#"local runeModLines"`[:42], filled at `pob:Classes/ItemsTab.lua#"runeModLines = { { name = "None""`[:2248-2283]), or nil with why.
+-- The items tab's rune list (`pob:Classes/ItemsTab.lua#"local runeModLines"`[:42], filled at `pob:Classes/ItemsTab.lua#"runeModLines = { { name = "None""`[:2258-2293]), or nil with why.
 local function runeList()
   local classes = _G.common and common.classes
   local itemsTab = classes and rawget(classes, 'ItemsTab')
@@ -76,7 +76,7 @@ local function runeList()
   return nil, 'GetValidRunesForItem has no runeModLines upvalue'
 end
 
--- PoB's order for the list (`pob:Classes/ItemsTab.lua#"table.sort(runeModLines"`[:2275-2282]).
+-- PoB's order for the list (`pob:Classes/ItemsTab.lua#"table.sort(runeModLines"`[:2285-2292]).
 local function sortRunes(list)
   table.sort(list, function(a, b)
     if a.order == b.order then
@@ -120,7 +120,7 @@ end
 -- fields } }, PoB 0.24's shape. The sidecar keeps PoB 0.23's (Appendix A.11): its level requirement as `rank = { n }`,
 -- each slot's lines in one list with a statOrder each, a Bonded line prefixed `Bonded: `; here a Bonded line goes, without
 -- its prefix, into the slot's `bonded = { <line>..., statOrder = {...} }`, as PoB keeps it apart for calculation
--- (`pob:Classes/ItemsTab.lua#"Bonded stats are stored separately"`[:2252-2253]). An entry is refused whole unless its type is
+-- (`pob:Classes/ItemsTab.lua#"Bonded stats are stored separately"`[:2262-2263]). An entry is refused whole unless its type is
 -- a string, its rank a number, and every slot has keys and lines, each line a string with a number for its statOrder: PoB
 -- reads `order = statOrder[1]` (or the Bonded lines' first) of every rune of a slot type, and a nil there would break the
 -- rune list's sort and every item of that type.
@@ -166,7 +166,7 @@ local function socketableData(e)
 end
 
 -- The items tab's rune list entries for one socketable, as PoB builds each from its entry
--- (`pob:Classes/ItemsTab.lua#"for name, runeMods in pairs(data.itemMods.Runes)"`[:2249-2273]): its display lines (the Bonded
+-- (`pob:Classes/ItemsTab.lua#"for name, runeMods in pairs(data.itemMods.Runes)"`[:2259-2283]): its display lines (the Bonded
 -- ones prefixed), its modLines, its parsed mods (the lines outside `bonded`), and the fields GetValidRunesForItem reads.
 local function listEntries(name, entry)
   local out = {}

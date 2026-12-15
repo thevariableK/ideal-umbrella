@@ -21,11 +21,11 @@ function M.get_main_output()
   if not build or not build.calcsTab then
     return nil, "build not initialized"
   end
-  -- D-428: PoB's warning past its skill slots (`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3706-3712]) reads the skills tab's count of
-  -- groups (GlobalGemAssignments, `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1805-1843]), which the tab refreshes only at load and as it draws
-  -- or shows a group (`pob:Classes/SkillsTab.lua#"self:SetDisplayGroup(self.socketGroupList[1"`[:1797], `pob:Classes/SkillsTab.lua#SkillsTabClass:SetDisplayGroup>"self:UpdateGemSlots("`[:1552], `pob:Classes/SkillsTab.lua#"self:UpdateGlobalGemCountAssignments("`[:1229]), so it goes stale once the bridge edits groups headless. Refresh it before
+  -- D-428: PoB's warning past its skill slots (`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3770-3776]) reads the skills tab's count of
+  -- groups (GlobalGemAssignments, `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1881-1919]), which the tab refreshes only at load and as it draws
+  -- or shows a group (`pob:Classes/SkillsTab.lua#"self:SetDisplayGroup(self.socketGroupList[1"`[:1873], `pob:Classes/SkillsTab.lua#SkillsTabClass:SetDisplayGroup>"self:UpdateGemSlots("`[:1624], `pob:Classes/SkillsTab.lua#"self:UpdateGlobalGemCountAssignments("`[:1229]), so it goes stale once the bridge edits groups headless. Refresh it before
   -- each calculation, as the GUI keeps it current. It also feeds PoB's one-copy-per-lineage-support warning
-  -- (`pob:Modules/CalcPerform.lua#"local maxLineageCount"`[:3714-3718]); nothing else reads it. The method is the bridge's PG-118 wrap (API/Patches.lua, D-518),
+  -- (`pob:Modules/CalcPerform.lua#"local maxLineageCount"`[:3778-3782]); nothing else reads it. The method is the bridge's PG-118 wrap (API/Patches.lua, D-518),
   -- which adds the groups the compile marks switched to PoB's own count.
   local skillsTab = build.skillsTab
   if skillsTab and skillsTab.socketGroupList and skillsTab.UpdateGlobalGemCountAssignments then
@@ -233,7 +233,7 @@ end
 
 -- Why PoB never gives a node a weapon-set tag, or nil when it can. PassiveSpec:AllocNode allocates an
 -- ascendancy node, a keystone, a jewel socket and a node containing one untagged
--- (`pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1017]); class and ascendancy start nodes PoB allocates itself.
+-- (`pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1072]); class and ascendancy start nodes PoB allocates itself.
 local function untaggable_reason(node)
   if node.type == 'ClassStart' or node.type == 'AscendClassStart' then return 'a class start node' end
   if node.ascendancyName then return 'an ascendancy node' end
@@ -572,7 +572,7 @@ end
 
 -- D-383: the nodes `node`'s unlock constraint names that aren't allocated, each {id, name, ascendancy}, or nil
 -- when it has no constraint or every node it names is. PoB unlocks such a node only while all of them are
--- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1435-1438]; PassiveTreeView:checkUnlockConstraints). `isAllocated(id)` says whether
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1497-1500]; PassiveTreeView:checkUnlockConstraints). `isAllocated(id)` says whether
 -- a node counts as allocated: the spec's own allocation, or a plan stage's listed nodes.
 function M.unmet_unlock(nodes, node, isAllocated)
   local constraint = node and node.unlockConstraint
@@ -688,14 +688,14 @@ end
 --     cost ascendancy points are left to step 2, so the cap applies to every add;
 --  2. each add PoB left unallocated, in the order given, along PoB's own path (PassiveSpec:AllocNode,
 --     untagged). D-460 (B8): an untagged node connects through untagged nodes only (PoB's own rule,
---     PassiveSpec:CanPathThroughAllocMode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:CanPathThroughAllocMode`[:897-901]), so when PoB's shortest
+--     PassiveSpec:CanPathThroughAllocMode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:CanPathThroughAllocMode`[:949-953]), so when PoB's shortest
 --     path runs through allocated weapon-set nodes, which AllocNode would untag (GetEffectiveAllocationPath,
---     `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetEffectiveAllocationPath`[:974-999]), the add takes the shortest path from the untagged tree instead (PoB's GetAllocationPath in
---     normal mode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetAllocationPath`[:916-972]). An add is skipped when its path would take the ascendancy points over 8, or
+--     `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetEffectiveAllocationPath`[:1026-1051]), the add takes the shortest path from the untagged tree instead (PoB's GetAllocationPath in
+--     normal mode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetAllocationPath`[:968-1024]). An add is skipped when its path would take the ascendancy points over 8, or
 --     when no untagged path reaches it and PoB's runs through weapon-set nodes: those adds are listed in
 --     `retagged`, not allocated;
 --  3. every node allocated before the call keeps its attribute choice (AllocNode sets path attribute
---     nodes to PoB's default, `pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:1025]).
+--     nodes to PoB's default, `pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:1080]).
 -- Returns the result ({autoPathedNodes, autoPathedNames, skippedAscendancyNodes, retagged}) and whether `spec`
 -- changed.
 local function apply_delta(spec, params, current, removeNodes, addNodes)
@@ -895,9 +895,9 @@ local configOptionsCache
 
 -- U-3 (the PoB2 pin v0.24.0's T-03): a config set's custom modifiers. PoB 0.24 dropped its `customMods` text option: a
 -- config set holds its custom modifiers as blocks, `customModsList` = { {title, enabled, text}, … }, which
--- ConfigTab:BuildModList applies, each enabled block's lines (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1200-1222]),
+-- ConfigTab:BuildModList applies, each enabled block's lines (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1256-1278]),
 -- and which its load fills from a legacy `customMods` input, moved into a "Default" block
--- (`pob:Classes/ConfigTab.lua#"-- Migration check for legacy builds"`[:962-974]). The bridge and the server keep the name
+-- (`pob:Classes/ConfigTab.lua#"-- Migration check for legacy builds"`[:988-1000]). The bridge and the server keep the name
 -- `customMods` for a config set's custom modifiers as one text, an option of type text in config_options' list: read, the
 -- enabled blocks' texts, one after another (custom_mods_text); written, one enabled block titled "Default" that replaces
 -- the set's blocks (write_custom_mods).
@@ -906,7 +906,7 @@ M.CUSTOM_MODS = CUSTOM_MODS
 
 -- A config set's custom modifiers as one text, or nil for none: each enabled block's text with text, in order, joined by
 -- a line break. With no such block, a legacy `customMods` input's text, which BuildModList still applies then
--- (`pob:Classes/ConfigTab.lua#"-- Fallback for tests/headless"`[:1224]).
+-- (`pob:Classes/ConfigTab.lua#"-- Fallback for tests/headless"`[:1280]).
 function M.custom_mods_text(configSet)
   if type(configSet) ~= 'table' then return nil end
   local parts = {}
@@ -922,7 +922,7 @@ function M.custom_mods_text(configSet)
 end
 
 -- Write `text` (nil or '' for none) as the config set's custom modifiers: one enabled block titled "Default", as PoB's
--- new config set holds one (`pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet`[:1317]), in place of its blocks;
+-- new config set holds one (`pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet`[:1373]), in place of its blocks;
 -- a legacy input is dropped, as PoB's load drops it. The caller rebuilds the mod list.
 function M.write_custom_mods(configSet, text)
   configSet.customModsList = { { title = 'Default', enabled = true, text = text or '' } }
@@ -1011,12 +1011,12 @@ end
 -- One set_config value, checked against its option the way PoB's config controls accept input.
 -- Returns true, value (nil clears the option) or false, error. `checkDefaults` (D-460, B6): only
 -- load_config_preset's clearing asks for it (set_config's CHECK_DEFAULTS key); then an empty value puts a
--- checkbox back to PoB's default, its defaultState (what a new config set holds, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:1324]): on
+-- checkbox back to PoB's default, its defaultState (what a new config set holds, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:1380]): on
 -- for a checkbox PoB defaults to on, cleared (off) for any other. Every other caller (set_config, the compile's
 -- check and writes) has an empty value on a checkbox refused, as before.
 --
 -- U-6 (the PoB2 pin v0.24.0's T-14): PoB 0.24 made the enemy's base resistances countAllowZero options
--- (`pob:Modules/ConfigOptions.lua#"{ var = "enemyFireResist""`[:2171]) and gave a countAllowZero option the integer's number control,
+-- (`pob:Modules/ConfigOptions.lua#"{ var = "enemyFireResist""`[:2200]) and gave a countAllowZero option the integer's number control,
 -- which takes a minus sign (`pob:Classes/ConfigTab.lua#"(varData.type == "integer" or varData.type == "countAllowZero") and "^%-%d""`[:315]).
 -- PoB still takes a negative base resistance, so the bridge does too, as while they were integer options. Every other
 -- countAllowZero option keeps the bridge's refusal of a negative value (their control took no minus sign before 0.24).
@@ -1151,14 +1151,14 @@ end
 
 -- "1 Impact, 2 Poison Cloud, 3 Explosion": a granted effect's stat sets, as PoB's stat-set dropdown
 -- lists them (vendor Modules/Build.lua RefreshSkillSelectControls); a minion skill's too (D-377, its
--- minion stat-set dropdown, `pob:Modules/Build.lua#"for _, statSet in ipairs("`[:2180-2181]), which has no gem, so it falls back to its name.
+-- minion stat-set dropdown, `pob:Modules/Build.lua#"for _, statSet in ipairs("`[:2189-2190]), which has no gem, so it falls back to its name.
 local function stat_set_label(grantedEffect, index, srcInstance)
   local set = grantedEffect.statSets and grantedEffect.statSets[index]
   return nonblank(set and set.label) or effect_name(grantedEffect, srcInstance)
 end
 
 -- D-377: a summon's minion and its skill list, as PoB's minion-skill dropdown shows them (vendor
--- `pob:Modules/Build.lua#"wipeTable(controls.mainSkillMinionSkill.list"`[:2170-2186]): the minion's live skills in list order (its own in data order, then the
+-- `pob:Modules/Build.lua#"wipeTable(controls.mainSkillMinionSkill.list"`[:2179-2195]): the minion's live skills in list order (its own in data order, then the
 -- ones supports add), the selected one (`minion.mainSkill`) and that skill's stat set. `active` is an
 -- entry of a group's displaySkillList; nil when it has no minion with a skill list (a "Command" skill).
 -- { minion, minionId, skills, index, name, statSet, statSets (the selected skill's stat-set labels) }
@@ -1490,7 +1490,7 @@ end
 --
 -- M.select_minion_skill({ groupIndex, name, statSet?, activeSkill? }) -> selection | nil, error
 --   groupIndex   the socket group, 1-based. PoB builds a group's skills only when the group is the main
---                one or enabled (vendor `pob:Modules/CalcSetup.lua#"-- Process calculated active skill lists"`[:2381-2387]), so another group is refused.
+--                one or enabled (vendor `pob:Modules/CalcSetup.lua#"-- Process calculated active skill lists"`[:2438-2444]), so another group is refused.
 --   name         the minion skill's name, matched case-insensitively against the minion's live skill
 --                list after a rebuild (`minion.activeSkillList`: its own skills in data order, then any
 --                that supports add). A plan never holds an index, which supports and pins can move (spike A2).
@@ -1505,7 +1505,7 @@ end
 -- calculation (vendor `pob:Modules/CalcTools.lua#statSetLevel`[:178]; spike A3).
 --
 -- It writes PoB's own fields on the summon's gem, as PoB's minion-skill dropdowns do (vendor
--- `pob:Modules/Build.lua#"self.controls.mainSkillMinionSkill ="`[:468-482], `pob:Classes/CalcsTab.lua#"srcInstance.skillMinionSkillCalcs ="`[:147-158]): `skillMinionSkill` and its Calcs-tab copy
+-- `pob:Modules/Build.lua#"self.controls.mainSkillMinionSkill ="`[:468-482], `pob:Classes/CalcsTab.lua#"srcInstance.skillMinionSkillCalcs ="`[:150-161]): `skillMinionSkill` and its Calcs-tab copy
 -- `skillMinionSkillCalcs`, and the stat set in both lookups, `skillMinionSkillStatSetIndexLookup[Calcs]
 -- [<summon's granted effect id>][<skill index>]`, which the build XML keeps as `<MinionSkillIndexLookup>`.
 -- Then it rebuilds and confirms that the minion's main skill is the one selected.
@@ -1797,7 +1797,7 @@ end
 -- multi-step tool can check every item before its first change.
 -- D-519 (amendment 16 §13, §15; WU-161): with `keepQuality` the item keeps the quality its text gives (none read as 0),
 -- as PoB's own load keeps it: the compile adds a read plan's owned items so, the character's own, where PoB's
--- NormaliseQuality would raise an item below its base's quality to 20 (`pob:Classes/Item.lua#ItemClass:NormaliseQuality`[:1828-1836]) unless it has a
+-- NormaliseQuality would raise an item below its base's quality to 20 (`pob:Classes/Item.lua#ItemClass:NormaliseQuality`[:1952-1960]) unless it has a
 -- `Unique ID:` line or is corrupted, mirrored or a Charm.
 -- params: { text: string, slotName?: string, noAutoEquip?: boolean, validateOnly?: boolean, keepQuality?: boolean }
 function M.add_item_text(params)
@@ -1961,7 +1961,7 @@ end
 -- params: { label?: string, slot?: string, enabled?: boolean, includeInFullDPS?: boolean, groupCount?: number }
 -- `groupCount` (D-293) is the group's Count, how many copies act at once: PoB multiplies the group's
 -- contribution to Full DPS by it (Modules/Calcs.lua calcFullDPS, through calcs.getActiveSkillCount) and saves
--- it as the group's `groupCount` (`pob:Classes/SkillsTab.lua#node.attrib.groupCount`[:484]). Without it the group has none, as in PoB.
+-- it as the group's `groupCount` (`pob:Classes/SkillsTab.lua#node.attrib.groupCount`[:503]). Without it the group has none, as in PoB.
 function M.create_socket_group(params)
   if not build or not build.skillsTab then return nil, 'skills not initialized' end
   if type(params) ~= 'table' then params = {} end

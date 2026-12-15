@@ -30,13 +30,13 @@ Detail and citations are in [grounding/ctx-lua.md](../grounding/ctx-lua.md) and
     and never `OnFrame`.
   - `save_build` writes the file from Lua with `io.open(path,'w+')` (`BuildOps.lua:907-925`).
 - **PoB dev mode.** Dev mode is always on, because the manifest has no branch or platform. Its autosave
-  then fires on every load (`pob:Modules/Build.lua#buildMode:Shutdown`[:1113-1127]):
+  then fires on every load (`pob:Modules/Build.lua#buildMode:Shutdown`[:1122-1136]):
   - it targets `/Builds/~~temp~~.xml`, which is never creatable headless;
-  - **any failed load after a successful one wedges the engine** (`pob:Modules/Build.lua#"for elem, saver in pairsSortByKey("`[:2757], ctx-lua X3);
+  - **any failed load after a successful one wedges the engine** (`pob:Modules/Build.lua#"for elem, saver in pairsSortByKey("`[:2760], ctx-lua X3);
   - `main.disableDevAutoSave = true` prevents both.
 
   `load_build_xml` never checks whether the load succeeded (`Handlers.lua:86-96`). PoB2 on Windows
-  saves by truncate-then-write (`pob:Modules/Build.lua#"local file = io.open(self.dbFileName, "w+""`[:2782-2787]), but every truncation of the golden XML fails
+  saves by truncate-then-write (`pob:Modules/Build.lua#"local file = io.open(self.dbFileName, "w+""`[:2785-2790]), but every truncation of the golden XML fails
   `ParseXML`.
 - **The first `get_stats` after a load reorders `<FullDPSSkill>` elements in a later export.**
   `export_build_xml` is otherwise byte-stable within one process. Exports differ across processes, in
@@ -72,7 +72,7 @@ Detail and citations are in [grounding/ctx-lua.md](../grounding/ctx-lua.md) and
   | — | `new_build` ignores its params |
   | — | `set_enemy_stats` level is a no-op |
   | — | Unknown gems are accepted |
-  | X12 | `toggle_flask` writes only `activeItemSet[...].active`, not `slot.active`. Charms always load inactive (`pob:Classes/ItemsTab.lua#"itemSet[slotName].active ="`[:1301], `pob:Classes/ItemsTab.lua#"slot.active = curSet[slotName"`[:1677]) |
+  | X12 | `toggle_flask` writes only `activeItemSet[...].active`, not `slot.active`. Charms always load inactive (`pob:Classes/ItemsTab.lua#"itemSet[slotName].active ="`[:1304], `pob:Classes/ItemsTab.lua#"slot.active = curSet[slotName"`[:1687]) |
   | — | PoE1 class maps in TS |
   | — | `export_build`/`save_tree` write a PoE1 `<PathOfBuilding>` root (`buildExportService.ts:324`) |
   | — | `lua_save_build` overwrites silently |
@@ -733,7 +733,7 @@ spine (§12). A "Lua query" is a `__test_eval` call.
      - **Across a reload.** A sample whose tool reloads the working build through `withTemporaryBuild`
        (D-9: `analyze_build`, `compare_builds`, `export_build` with `notes`) compares both exports
        **across-reload canonical** instead, because the pinned PoB2 re-serializes `pairs()`-ordered
-       tables after the reload (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:Save`[:252-337]). On top of the canonical export: every tag's
+       tables after the reload (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:Save`[:283-368]). On top of the canonical export: every tag's
        attributes are sorted by name; the node-id sets (`nodes` on `<Spec>` and `<WeaponSetN>`,
        `strNodes`/`dexNodes`/`intNodes` on `<AttributeOverride>`) are sorted numerically;
        `masteryEffects` entries are sorted; the `<URL>` body is dropped; and each run of consecutive

@@ -142,12 +142,12 @@ From the surveys, at `cf16e07`:
   (`tests/integration/parseFixes.test.ts`:142–182). Nothing fingerprints a PoB function; the only function guard is the
   existence check on `UpdateGlobalGemCountAssignments` (`pob-api/API/BuildOps.lua`:30), which skips silently [D §1].
 - **PoB's bugs in our path** (`pob-gaps.md`, "Found in amendment 15" and "Checked from PoB2's tracker"): PG-106, a
-  support in a granted skill counts its group against the skill slots (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1805-1843]); PG-107, an
+  support in a granted skill counts its group against the skill slots (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1881-1919]); PG-107, an
   import turns every skill on; PG-108, an import holds each granted skill twice; PG-109, a saved item's ranged rolls
-  move when it holds a rune (save numbers rune lines, `pob:Classes/ItemsTab.lua#"for _, modLine in ipairs(item.runeModLines"`[:1378-1383]; load skips them, `pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1260]); PG-110,
+  move when it holds a rune (save numbers rune lines, `pob:Classes/ItemsTab.lua#"for _, modLine in ipairs(item.runeModLines"`[:1381-1386]; load skips them, `pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1263]); PG-110,
   an item on a base the pin lacks is dropped silently; PG-111, 19 base names defined twice keep the last; PG-113, an
   import's main group is the one with most gems; PG-114, a granted skill gets quality 0
-  (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:1950-1955]); PG-115 (new, §8), an item-only granted skill misses skill level and quality
+  (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2007-2012]); PG-115 (new, §8), an item-only granted skill misses skill level and quality
   modifiers. PG-65 (Herald of Blood's explosion flags) and PG-112 (ours: node power's cache)
   are not in this amendment (§5).
 - **No way in for a player's file.** `compile_plan`'s `read_back` and `adopt` take only a file the server wrote for that
@@ -284,8 +284,8 @@ It commits nothing.
 5. `mise run pob:fetch`.
 6. **The skill-slot method:** whether `UpdateGlobalGemCountAssignments` still exists (step 5 of the procedure). The two
    tests that read PoB's warning (`tests/integration/skillSlots.test.ts`:92–95, `tests/unit/v1SkillSlots.test.ts`:50)
-   find it by its text, "You have too many gem groups allocated", from WU-155 on, not at `pob:Modules/Build.lua#"if self.calcsTab.mainEnv.itemWarnings.gemGroupCountWarning"`[:2534] and
-   `pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2536], so no line number moves and `CLAUDE.md`'s note on them goes.
+   find it by its text, "You have too many gem groups allocated", from WU-155 on, not at `pob:Modules/Build.lua#"if self.calcsTab.mainEnv.itemWarnings.gemGroupCountWarning"`[:2537] and
+   `pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2539], so no line number moves and `CLAUDE.md`'s note on them goes.
 7. One full gate, `mise run test`, at `nice -n 19`; the coordinator starts the script in the background under the shared
    gate lock (the user's rule on serial gates). Its failures are sorted:
    - a patch retires only when its retirement test (A.3's `test`) fails on its "bug still present" case, whatever its
@@ -359,7 +359,7 @@ missing, so a renamed method fails loudly (`BuildOps.lua`:30's guard would other
   `pinCheck.ts`:51–74) of the lines from that line to the first later line that is exactly `end`, unindented. PoB's
   methods are defined at the file's top level, so that line closes them;
 - for a data line: `{file, line, sha1}`, the text that starts the line and the line's own hash. PG-103's entry gains
-  one: `Data/ModCache.lua`'s entry for its line (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1821]);
+  one: `Data/ModCache.lua`'s entry for its line (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1808]);
 - for a block inside a long function: `{file, from, to, sha1}`, the texts that start its first and last lines (PG-114's,
   §8).
 - **The static test** (no engine) reads each entry's file under `vendor/`, finds the line, cuts and hashes, and fails
@@ -381,7 +381,7 @@ user approved on 2026-11-06 as a decision (`amendment-16-candidates`, item 1). N
 an enabled group counts against the skill slots when its first enabled active gem (not a support) isn't granted, that
 is, neither the gem nor its granted effect carries `fromItem` or `fromTree`. So a support in a granted skill no longer
 counts the group, and a group with no enabled active gem counts nothing. PoB counts a group once any enabled gem in it
-isn't granted, supports included (`pob:Classes/SkillsTab.lua#"if gemInstance.enabled"`[:1812-1817]).
+isn't granted, supports included (`pob:Classes/SkillsTab.lua#"if gemInstance.enabled"`[:1888-1893]).
 
 **The patch.** A wrap: `common.classes.SkillsTab.UpdateGlobalGemCountAssignments` calls PoB's own method, so its
 lineage bookkeeping (`GlobalGemAssignments[<gem>]`, :1583–1600) stays PoB's, then overwrites
@@ -393,7 +393,7 @@ every compile, since a reload loses it.
 
 **What moves.** Only PoB's warning past its skill slots, which V1's `skill-slots` (`src/plan/checks/v1.ts`:73–74, :494),
 `get_build_issues` and the advice report (`src/advice/report.ts`:52) all read: `GemGroupCount` has one reader,
-`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3706] [D §2]. No figure moves. The change to those tools' output is listed in the HG-12 grant
+`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3770] [D §2]. No figure moves. The change to those tools' output is listed in the HG-12 grant
 (§28). `tests/integration/skillSlots.test.ts`'s fixture holds no granted skill, so its count of 10 stays.
 
 **Its tests.** An engine test on a fixture holding a plain Purity of Ice group with a support, beside 9 plain groups
@@ -409,12 +409,12 @@ here. `pob-gaps.md`'s PG-106 workaround becomes "corrected in the bridge" (D-509
 ## 7. D-511: PG-109, rune rolls on both sides
 
 **The save side** (the coordinator's call, accepted): every PoB file the engine composes leaves out PoB's second copy
-of each roll, the `<ModRange>` elements, on every item. A wrap on `ItemsTabClass:Save` (`pob:Classes/ItemsTab.lua#ItemsTabClass:Save`[:1349])
+of each roll, the `<ModRange>` elements, on every item. A wrap on `ItemsTabClass:Save` (`pob:Classes/ItemsTab.lua#ItemsTabClass:Save`[:1352])
 calls PoB's method and drops them from the node it built, so every composed write carries none: the compile's files,
 `lua_save_build`, `export_build`, the session's snapshots and the tree-state reads, all through
 `BuildOps.export_build_xml` (`pob-api/API/BuildOps.lua`:441–458) [D §3]. The item's text carries each roll already: PoB
-prefixes `{range:<r>}`, rounded to three places (six since PoB 0.24), to every line showing a `(min-max)` (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:1941-1943]),
-and an unpatched load reads it when no `<ModRange>` overrides it (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1251-1267]). So desktop PoB,
+prefixes `{range:<r>}`, rounded to three places (six since PoB 0.24), to every line showing a `(min-max)` (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:2069-2071]),
+and an unpatched load reads it when no `<ModRange>` overrides it (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1254-1270]). So desktop PoB,
 unpatched, reads our files right on their first open, to that rounding.
 
 **Three writes compose no file.** `import_build {save_as}` writes the decoded code as it came
@@ -465,25 +465,25 @@ sceptre that grants a skill the build uses to quality 20, unpriced, and the guid
 Etchers. They never give a granted skill quality another way.
 
 **The bridge patch** (PoB's bug: a granted skill's group is made with quality 0 and never given one,
-`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:1950-1955], `pob:Classes/Item.lua#"self.grantedSkills ="`[:2845-2856]): a wrap on `SkillsTabClass:ProcessSocketGroup`
-(`pob:Classes/SkillsTab.lua#SkillsTabClass:ProcessSocketGroup`[:1297]), which PoB's calculation setup calls on every granted group right after making or
-updating it (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:1971-1974]), so it reaches every calculation, the first included, by every path. For a group
+`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2007-2012], `pob:Classes/Item.lua#"self.grantedSkills ="`[:2984-2995]): a wrap on `SkillsTabClass:ProcessSocketGroup`
+(`pob:Classes/SkillsTab.lua#SkillsTabClass:ProcessSocketGroup`[:1318]), which PoB's calculation setup calls on every granted group right after making or
+updating it (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:2028-2031]), so it reaches every calculation, the first included, by every path. For a group
 with a `sourceItem` whose base type is `Wand`, `Staff` (not `Warstaff`) or `Sceptre`, it sets the gem's quality to the
 item's, the only base quality the game gives it: an import's 0 never hides the item's, and a value a file saved on the
 group doesn't stand. Every other granted group keeps PoB's value [D §4]. Fingerprints: `ProcessSocketGroup`, and the
-granted-group block of `calcs.initEnv` as a line range (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1866-1907]; the function runs to the file's
-last line, `pob:Modules/CalcSetup.lua#calcs.initEnv`[:842-2454]).
+granted-group block of `calcs.initEnv` as a line range (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1923-1964]; the function runs to the file's
+last line, `pob:Modules/CalcSetup.lua#calcs.initEnv`[:857-2469]).
 
 **An import's 0.** PoB's importer starts every gem at quality 0 and sets it only from a `Quality` property
-(`pob:Classes/ImportTab.lua#"local gemInstance = { level = 20, quality = 0"`[:1173], `pob:Classes/ImportTab.lua#"elseif escapeGGGString(property.name) == "Quality" then"`[:1236-1237]). Every plain copy of a granted skill in both real cases reads 0
+(`pob:Classes/ImportTab.lua#"local gemInstance = { level = 20, quality = 0"`[:1172], `pob:Classes/ImportTab.lua#"elseif escapeGGGString(property.name) == "Quality" then"`[:1235-1236]). Every plain copy of a granted skill in both real cases reads 0
 (ResurrectForbidden's Purity of Ice beside its quality 10 Shrine Sceptre, CullTheConquerer's Sigil of Power beside its
 quality 18 staff), so the patch gives both their item's quality, and `pob-gaps.md`'s PG-114 gains both. The reader
 writes a kept copy's gem at quality 0 and names a file's other value in `read.json`; the measure calls it out (§13,
 §15).
 
 **PG-115, recorded, not patched** (found reading the code for the user's facts): PoB applies skill level and quality
-modifiers (`GemProperty`) to an active skill only when it has a gem (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2310-2315]);
-a granted skill has one only when a gem exists for it (`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = nil"`[:1958], `pob:Classes/SkillsTab.lua#"local gemId = data.gemForSkill[grantedEffect]"`[:1323-1326], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1305-1309]). So
+modifiers (`GemProperty`) to an active skill only when it has a gem (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2367-2372]);
+a granted skill has one only when a gem exists for it (`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = nil"`[:2015], `pob:Classes/SkillsTab.lua#"local gemId = data.gemForSkill[grantedEffect]"`[:1344-1347], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1326-1330]). So
 an item-only granted skill (a wand's, a staff's or a unique's skill with no gem) misses "+# to Level of all Spell
 Skills" and its kind, which the game applies. WU-154's engine test checks it on a fixture wand; `pob-gaps.md` records
 PG-115 only if it holds, with the workaround "count the level by hand", and the upgrade script's report names it. A
@@ -491,7 +491,7 @@ patch, or an upstream issue, is a later amendment's (§29).
 
 **Its tests.** A fixture with a quality 20 Shrine Sceptre (its base and its Purity named, the resistance under its cap
 at quality 20): its Purity measures at quality 20 and its resistance 8 points higher than at 0
-(`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16246], +0.4% per 1% quality; PG-114), also with the granted group saved at quality 0, an
+(`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16766], +0.4% per 1% quality; PG-114), also with the granted group saved at quality 0, an
 import's shape, and at quality 5 (the item's 20 wins); a quality 20 wand's granted skill measures at quality 20; a
 quarterstaff's quality reaches no skill; a schema 11 plan giving quality 5 to a gem its stage's sceptre grants is
 refused, and one giving it to a tree-granted gem too. The retirement test reverts the wrap and expects quality 0.
@@ -643,7 +643,7 @@ to 79 with trade and poe.ninja off). The name is a proceed-on (§30). Contract C
 **Engine-free parsing, not a load** (the drafter's call, which the handoff left to it; [A], question 1). The reader
 extends read-back's parser, `parsePobXml` (`src/services/readBack.ts`:110–188), and reads the file as written: every
 item, including one on a base the pin lacks, which a load drops without a word (PG-110,
-`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if item.base then"`[:1275-1282]); every gem of a granted group, which a load drops (D-398); each roll from the item's
+`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if item.base then"`[:1278-1285]); every gem of a granted group, which a load drops (D-398); each roll from the item's
 text, never PoB's misnumbered `<ModRange>` copy (PG-109), but an item with no `{range:` tag reads its `<ModRange>`, as
 the load side does (§7). The parser gains what it reads none of (`readBack.ts`:27–79): the `<Build>`'s class,
 ascendancy, level and `mainSocketGroup`; the active sets; `<Import>`; each `<Spec>`'s `treeVersion` and weapon-set node
@@ -651,7 +651,7 @@ tags; a group's `source`, `slot`, `mainActiveSkill` and `groupCount`; a gem's `c
 `<ModRange>`; `useSecondWeaponSet`, true only for `"true"`, as PoB reads it (`pob:Classes/ItemsTab.lua#itemSet.useSecondWeaponSet`[:1295];
 CullTheConquerer's file writes `"nil"`). It holds no engine lock. Node names come from the tree service, as read-back's
 do (`src/handlers/planHandlers.ts`:298–328); base names from the pin's `Data/Bases/*.lua` as text [C §2], matched as PoB
-matches them (`pob:Classes/Item.lua#"if not self.base and"`[:1032-1069]): exact, then for a normal or magic item the longest base name its name holds
+matches them (`pob:Classes/Item.lua#"if not self.base and"`[:1069-1106]): exact, then for a normal or magic item the longest base name its name holds
 (a magic flask's name carries its affixes), then Two-Toned Boots, then a `Superior ` strip. **Rejected:** a load through
 the engine, which loses the first two, moves the third unless patched (§7), replaces the loaded build and gives back
 only what PoB keeps.
@@ -710,7 +710,7 @@ variant fields; a character below the endgame isn't placed (choice A).
   (D-382, `pob-api/API/Compile.lua`:1782–1798). A plain group whose first active gem a stage's item or passive grants is
   a copy. Per granted skill the plan keeps the copy with the most enabled supports (the first on a tie), its supports
   with it [A §4]; one with no support is dropped when its level equals PoB's group's, and kept, both levels in
-  `read.json`, when it differs (the importer defaults a level to 20, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:1173], `pob:Classes/ImportTab.lua#"if property.name == "Level""`[:1225-1229]). A granted group
+  `read.json`, when it differs (the importer defaults a level to 20, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:1172], `pob:Classes/ImportTab.lua#"if property.name == "Level""`[:1224-1228]). A granted group
   holding supports added in desktop PoB (which the pin's load drops, D-398) becomes the kept copy when no plain copy has
   more. The kept copy takes its granting item's weapon set (2 for a Swap slot, both when both sets' items grant it),
   since an import's plain groups carry no `slot`. `read.json` lists the drops (the rules a proceed-on). PoB applies a
@@ -1062,8 +1062,8 @@ knows, before our pin upgrade, from a digest fetched on the user's side.
   loses them [C §2] (Appendix A.11). A socketable entry: name; `type` (`Rune`, `SoulCore`, …, from the poe2db tag);
   level as PoB's `rank = {n}`; socket-bound; and per slot the PoB slot keys and lines, each with a `statOrder` (an
   in-pin line's number when the stripped text matches, else a fresh one above the pin's largest, so unrelated lines
-  never merge, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local orderKey = mod.type"`[:2151]). PoB reads `"Socketed" .. type .. "Effect"` on every item of the slot type
-  (`pob:Classes/Item.lua#"for runeName, runeMods"`[:1525-1528]), `rank[1]` and `statOrder[1]` (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2272]), so an entry without them breaks
+  never merge, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local orderKey = mod.type"`[:2285]). PoB reads `"Socketed" .. type .. "Effect"` on every item of the slot type
+  (`pob:Classes/Item.lua#"for runeName, runeMods"`[:1570-1573]), `rank[1]` and `statOrder[1]` (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1768-1771], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2282]), so an entry without them breaks
   every such item (PoB's own, `pob:Data/ModRunes.lua#"["Farrul's Rune of Grace""`[:5444-5464]). A unique entry: name, base, level requirement, implicit
   count and lines, explicit lines with PoB's `(a-b)` ranges. Slot labels map to PoB's keys through a committed table,
   `data/league/rune-slots.json`, built from the pinned corpus (the in-pin socketables of `runes-of-aldur.md` against
@@ -1074,8 +1074,8 @@ knows, before our pin upgrade, from a digest fetched on the user's side.
   committed one replacing a user-side one of the same league ("a committed digest wins"). It passes their absolute paths
   in a named child variable set from its deps (the Lua client gets no `stateDir` today, `src/pobLuaBridge.ts`:258–264).
   Bootstrap step 5e (after the patches, §5), in a `pcall`, reads only those files: a socketable into
-  `data.itemMods.Runes[<name>][<slot key>]`, which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1391], `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local rune = data.itemMods.Runes[name]"`[:2184-2199]), and into the
-  items tab's rune list, a file-local PoB builds once (`pob:Classes/ItemsTab.lua#"runeModLines = { { name = "None""`[:2248-2283]), reached through
+  `data.itemMods.Runes[<name>][<slot key>]`, which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1436], `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local rune = data.itemMods.Runes[name]"`[:2318-2333]), and into the
+  items tab's rune list, a file-local PoB builds once (`pob:Classes/ItemsTab.lua#"runeModLines = { { name = "None""`[:2258-2293]), reached through
   `debug.getupvalue` on `GetValidRunesForItem`; failing that, logged, the trade rune list lacks them; a unique as raw
   text into `data.uniques[<type>]` and `main.uniqueDB.list`, built as PoB builds its own (`pob:Modules/Main.lua#"self.uniqueDB = { list"`[:151-192]) [C
   §3]. **Before a load or a compile** the server compares the sidecar set (names and modification times) with the one it
@@ -1675,7 +1675,7 @@ knowledge reads only committed digests (§19).
 
 **At approval** (revision 2, the coordinator, no agent): the user's answers folded (§30); E's facts checked against the
 pin before they were written (the item-quality wrap's base types, `Data/Bases/staff.lua`; PG-115's two gem-data sites,
-`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = nil"`[:1958], `pob:Classes/SkillsTab.lua#"local gemId = data.gemForSkill[grantedEffect]"`[:1323-1326], `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2310-2315], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1305-1309]; D-359's check,
+`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = nil"`[:2015], `pob:Classes/SkillsTab.lua#"local gemId = data.gemForSkill[grantedEffect]"`[:1344-1347], `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2367-2372], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1326-1330]; D-359's check,
 `src/plan/checks/v1.ts`:762).
 
 # Appendix A. Formats

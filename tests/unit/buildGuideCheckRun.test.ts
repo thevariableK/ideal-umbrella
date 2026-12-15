@@ -1541,7 +1541,7 @@ describe("D-334: an R1b failure whose card's damage source isn't a skill is term
 });
 
 describe("D-342: an R1b failure whose card's ascendancy doesn't own the node that grants its skill is terminal, and the card can't be finalized", () => {
-  /** Explosive Concoction's one source at the pin: the Pathfinder node 38004 (`pob:TreeData/0_5/tree.lua#nodes.38004.name`[:90725]); no unique grants it. */
+  /** Explosive Concoction's one source at the pin: the Pathfinder node 38004 (`pob:TreeData/0_5/tree.lua#nodes.38004.name`[:95939]); no unique grants it. */
   const LOCK = 'Explosive Concoction is granted only by Pathfinder\'s node "Explosive Concoction" (38004)';
   /** r1-c-1 as a Warrior Titan card for Explosive Concoction, which only the Pathfinder can use; R1b left it as R1a wrote it. */
   const CONCOCTION_CARD = [

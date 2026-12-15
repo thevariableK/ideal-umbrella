@@ -13,7 +13,7 @@
  * pinned tree data read here as plain JSON, never from the check's own output.
  *
  * A Sorceress tree without 12795, and an ascendancy node cut off from 1583, can't be compiled: PoB prunes
- * nodes that reach no start (`pob:Classes/PassiveSpec.lua#"if not anyStartFound then"`[:1980-1982]), so `check_tree`'s connectivity defect (D-213) refuses
+ * nodes that reach no start (`pob:Classes/PassiveSpec.lua#"if not anyStartFound then"`[:2060-2062]), so `check_tree`'s connectivity defect (D-213) refuses
  * the plan before any stage is built, and V1 never runs. For those two, the test asserts the refusal and runs
  * V1's `checkTreeShape` over the trees `check_tree` computed for the stage (`compile_check`'s `trees`, read
  * through the engine session), which is what `compile_plan` hands V1.

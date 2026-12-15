@@ -10,7 +10,7 @@ import { modListCallLiterals, skillNameTemplates } from '../../src/engine/pobSou
 describe('D-336: modListCallLiterals', () => {
   it('collects the literals of :Sum("BASE", cfg, "Name")-style reads, nested parentheses included', () => {
     const lua = [
-      // `pob:Data/Skills/act_int.lua#strikesPerCharge`[:8673]'s shape.
+      // `pob:Data/Skills/act_int.lua#strikesPerCharge`[:9191]'s shape.
       'local strikesPerCharge = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "AdditionalFlickersPerPowerCharge")',
       'local a = math.ceil(skillModList:Sum("BASE", cfg, "Multiplier:BonestormStage") / output.ProjectileCount)',
       "local b = modDB:Flag(nil, 'SingleQuoted')",
@@ -38,11 +38,11 @@ describe('D-336: modListCallLiterals', () => {
 describe('D-336: skillNameTemplates', () => {
   it('keeps the templates of mod-list reads built from activeGrantedEffect.name, and no others', () => {
     const lua = [
-      // `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:890-893]'s shape.
+      // `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:900-903]'s shape.
       'if skillModList:Sum("BASE", activeSkill.skillCfg, "Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."MaxStages") > 0 then end',
-      // A NewMod built from the name adds a mod; it isn't a read (`pob:Modules/CalcActiveSkill.lua#"skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage""`[:896]).
+      // A NewMod built from the name adds a mod; it isn't a read (`pob:Modules/CalcActiveSkill.lua#"skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage""`[:906]).
       'skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage", "BASE", 1, "Base")',
-      // A read whose name isn't built from the skill's name (`pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar .. "UptimeRatio"] ="`[:3357]'s output field is no read at all).
+      // A read whose name isn't built from the skill's name (`pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar .. "UptimeRatio"] ="`[:3501]'s output field is no read at all).
       'local x = modDB:Sum("BASE", nil, damageType.."Chance")',
       'globalOutput[skillNameVar.."Cooldown"] = 1',
     ].join('\n');

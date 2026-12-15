@@ -7,7 +7,7 @@
  * Mirage" uses Navira's Fracturing, with Barya of Navira, node 32705, and Navira's Fracturing, node 10561, written
  * from the game data), each written into a run folder that `guide_run {new_run}` made. Expectations come from PoB
  * itself: TestOps queries of the compiled build the engine holds, the game data, PoB's own Full DPS (which merges a
- * minion's hits with its group's Count, `pob:Modules/Calcs.lua#"local skillName = calcs.getActiveSkillDisplayName("`[:358-370]) and the saved file.
+ * minion's hits with its group's Count, `pob:Modules/Calcs.lua#"local skillName = calcs.getActiveSkillDisplayName("`[:361-373]) and the saved file.
  *
  * - AC-P68 (D-377, D-378): both plans compile; each record's `measures.dps` equals the main entry's
  *   `MinionTotalDPS` × its Count, above 0, and equals PoB's own Full DPS; the record keeps the resolved selection

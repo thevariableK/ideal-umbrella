@@ -11,7 +11,7 @@
  *
  * The plans are written from the pinned game data on two committed fixtures:
  * - `tests/fixtures/plans/m27-wu137/lich/plan.json` (schema 10, a level-90 Witch, Lich): a stage holding a quality 20
- *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:53-73], written with its
+ *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:58-78], written with its
  *   `Implicits:` line, PG-111), with a plain Purity of Ice copy; and one holding a quality 20 Hardwood Spear, whose base
  *   grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]; from PoB v0.24.0 a default attack of
  *   the spear, `pob:Data/CharacterMeleeSkills.lua#Spear`, which the compile counts among the stage's granted skills, U-10),

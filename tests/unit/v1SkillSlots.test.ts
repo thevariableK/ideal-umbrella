@@ -87,7 +87,7 @@ describe('AC-W82 (WU-103): V1 reports PoB\'s skill-slot warning as `skill-slots`
 
   it('leaves every other PoB line a `pob-warning`', () => {
     const one = stageOne();
-    // PoB's socket-group warning (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gems"`[:2526]), a different line that starts the same way.
+    // PoB's socket-group warning (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gems"`[:2529]), a different line that starts the same way.
     const other = 'You have too many gems in your Boneshatter socket group';
     const v1 = checkV1({ stage: one, predecessor: null, checks: checksFor(one, [other, pobLine(9, 10)]), ref });
     expect(v1.verdict.findings.map((f) => [f.code, f.data?.line])).toEqual([

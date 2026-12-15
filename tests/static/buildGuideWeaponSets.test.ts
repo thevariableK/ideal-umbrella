@@ -10,7 +10,7 @@
  * - `skills/build-guide/references/stages/D1-tree.md` and `skills/build-guide/references/stages/D1-gate.md`: the pool moves, by the line the tool gives them
  *   (`Best swap (weapon set <n>): …`, C-55a), applied like a main swap within the pool's points.
  * - `skills/build-guide/references/stages/W1.md` and both guide templates: what a swap costs in Life when set 2's tree holds less.
- * - `docs/build-guide/pob-gaps.md`: PG-71, PoB's support count across both sets (`pob:Modules/CalcSetup.lua#"-- This needs to be done"`[:2547]).
+ * - `docs/build-guide/pob-gaps.md`: PG-71, PoB's support count across both sets (`pob:Modules/CalcSetup.lua#"-- This needs to be done"`[:2620]).
  *
  * The four uses are read from the amendment and the pool line's form from the M-22 handoff's fixed formats, so the
  * text is held to the spec, and the handler is checked to print that line, so the skill text names what the tool

@@ -1,10 +1,10 @@
 # League digest: Conquerors of Wraeclast
 
-Conquerors of Wraeclast (1.0) on poe2db.tw, fetched 2026-12-11. League: from 2026-12-11 19:00 UTC until no end announced. In-pin flags: checked against the PoB2 pin v0.24.0 on 2026-12-13.
+Conquerors of Wraeclast (1.0) on poe2db.tw, fetched 2026-12-11. League: from 2026-12-11 19:00 UTC until no end announced. In-pin flags: checked against the PoB2 pin v0.25.0 on 2026-12-14.
 
 What this section adds, from poe2db: the gems, uniques and items its list pages show (https://poe2db.tw/us/Conquerors_of_Wraeclast_gems, https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques, https://poe2db.tw/us/Conquerors_of_Wraeclast_items), with poe2db's text, which is the game's own, and the new ascendancies and passives its block on the homepage names (https://poe2db.tw/us/), as names and URLs only. Currency is left out (19 entries: what poe2db marks as currency). Socketables (runes, soul cores and idols) are in the body; the head names only those judged to change a rule, marked `[rule]` with why (`conquerors-of-wraeclast.rule-changers.json`). `[not in pin]` marks an entry the PoB pin doesn't know: no plan can compile it, so a card that rests on one can't be finalized yet, unless the overlay adds it: `conquerors-of-wraeclast.overlay.json` beside this file lists the socketables and uniques the server measures from poe2db's lines (D-523). Read the head whole; Grep the body by mechanic. Cite an entry by its id: `data | league/conquerors-of-wraeclast.md#<id>`. Written by `skills/game-knowledge/scripts/league-digest.mjs Conquerors_of_Wraeclast`; re-run it rather than editing by hand, and `--reflag Conquerors_of_Wraeclast` after a pin upgrade.
 
-Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 1 of the 211 in the pin.
+Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 5 of the 211 in the pin.
 
 ## Head
 
@@ -206,11 +206,11 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 1 of the 21
 - Sevira's Second Signet (item, QuestItem) [not in pin]
 - Sevira's Third Signet (item, QuestItem) [not in pin]
 - Duelist (ascendancy) [not in pin]
-- Master at Arms (ascendancy) [not in pin]
-- Knight (ascendancy) [not in pin]
+- Master at Arms (ascendancy)
+- Knight (ascendancy)
 - Shadow (ascendancy) [not in pin]
-- Assassin (ascendancy) [not in pin]
-- Infiltrator (ascendancy) [not in pin]
+- Assassin (ascendancy)
+- Infiltrator (ascendancy)
 
 ## Body
 
@@ -2815,14 +2815,14 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 1 of the 21
 ### Master at Arms
 - Id: master-at-arms
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Master_at_Arms
 - Fetched: 2026-12-11
 
 ### Knight
 - Id: knight
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Knight
 - Fetched: 2026-12-11
 
@@ -2836,13 +2836,13 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 1 of the 21
 ### Assassin
 - Id: assassin
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Assassin
 - Fetched: 2026-12-11
 
 ### Infiltrator
 - Id: infiltrator
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Infiltrator
 - Fetched: 2026-12-11

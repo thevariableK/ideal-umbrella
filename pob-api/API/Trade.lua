@@ -174,7 +174,7 @@ local function selectableStats()
   return selectableCache
 end
 
--- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1318-1335]), minus what can't be searched by:
+-- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1321-1338]), minus what can't be searched by:
 -- [{stat, weight}] or nil when there are none.
 local function savedWeights()
   local tq = build.itemsTab.tradeQuery

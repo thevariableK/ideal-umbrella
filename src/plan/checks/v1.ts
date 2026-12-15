@@ -8,7 +8,7 @@
  *
  * | Code | Finding when |
  * |---|---|
- * | `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, `pob:Modules/Build.lua#"local normalPassives = PointsUsed"`[:1053]) exceeds (level − 1) + the quests' passive points up to `progress` + `ExtraPoints`; at the last progress key the Martyr point is allowed, with a note |
+ * | `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, `pob:Modules/Build.lua#"local normalPassives = PointsUsed"`[:1060]) exceeds (level − 1) + the quests' passive points up to `progress` + `ExtraPoints`; at the last progress key the Martyr point is allowed, with a note |
  * | `weapon-set-points` | `ws1` or `ws2` exceeds the quests' weapon-set points up to `progress` + `PassivePointsToWeaponSetPoints` |
  * | `ascendancy-points` | `AscUsed` exceeds the points of the trials available at `progress`; on a variant stage also `AscUsed` > `ascendancyPoints`, or `ascendancyPoints` > those points (D-193) |
  * | `gem-availability` | a skill gem's tier or level exceeds the highest uncut skill-gem level available at `progress`, or a support gem's tier the highest uncut support level; a Spirit gem (at one of C1's Spirit tiers) gets a note (A-31) |
@@ -57,23 +57,23 @@ import type { PlanReferenceData, ResolvedFact } from '../referenceData.js';
 import { isTemporaryStage, PLAN_VARIANTS, RESPEC_UNTIL, type PlanVariant, type Stage } from '../schema.js';
 import { C1, FactReader, type Trial } from './facts.js';
 
-/** PoB's informational warning (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1075-1079]): unspent weapon set 2 points are no defect. */
+/** PoB's informational warning (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1080-1084]): unspent weapon set 2 points are no defect. */
 export const INFORMATIONAL_WARNING = /^You have \d+ Weapon set 2 passives available$/;
 
 /**
- * PoB's cap on regular points (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1031], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1054]): 99 + every quest's points + ExtraPoints. It doesn't
+ * PoB's cap on regular points (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1038], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1061]): 99 + every quest's points + ExtraPoints. It doesn't
  * know the Martyr point, so a stage that spends it (A-29, a note) also gets this line, which is then no
  * defect: it is filtered with the informational line.
  */
 export const TOO_MANY_PASSIVES_WARNING = /^You have too many passive points allocated$/;
 
-/** PoB's Spirit warning (`pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:157]): unreserved Spirit below 0. */
+/** PoB's Spirit warning (`pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:153]): unreserved Spirit below 0. */
 export const SPIRIT_WARNING = 'Your unreserved Spirit is negative';
 
 /**
- * D-428: PoB's warning past its skill slots (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2536]). `pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount""`[:3707-3712] compares the enabled
- * groups that no item or passive grants (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1805-1843]) with `SkillSlots`: 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:1018]) plus
- * one per "Grants 1 additional Skill Slot" (`pob:Data/ModCache.lua#"c["Grants 1 additional"`[:7895]), the Unset Ring's implicit (`pob:Data/Bases/ring.lua#"implicit = "Grants 1"`[:85]).
+ * D-428: PoB's warning past its skill slots (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2539]). `pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount""`[:3771-3776] compares the enabled
+ * groups that no item or passive grants (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1881-1919]) with `SkillSlots`: 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:1034]) plus
+ * one per "Grants 1 additional Skill Slot" (`pob:Data/ModCache.lua#"c["Grants 1 additional"`[:7883]), the Unset Ring's implicit (`pob:Data/Bases/ring.lua#"implicit = "Grants 1"`[:97]).
  * Captures PoB's allowed count and the stage's.
  */
 export const SKILL_SLOTS_WARNING =
@@ -527,7 +527,7 @@ function checkWarnings(checks: StageChecks, martyrSpent: boolean, findings: Find
  * D-426: V1's Spirit check on weapon set 2. PoB's warning lines come from the stage's own measure, on the set it is
  * measured with (set 1 unless `items.useSecondWeaponSet`); set 2's Spirit can differ (a sceptre, passives tagged to a
  * set). So on a stage measured on set 1 with a set-2 measure, PoB's own rule (`SpiritUnreserved` below 0,
- * `pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:157]) is applied to that measure, and a negative one is a `pob-warning` finding naming
+ * `pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:153]) is applied to that measure, and a negative one is a `pob-warning` finding naming
  * the set, its line kept with PoB's.
  */
 export function checkSetTwoSpirit(
@@ -1493,7 +1493,7 @@ export function socketFactOf(item: Pick<StageItem, 'baseName' | 'baseType' | 'ha
  * `Corrupted` unique (`sockets.corruption-extra`; §11 counts it for a unique only: a rare is never corrupted, the user's
  * rule, so a corrupted rare's extra socket is a finding). The Exceptional +1 is never counted: a designed rare is written
  * without it on the standard rungs (the user's default). More sockets than that, a `Rune:` line beyond the sockets, or a rune on an
- * item with no `Sockets:` line (which the compile drops, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"for i = 1, self.itemSocketCount"`[:2181]) is a finding naming the item, the count
+ * item with no `Sockets:` line (which the compile drops, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"for i = 1, self.itemSocketCount"`[:2315]) is a finding naming the item, the count
  * and the limit. An item the table doesn't count (a jewel, flask or charm) is skipped, and (D-519) an owned item.
  * `data.path` is the item's text.
  */

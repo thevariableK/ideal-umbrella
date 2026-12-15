@@ -194,7 +194,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const differ = Object.keys({ ...plain.stages['1'].outputs, ...counted.stages['1'].outputs }).filter(
       (k) => plain.stages['1'].outputs[k] !== counted.stages['1'].outputs[k],
     );
-    // PoB multiplies the named group's hits by its groupCount in Full DPS (`pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:178]), and only there.
+    // PoB multiplies the named group's hits by its groupCount in Full DPS (`pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:179]), and only there.
     expect(differ.every((k) => /^Full/.test(k))).toBe(true);
     expect(counted.stages['1'].outputs.FullDPS).toBeGreaterThan(plain.stages['1'].outputs.FullDPS);
   });
@@ -202,7 +202,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
   it('AC-P53: a damage over time that stacks is × the count (PoB\'s DotCanStack, given to Essence Drain by a test-only skill mod)', async () => {
     // No skill's DoT stacks at the pin, so for this compile Essence Drain's "Damage over Time" stat set (the one with
     // a duration, which a stacking DoT is multiplied by) carries a DotCanStack FLAG mod. It reaches the skill's mod
-    // list (`pob:Modules/CalcActiveSkill.lua#"for _, set in ipairs(statSet"`[:124-126]); CalcOffence then sets the flag (`pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6129-6130])
+    // list (`pob:Modules/CalcActiveSkill.lua#"for _, set in ipairs(statSet"`[:124-126]); CalcOffence then sets the flag (`pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6490-6491])
     // and computes the DoT as stacking.
     const STACKING = { skill: 'EssenceDrainPlayer', label: 'Damage over Time', flag: 'DotCanStack' };
     expect(await query<number>('data', 'stat_set_flag', { ...STACKING, action: 'add' })).toBe(1);

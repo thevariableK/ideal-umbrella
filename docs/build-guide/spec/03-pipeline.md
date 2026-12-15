@@ -826,7 +826,7 @@ stages" are the plan's stages with a `variant`.
     and the record's `ChaosResist` with `%`.
   - **The reference hits** (D-254, D-256). The stage's scenario holds a waystone-scaled hit for each of
     `enemyPhysicalDamage`, `enemyFireDamage`, `enemyColdDamage`, `enemyLightningDamage` and
-    `enemyChaosDamage` (C-32; pin `pob:Modules/ConfigOptions.lua#"{ var = "enemyPhysicalDamage""`[:2285-2293]). Each is derived by the ledger
+    `enemyChaosDamage` (C-32; pin `pob:Modules/ConfigOptions.lua#"{ var = "enemyPhysicalDamage""`[:2314-2322]). Each is derived by the ledger
     entry `hit_<stage id>_<type>`: the damage at the variant's area level
     (`enemies/map-monsters.json#damage.by-level[<area level>]`) × (1 + the top of
     `mods.increased-monster-damage` / 100), and × the top of `mods.extra-damage-as-element` / 100 for an
@@ -2247,7 +2247,7 @@ and its file is shown to the user with item 1's approval.
     AC-W1's "lists every shared reference" rule until `SKILL.md` lists it; the exemption expires once
     WU-57's `references/stages/R1a-assemble.md` exists (its review made it fail closed).
   - **Its review** checked all 60 entries against their sources (three fixed; "Dazed" restored with a
-    `[crossbow]` citation, `pob:Modules/ConfigOptions.lua#"{ var = "conditionEnemyDazed""`[:1702]) and tightened AC-W27…AC-W29's assertions to the named
+    `[crossbow]` citation, `pob:Modules/ConfigOptions.lua#"{ var = "conditionEnemyDazed""`[:1731]) and tightened AC-W27…AC-W29's assertions to the named
     elements. Its fold item is D-338: R1b's checklist writes probes and the card's results that R1b's header
     and the checker don't admit yet.
   - **Against D-335:** the merged template still carries poe.ninja player evidence (§7.5); WU-57 restates
@@ -2353,7 +2353,7 @@ and its file is shown to the user with item 1's approval.
   - **The brief** (the user, 2026-10-11): the skill Explosive Concoction, with any ascendancy. At the pin it
     is an ascendancy skill. Its gem, `SkillGemAscendancyExplosiveConcoction`, is `fromTree`, and only the
     Pathfinder node "Explosive Concoction" grants it (node 38004, an option of the multiple-choice notable
-    "Brew Concoction", 57141; `pob:TreeData/0_5/tree.lua#nodes.38004.name`[:90725]). So a correct brainstorm narrows to the
+    "Brew Concoction", 57141; `pob:TreeData/0_5/tree.lua#nodes.38004.name`[:95939]). So a correct brainstorm narrows to the
     Ranger's Pathfinder and says why.
   - **The procedure:**
     1. **Setup**, as WU-47's steps 1 to 3:
