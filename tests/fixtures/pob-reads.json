@@ -196,6 +196,13 @@
       "from": 0,
       "to": 80,
       "why": "D-534: TestOps tree op, a new test-only module: the tests' reads of the passive tree and node power pools, moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Tree.lua",
+      "count": "globals",
+      "from": 80,
+      "to": 81,
+      "why": "U-3 (T-02, v0.25.0): the notable and regular_nodes_from queries read the tree a test names, else the loaded build's spec's (build.spec.treeVersion), no longer the pin's latest"
     }
   ]
 }

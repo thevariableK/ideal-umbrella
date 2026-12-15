@@ -174,13 +174,15 @@ engineDescribe("WU-128: Split Personality's start (amendment 13 §4, D-463; AC-P
     const titanPlan = read(TWO_STAGE);
     Object.assign(titanPlan, { schemaVersion: 9, stages: [titanStage('own', splitPersonality(WARRIOR_VARIANT))], ledger: [] });
     titan = (await compiled('split-personality-titan', titanPlan)).record;
-    // compile_check's trees for the stage with each variant, read through the engine session (it changes nothing).
+    // compile_check's trees for the stage with each variant on the plan's tree (D-531), read through the engine session
+    // (it changes nothing).
     const plan = mercPlan(9, [sp]);
     const sorc = stageWith('sorc', [...MERC_PATH], splitPersonality(SORCERESS_VARIANT));
     const { value } = await f.session.run({ tool: 'test:split-personality', kind: 'read' }, (ctx) =>
       ctx.client.compileCheck({
         className: plan.roll.className,
         ascendancy: plan.roll.ascendancy,
+        treeVersion: plan.versions.treeVersion,
         stages: [checkStageOf(sp as Stage), checkStageOf(sorc as Stage)],
       }),
     );

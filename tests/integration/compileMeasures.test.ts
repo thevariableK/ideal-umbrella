@@ -171,7 +171,7 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
     expect(anointed).toHaveLength(1);
     expect(anointed[0]).toMatch(/Crimson Amulet/);
     expect(anointed[0]).toMatch(new RegExp(`^\\{enchant\\}Allocates ${NOTABLE}$`, 'm'));
-    const node = (await query<{ id: number }>('tree', 'notable', { key: NOTABLE.toLowerCase() })).id;
+    const node = (await query<{ id: number }>('tree', 'notable', { key: NOTABLE.toLowerCase(), treeVersion: ladderPlan().versions.treeVersion })).id;
     expect(record.stages.b.anoint?.node).toBe(node);
     // No path and no point: the compile held PoB's allocation to the plan's tree (D-213), which doesn't list it.
     expect(ladderPlan().stages.find((s: Json) => s.id === 'b').tree.nodes).not.toContain(node);
@@ -182,7 +182,7 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
   }, ENGINE_TIMEOUT);
 
   it("AC-P61 (D-358): the record gives the notable's recipe of three emotions, as the tree holds it, with PoB's item names", async () => {
-    const recipe = (await query<{ recipe: string[] }>('tree', 'notable', { key: NOTABLE.toLowerCase() })).recipe;
+    const recipe = (await query<{ recipe: string[] }>('tree', 'notable', { key: NOTABLE.toLowerCase(), treeVersion: ladderPlan().versions.treeVersion })).recipe;
     expect(recipe).toHaveLength(3);
     const a = record.stages.b.anoint!;
     expect(a.notable).toBe(NOTABLE);

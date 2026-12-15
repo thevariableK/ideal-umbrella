@@ -862,10 +862,17 @@ Q.alloc_modes = function(args)
   return out
 end
 
--- notable {key} -> {id, recipe}: the latest tree's notable whose lowercased name is `key` (notableMap): its node id
--- and its recipe of emotions
+-- The tree a query reads: `treeVersion` when given, else the loaded build's spec's, else the pin's latest (tests name
+-- their tree: a fixture's tree is not the pin's latest after an upgrade adds one).
+local function query_tree(args)
+  local version = args.treeVersion or (build and build.spec and build.spec.treeVersion) or latestTreeVersion
+  return main:LoadTree(version) or error('tree version ' .. tostring(version) .. ' is not served', 0)
+end
+
+-- notable {key, treeVersion?} -> {id, recipe}: the notable whose lowercased name is `key` (notableMap) on the query's
+-- tree (query_tree): its node id and its recipe of emotions
 Q.notable = function(args)
-  local node = main:LoadTree(latestTreeVersion).notableMap[args.key]
+  local node = query_tree(args).notableMap[args.key]
   return { id = node.id, recipe = node.recipe }
 end
 
@@ -875,12 +882,12 @@ Q.count_alloc_nodes = function(args)
   return { build.spec:CountAllocNodes() }
 end
 
--- regular_nodes_from {className, from, count} -> {nodes, attributes}: `count` connected regular nodes of the latest
--- tree, breadth first from node `from` off the class's start (lower link ids first; the start's other exits,
--- ascendancy nodes, starts, masteries, choice options, sockets, jewel-socket holders and nodes an unlock constraint
--- locks left out), and which of them are attribute nodes
+-- regular_nodes_from {className, from, count, treeVersion?} -> {nodes, attributes}: `count` connected regular nodes of
+-- the query's tree (query_tree), breadth first from node `from` off the class's start (lower link ids first; the
+-- start's other exits, ascendancy nodes, starts, masteries, choice options, sockets, jewel-socket holders and nodes an
+-- unlock constraint locks left out), and which of them are attribute nodes
 Q.regular_nodes_from = function(args)
-  local tree = main:LoadTree(latestTreeVersion)
+  local tree = query_tree(args)
   local nodes, start = tree.nodes, nil
   for _, c in pairs(tree.classes) do if c.name == args.className then start = c.startNodeId end end
   local seen = { [start] = true }

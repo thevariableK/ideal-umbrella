@@ -106,10 +106,15 @@ engineDescribe('WU-66: V1 tree-shape on run A\'s trees (D-360, AC-P65)', () => {
     return { isError: false, text: out.text, record };
   }
 
-  /** `compile_check`'s trees for one stage, through the engine session (it changes nothing). */
+  /** `compile_check`'s trees for one stage on the plan's tree (D-531), through the engine session (it changes nothing). */
   async function treesOf(plan: Json, stage: Json): Promise<StageTrees> {
     const { value } = await f.session.run({ tool: 'test:tree-shape', kind: 'read' }, (ctx) =>
-      ctx.client.compileCheck({ className: plan.roll.className, ascendancy: plan.roll.ascendancy, stages: [checkStageOf(stage as Stage)] }),
+      ctx.client.compileCheck({
+        className: plan.roll.className,
+        ascendancy: plan.roll.ascendancy,
+        treeVersion: plan.versions.treeVersion,
+        stages: [checkStageOf(stage as Stage)],
+      }),
     );
     expect(value.trees).toHaveLength(1);
     return value.trees[0];

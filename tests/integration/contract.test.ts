@@ -113,6 +113,8 @@ const TWO_STAGE = (() => {
   if (!v.ok) throw new Error(`the two-stage fixture is invalid: ${JSON.stringify(v.errors)}`);
   return v.plan;
 })();
+/** D-531: the two-stage fixture's tree (0_5), which its stages' nodes are on; the pin's latest is another (v0.25.0's 1_0). */
+const TREE = TWO_STAGE.versions.treeVersion;
 
 /** `compile_stage`'s params for the fixture's stage 1, built as the compiler builds them. */
 function stageOneParams(): Json {
@@ -124,7 +126,7 @@ function stageOneParams(): Json {
 
 /** A new Warrior/Titan build with the fixture's stage 1 compiled into it; returns the stage's reply. */
 async function compiledStageOne(call: Call): Promise<Json> {
-  await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy });
+  await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy, treeVersion: TREE });
   return (await call('compile_stage', stageOneParams())).result;
 }
 
@@ -241,12 +243,12 @@ const CASES: Record<ActionName, Case> = {
   manage_sets: { params: { setType: 'skill', action: 'create', title: 'Contract {2}' } },
   // C-41 (WU-41): the preflight of the fixture's stage 1 on the golden build (it changes nothing).
   compile_check: {
-    params: { className: 'Warrior', ascendancy: 'Titan', stages: [checkStageOf(TWO_STAGE.stages[0]) as unknown as Json] },
+    params: { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [checkStageOf(TWO_STAGE.stages[0]) as unknown as Json] },
   },
   // C-41 (WU-41): the fixture's stage 1 on a new Warrior/Titan build (the golden build is another class).
   compile_stage: {
     setup: async (call) => {
-      await call('new_build', { className: 'Warrior', ascendancy: 'Titan' });
+      await call('new_build', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE });
       return stageOneParams();
     },
   },
@@ -667,14 +669,14 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const stage = checkStageOf(TWO_STAGE.stages[0]) as unknown as Json;
       const checked = await engine.request(
         'compile_check',
-        { className: 'Warrior', ascendancy: 'Titan', stages: [{ ...stage, groups: [{ gems: [{ name: 'Not A Gem At All' }] }] }] },
+        { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [{ ...stage, groups: [{ gems: [{ name: 'Not A Gem At All' }] }] }] },
         { timeoutMs: 120_000 },
       );
       expect(checked.ok).toBe(true);
       expect(replySchemas.compile_check!.safeParse(checked).success).toBe(true);
       expect(checked.result.defects.join('\n')).toMatch(/^stage 1: skills\.groups\[0\]\.gems\[0\]: unknown gem "Not A Gem At All"/m);
 
-      await call('new_build', { className: 'Warrior', ascendancy: 'Titan' });
+      await call('new_build', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE });
       const failed = await engine.request('compile_stage', { ...stageOneParams(), main: { group: 9, activeSkill: 1 } }, { timeoutMs: 120_000 });
       expect(failed.ok).toBe(false);
       expect(String(failed.error)).toMatch(/^stage 1: /);
@@ -704,7 +706,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(String(bad.error)).toContain('groupCount');
 
       const stage = { ...(checkStageOf(TWO_STAGE.stages[0]) as unknown as Json), customMods: ['+10 to maximum Life', 'not a modifier line at all'] };
-      const checked = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', stages: [stage] }, { timeoutMs: 120_000 });
+      const checked = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [stage] }, { timeoutMs: 120_000 });
       expect(replySchemas.compile_check!.safeParse(checked).success).toBe(true);
       expect(checked.result.defects).toEqual([
         'stage 1: config.customMods[1]: PoB can not parse "not a modifier line at all" whole as a modifier, so its customMods option would skip it and add nothing',
@@ -721,7 +723,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const stage = { ...base, items: [...(base.items as Json[]), { slot: 'Amulet', text: 'Rarity: Normal\nCrimson Amulet' }], anoint: 'unbending' };
       const checked = await engine.request(
         'compile_check',
-        { className: 'Warrior', ascendancy: 'Titan', stages: [stage], describeGems: ['Contagion', 'Rolling Slam'] },
+        { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [stage], describeGems: ['Contagion', 'Rolling Slam'] },
         { timeoutMs: 120_000 },
       );
       const parsed = replySchemas.compile_check!.safeParse(checked);
@@ -735,11 +737,11 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(checked.result.gemTexts.Contagion).toMatch(/If the enemy dies while affected by Contagion, it spreads itself/);
       expect(typeof checked.result.gemTexts['Rolling Slam']).toBe('string');
       // Without an anoint or gems asked for, both are empty lists.
-      const plain = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', stages: [base] }, { timeoutMs: 120_000 });
+      const plain = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [base] }, { timeoutMs: 120_000 });
       expect(replySchemas.compile_check!.safeParse(plain).success).toBe(true);
       expect([plain.result.anoints, plain.result.gemTexts]).toEqual([[], []]);
 
-      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy });
+      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy, treeVersion: TREE });
       const params = stageOneParams();
       const built = await engine.request(
         'compile_stage',
@@ -763,7 +765,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const at = 'stages[0].skills.boss.entries[0]';
       const checked = await engine.request(
         'compile_check',
-        { className: 'Warrior', ascendancy: 'Titan', stages: [{ ...base, bossEntries: [{ at, group: 1, activeSkill: 3, statSet: 1 }] }] },
+        { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [{ ...base, bossEntries: [{ at, group: 1, activeSkill: 3, statSet: 1 }] }] },
         { timeoutMs: 120_000 },
       );
       const parsed = replySchemas.compile_check!.safeParse(checked);
@@ -779,7 +781,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
         { value: 35, itemLevel: 82 },
       ]);
 
-      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy });
+      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy, treeVersion: TREE });
       const params = stageOneParams();
       const built = await engine.request(
         'compile_stage',
@@ -800,7 +802,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       // The fixture's boots: magic Hale Rough Greaves, +12 life and no movement speed.
       expect(r.checks.items.find((i: Json) => i.slot === 'Boots')).toMatchObject({ rarity: 'MAGIC', movementSpeed: 0 });
       // Without boss, there is none.
-      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy });
+      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy, treeVersion: TREE });
       const plain = await engine.request('compile_stage', params, { timeoutMs: 120_000 });
       expect(plain.result.boss).toBeUndefined();
     },
@@ -812,7 +814,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
     async () => {
       await call('load_build_xml', { xml: GOLDEN, name: 'Grenadator' });
       const stage = checkStageOf(TWO_STAGE.stages[0]) as unknown as Json;
-      const checked = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', stages: [stage] }, { timeoutMs: 120_000 });
+      const checked = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [stage] }, { timeoutMs: 120_000 });
       const parsed = replySchemas.compile_check!.safeParse(checked);
       expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
       expect(checked.result.defects).toEqual([]);
@@ -836,7 +838,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(trees.main).toEqual([{ nodes, exits: nodes.filter((n) => start.result.exits.includes(n)) }]);
       expect(trees.main[0].exits).toHaveLength(1);
       expect(trees.ascendancy).toMatchObject({ name: 'Titan', trees: [{ nodes: [trees.ascendancy.start] }] });
-      const none = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', stages: [] }, { timeoutMs: 120_000 });
+      const none = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [] }, { timeoutMs: 120_000 });
       expect(replySchemas.compile_check!.safeParse(none).success).toBe(true);
       expect(none.result.trees).toEqual([]);
     },
@@ -850,16 +852,16 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const { className, ascendancy } = VARASHTA.roll;
       const stage = checkStageOf(VARASHTA.stages[0]) as unknown as Json;
       expect(stage.groups).toEqual([{ gems: [{ name: 'Navira, the Last Mirage', enabled: true }], minionSkill: "Navira's Fracturing" }]);
-      const checked = await engine.request('compile_check', { className, ascendancy, stages: [stage] }, { timeoutMs: 120_000 });
+      const checked = await engine.request('compile_check', { className, ascendancy, treeVersion: VARASHTA.versions.treeVersion, stages: [stage] }, { timeoutMs: 120_000 });
       const parsed = replySchemas.compile_check!.safeParse(checked);
       expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
       expect(checked.result.defects).toEqual([]);
       const unknown = { ...stage, groups: [{ ...(stage.groups as Json[])[0], minionSkill: 'Not A Skill' }] };
-      const bad = await engine.request('compile_check', { className, ascendancy, stages: [unknown] }, { timeoutMs: 120_000 });
+      const bad = await engine.request('compile_check', { className, ascendancy, treeVersion: VARASHTA.versions.treeVersion, stages: [unknown] }, { timeoutMs: 120_000 });
       expect(replySchemas.compile_check!.safeParse(bad).success).toBe(true);
       expect(bad.result.defects).toEqual([expect.stringMatching(/^stage b: skills\.groups\[0\]\.minionSkill "Not A Skill": .* has no skill of that name; its skills: /)]);
 
-      await call('new_build', { className, ascendancy });
+      await call('new_build', { className, ascendancy, treeVersion: VARASHTA.versions.treeVersion });
       const grouped = groupSets(VARASHTA.stages);
       const vs = VARASHTA.stages[0];
       const title = (kind: 'item' | 'skill' | 'config') => grouped[kind].groups[grouped[kind].groupOf.get(vs.id)!].title;
@@ -877,7 +879,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
         { group: 1, kind: 'minionSkill', name: "Navira's Fracturing", nodes: [{ id: 10561, name: "Navira's Fracturing" }], allocated: true },
       ]);
       // Without a minion skill or a granted skill, both lists are empty and still match the schema.
-      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy });
+      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy, treeVersion: TREE });
       const plain = await engine.request('compile_stage', stageOneParams(), { timeoutMs: 120_000 });
       expect(replySchemas.compile_stage!.safeParse(plain).success).toBe(true);
       expect([plain.result.minionSkills, plain.result.checks.grantedSkills]).toEqual([[], []]);
@@ -893,7 +895,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const base = checkStageOf(TWO_STAGE.stages[0]) as unknown as Json;
       const groups = [...(base.groups as Json[]), { gems: [{ name: 'Tame Beast', enabled: true }] }];
       const companion = { species: 'diretusk boar', lines: ['Companions have 30% increased Movement Speed', 'Companions have no such line'], groupsEnabled: [true, true, true] };
-      const checked = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', stages: [{ ...base, groups, companion }] }, { timeoutMs: 120_000 });
+      const checked = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [{ ...base, groups, companion }] }, { timeoutMs: 120_000 });
       const parsed = replySchemas.compile_check!.safeParse(checked);
       expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
       expect(checked.result.defects).toEqual([]);
@@ -901,17 +903,17 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
         { stage: '1', species: 'diretusk boar', id: BOAR, name: 'Diretusk Boar', companionReservation: expect.any(Number), parsed: [true, false] },
       ]);
       // Without a companion the list is empty; a disabled Tame Beast group is a defect.
-      const plain = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', stages: [base] }, { timeoutMs: 120_000 });
+      const plain = await engine.request('compile_check', { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [base] }, { timeoutMs: 120_000 });
       expect(replySchemas.compile_check!.safeParse(plain).success).toBe(true);
       expect(plain.result.companions).toEqual([]);
       const off = await engine.request(
         'compile_check',
-        { className: 'Warrior', ascendancy: 'Titan', stages: [{ ...base, groups, companion: { ...companion, groupsEnabled: [true, true, false] } }] },
+        { className: 'Warrior', ascendancy: 'Titan', treeVersion: TREE, stages: [{ ...base, groups, companion: { ...companion, groupsEnabled: [true, true, false] } }] },
         { timeoutMs: 120_000 },
       );
       expect(off.result.defects).toEqual([expect.stringMatching(/^stage 1: companion: the Tame Beast gem, skills\.groups\[2\]\.gems\[0\], is disabled or in a disabled group/)]);
 
-      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy });
+      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy, treeVersion: TREE });
       const params = stageOneParams();
       const built = await engine.request(
         'compile_stage',
@@ -936,7 +938,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const xml = (await call('export_build_xml')).xml as string;
       expect(xml).toContain(`<BeastCompanion id="${BOAR}"/>`);
       // Without a companion the reply has none.
-      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy });
+      await call('new_build', { className: TWO_STAGE.roll.className, ascendancy: TWO_STAGE.roll.ascendancy, treeVersion: TREE });
       const none = await engine.request('compile_stage', stageOneParams(), { timeoutMs: 120_000 });
       expect(replySchemas.compile_stage!.safeParse(none).success).toBe(true);
       expect(none.result.companion).toBeUndefined();

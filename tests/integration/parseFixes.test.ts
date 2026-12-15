@@ -2,7 +2,7 @@
  * AC-P95 (WU-139, amendment 14 §18, D-492, PG-103; engine, Lua-direct): the bridge's parse fix for Crystalline
  * Phylactery.
  *
- * PoB's tree at the pin gives node 17788 (the Lich's jewel socket, and its Abyssal Lich copy) the line "100% increased
+ * PoB's trees at the pin give node 17788 (the Lich's jewel socket, and on 0_5 its Abyssal Lich copy) the line "100% increased
  * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1808]), so a jewel
  * there counts once. `pob-api/API/ParseFixes.lua`, applied by `bootstrap.lua`, sets the line's parse-cache entry to
  * `SocketedJewelEffect INC 100` and re-processes the node and its switch copies.
@@ -115,10 +115,12 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
   );
 
   it(
-    'the fix re-processes 17788 and each of its switch copies (the Abyssal Lich\'s among them): each reads SocketedJewelEffect INC 100 and no remainder',
+    'the fix re-processes 17788 and each of its switch copies (the Abyssal Lich\'s on 0_5; 1_0 has none): each reads SocketedJewelEffect INC 100 and no remainder',
     async () => {
-      const nodes = await evalLua<Array<{ copy: string; jewelEffect: number; extra: boolean; lineExtra: string | null }>>(`
-        local tree = main.tree[latestTreeVersion]
+      // 0_5 holds the Abyssal Lich's copy of 17788 (`pob:Classes/PassiveTree.lua#"-- if this node isSwitchable"`); the 1_0
+      // tree (v0.25.0) has no switch copy of it, and its own node carries the same line.
+      const read = (version: string) => evalLua<Array<{ copy: string; jewelEffect: number; extra: boolean; lineExtra: string | null }>>(`
+        local tree = main:LoadTree(${JSON.stringify(version)})
         local node = tree.nodes[${PHYLACTERY}]
         local function read(copy, n)
           local lineExtra = false
@@ -133,8 +135,12 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
         table.sort(names)
         for _, name in ipairs(names) do out[#out + 1] = read(name, node.options[name]) end
         return out`);
+      const nodes = await read('0_5');
       expect(nodes.map((n) => n.copy)).toEqual(['base', 'Abyssal Lich']);
       for (const n of nodes) expect(n).toEqual({ copy: n.copy, jewelEffect: 100, extra: false, lineExtra: false });
+      const latest = await read('1_0');
+      expect(latest.map((n) => n.copy)).toEqual(['base']);
+      for (const n of latest) expect(n).toEqual({ copy: n.copy, jewelEffect: 100, extra: false, lineExtra: false });
     },
     ENGINE_TIMEOUT,
   );

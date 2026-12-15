@@ -804,7 +804,12 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     // nodes, masteries, jewel sockets and the start's other exits left out, so the tree leaves its start by one
     // exit, D-360; and the nodes an unlock constraint locks, the Oracle's among them, which compile_plan refuses,
     // D-383).
-    const tree = await query<{ nodes: number[]; attributes: number[] }>('tree', 'regular_nodes_from', { className: 'Warrior', from: 3936, count: 124 });
+    const tree = await query<{ nodes: number[]; attributes: number[] }>('tree', 'regular_nodes_from', {
+      className: 'Warrior',
+      from: 3936,
+      count: 124,
+      treeVersion: fixturePlan().versions.treeVersion,
+    });
     expect(tree.nodes).toHaveLength(124);
     const plan = fixturePlan();
     const s = plan.stages[1];
