@@ -181,6 +181,19 @@ const D507_EDITS: Record<string, [string, string][]> = {
   ],
 };
 
+/**
+ * The PoB v0.25.0 upgrade (2026-12-14): the lines its game facts changed in the moved references, each `[its text now,
+ * its text before]`, put back like D-507's. U-11 (G-6, G-7, G-8): Wither is damage over time taken.
+ */
+const PIN_V0250_EDITS: Record<string, [string, string][]> = {
+  'patterns.md': [
+    [
+      "each a config stand-in for earned state.\n  Wither is increased damage over time taken (since PoB v0.25.0; it was chaos damage taken), so it raises damage over\n  time and ailments, never a hit.",
+      'each a config stand-in for earned state.',
+    ],
+  ],
+};
+
 describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
   const GK = path.join(REPO, 'skills', 'game-knowledge');
   const BG = path.join(REPO, 'skills', 'build-guide');
@@ -194,12 +207,12 @@ describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
     }
   });
 
-  it("the references differ from their a8d735c text only in paths (and in amendment 16's league lines, D-507)", () => {
+  it("the references differ from their a8d735c text only in paths (and in amendment 16's league lines, D-507, and the v0.25.0 upgrade's game facts)", () => {
     for (const [name, sha] of Object.entries(A8D735C_WITHOUT_PATHS)) {
       let text = fs.readFileSync(path.join(GK, 'references', name), 'utf8');
       // WU-174 (D-532) rewrote patterns.md's PoB cites to anchors: put them back.
       if (name === 'patterns.md') text = beforeAnchors('skills/game-knowledge/references/patterns.md', text);
-      for (const [now, before] of D507_EDITS[name] ?? []) {
+      for (const [now, before] of [...(D507_EDITS[name] ?? []), ...(PIN_V0250_EDITS[name] ?? [])]) {
         expect({ name, edited: text.includes(now) }).toEqual({ name, edited: true });
         text = text.replace(now, before);
       }
