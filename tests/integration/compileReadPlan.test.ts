@@ -28,7 +28,7 @@ import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture, type ToolOutcome } from '../helpers/engineSession';
-import { IMPORTER } from '../helpers/planFromBuild';
+import { IMPORTER, readKeep } from '../helpers/planFromBuild';
 import { referenceHits } from '../../src/plan/compiler';
 import { loadReferenceData } from '../../src/plan/referenceData';
 import type { CompileRecord, StageRecord } from '../../src/plan/record';
@@ -143,7 +143,10 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
   const files: Record<string, string> = {};
   const stage = (name: string): StageRecord => Object.values(records[name].stages)[0];
 
-  /** A read plan from the builds folder, with the second call's `answers` if any: the plan.json `plan_from_build` wrote. */
+  /**
+   * A read plan from the builds folder, its tree question answered "keep" (the fixture is on 0_5, older than the pin's
+   * newest), with a further call's `answers` if any: the plan.json `plan_from_build` wrote.
+   */
   async function readPlan(answers?: Json): Promise<Json> {
     n += 1;
     const made = await f.call('guide_run', { new_run: 'compile' });
@@ -151,7 +154,7 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     const abs = /^Created run folder (.+)$/m.exec(made.text)![1];
     const rel = path.relative(f.guides, abs);
     fs.writeFileSync(path.join(abs, 'run-log.json'), `${JSON.stringify({ schemaVersion: 4, skillRevision: 16, piece: 'compile', stages: [] })}\n`);
-    const first = await f.call('plan_from_build', { run_folder: rel, build_name: 'imported-character' });
+    const first = await readKeep((args) => f.call('plan_from_build', args), { run_folder: rel, build_name: 'imported-character' }, (x) => x.text);
     if (first.isError) throw new Error(first.text);
     if (answers !== undefined) {
       const second = await f.call('plan_from_build', { run_folder: rel, ...answers });
@@ -260,9 +263,10 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     });
 
     it('an owned item keeps the quality its text gives: the quality 10 sceptre measures its Purity of Ice at 10; unowned it is raised to 20', () => {
-      expect(files.owned).toMatch(/Shrine Sceptre\n(?:Spirit: \d+\n)?Item Level: 80\nQuality: 10\n/);
+      // Since v0.25.0 PoB saves a Base Type Id: line on an item whose base name it holds more than once (Shrine Sceptre).
+      expect(files.owned).toMatch(/Shrine Sceptre\n(?:Base Type Id: .+\n)?(?:Spirit: \d+\n)?Item Level: 80\nQuality: 10\n/);
       expect(purityQualities(files.owned)).toEqual(['10']);
-      expect(files.unmarked).toMatch(/Shrine Sceptre\n(?:Spirit: \d+\n)?Item Level: 80\nQuality: 20\n/);
+      expect(files.unmarked).toMatch(/Shrine Sceptre\n(?:Base Type Id: .+\n)?(?:Spirit: \d+\n)?Item Level: 80\nQuality: 20\n/);
       expect(purityQualities(files.unmarked)).toEqual(['20']);
     });
 

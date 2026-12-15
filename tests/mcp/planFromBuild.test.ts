@@ -82,12 +82,21 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     const rel = L.run();
     const r = await L.call({ run_folder: rel, build_name: 'imported-character' });
     expect(r.isError).toBeFalsy();
-    expect(textOf(r).split('\n')[0]).toMatch(/^Read imported-character\.xml \(Endgame\) into compile\/2026-12-01-\d+\/plan\.json: stage f, level 90, \d+ items \(\d+ owned\), \d+ groups\.$/);
+    // The fixture is on 0_5, older than the pin's newest (1_0 since v0.25.0): the first call asks the tree question and
+    // writes no plan.json yet.
+    expect(textOf(r).split('\n')[0]).toMatch(/^Read imported-character\.xml \(Endgame\) into compile\/2026-12-01-\d+: no plan\.json yet; the tree question comes first\.$/);
     const files = L.files(rel);
-    expect(Object.keys(files)).toEqual(['plan.json', 'read.json', 'run-log.json', 'source.xml']);
+    expect(Object.keys(files)).toEqual(['read.json', 'run-log.json', 'source.xml']);
     expect(files['source.xml']).toBe(xml);
     const read = L.json(rel, 'read.json');
     expect(read.source).toEqual({ kind: 'builds-folder', name: 'imported-character.xml', sha1: sha1(xml), copy: 'source.xml' });
+    // "keep" reads it on its own tree.
+    const kept = await L.call({ run_folder: rel, tree: 'keep' });
+    expect(kept.isError).toBeFalsy();
+    expect(textOf(kept).split('\n')[0]).toMatch(/^Read imported-character\.xml \(Endgame\) into compile\/2026-12-01-\d+\/plan\.json: stage f, level 90, \d+ items \(\d+ owned\), \d+ groups\.$/);
+    expect(Object.keys(L.files(rel))).toEqual(['plan.json', 'read.json', 'run-log.json', 'source.xml']);
+    expect(L.files(rel)['source.xml']).toBe(xml);
+    expect(L.json(rel, 'plan.json').versions.treeVersion).toBe('0_5');
     expect(L.json(rel, 'plan.json').stages[0].source).toEqual({ kind: 'builds-folder', name: 'imported-character.xml', sha1: sha1(xml), loadout: 'Endgame' });
     expect(buildsListing()).toEqual(buildsBefore);
     expect(L.spawns()).toBe(0);
@@ -101,7 +110,7 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
 
   it("AC-W148: a tree version the pin lacks is refused, naming it; so is a spec with none", async () => {
     const rel = L.run();
-    await refused(rel, { build_name: 'next-tree' }, /version "0_6", which the pin \(trees 0_1, 0_2, 0_3, 0_4, 0_5\) doesn't hold/);
+    await refused(rel, { build_name: 'next-tree' }, /version "0_6", which the pin \(trees 0_1, 0_2, 0_3, 0_4, 0_5, 1_0\) doesn't hold/);
     await refused(rel, { import_code: encodePobCode(withTree('0_6')) }, /version "0_6"/);
     await refused(rel, { build_name: 'no-tree' }, /version "none"/);
   });
@@ -169,7 +178,7 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
 
   it('AC-W148: an answer naming a group, loadout or slot the file lacks is refused', async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     await refused(rel, { main_group: 99 }, /main_group names group 99, which the plan lacks: its groups are 1 to 11/);
     await refused(rel, { buffs_on: [5, 42] }, /buffs_on names group 42/);
     await refused(rel, { buffs_on: [5], buffs_swap: [5] }, /group 5 is in both buffs_on and buffs_swap/);
@@ -179,7 +188,7 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
 
   it('AC-W148: switch_off (departing from A.7) is refused for a group that is not switched, an off group the plan lacks or the group itself, and with no Spirit answer', async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     await refused(rel, { switch_off: { 7: [4] } }, /switch_off names groups, but no group is switched: buffs_on or buffs_swap answers the Spirit question first/);
     const buffs = { buffs_on: [5, 6], buffs_swap: [9] };
     // Groups 2, 7 and 10 are switched; 5 is kept on.
@@ -195,7 +204,7 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     const r = await L.call({ run_folder: rel, import_code: encodePobCode(withTree('0_4')) });
     expect(r.isError).toBeFalsy();
     expect(textOf(r)).toContain('no plan.json yet; the tree question comes first');
-    expect(textOf(r)).toMatch(/- tree: plan none, file "0_4"; the file's tree is version 0_4, older than the pin's newest 0_5/);
+    expect(textOf(r)).toMatch(/- tree: plan none, file "0_4"; the file's tree is version 0_4, older than the pin's newest 1_0/);
     expect(Object.keys(L.files(rel))).toEqual(['read.json', 'run-log.json', 'source.xml']);
     expect(L.json(rel, 'read.json').questions.map((q: { field: string }) => q.field)).toEqual(['loadout', 'tree']);
 
@@ -203,7 +212,7 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     expect(newest.isError).toBeFalsy();
     expect(textOf(newest)).not.toMatch(/- tree:/);
     const plan = L.json(rel, 'plan.json');
-    expect(plan.versions.treeVersion).toBe('0_5');
+    expect(plan.versions.treeVersion).toBe('1_0');
     expect(L.json(rel, 'read.json')).toMatchObject({ treeVersion: '0_4', answers: { tree: 'newest' } });
 
     // D-531 (WU-173): "keep" stays on the file's tree.

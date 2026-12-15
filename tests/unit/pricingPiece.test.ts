@@ -24,6 +24,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { startTestServer, type TestServer } from '../helpers/server';
+import { readKeep } from '../helpers/planFromBuild';
 import { TEST_NOW } from '../helpers/runningDigests';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -292,13 +293,18 @@ describe('AC-W155 (WU-163, D-520, fix round): the gems, the over-200 line and th
 // The importer fixture through the real file reader: choice A at level 50, and the owned rares' specs
 // ---------------------------------------------------------------------------------------------------
 
-/** A pricing run made as the runner makes one: `ideal-umbrella-run-log init`, then plan_from_build's first call on a builds-folder file. */
+/**
+ * A pricing run made as the runner makes one: `ideal-umbrella-run-log init`, then plan_from_build's first call on a
+ * builds-folder file, its tree question (the fixture is on 0_5, older than the pin's newest) answered "keep" (`readKeep`).
+ */
 async function readRun(server: TestServer, guides: string, name: string, n: number): Promise<string> {
   const dir = path.join(guides, 'pricing', `2026-12-01-${n}`);
   fs.mkdirSync(dir, { recursive: true });
   const init = node(RUN_LOG, [dir, 'init', JSON.stringify({ piece: 'pricing', mode: 'offline', testConfig: 'none', noNinja: false, source: { kind: 'builds-folder', name } })]);
   expect(init.code).toBe(0);
-  const r = (await server.client.callTool({ name: 'plan_from_build', arguments: { run_folder: dir, build_name: name } })) as { isError?: boolean; content: Array<{ text: string }> };
+  type Reply = { isError?: boolean; content: Array<{ text: string }> };
+  const call = async (args: Record<string, unknown>) => (await server.client.callTool({ name: 'plan_from_build', arguments: args })) as Reply;
+  const r = await readKeep(call, { run_folder: dir, build_name: name }, (x) => x.content[0]?.text ?? '');
   expect({ isError: r.isError ?? false, head: r.content[0].text.split('\n')[0] }).toEqual({ isError: false, head: expect.stringMatching(/^Read /) });
   return dir;
 }

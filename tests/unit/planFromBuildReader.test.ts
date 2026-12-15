@@ -57,7 +57,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   beforeAll(async () => {
     L = await readerLayout();
     byName = L.run();
-    const r = await L.call({ run_folder: byName, build_name: 'imported-character' });
+    const r = await L.read({ run_folder: byName, build_name: 'imported-character' });
     if (r.isError) throw new Error(textOf(r));
     reply = textOf(r);
     plan = L.json(byName, 'plan.json');
@@ -70,7 +70,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
 
   it('by name and by code it gives the same plan but source', async () => {
     const byCode = L.run();
-    const r = await L.call({ run_folder: byCode, import_code: code });
+    const r = await L.read({ run_folder: byCode, import_code: code });
     expect(r.isError).toBeFalsy();
     const other = L.json(byCode, 'plan.json');
     expect(other.stages[0].source).toEqual({ kind: 'import-code', sha1: sha1(xml), loadout: 'Endgame' });
@@ -263,14 +263,14 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect(s.skills.groups[8].weaponSet).toBe(2);
     for (const n of [4, 5]) expect(s.skills.groups[n].enabled).toBe(true);
     const read2 = L.json(byName, 'read.json');
-    expect(read2.answers).toEqual({ main_group: 4, buffs_on: [5, 6], buffs_swap: [9] });
+    expect(read2.answers).toEqual({ tree: 'keep', main_group: 4, buffs_on: [5, 6], buffs_swap: [9] });
     expect(read2.unconfirmed).toEqual([]);
     expect(read2.questions.map((q: Json) => q.field)).toEqual(['loadout', 'stand_in.Gloves', 'gem']);
   });
 
   it("switch_off: a switched buff's off list as the user confirmed it; a buff list given again without one clears it", async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     const r = await L.call({ run_folder: rel, buffs_on: [5, 6], buffs_swap: [9], switch_off: { 7: [5], 10: [5, 6] } });
     expect(r.isError).toBeFalsy();
     const p = L.json(rel, 'plan.json');
@@ -295,20 +295,20 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   // among them (planFromBuildHandlers.ts's GROUP_ANSWERS).
   it('switch_off: a changed loadout clears it with the other group answers', async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     expect((await L.call({ run_folder: rel, buffs_on: [5, 6], buffs_swap: [9], switch_off: { 7: [5] } })).isError).toBeFalsy();
     expect(L.json(rel, 'read.json').answers.switch_off).toEqual({ 7: [5] });
     expect((await L.call({ run_folder: rel, loadout: 'Leveling' })).isError).toBeFalsy();
     const answers = L.json(rel, 'read.json').answers;
     expect(answers.switch_off).toBeUndefined();
-    expect(answers).toEqual({ loadout: 'Leveling' });
+    expect(answers).toEqual({ tree: 'keep', loadout: 'Leveling' });
     expect(L.json(rel, 'plan.json').stages[0].skills.groups.some((g: Json) => g.switch !== undefined)).toBe(false);
   });
 
   it('a tree jewel on a base the pin lacks: left with a stand_in question, and stood in by its "Jewel <node>" key', async () => {
     const rel = L.run();
     const unknownJewel = xml.replace('Phoenix Wound\nRuby\n', 'Phoenix Wound\nRunemastered Ruby\n');
-    expect((await L.call({ run_folder: rel, import_code: encodePobCode(unknownJewel) })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, import_code: encodePobCode(unknownJewel) })).isError).toBeFalsy();
     const read1 = L.json(rel, 'read.json');
     expect(read1.left.find((l: Json) => l.slot === 'Jewel 54127')).toMatchObject({ reason: "base Runemastered Ruby isn't in the pin (PG-110)" });
     expect(read1.questions.find((q: Json) => q.field === 'stand_in.Jewel 54127')).toMatchObject({ fileValue: 'Runemastered Ruby' });
@@ -331,11 +331,11 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect((await L.call({ run_folder: rel, tree: 'newest' })).isError).toBeFalsy();
     const read1 = L.json(rel, 'read.json');
     expect(read1.left.filter((l: Json) => l.node === 5101 || l.slot === 'Jewel 5101')).toEqual([
-      { node: 5101, name: 'Minion Revive Speed and Energy Shield Recharge', reason: "the pin's tree 0_5 has no node 5101" },
+      { node: 5101, name: 'Minion Revive Speed and Energy Shield Recharge', reason: "the pin's tree 1_0 has no node 5101" },
       {
         slot: 'Jewel 5101',
         text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage',
-        reason: "its socket, node 5101, isn't in the pin's tree 0_5",
+        reason: "its socket, node 5101, isn't in the pin's tree 1_0",
       },
     ]);
     expect(L.json(rel, 'plan.json').stages[0].items.treeJewels).toEqual([]);
@@ -348,7 +348,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
       '<ExportedBuffs name="PartyMemberStats">Life: 2400</ExportedBuffs>',
     );
     expect(exportedOnly).not.toContain('ImportedBuffs');
-    expect((await L.call({ run_folder: rel, import_code: encodePobCode(exportedOnly) })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, import_code: encodePobCode(exportedOnly) })).isError).toBeFalsy();
     expect(L.json(rel, 'read.json').partyFilled).toBe(false);
   });
 
@@ -366,7 +366,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
 
   it('loadout: the second loadout read by its title, its plan numbered afresh', async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     const r = await L.call({ run_folder: rel, loadout: 'Leveling' });
     expect(r.isError).toBeFalsy();
     const s = L.json(rel, 'plan.json').stages[0];
@@ -381,7 +381,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   it("the campaign case (choice A): the importer fixture read at level 50 gives a level-50 read stage", async () => {
     const rel = L.run();
     const at50 = xml.replace('level="90" className="Mercenary"', 'level="50" className="Mercenary"');
-    expect((await L.call({ run_folder: rel, import_code: encodePobCode(at50) })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, import_code: encodePobCode(at50) })).isError).toBeFalsy();
     expect(L.json(rel, 'plan.json').stages[0]).toMatchObject({ level: 50, loadoutName: 'Endgame (L50) {f}', progress: 'endgame' });
   });
 });
@@ -392,7 +392,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the poe.ninja fixture', () => {
   beforeAll(async () => {
     L = await readerLayout();
     rel = L.run();
-    const r = await L.call({ run_folder: rel, build_name: 'imported-ninja' });
+    const r = await L.read({ run_folder: rel, build_name: 'imported-ninja' });
     if (r.isError) throw new Error(textOf(r));
   });
   afterAll(async () => {

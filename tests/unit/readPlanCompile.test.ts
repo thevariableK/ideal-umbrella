@@ -116,12 +116,12 @@ describe('WU-161 (AC-W151, AC-W152): the compile on a read plan, as pure functio
   beforeAll(async () => {
     L = await readerLayout();
     const rel = L.run();
-    const r = await L.call({ run_folder: rel, build_name: 'imported-character' });
+    const r = await L.read({ run_folder: rel, build_name: 'imported-character' });
     if (r.isError) throw new Error(textOf(r));
     plan = L.json(rel, 'plan.json');
     stage = valid(plan)[0];
     const rel2 = L.run();
-    if ((await L.call({ run_folder: rel2, build_name: 'imported-character' })).isError) throw new Error('read');
+    if ((await L.read({ run_folder: rel2, build_name: 'imported-character' })).isError) throw new Error('read');
     const r2 = await L.call({ run_folder: rel2, main_group: 4, buffs_on: [3, 5, 6], switch_off: { 9: [5] } });
     if (r2.isError) throw new Error(textOf(r2));
     switched = L.json(rel2, 'plan.json');
