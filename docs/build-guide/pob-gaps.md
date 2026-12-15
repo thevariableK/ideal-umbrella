@@ -1,9 +1,11 @@
 # PoB gaps and bugs
 
 This is a running list of what our pinned Path of Building gets wrong or doesn't model. The pin is
-PathOfBuilding-PoE2 v0.24.0 (newest passive tree 0_5), under `vendor/PathOfBuilding-PoE2/src/`. Entries before the
-v0.24.0 upgrade were found on v0.23.1, for game 0.5.4; the upgrade re-checked the ones its changes reached, closed
-those v0.24.0 fixed (PG-54, PG-55, PG-74, PG-99, PG-106) and added PG-117 and PG-118.
+PathOfBuilding-PoE2 v0.25.0 (newest passive tree 1_0; our fixtures stay on 0_5), under `vendor/PathOfBuilding-PoE2/src/`.
+Entries before the v0.24.0 upgrade were found on v0.23.1, for game 0.5.4; the v0.24.0 upgrade re-checked the ones its
+changes reached, closed those v0.24.0 fixed (PG-54, PG-55, PG-74, PG-99, PG-106) and added PG-117 and PG-118. The
+v0.25.0 upgrade did the same: it closed PG-111 (fixed by v0.25.0) and PG-112 (ours, fixed with it) and added PG-119
+to PG-122.
 
 **Who reads it.** The verification phase uses it when it labels how far PoB follows each link of a candidate
 build. The coverage checker could also flag entries from it (idea I14). It is also a starting point for
@@ -979,6 +981,42 @@ Found by the upgrade's triage (G-13) and its units, on the pin v0.25.0.
     12795)"), so the start it opens can be read from it. The amendment that designs 1_0's multiple-choice nodes (G-14)
     takes it in.
   - **Upstream:** not a PoB gap.
+
+- **PG-121, the 1_0 tree has no anoint recipes, so nothing can be anointed on it and Megalomaniac has no lines.** data,
+  confirmed by probe; new in v0.25.0.
+  - **Where:** no node of `TreeData/1_0/tree.lua` carries a `recipe` (0_5: 874 notables do). PoB's anoint dialog lists
+    the notables of the build's own tree that have one (`pob:Classes/NotableDBControl.lua#"return node.recipe and #node.recipe >= 1"`,
+    opened on `self.build.spec.tree.nodes`), and generates Megalomaniac's variants from the notables with a recipe on the
+    *latest* tree (`pob:Data/Uniques/Special/Generated.lua#"if node.isNotable == true and node.recipe then"`), so on
+    v0.25.0 the dialog is empty on a 1_0 build and Megalomaniac is generated with no variant and no line on every build
+    (`Implicits: 0`). One cause, the tree data's missing recipes: whether PoE 1.0 still anoints by three emotions is a
+    game fact not checked here.
+  - **Effect:** a plan on 1_0 with `items.anoint` is refused by `compile_check` with "notable … has no recipe of three
+    Distilled Emotions, so no amulet can be anointed with it" (`pob-api/API/Compile.lua`'s `check_anoint`), for every
+    notable; on 0_5 (our fixtures, G-1) anoints compile as before. An `Allocates <notable>` line already on an item still
+    grants the notable on either tree, as PoB matches it by name, not by recipe
+    (`pob:Classes/PassiveSpec.lua#"local function normalisePassiveName("`). `lookup_game_data` finds Megalomaniac with no
+    line (`Implicits: 0`), and the rule-changer index dropped its block (U-13); a Megalomaniac's "Allocates …" lines are
+    no variant PoB knows of.
+  - **Seen in:** the v0.25.0 upgrade's triage (G-11) and U-13; by probe on the pin, 2026-12-15 (0 recipes on 1_0, 874
+    notables with one on 0_5, Megalomaniac's generated text).
+  - **Workaround:** keep a plan that anoints on 0_5 until the tree data has recipes; for a 1_0 design, name the notable
+    in the guide and leave `items.anoint` out.
+  - **Upstream:** not checked (no network in the unit that found it).
+
+- **PG-122, PoB doesn't parse Price of Power's 1_0 wording.** gap, confirmed by probe; new in v0.25.0.
+  - **Where:** on the 1_0 tree Lich's Price of Power (2516) reads "Spells which do not already consume Power Charges
+    consume a Power Charge if able to deal 40% more Damage" (`pob:TreeData/1_0/tree.lua#"Spells which do not already consume Power Charges consume a Power Charge"`);
+    0_5's "Spells consume a Power Charge if able to deal 40% more Damage" is in PoB's mod cache as 40% more spell damage
+    while a removable Power Charge is held (`pob:Data/ModCache.lua#"c["Spells consume a Power Charge if able to deal 40% more Damage"]"`),
+    and the new wording isn't, nor does `modLib.parseMod` read it (no mod, the whole line left over).
+  - **Effect:** on a 1_0 build the node adds nothing to PoB's figures: no 40% more damage for a spell with a Power Charge
+    to spend. `check_model_coverage` marks the line unmodelled, and the rule-changer index says "PoB models it: no"
+    (`data/rules/nodes.md`, U-13). On 0_5 it is modelled as before.
+  - **Seen in:** the v0.25.0 upgrade's rule-changer index (U-13); by probe on the pin, 2026-12-15.
+  - **Workaround:** on 1_0, count the 40% more by hand for a spell that doesn't consume Power Charges itself, or add it
+    as a custom modifier while a Power Charge is held.
+  - **Upstream:** not checked (no network in the unit that found it).
 
 ## Data: missing, out of range, or stale
 
