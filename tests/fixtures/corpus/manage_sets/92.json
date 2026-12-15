@@ -12,5 +12,5 @@
     "text": "Warning: corpus-saved-tree-0_4.xml no longer exists on disk.\n\nSkill sets (1; active: 1). The main socket group index, 1, is shared by every skill set:\n1. \"Default\" [active] | main group 1: label (none); active skills: Essence Drain"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -13,5 +13,5 @@
     "text": "Error: Failed to manage sets: no loadout named \"Nowhere {9}\"; the loadouts are: \"Default\""
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -9,8 +9,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "✅ Notes updated in grenadator.xml (20 characters).\nSaved grenadator.xml (43289 bytes). If this build is open in PoB2, re-open it there to see the changes."
+    "text": "✅ Notes updated in grenadator.xml (20 characters).\nSaved grenadator.xml (43526 bytes). If this build is open in PoB2, re-open it there to see the changes."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -39,6 +39,12 @@
                 },
                 "filters": [
                   {
+                    "id": "implicit.stat_774059442",
+                    "value": {
+                      "weight": 0.4212299915754
+                    }
+                  },
+                  {
                     "id": "explicit.stat_458438597",
                     "value": {
                       "weight": 5.8823529411765
@@ -69,7 +75,7 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_4220027924",
+                    "id": "explicit.stat_1671376347",
                     "value": {
                       "weight": 0.89477451682174
                     }
@@ -81,7 +87,7 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_1671376347",
+                    "id": "explicit.stat_4220027924",
                     "value": {
                       "weight": 0.89477451682174
                     }
@@ -99,13 +105,13 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_3393628375",
+                    "id": "explicit.stat_378817135",
                     "value": {
                       "weight": 1.2415750266052
                     }
                   },
                   {
-                    "id": "explicit.stat_378817135",
+                    "id": "explicit.stat_3393628375",
                     "value": {
                       "weight": 1.2415750266052
                     }
@@ -147,13 +153,13 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_2923486259",
+                    "id": "enchant.stat_2923486259",
                     "value": {
                       "weight": 0.34578146611339
                     }
                   },
                   {
-                    "id": "enchant.stat_2923486259",
+                    "id": "explicit.stat_2923486259",
                     "value": {
                       "weight": 0.34578146611339
                     }
@@ -193,13 +199,16 @@
               {
                 "type": "and",
                 "filters": []
+              },
+              {
+                "type": "not",
+                "filters": []
               }
             ]
           },
           "sort": {
             "statgroup.0": "desc"
-          },
-          "engine": "new"
+          }
         }
       },
       {
@@ -215,5 +224,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

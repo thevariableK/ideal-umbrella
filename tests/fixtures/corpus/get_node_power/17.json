@@ -13,6 +13,6 @@
   "normalized": [
     "timings"
   ],
-  "pin": "v0.23.1",
-  "timingMs": 259
+  "pin": "v0.24.0",
+  "timingMs": 629
 }

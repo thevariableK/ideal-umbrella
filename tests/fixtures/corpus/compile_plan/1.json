@@ -9,10 +9,10 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled two-stage/fixture-1/plan.json: 2 stages (measure-only) in <s>.\nStage 1 \"Act 1 Clearfell (L5) {1}\" level 5: V1 pass, V2 pass\n  Key figures: DPS 11; life 128; ES 0; EHP 155; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nStage 2 \"Act 1 Ogham Manor (L14) {2}\" level 14: V1 pass, V2 pass\n  Key figures: DPS 23; life 276; ES 0; EHP 329; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nlife_gain_pct = 115.625\nSaved in auto-level mode at level 14, with loadout \"Act 1 Ogham Manor (L14) {2}\" active; the engine now holds this build.\nWrote two-stage/fixture-1/compiled-build.xml in the guides root.\nWrote two-stage/fixture-1/compile-record.json in the guides root."
+    "text": "Compiled two-stage/fixture-1/plan.json: 2 stages (measure-only) in <s>.\nStage 1 \"Act 1 Clearfell (L5) {1}\" level 5: V1 pass, V2 pass\n  Key figures: DPS 11; life 128; ES 0; EHP 155; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nStage 2 \"Act 1 Ogham Manor (L14) {2}\" level 14: V1 pass, V2 pass\n  Key figures: DPS 23; life 276; ES 0; EHP 329; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nlife_gain_pct = 115.625\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nSaved in auto-level mode at level 14, with loadout \"Act 1 Ogham Manor (L14) {2}\" active; the engine now holds this build.\nWrote two-stage/fixture-1/compiled-build.xml in the guides root.\nWrote two-stage/fixture-1/compile-record.json in the guides root."
   },
   "normalized": [
     "timings"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

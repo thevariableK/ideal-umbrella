@@ -9,5 +9,5 @@
     "text": "Error: Failed to check model coverage: nothing to check: give item_text, nodes or gems, or build: true for the loaded build"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -11,25 +11,25 @@
       "name": "Legacy of Ervig's Cane",
       "label": "Staves",
       "line": "Enemies you Heavy Stun are permanently Crushed",
-      "statOrder": 639194
+      "statOrder": 639212
     },
     {
       "name": "Legacy of Ervig's Cane",
       "label": "Staves",
       "line": "Bonded: Cannot be Light Stunned while Channeling",
-      "statOrder": 152088
+      "statOrder": 152106
     },
     {
       "name": "Legacy of Gatecrasher",
       "label": "Crossbows",
       "line": "Physical Damage from Hits also Contributes to Shock Chance",
-      "statOrder": 538649
+      "statOrder": 538667
     },
     {
       "name": "Legacy of Gatecrasher",
       "label": "Crossbows",
       "line": "Bonded: Loads an additional bolt",
-      "statOrder": 251979
+      "statOrder": 251997
     },
     {
       "name": "Soul Core of Vizoma",
@@ -47,25 +47,25 @@
       "name": "Legacy of Horns of Brynden",
       "label": "Helmets",
       "line": "Every Rage also grants 1% increased Armour",
-      "statOrder": 10644
+      "statOrder": 10654
     },
     {
       "name": "Legacy of Horns of Brynden",
       "label": "Helmets",
       "line": "Gain 1 Rage on Melee Hit",
-      "statOrder": 6873
+      "statOrder": 6871
     },
     {
       "name": "Legacy of Horns of Brynden",
       "label": "Helmets",
       "line": "Bonded: +3 to Maximum Rage",
-      "statOrder": 9609
+      "statOrder": 9611
     },
     {
       "name": "Legacy of Aegis Aurora",
       "label": "Shields",
       "line": "+5% Chance to Block",
-      "statOrder": 20280
+      "statOrder": 20298
     },
     {
       "name": "Legacy of Aegis Aurora",
@@ -77,13 +77,13 @@
       "name": "Legacy of The Fallen Formation",
       "label": "Body Armours",
       "line": "Allies in your Presence Regenerate Life equal to 2% of your maximum Life per second",
-      "statOrder": 323078
+      "statOrder": 323096
     },
     {
       "name": "Legacy of The Fallen Formation",
       "label": "Body Armours",
       "line": "Allies in your Presence Regenerate Mana equal to 2% of your maximum Mana per second",
-      "statOrder": 743516
+      "statOrder": 743534
     },
     {
       "name": "Legacy of The Fallen Formation",
@@ -93,5 +93,5 @@
     }
   ],
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

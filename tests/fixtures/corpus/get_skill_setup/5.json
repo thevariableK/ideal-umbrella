@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Skill Setup ===\n\nMain Socket Group: 11\n\n(Showing main skill group only. Use main_only=false to see all 19 groups.)\n\n**Group 11 (MAIN)**\n  Enabled: Yes\n  Contributes to Full DPS: No\n  Main Active Skill Index: 1\n  Active Skills: Whirling Slash\n  Gems (7):\n    1. Whirling Slash (1/20)\n    2. Bloodlust (1/0)\n    3. Rage III (1/0)\n    4. Rapid Attacks III (1/0)\n    5. Blazing Critical (1/0)\n    6. Rigwald's Ferocity (1/0)\n    7. Magnified Area II (1/0)\n\n"
+    "text": "=== Skill Setup ===\n\nMain Socket Group: 11\n\n(Showing main skill group only. Use main_only=false to see all 17 groups.)\n\n**Group 11 (MAIN)**\n  Weapon set: both\n  Enabled: Yes\n  Contributes to Full DPS: No\n  Main Active Skill Index: 1\n  Active Skills: Whirling Slash\n  Gems (7):\n    1. Whirling Slash (1/20)\n    2. Bloodlust (1/0)\n    3. Rage III (1/0)\n    4. Rapid Attacks III (1/0)\n    5. Blazing Critical (1/0)\n    6. Rigwald's Ferocity (1/0)\n    7. Magnified Area II (1/0)\n\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

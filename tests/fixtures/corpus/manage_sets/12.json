@@ -14,5 +14,5 @@
     "text": "Error: Failed to manage sets: use_second_weapon_set applies only to item sets (set_type item)"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

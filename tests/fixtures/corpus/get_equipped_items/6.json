@@ -9,5 +9,5 @@
     "text": "=== Equipped Items ===\n\n**Weapon 1 Swap**\n  Sorrow Eye, Attuned Wand (Attuned Wand)\n  Rarity: RARE\n  Implicit: (70-90)% increased Spell Damage\n  Mods:\n    - +2 to Level of all Chaos Spell Skills\n\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

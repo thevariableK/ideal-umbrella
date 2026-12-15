@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/m27-wu137/lich/plan.json: 1 stage (measure-only) in <s>.\nStage b \"Lich budget (L90) {b}\" level 90: V1 fail, V2 fail\n  Key figures: damage 201 against map monsters, 121 against resisting rares, 101 against a Pinnacle boss; life 1187; ES 246; EHP 1110; lowest max hit 955 fire; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1; Arbiter one-shot (worst: lightning hit volatile-explode, 4.16 of max hit); clear slow (rough)\n  - attributes: Intelligence 15 is below the 157 required by Arc\n  - pob-warning: You do not meet the Intelligence requirement of Arc\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nSaved in auto-level mode at level 90, with loadout \"Lich budget (L90) {b}\" active; the engine now holds this build.\nWrote corpus/m27-wu137/lich/compiled-build.xml in the guides root.\nWrote corpus/m27-wu137/lich/compile-record.json in the guides root.",
+    "text": "Compiled corpus/m27-wu137/lich/plan.json: 1 stage (measure-only) in <s>.\nStage b \"Lich budget (L90) {b}\" level 90: V1 fail, V2 fail\n  Key figures: damage 201 against map monsters, 121 against resisting rares, 101 against a Pinnacle boss; life 1187; ES 246; EHP 1110; lowest max hit 955 fire; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1; Arbiter one-shot (worst: lightning hit volatile-explode, 4.16 of max hit); clear slow (rough)\n  - attributes: Intelligence 15 is below the 157 required by Arc\n  - pob-warning: You do not meet the Intelligence requirement of Arc\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nSaved in auto-level mode at level 90, with loadout \"Lich budget (L90) {b}\" active; the engine now holds this build.\nWrote corpus/m27-wu137/lich/compiled-build.xml in the guides root.\nWrote corpus/m27-wu137/lich/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 10,
@@ -21,20 +21,23 @@
         "b"
       ],
       "engine": {
-        "pobTag": "v0.23.1",
-        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "pobTag": "v0.24.0",
+        "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
         "treeVersion": "0_5"
       },
-      "versionNotes": [],
+      "versionNotes": [
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\""
+      ],
       "loadoutWarnings": [],
       "saveWarnings": [],
       "pobFile": {
         "location": "run",
         "path": "corpus/m27-wu137/lich/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 14006
+        "bytes": 14715
       },
-      "importCode": "eNqtW21z4jgS_pz8ChdVW3VXu5MACXmZgtkihCRckRkOkpm9T1PCbkAXWfJKMgl7df_9qiXb2ASDTK5SNWOLfp5uvXarJbd_fwuZtwSpqOCdWuOkXvOA-yKgfN6pPT_dfbqq_f7luD0ievFtdhNThr80vxwftc2LR5QPPOgxotRXEkKnNqT-oub5CyKJr0EOYQmsG2vxKALo1LSMoeb5a_EfVKM8Q7FO7bpe80JC-UT4L6DvpYijTq1R8zSRc9DfUzPrPxs1b0nh1ZI-jfv92pfjo6P2iJEVyIkm2lOa6E6tuwRJ5vBAdc1bEhZDp9ZsNk6al7XTnYCbWCp9S0IyB0fgJAIIMtn6yXU999coQ40k9Gcz8DVdQk9S3VsQ7q9VXpfhqso-xkzTiFGQ6-qUyT-8o27U62XCT0ITdjuarGnrjZNG6zz5a-3GiXW3lGr4QfXihgEEB2hB7GDOqYYDwSNBleAfqF8eWlrFXswY5XMn2TEokEuiadGscm4RTik_qPUeCSc9odZ91Gg2dsmOQPrAdQFS3wOYgC94UNTSqDto2Y4tRQ7pDNwlK9UkAVS15rB69CeucpWJDzNoTOaODTsRMXOU1OtlqnTBvYW3_UIDnhtXrfI59WdRcIfSpcCpt78OT5JOYw0OgrhS9B9GufHfqJ-cNVvXzbPW-cVFqetYrBT1CXskbzSMwweqn8gLrC1rnJ-dlY-_-UJzyudl4OvyVeGOSjgA1hMsOAS2IEKVVvGsfKm4JfKFg1KuKyoE7gicvrnuutoVFPifUXrA_QzQ2kX7zGVijpMChIzBFxi1TBk4Y9Zqklnv4uutsjnwROPKraWGAP7inlA-Ji7zAdf4TOr8vLGzbVE437Y7Wbe07Q7-IqJCMyFwezM1Lk8udqEqttQkopI6mWQlt40td0yFFuhzkPPVZEGBrVU1zy9c5NNG65HIBWpGQR6fHw3NupvGSkM6D63YYegrq2pbEpX3N7uXmkTaaUb0lySAjUC_fEwDA6iEGEnxb9zXsGqwSQSMVUccqO0WZgxhAjuQ8rkzwlVBV4Yilk6V8D9bYafOS52_3aKOIYh9t7Ak223eMOG_uFYjQ5nGrgTtak38l1sRzKv1aCVE0b5JHEUSFM4EVwIMasagaC46_dRykP62BJlfqeq7wh93BWtpZwVZSOeuZQPiXheMyTbUuAg7K8i681EsIQSuTXLlURTyK6UrYQH0Y0EZPCvK55MXyliOoLkzK6OA-zAmAY3VI2gJ66jwvHRUxOyQTIiBbU8UJIzGck_hvyMidadW85SIpQ_mKVln_Kp6R-IVZG-BmTWHkDcv_UjWO6_SLcadBP7Xypm_IO6koM-DWOLsdtaxidim5iaezZQ3jWezIVWmqX0RTonO3mKpIHmxiCcaAgOlbokmXpDsD78TSQnXDZO93ChsmkIFRPqLlHb9dkcYmxL_JeFvn5o8Kz71CPOVUTngUaw9bhKoIVX-T7QXc6E4HKRJ3fbv7vq9p8H3fmJlHmJG0k8eh1NMB9r_0SYrObEO0fMFYyRSEHRqM8IU1DwarB2aiqfKCmZlTnCt7b5YbVCsy11oTD6wyGCLXMA9EzTnsVjiptj62-5S0MA6lqIJwn_5OM3mjx8nzKKc_wMXuuUKNMmG_X397A8fJ6J8_lCt97YxCa0ID8xUu8UA_YN8mQN7AMIwiyzYxwg3MyBOZOCT1eZIwCInsNiYI8YJWftw64KrnhNRn0GXMvTHG1P-q-BpB2YCToSFzWWh1fO_OFGlm6sCS1LoQnDHiHrZqFdS5gLPnbQUFkPfjyXxV64c6TnVu-5a_-bCZA9KijRJmRM8jAjbhNsyF3i2lS4yZMWC4yGeE5PJzhVIsMQFanNPxYnHiRuUKv8WZhg2bgyIb3oBMvvpY1wTHfPbWBLnxRyp7Gq0zar0FxcmexRWJEnKXODpfiEPt2Vu6s2AngA6siLJdwqvdnECTSirwPa0igDDQ7Vl6uhVBCoCn86ob2WcaKN3cYnd__aI0iZH5MZC34UoSZkL_AeRvqSbI6cfRhjCQ7CnNvaE3sRJaVxdCJWSwkPxWQx-MIPdKRwMNxsZF3S5c-cQrvZFCQ48mASMI8KD1Kt_2-tX16zbPA_WN1SHonGR3Oe7djPgWvkxhmdNGdUrd5I9q24SWOxffN0Z94fla67xO7c8Tp1x-zTdzrV7gs_o3CP2Eoh5mYDGDZnRkJUYSrwMQzVLLtp40ziYg_b-Nryu_937z_S_BlLc7QEOV5OFSeOEdMeXplC2yQsWVBDHhFgF8YG6EXjOlm5WvwoOpcJZlqqCgmJ6dA05rzdTzIgRHxaCBSATZG-BHgZXa_VuV7xNfuIL6S-qABbCf6kgj4fwFMdNT0gZR5ig7snVRBOzqGUE9XKGAELB74QM32ndATItmO7zU8DFWZpJKoVsHWOt5j7UlpHWOGvsQ-XuP2WqHDCbms7qDiAcST-AmMPhzYZs7iNIMvSCsTHhedWXe5FU6WIN9yrLNjTZHLm-2APZNnX3t7-51pdTs8-w0km8X1XZXN6PTKKxdYPvsDLMLsj1YimB6-I2cz1vnDhu6WwGyNINQ4EtHDhN-C0E9xI4CeAQDtwrcMADVeCarSqiTRS5elaHE1D0lybe9F96IuZ6AmyWI9kxXxWdU_ZtZmK1d-td4nlPM8do3al5w8dBGAmpPXjD_zBhvkrDY-N4BxpClXhbfE58racW4hVj47TpfVCpL48V2CtRP4BEghuEZbS5VQ1h4pxNhcZEUr367I274_7xaLFi5ibsyrtnNAxBHo_j6erYzKAx_PnZqx8PwohRn2qFL782fvG08JKMj4c979mNEi4Gx43WLx7lvgSiIPDsMm2aA60omtMsmvP12_ixOzz-Thl4YzGFYzvEPTvGP3vNeuv4nzFhRrhZz1l40Sqa-E6da3SypyWP2hMmtEc1hIMAE_nmcTR9Hg8xSW7HRjeMGeh07LgAZOg1Kso3K8jfAKtizo0Q6f7LSd5E9ZUqYBHNyoizCggToleyyiKqWHXPxBKqNNUDsLDS0BjCvFIdUL5KDcaUV1NgAJU1VOk4O_G8hjd5JdEBuOqQ5oGqtjdDs2RSBSsvfw511LbfEAyC5_FwG-If8ArMa1xeXl3VPC4CQHL7mviXZGEz3sU4DXz6KjSYQzgsTV_axst4k4V47QZLXKafhGAqy8qQKAK-TtIEoDTlJMkPMXs00DZpp9QxJdkunZwfzkjM9D2EQ_uZBBcyzC5-5n9Plu9OjVNmPdoQ5sRf3UO4tsY4ujhC73gPISbBVKfWHQ7xVNkUqZvV7WiSOr9C4R26iuKlcrsNTuytsEe1p9rA8d5itmue4ycfJlgwNJT7LA5gwJOT8FSMkSm2gzn1xu9FuutGM7iNMrPVztzzUfseQs-3e6q0RbG9kiK0JnlP7bBW3jMxJayRGpEvbGatu1khO2ofQZOAaGIH0im256kx7R5CU4vkA5hm3Y5PvA-U1O_PtE_rNXsHYGCOYX17vG0vAExAD3gAb4nhS3vQnAgmtT5qT3KS3lwSriGwGeACIbVM6Uw_aqO5ts-szXZ6pF1u5ocdvPj4JAHSQWwqkaQx8CX_tRAad1ZLSgj3VwOuQXJiqme-CjpLPhQa2CFln3NCpp8VRlZJGttMbhHgcDYT-bfm2WWj_lvr_Pz88rfW1WXLHLtj9EHkqls0xbTb7thFS4DcJ0itZBw_j4e2nRZaR-rz6enr6-tJRPRCzOCNMjjxRXgaEaXoEj6ZDvyETKfdbrd7M-_fdl--X7X-uOp2u52ObeSUMVnCVNIN9i1bCBtbly3sixyqjTlFSQNISbKD9vQHL4C3r7bRsOt19qy0TJ9T5gJZ-xS71PQ-9nna95iOT64zTLQ0ROWB9V9CpGvamX37w4xzfPpXcpOjffru47P_AZompoY=",
+      "importCode": "eNqtW21z4jgS_pz8ChdXW3VXt5MACXmZIrtFCEm4IjM5SCZ7n7aE3YAussRKMgl7df_9qiXZ2ASDTK5SNWOLfp5uvXarJbd_fY9ZsACpqOBXtcZRvRYAD0VE-fSq9vx0--Wi9usvh-1HomffJ9cJZfhL85fDg7Z5CYgKgUddRpT6RmK4qg1oOKsF4YxIEmqQA1gA6yRaPIgIrmpaJlALwpX4C9Uoz1DsqnZZrwUxoXwkwlfQd1Ik86taoxZoIqegf6Rm1n9v1IIFhTdL-jTs9Wq_HB4ctB8ZWYIcaaIDpYm-qnUWIMkU7qmuBQvCEriqNZuNo-Z57Xgr4DqRSt-QmEzBEziaA0SZbP3osp77a5ShHiX0JhMINV1AV1LdnREerlReluGqyj4kTNM5oyBX1SmTv_9A3ajXy4SfhCbs5nG0oq03jhqtU_fX2o4Tq24p1fBC9eyaAUR7aEFsf8qphj3Bj4IqwT9Rvzy0tIrdhDHKp16yQ1AgF0TTolnl3CIeU75X6z0QTrpCrfqo0Wxsk30EGQLXBUh9B2AEoeBRUUuj7qFlM7YUOaAT8JesVBMHqGrNfvXojXzlKhPvZ9ALkRUkKzWsA1SxZkimnt08EgnzlNSrRbN0-b-B991CfZ4b5a3yGf5HUXCL0oXAhWB3HZ4kHScaPARx3erdP-ZmY6N-dNJsXTZPWqdnZ6WObLZUNCTsgbzTOInvqX4ir7CyrHF6clI-G6YzzSmfloEvy9eoWyphD1hXsGgf2IwIVVrFk_KF64bIVw5K-a7vEPkjRnMqc_HNFmdtJZ-5dDr2wbgZ7APFVS43ji62xU7hV5Tu8zADtLbRbqrDFgUIGUIoMLgbM_DG7F3tIUyBO41LP38wAAhnd4TyIfGZqOgKM6nT08bWtkXhfNtuZd3Qtlv4i4gKzYTAzc3UOD8624aq2FI9DnK6HM0osFWNmqdnPvKpbV0y94Gaxs7j843erPtprDRy8tCK7YLu1U-qok3ohKtWY0FU3pFtXyqctNeI7i1IBGv7mfIxCQygEuJRin_j9o1Vg43mwFh1xJ7abmDCECZwZFA-9Ub4KujIWCTSqxLhVyvs1XlpVGF34kOIktAv3sk21ddMhK--1chQprErQTtak_D1RkTTaj1aCVG0b5TM5xIUzgRfAoyWhqBoLuz90vKQ_r4AmV8C69viKn8FK2lvBVms6K9lDeJfFwz21tT4CHsryLrzQSwgBq5NDulBFNJIpSthAfQyowyeFeXT0StlLEfQ3Jp8UsBDGJKIJuoBtIRVuHlaOioStk_Cx8A250Mco7E8UPjvI5H6qlYLlEhkCObJrTNhVb2P4g1kd4YJRI9YOi_9QFZbutK9y60E_ufSm78g7qWgx6NE4uz21rGO2KTmOplMVDBOJpMBVaapQxGPic7eEqnAvVjEE42BgVI3RJMgchvPH0RSwnXDJGnXCpumUAGR4SylXb3dEsbGJHx1_O1jk07Gpy5hoTIq-3ye6ICbPHFMVfg72ospXxwO0mSoe7e3ve5T_0fPWZmHmJH0O0_iMWY97f9ok5UcWYcYhIIxMlcQXdUmhCmoBTRaOTSVjJUVzMq84FrbDbdao1iV-9CYtGeRwRb5gLtmU5jHYomfYutvOwtBI-tYiiaI8PXzNOs_fp4wi3L-D1zolivQuEzAx_rZHz5PRPn0vlrvbWISWhEemal2gwH6J_kyB3YPhGGyXLDPEa6nVrzIICTL9ZGARV5gsTZHjBOy9uHWBVc9L6Iegw5l6I_Xpvw3wdMOzAS8CAu71kKr53_xoko3VwUWV-hDcMuIel2rlyvzgecOlAqLYRgmkoRLX470OO5Dd61-82Gy50FFGlfmBY_nhK3DbZkPPNujFxmyYsHxrNKLyWTXCiRY4gO1uaPixOPED0pVeAMTDBvXBsR3PQOZ_fQ5rpFO-E0iifdijlR2NdpkVfqLD5M98SuSuDIfeLpfyMNtmZ96M6BHgI6sSPKDwptdnEATyiqwPS3ngOGh2jB19HIOag4hndDQynjRzj_EJXb_2yVKm-STHwv9EKK4Mh_4C5GhpOsjpxfPMYSHyL82Ng9W6LCE09AUl-LtRQYTZ6VxeSHUcoX74rMYfm8Gu9PYG242Qj7o8uCAQ7zcFWV48GASMZkTHqVRwfedfnnFuslzYX1jtS8aF9ldvm87A661n2N41pRRvfQn2bFqu8Bk9-Ltz7g7rF9xDT-49WHqzNvH6Xaw3RV8QqcBsXdlzMsING7ojIasxFDinSGqmbuPFIyTaAo6-Ovgsv634D_j_xrIQbubKC3iBxHRCQVp9jUBcDwhyuxzLDcwIQnTFndgwMcb0JY2vwkFnAUmOZSGL-lGNM3sbJIXLKogjnm6CuJ9dS3wXDHdQ38THEqFs-RZBQXFrO0KclpvpphHRkKYCRaBdMjuDB0fOhH1YbO-SX4UChnOqgBmInytII-XDigOx66QMplj3rwrlyNNzFqZEdTLGSKIBb8VMv6gdQvItGCafkgBZydpgqsUsnGMtZq7UBtGWuOksQuVu32WqfLArGs6qXuAcCS9ADGH4esN2dxF4A4OBGNDwvOqz3ciqdLFGu5Ulu2zsjlyebYDsmnq7m5_c6kyp2aXYaWTeLeqsrm8G-mCxFWDb7Eyzq4ndhMpgevi7nc1b7w4buhkAsjSiWOBLRx5TfgNBHcSOIlgHw7cwnDAA2Tgmi0rok1wu3xW-xNQdMMmDA5fuyLhegRskiPZMl8VnVL2fWJCwA_rnXPox5m_tV7avOFjP54LqQN4x_8wj7_Mgu1EwR1wkERD1NcQP8G7dn7W-HosU87B47Nz74GaiTcM59NuCUGl7jlRYK-HvQCZC24QVptNB2uIXTxgKjskkurl12DYGfYOH2dLZu4oL4M7RuMY5OEwGS8Pzewawh9fg_phP54zGlKt8OXvjZ8CLQKXpApwVAR2b4cLxWGj9VNAeSiBKIgCu4SbpkIriuY0i-Z8-z586AwOf1AGwVCM4dAO_8CO_69Bs946_GdCmBFu1nMWnrWKJn5Q5xsQ7WjJg_Yw4TBiQgcy4WDvbpvAIVBMaPt-LaKlq3eA4sFfsqG6F7pZCS202kPrHRML2Ad4DywGvQ40IKoh7kd4QmMeH8fPwwGeftjZ1YkTBroKQMZBo6J8s4L8NbAq5piWriBvtluVKmARzcqIkwoIs3eqZJVFVLHKjq0KADumKgAGMK1UB5SvUoMh5dUUGEBlDVU6zi5PQSMYvZH5HrjqkOaeqjY3Q7NkUmWLX4Yy38D0o-fhYBPiH_AGLGicn19c1AIuIkBy--o8tFv-jX82rhWfvgkN5nQVS9OXtvHTwWgm3jrRAp3ZkxBMZY6bzOfAV0mzCJSmnLjEH7NnPm2TT0zdt0tjancwbDbPdxAP7Gc-XMg4uyqc_905uasap8z6_QFMSbi8g3hljQkHkjnGF3cQY3ZTXdU6gwFeFzBF6np58zhKQ4RC4S061OJHETY_4eytkDyw1xXW0gVT_GTJhFuGhvKQJRH0ubvikIoxMsZ2MNcZ8HunzqrRDG6tzORA3HE6Hra7igGesZtnm5Zo30EchHa3mrY0tqMrQivde2qftf6OiTFhGW--sJm1-npF7Wh-AE0iookdYMfYzsfG5DuITe3ch13Nuh23eAHM1fuPtK_rNXvpo2_O3UN7nwFvLJhrBK7UVfGgjYHgCHSfR_AeTCXhGiKb3y-gKf6-ipUP2mib7ThroJ0jab-bSWJHMD4-SYB0JBuLXZIJX_KfvKFxJzVXQni47HMNkhNTF_Np24n72q1vx5V9zgmZzlYYhLpDCjPDRYRj2szmn5sn5436z63T09Pzn1sX5y0zCjBQI3LZKZpiend7mKclQO47upYbzM_DgW2nmdZz9fX4-O3t7WhO9ExM4J0yOApFfDwnStEFfDG99QWZjjudTud62rvpvP64aP120el0rq5sI6eMbh1TrhvsW7YaNjauXdgXOVQbM76SRpCSZNco0h-CCN6_2UbDrtfZs9IyfU6ZC2TtY-xS0_vY52nf42GLu6wy0tIQle9B_hQiXdhO7NtvZlDj07_cPZ328YcvKP8HndGKSQ==",
       "savedLevel": {
         "level": 90,
         "autoMode": true
@@ -202,6 +205,8 @@
             "ChaosTotalHitPool": 1310,
             "ChaosTotalPool": 1310,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ChillChanceOnCrit": 0,
             "ChillChanceOnHit": 0,
@@ -406,6 +411,8 @@
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
             "FistOfWarDamageEffect": 1,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FreezeChanceOnCrit": 0,
@@ -426,6 +433,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 20,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -461,6 +469,7 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 1187,
             "LifeLeech": 0,
             "LifeLeechDuration": 0,
@@ -554,8 +563,10 @@
             "Mana": 441,
             "ManaCancellableReservation": 100,
             "ManaCost": 121,
+            "ManaCostPayablePool": 441,
             "ManaCostRaw": 121.5,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeech": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
@@ -698,7 +709,6 @@
             "Repeats": 1,
             "ReqDexString": 0,
             "ReqInt": 157,
-            "ReqIntString": 157,
             "ReqStrString": 0,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
@@ -812,12 +822,22 @@
             "TwoAdditionalProjectiles": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
@@ -1447,5 +1467,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

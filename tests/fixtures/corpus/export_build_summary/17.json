@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "# pg114-wand\n\n**Class:** Witch  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,187 |\n| DPS | 527 |\n| Total EHP | 872.138 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Chaos Bolt\n\n---\n_Generated with pob-mcp-server_\n"
+    "text": "# pg114-wand\n\n**Class:** Witch  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,187 |\n| DPS | 36 |\n| Total EHP | 872.138 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Chaos Bolt\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

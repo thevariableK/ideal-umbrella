@@ -9,5 +9,5 @@
     "text": "=== Build Info ===\n\nBuild: imported-ninja (imported-ninja.xml)\nName: imported-ninja\nLevel: 75\nClass: Witch\nAscendancy: Lich\nTree Version: 0_5"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -11,5 +11,5 @@
     "text": "=== Model Coverage (the loaded build: 1 item, 1 node, 1 gem) ===\n\nCounts over 6 lines (a joined line counts once): 5 fully parsed, 1 possibly unmodelled; check config.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\n\nStatuses:\n- possibly unmodelled; check config: PoB's own gem tooltip marks this skill line unsupported (its stat has no stat map); the effect may be modelled only through a config option or skill-specific code, so check the config.\n\n## Gem Chaos Bolt / Chaos Bolt\n[possibly unmodelled; check config] Withered lasts 4 seconds\n  stat: active_skill_withered_base_duration_ms"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

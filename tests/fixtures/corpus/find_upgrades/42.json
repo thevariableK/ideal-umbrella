@@ -39,6 +39,12 @@
                 },
                 "filters": [
                   {
+                    "id": "implicit.stat_774059442",
+                    "value": {
+                      "weight": 0.57142857142857
+                    }
+                  },
+                  {
                     "id": "explicit.stat_3299347043",
                     "value": {
                       "weight": 0.93810147670111
@@ -81,13 +87,13 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_3372524247",
+                    "id": "explicit.stat_4220027924",
                     "value": {
                       "weight": 0.8944543828265
                     }
                   },
                   {
-                    "id": "explicit.stat_4220027924",
+                    "id": "explicit.stat_3372524247",
                     "value": {
                       "weight": 0.8944543828265
                     }
@@ -193,13 +199,16 @@
               {
                 "type": "and",
                 "filters": []
+              },
+              {
+                "type": "not",
+                "filters": []
               }
             ]
           },
           "sort": {
             "statgroup.0": "desc"
-          },
-          "engine": "new"
+          }
         }
       },
       {
@@ -215,5 +224,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

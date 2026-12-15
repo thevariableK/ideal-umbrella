@@ -9,10 +9,10 @@
   },
   "reply": {
     "isError": false,
-    "text": "Exported to <tmp>\\state\\exports\\hygiene-export.xml (43276 bytes).\n\nExported: Mercenary (Gemling Legionnaire) - Level 90\nSource: grenadator.xml\nOutput: <tmp>\\state\\exports\\hygiene-export.xml (an exact byte copy)"
+    "text": "Exported to <tmp>\\state\\exports\\hygiene-export.xml (43513 bytes).\n\nExported: Mercenary (Gemling Legionnaire) - Level 90\nSource: grenadator.xml\nOutput: <tmp>\\state\\exports\\hygiene-export.xml (an exact byte copy)"
   },
   "normalized": [
     "temporary-paths"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

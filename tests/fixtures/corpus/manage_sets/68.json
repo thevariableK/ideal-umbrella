@@ -9,8 +9,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "Skill sets (1; active: 1). The main socket group index, 1, is shared by every skill set:\n1. \"Default\" [active] | main group 1: label (none); active skills: Spear Throw"
+    "text": "Skill sets (1; active: 1). The main socket group index, 1, is shared by every skill set:\n1. \"Default\" [active] | main group 1: label (none); active skills: Spear Stab"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

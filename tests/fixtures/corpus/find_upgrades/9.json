@@ -161,7 +161,7 @@
                   {
                     "id": "explicit.stat_4080418644",
                     "value": {
-                      "weight": 0.67556952081697
+                      "weight": 0.67189249720045
                     }
                   },
                   {
@@ -193,13 +193,16 @@
               {
                 "type": "and",
                 "filters": []
+              },
+              {
+                "type": "not",
+                "filters": []
               }
             ]
           },
           "sort": {
             "statgroup.0": "desc"
-          },
-          "engine": "new"
+          }
         }
       },
       {
@@ -215,5 +218,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -13,10 +13,10 @@
     "setup": [
       {
         "isError": false,
-        "text": "✅ Saved grenadator-copy.xml (42048 bytes).\nFile-based tools can now use this build.\nBuild: grenadator-copy (grenadator-copy.xml)"
+        "text": "✅ Saved grenadator-copy.xml (40930 bytes).\nFile-based tools can now use this build.\nBuild: grenadator-copy (grenadator-copy.xml)"
       }
     ]
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

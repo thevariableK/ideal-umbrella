@@ -15,5 +15,5 @@
     "text": "Error: Failed to compile the plan: build_name and stages conflict: a final compile always compiles the whole plan; a stages subset is for measure_only: true (A-P8). Nothing was done."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

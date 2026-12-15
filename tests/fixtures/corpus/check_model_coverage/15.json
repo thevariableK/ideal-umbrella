@@ -8,8 +8,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Model Coverage (the loaded build: 1 item, 1 node, 1 gem) ===\n\nCounts over 5 lines (a joined line counts once): 5 fully parsed.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\nEvery checked line is fully parsed."
+    "text": "=== Model Coverage (the loaded build: 1 item, 1 node, 2 gems) ===\n\nCounts over 5 lines (a joined line counts once): 5 fully parsed.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\nEvery checked line is fully parsed."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

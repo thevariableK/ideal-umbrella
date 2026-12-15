@@ -9,5 +9,5 @@
     "text": "# tree-0_4\n\n**Class:** Witch  \n**Level:** 20\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 305 |\n| DPS | 35 |\n| Total EHP | 224.096 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Essence Drain\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

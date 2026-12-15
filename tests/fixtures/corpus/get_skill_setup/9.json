@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Skill Setup ===\n\nMain Socket Group: 1\n\n(Showing main skill group only. Use main_only=false to see all 12 groups.)\n\n**Group 1 (MAIN)**\n  Label: Spark\n  Enabled: Yes\n  Contributes to Full DPS: No\n  Main Active Skill Index: 1\n  Active Skills: Spark\n  Gems (1):\n    1. Spark (1/0)\n\n"
+    "text": "=== Skill Setup ===\n\nMain Socket Group: 1\n\n(Showing main skill group only. Use main_only=false to see all 11 groups.)\n\n**Group 1 (MAIN)**\n  Label: Spark\n  Weapon set: both\n  Enabled: Yes\n  Contributes to Full DPS: No\n  Main Active Skill Index: 1\n  Active Skills: Spark\n  Gems (1):\n    1. Spark (1/0)\n\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

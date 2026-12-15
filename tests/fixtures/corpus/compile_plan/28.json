@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/weapon-set-slots/plan.json: 4 stages (measure-only) in <s>.\nStage on \"A group on set 1 beside a spear (L80) {on}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage off \"The same group on both sets (L80) {off}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fb \"A group on set 1 beside a spear and a shield (L80) {fb}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1134; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 3, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - weapon-skill-supports: skill group 1 (Rapid Assault) is on weapon set 1, and both of its weapon slots hold an item that grants a skill (Weapon 1: Spear Throw; Weapon 2: Raise Shield), so the compile sockets it in Weapon 1: PoB gives Spear Throw the group's supports (Brutality I), which the game doesn't (PG-74), so PoB overstates Spear Throw's figures. Put the group on the other set or on both (no weaponSet), or don't read Spear Throw's figure from this stage\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fbn \"The same group on both sets beside a spear and a shield (L80) {fbn}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1134; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nSaved in auto-level mode at level 80, with loadout \"The same group on both sets beside a spear and a shield (L80) {fbn}\" active; the engine now holds this build.\nWrote corpus/weapon-set-slots/compiled-build.xml in the guides root.\nWrote corpus/weapon-set-slots/compile-record.json in the guides root.",
+    "text": "Compiled corpus/weapon-set-slots/plan.json: 4 stages (measure-only) in <s>.\nStage on \"A group on set 1 beside a spear (L80) {on}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage off \"The same group on both sets (L80) {off}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fb \"A group on set 1 beside a spear and a shield (L80) {fb}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fbn \"The same group on both sets beside a spear and a shield (L80) {fbn}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nSaved in auto-level mode at level 80, with loadout \"The same group on both sets beside a spear and a shield (L80) {fbn}\" active; the engine now holds this build.\nWrote corpus/weapon-set-slots/compiled-build.xml in the guides root.\nWrote corpus/weapon-set-slots/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 6,
@@ -24,20 +24,23 @@
         "fbn"
       ],
       "engine": {
-        "pobTag": "v0.23.1",
-        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "pobTag": "v0.24.0",
+        "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
         "treeVersion": "0_5"
       },
-      "versionNotes": [],
+      "versionNotes": [
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\""
+      ],
       "loadoutWarnings": [],
       "saveWarnings": [],
       "pobFile": {
         "location": "run",
         "path": "corpus/weapon-set-slots/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 21155
+        "bytes": 21935
       },
-      "importCode": "eNrtXFtz4jgWfu78ChdPu1XpgA3kVqSnCLlWJd0ZoLt3nqaEfQBtZMktySTM1Pz3LUm-AgaZ3prpnc1Lty2f70g6Ojo3ifR-eg2JswAuMKMXDfeo1XCA-izAdHbR-Dy-eX_a-OnDQe8Jyfmn6WWMifrifTh419MvDhI-0GBAkBAfUQgXjTGWiDYcf4448iXwB1gA6ceSPbIALhqSx9Bw_Jz-K-IcM95wiCK8aJy2Gk6IMB0x_xnkLWdxdNFwG45EfAbySzrS1q9uw1lgeDFsx8Pr68aHg3fvek8ELYGPJJKOkEheNPoL4GgGVyhEM2g4C0RiUDPtut7JyelJt9HciruMuZC1waMIIMjoW0fHnSrKJw7X0yn4Ei9gwLEczBH1864qe9hA2zlyt5I_xkTiiGDgGcSror9b437arqIdM4nI1dOoMN-z41P35LSzHcFkjqii_Irl_JIABLX4K9T9jGIJtWFPDAtG95pNCVS5EDEhmM6saIcggC-QxCsDquTNwgmmNWX1iCgaMJGvRXsr6RNwH6gsIVo7ACPwGQ1KEM89Ojm26GczurLDBzwFe8pac0kAdUez3zyuR7Z0tRnvN6AhmlkKdsRiYkkpC4Zoyyb4ViSstHBX8JobaG8LtyLhcSW7eyot2F3BgqntuXuyY44nsQQLQmVNru-e8t7ddufI8zqu652cum6lI5kvBfYReUSvOIzDOyzH6Bnykbmts261os7mkmI6qwKfeJXYG8xhD9iAkWAf2BwxUT3F09Nqm4LpHaJB3_djjvxlrlCdSjt0hfgzBSFsLTUE9ghlG6wGPorAP1fU99TfvQsU4WfKk-FYdaAgQ_CZincmBKwxeTeJSSkgW9s7mwFNelzaSeoBwJ_fIkyHyGYPKQeS-7Oz9lbZKuKibLdy3SDbLfzLiBpiUsDNYnK7RyfbUDUlNYowx1ZDMpQbdcsaU0MC1xT4bDmaYyCBhVsrUKciG6DIZv7gnxfRVppQ7q6WNhehNddK-eC6vS2QKLqnk-1yMNR2IligAFZShGp1BgJQC_HE2b9VUkTqwUYREFIfsWdvVzAlCsbUAmI6s0bYdtDnIYvz2Kc6YtbLZ6itVi8NFkxiO4Qg9kthTGXAk-Wql4T5zyvz8I53wrS4N2GrZSAl8p-vWDCrt6a1EOXxjeIo4iDUXrBloKKgIQhciHvfdy2oPy2AWxkqFS_Zd5BTW3eQxYD2vaxA7OeigriVbmyIrTvIlvORLSAEKnU95pEVSzJn3paSjADqwxAFOBaPIDnkAV1lcnwTk3pFEA3YXDVIeI2eMSGOUP8-IS4vGg1HsJj7oJ8SnxDhwOkLgWIi7ft-Yi_AB3NVU7OIVYvUjyjPnirjnhsO9LelNf8SuVUH1zSIudqZ1n2sIjZ1cxlPp8KZxNPpAxZa3D4LJ0hmbzEXkLwYxBiHQECIKySREyTJ4BfEMaLS1XXLlUZPNwpA3J-nbPO3G0TIBPnPCf9eUxdZ1dMAEV_oLu9pFEuH6uJpiIX_qxqvqoIqleC6bnt9c3M9GN9_uU5GWYRobfqVxuFElQHN_2pMhnJk3JnjM0JQJCC4aEwREdBwcJC7IxFPhCHM2qzgUpokWKywyNtt2OhyYJmDabIBD3S0W8SqFruOjbPsLxgOjFMoD4H5z9_PZvXj9zPMYpT_Ai_lUmuwSbLz9fmZD9_PCNPZXb3V28SJSYFooLfalQqvv5Nf5nzuABFVUGbk-xiuljusmIGPlquaoJqswGxlj2hHZManEg9l9awYXRPoY6Ic8MqW_8houoAZgRXDUlZYknrxixWrNDUqcUkabRjcECSeV-aVtNnACycsJWOY1qcseaRHU2vLlX-z4WROS8pskjYreBghsgo3bTbwLBEuc8iaGb3D0o6TLquVmKgWG6gpGpU3HkV2UCz8K5iqoHFFIT7JOfDs0_fxGsmYXsUcWRtzxcpYo02jSr_YcDKnYmUmSZsNPI31i3DTZte9VugRKEdWZvIFw4sxTiARJjW4jZcRqPBQbNg6chmBiMDHU-wbGiu20VpcYnLXARJSV3jsuOC1ECVps4F_RdzneFVzrsNIhfAQ7JiNOZ3XcVIaV5dCpaRxX3wWg-_NwWQKe8N1ImODrnbuFMLlrijBgo8q4cURokHq1T_t9Ks5102eR803FPuilZHc5bu2c1C28vs4fJaYYLm0Z7LD6iaBxW7ja89xd1ie8xquueVh6ox7zTSd6w0YneKZg8z9D_0yAqkSMt1D1qJZqmswWBK4aPSdmboZ4zDqCJCO60xA4AAc5IgIEHf-8XDa-qfzO6OHbDo9nE4OpxP6h2ZZzgZBqbOusKRxRJoRniWl4k30jAQ1yFWxqwb5vbhk6gAtTWY_MgqVxFkFqkYH5dpnDum0vBTzRJAPc0YC4AlyMFceSFlzsZY1b6If-Yz78zqAOfOfa9Cro3us9GrAOI8jVX4e8OVIIm30Mgatag4BhIzeMB6u9boFpCWY1gEyyZ222jsgG3UsPXmtRm3QNNft7EIVrkalqK4FZrWndssCpDTpKyB96rsqSG8Xg6T8zggZIlrs-mQnEgtZnuHOzrKEJ9sjrV1S2bR1d8tfX_nLAae7Bla5iXd3VbWXdyOTaC0X-JZRhtnFuUHMOVBZTkPzfWPF4wpPp6C49MOQKQkHVht-A4NbDhQFsA8PlUtQUGelQCVZ1kTrKHP5WezPACt_quNR_3nAYipHQKYFJls0U-AZJp-mOpZbs3eJZ25mjtO4W_2mHu_DiHHpwKv6TxXVl2n4rB3zvYRQJN5YPWtf7DUcMWcvKnZORe-DSH19LMBcpPoKKGJUIwxHU3uVECbOW09oiDiWy3Pn46fhY__h4A7x4IWxwBkpv33wc4yI_uy1DvQ2GsK3c6d1cB9GBPtYinPHPbjliErh6FTl3ACd8ZyzFz1z1WG5Z29jz8NYSAicQYw5EuLA2PRzp9uxGUSroqv2XzbJzp83ye7GrkYRwVQqpXbGSjUdYx6yPj1vn4kPERaQslobzqbA0ASASej3xy79fNcbESYdLCG8D9TxiX58mnwePqijCbPj-mFMQKY70gbAQ8etSe_VoL8EUmc4l4ylWa8Vvc6lak3AILzaiHYNhE6Mao3KIOqM6pawBdQR1R2QsJZqPMCs1hwUfZ0ZDDGt14EG1O6hzsKZjee4zugFRfVx3r64jRB36xA3QryKTRUsndLpXzMxSWvmyVszT4gGKlfVZs35Pc1P32zVm616s1V_U1vVrm94OnaGZwXVtTCKRVtlnnU17iOToG9ZqNb0pafTBGc0Zy_9YKGS7jFjRGRldxRFQPMqfABCYoqSAwBizn57OpxLM4vkOMOkFgFM1d2dWwgfzC_gKONhdo2_-D0JHy8aFBOTkjzADPnLWwjz0ehMJY5UenMLoTrlEBeN_sODujqkm8Tl8upplGYvpcYbZY7LPyMydc5kvPsWIdPKo7nPBFRdM89qpZqHTgGNc6I-iQO4p8kdqJSMoIkSzsp9J_VLwX4uU81hpU2XWs2tG8JkQRH0mN71biF0fFNDSxdAiTdpUuNM3tMRmvHfEjZBxE2HV2z0ssVYnapR0EeQKEASGb1rKvE39VBvIdTzy6aX_CbSbRktVrc810TwLdWKVsNcFbsPEpqExFyFUped9A2k1c_JHvphBJHp7iWPpZ5aLoeiGLLPzn2FEBJWGeEGQWTfEtrUoJj12KK162qqhZNo6QbF1J83q6bZzkXldPOLfko05-55OYXeT3f1s82iFQh3L1mmuka8V8Zc6WHqfH3z6hUS-qrVyzhsWLeqvtaWL3lMo9KSJcvD0vEcHIFCyA3ahMm5smois2L6HOUHMWVvpuvNdP2PmK72m-na03T9JcvnrSxf97yirvlDrqMZmrmKu3HtiuXUqsXLeWxYvWIPtZxN2zpsLtVGEu8znfyIMfSbI3pzRH-mI6qhmG9O6M0JvTmh9EWXscYcIC1A6XF0kupOBH7x7zglpwSmBVF_ea8kT5EeWPLnmtzkbzippuP0uUB2rBZbSODL5JaxLsSxQBWjXK91ctg-ax8fHp-2zw7ddvvs5LDtddudw3a72z0-bJ-2vfZh-6x76h52jtte97Bz4p50D7vdzklb_VxKnRAgvuyXx6xXq35pypEcoPB3pZLT3d7n4YPRrrmUkThvNl9eXo4iJOdsCq-YwJHPwmaEhMALeK8X7r3i1Oz3-_3L2S-Xg8nYnb3-jOQZfr3yBl9E91tw-eC3vvzc75slS3vomb91JT70mumTblZXQjkOTEXy3bte9jup9IMTwOtHI1QtM7Uv5cdcyvoSXfquxJxpS4l1r6lU4G-rC3bJ_Zsi_O0VYd_A-00x_o8thJWOvLmRopL0mirUSEMO9ROd5CfOI8n1752rL9P9xlh6DNY2b__SgZF6-iX5dXevufbXKP8DYB-y6w==",
+      "importCode": "eNrtXFtz27YSfrZ_BUfn5ZwZx9bVlj1yOrJ8nbETV3KS9qkDkSsJxyDAAKBstdP_3sGFN0mUQKXnNNP6JSHB_XaBxWKxu4Dc--E1JN4cuMCMntcah_WaB9RnAabT89qnp-t33doP7_d7j0jOPk4uYkzUl-b7_b2efvGQ8IEGA4KE-IBCOK89YYlozfNniCNfAr-HOZB-LNkDC-C8JnkMNc_P6L8gzjHjNY8owvNat17zQoTpiPnPIG84i6PzWqPmScSnID8nPa3_0qh5cwwvhu3T8Oqq9n5_b6_3SNAC-Egi6QmJ5HmtPweOpnCJQjSFmjdHJAY10k6jeXLSPenUjjbiLmIuZGXwKAIIUvr64XG7jPKRw9VkAr7EcxhwLAczRP1MVKmENbTtw8ZG8oeYSBwRDDyFNMvob1e4d1tltE9MInL5OMqN9_S42zjptjcjmMwQZZRfsJxdEICgEn-FuptSLKEy7JFhwehOoymASiciJgTTqRPtEATwOZJ4qUOlvFk4xrSirh4QRQMmsrlobSR9BO4DlQVEfQtgBD6jQQHSbByeHDvIWY8uFXiPJ-BOWWksFlC1N7uN42rkSleZ8W4d-oJ4BcpKirWAKr0ZoqnjNI9YTBwpZc4tbliSX_OEpf72El6z7aK5gVue8LiU3R2VDuwuYc6Us9g-2CeOx7EEB0Ll265uH3PSW63DbqdxWj9unzRK94TH2UJgH5EH9IrDOLzF8gk9Q9azRv20U75spjNJMZ2WgU-apdhrzGEH2ICRYBfYDDFRPsRut9zDYXqLaND3_Zgjf5EZVLvUK14i_kxBCNd9AwJ3xCjCHOdMrL6F8hPlVsYuGOseXKDKhTppdBSBf6ao76i_fXkqwrVjKBegIEPwmQoLxwScMTsPewhToFbiwm2zuQfwZzcI0yFyWdxqn822_dPWRt0q4rxuN3Jdo9sN_IuICmpSwPVqanQOTzahKmrqigKfLkYzDCSoRp30bIAil2UI_lke7aTworhKRpOHVlSJ2rbdqCr2SW3uVYcxRyK_751sVrChdtPtHAWwlAmVmyMQgEqIR87-q3I_Ug02ioCQ6ogdpV3ChCgYU5aB6dQZ4Sqgz0MWZ0FVeWKgp89QO81eEoWY_H0IQewX4qPSSCpNyS8I85-XxtE83grT6q6G7UuJ_OdLFkyrTWolRLGDoziKOAi1GFwZqPhqCALnIup3HQfqj3PgTi5QRWLuAjJqZwFpdOkuZQniPhYVHi6JcSF2FpBO5wObQwhU6rrTA8uXnk6bG0pPAqgPQxTgWDyA5JCFiqVFgOuYVCv2aMD66ojlNXrGhHhC_fuIuDyv1TzBYu6DfrKbQoQDry8Eiol0l_3IXoAPZqp26BAF56kfUJaXlQYu1xzorwtn_gVyJwFXNIi5WpnOMpYR68RcxJOJ8MbxZHKPhVa3z8IxkulbzAXYF4N4wiEQEOISSeQFNs38jDhGVDZ0fXapsakbBSDuzxK22ds1ImSM_GfLv3eki8nqaYCIL7TIOxrF0qO6SBxi4f-i-quqvcokuK5PX11fXw2e7j5f2V7mIdqafqFxOFblTvO_6pOhHJn9zPMZISgSEJzXJogIqHk4yPYjEY-FIUzbnOBSmvRaLLHI2l3Y6LJnkYNpcgEPdDqXx6oWN8Fmt-zPGQ7MplDsAvOfv53N8sdvZ5gGKX8CL7WlVmBj8_7V8ZkP384I0-lttdlbx4lJgWigl9qliq-_kV-6-dwCIqpwzsi3MVwupDgxAx8tli1BNTmB2dIa0RuR6Z_KPJTXc2J0RaCPidqAl5b8B0aTCUwJnBgW8s2C1vNfnFgluVGBi210YXBNkHheGpdtc4HnTpIKzjCpfDnySI7gVqYr--bCyZwKFdnYNid4GCGyDDdtLvA0xS5ySJsZvcXSjZOuixWYqBYXqKn6FBceRW5QLPxLmKigcckgPsoZ8PTTt_EayZhexhw5O3PFynijdb1KvrhwMqd_RSa2zQWexPp5uGlzE68NegRqIysy-YzhxTgnkAiTCtyeFhGo8FCsWTpyEYGIwMcT7BsaJ7bRSlxictcBElLXjty44JUQxba5wL8g7nO8bDlXYaRCeAjcR2PKWIUJiyn2dXMp3txi0HFWEpcXQi3buCs-jeF35mAyjZ3hOhFyQZcHBxTCxbYow4GPqgHGEaJBEhV83LovZ1zX7VxqvKHYFa2c7La9bzMH5Wu_jcMniQmWC3cmW7y2DUy2O293jtvD-ozXcGVbHyabee8oSQd7A0YneOohc09Gv4xAqoROS0hbNEt1XQhLAue1vjdVN4g8Rj0B0mt4YxA4AA95IgLEvX_fd-v_8X5j9IBNJgeT8cFkTH_XLPd6g1hIFj6wAE8wcJ33eEDV2U_afyvlEia6LKFxexp8tAZt2OaTVFCrRBd-kvAmSVRPbQl7HT0jQQVyVYOrQH4nLpg6MUxy7A-MQilxWhirIKBYk80g7XozwTwS5MOMkQC4RQ5mamNUm4xYSebX0Y98xv1ZFcCM-c8V6NVdBazMdcA4jyNVFh_wxUgi7UtTBvVyDgGEjF4zHq5I3QDSGkzKE6nmuvXWFshaG0uOmstRayyt0WhvQ-VupiWojgNmWVKr7gBSlvQFkD7mXlZkcxsDeyzACBkimhd9shWJhSyOcKuwNA9L10h9m1bWLd3t-tc3LjNAd1vHShfxdlFla3k70gaRmcI39DJM7y0OYs6BymJ2nK0bJx6XeDIBxaUfhkxpOHBa8GsY3HCgKIBdeKgUh4I6HAYqyaIiWge_i09idwZYbdM6TPafByymcgRkkmOywTIFnmLycaJDxBV_Zzf8o3Q_Nru4flOPd2HEuPTgVf2nav2LNBiPBdwABY4kBHcSwid4lXaf1bGAahM2AFDPevtv1jwxYy8q3E-mxQeRbM-xAHOr7AugiFGNMNJMuVhCaOMFPdgh4lguzrwPH4cP_fv9W8SDF8YCb6RChf0fY0T052Z9Xy-xIXw98-r7d2FEsI-lOPMa-zccUSk8nV2dGaD3NOPsRWtFCSxKbq6VPIyFhMAbxJgjIfaNvz_zOm2XTtRLRLX-skG2_3-D7KwVNYoIplIZvPekzNYzriOV2WzuMvAhwgISVivdWReLmpjTRpu_b7PPvd4wpjAiTHo8pmCuy-twzBOESfN-wYKFZ8bhKXLvX6kD2AndrIRmUuwg9YawOewCvAUSglwGahCWEN4F6lxMPz6OPw3v1ZmT8Vn9MCYgqwB46DUq0jcr0F8AqdIdrekK9DrJrTQAg2hWRrQqIHTGWqlXBlGlV8a2KgCMTVUA3MO00hgUfZURDDGtJkADKkuoMnHGPXkNb_SCouq45q64tZDGxi6uhTRLFlXq_JKwxTruFSfeXHHiiAaqiKCdv_dbUjh48-hvHv3No7959H-wR29Vd89tN_e8hOo4bB15j26edTH5A5OgLxmp1uSlp9NRbzRjL_1groo7T4wRkeanKIqAZmdHAQiJKbLnX8Rcfejp1CDJUu1pnklTA1MjvoHw3vzQlTIepr-PyX-3qch5jWJi0tt7mCJ_cQNh1hud9caRSqNvIFSHfOK81r-_VzfndJO4WFw-jpJMuNB4rTat4q8FTZne9nfnGvpknNTOzY2-pWq5ZqOrDWYXpz6JA7ij9hZgQkbQWOln6caf-k1wP1Or5rDUpg8L7L0zdSvNDh3UZbTcJrzXu4HQ803dNpkMpWrbpDps35OumoHcEDZGJGWcb0wlrIzZGOsDSBQgiYwNHqmpONJ9voFQDzQdp_0ZdKNuLFrdeF7RxdfEQuo1c2vyLrA0lsTcClT3_vRlvOXPdj19N4pI7fiCx1IPLdNDXg3pZ--uRAmWVUq4RhHpN0ubOBczHxvMd9Ve7Uitwf5JNqqjo5zHTK_C2lMmzxy2l9tyvTCBlmm1Kcw3bp_B1JKNtm0_dV0om8dufiJNzWgk0bhkHvUvKTTVmhlcI-ZtDv93c6hLexsn0lKsX5EpC6eZNKy-6-lsZtOp1HfWOSupL36P02t6Zi7xrvWx-apm2ZRmPNbMaV7CyjzaxyTHLkQcWZL9NANPoBCywGPM5ExNiUijDX1cT7_beEM_v4Ubb-HGW7jxFm68zeFbuPEWbvzV4YZ90bWeJw6QVGl0P9q2BBKBn_-bZvbAwbQg6i_ulOIp0h2zf7qsYf-emWo6Tp5zZMfKBIQEvrA30XW1igWqYtNo1k8OWqet44Pjbuv0oNFqnZ4ctJqdVvug1ep0jg9a3VazddA67XQbB-3jVrNz0D5pnHQOOp32SUuZjTpsQHzRL_ZZ76NV6ze_1zzJAXJ_Y80ep_c-De-Ncc2kjMTZ0dHLy8thhOSMTeAVEzj0WXgUISHwHN7piXunOB31-_3-xfTni8GPo9Zls4_kr8PP09fRZ9H5GsjHn34WP_b7ZsoSCT3zd9_E-95R8qSb1bVfjgNTttvb66W_pUs-eAG8fjBK1TpTq1V-yLSsbzQm70rNqbUUWPeOlAn8bW3BLbJ-M4S_vSFscwqF801rGaq8-2YY_2AP4WQjb9tI3kh6RyrUSEIO9TMu-zP4keT6N_Hltxd_ZSw5K2qZt590YKSefrZ_AaB3tPKXWf8AgQKgxA==",
       "savedLevel": {
         "level": 80,
         "autoMode": true
@@ -97,9 +100,10 @@
         {
           "kind": "skill",
           "id": 1,
-          "title": "A group on set 1 beside a spear (L80) {on}",
+          "title": "A group on set 1 beside a spear (L80) {on,fb}",
           "stages": [
-            "on"
+            "on",
+            "fb"
           ]
         },
         {
@@ -109,14 +113,6 @@
           "stages": [
             "off",
             "fbn"
-          ]
-        },
-        {
-          "kind": "skill",
-          "id": 3,
-          "title": "A group on set 1 beside a spear and a shield (L80) {fb}",
-          "stages": [
-            "fb"
           ]
         },
         {
@@ -236,6 +232,8 @@
             "ChaosTotalHitPool": 1088,
             "ChaosTotalPool": 1088,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -401,6 +399,8 @@
             "FireTotalPool": 1088,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -417,6 +417,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 10,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -435,6 +436,7 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 1088,
             "LifeLeechDuration": 0,
             "LifeLeechGainRate": 0,
@@ -515,8 +517,10 @@
             "Mana": 393,
             "ManaCancellableReservation": 100,
             "ManaCost": 34,
+            "ManaCostPayablePool": 393,
             "ManaCostRaw": 34.8,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 7.86,
@@ -637,7 +641,6 @@
             "RemovableTotalCharges": 0,
             "Repeats": 1,
             "ReqDex": 65,
-            "ReqDexString": 65,
             "ReqIntString": 0,
             "ReqStr": 5,
             "ReqStrString": 5,
@@ -735,12 +738,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 23,
             "WeaponRangeMetre": 2.3,
             "WeaponSetPassivePoints": 0,
@@ -867,13 +880,42 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
-                "AverageBurstDamage": 2.37722375,
-                "AverageDamage": 2.37722375,
+                "AverageBurstDamage": 6.4833375,
+                "AverageDamage": 6.4833375,
                 "ChainMax": 0,
-                "CombinedDPS": 2.6624906,
+                "CombinedDPS": 7.261338,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -889,23 +931,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 2.6624906,
-                "WithIgniteDPS": 2.6624906,
-                "WithPoisonDPS": 2.6624906
+                "WithBleedDPS": 7.261338,
+                "WithIgniteDPS": 7.261338,
+                "WithPoisonDPS": 7.261338
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "fields": {
                 "AreaOfEffectRadiusMetres": 2,
-                "AverageBurstDamage": 4.322225,
-                "AverageDamage": 4.322225,
+                "AverageBurstDamage": 11.994174375,
+                "AverageDamage": 11.994174375,
                 "ChainMax": 0,
-                "CombinedDPS": 4.840892,
+                "CombinedDPS": 13.4334753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -921,12 +963,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 4.840892,
-                "WithIgniteDPS": 4.840892,
-                "WithPoisonDPS": 4.840892
+                "WithBleedDPS": 13.4334753,
+                "WithIgniteDPS": 13.4334753,
+                "WithPoisonDPS": 13.4334753
               }
             }
           },
@@ -964,22 +1006,32 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0
               }
             }
@@ -1511,6 +1563,8 @@
             "ChaosTotalHitPool": 1088,
             "ChaosTotalPool": 1088,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -1676,6 +1730,8 @@
             "FireTotalPool": 1088,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -1692,6 +1748,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 10,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -1710,6 +1767,7 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 1088,
             "LifeLeechDuration": 0,
             "LifeLeechGainRate": 0,
@@ -1790,8 +1848,10 @@
             "Mana": 393,
             "ManaCancellableReservation": 100,
             "ManaCost": 34,
+            "ManaCostPayablePool": 393,
             "ManaCostRaw": 34.8,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 7.86,
@@ -1912,7 +1972,6 @@
             "RemovableTotalCharges": 0,
             "Repeats": 1,
             "ReqDex": 65,
-            "ReqDexString": 65,
             "ReqIntString": 0,
             "ReqStr": 5,
             "ReqStrString": 5,
@@ -2010,12 +2069,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 23,
             "WeaponRangeMetre": 2.3,
             "WeaponSetPassivePoints": 0,
@@ -2142,13 +2211,42 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
-                "AverageBurstDamage": 2.37722375,
-                "AverageDamage": 2.37722375,
+                "AverageBurstDamage": 6.4833375,
+                "AverageDamage": 6.4833375,
                 "ChainMax": 0,
-                "CombinedDPS": 2.6624906,
+                "CombinedDPS": 7.261338,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -2164,23 +2262,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 2.6624906,
-                "WithIgniteDPS": 2.6624906,
-                "WithPoisonDPS": 2.6624906
+                "WithBleedDPS": 7.261338,
+                "WithIgniteDPS": 7.261338,
+                "WithPoisonDPS": 7.261338
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "fields": {
                 "AreaOfEffectRadiusMetres": 2,
-                "AverageBurstDamage": 4.322225,
-                "AverageDamage": 4.322225,
+                "AverageBurstDamage": 11.994174375,
+                "AverageDamage": 11.994174375,
                 "ChainMax": 0,
-                "CombinedDPS": 4.840892,
+                "CombinedDPS": 13.4334753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -2196,12 +2294,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 4.840892,
-                "WithIgniteDPS": 4.840892,
-                "WithPoisonDPS": 4.840892
+                "WithBleedDPS": 13.4334753,
+                "WithIgniteDPS": 13.4334753,
+                "WithPoisonDPS": 13.4334753
               }
             }
           },
@@ -2239,22 +2337,32 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0
               }
             }
@@ -2787,6 +2895,8 @@
             "ChaosTotalHitPool": 1088,
             "ChaosTotalPool": 1088,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -2829,7 +2939,7 @@
             "CombinedAvg": 0.9681784,
             "CombinedDPS": 0.9681784,
             "CompanionAllyDamageMitigation": 0,
-            "ConfiguredDamageChance": 80.5,
+            "ConfiguredDamageChance": 74,
             "ConfiguredEvadeChance": 0,
             "ConfiguredNotHitChance": 0,
             "CrabBarriers": 0,
@@ -2856,17 +2966,17 @@
             "Dex": 12,
             "DpsMultiplier": 1,
             "DurationMod": 1,
-            "EHPSurvivalTime": 1.0050087075275,
+            "EHPSurvivalTime": 1.093286499405,
             "ESCost": 0,
             "ESPerSecondCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
-            "EffectiveAverageBlockChance": 19.5,
+            "EffectiveAverageBlockChance": 26,
             "EffectiveBlockChance": 26,
             "EffectiveLootRarityMod": 1,
             "EffectiveMovementSpeedMod": 0.92,
             "EffectiveProjectileBlockChance": 26,
-            "EffectiveSpellBlockChance": 0,
+            "EffectiveSpellBlockChance": 26,
             "EffectiveSpellDodgeChance": 0,
             "EffectiveSpellProjectileBlockChance": 26,
             "EffectiveSpellSuppressionChance": 0,
@@ -2952,6 +3062,8 @@
             "FireTotalPool": 1088,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -2968,6 +3080,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 10,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -2986,6 +3099,7 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 1088,
             "LifeLeechDuration": 0,
             "LifeLeechGainRate": 0,
@@ -3067,8 +3181,10 @@
             "Mana": 393,
             "ManaCancellableReservation": 100,
             "ManaCost": 34,
+            "ManaCostPayablePool": 393,
             "ManaCostRaw": 34.8,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 7.86,
@@ -3122,7 +3238,7 @@
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.92,
             "NumberOfDamagingHits": 1.1557600136567,
-            "NumberOfMitigatedDamagingHits": 1.4357267250393,
+            "NumberOfMitigatedDamagingHits": 1.5618378562928,
             "OffensiveWarcryEffect": 1,
             "PassivePointsToWeaponSetPoints": 0,
             "PhysicalAegis": 0,
@@ -3189,7 +3305,6 @@
             "RemovableTotalCharges": 0,
             "Repeats": 1,
             "ReqDex": 65,
-            "ReqDexString": 65,
             "ReqIntString": 0,
             "ReqStr": 5,
             "ReqStrString": 5,
@@ -3225,7 +3340,7 @@
             "Spec:ManaInc": 0,
             "SpectreAllyDamageMitigation": 0,
             "Speed": 0.64,
-            "SpellBlockChance": 0,
+            "SpellBlockChance": 26,
             "SpellBlockChanceMax": 50,
             "SpellBlockChanceOverCap": 0,
             "SpellDodgeChance": 0,
@@ -3267,8 +3382,8 @@
             "TotalDotCalcSection": 0,
             "TotalDotDPS": 0,
             "TotalDotInstance": 0,
-            "TotalEHP": 1134.2241127811,
-            "TotalNumberOfHits": 1.4357267250393,
+            "TotalEHP": 1233.8519064713,
+            "TotalNumberOfHits": 1.5618378562928,
             "TotemAllyDamageMitigation": 0,
             "TotemChaosResist": 20,
             "TotemChaosResistOverCap": 0,
@@ -3287,12 +3402,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 23,
             "WeaponRangeMetre": 2.3,
             "WeaponSetPassivePoints": 0,
@@ -3419,13 +3544,42 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
-                "AverageBurstDamage": 2.80944625,
-                "AverageDamage": 2.80944625,
+                "AverageBurstDamage": 6.4833375,
+                "AverageDamage": 6.4833375,
                 "ChainMax": 0,
-                "CombinedDPS": 3.1465798,
+                "CombinedDPS": 7.261338,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -3441,23 +3595,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 3.1465798,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 3.1465798,
-                "WithIgniteDPS": 3.1465798,
-                "WithPoisonDPS": 3.1465798
+                "WithBleedDPS": 7.261338,
+                "WithIgniteDPS": 7.261338,
+                "WithPoisonDPS": 7.261338
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "fields": {
                 "AreaOfEffectRadiusMetres": 2,
-                "AverageBurstDamage": 5.294725625,
-                "AverageDamage": 5.294725625,
+                "AverageBurstDamage": 11.994174375,
+                "AverageDamage": 11.994174375,
                 "ChainMax": 0,
-                "CombinedDPS": 5.9300927,
+                "CombinedDPS": 13.4334753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -3473,15 +3627,15 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 5.9300927,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 5.9300927,
-                "WithIgniteDPS": 5.9300927,
-                "WithPoisonDPS": 5.9300927
+                "WithBleedDPS": 13.4334753,
+                "WithIgniteDPS": 13.4334753,
+                "WithPoisonDPS": 13.4334753
               }
             },
-            "g3s1p1": {
+            "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
@@ -3545,26 +3699,36 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 3.1465798,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 5.9300927,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0
               }
             },
-            "g3s1p1": {
+            "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "count": 1,
@@ -3918,22 +4082,6 @@
                 "data": {
                   "line": "You do not meet the Dexterity requirement of Rapid Assault"
                 }
-              },
-              {
-                "code": "weapon-skill-supports",
-                "message": "skill group 1 (Rapid Assault) is on weapon set 1, and both of its weapon slots hold an item that grants a skill (Weapon 1: Spear Throw; Weapon 2: Raise Shield), so the compile sockets it in Weapon 1: PoB gives Spear Throw the group's supports (Brutality I), which the game doesn't (PG-74), so PoB overstates Spear Throw's figures. Put the group on the other set or on both (no weaponSet), or don't read Spear Throw's figure from this stage",
-                "data": {
-                  "group": 1,
-                  "weaponSet": 1,
-                  "slot": "Weapon 1",
-                  "skills": [
-                    "Spear Throw"
-                  ],
-                  "supports": [
-                    "Brutality I"
-                  ],
-                  "path": "skills.groups[0].weaponSet"
-                }
               }
             ],
             "notes": [
@@ -4119,6 +4267,8 @@
             "ChaosTotalHitPool": 1088,
             "ChaosTotalPool": 1088,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -4161,7 +4311,7 @@
             "CombinedAvg": 0.9681784,
             "CombinedDPS": 0.9681784,
             "CompanionAllyDamageMitigation": 0,
-            "ConfiguredDamageChance": 80.5,
+            "ConfiguredDamageChance": 74,
             "ConfiguredEvadeChance": 0,
             "ConfiguredNotHitChance": 0,
             "CrabBarriers": 0,
@@ -4188,17 +4338,17 @@
             "Dex": 12,
             "DpsMultiplier": 1,
             "DurationMod": 1,
-            "EHPSurvivalTime": 1.0050087075275,
+            "EHPSurvivalTime": 1.093286499405,
             "ESCost": 0,
             "ESPerSecondCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
-            "EffectiveAverageBlockChance": 19.5,
+            "EffectiveAverageBlockChance": 26,
             "EffectiveBlockChance": 26,
             "EffectiveLootRarityMod": 1,
             "EffectiveMovementSpeedMod": 0.92,
             "EffectiveProjectileBlockChance": 26,
-            "EffectiveSpellBlockChance": 0,
+            "EffectiveSpellBlockChance": 26,
             "EffectiveSpellDodgeChance": 0,
             "EffectiveSpellProjectileBlockChance": 26,
             "EffectiveSpellSuppressionChance": 0,
@@ -4284,6 +4434,8 @@
             "FireTotalPool": 1088,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -4300,6 +4452,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 10,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -4318,6 +4471,7 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 1088,
             "LifeLeechDuration": 0,
             "LifeLeechGainRate": 0,
@@ -4399,8 +4553,10 @@
             "Mana": 393,
             "ManaCancellableReservation": 100,
             "ManaCost": 34,
+            "ManaCostPayablePool": 393,
             "ManaCostRaw": 34.8,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 7.86,
@@ -4454,7 +4610,7 @@
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.92,
             "NumberOfDamagingHits": 1.1557600136567,
-            "NumberOfMitigatedDamagingHits": 1.4357267250393,
+            "NumberOfMitigatedDamagingHits": 1.5618378562928,
             "OffensiveWarcryEffect": 1,
             "PassivePointsToWeaponSetPoints": 0,
             "PhysicalAegis": 0,
@@ -4521,7 +4677,6 @@
             "RemovableTotalCharges": 0,
             "Repeats": 1,
             "ReqDex": 65,
-            "ReqDexString": 65,
             "ReqIntString": 0,
             "ReqStr": 5,
             "ReqStrString": 5,
@@ -4557,7 +4712,7 @@
             "Spec:ManaInc": 0,
             "SpectreAllyDamageMitigation": 0,
             "Speed": 0.64,
-            "SpellBlockChance": 0,
+            "SpellBlockChance": 26,
             "SpellBlockChanceMax": 50,
             "SpellBlockChanceOverCap": 0,
             "SpellDodgeChance": 0,
@@ -4599,8 +4754,8 @@
             "TotalDotCalcSection": 0,
             "TotalDotDPS": 0,
             "TotalDotInstance": 0,
-            "TotalEHP": 1134.2241127811,
-            "TotalNumberOfHits": 1.4357267250393,
+            "TotalEHP": 1233.8519064713,
+            "TotalNumberOfHits": 1.5618378562928,
             "TotemAllyDamageMitigation": 0,
             "TotemChaosResist": 20,
             "TotemChaosResistOverCap": 0,
@@ -4619,12 +4774,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 23,
             "WeaponRangeMetre": 2.3,
             "WeaponSetPassivePoints": 0,
@@ -4751,13 +4916,42 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
-                "AverageBurstDamage": 2.37722375,
-                "AverageDamage": 2.37722375,
+                "AverageBurstDamage": 6.4833375,
+                "AverageDamage": 6.4833375,
                 "ChainMax": 0,
-                "CombinedDPS": 2.6624906,
+                "CombinedDPS": 7.261338,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -4773,23 +4967,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 2.6624906,
-                "WithIgniteDPS": 2.6624906,
-                "WithPoisonDPS": 2.6624906
+                "WithBleedDPS": 7.261338,
+                "WithIgniteDPS": 7.261338,
+                "WithPoisonDPS": 7.261338
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "fields": {
                 "AreaOfEffectRadiusMetres": 2,
-                "AverageBurstDamage": 4.322225,
-                "AverageDamage": 4.322225,
+                "AverageBurstDamage": 11.994174375,
+                "AverageDamage": 11.994174375,
                 "ChainMax": 0,
-                "CombinedDPS": 4.840892,
+                "CombinedDPS": 13.4334753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -4805,15 +4999,15 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 4.840892,
-                "WithIgniteDPS": 4.840892,
-                "WithPoisonDPS": 4.840892
+                "WithBleedDPS": 13.4334753,
+                "WithIgniteDPS": 13.4334753,
+                "WithPoisonDPS": 13.4334753
               }
             },
-            "g3s1p1": {
+            "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
@@ -4877,26 +5071,36 @@
               }
             },
             "g2s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0
               }
             },
-            "g2s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0
               }
             },
-            "g3s1p1": {
+            "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "count": 1,
@@ -5346,5 +5550,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -11,5 +11,5 @@
     "text": "Warning: corpus-saved-tree-0_4.xml no longer exists on disk.\n\n=== Path of Building Build Summary ===\n\nClass: Witch\nAscendancy: None\nLevel: 20\n\n=== Skills ===\nEssence Drain (6/0)\n\n=== Items ===\nWeapon 1: Rarity: NORMAL\n\n\n\n=== Live Calculated Stats ===\n\nThe PoB2 engine could not compute this file: load failed: engine mode is LIST, expected BUILD; PoB opened 1 popup(s) during the load\n\n=== Configuration: Default ===\n\n=== Charges ===\nPower Charges: Inactive\nFrenzy Charges: Inactive\nEndurance Charges: Inactive\n\n=== Enemy Settings ===\n\n\n\n=== Jewel Setup ===\n\nTotal Jewels: 0\nSocketed: 0\n\n=== Jewel Types ===\n\n=== Jewel Details ===\n\n\n=== Passive Tree ===\n\nPassive tree analysis unavailable: the passive tree version \"3_26\" isn't one the pin serves; the versions served: 0_1, 0_2, 0_3, 0_4, 0_5\nOther build sections are still available above.\n\n=== Build Validation (PoB2) ===\n\nNot available: validation judges what the PoB2 engine computes for the file."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

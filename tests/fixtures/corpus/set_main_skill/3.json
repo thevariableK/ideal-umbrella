@@ -12,5 +12,5 @@
     "text": "Error: Failed to set main skill: stat set 4 is out of range: Gas Grenade has 3 stat sets (1 Impact, 2 Poison Cloud, 3 Explosion)"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

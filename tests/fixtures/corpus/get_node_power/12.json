@@ -17,5 +17,5 @@
     "text": "Error: Failed to get node power: Excluded node 32976 (Gem Enthusiast) is allocated"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

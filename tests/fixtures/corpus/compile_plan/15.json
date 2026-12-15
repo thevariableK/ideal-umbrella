@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/open-spell/r1-s-4/plan.json: 3 stages (measure-only) in <s>.\nStage m \"Entering maps (L74) {m}\" level 74: V1 fail, V2 pass\n  Key figures: damage 167952 against map monsters, 167952 against resisting rares, 166175 against a Pinnacle boss; life 1069; ES 1630; EHP 4682; lowest max hit 2699 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 4, V2 0; clear slow (rough)\n  - affix-cap: Body Armour (Thread Shroud, Vile Robe): \"+37% to Lightning Resistance\" is over what a Vile Robe can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Gloves (Thread Grasp, Opulent Gloves): \"+40% to Lightning Resistance\" is over what a Opulent Gloves can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - sockets: Weapon 2 (Threaded Light, Woven Focus) has 2 sockets; a focus has 1 (data:items/sockets.json#sockets.focus), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\nStage b \"Endgame budget (L88) {b}\" level 88: V1 fail, V2 pass\n  Key figures: damage 272222 against map monsters, 272222 against resisting rares, 313738 against a Pinnacle boss; life 1668; ES 1928; EHP 9017; lowest max hit 3751 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 3, V2 0; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.93 of max hit); hits survived 100%; clear slow (rough)\n  - sockets: Weapon 2 (Threaded Light, Woven Focus) has 2 sockets; a focus has 1 (data:items/sockets.json#sockets.focus), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Helmet (Alpha's Howl, Armoured Cap) has 2 sockets; a helmet has 1 (data:items/sockets.json#sockets.helmet), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\nStage n \"Endgame non-budget (L93) {n}\" level 93: V1 fail, V2 pass\n  Key figures: damage 370059 against map monsters, 370059 against resisting rares, 426577 against a Pinnacle boss; life 1771; ES 4817; EHP 19823; lowest max hit 6815 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 5, V2 0; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.51 of max hit); hits survived 100%; clear slow (rough)\n  - affix-cap: Jewel 61419 (Thread Eye, Sapphire): \"15% increased Spell Damage\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"8% increased Spell Damage\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)\n  - affix-cap: Jewel 61834 (Thread Eye, Sapphire): \"15% increased Spell Damage\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"8% increased Spell Damage\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)\n  - sockets: Weapon 2 (Threaded Light, Woven Focus) has 2 sockets; a focus has 1 (data:items/sockets.json#sockets.focus), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Helmet (Alpha's Howl, Armoured Cap) has 2 sockets; a helmet has 1 (data:items/sockets.json#sockets.helmet), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\nsacrifice_m = 48.13500000000002\nsacrifice_b = -3.856000000000023\nsacrifice_b_seconds = 499.99999999999704\nsacrifice_n = -84.3225000000001\nsacrifice_n_seconds = 57.12591538438725\nmana_m_net = 14.35\nmana_m_seconds = 43.27314814814816\nlow_mana_loss_m = 0.0823013726752243\nevent_horizon_n_seconds = 11.695906432748538\nSaved in auto-level mode at level 93, with loadout \"Endgame non-budget (L93) {n}\" active; the engine now holds this build.\nWrote corpus/open-spell/r1-s-4/compiled-build.xml in the guides root.\nWrote corpus/open-spell/r1-s-4/compile-record.json in the guides root.",
+    "text": "Compiled corpus/open-spell/r1-s-4/plan.json: 3 stages (measure-only) in <s>.\nStage m \"Entering maps (L74) {m}\" level 74: V1 fail, V2 pass\n  Key figures: damage 167952 against map monsters, 167952 against resisting rares, 166175 against a Pinnacle boss; life 1069; ES 1630; EHP 4682; lowest max hit 2699 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 5, V2 0; clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Ancient Rune of Witchcraft\n  - affix-cap: Body Armour (Thread Shroud, Vile Robe): \"+37% to Lightning Resistance\" is over what a Vile Robe can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Gloves (Thread Grasp, Opulent Gloves): \"+40% to Lightning Resistance\" is over what a Opulent Gloves can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - sockets: Weapon 2 (Threaded Light, Woven Focus) has 2 sockets; a focus has 1 (data:items/sockets.json#sockets.focus), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\nStage b \"Endgame budget (L88) {b}\" level 88: V1 fail, V2 pass\n  Key figures: damage 272222 against map monsters, 272222 against resisting rares, 313738 against a Pinnacle boss; life 1668; ES 1928; EHP 9017; lowest max hit 3751 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 4, V2 0; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.93 of max hit); hits survived 100%; clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Ancient Rune of Witchcraft\n  - sockets: Weapon 2 (Threaded Light, Woven Focus) has 2 sockets; a focus has 1 (data:items/sockets.json#sockets.focus), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Helmet (Alpha's Howl, Armoured Cap) has 2 sockets; a helmet has 1 (data:items/sockets.json#sockets.helmet), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\nStage n \"Endgame non-budget (L93) {n}\" level 93: V1 fail, V2 pass\n  Key figures: damage 370059 against map monsters, 370059 against resisting rares, 426577 against a Pinnacle boss; life 1771; ES 4817; EHP 19823; lowest max hit 6815 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 6, V2 0; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.51 of max hit); hits survived 100%; clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Ancient Rune of Witchcraft\n  - affix-cap: Jewel 61419 (Thread Eye, Sapphire): \"15% increased Spell Damage\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"8% increased Spell Damage\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)\n  - affix-cap: Jewel 61834 (Thread Eye, Sapphire): \"15% increased Spell Damage\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"8% increased Spell Damage\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)\n  - sockets: Weapon 2 (Threaded Light, Woven Focus) has 2 sockets; a focus has 1 (data:items/sockets.json#sockets.focus), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Helmet (Alpha's Howl, Armoured Cap) has 2 sockets; a helmet has 1 (data:items/sockets.json#sockets.helmet), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\nsacrifice_m = 48.13500000000002\nsacrifice_b = -3.856000000000023\nsacrifice_b_seconds = 499.99999999999704\nsacrifice_n = -84.3225000000001\nsacrifice_n_seconds = 57.12591538438725\nmana_m_net = 14.35\nmana_m_seconds = 43.27314814814816\nlow_mana_loss_m = 0.0823013726752243\nevent_horizon_n_seconds = 11.695906432748538\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nSaved in auto-level mode at level 93, with loadout \"Endgame non-budget (L93) {n}\" active; the engine now holds this build.\nWrote corpus/open-spell/r1-s-4/compiled-build.xml in the guides root.\nWrote corpus/open-spell/r1-s-4/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 9,
@@ -23,20 +23,23 @@
         "n"
       ],
       "engine": {
-        "pobTag": "v0.23.1",
-        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "pobTag": "v0.24.0",
+        "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
         "treeVersion": "0_5"
       },
-      "versionNotes": [],
+      "versionNotes": [
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\""
+      ],
       "loadoutWarnings": [],
       "saveWarnings": [],
       "pobFile": {
         "location": "run",
         "path": "corpus/open-spell/r1-s-4/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 55503
+        "bytes": 62968
       },
-      "importCode": "eNrtXWtv2ziz_lz_CiIH78EuorQidc9p94Vz9-Ye59L0S8FItK2GEl1dkriL_e8HJCVbsiVbTtJud9co4DrSzFAcks_MPKLk9_99Cih4IFHss_DDGnyrrgESuszzw_6HtavLvQ177b-_td6f4WRw2ttKfcrPoN9ab96LPwCOXRJ62xTH8QkOyIe1I98drAF3gCPsJiQ6Ig-EttOEHTOPfFhLopSsAXcifuMnXJ5ysQ9rjrYGAuyHXebek2Q_YunwwxpcAwmO-iS5zi9T_QzXwINPHqXRy4vd3bXfWm_evD-jeESiboITECc4-bDWfiAR7pMDP1kDD5im5MOaqUKovdVt09Qd27TW3s3V3EqjONnBAe6TsQVHhZb6FiHHsXS7Tr87JMQbq6C3tlEneRaR3V6PuIn_QLYjP9ke4NCdtKbW6S0re5zSxB9Sn0SL5Q9mTEO1VviSJZjunHUnsrahIuetBqGj2siZr8eSxZdz4yeDLUqI94xWuG6nH_oJeabyGfNjFr6gf0XV-hFKKfXDfiPZCxKT6AEnfvmy6m2z4M4Pn-W9LsF0mzHqscdwMpvnSR_jp8WCl35AjvETl4_H0nqd9DEO8TaLG0wULnlGIpeEyVIKXeKy0Fu6jSU1j_weaS65VD8yhWWv5nn92O02lVva8PMu6AL3Gzq2y1LaUDKZ4KSN6pfi16KgDusEd8hkWTjzzJUEa811wkkXYH0UuiBfy5JW_fU9MA4oix1zGfl3adIg6Aj82z04mzTv2Ai9tQzDdAyj1gdng1HsuwJI_CANDvzkEt-TyYWZNjTq53R_kIR-2K9TRqZW3_KeH5FnKW4z6j1PcYBZXKcJTQvWjuwOju5DEsdNowXxmmtwZJhchWXBOUmOu8mlO6E7VjDmmb0Ko-xyGjXAVS6Iy3gydkdJY51JMxmgNMljZGN9EmYtjpp56ogQd7CP_fACN1kVPHxMgEVX5_qWCxd9q82zWuHbOfbLGku4iStWuwnBt_Y8rSU91R36USFx1-bNQy5Z0X9Dbaoy4wDtrW5Zqm07um3ZtbC5G5KoP-oOfEInreo2bKSQO3AbDxvpiilRNFCcGqg-9pTbXGqCF1WXHD4elJdt7QHHxRik69YCZ0iFEvzAOdY9MlXWaLXSx4QSspzKWcS-8DqOLqnXHRJKn6Hy3PZ2SI9yPcZH0g_7iwcm02habrajgKWTrAhphj53GKV8cRTVRdmBrMkviJe6pbRFqw0_4yJ7izL3vmlXxlrC40uptpMEu_c7zOuTpiqikaU0ytfXTYfDiMR8TTQ1wJOeCxL7hZzYMhYLnz6QqIhbcF5u1Nj-RHjavrYw5WvcyJRG857wZK15VybSjVsYD-YxeyABCRPBIh2zQrL0Fuq12WRJ62bgU3IV-2G_e-9TOpkIbw0d6fPYqJiELrnAnp_GxySJyCRjrI3ueyktMUCapaqG_dZEmg1NY75aNUGSWRTXDmL-eYaj5MPaGohZGrlEfBNG0BPYZj4nT8AWo0m87EWcsUcSbQ84xdggNy5KF6mO2vm5F5Hw26ix_ZJ4owZ2Qy-N-Fpv3Ma0RlUzW2mvF4O7tNc78mMJZpEvkdZlwR1O5OGrcMDoCBzzJbUG3DSKiTyxQ-Ih9iMF7FIxJzEFNwSLAkQBlyQYsghTsD3Afhgr4DqlIU_xfeonIwXshj1CeL4vr4WzRZTE8Q5OMPCyQvUaRz4OEygI4qmDSByMCY7cgbyc4l97mNI77N5_WBP2378TVDb_to2pG4smO-EwTUAoOOrAj93P3BOcbuazLhLs-O7e3u72Zed6N7vKooqYsJ_DNLjjbKv8f7LuuzL4ApdRiocx8T6s9TCNyRrwvUnwjNO7WAqOjzVS5wPFC_R4ysTkeBMzgm4tW5CHmihvi7y9qMuPNGtYBvb2A_M9GcDKl8Dc-5ebmT75coPjjOoVbPHwv4SZjDSY7Z888XJDftg_WG70qiyxJMahJ5baDq8KXmhvHCoPCKacpGf0ZQanWZhGxoiLR9MzgR9qpMym1oiIdfL6eL3EUa-RoV1K2j7lIDu15E9YmA_gWKCRwVJRW_J68UwjU3lFV7KSHWxiYI_i-H6qX9mxJuqFG1klMHTdNMLuqKmN_A7gzHBNzjWxJO9Dlc1kxxqpB0NMp9XlsSbq4_q9bGF8mIX8PmkjS4IgLBnhR5qoSvqrvPBC3EzVj90d0uPZ6dSEOE0GJBqfepmtbpKGO2mEG4M5NyXRqOqq8jNNLMk7jWUj2bEm6nlpUlSXx5o1LyZ0l_BAVjZy7ZNHCU4kwT5dwtrlaEh44hlXLJ1kNCTxkLh-z3elTCOzw5m8RNbZ2zhOBDHVzIo_k6Jkx5qo3-DIjfzpmbMbDHlxQLwFvZGbIESelGfspVQpO_hc_XF2_2wLsgZ5trookZpo1wf3kASjRVlCAzuceUyHOPTyqH66MK5OrFZFHt7fIH6uNgfJRbFrvgWOlS-zcJWIGqu5kQWomyUWi8G3ucXFafnE1sVMWL7Ig_H7d3k5936bhT2_D7DcYyP-6JKEF7uihfERYZLvN_ITSvg0TAiv9UCAhzH45cjSfwV_BH8Kpbzeu2OMEhzm1yTLP0K9iG9syhBBcDLYjTjSZb0ql4tuGicsOGZePCkv_wckAwIeceiBfoTDJC6zHAAnctcUgA549JMBCBnokyA7GJGvqR-JylsBd2kijA0pDv8XD1n8fzHo881VwI8B5of9UOi6eDgkHjcNLXA3AsnAjzln0Ce5mrCugJiB5JHJv4RE6AE_BD0Wja8614gYpa11BBIGxGYwwHoAU1H6sxiISBBX-YRwDBBCefKVl9EWqpdn1FtCnNOZS4h34i0WF4bohIWkVnjMMi7RQJncnqggx6nSCcY7uvg-pSzyuPfbLOU3snJlvUr1a0ripO0mAF1jSsmIjwofuUs_wWF8TDxMqczbs75q6n-AH7oRwTHxgMBBkKE_4Mkj8Vpv1mF2oktZMrdV7ZqELADb0WiYxPL7ToRTQSLlLSKj2CJHPiBuJxGZm4FJsK9pRG_f4dBjIfHAWcSzqH3meSSOeV9_T-PEd0ld_zhSg_y-FehFLABFxKxrcHdEuPEDPyT3LMJ8pwSm4Jh4vuuHtY3tU8bFJMejgKw6AnxNyXoLFAuuurYPMKUxOO2BywEBOwR7J30c4EGar8NLEhecu278h69IvgCAzBEniNu4hUscY-qzuS3wFfmSFh4HDM9tYLzOmrTS4YhOU48AdO4HeNAlDyQEZz6lOCosbGi81vhE42s6IyGmyWiyLjdMNdc4o9glA0Y9EmV62wOei_PVHM_wh1XyXZdF7mAZhQFz75eQ55uxBP-7zaIoHfLbhtvRqMtjQ9HAnC55JGDhHouCmVbnKAlYzBnRXEHToblApTJwaPYirYrw4RiLlAr7cHOlJjozV6c2UOLRIefRp_2IFhnI7pkySi9wWApJCzXzhdW8sTHzk2vYqrZApSocL3S_SCoKXdEXydfF5YUt1UXnhYpZzTrx9hzfTWL6dhpFJEzKZNxkzTSyseP3eoRbaQcB4-71Gi32CgP7EQmxR55jgzMqIeG7XUiY0NGS2qLWHl3Fzzcwkxt1Ce0VjMwZvtjv-_S0JyraGazL6pN34_KhophAhWLC6-OAgLvU65ME_HJk27-CP-6-QzVRD4COtVTmPEe8cqla3zlzntPA5OEGwR3kd7HlJuK4CmQbJ9-6ilbJ9yr5XiXfq-R7lXx_WDM1w3hO8m2gZyTfUIOr7PtVsm_HMZ-RfS_2_1T6bdvPTb8XN1UXoBdrrhLwf20Crs0k4CELN8ZJuKP9Cv4If2gSDlVzqSx8nnzlmp0j_zp5-LwWvmcirq1Y8FUivkrEV4n4KhFfJeKrRHxuIu5oq0R8lYj_hYl4_hf_2uGPeySAPPH_-HM8o3w7ndio00lIEGe7c_j3bG8OiAfske-ly13vkjhPytM4SylvCB6yUGhIi_JZjIQE2WYe0aELHPnJaBNcnXTOr3ZbR37gh_zxE-bT1uWjHyfEAzc49FpHBPdTsgku0pCIFKlNvTRqnaeYCgNIbcmXE8WboNviUpvggHh98siLA9CO-Sb3aByruQC3cuPHHgtaYo1ekK-bwDRanWBIfdfnlrTWHyR0BzhM_vwjSkPy5zqc2S8jnu_L9stMi2-x0CPeJmhH7oCFIMpTtiGJfOZxv_sRiQFPuHo4TkjU-iPi0LepvnWMP_fl9iJhejNr9Be4gdRfy1uOJkrGn79YcANC7ddihiCvUIJCWXZjSpLv1QQCC1rHmO9_Tj3p7W3-AFEMRiwFftijvpsAHBHwjUSsVXHO74csIlILUD_wk2K78nr4owsiNwe_IG1Dg7_-hzckrxLgGOw-JRHOdiNlR4ckymyyMHv31HPt5lA5zzRfOXzClmcuqpy5bTocjGfXAXukLZkWCKcOW1m02QSmZcyftPsRwQmJQDdhUSDmafPZmU-3daTyaRrIJydEudBQlNcxs3Perk1lS9PJVjegqpYmVJ6NyueZW-tQFc3JLb1F5fVfDHXDMn6tyspbebEK5MOPfHecx9I7yqu6yjHSymN00b7YbV0OIoI90B1ELPVa1z4l4ILdkVYpSd4EBkSlAapzvtpaN4p9WbdLjixZbVmliqp8bl2rLHZa6xwVKpyxrln1w1HtDr3eHfsRjoet02FKSZjwWuKBxNMugbpT4xJLnXKJZtQ7wZjnBFTjBF2t7-w6yjwkMGKhFwz-LKV4DLFuEd_4oRfzCwxaewTLmAy6OPQwnXGKbbayhxo3wVlEgPoWvoWTQ1lq1JLb9okHxmdQzfqfQYB9il0fU4kBc05NhkPTmsGD3hwe9MXwoJmV8_SPzNmb8M8iSEB1AxoljMifjs4Cz1gPTeshda5eQdioQKLSfCshjzTN-8ALcEr9Pil1oHQhMkjIcA8G-IGAiksrxNEsOgrJkIE2T6YkQ7RDKB7VzFWzfsXydzoOW11GcQTaQUpJUpwBpQUJZ_oJjV-LmKXrxb_MOQhWu0CRtswatCrX3TXx6dDnL3qJWu2AJINRnIALHjBq0r5Jh9F0hxPcjzddfjX5qME_1_NMp-pCpUaAQ_xnyVumnEOz01_I4_yp3bISNDaQMTuVKlIkF4cAi2eQwAF5GkaM9bjLA5_EeSdERvhnhW48FDMhYYBIDbHR3A-BBgLxYgDwOCChzGc8ITMCHjcs0iII-BunwM3Aj3nWQ0RGGoukHQjMk7vPM23BFvM95COWRiCPxKXVhtQNvTz_s6RKbH8X-Rju8-fJkyyzimftVU8Xu3K67Ef-kM-Fw5SSAN-32nejOMYUdP1-KFZDNmf8mOTEcSZSmDhT86aTuTa3dYNjnrHwbPDAT1qoenWLtBGp-QoqE6fVC6m6o86c9c4ir5U9HQK2CE1aExY75uFk0iejlKGgyWKIguI0PcAxryO0Xwt8eIvHUtaTPPKEW8ZDXqB6oBPy1ZLQ0XSeI4JHbQqDjHnReynkgGrZRSenF8fto9YVTfwAJ0Ry4uLq69K3qVylphk4vxlB9L9CM9UJiBxywfD3B0nrhnH-d4-56Uz6gZxFaUQ7dH0eHSelbuIO3Aj3ksUCdQEFTQd_uzTj2xHB3JJ8tnJSN9ZlF5O6N6u9JtFxOpxbDaP5L9oMGFXfmxETvnhLpT9IsvqiXNRsQFRbTYv1D8frv2as51QjuyPS6uLhcOBHpA6c1BZUa8t5rSbtMGs1rOdiFNT_If0w_iH9MAsFDRx_b9Pa-uaA4CjJQ-INobS14-OAFem1iphZLHN6_lM-9eVtVdCOJYJPxLppj4t1quLlHovA7-SR0IrCCLZ4YGrTZHKIc4oTydIpVBoeThxykYSJYF4crGId4pGYuBFOiFeMh5IsylLEBRxUqSqoNvcL2qhl1WpG0vpbsKH6j2dDcwMVLWXPKZbaexF5ipZhT9FfRZ9a34s_tV6fQM1uxtbPe_s7canz2FR5gr9vmqfWYt5fYhcnfvN5_1fwrNOysKaafRU-1kSvTMhCp3Kkj1nkswh0wgffTdK4xRctb6iPqY-zUd8Ejq1NBt124EwubKm180D-ywb9jEQiMd3h75ZNqoi1-jNz2LiZybUEh2_UTphsaBpNrinZytmVManTNVrNJJxh86pJv8q5qhlTVcGCnSmtdQgns1AgiRxC0PMpn1PrBpp2RYXUIrRB6iIavOtHJIxdTEkdE-7U3Rywp5lw_bm3A2rGaV3Xl6X9EVwx3n9Xxtv611HeCL0K512gKNqUMhcnJBbIginwQ9HhGId-MlrIjRvFvzRtHjc-Pw1eh-YyTBfSViT5iiRvTpIj_W_GkmvPZTyQ8fehySHUZnnyutiuzb3LjZZCD_OH8OTI-iE8ObJXPPnfgCe3XoUoR86LiVmjlrnRa5IVu1YDNribV5bJ93GCMftTtz9J_df0FJZI6kq6Jw97_KmK7LeQWvxlgBtHLE5ATlFP-GU5h6oI5KK75BzdBN0AU9qUIM6ToROW8N81Amc4jv2HcfLrhznjgWnM5PvfwLqc-oVsscYVaMXXv5ivh6_J1sNncPWatuLqV1z9v4-r1_S_jKt_lS3R34UB-o5boq1X3xNtvICCh6qlTgbT4X9M59n6chx8J-I-mAxy3fHFzHxDzr4xA68vyV7_KAI_m3PPJPCfQcrrc0l5fgdq-adQK9l95xXYfc18MbuPzMbsvmHX04GOMY_dr9vnbizL7mvWq7L7Dlyx-z-M3XeWIfetfwC5r9k_mNxfhyX6vvSojt5gy9W6rc8h_LUFhL-82b9Dnvh7yvnVoKXuAGjO6g7AP-oOAPye_L-u_s34f_u5_L8O_0b8v6k35__nP-WmL4MdOvoh_L-u_RD-X9dfyP9r8N_B_8O_jP2HL6T-m_-8x4KXC7x5z1co8BMSdDz-K5vi69nd1cUR_51J-bqEdhSA8TsZGsqjJeQlVMClNZZvQ1tC44j0l7omLr_MFfEkZKkLkgMIIOg-4uHyeqheD85tr1qlui2J8TUqcI5KtecgmtujSp1qlQNCA5JUKmiVClvMG4HiT5VOaemVWrJIrlQwapphSbW8Wb22RLJfqWDVT7PqAbHrFapd61R3gdDJBYlY0fGuLo6qRMVtEYCgY-trIGQeEQMm_lzGgAl16EwMyD-XM2BretEA_3MZA5ZjqhN98Vf22pgMnmegusHL01dYvcLqxVhtPQOs7WUxETrPAkWkLouKCC4Jiwgti4tIWxYYkb4sMiJjMTSW5M2lwyeylg6fyG4WPlegXQPaDV-4uwLuFXAvBG5NWx64NX3pZNZ4FnBr5rLArVlLArdmLwvcmrMscOvqssCtw-WAW0dLA7euLQ3cur4C7iWBW34Xv5B6whLCv7zhR_M_3otXNYLugD22vQdOBl4yRuPxTyHzXwsNJ7-M7BHO0uLsR5kplS93zG75yLc7Zj8xLe4kAo_0cEqTfRIIfuvDWsiiANNjSWUWz2fU2oe10KfytZBHpI_d0T4JJlcj3haZDvkrJvdJwH95Ov6w1j46WgOxPBRvjXbOuvkbJEsH9zhz9WFtmwV3fPfazllXvkcyv96lfhhWKAES8p194x-rFb-3Kt65Kcvt0OUvYO6Eeymlhaui-I57orQdaQ0E2A_bEweKS5k6Jn7rdrz18c37ff5zrvJedu5d7js3v709_jvNtgnK65X312F-OcWDaOzp6a7JBXhMEuzhBMtJ9Y779p24tH0SZP3JukPlBfG0nE_Z7pC4M13-mg-5ugZibqXjjWWEyBnFIxLxt1XjpEuSTuiRp6xT2Q3IaY3MNW_edwsqcnMl8SRHWt2EL23nGPLmPe_cz-Xn8bwX9P2xIHFHE0-XHC0I_rFIpaMze0VjuTOKzi2czjTGLvoZ_FJ0Cwtj3-MbE7blvaQa34zFwFhuroOmzVZ5aVrmZ3RVXPZVwn-1mXg7JE6iVPywdq2_MlFQkl3gs1nz1X6blfvZfXcVUoLjQbW3xifnuScTqnBIduZnd8ExuxN3R6t9MDk7zwm5VIUX8lNlN7yXoWZOAJ6NuFkfs5C7xbeHDEgw-geE20JfKmNt4fx4FFBxGMYCFQMwUX73U3Z-h8RD7Ec1XR-frZx-2dmKXud6P1d8y7q8S8WOrslvItR0fiwHJoKVfpgxWOGR2UZ_zvlwSfjb5zHdHvBtLzWeyYVALlXplrKpCp9MtfVzOuQ6pfzm-zRKl_wxJVPpjZJMhTPKNn5OX-yGPULuKKlbMOPT1cskO121OnLN14pP8lE4XiHl-7T-toFq7P1xnyZdqhyGqr5XDsiMwYqRmW30-UMkfJUN0HLDAWLKkgKVCWKWRi75sMa9tAk3iw96KaD4pNfzRlJ8bzKWBcGXV_hOkwofLSrx6-r51xm30xAccqVjFoqtT7tPQ8rkb_bMDKjQqx5SSU1lgyhseOT1hmrmWM1IVaXcteDFf54ou9AZV2Zf8zs8JSJs4X15JVxxYd9jpay4sBUX9gp-aUcuDonIVS8fWbVnLvDQH5NgoNOZ7xwhXaLAhOGCf4oSmRIXWXFgKw5sxYGtOLAfwoE5_14OzPk3c2DOigOr4cCcFQdWQmlnxYHNLpgVB_YXcWBOYw4M_ZUkWHmM2vxR3KSaPvmbDU2hK9mQGMURKZyuXBnj8xX-n-i-lt-3WfiAKYndf8aymOpODU1SkqmhSQoy1RVWwcaKUfx-jOJrkeoLPTaPWNe0FbP-HGa9RAdnf4gtopcRIfnmTnEtWrZzckhcgPmy8viLN-LsqUF5BIfuiL-RIQpxHrHcgbYG3FwS5t8LQgLABL8m-clYbHllHt_mCXVNU6Chawq0DENBmmYoGjKgoquGo-gashXd0hxFt3VL0R1kKAa0TcVEjq6YtqoqfIOsYhs6_zAdxVFNR4Eq1KACVeQYClQ1GykQmhZSoK7y1nTVMRWo6zr_dDRdgYam8k-LS5q6afKLUQ0F2rZuKNCBiH8iXVWgY1mOIrYVKwhBAykIaVAX1434p80_LagqSIemoSDDMCwFmaptKMiEGv-0TKQgGyFHQbZl6Qqybc1RkGOoSNFUx3IUDSLNVjSk808NGbqi6aphK5qh2aqiGYapK5qJbFPRTI1rOapmKZqDdKjovNuKDqGmKjp0TEPREdL5p-M4iq4jR1N0XbP4p2HyT0vTFN1AXN7QoKPohoGQopuqpiu6qRm2opuGoSu6BS2Lj4ZqKbptGEgxVN3mAwJ1xD9tXTEQVE3FQDpyFENzLEMxdF23FEO3VUMxDFWHimFAVeefuqMYhqM6imFaqsY_TaQYpqMZimFxHxq2ipBi2I6mik-kGI5qaIrhaJapmCq_ZpMPqmIiy7EUU1MtXTE107QVU7MdqJi6qptr2Vs5cDRql-e1WNiLHipPIkKuSRSL3dHq5-wtae-vLo4k6gySZBhvvnv3-Pj4doiTAeuRJ5-Sty4L3g3l60E3xFre4Jbetdvt9lZ_d-fTCN06VypS73YPouurM4SMvd-Nk2v9CLH40HpAT4c76e49-0KTmw3f-HY2sG9xZ3h32oli4yvaMuLeI9uA7avg9qO7_-lxaPa0a9a_PLs5u_5EPh48pbfq9ejrp-5Htg8Ruu19NFHn4_3vB9-GNydP7atzxlT96yejDQ16uq93rY3e41a_Fxx_eehod5HXM00ndo6Ov3m318kFflL9PXd4foXvd7_C7qh_S79u7SVe1IXqxeAM42Sr29e-3Bkn5xt7KTuMPp4fX8GNT8d7wa12unN08nvYPUm2kocjn10dOsFRdJEY4e7pF_yp56vwcV8fmfplu93-IPEr9262Zz7-7f27_Js4fPpAosj35Nb3N2_et_P3yOQngEeeTiTGCCiRK0uuSjnHBPQIrJErP5vlct6LVSRXXbaGxdrOUEDgiwAnAS88FiZZYxJp5IoUiCQnqJyyclrLxZMtJ7nAxCKUkCQWP78jFGUWx5he6vP7dxyofwLE5vAkYZsvbuFPTefAIgAcqVo9ihuWOQfKbRNC_mEqtqPaZWQvYXoBzS2O1CVM11W7jOymxZHd4pe9PL7PR3bDMcv4nmG6YRhVyI4M3RjjO-KTsYTvdchexHTN4j62NPM18N20-dkiylv8yrPp6qi6yccOqZW4LxHf5IivmY7F0d9Uq2KAbkO9KhKUEN8yYC3uG47u2IqpmraRoz9_SkcRj9q8TiSoe2b9O4UCT4QCrTs6hNc7TpJedMnlNdl2vh5tp5YTd_uj_S-Du0DvkuvP5j5jX4KP9Mm-C05-p79v-Po-0tj-wdOXm4PAP7z59sW438BJn9xdfLV5iFCdYf_m0_ne4aG1GzNr4yG0t7Yi48vh4cnxt5PhZ-_G3zp2bp3rzx1yGEAEPx4mB1upewr3-l9Oo_OrATm_751STH3NRNsbe6FxcL_zMbhB-tPRQ3Cg7m99e3w8tfv63Rf3PIoQ3brA-3BwdTKwDrqd62_ti62v593o6up84N-w3RuIkqOP9m30sX23cdOJn4I9a_dAvzED-8Rrx87vW-e9T751rh7HauB1cP_L3a126sGHvZOLHbZxdLHz6R7unN5efzuLvhxFg2MeNerChowO2Zsixw98a9VPeM0K1jxLNitoVD2yVSFn1jwa9vzoJmFXIG5xSUuwkAtbwIQEOLnIJVxKCBPoLDFNgG0GkBxo58Y1CWsS5QVmSFSWOJEFOoFMcqWKSCBAoRjbJCoWcUau6DwgliN0tv4Fvsgw-ZOFxqqo2DQg8jAjA6KqZlGxNiBmsXB-fVMTC2ej4IJaR9PMF1Y8Mi7a_Eix7nFUdSpGliKiqHiyuDhT8ViOpSuaDVWjYfUjI2UxRiLxXcTI2eho8KudEyNNuxwpS9FRRDUZI1UbmuVICXV-pFwnzURKA8HKmklWS8UKqTZSmqiqTipFSnEcmZaVR03ER_lVYmf1qwO-U_zsbeF9UUp99O72tFtRSnXwGfkEP_aNjxvJtsXjaEINt7e_y86Ck86Nke4Gn7o393vp8cPVxnVyYz_hq-sHlrrfdG13y751-oPLm71Y3zi6DKLbg4CehAf24VkyOumb19HdF-PL70eHp5-jTxvn53gj2Xf3746_4UkJ1hvtw72093g9ij62sbrnp6Pb3u3VYedjoJ_vPD5-GvT2--373lafPG1Bg-6e9nkJ5n-5s_Cnc3RwvtexRtv-aewcPfnJ7fXe8aEowR53L3Zvr77CRysvwb5S__Huzr3e_0z9vnb0qT_4epqVYEfHzvnVAbplWQnmHXU6SO18i9PDp8uPKrw6CS6vzrrwc3A5PL8yBnhuCVYZ0ZDTMJZqanXomxWEDYMu_72MiqD7glialYdi8ciFISFALshSTBVAUIigApcFMMyNmnKxZ9AhQEOCbRYwJezwGCEQsRgqRfiQq1iEEwn8EoBF8JAYJ1FVrnyJ8lkE4nAqoUMCmoCpBQH0_TvOEuZs4bVPHkFMcOQOuknE4554cjvByY7f65GIE_Fxzo9-Yyx_OlyTf30UnDP_dsu_vfut9f7dGU4Gp72t1KeeH_bRb63_B4BpfjY=",
+      "importCode": "eNrtXWtv2ziz_lz_CiIv3oMtorQidc9J98C5Z5tb41zafikYibbVUKKrSxJ3sf_9gKRkS7ZkS0m62901CqS2NDMkh-Q8w0cUvfV_jwEF9ySKfRa-W4Nv1DVAQpd5fjh4t3Z1ub9hr_3fr52tc5wMz_rbqU_5HfRr59WW-AJw7JLQ26E4jk9xQN6tHfvucA24QxxhNyHRMbkntJsm7IR55N1aEqVkDbhT8Rs_4fKUi71bc7Q1EGA_7DH3jiQHEUtH79bgGkhwNCDJdV5N9QtcA_c-eZBGLy_29tZ-7bx6tXVO8ZhEvQQnIE5w8m6te08iPCCHfrIG7jFNybs1U4VQe6Pbpqk7tmmtvV2ouZ1GcbKLAzwgEwuOCi31DUKOY-l2nX5vRIg3UUFvbKNO8jwie_0-cRP_nuxEfrIzxKE7LU2t02sre5LSxB9Rn0TL5Q_nTEO1VviSJZjunvemsrahIueNBqGj2shZrMeS5dW58ZPhNiXEe0IpXPdoEPoJeaLyOfNjFj6jfUXV-h5KKfXDQSPZCxKT6B4nfrla9bZZcOuHT_Jej2C6wxj12EM4Hc2LpE_w43LBSz8gJ_iRy8cTab1O-gSHeIfFDQYKlzwnkUvCpJVCj7gs9FqX0VLz2O-T5pKt2pEptK3N09qx12sq19rw0yp0g6MWkq0cmym0qc0FHjTs5h5LaUPJZBq1bVQfGL4VBXVYJ7hLppPUWWSuJFhr7iicNgHWY-IF-VaWtOrrd894eFvumMvIv02TBhAoovHe4fm0eMdG6I1lGKZjGLU-OB-OY98VYc0P0uDQTy7xHZlWzLShUT_DBsMk9MNBnTIytfqS9_2IPElxh1HvaYpDzOI6TWhasLZnd3F0F5I4bopdxGuu0Rv5USF_0yy4WPIqjLIyJjqG2lQliw3TVmtvdMtSbdvRbcu2FsXSqY61qIrE3eTSR6E7rd4isxXNWVQAV7kgLuPp6y0ljXUWuEBVFxc2IGFW4rgZ6hwT4g4PsB9e4CYzlwPuNPjp6kLfcuGib7VFVit8u8B-WaOFm7hitZsQfGMv0mrpqb2QRINxb-gTOm2RbkOriUJeuR08aqQr3F00UHQ7MmGzMlsNnqJqS9dwHG8m1bJOHO3bNuMex0Vw03VriZelQtHB9bN57x57ZGb1ptVKnxBKSDuV84h95ctV2lKvNyKUPkHlqeXtkj7leowPET8cLO-YTKPpqrobBSydpltIM_SF3SjlS9NEXZZ3SO7hgnipW0qItFrQmJAJ25S5d03bMtESLm-l2k0S7N7tMm9AmqqIQlpplOvXS0ejiMR8UjQ1wNOpCxL7hWzbMpYLn92TqBgR4aKsq7H9qfCsfW1pMtm4kBmN5i3haWDzpkylG5cw6cwTdk8CEiaCLTthhRTnDdRr89SS1s3Qp-Qq9sNB786ndDoQ3hg60hexbjEJXXKBPT-NT0gSkWkuWovJ-yktMV2apaqG_cZEmg1NY7FaNRGUWRR1BzH_e46j5N3aGohZGrlEfBJG0CPYYT4nicA2o0ncthLn7IFEO0NOpTbIuovSRUqndnzuRyT8Pm5svyTeqIC90EsjPtcblzGrUVXMdtrvx-A27feP_VgGs8iXkdZlwS1O5OWrcMjoGJzwKbUG3DSKibyxS-IR9iMF7FExJjEFNwSLpY0CLkkwYhGmYGeI_TBWwHVKQ56Y-9RPxgrYC_uE8Cxd1oWzYpTE8S5OMPCyJfA1jnwcJlAQ4TMXkbgYExy5Q1md4rd9TOktdu_erQn7W28FZc8_7WDqxqLIo3CUJiAUXHzgx-4X7glOq_NRF4mnAHv7-3s7l0fXe1ktiypiwH4J0-CWs8ry_-m870n0BS6jFI9i4r1b62MakzXge1P0jNPbWApOrjVS5x3Fl_7xjInp9SZmBK1ctiAvNVHeEQvToi6_0qxgCezde-Z7EsDKVWDu3fPNzN58vsFJSvUCtjj8tzCT0RHz7ZM3nm_IDweH7XqvyhJLYhx6Yqrt8mXBM-1NoPKQYMofRjD6PIOz_E4jY8TF49mRwC81UmYzc0RgnawfXzDxqNfI0B4lXZ_yIDsz5U9ZmHfgRKCRwdJyueT14p1GpvIlXclKdrGJgX2K47uZdmXXmqgXHtiVgqHrphF2x01t5E8657preq-JJfm8rWwmu9ZIPRhhOqsurzVRnzADZQuTyyzkz4MbWRK0XskIv9JEVZJW5YkX4maqfuzukj7PTmcGxFkyJNHk1vNs9ZI03E0j3DiYc1MyGlXVKr_TxJJ8olo2kl1rop4vTYrq8lqz4sWA7hEOZGUj1z55kMGJJNinLaxdjkeEJ55xxdRJxiMSj4jr931XyjQyO5rLS-Q6ewfHiaC8mlnx51KU7FoT9RscuZE_O3L2ghFfHBCveWsk-1bqsDT0XXG5Vl9uFhF5Vp7xl1Kt7OJT9SergydbkGuYJ6uLJVYT7frkICTBeFmW0cAOpy7TEQ69PCs4W4rLU6tVyMXbG8RP1eZBdhn2LbbAY-3zLFwlYo3W3MiSqJ0lJsuDd3OLy9P6qa2LOVi_yMF8622-HNzaYWHfHwAs9yKJLz2S8MWyKGFyRZjk-7L8hBI-DBPC14ogwKMY_HJs6a_B78EfQunV1k4aJyw4YZ7f90kkVjaAhPzh1KSGmZ1d0scpTaTeq_-AZEjAAw49MIhwmMRl-gPgRG4bA9ABD34yBCEDAxJkFyPyLfUjsSRXwG2aCGMjisP_wSMW_28MBnx3GfBjgPllPxS6Lh6NiMdNQwvcjkEy9GNOJgxIriasKyBmIHlg8puQCD3gh6DPokmtc42IUdpZRyBhQOyGA6wPMBWcAIuBgIhYOOpthaekC-WS-5YxSnCYO02uwAn1Ir6HLgvKghbDbsTBJhsY5RU74SFDFJ3nevmq3UL18ox6LcQ5e9pC_CjeZvxBcE44nLKwvuoTUrNFAWUufaqCHKdKJ5hslOPbvzKgc-92WMof9-XKepXqt5TESddNALrGlJIx72s-Hi79BIfxCfEwpXKZkLVVU_8L_NCNCI6JB0TYBBlYAJ6rEq_zah1mN3qUJQtL1a5JyAKwE41HSSw_70Y4FZxVXiIyiiXyQAnE4ysiU0EwzS1qCtG7tzj0WEg8cB7xpO2AeR6JY97W39I48V1S1z4e2EH-nAz0IxaAYoCtK3BvTLjxQz8kdyzCfMsHpuCEeL7rh7WFHVDGxSSlpIBsMQb4TJXLO1Bc39WVfYgpjcFZH1wOCdgl2Dsd4AAP03x2X5K44Nx14798nvMJAGRKOg3QjUu4xDGmPltYAp-RzynhYcjwwgIm86xJKUccAGjqEYA--AEe9sg9CcG5TymOChMbGi_VP9GkTuckxDQZT-flhqnmGucUu2TIqEeiTG9nyFN_PpvjObqySr7nssgdtlEYMveuhTzfVSbo5h0WRemIP6bcicY9jjhFAwua5JGAhfssCuZKXaAkwmJOwOYKmg7NJSqVwKHZy7Qq4MMxlikVtjfnSk105mqnNlDi6JDT9rN-RMsMZI9oGaUXOCxB0lLNfGI1L2xCNOUatqotUamC46XuF6lKoSn6Mvk6XF5aUh06L1XMlshTby_w3RTTd9IoImFS5v6mc6aRjV2_3yfcSjcIGHev12iyVxg4iEiIPfIUG5zACQnftkPChI5baoul_fgqfrqBudyoR2i_YGRB98X-wKdnfbEAnot12XLm7WS1UbH2QIW1hzfAAQG3qTcgCfjl2LZfg99vn7v4-BkScsdqlZAvEK-MANYPTsgXFDB9FUUwGPmzeLnJOq6K3Y1zel1Fq5x-ldOvcvpVTr_K6d-tmZphPCWnN9ATcnqowVVS_yJJveOYT0jql_t_Jqu37adm9cuLqgPo5ZqrvP5fm9drc3l9yMKNSW7vaK_B7-E_IbeHqtkquV8kXxkKFsi_THq_qIQfmd9rK85-ld-v8vtVfr_K71f5_Sq_X5jfO9oqv1_l939hfp9_4x-P-LswCSCP_D_-ktN4skUwjcmBzGaId5SQ4JI8JlnmLXYo8Wtxti2Jf842JYF4yB74JsS8W1wS5wl7Gmfp5g3BIxYKDVmafIklIUG2i0k09gJHfjLeBFenRx-u9jrHfuCH_L0d5tPO5YMfJ8QDNzj0OscED1KyCS7SkIj0qUu9NOp8SDEVBpDakadXxZug1-FSm-CQeAPywBcOoBvztwOiCY5zAW7lxo89FnTE_L0g3zaBaXSOghH1XZ9b0jq_k9Ad4jD54_coDckf63BuP5F4MTLfTzQjvs1Cj3iboBu5QxaCKE_nRiTymcf7xI9IDHgy1sdxQqLO7xEPi5vqG8f440BuvxKmN7NCf4EbSH1d3pI1VTL--MWCGxBqr4vZg6yhDBhl2Y0ZSb7JFYg40TnBfON46klv7_A3r2IwZinwwz713QTgiIDvJGKdinv-IGQRkVqA-oGfFMuV9eHvfIi8HfyCtA0Nvv4vL0jWEuAY7D0mEc52a2VXRyTKbLIwO5zsqXbzMLrINJ9VfMCWRy6qHLldOhpORtche6AdmTIIp446GRJtAtMyFg_ag4jghESgl7AoEOO0-ejMh9s6UvkwDeQrJ2Ip0VCUr3Hmx7xdm-aWhpOtbkBVLQ2oPFOVb4J31qEqipN7oYvK678Y6oZlvK7K2Dv5QhbIt0b57kGPpZxwqOkjrdxHF92Lvc7lMCLYA71hxFKvc-1TAi7YLemUEuhNYEBU6qA656uddaPYlnW75MiS1Y5VWm2V761rlQuhzjqPChXOWNes-u6odode746DCMejztkopSRM-DrjnsSzLoG6U-MSS51xiWbUO8FY5ARU4wRdrW_sOso8JGLEUi8Y_CVU8f5m3SS-8UMv5hUMOvsES7wGPRx6mM45xTY72dugm-A8IkB9A9_A6aUsberI9x2IByZ3UM38n4sABxS7PqYyBiy4Ne0OTWsWHvTm4UFfHh40s3Kc_p45exP-UQwSUN2ARilG5K-VZ8Az0UOzekhdqFcQNioiUWm8lSKPNM3bwBfnlPoDUmpAqSISJCTcgyG-J6CiagUczdBRSIYMdHkyJdmjXULxuGasmvUzlh_6Oer0GMUR6AYpJUlxBJQmJJxrJzReF2OWrhe_mQsiWO0ERVqbOWhVzrtr4tORzw_2iTrdgCTDcZyACw4YNWnftMFotsEJHsSbLq9N3mvwj_U806mqqNQIcIj_KHnLlGNofvgLeZy_7lxWgsYGMuaHUkWK5OIQYPHyFjgkj6OIsT53eeCTOG-EyAj_qNCNR2IkJAwQqSE24vsh0EAgTlQAD0MSynzGEzJj4HHDIi2CgB8CBm6GfsyzHiIy0lgk7UDEPLk7P9MWTDLfYz9maQRyJC7NNqRu6OXxnyVV4vUAkY_hAX8RP8kyq3jeXvVwsSuHy0Hkj_hYeJ9SEuC7Tvd2HMeYgp4_CMVsyMaMH5OcVM5ECgNnZtwcZa7Nbd3gmGcsPBs89JMOqp7dIm1Eaj6DyqRq9USqbqizYL6zyOtkr8WAbUKTzpThjjmcTNtklDIUNJ0MUVAcpoc45usI7XWBK-9wLGV9yTFPeWc84otXDxyFfLYkdDyb5wjwqE1hkLEIvVtFDqiWXXR6dnHSPe5c0cQPcEIkXy5qX5e-zeQqNcXAxcWIhwAvUEx1AiK7XLD_g2HSuWGcG95nbjqXfiBnWRrRDV2fo-N0qZu4QzfC_WS5QB2goFnwt0sjvhsRzC3Jl1Kn68a67GK67s3WXlN0nIVzqyGa_6LNBaPq5zZiwBcftwyGSba-KC9qNiCqXU2L-Q8n87-mrxesRvbGpNPDo9HQj0hdcFI7UK1dzms1aYdZq2E9NUZB_R_SDuMf0g6zsKCBk89dWru-OSQ4SnJIvCGUdnZ9HLAivVaBmcVlTt9_zIe-fOQKurGM4FOxXtrnYkdVeLnPIvAbeSC0YmEEOxyYujSZXuKc4lSydAuVuocTh1wkYQLMi51VTOM9EhNX0J2ltQXaqKXBiquYam1JNWUJ5hIGq64nrb8FG6r_-WxobqCipOw9zlJ5zyJPURv2FP1V9Kn1o_hT6-UJ1OxBbS1NB-0fxKUuYlPlDX4EOE-txbi_xC5O_Obj_q_gWWdla5Lnl-FjTfTChCx0Knv6hEU-i8BReO-7SRp3-KTlBQ0w9XHW65vAsbVpp9sOnMuFLbV2HMh_Waefk0gkprv8LOGkilirv7OAjZsbXC04fKN2wGRd02hwzchWjq6MSZ1do9UMwjk2r5r0qxyrmjGzKliya6WzDuF0FIpIIrsQ9H3Kx9S6gWZdUSG1LNogdRkN3vMjEsYupqSOCXfqHg7Ys0y4_tTHATX9tK7rbWl_BFeM99-V8bb-dZQ3Qi_CeRcoii6lzMUJiUVkwRT4oWhwjEM_GS_lxo3iN01bxI0vToPXodmG6ULaiiRfkeTNSXKk_81Ycu2pjAcy_j40OYTaPE9eh-3awqfcqFX0MP8UnhxZfwpPjuwVT_434MmtFyHKkfNsYtaoZW70mmTFrtWADZ7mlWXyPZ5gwv7U7U9S_zUthSWSupLuyWGPv3GR_TxVh5-CuHHM4gTkFPWUX5ZjqIpALrpLjtFN0AswpY0IYjhNhk5Zwl9oA-c4jv37SfLrhznjgWnM5Pl4YF0O_UK2WOMKtOLrn83Xw2ew9fAluHpNW3H1K67-38fVa_pfxtW_yJboH8IA_cAt0daL74k2nkHBQ9VSp53p8C-zebbejoM_irgPpp1cd305M9-Qs2_MwOst2es_i8DPxtwTCfwnkPL6QlIewqe8oVrJ7jsvwO5r5rPZfWQ2ZvcNu54OdIxF7H7dPnejLbuvWS_K7jtwxe7_aey-04bct_4B5L5m_8nk_jos0felV3X0Bluu1m19AeGvLSH85cP-XfLID2jntUGtngBozuoJwD_qCQD8kfy_rv7N-H_7qfy_Dv9G_L-pN-f_F7_lpreJHTr6U_h_XftT-H9dfyb_r8F_B_8P_zL2Hz6T-m_-uyZLDhd4tcV7iM9SwL13Ko5OEIdsgZiyRH7fZt44W6XIDv3P5PSGJ2mjVtosiZ9QqlytPEHxkNCAJLOKQslPSHDk8R9xFR_Pb68ujvnPmMoDJ7pRANrKoxbyMqDC1hrty9BaaByTQas6cfk2NeKpWqsKyWEOIOg94FF7PVSvBxeWV61SXZZEwhoVuECl2nMQLWxRpU61ihz8lQpapUJhcldq6ZVacnJWKhg1xbCkWt6snltiSVSpYNUPs-oOsesVql3rVDeB0GmFBKIeeVcXx1Wi4uERQNCx9TUQMo-IDhNf2xgwoQ6dqQH5tZ0BW9OLBvjXNgYsx1Sn-uJbdvBOBmJzgNbgsPwVoq0QbYVoL4No1hMgzW6LHNB5EnQgtS12INgSPBBqix5IawsfSG-LH8hYDiAlebN1koGs1kkGspslGStoq4G2hudFr-BtBW8reHsReNO09vCm6a0XRsaT4E0z28KbZrWEN81uC2-a0xbedLUtvOmwHbzpqDW86VpreNP1Fby1hDf5WfwY8ylLCP_wil_Nv2yJg1NBb8geut49p98vGaPx5CRV_vvF4fS31z3Cn4vg7PfjKZXHqWYPWeV5quJLfqCqJ38o4YAEglF-txayKMD0RD48KN7PyOx3a6FP5UGsx2SA3fEBCaa1EeezpiN-4OsBCS7HI34-a_f4eA3E8lK8Pd497-VntpYu7nOu-N3aDgtu-X7R3fOePLk1r2-r36AWSrM_DiF-AVqcgCupm9Dlx6EfhfsppYVaUXzLPVHaALgGAuyH3akDRVVmromf1RY3YpLASSNJgrLP8ucotg74D0_LXSW517lP3XyjyeR7mm3Yle2QO10mdosX0aQHZpssJ-YJSbCHEywH21vu87eiygckyNqZNZPKCvFFDR_KvRFx51zxLR8K6hqIuZUjbyIjRM4pHpNosktk9nbmh1db_CjfHkmOQo88yj3NxJOPJqrt-VyQ993bzJO8JT-XUyeDXzw1OxHPTsZTt5a8Kp6rTUQqvZrZKxqrcm7hdqYxcdHP4JeiW1gY-x7fD7QjH-HW-GYiBiZyCx00a7ZyCM7I_Iyuisu-SviPyRNvl8RJlLqJOFO-xl-ZKCjJLvHZvPlqv83L_ey-uwopwfGw2luTm4vckwlVOCS787O74ITdik0J1T6Y3l3khFyqwgv5rbIbtiSuLEDhedjN2pjh7jbflTUkwfgfjLmFNlYCbuH-pHdQsXsmAhUdM1V--1M2fpfEI-xHNU2f3K0cltndilbnej8X7mVN3qNig-X050tqGj-RA1PBSj_MGazwyHyhP-d4uCT8hyIw3RnyXWg1nsmFQC5V6ZayqQqfzJT1czrkOqV8L8xs9C75Y0am0hslmQpnlG38nL7YC_uE3FJSN2Emt6unSXa7anbkmi-FW_LNVL5MyrdN_uMAbNIrk7ZOm1rZPVU-qeyoOYMVPTZf6Et13bM7Kqc_KEsK1CiIWRq55N0ad-Am3Cy-qqmA4rua9Z2slro4K6ddJxcv_knEAHoqM_BSPXoWgvdc7YSFYvfi3uOIMvmTXC8xJyc9K-x6T5yk4vNMD85dQ6VrEwdUpfS1QZD_IllW0TkHZx_zh20ltq3BRpIV3fYis8pZ0W0ruu1H-KUbuTgkIu29fGDVnrnAI3_Cs4Gjo8XOEdIllk0YLvinKJEpcZEVzbai2VY024pm-0tpNuffS7M5_2aazVnRbDU0m7Oi2UrR21nRbPMTZkWz_WQ0m9OYZkM_D8_W5S_lJy_GwvyMXVZoYtZVRrGnCrcrZ9LkfkW_THVfqj92WHiPKYndf_Y0mmlmDedSkqnhXAoy1Su4go2_Fzlt_TPYaWfFTv9r2OmG74KsGOoVQ71iqFcM9YqhXjHUK4Z6xVCvGOoVQ71iqFcM9YqhXjHUK4Z6xVCvGOoVQ71iqH96hlrTVgz1iqH-yRnq7Is4uOEyIiQ_ckGY17LzDEbEBZhPQY8fQB9n50LKKzh0x_xk8ijEORq6Q20NuLkkzD8XhEQHCK5PcqWxOIiCefzwBahrmgINXVOgZRgK0jRD0ZABFV01HEXXkK3oluYouq1biu4gQzGgbSomcnTFtFVV4cdWKLah8z-moziq6ShQhRpUoIocQ4GqZiMFQtNCCtRVXpquOqYCdV3nfx1NV6ChqfyvxSVN3TR5ZVRDgbatGwp0IOJ_ka4q0LEsRxGHfSgIQQMpCGlQF_VG_K_N_1pQVZAOTUNBhmFYCjJV21CQCTX-1zKRgmyEHAXZlqUryLY1R0GOoSJFUx3LUTSINFvRkM7_asjQFU1XDVvRDM1WFc0wTF3RTGSbimZqXMtRNUvRHKRDRefNVnQINVXRoWMaio6Qzv86jqPoOnI0Rdc1i_81TP7X0jRFNxCXNzToKLphIKTopqrpim5qhq3opmHoim5By-K9oVqKbhsGUgxVt3mHQB3xv7auGAiqpmIgHTmKoTmWoRi6rluKoduqoRiGqkPFMKCq87-6oxiGozqKYVqqxv-aSDFMRzMUw-I-NGwVIcWwHU0Vf5FiOKqhKYajWaZiqrzOJu9UxUSWYymmplq6YmqmaSumZjtQMXVVN9ey0-lxNO6Wx7WYecsOV04iQq5JFIszS9Qv2a8FbV1dHMuoMEySUbz59u3Dw8ObEU6GrE8efUreuCx4O5I_k7chJusGt_S22-12twd7u58fbj5vD9wD9HDX3z0-OUePu2yPnfSsxxNnf-_oEx1--3D4OBh-3Nk3jpAa3o0H2vsjPQl2by9OH7v67dfRzZk9cEZ3272Lg_3fwqtvsDcenn6AHwfXbPjxPY31G_iZfL45v_5MroN95L-_vbt--BzuhO53w-hq7KAf4W2DXb33v_beW0do46trfup_pr-xvZvBt2_nyejDTeiY6n50fZPumaYTvzcft63DXuy8h_vRR5zuBfrYQuzx8uPhY9x_GOvRyXfv-CMcfvzY9bwuRBr-7MEv2m1EPm_sp_q32-Ak_aQa37TQPksOLOceXvY_-xvHl8bdF5Z2u913Mn7l3s1Osol_3XqbfxKXz-5JFPmePJDm1autbv57CvkN4JHH00KMmQkqeYgQwUFOfDHBsylcmLzZlBQTMJtc2dTgk0IMV45XSVaYiEJ5uOEhJpvMYopmk01OKjmd5ESSw10Oaz6g10CcRJnFSUwvtXnrLQ_UP0HE5uFJhm0-uYWbNZ0HFuFrpGr1UdywzAWh3DYh5H9MxXZUuxzZSzG9EM0tHqlLMV1X7XJkNy0e2S1e7fbxfXFkNxyzHN-zmG4YRlVkR4ZuTOI74mO0FN_rInsxpmsW97GlmS8R302b3y1GeYvXXA5R3VF1k_cdUivjvoz4Jo_4mulYPPqbahUG6DbUq5CgFPEtA9bGfcPRHVsxVdM28ujPz85SxAFYL4MEdacS_yAo8CZQ8PVs58I-1j-Mv-9-cs_R43a0dzboDR6P7_e-q1cfhvjg4LdP-G7b_nR0_TAkvYOvR3jgf985TX4zTthXH32S0BDsn9FP1nj34eEcf-5e3e1vf0CfKyHiY3D9Fd58pJ-HXmgcCIj4fh56t-TDqbkdmqg_Ptg22I0hIUI7Cw7R5x7e3mcbiG7jm-PR_c5CiEjSM713-_U4dc-cb8cbNw97l_unbv_g8cvuyXfvIFLdw974VEDGzWHibkN19-MtEVBB-xufxsbXyyAi_QfzIEp2yZdba-P-0b-_PnWCYz05Dy43fJ2jRh1sSHTIfjFtclitVn3u2rxgzQlv84JG1UFqFXJmzYFtT0c3GXZFxOVxVgTMLEzKoCgDnkS3QujKwokMIdXBoIhr03AuEa4QgrMAJxFOBiMZRETIyAKBmN5i0haxbQrNMkYXo2QWuQoxKIssBZj8yaCxChWbAiKHGQmIqpqhYi0gZli4eH1Tg4XzKLhkraNp5jNXPBIXbX6luO5xVHUGI0uIKFY8GS7OrXgsx9IVzYaq0XD1I5GyiJFIfBYYOY-OBq_tAow07TJSltBRoJrESNWGZhkpoc6vlNdJc0hpIFi5ZpKrpeIKqRYp-Vpqfp1UQkpxHZmWlaMm4r38IthZfezxD8LPfvfT4XYSH30fiKXU6fDhy-3eQfzB3H6_u5fal-cXlzv77NNHb-jfTJZU-GT4bec0eb_rStxM9rS93Sluftj_bfvD1WlQXlqdfrom2zf-vvvt5vvw9poa9JNzTY2bTx8_b1yMtm-Mfffg8-PVx5MNDyZfjj4dBsMP3_bTT1H89dY8_T66uKGnwewSi_pmX4s-3CQ7pn45wc_v6LsaXd0k3jekW8OuXGoJ_NxNT67gI9uVS67Tr8d-_P1Ujb_2oHNp5EsvFHwUSy7j45fJkktP-w-menuPNr5E9qfo-_795bVzpaGd80ZLsEpEQ05DLNXUauibF4QNQZf_bnwF6D4DS6cIWoGUhVVfMQxkk1VMODGZSqg5BUwZoUVkLQGmjDTVgFmEyhkgEXiRBX8RzLNQLIJqtlrNsJ2HrywoydDRGEC33nKWMGcLr33yAGKCI3fYSyKOe-I81QQnu36_TyJO2sc5gfmdsfzMVk1--yhoS_7pE__09tfO1ttznAzP-tupTz0_HKBfO_8P_jRFrQ==",
       "savedLevel": {
         "level": 93,
         "autoMode": true
@@ -102,9 +105,16 @@
         {
           "kind": "skill",
           "id": 2,
-          "title": "Endgame budget (L88) {b,n}",
+          "title": "Endgame budget (L88) {b}",
           "stages": [
-            "b",
+            "b"
+          ]
+        },
+        {
+          "kind": "skill",
+          "id": 3,
+          "title": "Endgame non-budget (L93) {n}",
+          "stages": [
             "n"
           ]
         },
@@ -261,6 +271,8 @@
             "ChaosTotalHitPool": 1884,
             "ChaosTotalPool": 1884,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 3,
             "ChillAvoidChance": 0,
             "ChillChanceOnCrit": 0,
             "ChillChanceOnHit": 0,
@@ -471,6 +483,8 @@
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
             "FistOfWarDamageEffect": 1,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FreezeChanceOnCrit": 0,
@@ -491,6 +505,7 @@
             "Gear:Evasion": 675,
             "Gear:Ward": 0,
             "GemLevel": 22,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -531,6 +546,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 75,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 1104,
             "LifeHitPool": 1069,
             "LifeLeech": 0,
@@ -629,9 +645,11 @@
             "Mana": 719,
             "ManaCancellableReservation": 100,
             "ManaCost": 0,
+            "ManaCostPayablePool": 719,
             "ManaCostRaw": 0,
             "ManaDegen": 35.95,
             "ManaFlask2MaxCharges": 75,
+            "ManaFlaskChargeGen": 0,
             "ManaLeech": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
@@ -888,12 +906,22 @@
             "TwoAdditionalProjectiles": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
@@ -1212,11 +1240,11 @@
               "skill": "Coiling Bolts",
               "statSetLabel": "Physical",
               "fields": {
-                "AverageBurstDamage": 25664.767205639,
-                "AverageDamage": 25664.767205639,
+                "AverageBurstDamage": 19821.942432819,
+                "AverageDamage": 19821.942432819,
                 "CastRate": 2.25,
                 "ChainMax": 0,
-                "CombinedDPS": 57745.726212688,
+                "CombinedDPS": 44599.370473843,
                 "CritChance": 7,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -1232,23 +1260,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 2.25,
-                "TotalDPS": 57745.726212688,
+                "TotalDPS": 44599.370473843,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 57745.726212688,
-                "WithIgniteDPS": 57745.726212688,
-                "WithPoisonDPS": 57745.726212688
+                "WithBleedDPS": 44599.370473843,
+                "WithIgniteDPS": 44599.370473843,
+                "WithPoisonDPS": 44599.370473843
               }
             },
             "g4s1p2": {
               "skill": "Coiling Bolts",
               "statSetLabel": "Chaos",
               "fields": {
-                "AverageBurstDamage": 28163.350392575,
-                "AverageDamage": 28163.350392575,
+                "AverageBurstDamage": 21735.020012365,
+                "AverageDamage": 21735.020012365,
                 "CastRate": 2.25,
                 "ChainMax": 0,
-                "CombinedDPS": 63367.538383295,
+                "CombinedDPS": 48903.795027822,
                 "CritChance": 7,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -1264,12 +1292,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 2.25,
-                "TotalDPS": 63367.538383295,
+                "TotalDPS": 48903.795027822,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 63367.538383295,
-                "WithIgniteDPS": 63367.538383295,
-                "WithPoisonDPS": 63367.538383295
+                "WithBleedDPS": 48903.795027822,
+                "WithIgniteDPS": 48903.795027822,
+                "WithPoisonDPS": 48903.795027822
               }
             },
             "g5s1p1": {
@@ -1460,7 +1488,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 57745.726212688,
+                "TotalDPS": 44599.370473843,
                 "TotalDot": 0
               }
             },
@@ -1470,7 +1498,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 63367.538383295,
+                "TotalDPS": 48903.795027822,
                 "TotalDot": 0
               }
             },
@@ -1886,12 +1914,21 @@
             }
           },
           "pobWarnings": {
-            "kept": [],
+            "kept": [
+              "You are exceeding augment limit with: Ancient Rune of Witchcraft"
+            ],
             "filtered": []
           },
           "v1": {
             "pass": false,
             "findings": [
+              {
+                "code": "pob-warning",
+                "message": "You are exceeding augment limit with: Ancient Rune of Witchcraft",
+                "data": {
+                  "line": "You are exceeding augment limit with: Ancient Rune of Witchcraft"
+                }
+              },
               {
                 "code": "affix-cap",
                 "message": "Body Armour (Thread Shroud, Vile Robe): \"+37% to Lightning Resistance\" is over what a Vile Robe can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
@@ -2323,10 +2360,10 @@
             "ChaosPoisonChance": 0,
             "ChaosResist": 75,
             "ChaosResistOver75": 0,
-            "ChaosResistOverCap": 0,
+            "ChaosResistOverCap": 2,
             "ChaosResistOverTime": 75,
             "ChaosResistTakenHitMulti": 0.25,
-            "ChaosResistTotal": 75,
+            "ChaosResistTotal": 77,
             "ChaosSpellTakenHitMult": 1,
             "ChaosStoredCombinedAvg": 29270,
             "ChaosStoredCritAvg": 0,
@@ -2345,6 +2382,8 @@
             "ChaosTotalHitPool": 2632,
             "ChaosTotalPool": 2632,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 3,
             "ChillAvoidChance": 0,
             "ChillChanceOnCrit": 0,
             "ChillChanceOnHit": 0,
@@ -2557,6 +2596,8 @@
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
             "FistOfWarDamageEffect": 1,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FreezeChanceOnCrit": 0,
@@ -2577,6 +2618,7 @@
             "Gear:Evasion": 1566,
             "Gear:Ward": 0,
             "GemLevel": 25,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -2617,6 +2659,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 75,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 1104,
             "LifeHitPool": 1668,
             "LifeLeech": 0,
@@ -2715,9 +2758,11 @@
             "Mana": 823,
             "ManaCancellableReservation": 100,
             "ManaCost": 0,
+            "ManaCostPayablePool": 823,
             "ManaCostRaw": 0,
             "ManaDegen": 41.15,
             "ManaFlask2MaxCharges": 75,
+            "ManaFlaskChargeGen": 0,
             "ManaLeech": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
@@ -2897,9 +2942,9 @@
             "SiphoningChargesMax": 0,
             "SoulCost": 0,
             "SoulLinkMitigation": 0,
-            "Spec:ArmourInc": 0,
-            "Spec:EnergyShieldInc": 97,
-            "Spec:EvasionInc": 27,
+            "Spec:ArmourInc": 20,
+            "Spec:EnergyShieldInc": 117,
+            "Spec:EvasionInc": 47,
             "Spec:LifeInc": 5,
             "Spec:ManaInc": 3,
             "SpectreAllyDamageMitigation": 0,
@@ -2976,12 +3021,22 @@
             "TwoAdditionalProjectiles": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
@@ -4098,12 +4153,21 @@
             }
           },
           "pobWarnings": {
-            "kept": [],
+            "kept": [
+              "You are exceeding augment limit with: Ancient Rune of Witchcraft"
+            ],
             "filtered": []
           },
           "v1": {
             "pass": false,
             "findings": [
+              {
+                "code": "pob-warning",
+                "message": "You are exceeding augment limit with: Ancient Rune of Witchcraft",
+                "data": {
+                  "line": "You are exceeding augment limit with: Ancient Rune of Witchcraft"
+                }
+              },
               {
                 "code": "sockets",
                 "message": "Weapon 2 (Threaded Light, Woven Focus) has 2 sockets; a focus has 1 (data:items/sockets.json#sockets.focus), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)",
@@ -4664,6 +4728,8 @@
             "ChaosTotalHitPool": 4179.5,
             "ChaosTotalPool": 4179.5,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 3,
             "ChillAvoidChance": 0,
             "ChillChanceOnCrit": 0,
             "ChillChanceOnHit": 0,
@@ -4876,6 +4942,8 @@
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
             "FistOfWarDamageEffect": 1,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FreezeChanceOnCrit": 0,
@@ -4896,6 +4964,7 @@
             "Gear:Evasion": 1645,
             "Gear:Ward": 0,
             "GemLevel": 26,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -4936,6 +5005,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 75,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 1104,
             "LifeHitPool": 1771,
             "LifeLeech": 0,
@@ -5034,9 +5104,11 @@
             "Mana": 840,
             "ManaCancellableReservation": 100,
             "ManaCost": 0,
+            "ManaCostPayablePool": 840,
             "ManaCostRaw": 0,
             "ManaDegen": 42,
             "ManaFlask2MaxCharges": 75,
+            "ManaFlaskChargeGen": 0,
             "ManaLeech": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
@@ -5216,9 +5288,9 @@
             "SiphoningChargesMax": 0,
             "SoulCost": 0,
             "SoulLinkMitigation": 0,
-            "Spec:ArmourInc": 0,
-            "Spec:EnergyShieldInc": 241,
-            "Spec:EvasionInc": 51,
+            "Spec:ArmourInc": 20,
+            "Spec:EnergyShieldInc": 261,
+            "Spec:EvasionInc": 71,
             "Spec:LifeInc": 5,
             "Spec:ManaInc": 3,
             "SpectreAllyDamageMitigation": 0,
@@ -5295,12 +5367,22 @@
             "TwoAdditionalProjectiles": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
@@ -5706,96 +5788,6 @@
               }
             },
             "g6s1p1": {
-              "skill": "On Kill Monster Explosion",
-              "statSetLabel": "This Source Only",
-              "fields": {
-                "AreaOfEffectRadiusMetres": 2.2,
-                "AverageBurstDamage": 12327.5592,
-                "AverageDamage": 12327.5592,
-                "CombinedDPS": 12327.5592,
-                "CritChance": 0,
-                "CritMultiplier": 2,
-                "CullMultiplier": 1,
-                "CullPercent": 0,
-                "ESCost": 0,
-                "ESPerSecondCost": 0,
-                "HitChance": 33,
-                "LifeCost": 0,
-                "LifePerSecondCost": 0,
-                "ManaCost": 0,
-                "ManaPerSecondCost": 0,
-                "PreEffectiveCritChance": 0,
-                "RageCost": 0,
-                "Speed": 0,
-                "TotalDPS": 0,
-                "TotalDot": 0,
-                "TotalDotDPS": 0,
-                "WithBleedDPS": 12327.5592,
-                "WithIgniteDPS": 12327.5592,
-                "WithPoisonDPS": 12327.5592
-              }
-            },
-            "g6s1p2": {
-              "skill": "On Kill Monster Explosion",
-              "statSetLabel": "This Source Only, Ignoring Chance",
-              "fields": {
-                "AreaOfEffectRadiusMetres": 2.2,
-                "AverageBurstDamage": 37356.24,
-                "AverageDamage": 37356.24,
-                "CombinedDPS": 37356.24,
-                "CritChance": 0,
-                "CritMultiplier": 2,
-                "CullMultiplier": 1,
-                "CullPercent": 0,
-                "ESCost": 0,
-                "ESPerSecondCost": 0,
-                "HitChance": 100,
-                "LifeCost": 0,
-                "LifePerSecondCost": 0,
-                "ManaCost": 0,
-                "ManaPerSecondCost": 0,
-                "PreEffectiveCritChance": 0,
-                "RageCost": 0,
-                "Speed": 0,
-                "TotalDPS": 0,
-                "TotalDot": 0,
-                "TotalDotDPS": 0,
-                "WithBleedDPS": 37356.24,
-                "WithIgniteDPS": 37356.24,
-                "WithPoisonDPS": 37356.24
-              }
-            },
-            "g6s1p3": {
-              "skill": "On Kill Monster Explosion",
-              "statSetLabel": "Average of All Sources",
-              "fields": {
-                "AreaOfEffectRadiusMetres": 2.2,
-                "AverageBurstDamage": 12328.08,
-                "AverageDamage": 12328.08,
-                "CombinedDPS": 12328.08,
-                "CritChance": 0,
-                "CritMultiplier": 2,
-                "CullMultiplier": 1,
-                "CullPercent": 0,
-                "ESCost": 0,
-                "ESPerSecondCost": 0,
-                "HitChance": 100,
-                "LifeCost": 0,
-                "LifePerSecondCost": 0,
-                "ManaCost": 0,
-                "ManaPerSecondCost": 0,
-                "PreEffectiveCritChance": 0,
-                "RageCost": 0,
-                "Speed": 0,
-                "TotalDPS": 0,
-                "TotalDot": 0,
-                "TotalDotDPS": 0,
-                "WithBleedDPS": 12328.08,
-                "WithIgniteDPS": 12328.08,
-                "WithPoisonDPS": 12328.08
-              }
-            },
-            "g7s1p1": {
               "skill": "Coiling Bolts",
               "statSetLabel": "Physical",
               "fields": {
@@ -5827,7 +5819,7 @@
                 "WithPoisonDPS": 111164.92378055
               }
             },
-            "g7s1p2": {
+            "g6s1p2": {
               "skill": "Coiling Bolts",
               "statSetLabel": "Chaos",
               "fields": {
@@ -5857,6 +5849,96 @@
                 "WithBleedDPS": 119699.56780573,
                 "WithIgniteDPS": 119699.56780573,
                 "WithPoisonDPS": 119699.56780573
+              }
+            },
+            "g7s1p1": {
+              "skill": "On Kill Monster Explosion",
+              "statSetLabel": "This Source Only",
+              "fields": {
+                "AreaOfEffectRadiusMetres": 2.2,
+                "AverageBurstDamage": 12327.5592,
+                "AverageDamage": 12327.5592,
+                "CombinedDPS": 12327.5592,
+                "CritChance": 0,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 33,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 0,
+                "RageCost": 0,
+                "Speed": 0,
+                "TotalDPS": 0,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 12327.5592,
+                "WithIgniteDPS": 12327.5592,
+                "WithPoisonDPS": 12327.5592
+              }
+            },
+            "g7s1p2": {
+              "skill": "On Kill Monster Explosion",
+              "statSetLabel": "This Source Only, Ignoring Chance",
+              "fields": {
+                "AreaOfEffectRadiusMetres": 2.2,
+                "AverageBurstDamage": 37356.24,
+                "AverageDamage": 37356.24,
+                "CombinedDPS": 37356.24,
+                "CritChance": 0,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 0,
+                "RageCost": 0,
+                "Speed": 0,
+                "TotalDPS": 0,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 37356.24,
+                "WithIgniteDPS": 37356.24,
+                "WithPoisonDPS": 37356.24
+              }
+            },
+            "g7s1p3": {
+              "skill": "On Kill Monster Explosion",
+              "statSetLabel": "Average of All Sources",
+              "fields": {
+                "AreaOfEffectRadiusMetres": 2.2,
+                "AverageBurstDamage": 12328.08,
+                "AverageDamage": 12328.08,
+                "CombinedDPS": 12328.08,
+                "CritChance": 0,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 0,
+                "RageCost": 0,
+                "Speed": 0,
+                "TotalDPS": 0,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 12328.08,
+                "WithIgniteDPS": 12328.08,
+                "WithPoisonDPS": 12328.08
               }
             }
           },
@@ -5982,36 +6064,6 @@
               }
             },
             "g6s1p1": {
-              "skill": "On Kill Monster Explosion",
-              "statSetLabel": "This Source Only",
-              "count": 1,
-              "dotCanStack": false,
-              "fields": {
-                "TotalDPS": 0,
-                "TotalDot": 0
-              }
-            },
-            "g6s1p2": {
-              "skill": "On Kill Monster Explosion",
-              "statSetLabel": "This Source Only, Ignoring Chance",
-              "count": 1,
-              "dotCanStack": false,
-              "fields": {
-                "TotalDPS": 0,
-                "TotalDot": 0
-              }
-            },
-            "g6s1p3": {
-              "skill": "On Kill Monster Explosion",
-              "statSetLabel": "Average of All Sources",
-              "count": 1,
-              "dotCanStack": false,
-              "fields": {
-                "TotalDPS": 0,
-                "TotalDot": 0
-              }
-            },
-            "g7s1p1": {
               "skill": "Coiling Bolts",
               "statSetLabel": "Physical",
               "count": 1,
@@ -6021,13 +6073,43 @@
                 "TotalDot": 0
               }
             },
-            "g7s1p2": {
+            "g6s1p2": {
               "skill": "Coiling Bolts",
               "statSetLabel": "Chaos",
               "count": 1,
               "dotCanStack": false,
               "fields": {
                 "TotalDPS": 119699.56780573,
+                "TotalDot": 0
+              }
+            },
+            "g7s1p1": {
+              "skill": "On Kill Monster Explosion",
+              "statSetLabel": "This Source Only",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 0,
+                "TotalDot": 0
+              }
+            },
+            "g7s1p2": {
+              "skill": "On Kill Monster Explosion",
+              "statSetLabel": "This Source Only, Ignoring Chance",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 0,
+                "TotalDot": 0
+              }
+            },
+            "g7s1p3": {
+              "skill": "On Kill Monster Explosion",
+              "statSetLabel": "Average of All Sources",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 0,
                 "TotalDot": 0
               }
             }
@@ -6417,12 +6499,21 @@
             }
           },
           "pobWarnings": {
-            "kept": [],
+            "kept": [
+              "You are exceeding augment limit with: Ancient Rune of Witchcraft"
+            ],
             "filtered": []
           },
           "v1": {
             "pass": false,
             "findings": [
+              {
+                "code": "pob-warning",
+                "message": "You are exceeding augment limit with: Ancient Rune of Witchcraft",
+                "data": {
+                  "line": "You are exceeding augment limit with: Ancient Rune of Witchcraft"
+                }
+              },
               {
                 "code": "affix-cap",
                 "message": "Jewel 61419 (Thread Eye, Sapphire): \"15% increased Spell Damage\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"8% increased Spell Damage\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)",
@@ -6957,5 +7048,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

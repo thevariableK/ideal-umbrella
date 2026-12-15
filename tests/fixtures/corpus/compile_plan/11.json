@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/off-hand-fresh/plan.json: 2 stages (measure-only) in <s>.\nStage 1 \"Act 1 Clearfell (L5) {1}\" level 5: V1 pass, V2 fail\n  Key figures: DPS 11; life 116; ES 0; EHP 126; resists 10/10/10/0 (fire/cold/lightning/chaos); findings V1 0, V2 8\n  - quest-not-reached: questAct 1FreythornKing In The Mists is on (default), but its quest, q.act-1-freythorn-king-in-the-mists, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 1Ogham ManorCandlemass is on (default), but its quest, q.act-1-ogham-manor-candlemass, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 2Spires of DesharSisters of Garukhan Shrine is on (default), but its quest, q.act-2-spires-of-deshar-sisters-of-garukhan-shrine, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 3Azak BogIgnagduk is on (default), but its quest, q.act-3-azak-bog-ignagduk, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 3Jiquani's MachinariumBlackjaw is on (default), but its quest, q.act-3-jiquani-s-machinarium-blackjaw, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 4Eye of HinekoraSilent Hall is on (default), but its quest, q.act-4-eye-of-hinekora-silent-hall, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questInterlude 2Khari CrossingMolten Shrine is on (default), but its quest, q.interlude-2-khari-crossing-molten-shrine, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questInterlude 3Kriar VillageLythara is on (default), but its quest, q.interlude-3-kriar-village-lythara, comes after the stage's progress point q.act-1-clearfell-beira\nStage 2 \"Act 1 Ogham Manor (L12) {2}\" level 12: V1 fail, V2 fail\n  Key figures: DPS 18; life 204; ES 14; EHP 232; resists 10/10/10/0 (fire/cold/lightning/chaos); findings V1 2, V2 6\n  - attributes: Intelligence 15 is below the 21 required by Spark\n  - pob-warning: You do not meet the Intelligence requirement of Spark\n  - quest-not-reached: questAct 2Spires of DesharSisters of Garukhan Shrine is on (default), but its quest, q.act-2-spires-of-deshar-sisters-of-garukhan-shrine, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questAct 3Azak BogIgnagduk is on (default), but its quest, q.act-3-azak-bog-ignagduk, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questAct 3Jiquani's MachinariumBlackjaw is on (default), but its quest, q.act-3-jiquani-s-machinarium-blackjaw, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questAct 4Eye of HinekoraSilent Hall is on (default), but its quest, q.act-4-eye-of-hinekora-silent-hall, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questInterlude 2Khari CrossingMolten Shrine is on (default), but its quest, q.interlude-2-khari-crossing-molten-shrine, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questInterlude 3Kriar VillageLythara is on (default), but its quest, q.interlude-3-kriar-village-lythara, comes after the stage's progress point q.act-1-ogham-manor-candlemass\nLoadout warning: Stages differ in Instruments of Power (stage 2 has it; stage 1 doesn't). PoB2 checks an off-hand against the passives of the loadout it switches from, so after selecting another stage's loadout in PoB2, check Weapon 2 and Weapon 2 Swap and re-equip the planned off-hand if PoB2 removed it.\nSaved in auto-level mode at level 12, with loadout \"Act 1 Ogham Manor (L12) {2}\" active; the engine now holds this build.\nWrote corpus/off-hand-fresh/compiled-build.xml in the guides root.\nWrote corpus/off-hand-fresh/compile-record.json in the guides root.",
+    "text": "Compiled corpus/off-hand-fresh/plan.json: 2 stages (measure-only) in <s>.\nStage 1 \"Act 1 Clearfell (L5) {1}\" level 5: V1 pass, V2 fail\n  Key figures: DPS 11; life 116; ES 0; EHP 126; resists 10/10/10/0 (fire/cold/lightning/chaos); findings V1 0, V2 8\n  - quest-not-reached: questAct 1FreythornKing In The Mists is on (default), but its quest, q.act-1-freythorn-king-in-the-mists, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 1Ogham ManorCandlemass is on (default), but its quest, q.act-1-ogham-manor-candlemass, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 2Spires of DesharSisters of Garukhan Shrine is on (default), but its quest, q.act-2-spires-of-deshar-sisters-of-garukhan-shrine, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 3Azak BogIgnagduk is on (default), but its quest, q.act-3-azak-bog-ignagduk, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 3Jiquani's MachinariumBlackjaw is on (default), but its quest, q.act-3-jiquani-s-machinarium-blackjaw, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questAct 4Eye of HinekoraSilent Hall is on (default), but its quest, q.act-4-eye-of-hinekora-silent-hall, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questInterlude 2Khari CrossingMolten Shrine is on (default), but its quest, q.interlude-2-khari-crossing-molten-shrine, comes after the stage's progress point q.act-1-clearfell-beira\n  - quest-not-reached: questInterlude 3Kriar VillageLythara is on (default), but its quest, q.interlude-3-kriar-village-lythara, comes after the stage's progress point q.act-1-clearfell-beira\nStage 2 \"Act 1 Ogham Manor (L12) {2}\" level 12: V1 fail, V2 fail\n  Key figures: DPS 18; life 204; ES 14; EHP 232; resists 10/10/10/0 (fire/cold/lightning/chaos); findings V1 2, V2 6\n  - attributes: Intelligence 15 is below the 21 required by Spark\n  - pob-warning: You do not meet the Intelligence requirement of Spark\n  - quest-not-reached: questAct 2Spires of DesharSisters of Garukhan Shrine is on (default), but its quest, q.act-2-spires-of-deshar-sisters-of-garukhan-shrine, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questAct 3Azak BogIgnagduk is on (default), but its quest, q.act-3-azak-bog-ignagduk, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questAct 3Jiquani's MachinariumBlackjaw is on (default), but its quest, q.act-3-jiquani-s-machinarium-blackjaw, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questAct 4Eye of HinekoraSilent Hall is on (default), but its quest, q.act-4-eye-of-hinekora-silent-hall, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questInterlude 2Khari CrossingMolten Shrine is on (default), but its quest, q.interlude-2-khari-crossing-molten-shrine, comes after the stage's progress point q.act-1-ogham-manor-candlemass\n  - quest-not-reached: questInterlude 3Kriar VillageLythara is on (default), but its quest, q.interlude-3-kriar-village-lythara, comes after the stage's progress point q.act-1-ogham-manor-candlemass\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nLoadout warning: Stages differ in Instruments of Power (stage 2 has it; stage 1 doesn't). PoB2 checks an off-hand against the passives of the loadout it switches from, so after selecting another stage's loadout in PoB2, check Weapon 2 and Weapon 2 Swap and re-equip the planned off-hand if PoB2 removed it.\nSaved in auto-level mode at level 12, with loadout \"Act 1 Ogham Manor (L12) {2}\" active; the engine now holds this build.\nWrote corpus/off-hand-fresh/compiled-build.xml in the guides root.\nWrote corpus/off-hand-fresh/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 1,
@@ -22,11 +22,14 @@
         "2"
       ],
       "engine": {
-        "pobTag": "v0.23.1",
-        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "pobTag": "v0.24.0",
+        "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
         "treeVersion": "0_5"
       },
-      "versionNotes": [],
+      "versionNotes": [
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\""
+      ],
       "loadoutWarnings": [
         "Stages differ in Instruments of Power (stage 2 has it; stage 1 doesn't). PoB2 checks an off-hand against the passives of the loadout it switches from, so after selecting another stage's loadout in PoB2, check Weapon 2 and Weapon 2 Swap and re-equip the planned off-hand if PoB2 removed it."
       ],
@@ -35,9 +38,9 @@
         "location": "run",
         "path": "corpus/off-hand-fresh/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 16615
+        "bytes": 17707
       },
-      "importCode": "eNrtXEtv4zgSPnd-haDTDDAdW0qCpAO7B47zBJzEayfdu6cBQ5VtbihSTVJOexrz3xck9fSTcnaxc-hLLFH1VZFF1oMlKp3fv8fUm4OQhLOuHxy2fQ8Y5hFh067__HT98cz__fNBZ4jU7HFykRKqn4SfDz50zI2HJAYW9SmS8gHF0PUvicQkoeDxifcFCSRnCvkeniGBsAIxgDnQXqr4PY-g6yuRgu_hEj7mAoMAKX2PatKuH4S-FyPCxhy_groRPE26fuB7CokpqC9519t_BL43J_BmGT-Nrq78zwcfPnSGFC1AjBVSnlRIdf3eHASawi1RvjdHNIWuHwSHnz75ra30F6mQ6hLFaApuuHECEJWkh8dnJ6fBcWj-Hm0CDQVcTSaAFZlDXxDVnyGGS4EbhTWlvU-pIgklIAr6cBP97QrroN3eRPzEFaKXw3FJe3p4FhwVI9-O4-WcbJTwlajZBQWI9pCisXdTRhTsCR5yIjl7x_iq0I1D7KeUEjZ1oh2BBDFHitS7tZk3j18I20t794ihPpflHJ1toxyCwMBUDdDeARgD5iyqQYLg8KxiOQ4S1_PZKHpAJuBO2WhUGaBpb_Ybx9XYla4x4_06NEJTR8WOeUodKVXpsE43EV3C991Ed6yyxk42W9e3KmEYbJY559oGdw_hSZCXVIEDoXYZV7fDUvpReNg-_RSEOpScbDS-4WwhCUb0Hn0ncRrfEvWEXoFVBnG2efVNZ4oRNt2IPd4YJq6JgD1gfU6jfWAzxOXmEW6eJyRemckv3BwrRO4IbbtlH9rHWzIDfK6J7xgu6E-2cX1mIuuNC3-NGAHmOnF5oeAKKYVk9u4S762sKbBM4MJNTQMAPLtBhI2Qiylo716JCEdbNauJq5rdynWNZrfwryMaqEkD16vp-PBkG6ihosYJEcSpR5Zy3fDdMQ0UcMVATBfjGQFaEXXsQp6rrI8SB6RZAlW401Koy2u0nKvQhrOlI2RTaXMkq2HmdLseLLWbCuYogqVEf6P7vQcK0AgxFPzfel9Dm8HGCVDaHLGntEuYUA3jegIJm-7WWoZYErCRvCdingoXOwZ8bomdJi-P-XaDOoIoxW7ZSLHbvKAcv7oOo0AZZTeC9pRC-PWSR1NwhRghjRD1_o3TJNE1BcKZKwOdzIxAkupGxIH4cQ6i6qba27IeZ_4lsTP_IpFzFrKEcB-JTsSWpLgQOwso5vKezyEGpkxh5Z5XwshGL1VFfJ0RCs-SsOn4lVBaCj7cVo2RwDCMUERSeQ9KQJkGboxA1yndpwJiYOsLBBlH029P6r9DJFTX9z3JU4HBXGWmgsRrU8lD_gaiP9MFNYcst0p9j8qd1kYtXgtgfy6c-dfInQRcsSgV2q6dZSwj1om5SCcT6b2kk8mASKNszOMXpIq7VEjIbiziicRAQcpLpJAXZRvCL0gQxFRgipZLjaFplIAEnuVsy7trROkLwq8Z_07LlFz1VR9RLI3IO5akymOmdhoTif_Q_dUlUL0ghKniXl1fX_Wf7r5cZb2sQsxa-oOl8YsuBNrf0p7GNhR6mFOKEglR158gKsH3SFSGMpm-SEtYtDnBlbIbYbnEomx3YWMqgXUOtskF3De5chWrW9wE20jbm3MS2ZBS7wLHr-9ns_zw_QyL_Oa_wEsH5AZssi366vjsg_czImx622z21nHiSiIWGVO71Kn5O_kV0esWENX1Y07fx3C55uHEDDBaLK8E3eQE5ks2YsKQ7Z_etGiv58ToikKPUB2Pl0z-gbN8AgsCJ4a1PWVN69UnTqzybVWNS9bowuCaIvm6NK6szQVeecdSc4YYpwLhhSuP_P3UynSVz1w42VckdTZZmxM8ThBdhts2F3ixia5zKJo50-_unDiZglyNiW5xgdqKU93wGHKDEokvYaITx6UF8ahmIIpH7-M1Vim7TAVyduaalfVG63qVP3HhZF-C1ZlkbS7wfLNQhds2N_FmQY9BB7I6ky8E3qxzAoUIbcDtaZGATg_lGtNRiwRkAphMCLY0TmyTlbzE7nz7SCpTHXLjQlZSlKzNBf4VCSzI8sq5ihOdwkO0YzT25bzJk_K8upYqZY374oscfG8OdqewN9xsZFzQm4M7g3ixK0tw4KPLf2mCWJRH9cedcbXkui7y6PHGcl-0dpK7Ytd2DtpXvo_DsyKUqIU7kx1eN0ssdjtfd4670_KS12glLI_yYNxp5du5Tp-zCZl6yB7_MDdjUHpDZiQULYalPgNDFAWdJSgv8PoUkJgApd4vg5NfvR_Bb-FfBlff8oFes3fygus3Wvke8YGzbBh1YmHcsh7kEBiialFuEts5_ZAiDDNOIxAZqj_TDlo7O7myqVxHP8Zc4FkTwIzj1wb0-p010WrvcyHSRFd2-2IxVsj4hILBliFFEHN2zUW8InULyKg63ybngKNPOwCmRpYncgVqF4jTaBlztgtTOTOUY04cMCt9azuAdHH6KyDzJnVZh-EuBllVm1M6Qqwq-nQnMlu-DYQVW4Ec8WmXInX9t6nyzUG4yjIKd9Hn5dmmgupvBtxxWQJTanqL3uLiNFk_FQKYqu_MSltx4nFJJhPQXHpxzLVuIycjX8PgRgBDEezDQ6fXDPS7R2CKLhqiTeK1eJb7MyA6xJgUDb_2ecrUGOikwmSLoUoyJfRxYtKbFR-XBatWEUtsBDJ3-vIuTrhQHnzXP7rKvMgzShOr7hTEMgtQ-tqEp9D35Iy_6XQyVz0GmYe_VII9NfQVUMKZQViOthypIM7imRnQCAmiFufew-Povjc46MkZMG-s0GRy8I8UUfMsbB8Y-xnBt3OvfXAXJ5RgouS5Fxz8ENpFnLcPT_66EYgp6Zks_twzCO-X4GPY_tXTS-KFU2V0obtQ70v4N-rL0dq-PL2RqXfNcSoPrLF51trOveDYpXPtVWmriYUZqocoZ-D9CP7aNZcfOmPKlUcUxHeRzhDM5fDleTTQlW27OntxSkHlq9cFIGIvaEgfNqC_ANqkOxc8WnjVOrcjiudbLSd6k8A3GrZFhI0RRw0QJhtv1CuLaNKrG8rn0ERVt0DjRgtqANNGY9D0TUYwIqyZAANoLKHJxFlz9QJv_IaS5rhwX9xaSLC1i3mAyjzSincKl70Ti7yJ9oPej_Cnh_rpoX56qJ8eqoYLHdzNEuTIwalVPZS9NiWcB67AvJrXrflNxyTS3njG33rRXO9HnzinsqjVoiQBVpZuI5CKMJRVjal9YdgxqWOee2c1cJt8RzBBKVU3EA_sN1OMi7g4_119niWGXZ8RapP2AUwRXtxAXPbG5PJpojcANxDr0rjs-r3BQJ82MU3yYnE5HOf5fa3xWueg9Y9MbHEs669b5SqvW9kDL8D0KeainDbVn4CZLZENJQzTNII7lh2SyckoetGqyA7E6C_IeqXmDHKpzVThim3Ih84NxB629aJcrVppWZPuT3af98T284byF0SDvBvVxrBQ8fKQ7LK7B4UipJBdTS2t1Jbp2g3E2Tiyj-JCuyb1KcFiiN_yuW379ozQXZQ9s8df9AEXc-qkaM_XvhWyReWrOjZDz1S8Rrvm8Xr92pVHuarYYHGMSQ_8PDivbLT2mw1z7TIfFcIms5Fv2cqvFIPqjJSPi0kJq7OSP18zMQV0ZW6yyzwnqllUuGRRj9MZir17xLjwfhkE4a8mOfppVFuN6vhvblRbtLvdoMKfBrXToLIbE62fBEAeZ434MAtiCeDqF89ZqmBbEMOLO6ZAMGQXSf4l81H2gbNuPM2vK4SnelqlArHI3sGbjINHOuqeHbVPfjs5Pj4-1QcD9bYGiUWv3gOj8V3x1FMCoPKx9EnmDJ5HA7seZkol8rzVent7O0yQmvEJfCcUDjGPWwmSkszho1H3R82p1ev1ehdTfKl_rVpzTh37obb83GnlV6ZZv9IUJLLJ0YcPneKcX_7Ai-D7gx22Ng5VXEsl8ut8DmvMOi09Mf_PGQrbp-3gt6OTs7N289la76v_ZxPG3_jzQ7vX63W7f5uJ67S0yeWmp49xZMdgx0oYRpury39ynme9R_bun8ZZ66t_ZW8pO62V_1_wHxqm3hI=",
+      "importCode": "eNrtXFtz4jgWfk5-hYp9mamaDuAklXQKeopAblWkw0LSvfs0pdgH0ESWPJJMwnTNf5_SxcbmKpO9zNb2S2Lk850jHUnnJkHr57eYohkISThr15pHjRoCFvKIsEm79vR4_eG89vOnw9YAq-nD-DIlVL8JPh0etMwHhGUILOpSLOVnHEO71iMyJAkFxMfoCxZYThWuoXCKBQ4ViD7MgHZSxe95BO2aEinUULiAj7gIQYCUNUQ1abvWDGooxoSNePgC6kbwNGnXmjWksJiA-pJ1vfFLs4ZmBF4t48fh1VXt0-HBQWtA8RzESGGFpMKqXevMQOAJ3BJVQzNMU2jXms2jjx9r9a30l6mQqodjPAE_3CgBiBakRyfnp2fNk8D8Pd4EGgi4Go8hVGQGXUFUd4pZuBC4UVhV2vuUKpJQAiKnDzbR366wbjYam4gfucK0NxgtaM-OzpvH-ci34_hiTjZK-ErU9JICRHtI0di7CSMK9gQPOJGcvWN8RejGIXZTSgmbeNEOQYKYYUXK3drMm8fPhO2lvXvMcJfLxRydb6McgAiBqRKgsQMwgpCzqARpNo_OCzvHQ-J6PhtF98kY_CkrjcoBqvZmv3FcjXzpKjPer0NfsahAWUmxDlClN0M88ZzmEU-pJ6VamM-zTUQ9eNtNdMcKK_50817_rUgYNDfLnHFtEXYP4VGQ51SBB6E2YFe3g4X04-CocfaxGWjHdrrRFAymc0lCTO_xG4nT-JaoR_wCrDCI8817YTJVjLDJRuzJRqd1TQTsAetyGu0Dm2IuN49w8zxh8cJMtONn5iHyR4wSIooxTmMH5RMTTsY-GLd9faDaxC2U0zjZEkCFF5r4joU5_ek2rmuGsIW_Rgwh5Dq-e6bgC9l7zEOYAHMC536eoA8QTm8wYUPss0e1Eyw4zuOtmtXERc1u5bpucWzmX0ZUUJMGrlfTydHpNlBFRV0xEJP5aEqAFgZ04kOe9ayLEw-k0XQR7qXxsrxKq6YIragU7VT9qCr2SbveqsOYYVn0X2fbFWyp_XQ7wxEs5TMb7fo9UIBKiIHgv-r0jVaDjRKgtDpiT2k9GFMN43plEDbZrTWHWBKwkbwjYp4KHx8F4YUl9pq8LJiwefgQojT0C3PypPqS8vDFdxg5yii7ErSjFA5fejyagC_ECKmEKPdvlCaJLp0QznwZ6ChpCJIU8y0P4ocZiKL9a2wLp7z5L4i9-ecRoreQJYT_SHSEtyTFh9hbQD6X93wGMTBl6kf3vOCfNlqpIuLrlFB4koRNRi-E0oXgo21FJwkshCGOSCrvQQlYxJcbXdt1Svcp9BjY-jqI42j6jaT-O8BCtWs1JHkqQjBPbqtg8VJV8oC_guhOdd3QI3wuUt_jRQq3UYvXAtjvc2_-JXIvAVcsSoXe194ylhHrxFym47FEz-l43CfSKDvk8TNW-adUSHAfLOKRxEBByh5WGEUu0_yCBcFMNU1tdqkxMI0SsAinGdvFp2tM6TMOXxz_Vt1UlvVTF9NQGpF3LEkVYqZEHBMZ_qL7qyu9ekEIU6y-ur6-6j7efblyvSxCzFr6haXxs6532v-L_TSyrhCFnFKcSIjatTGmEmqIRAtXJtNnaQnzNi-4UjbDlkssFu0-bEzBs8zBNvmAuyYPLGJ1i59g62k7M04i61LKXeDhy_vZLL98P8M8vvkX8NIOuQIbl_uvjs--eD8jwia31WZvHSeuJGaR2Wo9HZq_k1_uvW4BU10m5_R9DJeLKV7MIMTz5ZWgm7zAfGmPGDdk-6eTFm31vBhdUegQqv3x0pb_zFk2gTmBF8NSslrSevGNF6ssrSpxcY0-DK4pli9L43JtPvDCUVLJGIZhKnA49-WRHcOtTNfinQ8nexJUZuPavOBxguky3Lb5wPPsvMwhb-ZMH1F6cTIFtRIT3eIDtRWj8sZj2A9KZNiDsQ4clxbEg5qCyF-9j9dIpayXCuxtzDUra43W9Sp748PJnvWVmbg2H3iWLBThts1PvFnQI9COrMzkC4FXa5xAYUIrcHucJ6DDQ7lm66h5AjKBkIxJaGm82CYrcYnNfLtYKlN28uNCVkIU1-YD_4pFKMjyyrmKEx3CQ-Q_GlsBK01Yykhomjfi7R0GE2dlcXkp1HKN--LzGH5vDjbT2BtuEiEf9ObggEE83xVlePDR5cM0wSzKooKHnX55wXWd59LjjeW-aG1kd_m-7Ry0rX0fhydFKFFzfyY7rLYLTHYbb3-Ou8P6Ba_hilsfZs68Vc_SwVaXszGZIGxvyZgPI1A6oTMS8hbDUl8VIoqCjjIUaqIuBSzGQCn6oX_6I_rW_Cn4w-AOWt1UKh7f84iMCQiT3CBg-mwo76Rj1YMxTqmyuAMDrq9BW7bFTBT0VriTl1yf4GWp62fOnHbKxMJ4C627ATBM1XyRuzYy-gHFIUw5jUA4VHeq_Ya2wXIl111HPwq5CKdVAFMevlSg12f0RM9mlwuRJrrg3BXzkcLG1OQMtgwpgpizay7iFalbQEbVWfaeAY4_7gCY0l0WX-aoXSBOo2XM-S5M4cZWhjn1wKz0reEB0jXzr4DNyfGyDoNdDFyxnVM6xKwo-mwn0i3fCsLyDCVDfNylSF2Wrqp8cw2xsIyCXfRZ1biqoPKBhT_OxVULTW_RW5zf5eumQgBT5YRxsVe8ePTIeAyaSyeOudZt5LXJ1zC4EcBwBPvw0FE_A33WCkzReUW0iQfnT3J_BkR7LhM5hi9dnjI1AjouMNmyUSWZEPowNlHTio1zPrCeuyjr2Mwn_XgXJ1woBG_6ny5-z_P4NJVwAwwEVhDdKYgf4U05r2Tco26TzifqZ-MRgxqSU_6qI-BsWkKQmTNLJdgbVF8BJ5wZhJVmK6gKYudCzWCHWBA1v0CfH4b3nf5hR06BoZHC4_Hh31NMzbugcWj21hB-u0CNw7s4oSQkSl6g5uE3oc3HRePo9I8bgZmSyCQeF8gg0A_ND0HjR6SXyzOnyuhJd6Hcl-Av1JfjtX15fCUTdM3DVB7ajYjsTrxAzROfzjVWpa3GMmaoCFPOAH1r_rFrLg9aw5TBiHKFRMrA3rU2YQeSlCv7-ZJHc2QdJtLk6G_5ZtkLHVRCcyX3kHpD-Qz2Ad4CjUEtAw2IKIjvIh1jmcfB89Owr48s7P7uxCkFVQUgYtSsSB9UoL8EWqU7hXmqhOJZDu1FbzKrSsO2iKAy4rgCwqRJlXplEVV6ZVdkBYBdiRUAfZhUGoOmrzKCIWHVBBhAZQlVJs4aNdREo1ecVMcF--LWQppbu5i5eGe3V2x4sGzDWYTG2lugb8F3O_7djn-349_t-Hc7XtmOBx5GeQly7GH6i3bcPpsK5GeuwNxM0a3Zh5ZJ2NBoyl870UzXPR45pzLP4HCSAFscOEQgFWHYHZpQe17eMmlIlse5IyCbyEW25ngDcd9-M5JxEeffqyi-d0lGu8YItQlgHyY4nN9AvOiNyQvTRCeaNxDrkyHZrnX6fX3ZyjTJy3lvMMpyxVLjtc5nyl8ls7Vd11-_wmtWdrX3vZYKrRP9RU-TeluHy0KaRnDH3B2xjIziZ60Kdx9Mf0-0s9CcQS61mSKyu4-kbyu50YG-pGSebUm3dQMxCm29MlO3VqZr0v10n7Me2v7fUP6Mac632Bjkql8eql2O96BwhBW2q6yulV03Xb6B2I3PfSU2sGtVX57Nh_5bNueNmr06dxe5d_ZWmL73ZS5j5e3ZnrBCtkzFqu7dOJzy3633bEVSrgpbNr_0p_Vx0bwo5PibJ6lRmiLHuNokFRurzFFWLFg_TYu3-UwFxanK3q-ZrRy6MmHuMQszS9svWNp-D5MpjtE9ZlygH_rN4EcTb37fgXvtwJP_wx0Y_O_twOP_7A50H0ws8CgAMi9uxAfORSYQFn81wQUitgWzcH7HFAiG7erJfg3h2P1Igm48y54LhGd6tqUCMXcXXEw8wyPt08-PG6c_nZ6cnJzp2dapJRbzTrkHZift8tZICYDCDy6cOuvxNOzb1TBVKpEX9frr6-tRgtWUj-GNUDgKeVxPsJRkBh-Muj9oTvVOp9O5nIQ9_d-qNePUsj_2ID-16tmTadbn_YJENvQ6OGjll2izFyiCt8922HrXqPxZKpE9Z3NYYtaq64n5b85Q0DhrNH86Pj0_b1SfrfXG_d82YbQX_dqddDqddvsvM3Gtut5y2dbTd6TcHfOREobR5nOQ3znPYupj--kfxo7pp3-6s_ZWfeU3UP4EY9k6iQ==",
       "savedLevel": {
         "level": 12,
         "autoMode": true
@@ -230,6 +233,8 @@
             "ChaosTotalHitPool": 116,
             "ChaosTotalPool": 116,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ChillChanceOnCrit": 0,
             "ChillChanceOnHit": 0,
@@ -433,6 +438,8 @@
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
             "FistOfWarDamageEffect": 1,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FreezeChanceOnCrit": 0,
@@ -453,6 +460,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 2,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -487,6 +495,7 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 116,
             "LifeLeech": 0,
             "LifeLeechDuration": 0,
@@ -579,8 +588,10 @@
             "Mana": 84,
             "ManaCancellableReservation": 100,
             "ManaCost": 6,
+            "ManaCostPayablePool": 84,
             "ManaCostRaw": 6,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeech": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
@@ -837,12 +848,22 @@
             "TwoAdditionalProjectiles": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
@@ -947,11 +968,11 @@
               "skill": "Firebolt",
               "statSetLabel": "Projectile",
               "fields": {
-                "AverageBurstDamage": 113.94,
-                "AverageDamage": 113.94,
+                "AverageBurstDamage": 13.5,
+                "AverageDamage": 13.5,
                 "CastRate": 1.1111111111111,
                 "ChainMax": 0,
-                "CombinedDPS": 157.21208478178,
+                "CombinedDPS": 16.21568627451,
                 "CritChance": 8,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -959,7 +980,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 30.612084781784,
+                "IgniteDPS": 1.2156862745098,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 0,
@@ -968,12 +989,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.1111111111111,
-                "TotalDPS": 126.6,
+                "TotalDPS": 15,
                 "TotalDot": 0,
-                "TotalDotDPS": 30.612084781784,
-                "WithBleedDPS": 126.6,
-                "WithIgniteDPS": 157.21208478178,
-                "WithPoisonDPS": 126.6
+                "TotalDotDPS": 1.2156862745098,
+                "WithBleedDPS": 15,
+                "WithIgniteDPS": 16.21568627451,
+                "WithPoisonDPS": 15
               }
             },
             "g2s1p2": {
@@ -981,11 +1002,11 @@
               "statSetLabel": "Explosion",
               "fields": {
                 "AreaOfEffectRadiusMetres": 0.7,
-                "AverageBurstDamage": 113.94,
-                "AverageDamage": 113.94,
+                "AverageBurstDamage": 13.5,
+                "AverageDamage": 13.5,
                 "CastRate": 1.1111111111111,
                 "ChainMax": 0,
-                "CombinedDPS": 157.21208478178,
+                "CombinedDPS": 16.21568627451,
                 "CritChance": 8,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -993,7 +1014,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 30.612084781784,
+                "IgniteDPS": 1.2156862745098,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 0,
@@ -1002,12 +1023,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.1111111111111,
-                "TotalDPS": 126.6,
+                "TotalDPS": 15,
                 "TotalDot": 0,
-                "TotalDotDPS": 30.612084781784,
-                "WithBleedDPS": 126.6,
-                "WithIgniteDPS": 157.21208478178,
-                "WithPoisonDPS": 126.6
+                "TotalDotDPS": 1.2156862745098,
+                "WithBleedDPS": 15,
+                "WithIgniteDPS": 16.21568627451,
+                "WithPoisonDPS": 15
               }
             }
           },
@@ -1038,8 +1059,8 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 30.612084781784,
-                "TotalDPS": 126.6,
+                "IgniteDPS": 1.2156862745098,
+                "TotalDPS": 15,
                 "TotalDot": 0
               }
             },
@@ -1049,8 +1070,8 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 30.612084781784,
-                "TotalDPS": 126.6,
+                "IgniteDPS": 1.2156862745098,
+                "TotalDPS": 15,
                 "TotalDot": 0
               }
             }
@@ -1613,6 +1634,8 @@
             "ChaosTotalHitPool": 211,
             "ChaosTotalPool": 211,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ChillChanceOnCrit": 0,
             "ChillChanceOnHit": 0,
@@ -1818,6 +1841,8 @@
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
             "FistOfWarDamageEffect": 1,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FreezeChanceOnCrit": 0,
@@ -1838,6 +1863,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 4,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -1872,6 +1898,7 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 204,
             "LifeLeech": 0,
             "LifeLeechDuration": 0,
@@ -1965,8 +1992,10 @@
             "Mana": 113,
             "ManaCancellableReservation": 100,
             "ManaCost": 8,
+            "ManaCostPayablePool": 113,
             "ManaCostRaw": 8,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeech": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
@@ -2109,7 +2138,6 @@
             "Repeats": 1,
             "ReqDexString": 0,
             "ReqInt": 21,
-            "ReqIntString": 21,
             "ReqStrString": 0,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
@@ -2223,12 +2251,22 @@
             "TwoAdditionalProjectiles": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
@@ -2333,11 +2371,11 @@
               "skill": "Firebolt",
               "statSetLabel": "Projectile",
               "fields": {
-                "AverageBurstDamage": 113.94,
-                "AverageDamage": 113.94,
+                "AverageBurstDamage": 19.98,
+                "AverageDamage": 19.98,
                 "CastRate": 1.1555555555556,
                 "ChainMax": 0,
-                "CombinedDPS": 157.4998912497,
+                "CombinedDPS": 24.079136785965,
                 "CritChance": 8,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -2345,7 +2383,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 25.835891249696,
+                "IgniteDPS": 0.99113678596491,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 0,
@@ -2354,12 +2392,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.1555555555556,
-                "TotalDPS": 131.664,
+                "TotalDPS": 23.088,
                 "TotalDot": 0,
-                "TotalDotDPS": 25.835891249696,
-                "WithBleedDPS": 131.664,
-                "WithIgniteDPS": 157.4998912497,
-                "WithPoisonDPS": 131.664
+                "TotalDotDPS": 0.99113678596491,
+                "WithBleedDPS": 23.088,
+                "WithIgniteDPS": 24.079136785965,
+                "WithPoisonDPS": 23.088
               }
             },
             "g2s1p2": {
@@ -2367,11 +2405,11 @@
               "statSetLabel": "Explosion",
               "fields": {
                 "AreaOfEffectRadiusMetres": 0.7,
-                "AverageBurstDamage": 113.94,
-                "AverageDamage": 113.94,
+                "AverageBurstDamage": 19.98,
+                "AverageDamage": 19.98,
                 "CastRate": 1.1555555555556,
                 "ChainMax": 0,
-                "CombinedDPS": 157.4998912497,
+                "CombinedDPS": 24.079136785965,
                 "CritChance": 8,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -2379,7 +2417,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 25.835891249696,
+                "IgniteDPS": 0.99113678596491,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 0,
@@ -2388,12 +2426,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.1555555555556,
-                "TotalDPS": 131.664,
+                "TotalDPS": 23.088,
                 "TotalDot": 0,
-                "TotalDotDPS": 25.835891249696,
-                "WithBleedDPS": 131.664,
-                "WithIgniteDPS": 157.4998912497,
-                "WithPoisonDPS": 131.664
+                "TotalDotDPS": 0.99113678596491,
+                "WithBleedDPS": 23.088,
+                "WithIgniteDPS": 24.079136785965,
+                "WithPoisonDPS": 23.088
               }
             }
           },
@@ -2424,8 +2462,8 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 25.835891249696,
-                "TotalDPS": 131.664,
+                "IgniteDPS": 0.99113678596491,
+                "TotalDPS": 23.088,
                 "TotalDot": 0
               }
             },
@@ -2435,8 +2473,8 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 25.835891249696,
-                "TotalDPS": 131.664,
+                "IgniteDPS": 0.99113678596491,
+                "TotalDPS": 23.088,
                 "TotalDot": 0
               }
             }
@@ -2921,5 +2959,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

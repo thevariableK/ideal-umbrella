@@ -43,15 +43,21 @@
                 },
                 "filters": [
                   {
+                    "id": "implicit.stat_774059442",
+                    "value": {
+                      "weight": 0.56306306306306
+                    }
+                  },
+                  {
                     "id": "explicit.stat_458438597",
                     "value": {
-                      "weight": 5.5538004675555
+                      "weight": 5.8227344992051
                     }
                   },
                   {
                     "id": "explicit.stat_3299347043",
                     "value": {
-                      "weight": 0.60963218857956
+                      "weight": 0.6391526661797
                     }
                   },
                   {
@@ -63,19 +69,19 @@
                   {
                     "id": "implicit.stat_3299347043",
                     "value": {
-                      "weight": 0.60610710449594
+                      "weight": 0.63545688545689
                     }
                   },
                   {
                     "id": "implicit.stat_458438597",
                     "value": {
-                      "weight": 5.1312286928502
+                      "weight": 5.3797003525265
                     }
                   },
                   {
                     "id": "explicit.stat_4080418644",
                     "value": {
-                      "weight": 1.2154446266041
+                      "weight": 1.2743006164059
                     }
                   },
                   {
@@ -99,23 +105,29 @@
                   {
                     "id": "enchant.stat_3299347043",
                     "value": {
-                      "weight": 0.613779346325
+                      "weight": 0.64350064350065
                     }
                   },
                   {
                     "id": "implicit.stat_1671376347",
                     "value": {
-                      "weight": 0.88183421516759
+                      "weight": 0.88183421516758
                     }
                   },
                   {
-                    "id": "explicit.stat_3393628375",
+                    "id": "explicit.stat_1535626285",
+                    "value": {
+                      "weight": 1.5953453453454
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_378817135",
                     "value": {
                       "weight": 1.2302284710018
                     }
                   },
                   {
-                    "id": "explicit.stat_378817135",
+                    "id": "explicit.stat_3393628375",
                     "value": {
                       "weight": 1.2302284710018
                     }
@@ -129,31 +141,25 @@
                   {
                     "id": "explicit.stat_4052037485",
                     "value": {
-                      "weight": 0.32333019136764
+                      "weight": 0.33898694612981
                     }
                   },
                   {
                     "id": "explicit.stat_538848803",
                     "value": {
-                      "weight": 1.2083780880773
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_1535626285",
-                    "value": {
-                      "weight": 1.2083780880773
+                      "weight": 1.2668918918919
                     }
                   },
                   {
                     "id": "explicit.stat_53045048",
                     "value": {
-                      "weight": 0.068575665251559
+                      "weight": 0.068575665251558
                     }
                   },
                   {
-                    "id": "explicit.stat_2923486259",
+                    "id": "explicit.stat_328541901",
                     "value": {
-                      "weight": 0.34270047978072
+                      "weight": 0.34080132764344
                     }
                   },
                   {
@@ -163,21 +169,33 @@
                     }
                   },
                   {
+                    "id": "explicit.stat_2923486259",
+                    "value": {
+                      "weight": 0.34270047978072
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_2300185227",
+                    "value": {
+                      "weight": 0.32845345345348
+                    }
+                  },
+                  {
                     "id": "enchant.stat_3771516363",
                     "value": {
-                      "weight": 0.85324232081915
+                      "weight": 0.85324232081918
                     }
                   },
                   {
                     "id": "implicit.stat_2923486259",
                     "value": {
-                      "weight": 0.34129692832766
+                      "weight": 0.34129692832767
                     }
                   },
                   {
                     "id": "explicit.stat_3484657501",
                     "value": {
-                      "weight": 0.010832358421077
+                      "weight": 0.010832358421076
                     }
                   },
                   {
@@ -189,7 +207,7 @@
                   {
                     "id": "implicit.stat_3855016469",
                     "value": {
-                      "weight": 0.074110671936782
+                      "weight": 0.074110671936779
                     }
                   }
                 ]
@@ -197,13 +215,16 @@
               {
                 "type": "and",
                 "filters": []
+              },
+              {
+                "type": "not",
+                "filters": []
               }
             ]
           },
           "sort": {
             "statgroup.0": "desc"
-          },
-          "engine": "new"
+          }
         }
       },
       {
@@ -219,5 +240,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

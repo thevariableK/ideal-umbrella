@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/weapon-set-2-unarmed/plan.json: 1 stage (measure-only) in <s>.\nStage 1 \"Act 1 weapon set 2 unarmed (L14) {1}\" level 14: V1 pass, V2 pass\n  Key figures: DPS 21; life 274; ES 0; EHP 391; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nSaved in auto-level mode at level 14, with loadout \"Act 1 weapon set 2 unarmed (L14) {1}\" active; the engine now holds this build.\nWrote corpus/weapon-set-2-unarmed/compiled-build.xml in the guides root.\nWrote corpus/weapon-set-2-unarmed/compile-record.json in the guides root.",
+    "text": "Compiled corpus/weapon-set-2-unarmed/plan.json: 1 stage (measure-only) in <s>.\nStage 1 \"Act 1 weapon set 2 unarmed (L14) {1}\" level 14: V1 fail, V2 pass\n  Key figures: DPS 21; life 274; ES 0; EHP 425; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 1, V2 0\n  - pob-warning: You have 2 Weapon set 1 passives available\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nSaved in auto-level mode at level 14, with loadout \"Act 1 weapon set 2 unarmed (L14) {1}\" active; the engine now holds this build.\nWrote corpus/weapon-set-2-unarmed/compiled-build.xml in the guides root.\nWrote corpus/weapon-set-2-unarmed/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 6,
@@ -21,20 +21,23 @@
         "1"
       ],
       "engine": {
-        "pobTag": "v0.23.1",
-        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "pobTag": "v0.24.0",
+        "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
         "treeVersion": "0_5"
       },
-      "versionNotes": [],
+      "versionNotes": [
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\""
+      ],
       "loadoutWarnings": [],
       "saveWarnings": [],
       "pobFile": {
         "location": "run",
         "path": "corpus/weapon-set-2-unarmed/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 15369
+        "bytes": 16599
       },
-      "importCode": "eNrdW91z4jgSf578FS4eru6q2ATbEJIcmStCPm-TmSxmZnbvZUuxG9AiSx5JJsNe3f9-Jck2NsEgk3u6l8SW-_drqVsfrZYY_ONHTJwlcIEZvWy5x52WAzRkEaazy9aXye1PZ61_fDwaPCM5_zy9SjFRX7yPRx8G-sVBIgQajQgS4hOK4bI1wRLRlhPOEUehBP4ISyDDVLInFsFlS_IUWk64lv-GOMeMtxyiBC9bbrflxAjTgIULkHecpclly205EvEZyK95TTu_uy1nieHV0E7GNzetj0cfPgyeCVoBDySSjpBIXraGS-BoBtcoRjNoOUtEUrhsed6x63f73mnv1Ov7Z62TneCrlAt5GEOQAEQFqHN87tdJPnO4mU4hlHgJI47laI5ouNbXq8M1lX1KicQJwcDXbamTv39D7XY6dcITJhG5fg7WtJ3j3lnPO-_1O77fPd2NY3JtpTrJb1jOrwhAdIAWhX2YUSzhQPAzw4LRd7SvDK1t4iglBNOZlewYBPAlkrharXpuFr9gepD1nhBFIybWPjrfJfkMPAQqK4DOHkAAIaNRBXJ27Pct1GwH1-p7xFOwl2zUlAzQtDaHteMmsJVrTHxYhcZoZmnYgKXEUlKuZym_Vz8QvpcFPbdO8Bp-rGey2lnvgUoLqWtYMjX09jdiwvFLKsFCUM0UN_fP6yafd45PvX7v3O2cnvZrB8PzfCVwiMgT-oHjNL7HcoIWsK6Zd-bW97_ZXFJMZ7XYfrcOe4s5HAAbMRLVwfxOPWyOmDhA3RPC9B7RaBiGKUfhau3aXq0jrhFfUBDCdg6GyB6hRrxNvYMEwgsl_EBDO9YvlGe1seFXiDGETIU4LwRsIWsl2SxhExoYXTOgmcKVXYMeAcL5HcJ0jGyGj1oT1rVxOzstq4StLKsEt1h2B38V0cBMCrjdTN3j7i5QQ0MFCeZYlgbdbsEtrbeHNGj-DQU-WwVzDCSyWKZK0rm9RiixaT2EF2W0VTeoqmvUlcvQhp5Sa2pTbUskystSf7cdjLSdCZYogo39QO3y-AQEoBHimbM_1PaHNIMFCRDSHHGgtmuYEgVjyoGYzvZbLUNsKKgVH_KYpetYpn-6031G2sp7eZBg9rFjiNKwEr50a8OrYlt6RVi42LTU6V6Ytvc2bL0RpETh4ppFM7CFaCWNENX6BWmScBBqMNgSqPhnDALbBLJr2c9L4FbzlIqTNuhdC2Fr_iL0s23DBsC-ISpys1VSErZWUHjyiS0hBip11uWJVRIvO-YdEEBDGKMIp-IJJId1GFcf_KbkkGSHhm3PBWSMwQIT4gj19xlxedlqOYKlPAT9pEmuGAUxR1KWczh2-p_ZK_DRXGXTLGLVsvQTWu-dapNYtxzonytr_oq4lYIbGqVcDU9rHZuIbWqu0ulUOC_pdPqIhTZ5yOIXJIu3lAvIXgxigmMgIMQ1ksiJsq3gV8QxotLVGcuNQk8XCkA8nOe067dbRMgLChcZ_-BEp1fV0wiRUGiVDzRJpUN12jTGIvxd1VflP1W34Dpje3N7ezOaPHy9yWpZhuge9TtN4xfVa8x_VScjGZhFzQkZISgREF22pogIaDk4Wi9KIn0RRrAos4JLabbAYoNiXW5Do1N_VQZTZAMe6Yi3jFUldorNkjlcMhyZlaFaBRYu3k-z-fH9hEWk8j_gUutqA5psc_62febD-4kwnd038942JiYFopEeatcqyH4nX7EM3QMiKmHMyPsIN7MdVmQQotVmT1BFVmC2MUb0YmTqp7YfatazIrohMMRELcUbQ_4To7kDCwErwsresGL18hcrqnyDVGHJCm0IbgkSi412ZWU28NKhSmUyzPNTlhz5edQbd62_2TCZM5EqTVZmBY8TRDbhpswGXmyHqwxFMaP3WNox6bRahUSV2EBN3qg68Ciyg2IRXsNUhY8bHeKznAMvPr2PK5ApvU45sp7MFZWZjbbVKv9iw2ROvaokWZkNPI_6y3BTZqded-gA1EJWJfmK4dVMTiARJg3YJqsEVHgotgwduUpAJBDiKQ6NjBVt8iYuMRvYERJS53nsWPCbECUrs4F_QzzkeLPn3MSJCuEh2tMacy6v46Q8rq6ESlnhofgiBj-YwewUDobrjYwNun5xpxCv9kUJFjwqkZcmiEb5qv5577q6Zt228qj2xuJQtJok961duxnUXPk-hi8SEyxX9iR7Zt0ssNg_-doz7g_L11zjN8vyOF-MByf5dm4wYnSKZw4y9z30SwBSbci0hqJEU6oLMFgSUFGCdFznFVDCqCNAOp6TUsRjiJy_Prrdvzn_dv-jGfLN3wtjBBAt5gqzGfyegpCKy1NTDAiHTZ1rlVPgARYSuC64QzxdzBF1gjnHNGu7Ja8__BMtnCs2e5hRNIvSRTP0P_H3FFH8F5Qw8XfhPKFwjiniOI2vCAoXf6DXRnzdmxWoFt1jCgvGUYAJUOncI0KseR6oBE7SCBzv5zni2BlxJoQ6OWVEQmMjren8nzlG3PmKCUEzeFxJdXeqymNwoKagB3HF1DFjvuX_xDaVGmGuV1nVZ5-BIiJX6z1_J5d_JiiEOSMR8Aw1mqv1Vq1d4k2OYJt8EDIezpsA5ixcNJBX1w-wGkUjxnmaqJT7iK8CifQUXxDsaFIEMaO3jMdvtO4AaVPnWY8c0D3fA9C5yzwuL1D7QIxEm5i9ikp3vnJMzwKzqcfvWIDUocE3QPp4e9OG3j6C7LSBETJGtKy6vxeZdd8GyoqdXeFi198DUXn5ptbXdxpLSvZ5uMibN1VUPbKxx2UB6drUOwwXF9cBRynnQGV1p70eLFYc13g6BcUyjGOmbBtZjfItBHccKIrgEA61XaKgDoWBSrJqiNaB9OqLOJwAq5BBh9zhYsRSKgMg0xLJjpEq8AyTz1Mdrr6Z5LLg46SIDUxEod_U40OcMC4d-KH-qbODVb7w6NjjQUIssoBDPWfhhiPm7FVtD3LThyDycCYVYG6AfdMBh0YYRpNelhBn8Ylu0BhxLFcXzqfP46fh41FAcKyWbjj6JUVEf_E6R3r0jOH7heN2jh7ihOAQS3HhdHTbFGWV29vKPU6FhMgZpZgjIY7MVH3h9Lo1uqxU-VtVPYIQwB0VKTs6Rn2Piu52SyUEq3gAImeiXO-Y4Vc0y_NsdLpHdxxRKRy9l71wxggLyKneVOdtbBlUwkkVSO7pAB8GAWEy61JFCCwhftDG1I_PL1_Gj-qww3RwbUCnGEcanyM6WxHDOCUgmwB43EwBjx2vgfwVkCbVuWIs33lbyev9XKMGGITXGOE3QBi_NdFxR9gSmjT8HkjcyNGPMGtkJyXfpAVjTJsp0IDGGpq4wQxDx3WCV5Q0x3n1OHenvq0Qr6a_RyunfDi4gerurGC-xmUzlF7h9MKlnj4xCfosVJXmLwO90jnBnL0Oo6WKGCeMEVHsuVCSAF3nyiIQElOUpemy_d9Az5j54pglHWV2jDtFKZF3ED-aX6hQxuPiqm35ezZDX7YoJmZVfYQZCld3EK9roxfbNFEr9B3EKhcpLlvDx0d1yK-LxNXq-jnIJ9NK4a2ayKvX-E02Iqvv4akCc-cAqLoIWuQyZurHNzp-Mb2Dhmq7-kCzewq5GEEvyiyVOwnqFzzDtS01fqNMJ0KKyOHD4A5iJzR7vNzQyoxZkapV9p7Xx9T2jrAXRNy8MuVCrzD6ZsNMR3wCiSIkkelfJ8rMJ7pqdxBXWpP_NMn0VXXvaqO533PPd1rm4oaiL0mYOwnq1oG-CrDxNR8lRvkOh7z1QNa-zAVql6UmlICg-P_AB1lzTGu2-aDa3q1OKHFscUJZw-FO0DbJXLDF7PrzdsObiYIwWZr_iss-yiIX3Yua0PAwl-lnG6eVBPe7rPCYqZq5ELHdY6WItMZjJY4tHitreOOx7DFfNsycrh4nHCCf23U9siSrein_hDFbB00JouFKJ-ko0hXLfqnoZj9fVEWn-XNJ7FQ5W6VQV9kxm17jWKTmedfr9Nv-uX_a7vXdTvu04_bap2f-edv1_fN-2_POvbO21_f7ftt3u-552_d6frft-73eads_8z2_7Z_3ztx299T3eu1u3-332j2_2-m1e71u31c3ilSwjvhqWG2V9meTdcGRHKD0c8tetlJ8GT-anjeXMhEXJyevr6_HCZJzNoUfmMBxyOKTBAmBl_CTdupPiulkOBwOr2a_XV2f4x-zH5Nf6GSs2L9N-MRFaedGvp7PyMtnRMff_W__Gv46fR0OjXtzjYNiC-Lm9iysmPeFQsTLRd7aVNuriEz0z0zFx8FJ_qSL1ZkMx5EJNj58GBQXlfIPTgQ_PhkNxi9aj5odZFZsVCqP61xtVmqcpR2vfV504orGwYnqmboTq66bd2F15pndGQsk1xfI6rfufzKWRyy-eftVDzT19FuWAx6cvPlh738BL-Vs0Q==",
+      "importCode": "eNrdXG1z4jgS_pz8ChVXdXVXlU3AhpDkyG4RyNtuMpPFmZnbT1OK3YAWWWIkmQx7df_9SpJtbIJBJvth675MbLmfp6VuvbRaYno_fY8pWoCQhLPLRuu42UDAQh4RNrlsfHq--eGs8dOPh70nrKYfx1cJofqL9-PhQc-8ICxDYNGAYik_4BguG89EYdZA4RQLHCoQD7AA2k8Uf-QRXDaUSKCBwpX8FywE4aKBqBa8bLTaDRRjwgIezkDdCp7MLxutBlJYTEB9zmra_NpqoAWBV0v7PLq-bvx4eHDQe6J4CSJQWCGpsLps9Bcg8ASGOMYTaKAFpglcNjzvuOW3u95p59Tr-meNk63gq0RItR9DMAeIclDz-NyvknwScD0eQ6jIAgaCqMEUs3Clr1OFqyv7mFBF5pSAWLWlSv7uDXWr2awSfuYK0-FTsKJtHnfOOt55p9v0_fbpdhxXKytVSX4hanpFAaI9tGjs_YQRBXuCnziRnL2jfUVoZRMHCaWETZxkRyBBLLAi5WpVc_P4hbC9rPeIGR5wufLR-TbJJxAhMFUCNHcAAgg5i0qQs2O_66BmM7hS3wMZg7tkraakgLq12a8d14GrXG3i_Sr0BYsakrUMmwLq1GaEJ45uDnhCHSXVas70O9XD8ltR0GtVCQ7h-2perZyD75lykBrCguuJYHcjngV5SRQ4COp56_ruKZdse-3jc_-83W03TztnlUve03QpSYjpI_5O4iS-I-oZz2BVM--sVT0aJlPFCJtUYrvtKuwNEbAHbMBpVAXzm9WwKeZyD3WPmLA7zKJ-GCYCh8uVazuVjhhiMWMgpeuKAJE7IpgTQVShxdsFPzGRqtgDkg55l1hCT4su5gzmEF5o4XsWuk22G1qwhV8jRhByHQe-UHCF7N3mEUyApQqXbg16AAint5iwEXYZ1XrhXNWm1dxqWS3sZFktuMGyW_jLiBpm0sDNZmoft7eBahrqmoGYLIMpARrVk84qNsBzlwEI4UUR7WTvsrpafaYIrWkSvQy7SdWsk16s6zZjgWVxvetuN7CVdrPtAkewtu2pXHcfgQLUQjwJ_rve5dF6sGAOlNZH7KltCGOqYVz3DMImu62WItYUVIr3RcyTVZDUPd3qPivt5L0s-rDb9RFESViKi9qVcVu--76iPJytW-p0J8zYux62rxQOZ0MeTcDVcEZLLUS5gkEynwuQejS4EujIagSSuITIK9mPCxBOM6COwNboWw7Czvx5UOnahjWAe0N0TOiqpCDsrCD35CNfQAxMmezSIy8lmLZMPCCBhTDCEUnkIygBqwCxOqxO6D5JHQPbnPNIGYMZoRRJ_e8TFuqy0UCSJyIE82RIrjgDOcVKFXNVbvqf-CuIwVRnDR2i4KL0I17tyiqTdTcC2B9LZ_6SuJOCaxYlQg9PZx3riE1qrpLxWKKXZDx-INKYPOTxC1b5WyIkpC8W8UxioCDlECuMonST-RkLgplqmczsWqFnCiVgEU4z2tXbDab0BYezlL93YtLI-mmAaSiNyns2TxRiJj0cExl-1fXVeV7dLYTJTF_f3FwPnu8_X6e1LEJMj_rKkvhF9xr7V9fJSgZ2VUMhpxTPJUSXjTGmEhqIRKtVSSYv0grmZU5wpezmWq5RrMpdaEyKs8xgi1zAA7OdK2J1iZtiu2b2F5xEdmUoV4GHs_fTrH98P2EeqvwJXHpdrUGTbvvfts9-eD8RYZO7et7bxMSVxCwyQ22oo-x38uXL0B1gqhPjnL6PcD2P4kQGIV6u9wRd5ATma2PELEa2fnr_oWc9J6JrCn1C9VK8NuQ_cJY5MBdwIiztOktWL35xosp2SCWWtNCF4IZiOVtrV1rmAi8cHpUmwyzz5ciRnbu9cdfqmwuTPfsp06RlTvB4juk63Ja5wPONdpkhL-bsjig3JpMZK5HoEheoTf2UBx7DblAiwyGMdfi41iE-qimI_NP7uAKVsGEisPNkrqnsbLSpVtkXFyZ7ulcmSctc4FnUX4TbMjf1pkMHoBeyMslnAq92cgKFCa3B9rycgw4P5Yaho5ZzkHMIyZiEVsaJdv4mLrEb2AGWymSQ3FjImxAlLXOBf8EiFGS951zHcx3CQ-TeGpvMKjksYSQ0xZV4e3_BxFlZXF4KtdLCffF5DL83g91p7A03GyEXdHVwwCBe7ooyHHh0JjCZYxZlUcHHnevyinXTyqXbG8t90XqS3bX2bWfQc-37GD4pQolaupPsmLXTwGT35O3OuDusX3GN3izro2wx751k28HegLMxmSBs78WYlwCU3tAZDXmJodQXhYiioKMMhVroFfCcMyRBIQ8lDIsYIvSPh1b7n-g_rf8ahoPeIJGKx488ImMCwmxzEDB93JNXNyUdwhgnVFncgQGfbEBbWrsnfeGcAmb5zGP3qN8SkEpX0dMzH0jEx2ioUx0iIFKBMAW3WCSzKWYomArCUpM68vr9P_AMXfHJ_YThSZTM6qF_Jt8SzMjf8ZzLf0n0iMMpYViQJL6iOJz9jl9r8bWvl6BbdEcYzLjAAaHAFLrDlDrz3DMFgiYRIO-XKRYEDQSXUh8Vc6qgtpFWdP4vgmCBPhNK8QQelkpfXSvzWBzome1eXnF9rpplIj7wdaVWWJjFXw-FJ2CYquUqFdHM5J8oDmHKaQQiRQ2mOgzQS6p8k7rYJB-EXITTOoApD2c15PV9C6IH54ALkcz1UcBALAOFzcqRE2xpUgQxZzdcxG-0bgEZU2fJmAzQPt8BMCnVbLuQo3aBOI3WMTsVFa7cZZiOA2Zdj990AOnDjC-AzXn-ug29XQTpKQindIRZUXV3JzLtvjWU5RvO3MUtfwdEHxfUtb65UlpQssvDeTq_rqLyUZI7Lo2TV6beYrg4v405SIQApsoJgNVgceIYkvEYNEs_jrm2beQ0yjcQ3ApgOIJ9OPQujoE-BQem6LIm2sT3y09yfwKiIxGzEwhnA54wFQAdF0i2jFRJJoR-HJso-M0kl8Y0J3nIYQMV86Yf7-M5FwrBd_1HH2ks84UnkXALDARWEN0riJ_hu0pjCxPu6DKZxjj6OY1wkJzyV72jydwSgsxCkkSCvQ73xcQ4BmG12Yy4gjgNiUxjR1gQtbxAHz6OHvsPhwElsV7W4fDXBFPzxWsempE1gm8XqNU8vI_nlIREyQvUNO3WlGVubyP3KJEKIjRIiMBSHtpp_AJ12hW6nFT5G1U9gJQgkA7OkQmL36OivdlSc0p0rAARetbdAtmhmTfL81x0tg5vBWZKIrP9vkAjTCRkVG-q8zacDUoRrI5dd3SAg94oYRBQrpBIGNjL9iZYQZJyZd-veLREtiFIi6O_5SNsL7RXC82V3EPrLeUL2Ad4BzQGtQ40IDvw8r2JgvjedDnz-PTyafSgT7HsFGG6GSrjM0RzI6IfJxRUHYCI6ykQMfJqyF8BrVMd46ka8majXasBFuHVRvg1ENZvdXTYnlYDYHtYDcADTGrZScvXacGIsHoKDKC2hjpusJMVaqHgFc_r47xqXGurvo0Qr6K_5_PaRlR7awWzKCGdx02MYJZ3_fSBKzCH3Lo0e-mZWAEFU_7ajxY65n7mnMo8eMDzObBV7jICqQjDaf413UH3zLqShRBpNlml5_MmaXEL8YP9iRXjIs5vZxe_p-vYZYMRamOPB5jgcHkL8ao2JiRJ5jrGuYVYJ5nlZaP_8KBvb5giebUcPgXZZFoqvNHLXfl3KDZNlNZ3_xyOvUyylrWZ6F-PmQjQ9g4W6g3_PUsvoGRiFL9os5Qum-ifoPVXtjT4tTKToUovO-irEGl7Qd-AMM82S9S7hRiFdvecOUCbNy3StU3fs3raVtxS_oJpzlss9HJnrDfYdtBHUDjCCtt-d6LNf2KqfAtxqZXZb-5sH9Y37dbM8C3rEc2Gvamj6QsS9hKKvmZi7n6sfc1Gj1W-xVFvPZO2L3WN3r_qiSagOP4_9k3aTNvKTb4p22GjcwocG5xT1PBnOefdDskmFspVYb7OL4OlSVdkj5qqPdcs-S0lree5YuFux-V-s4ZO69m609uq3H-dov_0FxQoQWZQ4T5zndhSbHDfJkV_aTd6Kzdqs120Lyq2U39Ft9qa2WtPm4djYRNX4c8CxwZ_FjW88WP6mMUQdoHXj88CIFvoTT3SoxD9UvxBdhoU2RLMwqXJeTNsKpb-7rqV_hhbF51mzwWxU90F9InEMj1MNwEPj_Si3_Ka3SP_3D896nRbzaPTZqtzdHrmnx-1fP-8e-R5597Zkdf1u_6R32q3zo98r-O3j3y_0zk98s98zz_yzztnraP2qe91jtrdVrdz1PHbzc5Rp9Pu-rpj6f0tFst-uVVmUq4TJCAlAAo_Hu-kYcOn0YPteFOl5vLi5OT19fV4jtWUj-E7oXAc8vhkjqUkC_jBOPUHzXTS7_f7V5PfroavgT_0-l-ep9HXWxE2P3-Of8VJ6zRpP36iLx8xe3luNX_2f5O_9vvWvZnGXr5rb2X2zK2Y9YVcxMtE3trU2CsPU82P5uWPvZPsyRTrk1NBIht5Hhz08uuI2QcUwfcPRQ3GO3rOUB8KvjZ6zdFHWmpcbr1dqsdJSWPvRPdM04l11826sL7ZkN4MDZQw10Srs11_cJ6Fr759-7cZaPrpt_RIpXfy5r8p-B-KwfsL",
       "savedLevel": {
         "level": 14,
         "autoMode": true
@@ -180,6 +183,8 @@
             "ChaosTotalHitPool": 274,
             "ChaosTotalPool": 274,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -222,7 +227,7 @@
             "CombinedAvg": 20.585295703346,
             "CombinedDPS": 20.585295703346,
             "CompanionAllyDamageMitigation": 0,
-            "ConfiguredDamageChance": 80.5,
+            "ConfiguredDamageChance": 74,
             "ConfiguredEvadeChance": 2,
             "ConfiguredNotHitChance": 2,
             "CrabBarriers": 0,
@@ -249,17 +254,17 @@
             "Dex": 12,
             "DpsMultiplier": 1,
             "DurationMod": 1,
-            "EHPSurvivalTime": 6.8359828436685,
+            "EHPSurvivalTime": 7.4364407961529,
             "ESCost": 0,
             "ESPerSecondCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
-            "EffectiveAverageBlockChance": 19.5,
+            "EffectiveAverageBlockChance": 26,
             "EffectiveBlockChance": 26,
             "EffectiveLootRarityMod": 1,
             "EffectiveMovementSpeedMod": 0.92,
             "EffectiveProjectileBlockChance": 26,
-            "EffectiveSpellBlockChance": 0,
+            "EffectiveSpellBlockChance": 26,
             "EffectiveSpellDodgeChance": 0,
             "EffectiveSpellProjectileBlockChance": 26,
             "EffectiveSpellSuppressionChance": 0,
@@ -345,6 +350,8 @@
             "FireTotalPool": 274,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -361,6 +368,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 1,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -380,6 +388,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 60,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 60,
             "LifeHitPool": 274,
             "LifeLeechDuration": 0,
@@ -462,8 +471,10 @@
             "Mana": 110,
             "ManaCancellableReservation": 100,
             "ManaCost": 9,
+            "ManaCostPayablePool": 110,
             "ManaCostRaw": 9,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 2.2,
@@ -517,7 +528,7 @@
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.92,
             "NumberOfDamagingHits": 7.7041526648144,
-            "NumberOfMitigatedDamagingHits": 9.5703759811359,
+            "NumberOfMitigatedDamagingHits": 10.411017114614,
             "OffensiveWarcryEffect": 1,
             "PassivePointsToWeaponSetPoints": 0,
             "PhysicalAegis": 0,
@@ -619,7 +630,7 @@
             "Spec:ManaInc": 0,
             "SpectreAllyDamageMitigation": 0,
             "Speed": 0.93,
-            "SpellBlockChance": 0,
+            "SpellBlockChance": 26,
             "SpellBlockChanceMax": 50,
             "SpellBlockChanceOverCap": 0,
             "SpellDodgeChance": 0,
@@ -662,8 +673,8 @@
             "TotalDotCalcSection": 0,
             "TotalDotDPS": 0,
             "TotalDotInstance": 0,
-            "TotalEHP": 390.62759106677,
-            "TotalNumberOfHits": 9.7656897766693,
+            "TotalEHP": 424.93947406588,
+            "TotalNumberOfHits": 10.623486851647,
             "TotemAllyDamageMitigation": 0,
             "TotemChaosResist": 20,
             "TotemChaosResistOverCap": 0,
@@ -682,12 +693,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 17,
             "WeaponRangeMetre": 1.7,
             "WeaponSetPassivePoints": 0,
@@ -800,6 +821,8 @@
             "ChaosTotalHitPool": 254,
             "ChaosTotalPool": 254,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -936,6 +959,8 @@
             "FireTotalHitPool": 254,
             "FireTotalPool": 254,
             "FiretakenFlat": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FrenzyCharges": 0,
             "FrenzyChargesDuration": 15,
@@ -951,6 +976,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 1,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -964,6 +990,7 @@
             "Life": 254,
             "LifeCancellableReservation": 100,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 254,
             "LifeOnBlock": 0,
             "LifeOnSuppress": 0,
@@ -1028,6 +1055,7 @@
             "Mana": 120,
             "ManaCancellableReservation": 100,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaOnBlock": 0,
             "ManaRecoup": 0,
             "ManaRecovery": 0,
@@ -1203,12 +1231,19 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
@@ -1387,6 +1422,35 @@
               }
             },
             "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 32.955408448454,
+                "AverageDamage": 32.955408448454,
+                "CombinedDPS": 51.080883095103,
+                "CritChance": 5,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.55,
+                "TotalDPS": 51.080883095103,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 51.080883095103,
+                "WithIgniteDPS": 51.080883095103,
+                "WithPoisonDPS": 51.080883095103
+              }
+            },
+            "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
@@ -1453,10 +1517,61 @@
               }
             },
             "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 32.955408448454,
+                "AverageDamage": 32.955408448454,
+                "CombinedDPS": 51.080883095103,
+                "CritChance": 5,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.55,
+                "TotalDPS": 51.080883095103,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 51.080883095103,
+                "WithIgniteDPS": 51.080883095103,
+                "WithPoisonDPS": 51.080883095103
+              }
+            },
+            "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
-                "CombinedDPS": 0
+                "AverageBurstDamage": 14.022390862885,
+                "AverageDamage": 14.022390862885,
+                "CombinedDPS": 14.022390862885,
+                "CritChance": 5,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.8181818181818,
+                "TotalDPS": 25.495256114336,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 14.022390862885,
+                "WithIgniteDPS": 14.022390862885,
+                "WithPoisonDPS": 14.022390862885
               }
             }
           },
@@ -1512,6 +1627,16 @@
               }
             },
             "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 51.080883095103,
+                "TotalDot": 0
+              }
+            },
+            "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "count": 1,
@@ -1842,14 +1967,22 @@
             }
           },
           "pobWarnings": {
-            "kept": [],
-            "filtered": [
-              "You have 2 Weapon set 2 passives available"
-            ]
+            "kept": [
+              "You have 2 Weapon set 1 passives available"
+            ],
+            "filtered": []
           },
           "v1": {
-            "pass": true,
-            "findings": [],
+            "pass": false,
+            "findings": [
+              {
+                "code": "pob-warning",
+                "message": "You have 2 Weapon set 1 passives available",
+                "data": {
+                  "line": "You have 2 Weapon set 1 passives available"
+                }
+              }
+            ],
             "notes": [
               {
                 "code": "gem-availability",
@@ -1909,5 +2042,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

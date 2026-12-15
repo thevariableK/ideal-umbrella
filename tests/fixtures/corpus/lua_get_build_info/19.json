@@ -9,5 +9,5 @@
     "text": "=== Build Info ===\n\nBuild: runic-ward-gloves (runic-ward-gloves.xml)\nName: runic-ward-gloves\nLevel: 60\nClass: Mercenary\nAscendancy: None\nTree Version: 0_5"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

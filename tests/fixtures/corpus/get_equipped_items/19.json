@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Equipped Items ===\n\n**Gloves**\n  Rune Grasp, Runeforged Gold Gloves (Runeforged Gold Gloves)\n  Rarity: RARE\n  Mods:\n    - +32 to maximum Life\n    - +26% to Lightning Resistance\n\n"
+    "text": "=== Equipped Items ===\n\n**Gloves**\n  Rune Grasp, Runeforged Gold Gloves (Runeforged Gold Gloves)\n  Rarity: RARE\n  Implicit: Bonded: +20 to maximum Life | Bonded: +20 to maximum Mana | +18% to Lightning Resistance\n  Mods:\n    - +32 to maximum Life\n    - +26% to Lightning Resistance\n\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

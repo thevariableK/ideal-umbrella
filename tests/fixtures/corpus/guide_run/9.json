@@ -15,5 +15,5 @@
     "text": "Error: Failed to run guide_run: view.stage and view.claims conflict: give one of them, {plan, stage} (one stage's section and key figures) or {plan, claims: true} (every claim). Nothing was done."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

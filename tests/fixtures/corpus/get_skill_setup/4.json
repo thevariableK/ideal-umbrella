@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Skill Setup ===\n\nMain Socket Group: 11\n\n(Showing main skill group only. Use main_only=false to see all 12 groups.)\n\n**Group 11 (MAIN)**\n  Enabled: Yes\n  Contributes to Full DPS: Yes\n  Main Active Skill Index: 1\n  Active Skills: Explosive Grenade\n  Gems (6):\n    1. Explosive Grenade (20/20)\n    2. Multishot II (1/0)\n    3. Elemental Armament II (1/0)\n    4. Short Fuse I (1/0)\n    5. Deliberation (1/0)\n    6. Defy II (1/0)\n\n"
+    "text": "=== Skill Setup ===\n\nMain Socket Group: 11\n\n(Showing main skill group only. Use main_only=false to see all 12 groups.)\n\n**Group 11 (MAIN)**\n  Weapon set: 1\n  Enabled: Yes\n  Contributes to Full DPS: Yes\n  Main Active Skill Index: 1\n  Active Skills: Explosive Grenade\n  Gems (6):\n    1. Explosive Grenade (20/20)\n    2. Multishot II (1/0)\n    3. Elemental Armament II (1/0)\n    4. Short Fuse I (1/0)\n    5. Deliberation (1/0)\n    6. Defy II (1/0)\n\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

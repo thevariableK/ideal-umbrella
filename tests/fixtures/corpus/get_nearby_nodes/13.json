@@ -11,5 +11,5 @@
     "text": "Warning: corpus-saved-pg114-quarterstaff.xml no longer exists on disk.\n\nNo notable or keystone nodes found within 3 nodes of your current tree.\n\nTry increasing max_distance or removing the filter."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

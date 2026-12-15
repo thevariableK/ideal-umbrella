@@ -10,8 +10,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Game Data Lookup (mechanic: \"Rage\", kind constant) ===\n\n285 hits: 78 gem, 41 unique, 78 passive, 78 mod, 0 essence, 7 base, 3 constant.\nFound 3 constant hits (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\n\n[constant] game: BaseMaximumRage = 30\n[constant] game: BaseRageLossDelayMs = 4000\n[constant] game: BaseRageLossPerMinute = 300"
+    "text": "=== Game Data Lookup (mechanic: \"Rage\", kind constant) ===\n\n278 hits: 78 gem, 41 unique, 78 passive, 71 mod, 0 essence, 7 base, 3 constant.\nFound 3 constant hits (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\n\n[constant] game: BaseMaximumRage = 30\n[constant] game: BaseRageLossDelayMs = 4000\n[constant] game: BaseRageLossPerMinute = 300"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

@@ -8,7 +8,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "✅ Build \"grenadator\" loaded.\nBuild: grenadator (grenadator.xml)\n---\n**grenadator** | Level 90 Mercenary (Gemling Legionnaire)\nLife: 2,977 | DPS: 104,490 | EHP: 11,833.373\nResists: F75% C75% L75% Ch55%\n\n**Top Issues:**\n  ⚠ Chaos resistance is 20% below its maximum (PoB's MissingChaosResist).\n  ℹ Weapon 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty.",
+    "text": "✅ Build \"grenadator\" loaded.\nBuild: grenadator (grenadator.xml)\n---\n**grenadator** | Level 90 Mercenary (Gemling Legionnaire)\nLife: 2,977 | DPS: 108,095 | EHP: 11,798.299\nResists: F75% C75% L75% Ch57%\n\n**Top Issues:**\n  ⚠ Chaos resistance is 18% below its maximum (PoB's MissingChaosResist).\n  ℹ Weapon 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty.",
     "setup": [
       {
         "isError": false,
@@ -17,5 +17,5 @@
     ]
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

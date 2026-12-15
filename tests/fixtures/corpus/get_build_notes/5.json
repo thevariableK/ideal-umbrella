@@ -11,5 +11,5 @@
     "text": "=== Notes: imported-character.xml ===\n\nWritten by hand from the game data for plan_from_build's tests; no player's build. The reader leaves notes out."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

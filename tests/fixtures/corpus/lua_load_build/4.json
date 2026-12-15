@@ -8,8 +8,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "✅ Build \"grenadator-low-str\" loaded.\nBuild: grenadator-low-str (grenadator-low-str.xml)\n---\n**grenadator-low-str** | Level 90 Mercenary (Gemling Legionnaire)\nLife: 2,950 | DPS: 104,490 | EHP: 11,730.738\nResists: F75% C75% L75% Ch55%\n\n**Top Issues:**\n  ⚠ You do not meet the Strength requirement of Herald of Ash\n  ⚠ Chaos resistance is 20% below its maximum (PoB's MissingChaosResist).\n  ℹ Weapon 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty."
+    "text": "✅ Build \"grenadator-low-str\" loaded.\nBuild: grenadator-low-str (grenadator-low-str.xml)\n---\n**grenadator-low-str** | Level 90 Mercenary (Gemling Legionnaire)\nLife: 2,950 | DPS: 108,095 | EHP: 11,694.94\nResists: F75% C75% L75% Ch57%\n\n**Top Issues:**\n  ⚠ You do not meet the Strength requirement of Herald of Ash\n  ⚠ Chaos resistance is 18% below its maximum (PoB's MissingChaosResist).\n  ℹ Weapon 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

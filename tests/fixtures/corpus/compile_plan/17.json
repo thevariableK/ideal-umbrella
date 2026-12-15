@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/schema6-ladder/plan.json: 5 stages (measure-only) in <s>.\nStage 1 \"Act 1 Clearfell (L5) {1}\" level 5: V1 pass, V2 pass\n  Key figures: DPS 11; life 128; ES 0; EHP 155; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nStage 2 \"Act 1 Ogham Manor (L14) {2}\" level 14: V1 pass, V2 pass\n  Key figures: DPS 23; life 276; ES 0; EHP 329; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nStage m \"Entering maps (L70) {m}\" level 70: V1 fail, V2 pass\n  Key figures: damage 6 against map monsters, 6 against resisting rares, 5 against a Pinnacle boss; life 948; ES 0; EHP 966; lowest max hit 948 fire; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 1, V2 0; clear slow (rough)\n  - resistance-penalty: the stage lists resistancePenalty 0, but C1 gives -60 at endgame\nStage b \"Budget (L80) {b}\" level 80: V1 fail, V2 pass\n  Key figures: damage 5 against map monsters, 5 against resisting rares, 5 against a Pinnacle boss; life 1068; ES 0; EHP 1082; lowest max hit 1068 fire; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 1, V2 0; Arbiter one-shot (worst: lightning hit volatile-explode, 3.72 of max hit); clear slow (rough)\n  - resistance-penalty: the stage lists resistancePenalty 0, but C1 gives -60 at endgame\nStage n \"Non-budget (L90) {n}\" level 90: V1 fail, V2 pass\n  Key figures: damage 5 against map monsters, 5 against resisting rares, 5 against a Pinnacle boss; life 1188; ES 0; EHP 1204; lowest max hit 1188 fire; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 1, V2 0; Arbiter one-shot (worst: lightning hit volatile-explode, 3.34 of max hit); clear slow (rough)\n  - resistance-penalty: the stage lists resistancePenalty 0, but C1 gives -60 at endgame\nlife_gain_pct = 115.625\nn_hit = 10.95407865\nSaved in auto-level mode at level 90, with loadout \"Non-budget (L90) {n}\" active; the engine now holds this build.\nWrote corpus/schema6-ladder/compiled-build.xml in the guides root.\nWrote corpus/schema6-ladder/compile-record.json in the guides root.",
+    "text": "Compiled corpus/schema6-ladder/plan.json: 5 stages (measure-only) in <s>.\nStage 1 \"Act 1 Clearfell (L5) {1}\" level 5: V1 pass, V2 pass\n  Key figures: DPS 11; life 128; ES 0; EHP 155; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nStage 2 \"Act 1 Ogham Manor (L14) {2}\" level 14: V1 pass, V2 pass\n  Key figures: DPS 23; life 276; ES 0; EHP 329; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 0, V2 0\nStage m \"Entering maps (L70) {m}\" level 70: V1 fail, V2 pass\n  Key figures: damage 6 against map monsters, 6 against resisting rares, 5 against a Pinnacle boss; life 948; ES 0; EHP 966; lowest max hit 948 fire; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 1, V2 0; clear slow (rough)\n  - resistance-penalty: the stage lists resistancePenalty 0, but C1 gives -60 at endgame\nStage b \"Budget (L80) {b}\" level 80: V1 fail, V2 pass\n  Key figures: damage 5 against map monsters, 5 against resisting rares, 5 against a Pinnacle boss; life 1068; ES 0; EHP 1082; lowest max hit 1068 fire; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 1, V2 0; Arbiter one-shot (worst: lightning hit volatile-explode, 3.72 of max hit); clear slow (rough)\n  - resistance-penalty: the stage lists resistancePenalty 0, but C1 gives -60 at endgame\nStage n \"Non-budget (L90) {n}\" level 90: V1 fail, V2 pass\n  Key figures: damage 5 against map monsters, 5 against resisting rares, 5 against a Pinnacle boss; life 1188; ES 0; EHP 1204; lowest max hit 1188 fire; resists 0/10/0/0 (fire/cold/lightning/chaos); findings V1 1, V2 0; Arbiter one-shot (worst: lightning hit volatile-explode, 3.34 of max hit); clear slow (rough)\n  - resistance-penalty: the stage lists resistancePenalty 0, but C1 gives -60 at endgame\nlife_gain_pct = 115.625\nn_hit = 10.95407865\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nSaved in auto-level mode at level 90, with loadout \"Non-budget (L90) {n}\" active; the engine now holds this build.\nWrote corpus/schema6-ladder/compiled-build.xml in the guides root.\nWrote corpus/schema6-ladder/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 6,
@@ -25,20 +25,23 @@
         "n"
       ],
       "engine": {
-        "pobTag": "v0.23.1",
-        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "pobTag": "v0.24.0",
+        "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
         "treeVersion": "0_5"
       },
-      "versionNotes": [],
+      "versionNotes": [
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\""
+      ],
       "loadoutWarnings": [],
       "saveWarnings": [],
       "pobFile": {
         "location": "run",
         "path": "corpus/schema6-ladder/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 33121
+        "bytes": 36675
       },
-      "importCode": "eNrtXVtz2ziyfo5_BUsPpzK1ji2Sulg5crYk-bojJz6Sk-w8pWCyJWEMAgoA2tak5r-fAkBSF5MSKCcz2bVebArsrxvXxocGCbb_-RgR5x64wIweV9yDasUBGrAQ0_Fx5ePN2Zujyj_f7bWvkZx8GHVjTNQd793eq7b-4SARAA17BAnxHkVwXLnBEtGKE0wQR4EE3od7IJ1YsisWwnFF8hgqTjCX_4w4x4xXHKIEjyutasWJEKZDFtyBPOcsnh5X3IojER-D_JTmtPrFrTj3GB6M2pvB6Wnl3d6rV-1rgmbAhxJJR0gkjyude-BoDCcoQmOoOPeIxHBcaRx4rXqt1qxXDtfCujEXsix2OAUIM_HqwVGzSPKaw-loBIHE99DjWPYmiAZzS4UWcmRrB-466auYSDwlGHiG8IrkL54oPyqUvWESkZPr4TzPB7Vms-q3fK--HsPkvIqKJD9jOekSgLCkBYW7HFMsYQvgNcOC0S3LtAgrLFYvJgTTsZXsAATweyTxcpaKdbPoFtPSNXaFKOoxMW8T118neg08ACqXENUNgCEEjIbLRtwD37Wwk48uNNjHI7CXLFWWBFA2N9uV43RoK1da8XYZGqCxZcUOWUwsJeXcJflrhsHXRUG3ViR4Ao-ZVKHfvaRys9AJ3DM17DYX4Ybj21iChaDyEqcX1_NyeFX_oN6q1VpHvl8rnicmM4EDRK7QI47i6ALLG3QHdFGNW9z9xhNJMR0Xgt2joyLwGeawDa7HSFiI871i7zVBTGxj8ApheoFo2AmCmKNgNvd9zUZhAyN-R0EIWycMoT1CDXqrjA-nELxV0pc0sFP7kfIkO1YGFGQAAVOE5paANWZuJvEVc2S1ut7YGGhicd4O_jpIHyCYnCNMB8hmGKmZYU58qrW1dauErepWCebU7Rr9y4gS1aSA-dXkNg68daiSNTWcYo6lhX81gjnFt4eUKP8pBT6eDScYSGgxWy1IpxXWQ1Ob0kPwdhFt1Q-WzeU1khW0ZEsNFpcY3lqxspm6R2JxGmuury4jbVdT9yiElaVCcZ8HAlAKcc3Z72ptRMrBhlMgpDxiS2snMCIKxlQ7Yzq2Rtga6PCIxQvMx6-vbT8jvth8bn0TrTAL3AGEcbBEeAp9drZo7RIW3NmWJEPp-i4F7UiJgrsTFo7LNWopxHL-hvF0ykGowWCrQLGlAQhsQ3vnsh_ugVu5M0WqVtS7FsLW-jOmaFuGFYB9QRTLszWyIGxtIGvJK3YPEVCpQzJXbDEq06qvicoIoAEMUIhjcQWSw5zxFZKBs5iUDYRoSH7MINE2vMOEOEL9vUZcHlcqjmAxD0BfaSVdRkFMkJQLoR0L29fsAXhvosJqFnR2UfoKPW72EGcc6B8za_1L4lYGTmkYczUsrW2sIvLMdOPRSDi38WjUxyKblQMW3SJpUipOEHMByQ-DusEREBDiBEnkhMmy8RPiGFHp6vDlSqKnEwUgHkxStfNfZ4iQWxTcJfrbhzrWqq56iARCm7yk01g6VMdQIyyCLyrPKhiqugXX4dvTs7PT3s3lp9Mkl4sQ3aO-0Di6Vb3G_Fd5MpJDM6E5ASMETQWEx5URIgIqDg7nE5KIb4URzNKs4FKa5bJYUTFPt1Gjw4LLGkySDbinSfEiVqXYGTaTZeee4dDMCstZYMHd89Ws3ny-woylfAddak4toSZZxD8tn7nxfEWYji_KtV6eJiYFoqEeaieKYD9TXzYFXQAiKqjMyPMUrkZFrJRBgGarPUElWYHZyhjRk5HJn1p6KK9npeiUQAcTNQ2vDPn3jKYNmAlYKVxaPi7V-uIdK1Xp4mhJS5Joo-CMIHG3Uq4kzQa-sNey5AzTMJaljnSL6klzze_ZaDJ7JstqkjQreDRFZBVu0mzg2Yp5WUOWzOgFlnaadPRtSYlKsYGa2NLywKPIDopFcAIjRR1XOsQHOQGe3XqerqGM6UnMkbUzV6qMN8rLVXrHRpPZGVtWkqTZwFPGvwg3aXbmdYcegprIlpV8wvBgnBNIhEkJbTezKSiKKHKGjpxNQUwhwCMcGBkrtdMnvMQsXntISB0KstOCn1CUJM0G_hnxgOPVnnMaTRWNh3BDacwmveZJKbdeokpJ4rb4jIdvrcGsFraG68WMDbp4cqcQzTaxBAs9KogXTxEN01n9w8Z5da41b-ZR5Y3EtmjlJDfNXes1KF_5PA0fJSZYzuyVbPC6CbHY7HztNW6m5XNdgyfT8iCdjNuH6XKu3WN0hMcOMg-C6B9DkOoBEG0hS9Eq1dMwWBJQLEE6rtMjgPgICHFe9-u_ON_cPzUqXfDdMkYA0cw_mAXg1xiE1PgzDjM5YZz-iunYuaTOzQScq7lTttXzYTxBkXOFKOM9REMCERLlVHjKw4Fw2Mg5USENPsRCAtcJ54jHdxNEneGEYwql9PqdP9Cd02XjyzFF4zC-K4f-F_4aI4r_B02Z-F_hXKFgginiOI66BAV3v6OHUvpqpzNQJbrAFO4YR0NMgErnAhFireeSSuAkDsHxfp0gjp0eZ0KoPV5GJJSupLk6_1eOEXc-YULQGPozqZ7jWtZjcKA84KXoMrUZmkYc3rNVo0mAInv4yAyHLN5QzZPmmhKoAXYNFBE5mwMy-WuCApgwEgJPUL2JIgdqohVPAhp58sOA8WBSBjBhwV0JefVUBVZDvsc4j6dqb6DHZ0OJ9Hz0tAqeagghYvSM8eiJ1TUg3TBpiCYD-BsAOsiaLiJSlLcJxEi4iqlvwiw8uVYGs2rHr1qA1N7GZ0B6y361Dr1NCpJNEUbIANFF082NyKT7ljCWLUNTRK21AaH2D8pWvn4Ys4R4Gt4va2d5X8kel3DneUWvqba5T-nFnAOVy0GB-VCx0nGCRyNQWjpRxFTVhlZjPEfBOQeKQthGh1rZUVBb3EAlmZVEa84_-yi2V4AVu9Grg-Cux2Iqh0BGC0rWNJ_AY0w-jDSzfuLiEp50mNGYHFLjrZCaBTbhvO67tV-cb14pXrMjEy-MTHg7MvHXkImNU1MumahtQSZaOzLxXciEu5H_5bGJVjk24da2pROtLelEa0cndnQin074GZ04VdORimxEaCqc1_1m9RfnW7SjEv_NVCJ3Amp6xfI5c88a8TxnuUbcltisd5JrDBT5R6_V2hGon5BAeU3X24ZC-dtwqKPajkR9FxLV9I-2IFEbq3-FRW0sSqGD2GipyE1sBO541IvlUbWMR3XjcAzSed0_UgTqdkegXhyBajVLEag14rmrzeYPJlBrDBR5xlrV2xGonzECdVTdakOr1tiCQLnujkF9HwbVqta3YFCb63-FQh1tTaE2myryFJuROxL1YklUPSNR7xl9c5sSqZYiUnRHpF4ckXKrjVJMap18rsdcI_99uNQ6C4Vkyt9Fo35GMtXw6_VtyFR9m8eDXN_dkanvQ6ZajW3I1Mb6XyFTre3J1EZThWRqI3JHpl4MmUp_qcvLaMq4dOBR_VPvQ8_SuVo_T30pIRLJQ9TqWj9C7VccMWEP6pWHtOoDEOkj2rEAc_7VZ0BTRjXCaDSvzEqIkmeudYEGiGM5e-u8_zC46vT3PjMWAnV6JL7d-78YEX3Pq-7pMTSAr2-d6t5lNCU4wFKoH6pwSueyci9X-SAWEkKnF2OOhNgzbvutU689x5S_bOqqc37Z27tABJwBi8cT55wDuoe5Na9hZ-0frudI5kTmHUVHvUhQkINabmH7IARwjXP0o__PKWT9RzZW469rrObf3lhHuYXtcRwJRp1OFBOQRXbcvW8SjcXbEUHyC8Ej-MLVCzP7HMwJBvsq7c9vXM2db6sH9T9fe29qv5guoE-4AfOOmzMF7gg9SAty2frxXcqt_sg-5f5Q9-L-hf7F_fsdjFv7j-i0bv2H9tqil4XGgLjzzd33_tw0-b1qDwmTyXSavdIkIbo0-0Lq8vr246CvDq8wk7vOsJNxCI1PEdVchGmNMgAelTPAI8crId8FUiY7-n27UhkyCK80wi-BMO1QxsY5YfcgSgAugESlGq4P41L1pOTLlGCgnvFyywJKWyjTDGZYOa4zfEDT8jhvW1wuxF2bxVyIlz9CWDhzFs97WUH5BSiWvXJ8mDioJ87KW3hqLxyjCBJ3Fe3fPs9dtb6Xu9p5n5332Xmf8t6nXt77NLbyPs1N3mdF_mgjLSl2V37evo7xWPR5_sqt7xzWzmG9TIf1nWlPtbzncd0tHaq7HWNy_ZJOy62V8lrmWh808Z5J0AcIqtT0R1uHUp3hhD10wnu1MXHDGBHZPiiaToHOD5gJQUhMUXK2TbIn29ZH5qTR1-SkHhN-DWGEYiLPIeqbb7xQxqPsLPvF-8lS97hCMTFh2z6MUTA7h2ieGx3NjacqBHwOkTrARxxXOv2-OhlTJ4nu7OR6mLrUpcQzFfNf_kaGOcIjyW-58zXM4ZxA1bHq2aEfY_XJGh0UN5ybBmrb-JImB3qmYgTdqqpYOrxTffemM68_jV9J0yeGZOHoV-1ziJzA7CGmlauqLklSuUp-p_kxuT0n7BYRN83MYqKXVfRqwUzfuwKJQiSR6VOHqmoPddbOIVoqTfJBH9f0TnU28Upxv6atXa2YE06V-gUJc4CnOqJTn5m5cjcZGD9NFWQ90mxj55Ve3XEuCwqeKFAyOQVXyYlE6hFMra_piU-7XlKqpO-pnUvlo4cERf8FnS8pjilNbvUvlTe3ERZ05DXCgoUnjZBcpjxxyaPYvNy-rxe5O8di7Vj8ZzsWdSzwEOQlDeExKU-BrzGV8qo9XEA4Y46ohNAcoJdrABvNbuarVKlettv6-Qre5bHUBSuYstLbm6ogE8ybt9J7Ox9e2of7P4cPz13sC0N6509x7jz3znPvPPfOc_9Iz-0IwuRqOGLnzje48-SHjnfccIA0UqHzkZyzqX4sftI22TczKYgGM_0YOEU6Y8mXa93kc7ZJyNpcL4g1VEOqh_RnyUnLOl7DQhW18Ft-Y9_1_VZz3_fqfm3f9-v1xn6t4Xv1_VrTbdYryUMEiM86y_nS7bgpTuFIDrDw0dzkmYP2x0HfdJiJlFPx9vDw4eHhYIrkhI3gERM4CFh0OEVC4Ht4o5vijdJ02Ol0Ot3xb91upzUePw6rrZvBp06nc2wqPtXaNh_vFe_ah-mVTlaH23IcmgDUq1ft7IsP6Q0nhMf3pmrUAJLZtZA8uda1lTX1ksb2oWq_v68h6023ut-oe639xpHfytq15jaWWtdv1Y_c_ZrvNmqLLb1f92s1f79erzX9_Xqr2WiWafv849J-VPOfDL761aurzzf8xh0_Dt6wbtT9-q-H698-ED-a-r-JXbf4u7tF0bE3uy7xYrvEkzf4d33hxfaF3BcRd_1hsT-0DxVNTOmi-sRE8omuoeRaW_FbBX8wlu51-ebXvzWpVVe_JW-qtQ-vkZx8GOkPDmE69t7t_T_-CpRk",
+      "importCode": "eNrtXVtz2ziWfo5_BUpTtdVd69giKVlWRs6ULF-n5cQjOcn2vqRg8kjCGAQUALSjTvV_3wJAUheTEinb6cyGLzYFnu_gcsBzPlwIdv7xNaToHoQknB3VnL16DQHzeUDY-Kj24ebs9WHtH293OtdYTd6PjiNC9R337c6rjvmBsPSBBT2KpXyHQziq3RCFWQ35Eyywr0D04R5oN1L8igdwVFMighry5_KfsBCEixqiWvCo1q7XUIgJG3L_DtS54NH0qObUkMJiDOpjUtL6Z6eG7gk8WLU3g9PT2tudV6861xTPQAwVVkgqrI5q3XsQeAwnOMRjqKF7TCM4qh3sue1mo9Fq1vbXwo4jIVVZ7HAKEKTi9b3DVp7ktYDT0Qh8Re6hJ4jqTTDz5znl5pAh29hz1klfRVSRKSUgUoSbJ3_xSPlhruwNV5ieXA_nZd5rtFp1r-25zfUYruZNlCf5iajJMQUISuagcZdjRhRsAbzmRHK2ZZ0WYbnV6kWUEjYuJDsACeIeK7JcpHzdPLwlrHSLXWGGe1zObeJ460SvQfjA1BKivgEwBJ-zYDkTZ89zCuSTjc7NsE9GUFyyVF1iQNnSbFeP02FRudKKtyvQJyxKSJZq2BhQpjQDPC5o5iGPaEFJNXeQ3pqH8suioNPIEzyBr6lUbhS4ZGqz0Ancc-0ENlfhRpDbSEEBQe2zTi-u5_Vw695es91otA89r5EftSYzSXxMr_BXEkbhBVE3-A7Yohon_2EYTxQjbJwLdg4P88BnRMA2uB6nQS7Oc_N96QRzuU2GV5iwC8yCru9HAvuzuSduHeQaGIs7BlIWDQkQFEcMp0QQVaBjW8EPTMRZbAGJn_p5O9XXesZC7Tmcgv9GS18yv5jDzajCugw0ZAA-16zvlkJhzNbVHsAYWJzjvHt46yB9AH9yjgkb4CJPtw6fc3ZYb6xtWy1cqG21YEbbrtG_jCjRTBqY3UzOwZ67DlWypU4ZiPFsOCFAg3LSScl6eFrkIQT_zSK6UIMvZ5fVGoWgJZtER-NiUiXLNFgcSblrxcrW9h7LxfjYWm8HK13MBPc4gJURUX6vBQpQCnEt-L_1EJCWgw2nQGl5xJa5ncCIahjXHYiwcWFE0Qy6IuTRAqXymmvtZ8UXzec0N_EVO44fQBD5S0wq1-umY_Njyv27ojVJUaa9S0G7SmH_7oQH43JGLYVYLt8wmk4FSP0wFFWgadgAJCnCp-ey7-9BFPKTmq2tqHcKCBfWn1LQonVYARSviKaPRTNZEC6cQWrJK34PITBlZp6u-OLkU7u5ZvJJAvNhgAMSyStQAuZUMjecn0W07HyPgWRPjcTahneEUiT132ss1FGthiSPhA_myig55gzkBCu1MINVIO9r_gCiN9GzhwV48qL0Ff662UOcCWB_zArrXxIvlMEpCyKhH8vCeawisrI5jkYjiW6j0ahPZBqVfR7eYmVTasiPhIT4h0XdkBAoSHmCFUZBPB79iAXBTDlmlnYl0TWJErDwJ4na-a8zTOkt9u9i_Z19M6Wsr3qY-tJkecmmkULMTBWHRPqfdZn1nK_uFsLMUp-enZ32bi4_nsalXISYHvWZReGt7jX2vy6TlRzagIZ8TimeSgiOaiNMJdQQCeYBSUa30gqmaYXgStlxuFxRMU8vosbMfi5rsElFwD0z6FvE6pRiGdtg2b3nJLBRYbkI3L97uprVm09XmLKUZ9ClY2oJNfHswOP62RtPV0TY-KKc9bI0cSUxC8yjdqIJ9hP1pSHoAjDVc-ecPk3h6nRLIWXg49lqT9BJhcB85RkxwciWTw89tNcrpOiUQpdQHYZXHvl3nCUGTAUKKVwaly61-uKdQqqSwdGSljixiIIziuXdSr3itCLwhSWlJWeYzI8V1JGsxD0y1_xeEU12aWhZTZxWCB5OMV2F27Qi8HQovqwhTebsgqhimsz82ZISnVIEameHlh88hotBifRPYKSp40qHeK8mINJbT9M1VBE7iQQu7My1KuuNskqV3CmiyS4ALiuJ04rAE8a_CLdpxbI3HXoIOpAtK_lI4ME6J1CY0BLabmZT0BRRZjw6ajYFOQWfjIhvZQqpnT7iJXbw2sNSmTmmYlrII4oSpxWBf8LCF2S155yGU03jISheGzvdtWSwiBHfJOfi7V4Gw7MSbr5EteLEbfEpj99agx1tbA03g6Ei6HxywCCcbWIZBfToScBoilmQsIL3G-PyXGtW5NL1DeW2aO1kN8W-9Rq0r32ahg-KUKJmxZVs8NoxMdnsvItr3Ezr57oGj8L6IAnmnf1kONjpcTYiY4TtfhnzYwhK75MxOaQpRqXeNEQUBc0yFHJQjwIWI6AU_dJv_oq-OX8a1KtOL5KKh1c8ICMCwgxtEDC9DJQWMVZ0AiMcUWVxrwx4PwNt1dpx6C3nFDBLvY0dl36JQCpTrDMBMzXhgv1G2BhdMnQzAXQ1jxVF9bwfT3CIrjDjoodZQCHEspwKVztekIiP0ImeaRFDIhUIk3CORXQ3wQwNJ4IwKKXX6_6B79AxH1-OGR4H0V059D_Jlwgz8l94yuXfJbrC_oQwLEgUHlPs3_0bP5TS1zidga7RBWFwxwUeEgpMoQtMaWE9l0yBoFEAyP1tggVBPcGl1GvanCoo3Uhzdd5vgmCBPhJK8Rj6M6V30S3rsTjQjvVSHnO9-JtMhLzjq5nG8ybp1i_7lKXTIPUsaWGYin5ur4FhqmZzQCp_TbEPE04DEDGqN9GcRcd_-WieJUt-6HPhT8oAJty_KyGvd5EQ7Ul6XIhoqpcsemI2VNiEucdN8FhDACFnZ1yEj3JdAzKGSWaOUoC3AWDmfpOxTYJyN4E4DVYxzU2YhX2DZTCr-Xj1AiC95PIJsNmisNqG7iYF8VoNp3SA2WLWrY3IuPuWyCwdHSeIRnsDQi9rlG18sxW2hHiy6lA2n-XlruK4mNLPG3pNs819Si8SAphanquYPyqFdJyQ0Qi0lm4Yct20QaFnPEPBuQCGA9hGhx5wMtBL-sAUnZVEm6HI7IPcXgHRpMkMWvy7Ho-YGgIdLShZYz5JxoS-HxnC_sjFxfRrP2VHGVzJXeFKC2wC_dJ3Gr-ib-6PQJcqjvKTcRS34ijfh6NsjHiZHKWxBUdpVxzlWTiKs5FWZpGUdjmS4jS2ZSntLVlKu2IpFUvJZileyixOdTjSEyYhnkr0S79V_xV9CyuGUjGU0gwlM6613Hz5jJC2RjzLB68RL8qX1vveNRnkuV233a542Q_Iy9yW427DzLxtqNlho-Jmz8LNWt7hFtxsY_OvkLONVcl1EBtzynMTG4EVPftp6VkjpVXHUTAGhX7pH2pedlvxsoqXPQ8va7dK8bI14plj49YL87I1GeQ53EbdrXjZjzhfdljfalWvcbAFL3Ocipg9DzFr15tbELPN7b_CzA63Zmabs8rzFJuRFTf7ablZM6VW7zh7fZvws7bmZ6ziZxU_ex5-5tQPShG0dfKZjniN_PNQtHU55HI0r5o7-xE52oHXbG7D0ZrbbL1yPKfiaM_D0doH23C0je2_wtHa23O0jVnlcrSNyIqj_TQcLfmlLy_DKRcKwVf9T78CP0tjdSThHBgIrCC4VBDewFcV0zGzPV6nyXhPvL42O-K9GpIT_qDfgEnM4oNMWFwkwZ6z9gnwlDODsLnZN6gVhPEWelPZARZEzd6gd-8HV93-zifOA2CoR6PbnX9FmJp7bn3HPF8D-PIG1XcuwyklPlFS_9AV1zqXlbuZygeRVBCgXkQElnLHuvQ3qNl4SlbeclZX3fPL3s4FpoAGPBpP0LkAfA_z3NyDYrn9t-MixVFoX1lF-r2QnBI0MivbBylBGBwyb3I8pZLNlzTWwfczVusvN9ZhZmV7goSSM9QNIwoqLx9n55vCY_lmRLH6TMkIPgv9_tOuAHugxa5O-_Ob0HH1TX2v-ecv7uvGr7YLmAOPwL7yiKYgkDQPaU4p2y_fpZz6S_Yp50Xdi_Md_Yvz1zsYp_Ef0Wmd5ov22rx3v8aABfrm7Lp_bgp-rzqDiMGQcoVExMAeUm2GkkhSruzvYx7MkLUl0uLobym72ArtlkJzJbfI9Zzye9gGeAE0BLUKNCBLOtL3-BSEl3YdUF9e334Y9PWJL5YeGbOiZXyCqGcibJ8tAxBhuQxEiNwS8sdAyxTHvGRaqkAW4ZZGeCUQ1g5l8rA9pwTA9pgSgD6MS7WTli9Tg4HeKuiUBZTOoYwZrPNBDho-4Gl5nLstLhPirC1iJsTNfkLmri0T5eWgePqe_n7sxh-5dHdh82cwxiHETj3cva2c-ss79fZzOfXKR1c-uvLR5X10s7yPPtjKR7c2-egV-cON5C3fqXtZy5LWr7PKq7-8V3ealVuv3PrP6dafmULXy_tnx9ky7DjbsW_HK-nanUYp326vzUk977gCc4KrTk1-dMzCBhpO-EM3uNfLhDecU5mudODpFNj8YK4ApCIMx4eLxTskOubMsmS9Iz4qzS54BHZTyjmEffstMcZFmH6lZPF-PLl0VGOE2oWSPoyxPzuHcF4as34STfWCzDmE-gQ1eVTr9vv6aGKTJI9nJ9fDxKUuJZ7pFbjlbzHZM5Di8pY7oMiejryyE2esP41mlqjs-I35ehPHJYtPVE7EKL7VTbF0erL-vlp33n4Gv5JmjlyKT-_VZ_vGdQR9pK-5tjt_OucQIt-u9CeNrps0TtKljX8n5bS1OKf8FtNU72KimxpgtcK2T16BwgFW2Pa1fd3k-6bI5xAu1TL-oJxje60-NH6lGb4kvaBes0dPa_ULEvZkZX12sjnMeOVu_MD8ME2Q9lS72SSr9voOusypeKxAy2RUXCfHEomnsK2-poc-7pJxreI-qfcXaN89pDj8f9wp42raWmaaZakdMo2zoCPLOAs5PJdxnmyQxItSrhbCYHqse7yDENlDI_MtV1-yW6y0nOUWEzcbLrWbbei4nM7FFfbnj5W7aD99Bw2VIHeQYz7zTRCrIsN8WRk9MmN8mQyilgJJkdNbds08WRVPnhxPvJeKJ7YFXnX0no0hqEsWwFc0FpgpCOzptZnaiJabb2951dFV-LlD049X8WMRKVOxHFqS3N7UBKlgVl9K7lVx-tnitFfF6f_oOO0c_lCBOnO6U9oB7fw1jCo8V-G5Cs9VeP5e4TmJAFV8ruLz9x5H1797fP6ednz8ZK3Y0U7xV8Z8FrIV_zArDTcCIFkjMMWJPxGgfyAsfWBBj2Ip491PNgUzf2Zeh2TYFPATFoJw4dSQn8geJNcLYge6H-iXVWfxR2bMSgkP9HqB1_YOdh3Pa7d2PbfpNXY9r9k82G0ceG5zt9FyWs1avGEWi1l3uVzGuW5aIUBKAHwEIc0qSf1zvL-282HQt91notRUvtnff3h42JtiNeEj-Eoo7Pk83J9iKck9vDYmea017Xe73e7x-Pfj4257_O7s08lZ_8bpdrtHtuETrZ0h9-9Aybed_eTKJOvvcggS2KWfV6866cfukhsogK_vbNPoZ06l11KJ-Nq0VmrqJY2dfW2_v86QzZZT3z1ouu3dg0Ovndq14RwsWddrNw-d3YbnHDQWLb3b9BoNb7fZbLS83Wa7ddAqY_vsI5lfyvwn_2qPz-4a_zsefPHenX18zS-vPoRTl7P-jVO_uv5dAvWqbvGXdou8MzCrLvHTdolH525VfeGn7QuZ53xU_WGxP3T2NU1M6KL-ul78deKhEkZb_hu0f3Ce7DLx7K__MeRWX_0en9jQ2b_GavJ-ZL61StjYfbvzfzhOFvE=",
       "savedLevel": {
         "level": 90,
         "autoMode": true
@@ -284,6 +287,8 @@
             "ChaosTotalHitPool": 128,
             "ChaosTotalPool": 128,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -449,6 +454,8 @@
             "FireTotalPool": 128,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -465,6 +472,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 1,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -486,6 +494,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 60,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 60,
             "LifeHitPool": 128,
             "LifeLeechDuration": 0,
@@ -568,8 +577,10 @@
             "Mana": 64,
             "ManaCancellableReservation": 100,
             "ManaCost": 9,
+            "ManaCostPayablePool": 64,
             "ManaCostRaw": 9,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 1.28,
@@ -790,12 +801,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 17,
             "WeaponRangeMetre": 1.7,
             "WeaponSetPassivePoints": 0,
@@ -977,6 +998,35 @@
                 "WithIgniteDPS": 19.777421591697,
                 "WithPoisonDPS": 19.777421591697
               }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 14.551196613027,
+                "AverageDamage": 14.551196613027,
+                "CombinedDPS": 21.099235088888,
+                "CritChance": 5,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 100,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 21.099235088888,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 21.099235088888,
+                "WithIgniteDPS": 21.099235088888,
+                "WithPoisonDPS": 21.099235088888
+              }
             }
           },
           "countedSkillOutputs": {
@@ -1027,6 +1077,16 @@
               "dotCanStack": false,
               "fields": {
                 "TotalDPS": 11.705004615494,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 21.099235088888,
                 "TotalDot": 0
               }
             }
@@ -1502,6 +1562,8 @@
             "ChaosTotalHitPool": 276,
             "ChaosTotalPool": 276,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -1667,6 +1729,8 @@
             "FireTotalPool": 276,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -1683,6 +1747,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 3,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -1704,6 +1769,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 60,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 60,
             "LifeHitPool": 276,
             "LifeLeechDuration": 0,
@@ -1786,8 +1852,10 @@
             "Mana": 100,
             "ManaCancellableReservation": 100,
             "ManaCost": 13,
+            "ManaCostPayablePool": 100,
             "ManaCostRaw": 13.2,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 2,
@@ -2008,12 +2076,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 17,
             "WeaponRangeMetre": 1.7,
             "WeaponSetPassivePoints": 0,
@@ -2195,6 +2273,35 @@
                 "WithIgniteDPS": 31.915498140833,
                 "WithPoisonDPS": 31.915498140833
               }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 23.918550002641,
+                "AverageDamage": 23.918550002641,
+                "CombinedDPS": 34.681897503829,
+                "CritChance": 4.85,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 97,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 34.681897503829,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 34.681897503829,
+                "WithIgniteDPS": 34.681897503829,
+                "WithPoisonDPS": 34.681897503829
+              }
             }
           },
           "countedSkillOutputs": {
@@ -2245,6 +2352,16 @@
               "dotCanStack": false,
               "fields": {
                 "TotalDPS": 18.888764205799,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 34.681897503829,
                 "TotalDot": 0
               }
             }
@@ -2745,6 +2862,8 @@
             "ChaosTotalHitPool": 948,
             "ChaosTotalPool": 948,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -2910,6 +3029,8 @@
             "FireTotalPool": 948,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -2926,6 +3047,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 3,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -2947,6 +3069,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 60,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 60,
             "LifeHitPool": 948,
             "LifeLeechDuration": 0,
@@ -3029,8 +3152,10 @@
             "Mana": 324,
             "ManaCancellableReservation": 100,
             "ManaCost": 13,
+            "ManaCostPayablePool": 324,
             "ManaCostRaw": 13.2,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 6.48,
@@ -3251,12 +3376,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 17,
             "WeaponRangeMetre": 1.7,
             "WeaponSetPassivePoints": 0,
@@ -3438,6 +3573,35 @@
                 "WithIgniteDPS": 7.76811,
                 "WithPoisonDPS": 7.76811
               }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 11.009431034483,
+                "AverageDamage": 11.009431034483,
+                "CombinedDPS": 15.963675,
+                "CritChance": 4.2,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 84,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 15.963675,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 15.963675,
+                "WithIgniteDPS": 15.963675,
+                "WithPoisonDPS": 15.963675
+              }
             }
           },
           "countedSkillOutputs": {
@@ -3488,6 +3652,16 @@
               "dotCanStack": false,
               "fields": {
                 "TotalDPS": 4.5974528571429,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 15.963675,
                 "TotalDot": 0
               }
             }
@@ -4049,6 +4223,8 @@
             "ChaosTotalHitPool": 1068,
             "ChaosTotalPool": 1068,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -4214,6 +4390,8 @@
             "FireTotalPool": 1068,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -4230,6 +4408,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 3,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -4251,6 +4430,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 60,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 60,
             "LifeHitPool": 1068,
             "LifeLeechDuration": 0,
@@ -4333,8 +4513,10 @@
             "Mana": 364,
             "ManaCancellableReservation": 100,
             "ManaCost": 13,
+            "ManaCostPayablePool": 364,
             "ManaCostRaw": 13.2,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 7.28,
@@ -4555,12 +4737,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 17,
             "WeaponRangeMetre": 1.7,
             "WeaponSetPassivePoints": 0,
@@ -4742,6 +4934,35 @@
                 "WithIgniteDPS": 7.5758775,
                 "WithPoisonDPS": 7.5758775
               }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 11.6305725,
+                "AverageDamage": 11.6305725,
+                "CombinedDPS": 16.864330125,
+                "CritChance": 4.1,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 82,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 16.864330125,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 16.864330125,
+                "WithIgniteDPS": 16.864330125,
+                "WithPoisonDPS": 16.864330125
+              }
             }
           },
           "countedSkillOutputs": {
@@ -4792,6 +5013,16 @@
               "dotCanStack": false,
               "fields": {
                 "TotalDPS": 4.4836826020408,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 16.864330125,
                 "TotalDot": 0
               }
             }
@@ -5413,6 +5644,8 @@
             "ChaosTotalHitPool": 1188,
             "ChaosTotalPool": 1188,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -5578,6 +5811,8 @@
             "FireTotalPool": 1188,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -5594,6 +5829,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 3,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -5615,6 +5851,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 60,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 60,
             "LifeHitPool": 1188,
             "LifeLeechDuration": 0,
@@ -5697,8 +5934,10 @@
             "Mana": 404,
             "ManaCancellableReservation": 100,
             "ManaCost": 13,
+            "ManaCostPayablePool": 404,
             "ManaCostRaw": 13.2,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 8.08,
@@ -5919,12 +6158,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 17,
             "WeaponRangeMetre": 1.7,
             "WeaponSetPassivePoints": 0,
@@ -6051,6 +6300,8 @@
             "ChaosTotalHitPool": 1188,
             "ChaosTotalPool": 1188,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -6216,6 +6467,8 @@
             "FireTotalPool": 1188,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
             "FrenzyCharges": 0,
@@ -6232,6 +6485,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 3,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -6253,6 +6507,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 60,
+            "LifeFlaskChargeGen": 0,
             "LifeFlaskRecovery": 60,
             "LifeHitPool": 1188,
             "LifeLeechDuration": 0,
@@ -6335,8 +6590,10 @@
             "Mana": 404,
             "ManaCancellableReservation": 100,
             "ManaCost": 13,
+            "ManaCostPayablePool": 404,
             "ManaCostRaw": 13.2,
             "ManaDegen": 0,
+            "ManaFlaskChargeGen": 0,
             "ManaLeechDuration": 0,
             "ManaLeechGainRate": 0,
             "ManaLeechInstanceRate": 8.08,
@@ -6557,12 +6814,22 @@
             "Tribute": 0,
             "UnreservedDarkness": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 17,
             "WeaponRangeMetre": 1.7,
             "WeaponSetPassivePoints": 0,
@@ -6744,6 +7011,64 @@
                 "WithIgniteDPS": 7.5758775,
                 "WithPoisonDPS": 7.5758775
               }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 12.9110025,
+                "AverageDamage": 12.9110025,
+                "CombinedDPS": 18.720953625,
+                "CritChance": 4.1,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 82,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 18.720953625,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 18.720953625,
+                "WithIgniteDPS": 18.720953625,
+                "WithPoisonDPS": 18.720953625
+              }
+            },
+            "g4s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 12.9110025,
+                "AverageDamage": 12.9110025,
+                "CombinedDPS": 18.720953625,
+                "CritChance": 4.1,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 82,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 18.720953625,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 18.720953625,
+                "WithIgniteDPS": 18.720953625,
+                "WithPoisonDPS": 18.720953625
+              }
             }
           },
           "skillOutputsSet2": {
@@ -6893,6 +7218,64 @@
                 "WithIgniteDPS": 7.5758775,
                 "WithPoisonDPS": 7.5758775
               }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 12.9110025,
+                "AverageDamage": 12.9110025,
+                "CombinedDPS": 18.720953625,
+                "CritChance": 4.1,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 82,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 18.720953625,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 18.720953625,
+                "WithIgniteDPS": 18.720953625,
+                "WithPoisonDPS": 18.720953625
+              }
+            },
+            "g4s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "fields": {
+                "AverageBurstDamage": 12.9110025,
+                "AverageDamage": 12.9110025,
+                "CombinedDPS": 18.720953625,
+                "CritChance": 4.1,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 82,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.45,
+                "TotalDPS": 18.720953625,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 18.720953625,
+                "WithIgniteDPS": 18.720953625,
+                "WithPoisonDPS": 18.720953625
+              }
             }
           },
           "countedSkillOutputs": {
@@ -6943,6 +7326,26 @@
               "dotCanStack": false,
               "fields": {
                 "TotalDPS": 4.4836826020408,
+                "TotalDot": 0
+              }
+            },
+            "g3s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 18.720953625,
+                "TotalDot": 0
+              }
+            },
+            "g4s1p1": {
+              "skill": "Mace Strike",
+              "statSetLabel": "Mace Strike",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 18.720953625,
                 "TotalDot": 0
               }
             }
@@ -7493,5 +7896,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }

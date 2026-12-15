@@ -4896,6 +4896,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Warden Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
       "Runeforged Warlock Leggings": {
         "type": "Boots",
         "hands": null
@@ -7098,5 +7102,5 @@
     ]
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.24.0"
 }
