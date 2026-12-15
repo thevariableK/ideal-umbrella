@@ -4,7 +4,8 @@
  * `scripts/pin-upgrade.mjs` runs its steps with no mise on PATH: mise is looked for on a fake PATH, and without it the
  * pin's fetch is `node scripts/fetch-pob.mjs` and a tool runs from PATH (on Windows through a shell, as one command
  * line), with no `nice`. With mise, the commands are mise's, as before. The script's other mise use is the luajit
- * fallback, after the built and PATH copies. The pin stays v0.23.1 (HG-11): Phase 0 takes only the script's change.
+ * fallback, after the built and PATH copies. Phase 0 took only the script's change: the pin moves only by the
+ * user's HG-11, and is v0.24.0 since that upgrade.
  * The script is an ES module, run in a child node; the fake PATH's folders are temporary.
  */
 import { describe, it, expect, afterAll } from '@jest/globals';
@@ -104,13 +105,19 @@ describe('AC-W164: pin-upgrade.mjs with no mise on PATH', () => {
   });
 });
 
-describe('AC-W164: the pin stays v0.23.1 (HG-11)', () => {
-  it('pob-pin.json and the pin literals in the tests name v0.23.1', () => {
-    expect(JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')).tag).toBe('v0.23.1');
+// A hold gate: any pin change fails it until the user's HG-11 for that upgrade moves it with the pin (v0.24.0's did).
+describe('AC-W164: the pin is v0.24.0 (HG-11)', () => {
+  it('pob-pin.json and the pin literals in the tests name v0.24.0, and no other release', () => {
+    const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8'));
+    expect({ tag: pin.tag, commit: pin.commit }).toEqual({
+      tag: 'v0.24.0',
+      commit: '473b801a0c64ab8d735f92077334e49134c4c8c5',
+    });
     for (const rel of ['tests/unit/pobPin.test.ts', 'tests/integration/protocol.lua.test.ts']) {
       const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
-      expect({ rel, v0231: text.includes('0.23.1') }).toEqual({ rel, v0231: true });
-      expect({ rel, newer: /0\.2[4-9]\.\d/.test(text) }).toEqual({ rel, newer: false });
+      expect({ rel, v0240: text.includes('0.24.0') }).toEqual({ rel, v0240: true });
+      const others = (text.match(/0\.2\d\.\d+/g) ?? []).filter((v) => v !== '0.24.0');
+      expect({ rel, others }).toEqual({ rel, others: [] });
     }
   });
 });

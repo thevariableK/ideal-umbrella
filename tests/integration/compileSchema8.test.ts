@@ -43,6 +43,14 @@ const LADDER7 = path.join(PLANS, 'schema7-ladder');
 const COUNT = path.join(PLANS, 'two-stage-count');
 const TWO_STAGE = path.join(PLANS, 'two-stage', 'plan.json');
 const ENGINE_TIMEOUT = 600_000;
+/**
+ * D-511 (amendment 16 §7): the saved file leaves out PoB's `<ModRange>` copies, so it is smaller than before. On v0.23.1
+ * the records before it said 38,326 bytes (schema7-ladder) and 19,375 (two-stage-count), and the compile saved 38,020
+ * and 19,341 (the corpus's compile_plan entries), 306 and 34 fewer. PoB 0.24's save writes more (each config set's
+ * custom modifier block, the default attack groups, a group's set1/set2): the compile saves 42,361 and 21,079 bytes on
+ * v0.24.0, so each bound is that plus the same margin.
+ */
+const SAVED_BYTES_BOUND = { ladder7: 42_361 + 306, count: 21_079 + 34 };
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });
@@ -67,6 +75,21 @@ const ES = '+1000 to maximum Energy Shield';
 const HITS_TAKEN = '10% reduced Physical Damage from Hits taken';
 /** Damage lines PoB parses to names of the enemy's side (CannotBeEvaded, IgnoreFireResistance, IgnoreElementalResistances). */
 const DAMAGE_LINES = ["Your hits can't be evaded", 'Hits ignore enemy Fire Resistance', 'Critical Hits ignore Enemy Monster Elemental Resistances'];
+
+/**
+ * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
+ * `engine.pobTag` and `pobCommit` and the version notes its plan gave then; compared on today's pin, those fields are
+ * the pin's and the notes the plan's `versions` give against it (C-6), so an upgrade moves no literal here.
+ */
+const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
+function onThePin(before: Json, plan: Json): Json {
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit };
+  const tagNotes = (['pobTag', 'pobCommit'] as const)
+    .filter((k) => plan.versions[k] !== engine[k])
+    .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.pob(Tag|Commit) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...otherNotes] };
+}
 
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included). */
 function differences(want: unknown, got: unknown, at = '$', out: string[] = []): string[] {
@@ -249,10 +272,10 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
     it("AC-P82: a schema-7 plan's record keeps every field but measures.arbiter equal to record-before-schema8.json", () => {
       const before = read(path.join(LADDER7, 'record-before-schema8.json'));
       for (const s of Object.values(before.stages) as Json[]) delete s.measures?.arbiter;
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(ladder7.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller (SAVED_BYTES_BOUND).
+      expect(ladder7.pobFile.bytes).toBeLessThan(SAVED_BYTES_BOUND.ladder7);
       delete before.pobFile.bytes;
-      expect(differences(before, ladder7)).toEqual([]);
+      expect(differences(onThePin(before, read(path.join(LADDER7, 'plan.json'))), ladder7)).toEqual([]);
       // Its respec and tree-continuity are schema 7's: n drops b's Area Damage branch with no respec.
       expect(codesOf(ladder7, 'n', 'tree-continuity').map((x) => x.data)).toEqual([{ predecessor: 'b', dropped: [53443, 59767] }]);
       expect(codesOf(ladder7, 'b', 'tree-continuity')).toEqual([]);
@@ -270,10 +293,10 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
       for (const id of Object.keys(before.stages)) {
         expect({ id, v1: count.stages[id].v1, v2: count.stages[id].v2 }).toEqual({ id, v1: before.stages[id].v1, v2: before.stages[id].v2 });
       }
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(count.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller (SAVED_BYTES_BOUND).
+      expect(count.pobFile.bytes).toBeLessThan(SAVED_BYTES_BOUND.count);
       delete before.pobFile.bytes;
-      expect(differences(before, count)).toEqual([]);
+      expect(differences(onThePin(before, read(path.join(COUNT, 'plan.json'))), count)).toEqual([]);
       // Its custom line adds life, with no coverage result: custom-defence would find it on a schema-8 plan.
       expect(count.stages['2'].customModsWritten).toEqual(['+100 to maximum Life']);
     });

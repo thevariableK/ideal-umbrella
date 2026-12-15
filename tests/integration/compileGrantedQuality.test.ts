@@ -52,6 +52,21 @@ const SPEAR = ['Rarity: Normal', 'Hardwood Spear', 'Quality: 20', 'Implicits: 1'
 const WAND = (quality: number, corrupted = false) =>
   ['Rarity: Normal', 'Withered Wand', `Quality: ${quality}`, 'Implicits: 1', 'Grants Skill: Level 20 Chaos Bolt', ...(corrupted ? ['Corrupted'] : [])].join('\n');
 
+/**
+ * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
+ * `engine.pobTag` and `pobCommit` and the version notes its plan gave then; compared on today's pin, those fields are
+ * the pin's and the notes the plan's `versions` give against it (C-6), so an upgrade moves no literal here.
+ */
+const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
+function onThePin(before: Json, plan: Json): Json {
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit };
+  const tagNotes = (['pobTag', 'pobCommit'] as const)
+    .filter((k) => plan.versions[k] !== engine[k])
+    .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.pob(Tag|Commit) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...otherNotes] };
+}
+
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included), as compileSchema8's. */
 function differences(want: unknown, got: unknown, at = '$', out: string[] = []): string[] {
   if (Array.isArray(want)) {
@@ -275,7 +290,7 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
     it("the Lich plan's record equals lich-record-before-schema11.json in every field it holds", () => {
       expect(defectsOf('lich')).toEqual([expect.stringMatching(/^compiled: Compiled .*: 1 stage \(measure-only\)/)]);
       const before = read(path.join(BEFORE, 'lich-record-before-schema11.json'));
-      expect(differences(before, records.lich)).toEqual([]);
+      expect(differences(onThePin(before, read(LICH)), records.lich)).toEqual([]);
     });
 
     it("the pipeline fixture run-a14's r1-a-2 plan (a mock) is refused with the same 26 defects as before", () => {

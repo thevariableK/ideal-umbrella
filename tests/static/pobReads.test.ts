@@ -101,7 +101,8 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     expect({ status: r.status, stderr: r.stderr, messages: r.report?.messages }).toEqual({ status: 0, stderr: '', messages: [] });
     const file = committed();
     expect(Object.keys(file)).toEqual(['pin', 'modules', 'reasons']);
-    expect(file.pin).toBe('v0.23.1');
+    // The counts are the pin's: the label names pob-pin.json's tag, so an upgrade moves it with the counts.
+    expect(file.pin).toBe(JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')).tag);
     const modules = Object.keys(file.modules);
     expect(modules).toEqual([...modules].sort());
     // Every module of pob-api/ is counted.

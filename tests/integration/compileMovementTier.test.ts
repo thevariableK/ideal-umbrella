@@ -30,6 +30,13 @@ const REPO = path.resolve(__dirname, '..', '..');
 const LADDER = path.join(REPO, 'tests', 'fixtures', 'plans', 'schema6-ladder');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
 const ENGINE_TIMEOUT = 600_000;
+/**
+ * D-511 (amendment 16 §7): the saved file leaves out PoB's `<ModRange>` copies, so it is smaller than before. On v0.23.1
+ * the record before it said 33,291 bytes and the compile saved 33,121 (the corpus's compile_plan entry), 170 fewer.
+ * PoB 0.24's save writes more (each config set's custom modifier block, the default attack groups, a group's
+ * set1/set2): the compile saves 36,675 bytes on v0.24.0, so the bound is that plus the same 170.
+ */
+const SAVED_BYTES_BOUND = 36_675 + 170;
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });
@@ -40,6 +47,21 @@ const BIRTH_OF_FURY = {
   text: 'Rarity: Unique\nBirth of Fury\nStone Greaves\n20% increased Movement Speed\n+50 to maximum Life\n+25% to Fire Resistance\nDrop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life',
 };
 const CAMPAIGN_KEY = 'q.act-4-isle-of-kin-blind-beast';
+
+/**
+ * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
+ * `engine.pobTag` and `pobCommit` and the version notes its plan gave then; compared on today's pin, those fields are
+ * the pin's and the notes the plan's `versions` give against it (C-6), so an upgrade moves no literal here.
+ */
+const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
+function onThePin(before: Json, plan: Json): Json {
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit };
+  const tagNotes = (['pobTag', 'pobCommit'] as const)
+    .filter((k) => plan.versions[k] !== engine[k])
+    .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.pob(Tag|Commit) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...otherNotes] };
+}
 
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included). */
 function differences(want: unknown, got: unknown, at = '$', out: string[] = []): string[] {
@@ -167,10 +189,11 @@ engineDescribe('WU-111: movement-tier and a schema-6 plan through compile_plan (
       // WU-120 (amendment 12 §22): the Arbiter rows now read the Pinnacle pass on every recompiled plan, so the equality
       // leaves measures.arbiter out (AC-P82's rule); compileMeasures.test.ts checks those rows against PoB.
       for (const s of Object.values<Json>(before.stages)) delete s.measures?.arbiter;
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(ladder.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller (SAVED_BYTES_BOUND).
+      expect(ladder.pobFile.bytes).toBeLessThan(SAVED_BYTES_BOUND);
       delete before.pobFile.bytes;
-      expect(differences(before, ladder)).toEqual([]);
+      const plan = JSON.parse(fs.readFileSync(path.join(LADDER, 'plan.json'), 'utf8')) as Json;
+      expect(differences(onThePin(before, plan), ladder)).toEqual([]);
       // The ladder's variant stages gained the new measures beside them: amendment 11's damage figures and amendment 12's
       // resisting figure and toughness reading (the conditioned read on n only).
       expect(ladder.stages.n.measures!.damage).toEqual({ map: expect.any(Number), boss: expect.any(Number), resisting: expect.any(Number) });

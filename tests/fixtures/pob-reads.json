@@ -1,5 +1,5 @@
 {
-  "pin": "v0.23.1",
+  "pin": "v0.24.0",
   "modules": {
     "pob-api/API/BuildOps.lua": {
       "globals": 308,

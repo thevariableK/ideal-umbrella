@@ -9,7 +9,7 @@ Building's trade dialog does.
 
 - **The engine is PoB2 itself.** A headless `luajit` process runs an unmodified
   [PathOfBuilding-PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) checkout,
-  pinned to release `v0.23.1` (`pob-pin.json`), through the small Lua bridge in `pob-api/`. Stats,
+  pinned to release `v0.24.0` (`pob-pin.json`), through the small Lua bridge in `pob-api/`. Stats,
   warnings and trade scores are the numbers PoB2 computes.
 - **Advice is PoB's.** `validate_build`, `analyze_defenses` and `get_build_issues` report PoB's own
   warning lines and comparisons of engine outputs (missing resistances, max hit taken against the
