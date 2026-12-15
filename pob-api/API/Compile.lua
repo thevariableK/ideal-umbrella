@@ -149,7 +149,7 @@
 --     `skillOutputs` itself on a stage measured on set 2). `travelSkills` (D-427) lists each enabled group's active skill whose
 --     granted effect has PoB's Travel skill type, {group, activeSkill, skill}, in the reply's group numbers.
 --     WU-111 (amendment 11 §5, §9b; D-437, D-447): `skillMeta` (and `skillMetaSet2` with `skillOutputsSet2`) gives each
---     breakdown key's live skill types by name, PoB's own trigger test (`isTriggered`) with the meta gem that triggers it,
+--     breakdown key's live skill types by name, PoB's own trigger test (its isTriggered, copied) with the meta gem that triggers it,
 --     and whether its damage over time and each damaging ailment stack (skill_meta). With `boss {groups, fields}` (an
 --     endgame variant stage), the stage is measured once more, last, under its config with only `enemyIsBoss` set to
 --     "Pinnacle": the named groups' breakdown, each on its own weapon set, keyed and read as `skillOutputs`, with each
@@ -2260,9 +2260,25 @@ end
 -- default, `pob:Modules/CalcSetup.lua#"modDB:NewMod("IgniteStacksMax""`[:53-55]; `pob:Modules/CalcOffence.lua#"if skillModList:Flag(skillCfg, ailment"`[:5578] sets the stat set's `<ailment>CanStack` flag).
 local AILMENTS = { 'ignite', 'bleed', 'poison' }
 
+-- PoB's own trigger test, a copy of `pob:Modules/CalcTriggers.lua#"local function isTriggered(skill)"`[:32-34]: a
+-- skill an item or a trigger marks triggered (skillData's triggeredByUnique or triggered, which CalcTriggers sets for a
+-- skill a supported meta gem triggers by Energy and clears for one it calculates as self-cast), an inbuilt-trigger or
+-- triggered skill type, or a granted effect or gem instance marked triggered. U-9: PoB v0.25.0 made it local (it was a
+-- global the bridge called, and the guard read every skill as untriggered once it was gone), so the bridge keeps this
+-- copy, registered as the mirror `is-triggered` in scripts/pob-mirrors.json.
+local function is_triggered(skill)
+  local data = skill.skillData or {}
+  local types = skill.skillTypes or {}
+  local effect = skill.activeEffect or {}
+  local skillType = type(SkillType) == 'table' and SkillType or {}
+  return (data.triggeredByUnique or data.triggered or types[skillType.InbuiltTrigger] or types[skillType.Triggered]
+    or (effect.grantedEffect and effect.grantedEffect.triggered) or (effect.srcInstance and effect.srcInstance.triggered))
+    and true or false
+end
+
 -- WU-111 (amendment 11 §5, §9b): what the record's measures read of a measured skill beside its fields: its live skill
--- types by name (the types its supports add included), PoB's own trigger test (`isTriggered`, a global of
--- `pob:Modules/CalcTriggers.lua#isTriggered`[:32-33]: a triggered skill type or flag, an inbuilt trigger, an item's trigger), the meta gem
+-- types by name (the types its supports add included), PoB's own trigger test (is_triggered, PoB's isTriggered: a
+-- triggered skill type or flag, an inbuilt trigger, an item's trigger), the meta gem
 -- whose support triggers it (`activeSkill.triggeredBy`, set by a support with `isTrigger`,
 -- `pob:Modules/CalcActiveSkill.lua#"local match = skillEffect.grantedEffect.addSkillTypes"`[:775-783]; nil for an inbuilt or item trigger), and whether its damage over time and each
 -- damaging ailment stack (its stat set's flags, MAIN mode). A minion's ailments are its own skill's.
@@ -2278,7 +2294,7 @@ local function skill_meta(skill)
     if on and names[id] then types[#types + 1] = names[id] end
   end
   table.sort(types)
-  local triggered = type(isTriggered) == 'function' and isTriggered(skill) and true or false
+  local triggered = is_triggered(skill)
   local by = nil
   local source = triggered and skill.triggeredBy or nil
   if source then

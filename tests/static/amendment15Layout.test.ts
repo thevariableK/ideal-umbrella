@@ -183,10 +183,33 @@ const D507_EDITS: Record<string, [string, string][]> = {
 
 /**
  * The PoB v0.25.0 upgrade (2026-12-14): the lines its game facts changed in the moved references, each `[its text now,
- * its text before]`, put back like D-507's. U-11 (G-6, G-7, G-8): Wither is damage over time taken.
+ * its text before]`, put back like D-507's. U-11 (G-6, G-7, G-8): Wither is damage over time taken. U-9 (G-9): PoB rates
+ * nine meta gems' triggers by their Energy, PG-9 the rest.
  */
 const PIN_V0250_EDITS: Record<string, [string, string][]> = {
+  'lookups.md': [
+    [
+      "- `energy not modelled`: an Energy meta gem whose Energy PoB doesn't model (since v0.25.0 it rates nine meta gems'\n  triggers by Energy, PG-9): PoB calculates the skills socketed in it as self-cast.",
+      "- `energy not modelled`: an Energy meta gem. PoB doesn't model Energy; any trigger rate it shows isn't based on Energy.",
+    ],
+  ],
   'patterns.md': [
+    [
+      "- **PoB:** not modelled for most links: since v0.25.0 PoB rates nine meta gems' triggers by their Energy, the other\n  energy-based meta gems have no trigger rate (PG-9), so their rate is a hand calculation; each skill's own hit is\n  usually modelled.",
+      "- **PoB:** not modelled for most links: energy-based meta gems have no trigger rate (PG-9), so the rate is a\n  hand calculation; each skill's own hit is usually modelled.",
+    ],
+    [
+      "- **PoB:** not modelled: the loop (a trigger's output feeding its own condition; PG-9 for the meta gems whose Energy\n  PoB doesn't rate); Verglas needs a custom modifier (PG-22).",
+      '- **PoB:** not modelled: the trigger (PG-9); Verglas needs a custom modifier (PG-22).',
+    ],
+    [
+      '- **PoB:** modelled only for the nine meta gems whose Energy PoB rates since v0.25.0, else not (PG-9); hand\n  calculation, the resource by config.',
+      '- **PoB:** not modelled: meta-gem Energy (PG-9); hand calculation, the resource by config.',
+    ],
+    [
+      '- **PoB:** not modelled: Glory (PG-7), meta-gem energy outside the nine gems PoB rates since v0.25.0 (PG-9); hand\n  calculation.',
+      '- **PoB:** not modelled: Glory (PG-7), meta-gem energy (PG-9); hand calculation.',
+    ],
     [
       "each a config stand-in for earned state.\n  Wither is increased damage over time taken (since PoB v0.25.0; it was chaos damage taken), so it raises damage over\n  time and ailments, never a hit.",
       'each a config stand-in for earned state.',

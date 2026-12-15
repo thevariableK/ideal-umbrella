@@ -1087,22 +1087,24 @@ Q.coverage_classify = function(args)
   return Cov.classify(args.mods, nil, Cov.reader(args.names, args.templates))
 end
 
--- gem_catalogue {} -> [{name, support, meta, energy, additional}]: every gem name (its lowest id with a granted effect),
--- by name: a support, any effect Meta, any effect Meta and GeneratesEnergy, and an additional granted effect.
+-- gem_catalogue {} -> [{name, support, meta, energy, additional, effects}]: every gem name (its lowest id with a granted
+-- effect), by name: a support, any effect Meta, any effect Meta and GeneratesEnergy, an additional granted effect, and
+-- its granted effects' ids (U-9: the test reads which meta gems' Energy PoB models by them).
 Q.gem_catalogue = function()
   local out = {}
   for name, rec in pairs(Stats.lowest_by_name()) do
     local gem = rec.gem
     local effects = { gem.grantedEffect }
     for _, e in ipairs(gem.additionalGrantedEffects or {}) do table.insert(effects, e) end
-    local meta, energy = false, false
+    local meta, energy, ids = false, false, {}
     for _, e in ipairs(effects) do
       local t = e.skillTypes or {}
+      table.insert(ids, tostring(e.id))
       if t[SkillType.Meta] then meta = true end
       if t[SkillType.Meta] and t[SkillType.GeneratesEnergy] then energy = true end
     end
     table.insert(out, { name = name, support = gem.grantedEffect.support == true, meta = meta, energy = energy,
-      additional = gem.additionalGrantedEffectId1 ~= nil })
+      additional = gem.additionalGrantedEffectId1 ~= nil, effects = ids })
   end
   table.sort(out, function(a, b) return a.name < b.name end)
   return out

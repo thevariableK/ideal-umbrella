@@ -468,7 +468,7 @@ then per flag `- [<flag>] <source>`, `  line: <line>` when it has one, and the n
 |---|---|---|---|
 | `mapped but unread` | gem line | the line's stat has a stat map (the skill's own `statMap`, else `data.skillStatMap`) that yields a mod name PoB reads nowhere, by the strict reading below (PG-24) | AC-K50 |
 | `stat not mapped` | gem, one flag | a support or meta gem has non-zero stats with no stat map, global or its own, in no described line, and not display-only (PG-4, PG-49); the note lists the ids sorted and says PoB may derive some from the gem's skill types | AC-K50 |
-| `energy not modelled` | gem | a granted effect has skill types `Meta` and `GeneratesEnergy`: PoB models no Energy, so any trigger rate it shows isn't based on Energy (PG-9) | AC-K53 |
+| `energy not modelled` | gem | a granted effect has skill types `Meta` and `GeneratesEnergy`, and none of its granted effects is a support PoB rates Energy for (`pob:Modules/CalcTriggers.lua#"local metaGemConfigs = {"`[:391-420]; PoB v0.25.0, U-9): PoB calculates the skills socketed in it as self-cast (PG-9) | AC-K53 |
 | `level from support` | support gem's granted skill | PoB computes a skill a support grants at the support gem's level (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2327-2353]); a global-effect skill's note adds that PoB computes it only when it is enabled (PG-2) | AC-K54 |
 | `granted skill undefined` | gem | an `additionalGrantedEffectId<n>` has no `data.skills` entry, so PoB never computes it (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:1049-1060]; PG-10) | AC-K55 |
 | `support colour tie` | item or node line | its parse has a `Condition` on `MostNumerous<Red\|Green\|Blue>SocketedSupports`, which PoB sets through an if/elseif, so on a tie only one colour applies (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2674-2681]; PG-1); static, whatever the build's colours | AC-K56 |
@@ -1429,15 +1429,19 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
   then the note. Build mode lists every flag too, although it hides fully parsed lines.
 - **Notes.** Where a criterion says a note names something, the test finds that text in the note.
 
-- **AC-K53 (C-38 energy-based meta gems; PG-9).** PoB doesn't model Energy, so any trigger rate it shows
-  for an energy-based meta gem isn't based on Energy.
-  - `{gems:["Cast on Critical"]}` reports one flag `energy not modelled`, source `Gem Cast on Critical`,
-    with no `line`. Its note is exactly "PoB doesn't model Energy; any trigger rate it shows isn't based on
-    Energy." The gem's five lines keep their status, `possibly unmodelled; check config` (AC-K13's rule).
+- **AC-K53 (C-38 energy-based meta gems; PG-9).** Since PoB v0.25.0 (U-9) PoB rates the skills socketed in nine meta
+  gems by their Energy (the gems whose hidden support is a key of CalcTriggers' `metaGemConfigs`) and calculates any
+  other energy-based meta gem's as self-cast; the flag is for those others.
+  - `{gems:["Cast on Melee Kill"]}` reports one flag `energy not modelled`, source `Gem Cast on Melee Kill`,
+    with no `line`. Its note is exactly "PoB doesn't model this meta gem's Energy: it calculates the skills socketed
+    in it as self-cast." Its four lines keep their status (the first `possibly unmodelled; check config`, AC-K13's
+    rule; the rest fully parsed). `{gems:["Cast on Critical"]}` reports none, its five lines fully parsed (they were
+    all `possibly unmodelled` before v0.25.0 mapped its Energy stats).
   - One call covers every gem with a granted effect of skill type `Meta` (Lua query; 29 at the pin), plus
     Trail of Caltrops. It flags exactly the gems with a granted effect whose `skillTypes` hold both
-    `SkillType.Meta` and `SkillType.GeneratesEnergy` (`pob:Data/Global.lua#SkillType.Meta`[:461], `pob:Data/Global.lua#SkillType.GeneratesEnergy`[:520]). That is 16 at the pin,
-    Cast on Melee Kill, Spellslinger and Barrier Invocation among them.
+    `SkillType.Meta` and `SkillType.GeneratesEnergy` (`pob:Data/Global.lua#SkillType.Meta`[:461], `pob:Data/Global.lua#SkillType.GeneratesEnergy`[:520]) and none of whose
+    granted effects' ids is a key of `metaGemConfigs`, read from the PoB source. That is 7 of the 16 energy gems at
+    the pin, Cast on Melee Kill, Spellslinger and Barrier Invocation among them, and not Cast on Critical.
   - Mirage Archer, a meta gem without Energy, gets no flag. Nor does Trail of Caltrops, which generates
     Energy but isn't a meta gem.
   - The flag rests on PoB never reading the type: `pobSourceNames(<the PoB src dir>)` lacks
@@ -1491,7 +1495,7 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
 - **AC-K57 (C-38 flags beside statuses; build mode).**
   - A flag changes no line's status and no count. AC-K10…AC-K14, AC-K46 and the C-47 criteria
     (AC-K20…AC-K22, AC-K44) pass unchanged.
-  - Load the golden build and add a socket group holding Cast on Critical (gem level 20), Paquate's Pact
+  - Load the golden build and add a socket group holding Cast on Melee Kill (gem level 20; U-9), Paquate's Pact
     and Concussive Runes (gem level 1). `{build:true}` then reports every flag that single-source calls
     report for the same items, nodes and gems (AC-K14's set). That includes the three gems' flags, although
     build mode lists no fully parsed line.

@@ -151,7 +151,8 @@ minion's skill list either way, and never checks that the passive is allocated (
 names something PoB doesn't model, so treat it as a hand calculation, or as Count:
 - `mapped but unread`: a gem line's stat maps to a mod PoB reads nowhere, so the line may change nothing.
 - `stat not mapped`: a support or meta gem's stats with no stat map and no tooltip line (one flag per gem).
-- `energy not modelled`: an Energy meta gem. PoB doesn't model Energy; any trigger rate it shows isn't based on Energy.
+- `energy not modelled`: an Energy meta gem whose Energy PoB doesn't model (since v0.25.0 it rates nine meta gems'
+  triggers by Energy, PG-9): PoB calculates the skills socketed in it as self-cast.
 - `level from support`: PoB computes the skill a support grants at the support gem's level (a skill with a global effect
   only when it is enabled in the skill's options).
 - `granted skill undefined`: the gem grants a skill PoB has no data for, so PoB never computes it.

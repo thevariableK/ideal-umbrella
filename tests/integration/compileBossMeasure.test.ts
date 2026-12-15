@@ -311,9 +311,14 @@ engineDescribe('WU-111: the boss measure, the damage figure and boss references 
       expect(spl.stages.ts.measures!.bossGroups).toBeUndefined();
       // A group without the meta gem gives none.
       expect(atk.stages.n.measures!.trigger).toBeUndefined();
-      // The key-figure line says the skill is rated at its hand-cast speed, on the skeleton too.
+      // The key-figure line names the rate PoB gives the skill, on the skeleton too: since PoB v0.25.0 (U-9) by the meta
+      // gem's Energy where PoB models it (Cast on Critical's), else its hand-cast speed.
       const line = (id: string) => spellText.split('\n')[spellText.split('\n').findIndex((l) => l.startsWith(`Stage ${id} "`)) + 1];
-      for (const id of ['t', 'ts']) expect(line(id)).toContain("Spark is triggered by Cast on Critical: PoB rates it at its hand-cast speed (");
+      for (const id of ['t', 'ts']) {
+        expect(line(id)).toMatch(
+          /Spark is triggered by Cast on Critical: PoB rates it at [\d.]+ a second \(by Cast on Critical's Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy\)/,
+        );
+      }
     });
   });
 

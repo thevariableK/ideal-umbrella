@@ -1,5 +1,5 @@
 {
-  "note": "The PoB functions, tables and fields the bridge (pob-api/) relies on, probed by scripts/pob-internals.lua inside the loaded build on both trees at a pin upgrade (amendment 16 §4, step 2; spike S-2). A symbol is a path from the globals; `:` marks a method. Add a symbol when bridge code starts relying on one.",
+  "note": "The PoB functions, tables and fields the bridge (pob-api/) relies on, probed by scripts/pob-internals.lua inside the loaded build on both trees at a pin upgrade (amendment 16 §4, step 2; spike S-2). A symbol is a path from the globals; `:` marks a method. Add a symbol when bridge code starts relying on one, a global it reads behind a guard (`type(x) == 'table'`, `x and x[k]`) among them: the guard would hide its absence (U-9: PoB v0.25.0 made isTriggered local, and the compile's guard read every skill as untriggered).",
   "build": "tests/fixtures/builds/grenadator.xml",
   "groups": {
     "globals": [
@@ -18,7 +18,12 @@
       "GlobalCache.cachedData",
       "GlobalGemAssignments",
       "common.classes",
-      "common.xml.ParseXML"
+      "common.xml.ParseXML",
+      "SkillType",
+      "SkillTypeName",
+      "StripEscapes",
+      "treeVersionList",
+      "treeVersions"
     ],
     "libraries": [
       "modLib.parseMod",

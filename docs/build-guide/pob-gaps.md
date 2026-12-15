@@ -157,12 +157,19 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
 
 ## Gaps: triggers and engines (the build's damage engine is invisible)
 
-- **PG-9, energy-based meta gems aren't modelled.** gap, confirmed.
-  - **Where:** trigger configs are looked up by lowercase skill name (`pob:Modules/CalcTriggers.lua#"local skillNameLower"`[:1453-1459]).
-    The only entry, `"cast on critical strike"` (`pob:Modules/CalcTriggers.lua#"["cast on critical strike""`[:1095], attack-only), is a PoE1 leftover and never matches
-    the PoE2 "Cast on Critical" (`pob:Data/Skills/act_int.lua#skills.MetaCastOnCritPlayer.name`[:2058]). Nothing in `Modules/` models energy.
-  - **Affects:** Cast on Critical, Cast on Minion Death, Cast on Elemental Ailment and the other energy meta
-    gems.
+- **PG-9, seven energy-based meta gems aren't modelled.** gap, confirmed; narrowed by PoB v0.25.0 (the v0.25.0
+  upgrade, U-9, 2026-12-14).
+  - **Where:** since v0.25.0 PoB rates the skills socketed in a meta gem by the gem's Energy when its hidden support is a
+    key of `pob:Modules/CalcTriggers.lua#"local metaGemConfigs = {"`[:391-420]: Cast on Critical, Fire Spell on Hit, Thundergod's Wrath, Cast on
+    Elemental Ailment, Elemental Invocation, Cast on Block, Curse on Block, Cast on Dodge and Cast on Charm Use, the
+    Energy of a hit scaled by the enemy's Power (the config `monsterPower`, 20 by default). Any other meta gem's skills
+    it calculates as self-cast, "<name> is not supported yet" (`pob:Modules/CalcTriggers.lua#calcs.triggers`). Before v0.25.0 nothing
+    in `Modules/` modelled Energy: the only trigger config, "cast on critical strike", was a PoE1 leftover.
+  - **Affects:** Cast on Minion Death, Cast on Melee Kill, Cast on Melee Stun, Spellslinger, Barrier Invocation,
+    Reaper's Invocation and Feral Invocation, which `check_model_coverage` flags `energy not modelled`.
+  - **Ours, not PoB's:** the boss measure lists a triggered entry apart and doesn't sum it, whatever rate PoB gives it
+    (D-447; the user's option (a) for the triage's G-9): taking PoB's Energy rate into the boss figure is a design
+    question for an amendment.
   - **Seen in:** Oracle Entangle, Widowhail Spark, Earthshatter, Bone Cage, The Eraser; the Plant Oracle and the
     Storm Wave Invoker (Cast on Critical), the Glacial Lance Ritualist (Cast on Charm Use).
 - **PG-10, the Concussive Runes shockwave doesn't exist in PoB.** gap, confirmed.

@@ -510,6 +510,43 @@
       ]
     },
     {
+      "id": "is-triggered",
+      "kind": "mirror",
+      "copies": "PoB's trigger test, isTriggered (U-9, PoB v0.25.0 made it local to CalcTriggers; it was a global the bridge called): a skill an item or a trigger marks triggered, an inbuilt-trigger or triggered skill type, or a granted effect or gem instance marked triggered, which the compile's skill meta reads for the boss rotation (D-437, D-447)",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function is_triggered(skill)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcTriggers.lua",
+          "func": "local function isTriggered(skill)",
+          "sha1": "81aeff4a0c65b5eecbb634b318719e76b0758201"
+        }
+      ]
+    },
+    {
+      "id": "meta-gem-configs",
+      "kind": "mirror",
+      "copies": "the meta gems whose Energy PoB models (U-9, PoB v0.25.0): the keys of CalcTriggers' metaGemConfigs, each the hidden support a meta gem applies to its socketed skills; check_model_coverage's energy not modelled flag is for a Meta and GeneratesEnergy gem with none of them",
+      "ours": [
+        {
+          "file": "pob-api/API/Coverage.lua",
+          "anchor": "local ENERGY_MODELLED = {"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcTriggers.lua",
+          "from": "local metaGemConfigs = {",
+          "to": "}",
+          "sha1": "3b69dbfb345c9d69931bb769993bb7eb0d33fdd2"
+        }
+      ]
+    },
+    {
       "id": "upvalue-innerShown",
       "kind": "upvalue",
       "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519); since PoB 0.24 reached through the wrapper ConfigTab adds for collapsible sections, which keeps that shown as 'eligibleShown' (U-6)",

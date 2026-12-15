@@ -426,8 +426,9 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** from the damage source's gem text, one narrow mechanic search per noun (`mechanic "mana
   spent" (unique)`, "corpse", "Ice Crystal"); check who supplies and consumes it, and whether the text treats
   "you" and "other" differently. Re-run on the next bottleneck.
-- **PoB:** not modelled for most links: energy-based meta gems have no trigger rate (PG-9), so the rate is a
-  hand calculation; each skill's own hit is usually modelled.
+- **PoB:** not modelled for most links: since v0.25.0 PoB rates nine meta gems' triggers by their Energy, the other
+  energy-based meta gems have no trigger rate (PG-9), so their rate is a hand calculation; each skill's own hit is
+  usually modelled.
 - **Examples:** The Eraser: the chaos ignite charges Cast on Elemental Ailment, which casts a level-1
   Contagion to spread it [eraser]. Melting Maelstrom: Decompose spends the mana the flask pays out as
   damage [maelstrom].
@@ -439,7 +440,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   timer lapses.
 - **Search:** for each trigger (a Cast on X gem, a Herald, an on-shatter effect) list its outputs; check
   whether one reaches its condition; name the seed and the timer.
-- **PoB:** not modelled: the trigger (PG-9); Verglas needs a custom modifier (PG-22).
+- **PoB:** not modelled: the loop (a trigger's output feeding its own condition; PG-9 for the meta gems whose Energy
+  PoB doesn't rate); Verglas needs a custom modifier (PG-22).
 - **Examples:** Earthshatter: freezes trigger Frost Wall, Earthshatter breaks the walls, Verglas refreshes
   for 6 s; a manual Frost Wall seeds it [earthshatter].
 - **Cautions:** plan the reseed (map start, before bosses).
@@ -519,7 +521,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** a Cast on X gem fires a spell for what it makes (a charge, a state), so its damage penalty is free.
 - **Search:** the payoff's resource; spells making it (`mechanic "Power Charge" (gem)`, "Overgrown"); the Energy
   cap, 10 per 0.1 s of the spell's base cast time.
-- **PoB:** not modelled: meta-gem Energy (PG-9); hand calculation, the resource by config.
+- **PoB:** modelled only for the nine meta gems whose Energy PoB rates since v0.25.0, else not (PG-9); hand
+  calculation, the resource by config.
 - **Examples:** Invoker: Profane Ritual for Power Charges [mob-invoker]. Plant Oracle: Thunderstorm for Overgrowth
   [mob-plants]; [oracle].
 - **Cautions:** the spell's level sets its cost [mob-plants].
@@ -644,7 +647,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** a spent resource turns into a gated one (Glory, energy), so costs and drawbacks become fuel.
 - **Search:** `mechanic "of Life spent" (gem)`; supports raising cost or cooldown uses; for a trigger event,
   supports whose drawback causes it.
-- **PoB:** not modelled: Glory (PG-7), meta-gem energy (PG-9); hand calculation.
+- **PoB:** not modelled: Glory (PG-7), meta-gem energy outside the nine gems PoB rates since v0.25.0 (PG-9); hand
+  calculation.
 - **Examples:** Ancestral Cry: Zerphi's Infamy turns life spent into Glory [ancestral-cry]. Empyrean: Blood
   Mage's life costs fuel Starborn Onslaught [empyrean]. Bone Cage: Minion Pact's drain makes the minion
   deaths a trigger needs [bone-cage].

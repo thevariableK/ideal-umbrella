@@ -987,8 +987,9 @@ export interface CullMeasure {
 
 /**
  * `measures.trigger` (D-437): the named source's group holds a gem of PoB's skill types `Meta` and `Triggers` (Cast on
- * Critical and its kind): `by` is its name, and `usesPerSecond` the named source's `Speed` as PoB rates it, its hand-cast
- * speed (PoB doesn't model Energy).
+ * Critical and its kind): `by` is its name, and `usesPerSecond` the named source's `Speed` as PoB rates it. U-9 (PoB
+ * v0.25.0): that is its trigger rate by the meta gem's Energy when PoB models the gem's Energy (CalcTriggers'
+ * metaGemConfigs), else its hand-cast speed (PoB calculates it as self-cast); before v0.25.0 PoB modelled no Energy.
  */
 export interface TriggerMeasure {
   by: string;
@@ -1130,8 +1131,13 @@ export function bossGroupOf(
  * counted once, at its largest entry (as PoB's own Full DPS keeps the largest, `pob:Modules/Calcs.lua#"{ key = "BleedDPS", target"`[:162-166]): each entry's
  * non-stacking ailments are taken out of its figure and the largest of each ailment over the entries added back. A
  * minion's ailments aren't part of its figure (`MinionTotalDPS`), so they are listed and take no part in the sum. A
- * triggered entry is listed but not summed (PoB rates it at its hand-cast speed). When no entry can be summed, it is
- * `fallback`, the named source's figure at its hand-cast speed.
+ * triggered entry is listed but not summed (PoB rated it at its hand-cast speed when D-447 was built). When no entry can be
+ * summed, it is `fallback`, the named source's figure at the rate PoB gives it.
+ *
+ * Note (U-9, G-9: the user's option (a), "restore the trigger test only"): since PoB v0.25.0 PoB rates a skill a supported
+ * meta gem triggers by the gem's Energy, so its figure is no longer a hand-cast one; this measure doesn't take that
+ * rate, and a triggered entry stays listed apart, unsummed, as built. Summing triggered entries at PoB's Energy rate is
+ * a new design question, for an amendment.
  */
 export function bossDamage(groups: readonly BossGroupInput[], fallback: number | null): number | null {
   const summed = groups.filter((g) => !g.triggered && g.figure !== null);

@@ -60,8 +60,9 @@
 --   stat not mapped       a support or meta gem's stats, non-zero, with no stat map and in no described line
 --                         (removing one leaves the described lines unchanged); display_ and
 --                         quality_display_ stats left out. One flag per gem, its note listing the ids sorted
---   energy not modelled   a gem with a granted effect of skill types Meta and GeneratesEnergy (PoB models
---                         no Energy; any trigger rate it shows isn't based on Energy)
+--   energy not modelled   a gem with a granted effect of skill types Meta and GeneratesEnergy whose Energy PoB
+--                         doesn't model: none of its granted effects is a support PoB rates Energy for (U-9, PoB
+--                         v0.25.0's metaGemConfigs, ENERGY_MODELLED); PoB calculates its socketed skills as self-cast
 --   level from support    a support gem's granted skill, which PoB computes at the support gem's level
 --                         (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2327-2353]): defined, not a support, not hideFromSideBar; a
 --                         global-effect skill's note adds that PoB computes it only when it is enabled
@@ -100,6 +101,23 @@ local COLOUR_TIE = 'support colour tie'
 M.FLAGS = { MAPPED_UNREAD, NOT_MAPPED, ENERGY, SUPPORT_LEVEL, UNDEFINED, COLOUR_TIE }
 
 local MAX_ITEM_TEXT_LENGTH = 10240 -- as add_item_text
+
+-- U-9 (PoB v0.25.0): the meta gems whose Energy PoB models, by the hidden support each applies to its socketed skills: the
+-- keys of `pob:Modules/CalcTriggers.lua#"local metaGemConfigs = {"`[:391-420], which calcs.triggers rates a socketed
+-- skill's trigger rate by; any other meta gem's skill PoB calculates as self-cast ("<name> is not supported yet",
+-- `pob:Modules/CalcTriggers.lua#calcs.triggers`). A copy, registered as the mirror `meta-gem-configs` in
+-- scripts/pob-mirrors.json.
+local ENERGY_MODELLED = {
+  SupportMetaCastOnCritPlayer = true,
+  SupportMetaCastFireSpellOnHitPlayer = true,
+  SupportMetaCastLightningSpellOnHitPlayer = true,
+  SupportMetaCastOnElementalAilmentPlayer = true,
+  SupportElementalInvocationPlayer = true,
+  SupportMetaCastOnBlockPlayer = true,
+  SupportMetaCastCurseOnBlockPlayer = true,
+  SupportMetaCastOnDodgePlayer = true,
+  SupportMetaCastOnCharmUsePlayer = true,
+}
 
 local Failure = {}
 local function fail(msg)
@@ -684,14 +702,18 @@ end
 local function gemFlags(gem, level, flag)
   local d = gameData()
   local source = 'Gem ' .. gem.name
+  local energy, modelled = false, false
   for _, effect in ipairs(Lookup.gemEffects(gem)) do
     if hasSkillType(effect, SkillType and SkillType.Meta) and hasSkillType(effect, SkillType and SkillType.GeneratesEnergy) then
-      flag({
-        flag = ENERGY, source = source,
-        note = 'PoB doesn\'t model Energy; any trigger rate it shows isn\'t based on Energy.',
-      })
-      break
+      energy = true
     end
+    if ENERGY_MODELLED[effect.id] then modelled = true end
+  end
+  if energy and not modelled then
+    flag({
+      flag = ENERGY, source = source,
+      note = 'PoB doesn\'t model this meta gem\'s Energy: it calculates the skills socketed in it as self-cast.',
+    })
   end
   if gem.grantedEffect and gem.grantedEffect.support then
     for _, effect in ipairs(gem.additionalGrantedEffects or {}) do

@@ -1685,9 +1685,9 @@ export type StageTravelSkill = z.infer<typeof stageTravelSkillSchema>;
 
 /**
  * WU-111 (amendment 11 §5, §9b): what the record's measures read of a measured skill beside its fields: its live PoB
- * skill types by name, PoB's own trigger test (`isTriggered`) and the meta gem whose support triggers it (absent for an
- * inbuilt or item trigger), and whether its damage over time and each damaging ailment stack (a minion's ailments: its
- * own skill's).
+ * skill types by name, PoB's own trigger test (its `isTriggered`, which the bridge copies since PoB v0.25.0 made it
+ * local) and the meta gem whose support triggers it (absent for an inbuilt or item trigger), and whether its damage over
+ * time and each damaging ailment stack (a minion's ailments: its own skill's).
  */
 export const stageSkillMetaSchema = z
   .object({

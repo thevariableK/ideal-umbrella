@@ -86,7 +86,7 @@ From [study], the run and the surveys:
   (`D1-tree.md`:39–41) [run].
 - **The level-95 tree swapped five measured crit-damage nodes for Energy nodes PoB doesn't apply.** The pinned PoB
   has no model of meta-skill Energy, and rates a skill Cast on Critical triggers at its hand-cast speed
-  (`pob:Modules/CalcTriggers.lua#calcs.triggers`[:1014-1042], `pob:Modules/CalcOffence.lua#"if activeSkill.activeEffect.grantedEffect.castTime"`[:2999-3026]). Those nodes may be what makes the trigger fire as
+  (`pob:Modules/CalcTriggers.lua#calcs.triggers`[:1014-1036], `pob:Modules/CalcOffence.lua#"if activeSkill.activeEffect.grantedEffect.castTime"`[:2999-3026]). Those nodes may be what makes the trigger fire as
   often as PoB assumes.
 - **The body armour gave up all defence** for aggravated bleeding: a defensive rare plus Crimson Assault (1 point)
   costs 9% damage for +17% EHP ([study] §4.2). No step compares a unique's lost defences with a rare.

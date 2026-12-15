@@ -931,8 +931,11 @@ const whole = (v: unknown): string => (typeof v === 'number' && Number.isFinite(
  * named source's damage figure, `damage <map> against map monsters, <boss> against a Pinnacle boss` (the measures'
  * `damage`, PoB alone), the map figure followed by `(culling at <x>%)` when it carries the cull and the boss figure by
  * the minion's name when a minion deals it; a campaign stage and a card skeleton keep `DPS <n>`.
- * A named source a meta gem triggers (`measures.trigger`) adds `<skill> is triggered by <gem>: PoB rates it at its
- * hand-cast speed (<n> a second) and doesn't model Energy`, on a skeleton too.
+ * A named source a meta gem triggers (`measures.trigger`) adds `<skill> is triggered by <gem>: PoB rates it at <n> a
+ * second (by <gem>'s Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy)`, on a skeleton
+ * too. U-9 (PoB v0.25.0): PoB rates a skill a supported meta gem triggers by the gem's Energy (CalcTriggers'
+ * metaGemConfigs) and calculates any other as self-cast; it modelled no Energy before, when the line said "at its
+ * hand-cast speed … and doesn't model Energy".
  *
  * WU-120 (amendment 12 §4, §9, Appendix A; D-449, D-454): the damage part becomes `damage <map> against map monsters,
  * <resisting> against resisting rares, <boss> against a Pinnacle boss` when the record has the resisting figure (an older
@@ -982,7 +985,10 @@ export function keyFigureLine(rec: StageRecord, main: Stage['skills']['main']): 
   if (trigger !== undefined) {
     const named = rec.skillOutputs[selectionKey(main)]?.skill ?? 'the named source';
     const rate = trigger.usesPerSecond === null ? 'unknown' : String(Math.round(trigger.usesPerSecond * 100) / 100);
-    parts.push(`${named} is triggered by ${trigger.by}: PoB rates it at its hand-cast speed (${rate} a second) and doesn't model Energy`);
+    parts.push(
+      `${named} is triggered by ${trigger.by}: PoB rates it at ${rate} a second ` +
+        `(by ${trigger.by}'s Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy)`,
+    );
   }
   return `  Key figures: ${parts.join('; ')}`;
 }

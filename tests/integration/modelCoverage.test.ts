@@ -784,7 +784,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   /** Every gem name (its lowest id with a granted effect, as the lookup resolves names) and its kind. */
   async function gemCatalogue() {
     return arr(
-      await query<Array<{ name: string; support: boolean; meta: boolean; energy: boolean; additional: boolean }>>('data', 'gem_catalogue'),
+      await query<Array<{ name: string; support: boolean; meta: boolean; energy: boolean; additional: boolean; effects: string[] }>>('data', 'gem_catalogue'),
     );
   }
 
@@ -1031,16 +1031,24 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   );
 
   it(
-    'AC-K53: Cast on Critical reports one energy not modelled flag and keeps its statuses; over every meta gem and Trail of Caltrops, exactly the Meta + GeneratesEnergy gems are flagged; no scanned file names GeneratesEnergy',
+    "AC-K53: Cast on Melee Kill, a meta gem whose Energy PoB doesn't model, reports one energy not modelled flag and keeps its statuses, and Cast on Critical none; over every meta gem and Trail of Caltrops, exactly the Meta + GeneratesEnergy gems with no support PoB rates Energy for are flagged; no scanned file names GeneratesEnergy",
     async () => {
-      const text = await okTool({ gems: ['Cast on Critical'] });
-      expect(ofFlag(parseFlags(text), 'energy not modelled')).toEqual([
-        { flag: 'energy not modelled', source: 'Gem Cast on Critical', note: "PoB doesn't model Energy; any trigger rate it shows isn't based on Energy." },
-      ]);
+      // U-9 (PoB v0.25.0): PoB rates a meta gem's socketed skills by its Energy when the gem's hidden support is a key of
+      // CalcTriggers' metaGemConfigs, and calculates any other's as self-cast; the flag is for the others (G-9 (a)).
+      const NOTE = "PoB doesn't model this meta gem's Energy: it calculates the skills socketed in it as self-cast.";
+      const text = await okTool({ gems: ['Cast on Melee Kill'] });
+      expect(ofFlag(parseFlags(text), 'energy not modelled')).toEqual([{ flag: 'energy not modelled', source: 'Gem Cast on Melee Kill', note: NOTE }]);
       const entries = parseCoverage(text).entries;
-      expect(entries).toHaveLength(5);
-      expect(entries.every((e) => e.status === UNMODELLED)).toBe(true);
+      expect(entries.map((e) => e.status)).toEqual([UNMODELLED, 'fully parsed', 'fully parsed', 'fully parsed']);
+      const crit = await okTool({ gems: ['Cast on Critical'] });
+      expect(ofFlag(parseFlags(crit), 'energy not modelled')).toEqual([]);
+      // PoB v0.25.0 maps Cast on Critical's Energy stats, so its lines, all possibly unmodelled on v0.24.0, are fully parsed.
+      expect(parseCoverage(crit).entries.map((e) => e.status)).toEqual(Array(5).fill('fully parsed'));
 
+      const calcTriggers = fs.readFileSync(path.join(POB_SRC, 'Modules', 'CalcTriggers.lua'), 'utf8');
+      const configs = calcTriggers.slice(calcTriggers.indexOf('local metaGemConfigs = {'));
+      const modelled = new Set([...configs.slice(0, configs.indexOf('\n}')).matchAll(/^\t\["(\w+)"\] = \{/gm)].map((m) => m[1]));
+      expect(modelled.size).toBe(9);
       const catalogue = await gemCatalogue();
       const metas = catalogue.filter((g) => g.meta);
       expect(metas).toHaveLength(29);
@@ -1054,10 +1062,13 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
           return x.source.replace(/^Gem /, '');
         })
         .sort();
-      const expected = catalogue.filter((g) => g.energy).map((g) => g.name).sort();
+      const energy = catalogue.filter((g) => g.energy);
+      expect(energy).toHaveLength(16);
+      const expected = energy.filter((g) => !g.effects.some((id) => modelled.has(id))).map((g) => g.name).sort();
       expect(flagged).toEqual(expected);
-      expect(expected).toHaveLength(16);
-      expect(expected).toEqual(expect.arrayContaining(['Cast on Critical', 'Cast on Melee Kill', 'Spellslinger', 'Barrier Invocation']));
+      expect(expected).toHaveLength(7);
+      expect(expected).toEqual(expect.arrayContaining(['Cast on Melee Kill', 'Spellslinger', 'Barrier Invocation']));
+      expect(expected).not.toContain('Cast on Critical');
       expect(expected).not.toContain('Mirage Archer');
       expect(expected).not.toContain('Trail of Caltrops');
 
@@ -1210,7 +1221,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   );
 
   it(
-    'AC-K57: a flag changes no status or count; build mode reports the flags single-source calls give, after a group with Cast on Critical, Paquate\'s Pact and Concussive Runes is added',
+    'AC-K57: a flag changes no status or count; build mode reports the flags single-source calls give, after a group with Cast on Melee Kill, Paquate\'s Pact and Concussive Runes is added',
     async () => {
       // No status moves: the gem lines keep PoB's red-tooltip rule, the node lines PoB's parse, and the
       // counts cover the entries.
@@ -1236,7 +1247,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         const created = await f.call('create_socket_group', { label: 'WU-54 flags' });
         expect(created.isError).toBe(false);
         const group = Number(/Socket group (\d+) created/.exec(created.text)![1]);
-        for (const [gem_name, level] of [['Cast on Critical', 20], ["Paquate's Pact", 1], ['Concussive Runes', 1]] as const) {
+        for (const [gem_name, level] of [['Cast on Melee Kill', 20], ["Paquate's Pact", 1], ['Concussive Runes', 1]] as const) {
           const added = await f.call('add_gem', { group_index: group, gem_name, level });
           expect({ gem_name, isError: added.isError }).toEqual({ gem_name, isError: false });
         }
@@ -1260,7 +1271,8 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         expect(tallyKeys(buildFlags.map(flagKey))).toEqual(tallyKeys(single));
 
         // The added gems' flags are among them.
-        expect(buildFlags.some((x) => x.flag === 'energy not modelled' && x.source === 'Gem Cast on Critical')).toBe(true);
+        // U-9: Cast on Melee Kill, since PoB v0.25.0 models Cast on Critical's Energy (AC-K53).
+        expect(buildFlags.some((x) => x.flag === 'energy not modelled' && x.source === 'Gem Cast on Melee Kill')).toBe(true);
         expect(buildFlags.some((x) => x.flag === 'level from support' && x.source === "Gem Paquate's Pact")).toBe(true);
         expect(buildFlags.some((x) => x.flag === 'granted skill undefined' && x.source === 'Gem Concussive Runes')).toBe(true);
       } finally {
