@@ -2,8 +2,9 @@
  * WU-85 (amendment 8, D-401): `rules-index.mjs candidates` against the pinned PoB, spawned as a real `node` process
  * from a temp cwd (it boots the pin headless with `luajit`, so it is an engine test):
  *
- * - `--json` lists the 22 ascendancies with their notables (a multiple-choice notable with its options), the
- *   keystones, the uniques (with a ring's jewel socket), and the gems a rule-change phrase finds;
+ * - `--json` lists the 26 ascendancies with their notables (a multiple-choice notable with its options, inline on
+ *   PoB 0.25's 1_0 tree as `isMultipleChoiceVariant`), the keystones, the uniques (with a ring's jewel socket),
+ *   and the gems a rule-change phrase finds;
  * - it leaves out the gems PoB marks legacy and the uniques it marks no longer obtainable (D-384), and names them;
  * - `check --text` passes the committed index against that dump: every quoted line is its item's own, verbatim, and
  *   no block says `Penalties: none` beside a penalty line of its item;
@@ -54,12 +55,20 @@ engineDescribe('rules-index.mjs candidates on the pinned PoB (D-401, D-384)', ()
   afterAll(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
   it('lists every ascendancy notable and keystone with its lines, a choice notable with its options', () => {
-    expect(dump.ascendancies).toHaveLength(22);
+    expect(dump.ascendancies).toHaveLength(26);
     expect(dump.nodes.find((n) => n.id === 39595)).toMatchObject({ name: 'Way of the Stonefist', ascendancy: 'Martial Artist' });
     expect(dump.nodes.find((n) => n.id === 39595)!.lines).toContain('Ignore Attribute Requirements to equip Gloves');
     const pathSeeker = dump.nodes.find((n) => n.name === 'Path Seeker')!;
     expect(pathSeeker.choice).toBe(true);
     expect(pathSeeker.lines.some((l) => l.startsWith("Option Path of the Sorceress: Can Allocate Passive Skills from the Sorceress's starting point"))).toBe(true);
+    // Since PoB 0.25 a choice can be one node whose options are inline (isMultipleChoiceVariant): listed in effect order.
+    const covenant = dump.nodes.find((n) => n.id === 18158)!;
+    expect(covenant).toMatchObject({ name: 'Infernal Covenant', choice: true });
+    expect(covenant.lines).toEqual([
+      "Option Surrender to K'Tash: Grants Skill: Covenant of K'Tash",
+      "Option Surrender to Ghorr: Grants Skill: Covenant of Ghorr",
+      "Option Surrender to Beidat: Grants Skill: Covenant of Beidat",
+    ]);
     expect(dump.keystones.map((k) => k.name)).toEqual(expect.arrayContaining(['Chaos Inoculation', 'Resolute Technique']));
   });
 

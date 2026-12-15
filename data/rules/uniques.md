@@ -1,6 +1,6 @@
 # Uniques: the rule changers
 
-The rule-changer index's unique file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.24.0) game
+The rule-changer index's unique file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.25.0) game
 text. One block per unique that changes how a standard mechanic works; a unique with no rule change has no block,
 and uniques PoB marks no longer obtainable are left out. Grep it by mechanic or family; never read it whole.
 
@@ -1284,7 +1284,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Calgyra's Arc (Shield, level 65)
+### Calgyra's Arc (Shield, level 52)
 - Id: calgyras-arc
 - Rule: Your Parry has infinite range.
 - Lines: "Infinite Parry Range"
@@ -1515,14 +1515,6 @@ not evidence that players build around it.
 - Creates: passive-tree | Pays off on: none
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
-
-### Megalomaniac (Jewel, level 1)
-- Id: megalomaniac
-- Rule: The jewel allocates notable passives, chosen by variant, without points or a path to them.
-- Lines: "Allocates Abasement"
-- Creates: passive-tree | Pays off on: none
-- Penalties: none
-- PoB models it: yes
 
 ### Split Personality (Jewel, level 1)
 - Id: split-personality

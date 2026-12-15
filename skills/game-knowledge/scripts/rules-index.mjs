@@ -485,8 +485,20 @@ for id, node in pairs(tree.nodes) do
       table.sort(options, function(a, b) return a.id < b.id end)
       for _, o in ipairs(options) do table.insert(lines, o.line) end
     end
+    -- Since PoB 0.25's 1_0 tree a multiple-choice notable can be one node whose options are inline, keyed by effect
+    -- (isMultipleChoiceVariant, chosen by PassiveSpec:SwitchVariantNode): the same lines, in effect order.
+    if node.isMultipleChoiceVariant then
+      local options = {}
+      for _, option in ipairs(node.options or {}) do
+        local sd = {}
+        for _, l in ipairs(option.sd or option.stats or {}) do table.insert(sd, oneLine(l)) end
+        table.insert(options, { id = option.effectId or 0, line = 'Option ' .. (option.dn or option.name) .. ': ' .. table.concat(sd, ' / ') })
+      end
+      table.sort(options, function(a, b) return a.id < b.id end)
+      for _, o in ipairs(options) do table.insert(lines, o.line) end
+    end
     table.insert(out.nodes, { id = tonumber(id) or id, name = node.dn or node.name, ascendancy = node.ascendancyName,
-      keystone = keystone or nil, choice = node.isMultipleChoice or nil, lines = lines })
+      keystone = keystone or nil, choice = (node.isMultipleChoice or node.isMultipleChoiceVariant) or nil, lines = lines })
   end
 end
 
