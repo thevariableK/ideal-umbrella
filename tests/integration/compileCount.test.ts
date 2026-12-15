@@ -90,6 +90,15 @@ function skillGroups(xml: string): Record<string, Record<string, string>[]> {
   return out;
 }
 
+/**
+ * D-435, U-10: a saved skill set's groups split into the plan's (no `source`) and PoB's own. PoB v0.24.0 adds and saves a
+ * weapon set's default attack as a group of its own (`source="Default Attack"`, `pob:Modules/CalcSetup.lua#defaultAttackSlots`):
+ * the plans' mace gives Mace Strike. The compile numbers it after the plan's groups and sets neither Full DPS nor a count on it.
+ */
+function splitGroups(groups: Record<string, string>[]): { plan: Record<string, string>[]; own: Record<string, string>[] } {
+  return { plan: groups.filter((g) => g.source === undefined), own: groups.filter((g) => g.source !== undefined) };
+}
+
 engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D-321, D-337)', () => {
   let f: SessionFixture;
   /** Measure-only records of the plain and the counted plan. */
@@ -137,20 +146,25 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const s1 = counted.stages['1'];
     const counts: Record<number, number> = { 1: 2, 2: 3, 3: 4 };
     const keys = Object.keys(s1.skillOutputs);
+    // U-10: beside the plan's three groups the stage measures PoB v0.24.0's default attack of its mace (Mace Strike), PoB's
+    // own group numbered after them (D-435), which has no plan count: its counted twin has count 1.
+    const own = keys.filter((k) => !(Number(/^g(\d+)s/.exec(k)![1]) in counts));
+    expect([...new Set(own.map((k) => `${/^g(\d+)s/.exec(k)![1]} ${s1.skillOutputs[k].skill}`))]).toEqual(['4 Mace Strike']);
     // Every group's breakdown has a counted twin under the same key, with that group's count.
     expect(Object.keys(s1.countedSkillOutputs).sort()).toEqual([...keys].sort());
     for (const g of [1, 2, 3]) expect(keys.some((k) => k.startsWith(`g${g}s`))).toBe(true);
     for (const key of keys) {
       const group = Number(/^g(\d+)s/.exec(key)![1]);
+      const count = counts[group] ?? 1;
       const raw = s1.skillOutputs[key].fields;
       const c = s1.countedSkillOutputs[key];
       expect({ key, count: c.count, skill: c.skill, statSetLabel: c.statSetLabel }).toEqual({
-        key, count: counts[group], skill: s1.skillOutputs[key].skill, statSetLabel: s1.skillOutputs[key].statSetLabel,
+        key, count, skill: s1.skillOutputs[key].skill, statSetLabel: s1.skillOutputs[key].statSetLabel,
       });
       // Only the figures PoB's Full DPS merges per skill have a Count rule.
       for (const field of Object.keys(c.fields)) expect({ key, field, ruled: COUNT_RULE.has(field) }).toEqual({ key, field, ruled: true });
       expect(c.fields.CombinedDPS).toBeUndefined();
-      if (raw.TotalDPS !== undefined) expect({ key, TotalDPS: c.fields.TotalDPS }).toEqual({ key, TotalDPS: raw.TotalDPS * counts[group] });
+      if (raw.TotalDPS !== undefined) expect({ key, TotalDPS: c.fields.TotalDPS }).toEqual({ key, TotalDPS: raw.TotalDPS * count });
       if (raw.TotalDot !== undefined) expect({ key, TotalDot: c.fields.TotalDot }).toEqual({ key, TotalDot: raw.TotalDot });
     }
     // Every group hits in one of its stat sets, so each hit figure above was really multiplied.
@@ -313,8 +327,13 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
       const sets = skillGroups(xml);
       for (const stage of plan.stages) {
         const title = record.sets.find((s) => s.kind === 'skill' && s.stages.includes(stage.id))!.title;
-        const groups = sets[title];
-        expect({ which, title, n: groups?.length }).toEqual({ which, title, n: stage.skills.groups.length });
+        // U-10: PoB's default attack (Mace Strike) is saved after the plan's groups, in no Full DPS and with no count.
+        const { plan: groups, own } = splitGroups(sets[title] ?? []);
+        expect({ which, title, n: groups.length }).toEqual({ which, title, n: stage.skills.groups.length });
+        expect(sets[title].slice(0, groups.length)).toEqual(groups);
+        expect(own.map((g) => ({ source: g.source, full: g.includeInFullDPS, count: g.groupCount }))).toEqual([
+          { source: 'Default Attack', full: 'false', count: undefined },
+        ]);
         groups.forEach((g, k) => {
           const named = k + 1 === stage.skills.rolledGroup;
           // D-493: every group with a plan count carries it; the named source's group carries 1 when it has none.
@@ -342,10 +361,12 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const { abs, record } = await measure('count-two-groups', plan);
     const title = record.sets.find((s) => s.kind === 'skill' && s.stages.includes('1'))!.title;
     const saved = skillGroups(fs.readFileSync(path.join(abs, 'compiled-build.xml'), 'utf8'))[title];
-    expect(saved.map((g) => ({ label: g.label, full: g.includeInFullDPS, count: g.groupCount }))).toEqual([
-      { label: 'Boneshatter', full: 'true', count: '2' },
-      { label: 'Rolling Slam', full: 'false', count: '2' },
-      { label: 'Essence Drain', full: 'false', count: undefined },
+    // U-10: after the plan's groups, PoB v0.24.0's default attack of the mace, outside Full DPS and uncounted.
+    expect(saved.map((g) => ({ label: g.label, source: g.source, full: g.includeInFullDPS, count: g.groupCount }))).toEqual([
+      { label: 'Boneshatter', source: undefined, full: 'true', count: '2' },
+      { label: 'Rolling Slam', source: undefined, full: 'false', count: '2' },
+      { label: 'Essence Drain', source: undefined, full: 'false', count: undefined },
+      { label: '', source: 'Default Attack', full: 'false', count: undefined },
     ]);
     // PoB's per-group figures don't read the Count, and the record applies it itself: Rolling Slam's counted figures are
     // its raw ones × 2, the raw ones those of the plain plan.

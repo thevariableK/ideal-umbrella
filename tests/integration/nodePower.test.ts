@@ -492,8 +492,11 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
         const failed = await f.call('get_node_power', { loadout: M, clear_group: 99, limit: 0 });
         expect(failed.isError).toBe(true);
         // m's six groups and PoB's two for Raise Shield, the implicit of the Runeforged Fortress Tower Shield in Weapon 2
-        // and Weapon 2 Swap, which the compile now fills on the bare base (D-435; `Data/Bases/shield.lua`).
-        expect(failed.text).toContain("clear group 99: the loadout's skill set has 8 socket groups");
+        // and Weapon 2 Swap, which the compile now fills on the bare base (D-435; `Data/Bases/shield.lua`), and from PoB
+        // v0.24.0 its two default attacks, Mace Strike for each weapon set's mace (U-10,
+        // `pob:Modules/CalcSetup.lua#defaultAttackSlots`). D-435 numbers PoB's own groups after the plan's, so all ten are
+        // numbered and the count is the numbering's.
+        expect(failed.text).toContain("clear group 99: the loadout's skill set has 10 socket groups");
         expect(await state()).toEqual(before);
       },
       ENGINE_TIMEOUT,
