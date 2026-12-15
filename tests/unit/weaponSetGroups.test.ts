@@ -44,7 +44,11 @@ describe('the plan schema: skills.groups[].weaponSet (D-426, §24.2)', () => {
       expect({ bad, ok: res.ok }).toEqual({ bad, ok: false });
       if (!res.ok) {
         const at = res.errors.filter((e) => e.path === 'stages[0].skills.groups[1].weaponSet');
-        expect({ bad, messages: at.map((e) => e.message) }).toEqual({ bad, messages: ['weaponSet is 1, 2 or "both"'] });
+        // U-6 (G-3): 3, PoB v0.25.0's third weapon set, is refused by name.
+        const message = bad === 3
+          ? 'weaponSet is 1, 2 or "both", not 3: the server supports two weapon sets, 1 and 2 (PoB v0.25.0\'s third weapon set is refused)'
+          : 'weaponSet is 1, 2 or "both"';
+        expect({ bad, messages: at.map((e) => e.message) }).toEqual({ bad, messages: [message] });
       }
     }
   });
