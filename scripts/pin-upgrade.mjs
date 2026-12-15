@@ -171,6 +171,33 @@ function run(cmd, args, { cwd = REPO, env = baseEnv(), input = '', timeout = 0, 
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
+/**
+ * Run a command with its output written to `logFile`, not held in memory: a gate's Jest output has no bound (PoB 0.26's
+ * debug print in CalcPerform wrote 3.2 GB through the bridge's stderr), past Node's largest string. Returns {status,
+ * stdout: '', stderr: the log's last 64 KB}. Throws when it can't start.
+ */
+function runToLog(cmd, args, logFile, { cwd = REPO, env = baseEnv(), timeout = 0, shell = false } = {}) {
+  log(`$ ${[cmd, ...args].join(' ')}${cwd !== REPO ? `   (cwd ${cwd})` : ''}   (output to ${logFile})`);
+  const fd = fs.openSync(logFile, 'w');
+  let r;
+  try {
+    r = spawnSync(cmd, args, { cwd, env, stdio: ['ignore', fd, fd], timeout: timeout || undefined, shell });
+  } finally {
+    fs.closeSync(fd);
+  }
+  if (r.error) throw new Error(`${cmd} could not run: ${r.error.message}`);
+  const size = fs.statSync(logFile).size;
+  const n = Math.min(size, 64 * 1024);
+  const buf = Buffer.alloc(n);
+  const rd = fs.openSync(logFile, 'r');
+  try {
+    fs.readSync(rd, buf, 0, n, size - n);
+  } finally {
+    fs.closeSync(rd);
+  }
+  return { status: r.status, stdout: '', stderr: buf.toString('utf8') };
+}
+
 function runOk(cmd, args, opts) {
   const r = run(cmd, args, opts);
   if (r.status !== 0) throw new Error(`${[cmd, ...args].join(' ')} exited ${r.status}: ${tail(r.stderr || r.stdout)}`);
@@ -1262,7 +1289,9 @@ export async function pinUpgrade(tag) {
           fs.rmSync(out, { force: true });
           const cmd = gateCommand(line, out);
           const t = tool(cmd.args, { nice: true });
-          const r = run(t.cmd, t.args, { shell: t.shell });
+          const r = cmd.outputFile
+            ? runToLog(t.cmd, t.args, path.join(stage, `gate-${label}-${n}.log`), { shell: t.shell })
+            : run(t.cmd, t.args, { shell: t.shell });
           if (!cmd.outputFile) {
             if (r.status !== 0) return { suites, build: brief(`${r.stdout}\n${r.stderr}`, 1200) };
             continue;
