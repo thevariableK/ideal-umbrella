@@ -101,10 +101,10 @@ local PG109 = {
   fingerprints = {
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Load(xml, dbFileName)',
-      sha1 = '1d212d85b8565eb9636b9065dc07b520525a0628' },
+      sha1 = 'e57493eb60fa8d1a74bd11b27a9d2b8c5b19cbde' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Save(xml)',
-      sha1 = '4d03009ee84e2bfb55eb7753a26af9bddac47782' },
+      sha1 = 'f1b15b5fca7a18971601250c0ad5bfab87ee25c4' },
   },
   test = { file = 'tests/integration/pg109.test.ts',
     case = "with both wraps reverted, PoB's own save and load move the wand's rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)" },
@@ -146,8 +146,9 @@ local PG109 = {
   end,
 }
 
--- PG-114 (D-512, amendment 16 §8): a granted skill gets quality 0. PoB makes a granted skill's group with quality 0
--- and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:1950-1955]); a group a file saved keeps its saved value. The game's rule
+-- PG-114 (D-512, amendment 16 §8): a granted skill gets quality 0. PoB sets a granted skill's gem to quality 0 on
+-- every calculation and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:1950-1955]); since PoB 0.24 a value a file saved
+-- on the group doesn't stand either. The game's rule
 -- (the user's, 2026-11-08): a granted skill gains base quality only on a wand, a staff or a sceptre, and it is the
 -- item's own quality (raised with Arcanist's Etchers). A quarterstaff passes none: PoB's staff bases with subType
 -- "Warstaff" (`pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]). A skill another item or a passive grants has no quality of its own; quality
@@ -165,18 +166,19 @@ end
 -- `sourceItem` and the gem's `fromItem` set (`pob:Modules/CalcSetup.lua#"group.sourceItem = grantedSkill.sourceItem"`[:1948-1967]), so the wrap reaches every calculation, the first
 -- included, by every path. For a group whose source item gives quality, it sets each item-granted gem's quality to the
 -- item's, then runs PoB's method: an import's 0 never hides the item's, and a value saved on the group doesn't stand.
--- Every other group (no source item, another base, a passive's skill) keeps PoB's value.
+-- Every other group (no source item, another base, a passive's skill, a default attack: PoB 0.24 marks its gem
+-- `fromItem` but gives its group no source item) keeps PoB's value.
 local restorePG114
 local PG114 = {
   pg = 'PG-114',
   fingerprints = {
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:ProcessSocketGroup(socketGroup)',
-      sha1 = 'fd20894467dae95a32edcdafd7f35846eda25aa2' },
+      sha1 = '5c4a7399a0c2a1ec5f436903d799761cfcca7cc2' },
     { file = 'Modules/CalcSetup.lua',
       from = '-- Process extra skills granted by items or tree nodes',
       to = 'build.skillsTab:ProcessSocketGroup(group)',
-      sha1 = 'f21b404585a9dc2c40f3a2fb9ce7a83f0f44233f' },
+      sha1 = 'e68b4bd133a0683edb6abb14fd99bf6a9755442d' },
   },
   test = { file = 'tests/integration/pg114.test.ts',
     case = "with the wrap reverted, PoB's own quality of the quality 20 Shrine Sceptre's Purity of Ice is 0 (if this fails, PoB gives a granted skill its item's quality: remove PG-114's entry from pob-api/API/Patches.lua)" },

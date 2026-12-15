@@ -58,7 +58,7 @@
       "fingerprints": [
         {
           "file": "Classes/TradeQueryGenerator.lua",
-          "line": "local complexityBudget = 200 - 54 - 4 - 4",
+          "line": "local complexityBudget =",
           "sha1": "b22ffb2ef42ff8c75fc3f7bbece4d9e39a345448"
         },
         {

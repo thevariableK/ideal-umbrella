@@ -41,7 +41,7 @@ local READS = {
     -- The load: PoB's own, as the engine's load handler calls it.
     { file = 'HeadlessWrapper.lua',
       func = 'function loadBuildFromXML(xmlText, name)',
-      sha1 = 'e09ad23a60246317974b99575bdfbace50ac2b76' },
+      sha1 = '4daac0a859d4cb3115efd542bf238eba9b992d8a' },
     -- After a refused load: the import tab's guard that skips a build without its tabs (PG-117).
     { file = 'Classes/ImportTab.lua',
       func = 'function ImportTabClass:RefreshBuildPlannerSets()',
@@ -49,11 +49,12 @@ local READS = {
     -- The re-save.
     { file = 'Modules/Build.lua',
       func = 'function buildMode:SaveDB(fileName)',
-      sha1 = '1fa9e51589e02cf4d41b0d86b6000003a50972fb' },
-    -- The loadouts: the list's names, a name's sets, and selecting them.
+      sha1 = '1e08811ea1b2f5aee7292608064fef0fc1854f5d' },
+    -- The loadouts: the list's names, a name's sets, and selecting them (since PoB 0.24 the list's sync also refreshes
+    -- the import tab's build-planner lists unless told to skip it; the loadout list itself is built as before).
     { file = 'Modules/Build.lua',
-      func = 'function buildMode:SyncLoadouts()',
-      sha1 = '61b8f2793e1e6753d5159e691c52162623655126' },
+      func = 'function buildMode:SyncLoadouts(skipBuildPlannerSync)',
+      sha1 = '66114c641df48f9851b087e9b6741d15200ed27f' },
     { file = 'Modules/Build.lua',
       func = 'function buildMode:GetLoadoutByName(loadoutName)',
       sha1 = 'ae264cbfe75fb2011aa75468898366e07b847ee5' },
@@ -67,10 +68,12 @@ local READS = {
     -- The groups: each active skill keeps the group it came from; the calculation's environment.
     { file = 'Modules/CalcActiveSkill.lua',
       func = 'function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGroup, summonSkill)',
-      sha1 = '11a7c4e82b373bd6c49a3101fb51ba30762bcb5d' },
+      sha1 = 'bad3073d14926f7c58ab2d71ae1921d757fbc7c3' },
+    -- The calculation's environment, `mainEnv`: since PoB 0.24 the tab calculates MAIN again after reconciling the
+    -- groups' weapon sets, so the whole method is fingerprinted (its `self.mainEnv = …` line occurs twice).
     { file = 'Classes/CalcsTab.lua',
-      line = 'self.mainEnv = self.calcs.buildOutput(self.build, "MAIN")',
-      sha1 = '591a99f72bf6d4d3d54c330bf4ec3df2884d25f9' },
+      func = 'function CalcsTabClass:BuildOutput(validateWeaponSets)',
+      sha1 = '05eff8892d96ca64ef5d0f22d9814a9e1c33f680' },
     -- A group's weapon set: its set1/set2 as loaded (PoB v0.24.0), and PoB's label of it.
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:LoadSkill(node, skillSetId)',
@@ -94,7 +97,7 @@ local READS = {
     -- The specs and the slots.
     { file = 'Classes/PassiveSpec.lua',
       func = 'function PassiveSpecClass:Load(xml, dbFileName)',
-      sha1 = '8bdb1cc8e59da5bfaa42c5d4bf2e92a4c2fefdaf' },
+      sha1 = '3a9a3c6e24e8b42e2783ce64babe0f9f63a70ec8' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:SetActiveItemSet(itemSetId, deferSync)',
       sha1 = 'dd3172531357eb4518f1b4796c13d0e75d3e99f7' },
