@@ -210,7 +210,7 @@ exportDescribe('what the readers will read (D-530)', () => {
   });
 
   it("links go both ways, and the engine's 0_5 graph holds Ritualist's nodes 30100 and 38813", () => {
-    for (const v of ['0_4', '0_5']) {
+    for (const v of ['0_4', '0_5', '1_0']) {
       const nodes = readJson(path.join(exportDir(), `tree-${v}.json`)).nodes as Record<string, { linked: number[]; out: number[] }>;
       for (const [id, n] of Object.entries(nodes)) {
         for (const other of n.linked) expect(nodes[String(other)]?.linked).toContain(Number(id));
@@ -221,8 +221,20 @@ exportDescribe('what the readers will read (D-530)', () => {
     // to Devotion to the King (38813), a notable whose one line PoB doesn't parse.
     expect(n5['30100']).toMatchObject({ name: 'Movement Speed', ascendancyName: 'Ritualist', linked: [30233, 38813], out: [38813] });
     expect(n5['38813']).toMatchObject({ name: 'Devotion to the King', ascendancyName: 'Ritualist', isNotable: true, linked: [30100], stats: ["Grants Skill: Queen's Procession"], unknown: true });
-    // An attribute node keeps its options; a class start its class; the Lich phylactery its socket.
-    expect(n5['722'].options.map((o: { name: string }) => o.name)).toEqual(['Strength', 'Dexterity', 'Intelligence']);
+    // An attribute node keeps its options, PoB v0.25.0's three added ones each with the node unlocking it (Traveller's
+    // Wisdom, U-8); a class start its class; the Lich phylactery its socket.
+    const options = n5['722'].options as Array<{ name: string; unlockedBy?: number[] }>;
+    expect(options.map((o) => o.name)).toEqual(['Strength', 'Dexterity', 'Intelligence', 'Damage', 'Defences', 'Cost Efficiency']);
+    expect(options.map((o) => o.unlockedBy ?? null)).toEqual([null, null, null, [46454], [46454], [46454]]);
+    expect(n5['46454']).toMatchObject({ name: "Traveller's Wisdom", ascendancyName: 'Pathfinder' });
+    // U-8: the 1_0 tree's multiple-choice notable is a variant node, its options inline by effectId; 1_0's attribute
+    // nodes have the three attributes only.
+    const n10 = readJson(path.join(exportDir(), 'tree-1_0.json')).nodes;
+    expect(n10['60287']).toMatchObject({ name: 'Implanted Gems', isMultipleChoiceVariant: true });
+    expect(n10['60287'].options.map((o: { name: string; effectId: number }) => [o.name, o.effectId])).toEqual([
+      ['Bolstering Implants', 32952], ['Motoric Implants', 63259], ['Neurological Implants', 37397],
+    ]);
+    expect(n10['722']?.options?.map((o: { name: string }) => o.name) ?? null).toEqual(n10['722'] ? ['Strength', 'Dexterity', 'Intelligence'] : null);
     expect(n5['17788']).toMatchObject({ name: 'Crystalline Phylactery', containJewelSocket: true, ascendancyName: 'Lich' });
     const classes = readJson(path.join(exportDir(), 'tree-0_5.json')).classes as Array<{ name: string; startNodeId: number; ascendancies: Array<{ name: string }> }>;
     for (const c of classes) expect(n5[String(c.startNodeId)].classesStart).toContain(c.name);

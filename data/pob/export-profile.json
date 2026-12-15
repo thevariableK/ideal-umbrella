@@ -72,7 +72,7 @@
     "commit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
     "tag": "v0.25.0"
   },
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "sections": {
     "bases": {
       "count": 1832,
@@ -681,7 +681,7 @@
         "unknown",
         "unlockConstraint"
       ],
-      "schemaSha1": "62388f45cd5536f10e1e738ac95b673703b101e6"
+      "schemaSha1": "e43daa34394e6126e9e1bbe97a34c8100bdaa745"
     },
     "tree-0_5": {
       "count": 4914,
@@ -718,7 +718,7 @@
         "unknown",
         "unlockConstraint"
       ],
-      "schemaSha1": "47f09e818f21a31c87d194b9d4703b9fad50fb2c"
+      "schemaSha1": "a6131c2e9abc6d67bd0f18858f58af41e0486e44"
     },
     "tree-1_0": {
       "count": 5422,
@@ -754,7 +754,7 @@
         "unknown",
         "unlockConstraint"
       ],
-      "schemaSha1": "d88c0a56a283a5cca8cc82715212d4388cc6c894"
+      "schemaSha1": "701e3a3298f23d01468d1c75395e2b2889db31eb"
     },
     "uniques": {
       "count": 443,
@@ -1040,6 +1040,7 @@
       "enemySizePreset",
       "enemySpeed",
       "inDemonForm",
+      "monsterPower",
       "multiplierCurrentEnergyShield",
       "multiplierCurrentManaPercentage",
       "multiplierDifferentAmmoFired",

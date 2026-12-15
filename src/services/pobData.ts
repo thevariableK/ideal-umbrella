@@ -41,6 +41,14 @@ export interface ExportTreeNode {
   isAscendancyStart?: boolean;
   classesStart?: string[];
   stats: string[];
+  isAttribute?: boolean;
+  /** U-8 (the v0.25.0 upgrade): the 1_0 tree's multiple-choice node, its options inline (`options`, each by `effectId`). */
+  isMultipleChoiceVariant?: boolean;
+  /**
+   * An attribute node's or a multiple-choice variant node's options, in PoB's order: each its name, a variant's
+   * `effectId`, and for an attribute option PoB v0.25.0 adds, the nodes unlocking it (`unlockedBy`).
+   */
+  options?: Array<{ name?: string; effectId?: number; unlockedBy?: number[] }>;
   /** The tree data's connections, in its order, each once. */
   out: number[];
   /** PoB's adjacency both ways (`linkedId`). */

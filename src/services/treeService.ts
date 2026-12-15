@@ -116,6 +116,10 @@ export class TreeService {
         node.classesStart = rn.classesStart.map(String);
       }
       if (rn.ascendancyName) node.ascendancyName = rn.ascendancyName;
+      if (rn.isAttribute) node.isAttribute = true;
+      if (rn.isMultipleChoiceVariant) {
+        node.variantOptions = (rn.options ?? []).map((o) => ({ effectId: Number(o.effectId), name: String(o.name ?? "") }));
+      }
       node.out = [];
       node.in = [];
       nodes.set(id, node);

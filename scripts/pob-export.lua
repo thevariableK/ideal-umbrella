@@ -331,6 +331,10 @@ local function option_entry(opt)
     local t = type(v)
     if k == 'stats' then o.stats = string_list(v)
     elseif k == 'id' and t == 'number' then o.id = v
+    -- U-8 (the v0.25.0 upgrade): a 1_0 multiple-choice variant node's option is named by its effectId (PoB's
+    -- SwitchVariantNode, the saved VariantOverride); an attribute option PoB v0.25.0 adds lists the nodes unlocking it.
+    elseif k == 'effectId' and t == 'number' then o.effectId = v
+    elseif k == 'unlockedBy' and t == 'table' then o.unlockedBy = plain(v)
     elseif t == 'string' and k ~= 'dn' and k ~= 'modKey' then o[k] = v
     elseif t == 'boolean' then o[k] = v
     end

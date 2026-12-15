@@ -14,6 +14,13 @@ export interface PassiveTreeNode {
   /** C-43a: a class start's `classesStart` names, the tree's legacy class and Path of Exile 2's (`['Marauder', 'Warrior']`). */
   classesStart?: string[];
   ascendancyName?: string;
+  /** U-8 (the v0.25.0 upgrade, G-14): an attribute node (PoB's `isAttribute`). */
+  isAttribute?: boolean;
+  /**
+   * U-8 (G-14): a multiple-choice variant node's options (the 1_0 tree's `isMultipleChoiceVariant`), in PoB's order,
+   * each by its `effectId`; absent on any other node.
+   */
+  variantOptions?: Array<{ effectId: number; name: string }>;
   group?: number;
   orbit?: number;
   orbitIndex?: number;
