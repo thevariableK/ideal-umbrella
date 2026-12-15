@@ -117,7 +117,8 @@ describe('U-9: PG-74 in pob-gaps.md, closed by PoB v0.24.0', () => {
     // Its cites, as anchors (D-532), and what each cited line holds.
     const cites: Array<[string, string, string]> = [
       ['Modules/CalcSetup.lua', '"-- then add supports from crossLinked socketGroups"', 'crossLinked'],
-      ['Classes/SkillsTab.lua', 'SkillsTabClass:GetSocketGroupWeaponSet', 'socketGroup.set2'],
+      // PoB v0.25.0 reads the group's own set by number (set1, set2 or its third set's set3).
+      ['Classes/SkillsTab.lua', 'SkillsTabClass:GetSocketGroupWeaponSet', 'socketGroup["set" .. activeSet]'],
       ['Modules/CalcSetup.lua', 'migrateLegacySlotSupports', 'legacyGroup.gemList'],
     ];
     for (const [file, anchor, holds] of cites) {

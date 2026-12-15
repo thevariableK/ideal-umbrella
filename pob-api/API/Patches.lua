@@ -174,11 +174,11 @@ local PG114 = {
   fingerprints = {
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:ProcessSocketGroup(socketGroup)',
-      sha1 = '5c4a7399a0c2a1ec5f436903d799761cfcca7cc2' },
+      sha1 = '65913fa62ee4e95d26246d366b72cf576415f18e' },
     { file = 'Modules/CalcSetup.lua',
       from = '-- Process extra skills granted by items or tree nodes',
       to = 'build.skillsTab:ProcessSocketGroup(group)',
-      sha1 = 'e68b4bd133a0683edb6abb14fd99bf6a9755442d' },
+      sha1 = '7fea0bb9b0fd3a3e9b3cfc9cc6244ce2efce85cc' },
   },
   test = { file = 'tests/integration/pg114.test.ts',
     case = "with the wrap reverted, PoB's own quality of the quality 20 Shrine Sceptre's Purity of Ice is 0 (if this fails, PoB gives a granted skill its item's quality: remove PG-114's entry from pob-api/API/Patches.lua)" },

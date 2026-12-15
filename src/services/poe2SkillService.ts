@@ -198,7 +198,9 @@ export interface AnalyzedGroup {
  * (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`), and calculates a skill on its own set.
  */
 export function weaponSetLine(set: GroupWeaponSet): string {
-  return `Weapon set: ${set === 'both' ? 'both' : set}`;
+  if (set === 1 || set === 2 || set === 'both') return `Weapon set: ${set}`;
+  // PoB v0.25.0's label of a group on its third weapon set (G-3): shown as PoB gives it.
+  return `Weapon set: ${set} (PoB's third weapon set, which the server reads but doesn't write: it supports two)`;
 }
 
 /**

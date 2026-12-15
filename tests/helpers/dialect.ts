@@ -112,7 +112,7 @@ export function dialectModel(xml: string, data: ReaderGameData, starts: Readonly
         nodes: sorted(l.spec.nodes.filter((n) => !starts.has(n))),
         sockets: sorted([...l.spec.sockets].map(([node, id]) => `${node}: ${JSON.stringify(itemModel(file, id, data))}`)),
         attributes: sorted([...l.spec.attributes].map(([node, a]) => `${node}: ${a}`)),
-        weaponSets: { set1: sorted(l.spec.weaponSets.set1), set2: sorted(l.spec.weaponSets.set2) },
+        weaponSets: { set1: sorted(l.spec.weaponSets.set1), set2: sorted(l.spec.weaponSets.set2), set3: sorted(l.spec.weaponSets.set3) },
       },
       itemSet:
         l.itemSet === null
@@ -120,6 +120,7 @@ export function dialectModel(xml: string, data: ReaderGameData, starts: Readonly
           : {
               title: l.itemSet.title,
               useSecondWeaponSet: l.itemSet.useSecondWeaponSet,
+              weaponSet: l.itemSet.weaponSet,
               slots: Object.fromEntries(sorted(l.itemSet.slots.keys()).map((s) => [s, itemModel(file, l.itemSet!.slots.get(s), data)])),
               active: Object.fromEntries(sorted(l.itemSet.active.keys()).map((s) => [s, l.itemSet!.active.get(s)])),
             },

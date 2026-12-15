@@ -1190,22 +1190,31 @@ end
 
 -- U-11 (T-10): PoB v0.24.0 puts a socket group on weapon set 1, set 2 or both by the group's own `set1`/`set2`, and a
 -- calculation's weapon set follows its main group's (`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`): a group
--- on both follows the item set's useSecondWeaponSet (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`).
+-- on every set follows the item set's weapon set (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`).
+-- PoB v0.25.0 adds a third weapon set (a group's `set3`, an item set's `weaponSet` 3), which a build uses only with "Gain
+-- an additional Weapon Set" or an item set already on it (`pob:Classes/ItemsTab.lua#ItemsTabClass:GetWeaponSetCount`);
+-- the server supports two (the v0.25.0 upgrade's G-3, G-4).
 -- A group's weapon set as the plan and the replies name it: 1 or 2 for a group on one set, 'both' for a group on both,
--- by PoB's own label of it (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`).
+-- by PoB's own label of it (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`). A label that names
+-- the third set ("Set 3"; "All" or "Sets 1, 3" in a build that uses it) is returned as PoB writes it, so a file on set 3
+-- is read and reported, never read as on both; "Sets 1, 2" in such a build is 'both'.
 function M.group_weapon_set(group)
   local label = build.skillsTab:GetSocketGroupWeaponSetLabel(group)
   if label == 'Set 1' then return 1 end
   if label == 'Set 2' then return 2 end
-  return 'both'
+  if label == 'Both' or label == 'Sets 1, 2' then return 'both' end
+  return label
 end
 
 -- U-11: a group put on weapon set `set` (1, 2, or 'both' / nil for both), as PoB's checkboxes write `set1`/`set2`.
 -- A group an item in a weapon slot grants (or a default attack) is PoB's to place: PoB locks it to its slot's set
 -- whenever it processes the group (`pob:Classes/SkillsTab.lua#SkillsTabClass:IsSocketGroupWeaponSetLocked`).
+-- PoB v0.25.0: never on the third set, `set3 = false`, which PoB's processing keeps (a nil one it turns on,
+-- `pob:Classes/SkillsTab.lua#"socketGroup[key] = socketGroup.forcedBoth or socketGroup[key] ~= false"`).
 function M.set_group_weapon_set(group, set)
   group.set1 = set ~= 2
   group.set2 = set ~= 1
+  group.set3 = false
 end
 
 -- U-11: the weapon set the build's main group is calculated on (PoB's own pick: the main group's set, or the item set's
@@ -1817,6 +1826,11 @@ function M.add_item_text(params)
     local slotName = tostring(params.slotName)
     slotCtrl = build.itemsTab.slots[slotName]
     if not slotCtrl then return nil, 'unknown item slot: ' .. slotName end
+    -- The v0.25.0 upgrade's G-3: PoB v0.25.0's third weapon set's slots ("Weapon 1 Set 3", "Weapon 2 Set 3") are
+    -- refused by name; the server supports two weapon sets.
+    if tonumber(slotCtrl.weaponSet) == 3 then
+      return nil, slotName .. ' is a slot of weapon set 3: the server supports two weapon sets, 1 and 2 (the Swap slots are set 2)'
+    end
   end
 
   -- construct() picks PoB's constructor style (C-6, E3); pcall turns a parse error into a reply.
@@ -1826,11 +1840,6 @@ function M.add_item_text(params)
   if slotCtrl and type(build.itemsTab.IsItemValidForSlot) == 'function'
       and not build.itemsTab:IsItemValidForSlot(item, slotCtrl.slotName) then
     return nil, string.format('%s (%s) cannot be equipped in %s', tostring(item.name), tostring(item.baseName),
-    -- The v0.25.0 upgrade's G-3: PoB v0.25.0's third weapon set's slots ("Weapon 1 Set 3", "Weapon 2 Set 3") are
-    -- refused by name; the server supports two weapon sets.
-    if tonumber(slotCtrl.weaponSet) == 3 then
-      return nil, slotName .. ' is a slot of weapon set 3: the server supports two weapon sets, 1 and 2 (the Swap slots are set 2)'
-    end
       slotCtrl.slotName)
   end
   -- D-384: a unique PoB marks no longer obtainable is added as PoB adds it; the reply says so.

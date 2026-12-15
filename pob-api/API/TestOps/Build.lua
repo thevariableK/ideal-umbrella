@@ -127,7 +127,7 @@ end
 -- weapon_set_outputs {loadout, fields, level?, warnings?, rebuildAfter?, force?} -> {one, two, warnings?, sets?}: the
 -- loadout activated (at `level` with auto level off and the config's mods rebuilt, when given), then `fields` of the main
 -- output with weapon set 2 active ('two', first) and with set 1 ('one'), each after a rebuild on an empty cache, as PoB's
--- swap button sets them (the item set's useSecondWeaponSet; PoB v0.24.0 calculates on the main group's set, a group on
+-- swap button sets them (the item set's weapon set, `weaponSet` since PoB v0.25.0; PoB v0.24.0 calculates on the main group's set, a group on
 -- both following the flag). U-11: `sets` ({one, two}) is the main group's weapon set after each (1, 2 or 'both', by
 -- PoB's label: PoB moves a group to the one set its skill can be used on). With `force`, each set is made the
 -- calculation's whatever the main group's set (BuildOps.with_weapon_set, as the compile's set-2 measure and node power's
@@ -143,9 +143,9 @@ Q.weapon_set_outputs = function(args)
     build.configTab:BuildModList()
   end
   local set = build.itemsTab.activeItemSet
-  local prior = set.useSecondWeaponSet
+  local prior = set.weaponSet
   local groups = {}
-  for _, g in ipairs(build.skillsTab.socketGroupList) do groups[#groups + 1] = { g, g.set1, g.set2 } end
+  for _, g in ipairs(build.skillsTab.socketGroupList) do groups[#groups + 1] = { g, g.set1, g.set2, g.set3 } end
   local warnings, sets = {}, {}
   local function measure(two, key)
     local o
@@ -155,7 +155,7 @@ Q.weapon_set_outputs = function(args)
         return build.calcsTab.mainOutput
       end)
     else
-      set.useSecondWeaponSet = two
+      set.weaponSet = two and 2 or 1
       C.rebuild()
       o = build.calcsTab.mainOutput
     end
@@ -174,8 +174,8 @@ Q.weapon_set_outputs = function(args)
   end
   local two = measure(true, 'two')
   local one = measure(false, 'one')
-  set.useSecondWeaponSet = prior
-  for _, e in ipairs(groups) do e[1].set1, e[1].set2 = e[2], e[3] end
+  set.weaponSet = prior
+  for _, e in ipairs(groups) do e[1].set1, e[1].set2, e[1].set3 = e[2], e[3], e[4] end
   if args.rebuildAfter then C.rebuild() end
   return { one = one, two = two, warnings = args.warnings and warnings or nil, sets = sets }
 end

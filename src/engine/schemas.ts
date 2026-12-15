@@ -228,8 +228,12 @@ export type ItemSlot = z.infer<typeof itemSlotSchema>;
 
 export const getItemsReply = baseReply.extend({ items: luaArray(itemSlotSchema) });
 
-/** U-11: a socket group's weapon set, as the plan and the replies name it: 1 or 2 for a group on one set, `both` for both. */
-export const weaponSetSchema = z.union([z.literal(1), z.literal(2), z.literal('both')]);
+/**
+ * U-11: a socket group's weapon set, as the plan and the replies name it: 1 or 2 for a group on one set, `both` for both.
+ * PoB v0.25.0: a group on its third weapon set, which the server reads but doesn't write (G-3), is PoB's own label of it
+ * (`Set 3`; `All` or `Sets 1, 3` in a build that uses the third set).
+ */
+export const weaponSetSchema = z.union([z.literal(1), z.literal(2), z.literal('both'), z.string()]);
 export type GroupWeaponSet = z.infer<typeof weaponSetSchema>;
 
 const skillGemSchema = z
@@ -1242,11 +1246,11 @@ export const setEntrySchema = z
     title: z.string(),
     active: z.boolean(),
     useSecondWeaponSet: z.boolean().optional(),
+    weaponSet: z.number().int().optional(),
     mainGroup: z
       .object({
         index: z.number().int(),
         label: optString,
-    weaponSet: z.number().int().optional(),
         skills: luaArray(z.string()),
         /** U-18: the group is a weapon set's default attack (`Default Attack`, U-10); `slot` is its weapon's. */
         defaultAttack: z.boolean().optional(),

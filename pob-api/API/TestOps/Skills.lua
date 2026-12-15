@@ -516,7 +516,7 @@ end
 -- figures = {one, two}}: the loadout (activated, at `level`, auto level off) and its plan groups (those without a
 -- `source`, in order): each one's slot ('' none) and its slot's weapon set (0 none); U-11: each one's weapon set by PoB's
 -- own label of its set1/set2 (1, 2 or 'both'), and with set 1 ('one') and set 2 ('two') active (the item set's
--- useSecondWeaponSet, as PoB's swap button sets it), the set PoB calculates each one on (its `usingSkillSet`); and
+-- weapon set, `weaponSet` since PoB v0.25.0, as PoB's swap button sets it), the set PoB calculates each one on (its `usingSkillSet`); and
 -- `fields` of the main output with each group as the main skill (its first active skill). The weapon set, the groups'
 -- sets and the main group are put back.
 Q.weapon_set_groups = function(args)
@@ -527,10 +527,10 @@ Q.weapon_set_groups = function(args)
   build.configTab:BuildModList()
   local set = build.itemsTab.activeItemSet
   local skillsTab = build.skillsTab
-  local prior, priorMain = set.useSecondWeaponSet, build.mainSocketGroup
+  local prior, priorMain = set.weaponSet, build.mainSocketGroup
   local groups = {}
   for i, g in ipairs(skillsTab.socketGroupList) do
-    if not g.source then groups[#groups + 1] = { index = i, g = g, set1 = g.set1, set2 = g.set2 } end
+    if not g.source then groups[#groups + 1] = { index = i, g = g, set1 = g.set1, set2 = g.set2, set3 = g.set3 } end
   end
   local rebuild = C.rebuild
   local function label(g)
@@ -545,7 +545,7 @@ Q.weapon_set_groups = function(args)
   end
   for _, two in ipairs({ false, true }) do
     local key = two and 'two' or 'one'
-    set.useSecondWeaponSet = two
+    set.weaponSet = two and 2 or 1
     build.mainSocketGroup = priorMain
     rebuild()
     local using = {}
@@ -561,9 +561,9 @@ Q.weapon_set_groups = function(args)
       figs[k] = row
     end
     out.figures[key] = figs
-    for _, e in ipairs(groups) do e.g.set1, e.g.set2 = e.set1, e.set2 end
+    for _, e in ipairs(groups) do e.g.set1, e.g.set2, e.g.set3 = e.set1, e.set2, e.set3 end
   end
-  set.useSecondWeaponSet = prior
+  set.weaponSet = prior
   build.mainSocketGroup = priorMain
   rebuild()
   return out

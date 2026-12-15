@@ -148,8 +148,8 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     granting item.
   - **Why it's retired:** v0.24.0 removed that loop, so a granted skill takes only its own group's supports, besides a
     cross-linked slot's (`pob:Modules/CalcSetup.lua#"-- then add supports from crossLinked socketGroups"`). The same
-    release ties a group to a weapon set by the group's own set setting, not its slot
-    (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), and moves the supports of a plain group socketed
+    release ties a group to a weapon set by the group's own set setting, not its slot (its `set1`/`set2`, and since
+    v0.25.0 `set3`: `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), and moves the supports of a plain group socketed
     in a granting item's slot into that item's granted group, clearing the slot
     (`pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`). So the compiler sockets a plan group in no slot, and the slot
     pick and `weapon-skill-supports` are gone with this entry. A group's curses then take no slot weight in PoB's curse

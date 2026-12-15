@@ -22,7 +22,7 @@
  * D-517 (amendment 16 §13): `plan_from_build`'s file reader (`fileReader.ts`) extends the same parser with what a player's
  * file needs and read-back reads none of: the `<Build>`'s attributes, the active sets, `<Import>`'s `lastLeague` and
  * `exportParty` (never its character hash), whether the party tab is filled, each `<Spec>`'s weapon-set tags, an item
- * set's `useSecondWeaponSet` and activation flags, a group's `source`, `mainActiveSkill` and `groupCount`, a gem's ids,
+ * set's weapon set (`useSecondWeaponSet`, PoB v0.25.0's `weaponSet`) and activation flags, a group's `source`, `mainActiveSkill` and `groupCount`, a gem's ids,
  * `count` and `corruptLevel`, each item's `<ModRange>` and each config input's type. Read-back's own fields are unchanged.
  */
 import { XMLParser } from 'fast-xml-parser';
@@ -40,8 +40,11 @@ export interface PobSpec {
   sockets: Map<number, string>;
   /** Attribute node → its chosen attribute (`<AttributeOverride>`). */
   attributes: Map<number, AttributeName>;
-  /** D-517: the nodes tagged to weapon set 1 and 2 (`<WeaponSet1 nodes>`, `<WeaponSet2 nodes>`). */
-  weaponSets: { set1: number[]; set2: number[] };
+  /**
+   * D-517: the nodes tagged to weapon set 1 and 2 (`<WeaponSet1 nodes>`, `<WeaponSet2 nodes>`), and to PoB v0.25.0's third
+   * (`<WeaponSet3 nodes>`), which the server reads but doesn't write (the v0.25.0 upgrade's G-4).
+   */
+  weaponSets: { set1: number[]; set2: number[]; set3: number[] };
 }
 
 export interface PobSet {
@@ -52,7 +55,13 @@ export interface PobSet {
 export interface PobItemSet extends PobSet {
   /** Slot name → item id, for the slots that hold an item. */
   slots: Map<string, string>;
-  /** D-517: the set's `useSecondWeaponSet`, true only for "true", as PoB reads it (`pob:Classes/ItemsTab.lua#itemSet.useSecondWeaponSet`[:1295]). */
+  /**
+   * The set's weapon set as PoB v0.25.0 loads it (`pob:Classes/ItemsTab.lua#loadWeaponSet`): its `weaponSet` number, else
+   * 2 for an older file's `useSecondWeaponSet="true"`, else 1. A file on PoB's third set reads 3, which the server reads
+   * but doesn't write (G-3).
+   */
+  weaponSet: number;
+  /** D-517: whether the set is on weapon set 2 (`weaponSet` 2; before PoB v0.25.0 its `useSecondWeaponSet`). */
   useSecondWeaponSet: boolean;
   /** D-517: slot name → its `active` flag (a flask's or charm's activation), for the slots that hold an item. */
   active: Map<string, boolean>;
@@ -84,23 +93,50 @@ export interface PobGroup {
   groupCount: string;
   enabledAttr: string;
   activeAttr: string;
-  /** U-11: PoB v0.24.0's `set1` and `set2` as written (`""` when absent); `groupWeaponSet` reads them as PoB does. */
+  /** U-11: PoB's `set1`, `set2` and (v0.25.0) `set3` as written (`""` when absent); `groupWeaponSet` reads them as PoB does. */
   set1Attr: string;
   set2Attr: string;
 }
 
+  set3Attr: string;
 /**
- * U-11: a group's weapon set as PoB v0.24.0 loads it (`pob:Classes/SkillsTab.lua#"socketGroup.set1 = node.attrib.set1 and"`): a set
- * is off only when its attribute is written and isn't `true`, and a group with both off is on both
- * (`pob:Classes/SkillsTab.lua#"if not socketGroup.set1 and not socketGroup.set2 then"`). 1 or 2 for a group on one set, `both` for both.
+ * A group's weapon set as the plan and the replies name it: 1 or 2 for a group on one set, `both` for a group on both;
+ * for a group on PoB v0.25.0's third weapon set, which the server reads but doesn't write (the v0.25.0 upgrade's G-3),
+ * PoB's own label of it (`Set 3`; `All`, `Sets 1, 3` or `Sets 2, 3` in a build that uses the third set), as the bridge's
+ * `BuildOps.group_weapon_set` names it.
+ */
+export type GroupSet = 1 | 2 | 'both' | (string & {});
+
+/**
+ * U-11: a group's weapon set as PoB loads, processes and labels it. The load (`pob:Classes/SkillsTab.lua#"socketGroup.set1 = node.attrib.set1 and"`)
+ * reads a set off only when its attribute is written and isn't `true`; PoB v0.25.0 reads `set3` so too, and a file
+ * written before it, with no `set3`, gets set 3 off when set 1 or set 2 is (`pob:Classes/SkillsTab.lua#"if node.attrib.set3 then"`).
+ * The processing turns every set not off on, and all three on when none is
+ * (`pob:Classes/SkillsTab.lua#"socketGroup[key] = socketGroup.forcedBoth or socketGroup[key] ~= false"`). The label
+ * (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`) counts `setCount` sets: 3 in a build whose
+ * item set is on weapon set 3 (`pob:Classes/ItemsTab.lua#ItemsTabClass:GetWeaponSetCount`), else 2. A group on all of
+ * them is on both (`All` with three); otherwise the sets it is on among them, else among all three. 1 or 2 for a group
+ * on one set, `both` for sets 1 and 2, else PoB's label (`GroupSet`).
  * A group an item in a weapon slot grants is on that slot's set whatever it says; the file reader reads that from the slot.
  */
-export function groupWeaponSet(g: Pick<PobGroup, 'set1Attr' | 'set2Attr'>): 1 | 2 | 'both' {
-  const one = g.set1Attr === '' || g.set1Attr === 'true';
-  const two = g.set2Attr === '' || g.set2Attr === 'true';
-  if (one && !two) return 1;
-  if (two && !one) return 2;
-  return 'both';
+export function groupWeaponSet(g: Pick<PobGroup, 'set1Attr' | 'set2Attr' | 'set3Attr'>, setCount: 2 | 3 = 2): GroupSet {
+  const loaded = (attr: string): boolean | undefined => (attr === '' ? undefined : attr === 'true');
+  const s1 = loaded(g.set1Attr);
+  const s2 = loaded(g.set2Attr);
+  const s3 = g.set3Attr !== '' ? g.set3Attr === 'true' : s1 === false || s2 === false ? false : undefined;
+  let on = [s1 !== false, s2 !== false, s3 !== false];
+  if (!on.some(Boolean)) on = [true, true, true];
+  if (on.slice(0, setCount).every(Boolean)) return setCount === 3 ? 'All' : 'both';
+  let sets = [1, 2, 3].filter((n) => n <= setCount && on[n - 1]);
+  if (sets.length === 0) sets = [1, 2, 3].filter((n) => on[n - 1]);
+  if (sets.length === 1 && (sets[0] === 1 || sets[0] === 2)) return sets[0] as 1 | 2;
+  if (sets.length === 2 && sets[0] === 1 && sets[1] === 2) return 'both';
+  return `${sets.length === 1 ? 'Set' : 'Sets'} ${sets.join(', ')}`;
+}
+
+/** The number of weapon sets PoB labels a loadout's groups by: 3 when its item set is on weapon set 3, else 2. */
+export function weaponSetCount(itemSet: Pick<PobItemSet, 'weaponSet'> | null | undefined): 2 | 3 {
+  return itemSet?.weaponSet === 3 ? 3 : 2;
 }
 
 export interface PobSkillSet extends PobSet {
@@ -245,7 +281,11 @@ export function parsePobXml(xml: string): PobFile {
       for (const id of idList(o.dexNodes)) attributes.set(id, 'Dexterity');
       for (const id of idList(o.intNodes)) attributes.set(id, 'Intelligence');
     }
-    const weaponSets = { set1: idList(child(spec, 'WeaponSet1')?.nodes), set2: idList(child(spec, 'WeaponSet2')?.nodes) };
+    const weaponSets = {
+      set1: idList(child(spec, 'WeaponSet1')?.nodes),
+      set2: idList(child(spec, 'WeaponSet2')?.nodes),
+      set3: idList(child(spec, 'WeaponSet3')?.nodes),
+    };
     return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, weaponSets };
   });
 
@@ -269,7 +309,10 @@ export function parsePobXml(xml: string): PobFile {
         active.set(str(slot.name), str(slot.active) === 'true');
       }
     }
-    return { id: str(set.id), title: str(set.title) || 'Default', slots, useSecondWeaponSet: str(set.useSecondWeaponSet) === 'true', active };
+    // PoB v0.25.0's loadWeaponSet: `tonumber(attrib.weaponSet) or attrib.useSecondWeaponSet == "true" and 2 or 1`.
+    const written = str(set.weaponSet).trim() === '' ? NaN : Number(str(set.weaponSet));
+    const weaponSet = Number.isFinite(written) ? written : str(set.useSecondWeaponSet) === 'true' ? 2 : 1;
+    return { id: str(set.id), title: str(set.title) || 'Default', slots, weaponSet, useSecondWeaponSet: weaponSet === 2, active };
   });
 
   const skillsNode = child(root, 'Skills');
@@ -299,6 +342,7 @@ export function parsePobXml(xml: string): PobFile {
     set2Attr: str(skill.set2),
   });
   let skillSets: PobSkillSet[] = asNodes(skillsNode?.SkillSet).map((set) => ({
+    set3Attr: str(skill.set3),
     id: str(set.id),
     title: str(set.title) || 'Default',
     groups: asNodes(set.Skill).map(groupOf),
@@ -513,9 +557,9 @@ function compareItems(base: PobFile, edited: PobFile, a: PobItemSet, b: PobItemS
 
 const groupKey = (g: PobGroup): string => `${g.label || g.gems[0]?.name || ''}\u0000${g.slot}`;
 const groupSkill = (g: PobGroup): string => g.label || g.gems[0]?.name || 'unnamed group';
-const setName = (set: 1 | 2 | 'both'): string => (set === 'both' ? 'both' : String(set));
+const setName = (set: GroupSet): string => String(set);
 
-function compareGroups(a: PobSkillSet, b: PobSkillSet): ReadBackGemChange[] {
+function compareGroups(a: PobSkillSet, b: PobSkillSet, setCounts: [2 | 3, 2 | 3] = [2, 2]): ReadBackGemChange[] {
   const out: ReadBackGemChange[] = [];
   const used = new Set<number>();
   a.groups.forEach((g, i) => {
@@ -528,9 +572,9 @@ function compareGroups(a: PobSkillSet, b: PobSkillSet): ReadBackGemChange[] {
     const h = b.groups[j];
     const changes: string[] = [];
     if (g.enabled !== h.enabled) changes.push(`group ${h.enabled ? 'enabled' : 'disabled'}`);
-    // U-11: the group's weapon set (PoB v0.24.0's set1/set2).
-    const setA = groupWeaponSet(g);
-    const setB = groupWeaponSet(h);
+    // U-11: the group's weapon set (PoB's set1/set2, and v0.25.0's set3, labelled by its loadout's set count).
+    const setA = groupWeaponSet(g, setCounts[0]);
+    const setB = groupWeaponSet(h, setCounts[1]);
     if (setA !== setB) changes.push(`weapon set ${setName(setA)} → ${setName(setB)}`);
     const taken = new Set<number>();
     for (const gem of g.gems) {
@@ -652,7 +696,7 @@ export function compareBuilds(
     const loadout: ReadBackLoadout = {
       title,
       items: a.itemSet && b.itemSet ? compareItems(baseFile, editedFile, a.itemSet, b.itemSet) : [],
-      gems: a.skillSet && b.skillSet ? compareGroups(a.skillSet, b.skillSet) : [],
+      gems: a.skillSet && b.skillSet ? compareGroups(a.skillSet, b.skillSet, [weaponSetCount(a.itemSet), weaponSetCount(b.itemSet)]) : [],
       tree: compareTree(baseFile, editedFile, a.spec, b.spec, names),
       config: a.configSet && b.configSet ? compareConfig(a.configSet, b.configSet, names) : [],
     };

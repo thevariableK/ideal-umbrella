@@ -17,8 +17,9 @@
 --     groups          every skill group after the calculation, in order: label (its label, else its gems' names),
 --                     enabled, includedInCalc (an active skill of the calculation comes from it), source when granted,
 --                     and weaponSet (1, 2 or "both"): from PoB v0.24.0 the group's own set1/set2, by PoB's label of it
---                     (SkillsTab:GetSocketGroupWeaponSetLabel); before, the set of the weapon slot it is socketed in,
---                     else "both";
+--                     (SkillsTab:GetSocketGroupWeaponSetLabel; from PoB v0.25.0 also its set3, a label naming the third
+--                     set kept as PoB writes it, "Sets 1, 2" read as "both"); before, the set of the weapon slot it is
+--                     socketed in, else "both";
 --     configPresent   the config set's inputs as loaded; configConsumed, those PoB read while building the config's
 --                     modifiers and calculating (an input no option reads any more is present and not consumed);
 --     customLines     the custom modifier lines PoB parsed and applied;
@@ -74,13 +75,14 @@ local READS = {
     { file = 'Classes/CalcsTab.lua',
       func = 'function CalcsTabClass:BuildOutput(validateWeaponSets)',
       sha1 = '05eff8892d96ca64ef5d0f22d9814a9e1c33f680' },
-    -- A group's weapon set: its set1/set2 as loaded (PoB v0.24.0), and PoB's label of it.
+    -- A group's weapon set: its set1/set2 as loaded (PoB v0.24.0; v0.25.0 adds set3, a file without it getting set 3 off
+    -- when set 1 or set 2 is), and PoB's label of it (v0.25.0: "All" or "Sets 1, 3" in a build on three sets).
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:LoadSkill(node, skillSetId)',
-      sha1 = '4d1f4ccf825223ac13a9f8af2562535b78616d8d' },
+      sha1 = 'ae2efeca27a17be4b136ddb40d8cd4077a1e09b8' },
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:GetSocketGroupWeaponSetLabel(socketGroup)',
-      sha1 = '5a8afac0da72698c1c4bd279101540db10e6cb50' },
+      sha1 = 'cc4fb5c606c07df07a0d6cf066ef28f83f24ec23' },
     -- The config: its inputs, the modifiers built from them (since PoB 0.24 the custom lines too, from the set's
     -- blocks, each mod's source `Custom:<block title>`), the calculation's read of them, and the load's move of a
     -- legacy customMods input into a block, which takes it out of the inputs (U-3).
@@ -335,12 +337,17 @@ local function group_label(group)
 end
 
 -- A group's weapon set: 1, 2 or 'both'. From PoB v0.24.0 PoB's own label of the group's set1/set2; on an older PoB,
--- which has no such label, the set of the weapon slot the group is socketed in, else 'both'.
+-- which has no such label, the set of the weapon slot the group is socketed in, else 'both'. From PoB v0.25.0 a label
+-- naming its third weapon set ("Set 3"; "All", "Sets 1, 3" or "Sets 2, 3" in a build on three sets) is kept as PoB
+-- writes it, and "Sets 1, 2" there is 'both', as the bridge's BuildOps.group_weapon_set names them.
 local function group_weapon_set(group)
   local skillsTab = build.skillsTab
   if skillsTab.GetSocketGroupWeaponSetLabel then
     local label = skillsTab:GetSocketGroupWeaponSetLabel(group)
-    return label == 'Set 1' and 1 or label == 'Set 2' and 2 or 'both'
+    if label == 'Set 1' then return 1 end
+    if label == 'Set 2' then return 2 end
+    if label == 'Both' or label == 'Sets 1, 2' then return 'both' end
+    return label
   end
   local slot = group.slot and build.itemsTab.slots[group.slot]
   return slot and tonumber(slot.weaponSet) or 'both'

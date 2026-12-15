@@ -320,25 +320,53 @@
     {
       "id": "group-weapon-set",
       "kind": "mirror",
-      "copies": "PoB's weapon set of a socket group as it loads one (U-11, PoB v0.24.0): a set is off only when its set1/set2 attribute is written and isn't true, a group with both off is on both, and an item's granted group in a weapon slot is on that slot's set; the file reader and the compile read-back take a group's weaponSet by it",
+      "copies": "PoB's weapon set of a socket group as it loads, processes and labels one (U-11, PoB v0.24.0; PoB v0.25.0's third set): a set is off only when its set1/set2/set3 attribute is written and isn't true, a file without set3 has set 3 off when set 1 or set 2 is, processing turns every set not off on and all three on when none is, an item's granted group in a weapon slot is on that slot's set, and the label counts three sets only when the item set is on weapon set 3 (its weaponSet as the item set's load reads it: the number, else 2 for useSecondWeaponSet=\"true\", else 1), a group on every counted set being on both, else the sets it is on among them, else among all three; the file reader and the compile read-back take a group's weaponSet, and an item set's weapon set, by it",
       "ours": [
         {
           "file": "src/services/readBack.ts",
           "anchor": "export function groupWeaponSet("
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function weaponSetCount("
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "// PoB v0.25.0's loadWeaponSet:"
         }
       ],
       "fingerprints": [
         {
           "file": "Classes/SkillsTab.lua",
           "from": "socketGroup.set1 = node.attrib.set1 and",
-          "to": "socketGroup.set2 = node.attrib.set2 and",
-          "sha1": "5a822ed7f96f1dd03580ccea6c5f771a185bb8d8"
+          "to": "socketGroup.set3 = false",
+          "sha1": "9121f4fb08bf6a06d47b953401cc226c4e87b758"
         },
         {
           "file": "Classes/SkillsTab.lua",
-          "from": "if sourceSlot and sourceSlot.weaponSet then",
-          "to": "socketGroup.set2 = true",
-          "sha1": "493c675cf30ee68b90f25485e6eeb291290df28c"
+          "from": "local anyEnabled = false",
+          "to": "socketGroup[\"set\" .. set] = true",
+          "sha1": "e2e51d5a1a88f3c6807e8e390337f8d9b2930149"
+        },
+        {
+          "file": "Classes/SkillsTab.lua",
+          "func": "function SkillsTabClass:IsSocketGroupInAllWeaponSets(socketGroup)",
+          "sha1": "85d6666d654dc300f7f038838bdfcaa16db4d5c9"
+        },
+        {
+          "file": "Classes/SkillsTab.lua",
+          "func": "function SkillsTabClass:GetSocketGroupWeaponSetLabel(socketGroup)",
+          "sha1": "cc4fb5c606c07df07a0d6cf066ef28f83f24ec23"
+        },
+        {
+          "file": "Classes/ItemsTab.lua",
+          "func": "local function loadWeaponSet(attrib)",
+          "sha1": "d5b1b4e7b641196bd738759012388b5d8960ae6a"
+        },
+        {
+          "file": "Classes/ItemsTab.lua",
+          "func": "function ItemsTabClass:GetWeaponSetCount(modDB)",
+          "sha1": "a826a8bf17a359c59edb05e70cfb9ef347b5910f"
         }
       ]
     },

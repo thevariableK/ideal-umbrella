@@ -176,18 +176,19 @@ exportDescribe('the ignored-attribute list (D-535)', () => {
 
   it('lists what PoB writes that the readers never read, and not what they read', () => {
     expect(list.ignored).toEqual(expect.arrayContaining(['PathOfBuilding2/Notes', 'PathOfBuilding2/Build/PlayerStat@stat', 'PathOfBuilding2/Tree/Spec@classId']));
-    for (const read of ['PathOfBuilding2/Items/ItemSet@useSecondWeaponSet', 'PathOfBuilding2/Skills/SkillSet/Skill@slot', 'PathOfBuilding2/Tree/Spec@nodes', 'PathOfBuilding2/Items/Item@#text']) {
+    for (const read of ['PathOfBuilding2/Items/ItemSet@weaponSet', 'PathOfBuilding2/Skills/SkillSet/Skill@set3', 'PathOfBuilding2/Skills/SkillSet/Skill@slot', 'PathOfBuilding2/Tree/Spec@nodes', 'PathOfBuilding2/Items/Item@#text']) {
       expect(list.ignored).not.toContain(read);
     }
   });
 
   it('against another list it shows only the difference, and exits 1', () => {
     const other = path.join(TMP, 'old-ignored.json');
-    const changed = { ...list, ignored: [...list.ignored.filter((e: string) => e !== 'PathOfBuilding2/Notes'), 'PathOfBuilding2/Items@weaponSet'] };
+    // PoB v0.24.0 wrote <Items useSecondWeaponSet>, which v0.25.0 writes as weaponSet: an old pin's list held it.
+    const changed = { ...list, ignored: [...list.ignored.filter((e: string) => e !== 'PathOfBuilding2/Notes'), 'PathOfBuilding2/Items@useSecondWeaponSet'] };
     fs.writeFileSync(other, JSON.stringify(changed));
     const r = run(['ignored', '--against', other]);
     expect(r.status).toBe(1);
-    expect({ removed: r.result.removed, added: r.result.added }).toEqual({ removed: ['PathOfBuilding2/Items@weaponSet'], added: ['PathOfBuilding2/Notes'] });
+    expect({ removed: r.result.removed, added: r.result.added }).toEqual({ removed: ['PathOfBuilding2/Items@useSecondWeaponSet'], added: ['PathOfBuilding2/Notes'] });
     const same = path.join(TMP, 'same-ignored.json');
     fs.writeFileSync(same, JSON.stringify(list));
     expect(run(['ignored', '--against', same]).status).toBe(0);

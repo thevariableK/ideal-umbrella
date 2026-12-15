@@ -2304,12 +2304,12 @@ end
 -- group to the set its skill can be used on (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`):
 -- a group found unusable on the set it was calculated on is moved to the other. Calculating each group as the main
 -- skill tries every group on sets PoB's own calculation of the stage (its main group's) never would, so what those
--- moves did is our measure's, not PoB's: every group's set1/set2 is put back afterwards, and the build recalculated
+-- moves did is our measure's, not PoB's: every group's set1/set2/set3 is put back afterwards, and the build recalculated
 -- when one moved. (The stage's own calculation may move a group too, a group on a set with no weapon: that one stays.)
 local function skill_outputs(fields, only)
   local out, stacks, travel, meta = {}, {}, {}, {}
   local placed = {}
-  for _, g in ipairs(build.skillsTab.socketGroupList or {}) do placed[#placed + 1] = { g, g.set1, g.set2 } end
+  for _, g in ipairs(build.skillsTab.socketGroupList or {}) do placed[#placed + 1] = { g, g.set1, g.set2, g.set3 } end
   local data = build.data or _G.data
   local travelType = type(SkillType) == 'table' and SkillType.Travel or nil
   local own = BuildOps.get_main_output
@@ -2356,9 +2356,9 @@ local function skill_outputs(fields, only)
   BuildOps.get_main_output = own
   local moved = false
   for _, e in ipairs(placed) do
-    if e[1].set1 ~= e[2] or e[1].set2 ~= e[3] then
+    if e[1].set1 ~= e[2] or e[1].set2 ~= e[3] or e[1].set3 ~= e[4] then
       moved = true
-      e[1].set1, e[1].set2 = e[2], e[3]
+      e[1].set1, e[1].set2, e[1].set3 = e[2], e[3], e[4]
     end
   end
   if moved then

@@ -35,7 +35,7 @@ import { ITEM_SLOTS, ACTIVATABLE_SLOTS } from '../server/toolSchemas.js';
 import type { PassiveTreeData } from '../types.js';
 import { assertPoe2BuildXml } from '../utils/buildCode.js';
 import { defaultBases, ExportMissingError, type PobData } from './pobData.js';
-import { groupWeaponSet, loadoutsOf, parsePobXml, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
+import { groupWeaponSet, loadoutsOf, parsePobXml, weaponSetCount, type GroupSet, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
 
 // ---------------------------------------------------------------------------------------------------
 // The pin's game data, from the PoB data export (D-530)
@@ -364,6 +364,20 @@ export const SWITCH_AS_NEEDED = 'as needed';
 
 const PLAIN_BASE = 'plain base';
 const WEAPON_SET_OF: Record<string, 1 | 2> = { 'Weapon 1': 1, 'Weapon 2': 1, 'Weapon 1 Swap': 2, 'Weapon 2 Swap': 2 };
+/**
+ * The v0.25.0 upgrade's G-3, G-4: PoB v0.25.0's third weapon set, which the server reads but doesn't write. Its slots
+ * (`Weapon 1 Set 3`, `Weapon 2 Set 3`) are no plan slots, and each part of the file on it is named in `left`.
+ */
+const isSetThreeSlot = (slot: string): boolean => / Set 3$/.test(slot);
+const TWO_SETS = 'the server supports two weapon sets';
+/** A group's weapon set as the plan can hold it: PoB's label of a group on the third set without it, null for set 3 alone. */
+function planWeaponSet(set: GroupSet): 1 | 2 | 'both' | null {
+  if (set === 1 || set === 2 || set === 'both') return set as 1 | 2 | 'both';
+  if (set === 'All' || set === 'Sets 1, 2') return 'both';
+  if (set === 'Sets 1, 3') return 1;
+  if (set === 'Sets 2, 3') return 2;
+  return null;
+}
 /** U-10: the `source` PoB v0.24.0 gives a weapon set's default attack group (`pob:Modules/CalcSetup.lua#"source = "Default Attack","`). */
 const DEFAULT_ATTACK = 'Default Attack';
 const isPlanSlot = (slot: string): boolean => (ITEM_SLOTS as readonly string[]).includes(slot);
@@ -553,6 +567,12 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     if (node.ascendancyName !== undefined) ascendancyNodes.push(id);
     else nodes.push(id);
   }
+  // G-4: a node the file tags to PoB v0.25.0's third weapon set is left out (the plan would hold it untagged).
+  const setThree = new Set(loadout.spec.weaponSets.set3);
+  for (const id of nodes.filter((n) => setThree.has(n))) {
+    left.push({ node: id, name: nodeOf(id)?.name ?? `node ${id}`, reason: `tagged to weapon set 3; ${TWO_SETS}` });
+    nodes.splice(nodes.indexOf(id), 1);
+  }
   const allocated = new Set(nodes);
   const set1 = loadout.spec.weaponSets.set1.filter((id) => allocated.has(id));
   const set2 = loadout.spec.weaponSets.set2.filter((id) => allocated.has(id) && !set1.includes(id));
@@ -562,7 +582,10 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     .map(([node, attribute]) => ({ node, attribute: attribute.toLowerCase() }));
 
   // Items, as owned (§13).
-  const itemSet: PobItemSet = loadout.itemSet ?? { id: '', title: '', slots: new Map(), useSecondWeaponSet: false, active: new Map() };
+  const itemSet: PobItemSet = loadout.itemSet ?? { id: '', title: '', slots: new Map(), weaponSet: 1, useSecondWeaponSet: false, active: new Map() };
+  // G-3: an item set on PoB v0.25.0's third weapon set is read with weapon set 1 active (useSecondWeaponSet false).
+  if (itemSet.weaponSet === 3) left.push({ slot: 'the item set', reason: `it is on weapon set 3; ${TWO_SETS}, so the plan reads it with weapon set 1 active` });
+  const setCount = weaponSetCount(itemSet);
   const legacy: Array<Record<string, unknown>> = [];
   const doubleDefined: Array<Record<string, unknown>> = [];
   const slots: Array<Record<string, unknown>> = [];
@@ -603,7 +626,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     }
     const text = found.lines.join('\n');
     if (!isPlanSlot(slot)) {
-      left.push({ slot, text, reason: `the plan has no ${slot} slot` });
+      left.push({ slot, text, reason: isSetThreeSlot(slot) ? `a slot of weapon set 3; ${TWO_SETS}` : `the plan has no ${slot} slot` });
       continue;
     }
     if (found.item.base === null) {
@@ -693,6 +716,8 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     // U-10: PoB v0.24.0's default attack of a weapon set's hands (Spear Stab, Spear Throw, Crossbow Shot…), its group in
     // its set's main-hand slot: a granted skill of that set, kept as a plan group only when the file supports it.
     if (g.group.source === DEFAULT_ATTACK) {
+      // G-3: weapon set 3's default attack is no grant of the plan's (its weapon, in a set-3 slot, is left out).
+      if (isSetThreeSlot(g.group.slot)) continue;
       const entry = grant(g.first.name);
       entry.sets.add(WEAPON_SET_OF[g.group.slot] ?? 0);
       entry.levels.unshift(g.first.level);
@@ -756,6 +781,20 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     const keptGrant = kept.get(g);
     if (g.group.source !== '' && keptGrant === undefined) continue;
     if (g.group.source === '' && grantOf(g.first) !== undefined && keptGrant === undefined) continue;
+    // U-11: the group's weapon set. A copy of a skill an item in a weapon slot grants is on that slot's set (PoB locks
+    // the item's granted group to it); any other group is on the set its own set1/set2 name (PoB v0.24.0, groupWeaponSet),
+    // its slot no longer. G-3, G-4: a group on PoB v0.25.0's third set alone is left out, and one on it beside another
+    // set loses it, each named.
+    const slotSets = keptGrant !== undefined ? keptGrant.sets : new Set<0 | 1 | 2>();
+    const pobSet: GroupSet = slotSets.size === 1 && !slotSets.has(0) ? ([...slotSets][0] as 1 | 2) : groupWeaponSet(g.group, setCount);
+    const weaponSet = planWeaponSet(pobSet);
+    if (weaponSet === null) {
+      left.push({ fileGroup: g.file, reason: `the group is on weapon set 3 alone (PoB's "${pobSet}"); ${TWO_SETS}` });
+      continue;
+    }
+    if (weaponSet !== pobSet) {
+      left.push({ fileGroup: g.file, reason: `its weapon set 3 (PoB's "${pobSet}"): ${TWO_SETS}, so the plan puts the group on ${weaponSet === 'both' ? 'both' : `weapon set ${weaponSet}`}` });
+    }
     const planNumber = planGroups.length + 1;
     const gems: Array<Record<string, unknown>> = [];
     const notes = { quality: [] as Array<Record<string, unknown>>, corrupt: [] as Array<Record<string, unknown>>, legacy: [] as Array<Record<string, unknown>> };
@@ -800,12 +839,8 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       group.count = count;
       group.countReason = 'from the file';
     }
-    // U-11: the group's weapon set. A copy of a skill an item in a weapon slot grants is on that slot's set (PoB locks
-    // the item's granted group to it); any other group is on the set its own set1/set2 name (PoB v0.24.0, groupWeaponSet),
-    // its slot no longer. A group on both gets no weaponSet: both is the plan's default.
-    const slotSets = keptGrant !== undefined ? keptGrant.sets : new Set<0 | 1 | 2>();
-    const set = slotSets.size === 1 && !slotSets.has(0) ? [...slotSets][0] : groupWeaponSet(g.group);
-    if (set !== 'both') group.weaponSet = set;
+    // U-11: a group on both gets no weaponSet: both is the plan's default.
+    if (weaponSet !== 'both') group.weaponSet = weaponSet;
     group.owned = true;
     planGroups.push(group);
     planOf.set(g, planNumber);
