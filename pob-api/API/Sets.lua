@@ -9,9 +9,12 @@
 --     id        the source set for 'copy'; the target for 'rename' and 'select'
 --     title     the new set's title ('create'; 'copy', where it defaults to the source's title without its
 --               {...} tag plus " (Copy)"), the new title ('rename'), or the loadout's name (a loadout 'select')
---     useSecondWeaponSet  item sets only: written on the set the action targets (the new set, or `id`)
+--     useSecondWeaponSet  item sets only: written on the set the action targets (the new set, or `id`), since PoB v0.25.0
+--               as the set's `weaponSet`, 2 for true and 1 for false (`pob:Classes/ItemsTab.lua#loadWeaponSet`); the server
+--               supports two weapon sets, so nothing writes PoB's third
 --   -> {setType, activeId?, sets[], targetId?, mainSocketGroup?, loadouts?, targetName?}
---      sets[]     {id, title, active}; an item set adds `useSecondWeaponSet`; a skill set adds `mainGroup`
+--      sets[]     {id, title, active}; an item set adds `useSecondWeaponSet` (its `weaponSet` is 2) and `weaponSet`, the
+--                 number PoB holds (1, 2, or 3 for a file that uses PoB's third set); a skill set adds `mainGroup`
 --                 {index, label?, skills[], defaultAttack?, slot?}, its group at the build-wide `mainSocketGroup`, when it
 --                 has one; `defaultAttack` (with its weapon's `slot`) marks a weapon set's default attack (U-18)
 --      loadouts[] {name, active, specId?, itemSetId?, skillSetId?, configSetId?} (loadout type only)
@@ -196,7 +199,10 @@ local function listSets(setType)
     local set = tab[kind.sets][id]
     if set then
       local entry = { id = id, title = titleOf(set), active = (id == activeId) }
-      if setType == 'item' then entry.useSecondWeaponSet = set.useSecondWeaponSet == true end
+      if setType == 'item' then
+        entry.weaponSet = tonumber(set.weaponSet) or 1
+        entry.useSecondWeaponSet = entry.weaponSet == 2
+      end
       if setType == 'skill' then entry.mainGroup = mainGroupOf(set, id == activeId) end
       table.insert(sets, entry)
     end
@@ -312,7 +318,7 @@ function M.manage_sets(params)
   else -- select
     targetId = needId(params, tab, kind, 'select')
   end
-  if useSecond ~= nil then tab[kind.sets][targetId].useSecondWeaponSet = useSecond end
+  if useSecond ~= nil then tab[kind.sets][targetId].weaponSet = useSecond and 2 or 1 end
   if action == 'select' then tab[kind.select](tab, targetId) end
   rebuild()
   local result = listSets(setType)

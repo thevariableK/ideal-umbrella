@@ -236,7 +236,8 @@ export async function handleGetNearbyNodes(
 /** A parsed spec's weapon-set nodes (`<WeaponSet1 nodes>` and `<WeaponSet2 nodes>`, as PoB's `PassiveSpec:Save` writes them). */
 function specWeaponSetNodes(spec: Record<string, unknown>): string[] {
   const out: string[] = [];
-  for (const key of ["WeaponSet1", "WeaponSet2"]) {
+  // PoB v0.25.0's third weapon set too: a path never runs through a node tagged to any set.
+  for (const key of ["WeaponSet1", "WeaponSet2", "WeaponSet3"]) {
     const raw = spec[key];
     for (const el of Array.isArray(raw) ? raw : raw ? [raw] : []) {
       const nodes = el && typeof el === "object" ? (el as Record<string, unknown>).nodes : undefined;
@@ -290,8 +291,8 @@ export async function handleFindPath(
         treeVersion = treeResult.treeVersion || 'Unknown';
         jewelStarts = jewelStartsOf(treeResult);
         if (allocatedNodeIds.length > 0) {
-          const tags = activeSpecTreeState(await luaClient.exportBuildXml()).weaponSets;
-          weaponSetNodeIds = [...tags["1"], ...tags["2"]].map(String);
+          const state = activeSpecTreeState(await luaClient.exportBuildXml());
+          weaponSetNodeIds = [...state.weaponSets["1"], ...state.weaponSets["2"], ...state.weaponSet3].map(String);
         }
       }
     }

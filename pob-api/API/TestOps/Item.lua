@@ -163,15 +163,16 @@ Q.jewel_sockets = function(args)
   return out
 end
 
--- item_sets {slots?} -> [{id, title, useSecondWeaponSet, slots = {slot = selItemId}}]: the item sets in their order,
--- each with the selected item id of the given slots.
+-- item_sets {slots?} -> [{id, title, useSecondWeaponSet, weaponSet, slots = {slot = selItemId}}]: the item sets in their
+-- order, each with its weapon set (PoB v0.25.0's `weaponSet`; useSecondWeaponSet, whether it is 2) and the selected item
+-- id of the given slots.
 Q.item_sets = function(args)
   local out = {}
   for _, id in ipairs(build.itemsTab.itemSetOrderList) do
     local set = build.itemsTab.itemSets[id]
     local slots = {}
     for _, name in ipairs(args.slots or {}) do slots[name] = set[name].selItemId end
-    out[#out + 1] = { id = id, title = set.title, useSecondWeaponSet = set.useSecondWeaponSet == true, slots = slots }
+    out[#out + 1] = { id = id, title = set.title, useSecondWeaponSet = set.weaponSet == 2, weaponSet = set.weaponSet, slots = slots }
   end
   return out
 end

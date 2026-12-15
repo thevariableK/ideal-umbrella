@@ -101,10 +101,10 @@ local PG109 = {
   fingerprints = {
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Load(xml, dbFileName)',
-      sha1 = 'e57493eb60fa8d1a74bd11b27a9d2b8c5b19cbde' },
+      sha1 = '639e88a6eb3b3551aaae7e72420897d47aa13f5d' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Save(xml)',
-      sha1 = 'f1b15b5fca7a18971601250c0ad5bfab87ee25c4' },
+      sha1 = '5d2bb31e47d84e8f18ac3d397df6622bcb9d5f78' },
   },
   test = { file = 'tests/integration/pg109.test.ts',
     case = "with both wraps reverted, PoB's own save and load move the wand's rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)" },

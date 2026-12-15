@@ -68,7 +68,7 @@
 -- The pool moves (C-55a, D-426): beside the main swap, a second search for each weapon-set pool that has nodes (the
 -- allocated main-tree nodes tagged 1, or 2), measured with that weapon set active, since a tagged node's lines apply
 -- only on its own set (Condition:WeaponSet<n>, `pob:Modules/CalcSetup.lua#"for i, mod in ipairs(modList)"`[:340-355]). For the loadout's own set the pass's
--- calculator serves; for the other, the item set's useSecondWeaponSet is switched for the search alone and PoB's misc
+-- calculator serves; for the other, the item set's weapon set (`weaponSet` since PoB v0.25.0) is switched for the search alone and PoB's misc
 -- calculator is built again (Modules/Calcs.lua getMiscCalculator, which reads the flag on every calculation), the
 -- global skill cache wiped before and after. U-11: PoB v0.24.0 calculates on the main group's set, so that set is also
 -- given to every calculation as its override.weaponSet (BuildOps.with_weapon_set); the loadout's own set is the main
@@ -733,12 +733,14 @@ local function jewel_starts(spec, alloc, removed)
   return out
 end
 
--- The nodes each start reaches, by weapon-set mode (0, 1, 2), through the allocated main-tree nodes of `alloc` outside
--- `removed`: from the class start, the ascendancy's and any allocated alternate start, and `extra` (start ids).
+-- The nodes each start reaches, by weapon-set mode (0, 1, 2, and PoB v0.25.0's 3, which a user's file may tag: the
+-- server supports two weapon sets, so set 3 has no pool move but its nodes are walked by the same rule), through the
+-- allocated main-tree nodes of `alloc` outside `removed`: from the class start, the ascendancy's and any allocated
+-- alternate start, and `extra` (start ids).
 local function reach_from(spec, alloc, removed, extra)
   local nodes = spec.nodes
   local reach = {}
-  for mode = 0, 2 do
+  for mode = 0, 3 do
     local seen, queue, qi = {}, {}, 1
     local function seed(id)
       if not seen[id] then seen[id] = true; queue[#queue + 1] = id end
@@ -2269,15 +2271,16 @@ local function measure_call(params, ctx)
     return entry
   end
 
-  -- C-55a (D-426): the weapon-set pools, the allocated main-tree nodes tagged 1 or 2 (see the header).
+  -- C-55a (D-426): the weapon-set pools, the allocated main-tree nodes tagged 1 or 2 (see the header). A node a user's
+  -- file tags to PoB v0.25.0's third set is in no pool (the server supports two weapon sets) and stays protected.
   local pools = { {}, {} }
   for id, node in pairs(spec.allocNodes) do
     local m = node.allocMode or 0
-    if m ~= 0 and is_main(node) then pools[m][id] = true end
+    if pools[m] and is_main(node) then pools[m][id] = true end
   end
   local itemSet = build.itemsTab.activeItemSet
   -- U-11: the loadout's own set is the one PoB calculates on, its main group's (a main group on both sets follows the
-  -- item set's useSecondWeaponSet).
+  -- item set's weapon set).
   local active = BuildOps.main_weapon_set()
   -- D-437: the weapon sets that hold the main group: U-11, its own set (PoB v0.24.0's set1/set2), nil for both.
   local mainGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]

@@ -54,7 +54,7 @@ function parseArgs(args: SetTreeStateArgs): Request {
     const setOf = new Map<string, Set<string>>();
     for (const [key, list] of Object.entries(args.weaponSetNodes)) {
       if (!(WEAPON_SETS as readonly string[]).includes(key)) {
-        problems.push(`weapon set "${key}": the weapon set must be 1 or 2`);
+        problems.push(`weapon set "${key}": the weapon set must be 1 or 2${key === "3" ? " (the server supports two weapon sets)" : ""}`);
         continue;
       }
       if (!Array.isArray(list)) {
@@ -119,6 +119,11 @@ function idList(list: string | undefined): number[] {
 export interface SpecTreeState {
   /** Weapon set → its tagged node ids (`<WeaponSet1/2 nodes>`). */
   weaponSets: Record<"1" | "2", number[]>;
+  /**
+   * PoB v0.25.0's third weapon set (`<WeaponSet3 nodes>`), which the server doesn't support (G-4): read so a file that
+   * tags nodes to it shows them; empty otherwise.
+   */
+  weaponSet3: number[];
   /** Attribute → the node ids set to it (`<AttributeOverride strNodes dexNodes intNodes>`). */
   choices: Record<AttributeChoice, number[]>;
 }
@@ -129,8 +134,10 @@ export function activeSpecTreeState(xml: string): SpecTreeState {
   const active = Number(attr(treeTag, "activeSpec") ?? "1");
   const specs = [...xml.matchAll(/<Spec\b[^>]*?(?:\/>|>([\s\S]*?)<\/Spec>)/g)];
   const body = (specs[active - 1] ?? specs[specs.length - 1])?.[1] ?? "";
-  const state: SpecTreeState = { weaponSets: { "1": [], "2": [] }, choices: { strength: [], dexterity: [], intelligence: [] } };
+  const state: SpecTreeState = { weaponSets: { "1": [], "2": [] }, weaponSet3: [], choices: { strength: [], dexterity: [], intelligence: [] } };
   for (const m of body.matchAll(/<WeaponSet([12])\b[^>]*>/g)) state.weaponSets[m[1] as "1" | "2"] = idList(attr(m[0], "nodes"));
+  const third = /<WeaponSet3\b[^>]*>/.exec(body)?.[0];
+  if (third) state.weaponSet3 = idList(attr(third, "nodes"));
   const override = /<AttributeOverride\b[^>]*>/.exec(body)?.[0];
   if (override) {
     for (const choice of ATTRIBUTE_CHOICES) state.choices[choice] = idList(attr(override, OVERRIDE_ATTRS[choice]));
@@ -150,6 +157,10 @@ function render(req: Request, state: SpecTreeState, allocated: Set<number>, stat
   for (const set of WEAPON_SETS) {
     const ids = state.weaponSets[set];
     lines.push(`Weapon set ${set} (${plural(ids.length, "node", "nodes")}): ${listOf(ids)}`);
+  }
+  if (state.weaponSet3.length > 0) {
+    const ids = state.weaponSet3;
+    lines.push(`Weapon set 3 (${plural(ids.length, "node", "nodes")}, kept as the file has them; the server supports two weapon sets): ${listOf(ids)}`);
   }
   lines.push("", "Attribute choices of allocated nodes:");
   for (const choice of ATTRIBUTE_CHOICES) {

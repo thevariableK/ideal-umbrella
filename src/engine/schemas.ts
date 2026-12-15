@@ -1232,8 +1232,9 @@ export const SET_ACTIONS = ['list', 'create', 'copy', 'rename', 'select'] as con
 export type SetAction = (typeof SET_ACTIONS)[number];
 
 /**
- * One item, skill or config set. An item set adds `useSecondWeaponSet`; a skill set adds `mainGroup`, its
- * group at the build-wide main socket group index (label and active skills), absent when it has none.
+ * One item, skill or config set. An item set adds `useSecondWeaponSet` and (PoB v0.25.0) `weaponSet`, the number PoB
+ * holds: 1 or 2, or 3 for a file on PoB's third weapon set, which the server reads but doesn't write (G-3); a skill set
+ * adds `mainGroup`, its group at the build-wide main socket group index (label and active skills), absent when it has none.
  */
 export const setEntrySchema = z
   .object({
@@ -1245,6 +1246,7 @@ export const setEntrySchema = z
       .object({
         index: z.number().int(),
         label: optString,
+    weaponSet: z.number().int().optional(),
         skills: luaArray(z.string()),
         /** U-18: the group is a weapon set's default attack (`Default Attack`, U-10); `slot` is its weapon's. */
         defaultAttack: z.boolean().optional(),

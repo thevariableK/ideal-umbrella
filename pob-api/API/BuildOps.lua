@@ -298,7 +298,8 @@ local function tree_state_params(params, nodes)
         if why then
           bad(key, why .. ', which PoB never tags with a weapon set')
         elseif set ~= 1 and set ~= 2 then
-          bad(key, 'the weapon set must be 1 or 2, not ' .. tostring(set))
+          bad(key, 'the weapon set must be 1 or 2, not ' .. tostring(set)
+            .. (set == 3 and ' (the server supports two weapon sets)' or ''))
         else
           state.weaponSets[id] = set
         end
@@ -1208,14 +1209,14 @@ function M.set_group_weapon_set(group, set)
 end
 
 -- U-11: the weapon set the build's main group is calculated on (PoB's own pick: the main group's set, or the item set's
--- useSecondWeaponSet for a group on both).
+-- weapon set for a group on every set).
 function M.main_weapon_set()
   local skillsTab = build.skillsTab
   return skillsTab:GetSocketGroupWeaponSet(skillsTab.socketGroupList[build.mainSocketGroup])
 end
 
 -- U-11: `fn()` run with weapon set `set` (1 or 2) the one every calculation uses, whatever the main group's set: the
--- item set's useSecondWeaponSet (which a group on both sets follows) set to it, and every calculation PoB starts without
+-- item set's weapon set (`weaponSet` since PoB v0.25.0, which a group on every set follows) set to it, and every calculation PoB starts without
 -- naming a set (calcs.initEnv, which the misc calculator calls too; PoB's own weapon-set contexts and Full DPS name
 -- theirs) given it as its `override.weaponSet`, its main group on both sets for it when the group is on the other set
 -- alone: PoB calculates a main skill only on its group's own set (a main group calculated on the other set loses its
@@ -1226,16 +1227,16 @@ end
 -- whenever it processes the group, mid-calculation, so it can't be calculated on `set` at all; that calculation is
 -- left on the group's own set, as PoB's own would be.
 -- PoB fits a group to the one set its skill can be used on after a calculation
--- (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`), so every group's set1/set2, the flag and
--- initEnv are put back however `fn` ends: the measure leaves the build as it found it.
+-- (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`), so every group's set1/set2/set3, the item
+-- set's weapon set and initEnv are put back however `fn` ends: the measure leaves the build as it found it.
 function M.with_weapon_set(set, fn)
   local calcs = build.calcsTab.calcs
   local skillsTab = build.skillsTab
   local itemSet = build.itemsTab.activeItemSet
   local initEnv = calcs.initEnv
-  local priorFlag = itemSet.useSecondWeaponSet
+  local priorSet = itemSet.weaponSet
   local groups = {}
-  for _, g in ipairs(skillsTab.socketGroupList or {}) do groups[#groups + 1] = { g, g.set1, g.set2 } end
+  for _, g in ipairs(skillsTab.socketGroupList or {}) do groups[#groups + 1] = { g, g.set1, g.set2, g.set3 } end
   calcs.initEnv = function(b, mode, override, ...)
     if override == nil or override.weaponSet == nil then
       local forced = {}
@@ -1252,11 +1253,11 @@ function M.with_weapon_set(set, fn)
     end
     return initEnv(b, mode, override, ...)
   end
-  itemSet.useSecondWeaponSet = set == 2
+  itemSet.weaponSet = set
   local ok, a, b, c = pcall(fn)
   calcs.initEnv = initEnv
-  itemSet.useSecondWeaponSet = priorFlag
-  for _, e in ipairs(groups) do e[1].set1, e[1].set2 = e[2], e[3] end
+  itemSet.weaponSet = priorSet
+  for _, e in ipairs(groups) do e[1].set1, e[1].set2, e[1].set3 = e[2], e[3], e[4] end
   if not ok then error(a, 0) end
   return a, b, c
 end
@@ -1825,6 +1826,11 @@ function M.add_item_text(params)
   if slotCtrl and type(build.itemsTab.IsItemValidForSlot) == 'function'
       and not build.itemsTab:IsItemValidForSlot(item, slotCtrl.slotName) then
     return nil, string.format('%s (%s) cannot be equipped in %s', tostring(item.name), tostring(item.baseName),
+    -- The v0.25.0 upgrade's G-3: PoB v0.25.0's third weapon set's slots ("Weapon 1 Set 3", "Weapon 2 Set 3") are
+    -- refused by name; the server supports two weapon sets.
+    if tonumber(slotCtrl.weaponSet) == 3 then
+      return nil, slotName .. ' is a slot of weapon set 3: the server supports two weapon sets, 1 and 2 (the Swap slots are set 2)'
+    end
       slotCtrl.slotName)
   end
   -- D-384: a unique PoB marks no longer obtainable is added as PoB adds it; the reply says so.

@@ -138,7 +138,7 @@
 --     group socketed in one, or a plan group on set 2), the stage is also measured with set 2 active, just before its own measurement, and
 --     `outputsSet2` is that measure in `outputs`' form (U-11: set 2 made every calculation's, BuildOps.with_weapon_set,
 --     whatever the main group's set); on a stage whose own measure is set 2's (PoB v0.24.0 calculates on the main
---     group's set: set 2 alone, or both with useSecondWeaponSet), it is `outputs` itself, and a stage that doesn't use
+--     group's set: set 2 alone, or both with useSecondWeaponSet, written as PoB v0.25.0's item-set weaponSet 2), it is `outputs` itself, and a stage that doesn't use
 --     set 2 has none.
 --     A skill on a weapon set (WU-102, §24.2): a group's `weaponSet` (1 or 2) is no longer socketed in a weapon slot
 --     (U-9): PoB v0.24.0 ties a group to a weapon set by the group's own set1/set2, not its slot, and moves the supports
@@ -1557,8 +1557,9 @@ local function melee_class(item)
   return 'Unarmed'
 end
 
--- U-10: each weapon set's hands, as CalcSetup's `pob:Modules/CalcSetup.lua#defaultAttackSlots` pairs them.
-local DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' } }
+-- U-10: each weapon set's hands, as CalcSetup's `pob:Modules/CalcSetup.lua#defaultAttackSlots` pairs them; PoB v0.25.0 adds
+-- its third set's, which a plan never fills (it holds two weapon sets, G-4), so that pair finds no armed hand.
+local DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' }, { 'Weapon 1 Set 3', 'Weapon 2 Set 3' } }
 
 -- U-10: the default attacks PoB gives a weapon set's main and off hand (`Data/CharacterMeleeSkills.lua`, resolved to gems
 -- by Modules/Data.lua), each a `Default Attack` group (`pob:Modules/CalcSetup.lua#"source = "Default Attack","`); a
@@ -3145,9 +3146,9 @@ end
 
 -- D-426: the stage measured with weapon set 2 active, as output_map gives it. U-11: PoB v0.24.0 calculates on its main
 -- group's weapon set (`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`), so set 2 is made the calculation's
--- own (BuildOps.with_weapon_set: the item set's useSecondWeaponSet, which a group on both sets follows, and every
+-- own (BuildOps.with_weapon_set: the item set's weapon set, which a group on every set follows, and every
 -- calculation's override.weaponSet), whatever the main group's set: set 2's passives (`pob:Modules/CalcSetup.lua#"modDB:NewMod("Condition:WeaponSet""`[:1181]),
--- its Swap slots' items in place of set 1's (`pob:Modules/CalcSetup.lua#"if slot.weaponSet and"`[:1255]), and each group on set 1
+-- its Swap slots' items in place of set 1's (`pob:Modules/CalcSetup.lua#"if slot.weaponSet and slot.weaponSet ~= env.weaponSet then"`[:1294]), and each group on set 1
 -- alone calculated in set 1's own context (`pob:Modules/CalcSetup.lua#replaceWeaponSetActiveSkills`). The flag, the groups' sets and the
 -- last weapon-fit flags are put back however it ends, so the stage's own measurement after it sees the build as it would
 -- without it; the weapon-fit flags are cleared for it, so PoB's slot check doesn't unequip a set's off-hand against the
@@ -3187,14 +3188,14 @@ local function with_config(what, options, fn)
   end
   local itemsTab = build.itemsTab
   local itemSet = itemsTab.activeItemSet
-  local priorSet = itemSet.useSecondWeaponSet
+  local priorSet = itemSet.weaponSet
   local flags = itemsTab.lastWeaponFlagState
   local ok, res = pcall(function()
     for _, option in ipairs(names) do cs.input[option] = options[option] end
     ct:BuildModList()
     return fn(cs)
   end)
-  itemSet.useSecondWeaponSet = priorSet
+  itemSet.weaponSet = priorSet
   itemsTab.lastWeaponFlagState = flags
   for _, option in ipairs(names) do cs.input[option] = prior[option] end
   ct:BuildModList()
@@ -3479,7 +3480,7 @@ function M.compile_stage(st)
     end)
     -- D-426: on a stage that uses weapon set 2, set 2's measure, before the stage's own so the build ends as it
     -- would without it; on a stage measured with set 2 active, its own measure is set 2's. U-11: the set the stage is
-    -- measured on is PoB's, its main group's (BuildOps.main_weapon_set): set 2 with useSecondWeaponSet for a main group
+    -- measured on is PoB's, its main group's (BuildOps.main_weapon_set): set 2 with the item set on set 2 for a main group
     -- on both sets, as before, and also for a main group on set 2 alone.
     -- WU-102: with every group's breakdown on set 2 (skillOutputsSet2), keyed as skillOutputs.
     local setTwo = uses_set_two(st)

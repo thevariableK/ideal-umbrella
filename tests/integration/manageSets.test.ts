@@ -165,7 +165,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
     return value;
   }
 
-  /** Whether PoB's item set `id` has useSecondWeaponSet on. */
+  /** Whether PoB's item set `id` is on weapon set 2 (its `weaponSet`, since PoB v0.25.0; before, its useSecondWeaponSet). */
   const secondWeaponSet = async (id: number) =>
     (await query<Array<{ id: number; useSecondWeaponSet: boolean }>>('item', 'item_sets')).find((s) => s.id === id)!.useSecondWeaponSet;
 
@@ -390,7 +390,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
   // AC-K26
 
   it(
-    'AC-K26: use_second_weapon_set writes useSecondWeaponSet="true" on the new item set; with set_type skill it is an error',
+    'AC-K26: use_second_weapon_set writes weaponSet="2" on the new item set (PoB v0.25.0; before, useSecondWeaponSet="true"); with set_type skill it is an error',
     async () => {
       await freshGolden();
       const text = await sets({ set_type: 'item', action: 'create', title: 'Swap', use_second_weapon_set: true });
@@ -398,7 +398,9 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
       expect(listed.find((s) => s.title === 'Swap')).toMatchObject({ id: 2, detail: 'second weapon set: yes' });
       expect(listed.find((s) => s.id === 1)).toMatchObject({ detail: 'second weapon set: no' });
       const d = await doc();
-      expect(setById(d, 'item', 2)).toMatchObject({ title: 'Swap', useSecondWeaponSet: 'true' });
+      expect(setById(d, 'item', 2)).toMatchObject({ title: 'Swap', weaponSet: '2' });
+      expect(setById(d, 'item', 1)).toMatchObject({ weaponSet: '1' });
+      expect(setById(d, 'item', 2).useSecondWeaponSet).toBeUndefined();
       expect(await secondWeaponSet(2)).toBe(true);
       expect(await secondWeaponSet(1)).toBe(false);
 
@@ -572,8 +574,8 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
         activeSpec: d.activeSpec,
         specs: d.specs.map((s) => s.title ?? 'Default'),
         active: d.active,
-        // PoB writes an unset flag as "nil" and, once reloaded, as "false": the value is whether it is "true".
-        item: d.sets.item.map((s) => ({ id: s.id, title: s.title, secondWeaponSet: s.useSecondWeaponSet === 'true', content: content('item', s) })),
+        // PoB v0.25.0 writes the set's weapon set as its number, `weaponSet`: the value is whether it is set 2.
+        item: d.sets.item.map((s) => ({ id: s.id, title: s.title, secondWeaponSet: s.weaponSet === '2', content: content('item', s) })),
         skill: d.sets.skill.map((s) => ({ id: s.id, title: s.title, content: content('skill', s) })),
         config: d.sets.config.map((s) => ({ id: s.id, title: s.title, content: content('config', s) })),
       });

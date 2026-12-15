@@ -292,7 +292,7 @@
     {
       "id": "default-attack-class",
       "kind": "mirror",
-      "copies": "PoB's default attacks of a weapon set (U-10, PoB v0.24.0): the class it keys a hand by (a buckler's Buckler, a weapon's sub-type or type, else Unarmed) and the two sets' hand slots, which the compile's granted_by reads data.characterMeleeSkills with",
+      "copies": "PoB's default attacks of a weapon set (U-10, PoB v0.24.0): the class it keys a hand by (a buckler's Buckler, a weapon's sub-type or type, else Unarmed) and each set's hand slots (since PoB v0.25.0 three sets', the third's 'Weapon 1 Set 3' and 'Weapon 2 Set 3', which a plan never fills), which the compile's granted_by reads data.characterMeleeSkills with",
       "ours": [
         {
           "file": "pob-api/API/Compile.lua",
@@ -300,7 +300,7 @@
         },
         {
           "file": "pob-api/API/Compile.lua",
-          "anchor": "local DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' } }"
+          "anchor": "local DEFAULT_ATTACK_SLOTS = {"
         }
       ],
       "fingerprints": [
@@ -313,7 +313,7 @@
           "file": "Modules/CalcSetup.lua",
           "from": "local defaultAttackSlots = {",
           "to": "}",
-          "sha1": "fe352fb2fdb548b7c090083ff0c7f44753ebf688"
+          "sha1": "efa11a146f472738a61dd0251701d68cb5e9e42d"
         }
       ]
     },

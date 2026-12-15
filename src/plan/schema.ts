@@ -266,11 +266,19 @@ const excludeSchema = z
   })
   .strict();
 
+/** G-4 (the v0.25.0 upgrade): PoB v0.25.0's third weapon set, refused by name wherever a plan could name it. */
+const TWO_SETS = 'the server supports two weapon sets, 1 and 2 (PoB v0.25.0\'s third weapon set is refused)';
+const TWO_SETS_NODES = `weaponSetNodes holds set1 and set2 only: ${TWO_SETS}`;
+/** An item slot outside the plan's slots: PoB v0.25.0's `Weapon 1 Set 3` and `Weapon 2 Set 3` named as the third set. */
+const slotErrorMap: z.ZodErrorMap = (_issue, ctx) =>
+  typeof ctx.data === 'string' && / Set 3$/.test(ctx.data) ? { message: `${ctx.data} is a slot of weapon set 3: ${TWO_SETS}; the Swap slots are weapon set 2` } : { message: ctx.defaultError };
+
 const treeSchema = z
   .object({
     nodes: z.array(nodeId),
     ascendancyNodes: z.array(nodeId),
-    weaponSetNodes: z.object({ set1: z.array(nodeId), set2: z.array(nodeId) }).strict(),
+    // The v0.25.0 upgrade's G-4: the plan holds two weapon sets; PoB v0.25.0's third (`set3`) is refused by name.
+    weaponSetNodes: z.object({ set1: z.array(nodeId), set2: z.array(nodeId) }).strict({ message: TWO_SETS_NODES }),
     attributeChoices: z.array(
       z.object({ node: nodeId, attribute: z.enum(['strength', 'dexterity', 'intelligence']) }).strict(),
     ),
@@ -365,9 +373,9 @@ export const PINNED_SLOTS: Readonly<Record<string, string>> = { 'Weapon 1 Swap':
 /** One filled slot: its item's text, or (D-464, schema 9) on a Swap weapon slot `sameAs`, the set-1 slot it shares. */
 const slotEntrySchema = z
   .object({
-    slot: z.enum(ITEM_SLOTS),
+    slot: z.enum(ITEM_SLOTS, { errorMap: slotErrorMap }),
     text: text('text').optional(),
-    sameAs: z.enum(ITEM_SLOTS).optional(),
+    sameAs: z.enum(ITEM_SLOTS, { errorMap: slotErrorMap }).optional(),
     // D-517 (schema 11): the character's own item, as the file reader took it, and a stand-in for one on a base the pin lacks.
     owned: z.literal(true).optional(),
     standIn: z.literal(true).optional(),
@@ -481,7 +489,9 @@ const skillsSchema = z
             .optional(),
           // D-426 (§24.2), U-11: the weapon set the group is on, 1, 2 or "both"; absent, both sets (PoB's default).
           weaponSet: z
-            .union([z.literal(1), z.literal(2), z.literal('both')], { errorMap: () => ({ message: 'weaponSet is 1, 2 or "both"' }) })
+            .union([z.literal(1), z.literal(2), z.literal('both')], {
+              errorMap: (_issue, ctx) => ({ message: ctx.data === 3 || ctx.data === '3' ? `weaponSet is 1, 2 or "both", not 3: ${TWO_SETS}` : 'weaponSet is 1, 2 or "both"' }),
+            })
             .optional(),
           // D-517 (schema 11): the character's own group, as the file reader took it.
           owned: z.literal(true).optional(),

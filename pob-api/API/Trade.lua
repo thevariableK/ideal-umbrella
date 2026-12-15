@@ -259,6 +259,12 @@ local function checkSlot(slotName)
   if not slot then
     return nil, nil, 'unknown slot ' .. slotName .. '; supported: ' .. SUPPORTED_SLOTS_TEXT
   end
+  -- PoB v0.25.0's generator also takes its third weapon set's slots (`pob:Classes/TradeQuery.lua#"local baseSlots ="`);
+  -- the server supports two weapon sets (the v0.25.0 upgrade's G-3), so they are refused by name.
+  if tonumber(slot.weaponSet) == 3 then
+    return nil, nil, 'slot ' .. slotName .. ' is a slot of weapon set 3: the server supports two weapon sets; supported: '
+      .. SUPPORTED_SLOTS_TEXT
+  end
   local item = slot.selItemId and build.itemsTab.items[slot.selItemId] or nil
   local unsupported = slotName:match('^Charm') or slotName:match('^Arm %d') or slotName:match('^Leg %d')
     or (slotName:match('^Weapon %d') and isJewelSlot(slotName))

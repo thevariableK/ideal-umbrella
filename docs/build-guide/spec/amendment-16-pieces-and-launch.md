@@ -648,7 +648,7 @@ text, never PoB's misnumbered `<ModRange>` copy (PG-109), but an item with no `{
 the load side does (§7). The parser gains what it reads none of (`readBack.ts`:27–79): the `<Build>`'s class,
 ascendancy, level and `mainSocketGroup`; the active sets; `<Import>`; each `<Spec>`'s `treeVersion` and weapon-set node
 tags; a group's `source`, `slot`, `mainActiveSkill` and `groupCount`; a gem's `count` and `corruptLevel`; each item's
-`<ModRange>`; `useSecondWeaponSet`, true only for `"true"`, as PoB reads it (`pob:Classes/ItemsTab.lua#itemSet.useSecondWeaponSet`[:1295];
+`<ModRange>`; `useSecondWeaponSet`, true only for `"true"`, as PoB reads it (since PoB v0.25.0 the set's `weaponSet` number, an older file's `useSecondWeaponSet="true"` read as 2, `pob:Classes/ItemsTab.lua#loadWeaponSet`[:85];
 CullTheConquerer's file writes `"nil"`). It holds no engine lock. Node names come from the tree service, as read-back's
 do (`src/handlers/planHandlers.ts`:298–328); base names from the pin's `Data/Bases/*.lua` as text [C §2], matched as PoB
 matches them (`pob:Classes/Item.lua#"if not self.base and"`[:1069-1106]): exact, then for a normal or magic item the longest base name its name holds
