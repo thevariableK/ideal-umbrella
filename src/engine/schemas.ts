@@ -410,7 +410,7 @@ export const unobtainableUniqueSchema = z.object({ name: z.string(), slot: z.str
 
 /**
  * `get_rule_breaks` (D-383, D-384): what the game won't allow in the loaded build, which PoB itself allows:
- * each allocated node whose unlock constraint is unmet (vendor `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildPathFromNode>"if node.unlockConstraint"`[:1248-1251]), by id; each
+ * each allocated node whose unlock constraint is unmet (vendor `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1435-1438]), by id; each
  * gem PoB marks legacy in the active skill set, by group; each equipped unique PoB marks no longer obtainable,
  * by slot.
  */

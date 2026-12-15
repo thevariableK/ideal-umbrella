@@ -109,7 +109,7 @@ local function copyTitle(set)
   return base .. ' (Copy)'
 end
 
--- PoB's CopySkillSet copies each gem shallowly (vendor `pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1745-1762]), so a gem's
+-- PoB's CopySkillSet copies each gem shallowly (vendor `pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1745-1756]), so a gem's
 -- per-instance choice tables (its stat set per granted effect, PoB2's skill part, and the minion ones)
 -- would stay shared with the source set's gem. Each is copied, so a choice in one set never changes the
 -- other.

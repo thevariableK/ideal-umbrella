@@ -72,7 +72,7 @@ cited as "pin §"). `vendor/` is `vendor/PathOfBuilding-PoE2/src` at v0.23.1.
 **Pin facts relied on** (pin §B2–§D, re-probed for this slice):
 - **Tree.** Titan has 17 nodes with `ascendancyName == "Titan"`, 8 of them notables. The tree has 19
   jewel-socket nodes (`type == "Socket"` or `containJewelSocket`; `pob:Classes/ItemsTab.lua#"for _, node in pairs("`[:333-345]).
-- **Line joins.** A failed item line is re-parsed joined with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange("`[:946-959]). A
+- **Line joins.** A failed item line is re-parsed joined with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange(line, 1, catalystScalar"`[:1238-1251]). A
   failed passive line is joined with one or more following lines, and the absorbed lines get an empty
   mod list (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:492-510]). Clean joins at the pin include:
   - Waveshaper's "…Mana Regeneration Rate also" + "apply to Energy Shield Recharge Rate";
@@ -439,7 +439,7 @@ applies or drops), ranged as PoB ranges them; a node's `sd` lines.
   templates, 27 mod names stay flagged, down from 132 ([`../worklog.md`](../worklog.md) lines 142-143).
 
 **Joins (pin §B3).** Each line is first parsed alone with `modLib.parseMod`. Only a failed line is
-re-parsed by its source's join rule: an item line with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange("`[:946-959]), a passive
+re-parsed by its source's join rule: an item line with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange(line, 1, catalystScalar"`[:1238-1251]), a passive
 line with one or more following lines (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:492-510]). A clean join is one entry naming all
 its lines; a line absorbed by a join is never reported alone, so never as `parsed to nothing`. If the
 join fails, the single line's status and remainder stand, never the joined remainder.
@@ -591,7 +591,7 @@ targets: the new set, or `id`).
   `engineKindFor` (`toolRouter.ts:138-147`), so a listing neither bumps `revision` nor marks the build
   unsaved. Every other action is `mutate`, the tool's `TOOL_META` kind.
 - **Skill-set copies don't share choices.** PoB's `CopySkillSet` copies each gem shallowly
-  (`pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1745-1762]), so a copied set's gems shared their stat-set choice tables
+  (`pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1745-1756]), so a copied set's gems shared their stat-set choice tables
   with the original: a `skill_part` change on the copy changed the original too, and the export kept it.
   `copy` of a skill set now gives each gem its own copies of those tables (`statSet`, `statSetCalcs` and
   the two minion stat-set lookups), so a choice in one set never changes the other. This is WU-35's review
@@ -653,7 +653,7 @@ rejects non-jewels.
 - **Tags and choices kept (D-308).** Nodes allocated before the call keep their weapon-set tags and
   attribute choices; PoB's own allocation would reset a path's attribute nodes to its default
   (`pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:1025]). An add whose path runs through allocated weapon-set nodes, which PoB's
-  allocation would untag (`pob:Classes/PassiveSpec.lua#"if self.allocMode =="`[:900-909]), fails the whole call, naming the node and that
+  allocation would untag (`pob:Classes/PassiveSpec.lua#"elseif pathRootMode ~= 0 and pathRoot.alloc then"`[:989-998]), fails the whole call, naming the node and that
   branch. A dry run on a throwaway spec decides this first, so the build is left unchanged. Tags change
   only through `set_tree_state` (C-40).
 - Removal is unchanged, and an empty delta changes nothing (AC-E28).

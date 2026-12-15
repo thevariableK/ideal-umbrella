@@ -573,7 +573,7 @@ end
 -- `pob:Modules/ModParser.lua#"["can allocate passives"`[:2787-2788]; its `jewelData.alternateClassStart`, `pob:Classes/Item.lua#"for _, className in ipairs("`[:2676-2678], the selected variant's
 -- line only), on a jewel socket, names the class start PoB maps that class to (`tree.classStartNodeNameMap`, the six
 -- start nodes' class names, `pob:Classes/PassiveTree.lua#"if node.classesStart then"`[:226-234]). PoB paths through that start while the jewel sits in any
--- allocated socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1879-1886]); our rule is stricter: the start opens (`granted`)
+-- allocated socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1510-1519], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1879-1886]); our rule is stricter: the start opens (`granted`)
 -- only when `connected` reaches the socket without it (R-63). Sorted by socket.
 local function jewel_starts(tree, jewels, connected)
   local out = {}

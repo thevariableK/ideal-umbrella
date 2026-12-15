@@ -198,7 +198,7 @@ engineDescribe('WU-127: node power\'s pace judge, attribute guard and Split Pers
       async () => {
         const all = [...A_CLASS_PATH, ...A_DEAD_ENDS, ...A_WARRIOR_TREE];
         const a = await fixture(A_SOCKET, all);
-        // PoB allocates the Warrior-side tree through the start the jewel opens (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412]).
+        // PoB allocates the Warrior-side tree through the start the jewel opens (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1510-1519]).
         for (const id of all) expect({ id, allocated: a.alloc.includes(id) }).toEqual({ id, allocated: true });
         expect(a.shape.jewelStarts).toEqual([{ socket: A_SOCKET, start: WARRIOR_START }]);
         expect(counts(a.shape.startCounts)).toEqual({ class: 1, [`jewel:${WARRIOR_START}`]: 1 });

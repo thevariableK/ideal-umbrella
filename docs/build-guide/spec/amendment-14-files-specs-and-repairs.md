@@ -687,7 +687,7 @@ The user's notes 10 and 12.
   design leaves out gets an `unmodelled` trade line naming it and its estimate: D1-build marks it out unmeasured in `pieces.md`
   with its estimate, and D1-tree writes the line (Crystalline Phylactery went out untold).
 - **Rares by their affixes**: D1-build titles each rare by its key affixes ("+2 spell levels, Spirit, chaos
-  resistance"); PoB shows "<title>, <base>" (`pob:Classes/Item.lua#"if self.baseName and"`[:1040-1041]). User-facing text (the design field, trades,
+  resistance"); PoB shows "<title>, <base>" (`pob:Classes/Item.lua#"if self.baseName and self.title then"`[:1382-1383]). User-facing text (the design field, trades,
   gate answers, the guide, the notes) names a rare by its base and key affixes. The checker fails a revision-14 plan's
   rare whose title has a comma-separated part matching none of its explicit lines (a generated name).
 

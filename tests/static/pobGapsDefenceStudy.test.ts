@@ -304,7 +304,7 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(tailwind).not.toMatch(/[Dd]eflect/);
     const hits = cited(96, 'Modules/CalcDefence.lua', 'output.NumberOfMitigatedDamagingHits').body;
     expect(hits).toContain('output["NumberOfMitigatedDamagingHits"] = (output["ConfiguredDamageChance"] ~= 100 or DamageIn["TrackRecoupable"]');
-    expect(hits).toContain('and numberOfHitsToDie(DamageIn) or output["NumberOfDamagingHits"]');
+    expect(hits).toContain('and numberOfHitsToDie(output, actor, DamageIn) or output["NumberOfDamagingHits"]');
   });
 
   it("PG-97 and PG-98: the enemy's ailments come from the raw hit with no deflection; bleeding's chance stays 0", () => {

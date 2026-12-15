@@ -84,7 +84,7 @@ local function without_mod_ranges(node)
 end
 
 -- PG-109 (D-511, amendment 16 §7): a saved item's ranged rolls move when it holds a rune. PoB's save writes each
--- line's roll twice: as the `{range:<r>}` tag on the item text's line (`pob:Classes/Item.lua#"local line = displayValueScalar"`[:1461-1463]) and as a
+-- line's roll twice: as the `{range:<r>}` tag on the item text's line (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:1941-1943]) and as a
 -- <ModRange>, numbered across the enchant, rune, implicit and explicit lines (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1371-1395]). Its
 -- load walks the lines without the rune lines (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1260]) and sets each <ModRange> roll over the text's, so on an item
 -- with rune lines each roll lands that many lines further down. Both sides are wrapped:

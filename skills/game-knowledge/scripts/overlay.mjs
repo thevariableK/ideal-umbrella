@@ -18,7 +18,7 @@
 // and holds a number. Each line's `statOrder` is the pin's number for a rune line of the same text (numbers and case
 // aside), or else a fresh number above the pin's largest, fixed by the text (so the same text in two sidecars merges, as
 // PoB merges a stat, and unrelated lines never do, `pob:Classes/Item.lua#"local orderKey = mod.type"`[:2151-2172]). PoB reads `levelReq` and
-// the first statOrder of every rune of a slot type (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2271-2272]), so no entry
+// the first statOrder of every rune of a slot type (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2272-2273]), so no entry
 // goes without them.
 //
 // **A unique** the pin doesn't define, on a base it does: `{name, base, level, implicits, explicits}`, the lines as
@@ -164,7 +164,7 @@ function joinedLines(lines) {
 /**
  * PoB's `limitId` for a limit group poe2db names ("Limited to: 1 Aldur's Legacy"): the ids `Data/ModRunes.lua` gives
  * the groups the pin knows (checked against the pinned corpus by tests/static/leagueOverlay.test.ts), else the name's
- * words run together. Socketables of one group count against one limit (`pob:Modules/CalcSetup.lua#"local augmentLimits = { }"`[:1739-1758]).
+ * words run together. Socketables of one group count against one limit (`pob:Modules/CalcSetup.lua#"local augmentLimits = { }"`[:1740-1759]).
  */
 const LIMIT_IDS = { "Aldur's Legacy": 'AldursLegacyLimit1', 'Ancient Augment': 'AncientAugment' };
 export const limitIdOf = (group) => LIMIT_IDS[group] ?? group.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');

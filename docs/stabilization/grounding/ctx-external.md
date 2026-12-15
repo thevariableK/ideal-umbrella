@@ -240,10 +240,15 @@ Exchange-overview response schema as documented:
 
 - `src/services/poeNinjaClient.ts:110,148`: `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=<encodeURIComponent(league)>&type=Currency`. UA `ideal-umbrella/0.1` (`:151`), which has **no contact**. 5-minute in-memory TTL (`:112`). No conditional requests (`If-None-Match`).
 - `:102-104`: the comment claims the "base unit is the Exalted Orb". `:177-186`: `rateMap.set('Exalted Orb', 1.0)`. It keys by **display name**, not trade id. It never reads `core.primary`. `tests/unit/poeNinjaClient.test.ts:5-16` mocks `core: {rates: {chaos: 0.781}}` with no `primary`, and `exalted` = 1.
-- PoB2 v0.23.1 `pob:Classes/TradeQuery.lua#"function TradeQueryClass:PullPoENinjaCurrencyConversion("`[:114-175]:
+- PoB2 v0.24.0 no longer calls poe.ninja. `pob:Classes/TradeQuery.lua#TradeQueryClass:PullCXData`[:124-254] reads the trade
+  site's static data and GGG's currency exchange (`pob:Classes/TradeQuery.lua#"local url = "https://web.poecdn.com/api/currency-exchange""`[:147],
+  with the realm and the previous hour appended), at most once an hour per realm
+  (`pob:Classes/TradeQuery.lua#"-- Limit Currency Conversion request to 1 per hour"`[:130]), and prices each currency in
+  divines from the market's lowest ratios (`pob:Classes/TradeQuery.lua#"-- Normalize entries to price each currency in chaos or divines."`[:196]).
+- PoB2 v0.23.1's `PullPoENinjaCurrencyConversion` (its PoB citations retired with that pin):
   - same endpoint and query (`?type=Currency&league=<urlEncode(league)>`);
-  - self-limited to **1 request/hour** (`pob:Classes/TradeQuery.lua#"-- Limit PoE Ninja Currency"`[:116-119]);
-  - stores `lines[].id → primaryValue` as divines. Comments: "these use the same ids as the trade site" (`pob:Classes/TradeQuery.lua#"-- these use the same"`[:158-160]), "poe.ninja uses divs as the primary currency" (`pob:Classes/TradeQuery.lua#"-- poe.ninja uses divs"`[:162]). It hard-codes that assumption and ignores `core.primary`.
+  - self-limited to **1 request/hour**;
+  - stored `lines[].id → primaryValue` as divines. Comments: "these use the same ids as the trade site", "poe.ninja uses divs as the primary currency". It hard-coded that assumption and ignored `core.primary`.
 - Both pass the **trade league name** (e.g. `Runes of Aldur`) as `league`. The docs say to pass an id from `/poe2/api/economy/leagues`. Whether those ids equal trade league names is **unverified** (that endpoint was not called).
 
 ---
@@ -273,7 +278,7 @@ Exchange-overview response schema as documented:
   2. Move `Standard` and `Hardcore` to the end.
   3. Default selection index 1.
   - On this capture that selects **`Forbidden Rites`**, not `Runes of Aldur`. HC variants are not filtered. They are only skipped here because the API lists each SC league before its HC league [V order].
-  - PoB's PoE1 path (`api/leagues?type=main&compact=1`, `pob:Classes/TradeQuery.lua#TradeQueryClass:PullLeagueList`[:77-107]) drops ids containing `"SSF"`.
+  - PoB's PoE1 path (`api/leagues?type=main&compact=1`, `pob:Classes/TradeQuery.lua#TradeQueryClass:PullLeagueList`[:77-106]) drops ids containing `"SSF"`.
 - **Patterns visible in the capture** [V; not a documented contract]:
   - HC challenge/event leagues are `"HC " + name`; the permanent ones are `Standard` / `Hardcore`.
   - Nothing distinguishes challenge from event.

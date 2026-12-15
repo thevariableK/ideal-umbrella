@@ -1205,7 +1205,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** where the card's skills want different notables or weapons, give each a set: the plan's
   `skills.groups[].weaponSet` and `tree.weaponSetNodes`; the card names its weapon-set use (D-426).
 - **PoB:** modelled: set passives apply on their set only, a group follows its set's slot
-  (`pob:Modules/CalcSetup.lua#"modDB:NewMod("Condition:WeaponSet""`[:1162], `pob:Modules/CalcSetup.lua#group.slotEnabled`[:1729]), and the compile measures set 2 on a stage that uses it; supports count
+  (`pob:Modules/CalcSetup.lua#"modDB:NewMod("Condition:WeaponSet""`[:1162], `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`[:1398-1405]), and the compile measures set 2 on a stage that uses it; supports count
   across both sets (PG-71).
 - **Examples:** Spud's Warbringer: Hammer of the Gods on set 1's Hoghunt with crit notables, the warcries on set 2's
   wand and shield with warcry notables [spud] §9. Witchhunter: one crossbow in both sets [mob-witchhunter].

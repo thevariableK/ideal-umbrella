@@ -571,7 +571,7 @@ end
 
 -- D-383: the nodes `node`'s unlock constraint names that aren't allocated, each {id, name, ascendancy}, or nil
 -- when it has no constraint or every node it names is. PoB unlocks such a node only while all of them are
--- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildPathFromNode>"if node.unlockConstraint"`[:1248-1251]; PassiveTreeView:checkUnlockConstraints). `isAllocated(id)` says whether
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1435-1438]; PassiveTreeView:checkUnlockConstraints). `isAllocated(id)` says whether
 -- a node counts as allocated: the spec's own allocation, or a plan stage's listed nodes.
 function M.unmet_unlock(nodes, node, isAllocated)
   local constraint = node and node.unlockConstraint

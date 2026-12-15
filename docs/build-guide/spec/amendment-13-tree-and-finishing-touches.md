@@ -169,7 +169,7 @@ a stray file in the repository root; a stale session server sent three trade sea
 
 - **PoB models Split Personality's start.** The jewel parses to `AlternateClassStart` (
   `pob:Modules/ModParser.lua#"["can allocate passives"`[:2787-2788], `pob:Classes/Item.lua#"for _, className in ipairs("`[:2676-2678]), and PoB paths through that start while the jewel sits in an allocated
-  socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1879-1886], `pob:Classes/PassiveSpec.lua#"for _, node in pairs(alternateClassStartNodes"`[:2103-2105]). Only our checks refuse it (§4).
+  socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1510-1519], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1879-1886], `pob:Classes/PassiveSpec.lua#"for _, node in pairs(alternateClassStartNodes"`[:2103-2105]). Only our checks refuse it (§4).
 - **The needs rule exists:** a node that feeds only another damage group is a need (`D1-build.md`:316–317); §8
   makes the list complete enough for a rebuild-first search.
 - **The rebuild exists** (`NodePower.lua`:84–89) and so do the guards (:50–56, :115–125); §8 adds a repair and
@@ -213,7 +213,7 @@ ascendancy's alternate starts (:344–366), so a tree grown from the jewel's sta
 - **The compiler** (`check_tree`, `tree_starts`): when the stage socketed Split Personality in a socket connected
   **without** the jewel's own start, the start its variant names joins the seeds and the stage's `starts`, with
   `grantedBy` the socket and `grantedByName` "Split Personality". This is stricter than PoB, which also accepts a socket
-  reachable only through the start it opens (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412] reads any allocated socket); the game's
+  reachable only through the start it opens (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1510-1519] reads any allocated socket); the game's
   behaviour is unverified, so the stricter rule stands (proceed-on, R-63).
 - **V1's `tree-shape`** counts the jewel's start like any open start: it holds at most one tree (D-360's limit gains
   one start, not one tree).

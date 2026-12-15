@@ -866,7 +866,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     'AC-K50 (mapped but unread, literal): Combat Frenzy\'s cooldown, Snipe\'s attack-speed cost and Pounce\'s wolf limit are flagged; PoB names each only where it maps it',
     async () => {
       const cases = [
-        // CombatFrenzyCooldown appears only in its own stat map, `pob:Data/Skills/act_dex.lua#"mod("CombatFrenzyCooldown""`[:813]. `pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar.."UptimeRatio"] ="`[:3452]'s
+        // CombatFrenzyCooldown appears only in its own stat map, `pob:Data/Skills/act_dex.lua#"mod("CombatFrenzyCooldown""`[:813]. `pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar .. "UptimeRatio"] ="`[:3357]'s
         // globalOutput[skillNameVar.."Cooldown"] is an output field, built only for Fist Of War, Ancestral
         // Empowerment and Ancestral Call (`pob:Modules/CalcOffence.lua#"calcAncestralBoost("Fist Of War", ancestrallyBoostedMoreDamageMulti,"`[:3697-3717]), so a skill name doesn't fill that template's `*`.
         { gem: 'Combat Frenzy', stat: 'skill_combat_frenzy_x_ms_cooldown', mod: 'CombatFrenzyCooldown' },

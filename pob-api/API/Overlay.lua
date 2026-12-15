@@ -4,7 +4,7 @@
 -- them before our pin knows them. PoB's own files in vendor/ stay unmodified.
 --
 -- The server lists the sidecars in Node (headless PoB can't list a folder: NewFileSearch is a stub,
--- `pob:HeadlessWrapper.lua#NewFileSearch`[:83]) and passes their absolute paths in POB2_OVERLAY_SIDECARS, a JSON list. bootstrap.lua's step 5e
+-- `pob:_SimpleGraphic.def.lua#NewFileSearch`[:362]) and passes their absolute paths in POB2_OVERLAY_SIDECARS, a JSON list. bootstrap.lua's step 5e
 -- (after the patches, 5d) calls M.apply_env() in a pcall, and reads only those files, each in its own pcall:
 --   * a socketable goes into data.itemMods.Runes[<name>][<slot key>], which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1391],
 --     `pob:Classes/Item.lua#"for runeName, runeMods in pairs(data.itemMods.Runes)"`[:1525-1559], `pob:Classes/Item.lua#ItemClass:UpdateRunes`[:2140-2212]), in PoB 0.24's
@@ -61,7 +61,7 @@ local function readFile(p)
   return text
 end
 
--- The items tab's rune list (`pob:Classes/ItemsTab.lua#"local runeModLines"`[:42], filled at :2248-2282), or nil with why.
+-- The items tab's rune list (`pob:Classes/ItemsTab.lua#"local runeModLines"`[:42], filled at `pob:Classes/ItemsTab.lua#"runeModLines = { { name = "None""`[:2248-2283]), or nil with why.
 local function runeList()
   local classes = _G.common and common.classes
   local itemsTab = classes and rawget(classes, 'ItemsTab')

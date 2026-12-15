@@ -451,7 +451,7 @@ local function itemLineStatus(modLine, text, reader)
 end
 
 -- An item's lines of the selected variant, shown at their range. A mod line holding "\n" is PoB's clean
--- join of a failed line with the next one (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange("`[:946-959]), checked as one entry. `flag` (optional)
+-- join of a failed line with the next one (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange(line, 1, catalystScalar"`[:1238-1251]), checked as one entry. `flag` (optional)
 -- receives the lines' flags.
 function M.checkItem(item, source, reader, add, flag)
   for _, key in ipairs(ITEM_LINE_LISTS) do

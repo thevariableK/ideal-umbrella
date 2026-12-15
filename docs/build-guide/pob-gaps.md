@@ -56,7 +56,7 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     Reviving Minion".
   - **Seen in:** Supporting Fire Tactician, Varashta.
 - **PG-4, Mirage Archer never produces mirages.** half, confirmed earlier.
-  - **Where:** `skill_can_own_mirage_archers` appears only at `pob:Data/SkillStatMap.lua#skill_can_own_mirage_archers`[:276], and no gem has it.
+  - **Where:** `skill_can_own_mirage_archers` appears only at `pob:Data/SkillStatMap.lua#"["skill_can_own_mirage_archers"]"`[:278], and no gem has it.
   - **Effect:** PoB shows one player Snipe at the support's 30% less damage, instead of about 6 mirages.
   - **Seen in:** Mirage Sniper; the Run n Gun Witchhunter and the Grenades Gemling (the Mobalytics review).
   - **Workaround:** Count = mirages up at once.
@@ -174,7 +174,7 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Workaround:** Count (about 2.5 for a command limited by its cooldown).
 - **PG-12, crossbow reload triggers.** gap, confirmed.
   - **Where:**
-    - Double Vision's "When you reload, triggers Gemini Surge…" is unparsed (`pob:Data/ModCache.lua#"c["When you reload, triggers Gemini Surge to alternately gain"`[:6901]).
+    - Double Vision's "When you reload, triggers Gemini Surge…" is unparsed (`pob:Data/ModCache.lua#"c["When you reload, triggers Gemini Surge to alternately"]"`[:9793]).
     - Double Barrel III's `crossbow_reload_on_heavy_stun` is unmapped.
   - **Seen in:** Crossbow Titan; the Run n Gun Witchhunter's reload items (Ratha's Assault, Arjun's Medal).
   - **Workaround:** hand calc: surge hit × bolts per second.
@@ -250,7 +250,7 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Workaround:** config "Is the enemy Heavy Stunned?".
 - **PG-33, chill-shatter** (Polcirkeln, Loreweave). gap, confirmed (`pob:Data/ModCache.lua#"c["Enemies Chilled by your Hits can be Shattered as though Frozen""`[:7270]). Seen in the Shaman Bear
   (the Mobalytics review).
-- **PG-34, Spirit of the Wolf** (Rite of Passage). gap, confirmed (`pob:Data/ModCache.lua#"c["Possessed by Spirit Of The Wolf"`[:6449]).
+- **PG-34, Spirit of the Wolf** (Rite of Passage). gap, confirmed (`pob:Data/ModCache.lua#"c["Possessed by Spirit Of The Wolf for 20 seconds"`[:8968]).
 - **PG-35, The Taming's multiple ground surfaces.** gap, confirmed (`pob:Data/ModCache.lua#"c["Wind Skills which can be boosted by Elemental Ground Surfaces can be boosted by multiple Elemental Ground Surfaces""`[:9801], `pob:Data/ModCache.lua#"c["Wind Skills which can be boosted by Elemental Ground Surfaces count as being boosted by Ignited,"`[:9809]).
   - **Workaround:** config, ticking all three ground boxes.
 - **PG-36, Way of the Stonefist's glove transform.** gap, confirmed (`pob:Data/ModCache.lua#"c["Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and""`[:7880]).
@@ -258,7 +258,7 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
 - **PG-37, other unparsed lines:**
   - Thaumaturgical Dynamism (`pob:Data/ModCache.lua#"c["Grants Thaumaturgical"`[:8165]);
   - Magnum Opus's charm effect per empty slot (`pob:Data/ModCache.lua#"c["Charms applied to you have 100%"`[:6935]);
-  - Eventide's crystal life per cold resistance (`pob:Data/ModCache.lua#"c["Ice Crystals have"`[:5949]);
+  - Eventide's crystal life per cold resistance (`pob:Data/ModCache.lua#"c["Ice Crystals have 3% reduced"`[:8261]);
   - Puppet Master stacks (`pob:Data/ModCache.lua#"c["15% Surpassing Chance"`[:2196], empty parse).
 
   All gaps, confirmed.
@@ -307,7 +307,8 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Workaround:** count the reviving minion types by hand and say so in the plan's reason for the figure.
 - **PG-55, a "Runic Ward:" line isn't read, so the item's text doesn't read back the same.** bug, confirmed in code
   and on the probe (the M-19 fix batch, 2026-10-18; D-399).
-  - **Where:** the item reader takes a "Ward:" line but not "Runic Ward:" (`pob:Classes/Item.lua#"or specName == "Ward" then"`[:608]). On a Runeforged
+  - **Where:** PoB 0.23's item reader took a "Ward:" line but not "Runic Ward:"; PoB 0.24 reads both
+    (`pob:Classes/Item.lua#"or specName == "Runic Ward" then"`[:849]), so the entry is to re-check on the pin (the v0.24.0 upgrade). On a Runeforged
     rare whose "Runic Ward:" line sits before a socketed rune, PoB's own save re-parses the item
     (`pob:Classes/ItemsTab.lua#ItemsTabClass:Save>"item:BuildAndParseRaw("`[:1369] through `BuildAndParseRaw`, `pob:Classes/Item.lua#ItemClass:BuildAndParseRaw`[:2134]) into text that reads back
     with one more socket and one more rune.
@@ -865,7 +866,7 @@ its check didn't hold at M-29 (D-512). On v0.24.0 it still doesn't: the fixture 
     called, reads 1.8 again, and so does the earlier code started from another path. The figure follows how the
     engine's memory is laid out, not the change: most likely an iteration order in PoB (a `pairs` loop whose order
     depends on allocation), as a base's variant lines in a saved item's text reorder between processes, written by a
-    `pairs` loop (`pob:Classes/Item.lua#"for _, baseLine in pairs("`[:1511]; the same verifier's two titan-rake plans).
+    `pairs` loop (`pob:Classes/Item.lua#"if baseLine.variantList or baseLine.versionList"`[:2035]; the same verifier's two titan-rake plans).
   - **Effect:** a compile's record can differ between two bridge versions in a figure the change doesn't touch, so a
     before-and-after comparison can blame the wrong change. Any bridge edit can move it, and no test pins this figure.
     The other 21 fixture plans gave equal records.

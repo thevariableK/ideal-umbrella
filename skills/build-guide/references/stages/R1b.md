@@ -366,7 +366,7 @@ starts a fix round or a retry. If the last compile failed, or the damage check d
    reserved). **An earned ailment condition** (the enemy ignited, shocked, frozen, electrocuted, bleeding or
    poisoned; D-456) cites PoB's per-hit chance or buildup against the skeleton's enemy: Grep the record's `outputs`
    where PoB computes it for the main skill, `<Ailment>ChancePerHit` for ignite, bleed and poison
-   (`pob:Modules/CalcOffence.lua#"local chanceOnHit, chanceOnCrit"`[:5113-5225]) and `<Ailment>BuildupAvg` for freeze and electrocute (`pob:Modules/CalcOffence.lua#"for _, ailment in ipairs({"Freeze""`[:5569-5587]); else
+   (`pob:Modules/CalcOffence.lua#"local chanceOnHit, chanceOnCrit"`[:5113-5226]) and `<Ailment>BuildupAvg` for freeze and electrocute (`pob:Modules/CalcOffence.lua#"for _, ailment in ipairs({"Freeze""`[:5569-5587]); else
    `mcp__ideal-umbrella__lua_get_stats`; a `judgment` from the gem text only where neither shows it. Give the expected hits to
    apply it, 100 ÷ that figure in percent, and the enemy it is against. **The 5-hit rule:** more than 5 on the
    Pinnacle boss is a `risk`, which the design's wall rule takes up (D-457). A skeleton measures only its scenario's

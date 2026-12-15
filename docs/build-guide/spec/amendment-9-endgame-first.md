@@ -834,8 +834,9 @@ read-only survey of the server the same day.
   >   Herald's) turns each kill into a hit sized by the monster's life, so a pack chain-explodes once the first
   >   monsters die: one of the strongest and most fun additions to map clear (the user, 2026-10-23). PoB sizes it per
   >   corpse, and its Full DPS counts it once a second ([spud] §9).
-- **A skill on a weapon set (the user, 2026-10-23: "Add the field in M-22", with HG-12 granted for it).** PoB ties a
-  skill group to a weapon set only through the slot it is socketed in (`pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]), and a
+- **A skill on a weapon set (the user, 2026-10-23: "Add the field in M-22", with HG-12 granted for it).** PoB tied a
+  skill group to a weapon set only through the slot it is socketed in (PoB 0.23; since PoB 0.24 a group names its own
+  sets, `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`[:1398-1405]), and a
   plan's group names no slot, so every gem skill was active on both sets and a build like the reference one (Hammer
   of the Gods on set 1, the warcries on set 2, `../studies/2026-10-23-spud-warcryer-comparison.md` §9) couldn't be
   expressed. D-426's "measure every set a card's skills use" needs it. Amendment 10's review found it (NB1). The plan

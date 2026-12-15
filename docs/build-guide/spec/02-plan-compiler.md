@@ -105,7 +105,7 @@ Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6
     `enemyIsBoss`'s `apply` sets the placeholders of the enemy's level, damage per type, resistances,
     penetration, armour, evasion, speed and crit (`pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:1982-2015]), so they are
     known only after a calculation. Save skips an `<Input>` equal to `GetDefaultState`, which returns the
-    *active* config set's placeholder when it has one, not the saved set's (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:980-983], `pob:Classes/ConfigTab.lua#"for k, v in pairs(configSet.input"`[:741-742]). So a non-active stage can lose an explicit option in the file, which the compiler puts back
+    *active* config set's placeholder when it has one, not the saved set's (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:980-983], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1009-1010]). So a non-active stage can lose an explicit option in the file, which the compiler puts back
     (D-248, §3.6 step 9).
   - **A new build has default sets.** Tree spec 1 and item, skill and config set 1 exist from the start,
     titled `Default` when untitled (e.g. `pob:Classes/ItemsTab.lua#"self.itemSetOrderList = { 1"`[:1211-1212], `pob:Classes/ConfigTab.lua#"if xml.empty then"`[:924-925]), so a compile that
@@ -158,7 +158,7 @@ Evidence is in recon §1–§5 and the pin grounding (pin §B, §C). Repo at `e6
       `socketGroupList` index once a calculation has run, and a stage with an off-hand calculates before its
       skills are built (D-382).
     - **Unlock constraints.** A node with an `unlockConstraint` is allocatable only while every node it names
-      is allocated (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildPathFromNode>"if node.unlockConstraint"`[:1248-1251]); 197 of the pin's 200 constraints name the Oracle's
+      is allocated (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1435-1438]); 197 of the pin's 200 constraints name the Oracle's
       The Unseen Path (5571). PoB applies a locked node anyway (D-383).
 - **Data and dependencies.** `data/` doesn't exist. zod 3 is a runtime dependency; `zod-to-json-schema`
   is dev-only.
@@ -763,7 +763,7 @@ nothing is done. Creating a run folder and validating a plan are `guide_run`'s m
    with the plan again; any difference → `isError` (D-310).
 9. **Export:** `export_build_xml`.
    - **Config the save dropped** (D-248). PoB's `ConfigTab:Save` compares each input with the *active* set's
-     placeholder or default (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:980-983], `pob:Classes/ConfigTab.lua#"for k, v in pairs(configSet.input"`[:741-742]), so a non-active stage can lose an explicit
+     placeholder or default (`pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:980-983], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1009-1010]), so a non-active stage can lose an explicit
      option. The compiler puts every listed option the save left out back into its stage's `<ConfigSet>`
      in the XML. Then it checks that every listed option is in the file with its value
      (`src/plan/savedConfig.ts`).

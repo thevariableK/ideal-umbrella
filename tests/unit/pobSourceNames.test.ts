@@ -42,7 +42,7 @@ describe('D-336: skillNameTemplates', () => {
       'if skillModList:Sum("BASE", activeSkill.skillCfg, "Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."MaxStages") > 0 then end',
       // A NewMod built from the name adds a mod; it isn't a read (`pob:Modules/CalcActiveSkill.lua#"skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage""`[:896]).
       'skillModList:NewMod("Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."Stage", "BASE", 1, "Base")',
-      // A read whose name isn't built from the skill's name (`pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar.."UptimeRatio"] ="`[:3452]'s output field is no read at all).
+      // A read whose name isn't built from the skill's name (`pob:Modules/CalcOffence.lua#calcAncestralBoost>"globalOutput[skillNameVar .. "UptimeRatio"] ="`[:3357]'s output field is no read at all).
       'local x = modDB:Sum("BASE", nil, damageType.."Chance")',
       'globalOutput[skillNameVar.."Cooldown"] = 1',
     ].join('\n');

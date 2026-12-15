@@ -32,7 +32,7 @@ Detail and citations are in [grounding/ctx-lua.md](../grounding/ctx-lua.md) and
 - **PoB dev mode.** Dev mode is always on, because the manifest has no branch or platform. Its autosave
   then fires on every load (`pob:Modules/Build.lua#buildMode:Shutdown`[:1113-1127]):
   - it targets `/Builds/~~temp~~.xml`, which is never creatable headless;
-  - **any failed load after a successful one wedges the engine** (`pob:Modules/Build.lua#"for elem, saver in pairs("`[:2443], ctx-lua X3);
+  - **any failed load after a successful one wedges the engine** (`pob:Modules/Build.lua#"for elem, saver in pairsSortByKey("`[:2757], ctx-lua X3);
   - `main.disableDevAutoSave = true` prevents both.
 
   `load_build_xml` never checks whether the load succeeded (`Handlers.lua:86-96`). PoB2 on Windows

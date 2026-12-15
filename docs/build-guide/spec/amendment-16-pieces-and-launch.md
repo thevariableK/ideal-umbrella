@@ -413,7 +413,7 @@ of each roll, the `<ModRange>` elements, on every item. A wrap on `ItemsTabClass
 calls PoB's method and drops them from the node it built, so every composed write carries none: the compile's files,
 `lua_save_build`, `export_build`, the session's snapshots and the tree-state reads, all through
 `BuildOps.export_build_xml` (`pob-api/API/BuildOps.lua`:441–458) [D §3]. The item's text carries each roll already: PoB
-prefixes `{range:<r>}`, rounded to three places, to every line showing a `(min-max)` (`pob:Classes/Item.lua#"local line = displayValueScalar"`[:1461-1463]),
+prefixes `{range:<r>}`, rounded to three places (six since PoB 0.24), to every line showing a `(min-max)` (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:1941-1943]),
 and an unpatched load reads it when no `<ModRange>` overrides it (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1251-1267]). So desktop PoB,
 unpatched, reads our files right on their first open, to that rounding.
 
@@ -483,7 +483,7 @@ writes a kept copy's gem at quality 0 and names a file's other value in `read.js
 
 **PG-115, recorded, not patched** (found reading the code for the user's facts): PoB applies skill level and quality
 modifiers (`GemProperty`) to an active skill only when it has a gem (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2310-2315]);
-a granted skill has one only when a gem exists for it (`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = data.gemForSkill"`[:1533], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1305-1309]). So
+a granted skill has one only when a gem exists for it (`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = nil"`[:1958], `pob:Classes/SkillsTab.lua#"local gemId = data.gemForSkill[grantedEffect]"`[:1323-1326], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1305-1309]). So
 an item-only granted skill (a wand's, a staff's or a unique's skill with no gem) misses "+# to Level of all Spell
 Skills" and its kind, which the game applies. WU-154's engine test checks it on a fixture wand; `pob-gaps.md` records
 PG-115 only if it holds, with the workaround "count the level by hand", and the upgrade script's report names it. A
@@ -1062,7 +1062,7 @@ knows, before our pin upgrade, from a digest fetched on the user's side.
   loses them [C §2] (Appendix A.11). A socketable entry: name; `type` (`Rune`, `SoulCore`, …, from the poe2db tag);
   level as PoB's `rank = {n}`; socket-bound; and per slot the PoB slot keys and lines, each with a `statOrder` (an
   in-pin line's number when the stripped text matches, else a fresh one above the pin's largest, so unrelated lines
-  never merge, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local order = mod.statOrder[i"`[:1648-1649]). PoB reads `"Socketed" .. type .. "Effect"` on every item of the slot type
+  never merge, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local orderKey = mod.type"`[:2151]). PoB reads `"Socketed" .. type .. "Effect"` on every item of the slot type
   (`pob:Classes/Item.lua#"for runeName, runeMods"`[:1525-1528]), `rank[1]` and `statOrder[1]` (`pob:Classes/Item.lua#"local runeData = data.itemMods.Runes[runeName"`[:1723-1726], `pob:Classes/ItemsTab.lua#"t_insert(runeModLines"`[:2272]), so an entry without them breaks
   every such item (PoB's own, `pob:Data/ModRunes.lua#"["Farrul's Rune of Grace""`[:5444-5464]). A unique entry: name, base, level requirement, implicit
   count and lines, explicit lines with PoB's `(a-b)` ranges. Slot labels map to PoB's keys through a committed table,
@@ -1070,12 +1070,12 @@ knows, before our pin upgrade, from a digest fetched on the user's side.
   `Data/ModRunes.lua`) and checked against it by a test; an entry whose label the table lacks, a unique on a base the
   pin lacks, a gem, an ascendancy and a passive aren't written, and the script lists them.
 - **The server** lists the sidecars in Node, since headless PoB can't list a folder (`NewFileSearch` is a stub,
-  `pob:HeadlessWrapper.lua#NewFileSearch`[:83], and the runtime ships no `lfs`): every one in `data/league/` and the league folder, a
+  `pob:_SimpleGraphic.def.lua#NewFileSearch`[:362], and the runtime ships no `lfs`): every one in `data/league/` and the league folder, a
   committed one replacing a user-side one of the same league ("a committed digest wins"). It passes their absolute paths
   in a named child variable set from its deps (the Lua client gets no `stateDir` today, `src/pobLuaBridge.ts`:258–264).
   Bootstrap step 5e (after the patches, §5), in a `pcall`, reads only those files: a socketable into
-  `data.itemMods.Runes[<name>][<slot key>]`, which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1391], `pob:Classes/Item.lua#"local getModRunesForTypes"`[:1615-1672]), and into the
-  items tab's rune list, a file-local PoB builds once (`pob:Classes/ItemsTab.lua#"local runeModLines ="`[:1948-1963]), reached through
+  `data.itemMods.Runes[<name>][<slot key>]`, which PoB reads live (`pob:Classes/Item.lua#"if rune ~= "None" and"`[:1391], `pob:Classes/Item.lua#ItemClass:UpdateRunes>"local rune = data.itemMods.Runes[name]"`[:2184-2199]), and into the
+  items tab's rune list, a file-local PoB builds once (`pob:Classes/ItemsTab.lua#"runeModLines = { { name = "None""`[:2248-2283]), reached through
   `debug.getupvalue` on `GetValidRunesForItem`; failing that, logged, the trade rune list lacks them; a unique as raw
   text into `data.uniques[<type>]` and `main.uniqueDB.list`, built as PoB builds its own (`pob:Modules/Main.lua#"self.uniqueDB = { list"`[:151-192]) [C
   §3]. **Before a load or a compile** the server compares the sidecar set (names and modification times) with the one it
@@ -1675,7 +1675,7 @@ knowledge reads only committed digests (§19).
 
 **At approval** (revision 2, the coordinator, no agent): the user's answers folded (§30); E's facts checked against the
 pin before they were written (the item-quality wrap's base types, `Data/Bases/staff.lua`; PG-115's two gem-data sites,
-`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = data.gemForSkill"`[:1533], `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2310-2315], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1305-1309]; D-359's check,
+`pob:Modules/CalcSetup.lua#"activeGemInstance.gemId = nil"`[:1958], `pob:Classes/SkillsTab.lua#"local gemId = data.gemForSkill[grantedEffect]"`[:1323-1326], `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2310-2315], `pob:Classes/SkillsTab.lua#"if gemInstance.gemId"`[:1305-1309]; D-359's check,
 `src/plan/checks/v1.ts`:762).
 
 # Appendix A. Formats

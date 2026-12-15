@@ -467,7 +467,7 @@ Amends V1's table, `src/plan/checks/v1.ts`, `Compile.lua`'s `stage_gems`, `src/e
   8's default, which the user saw, named only the four levers above; penetration shows on the resisting figure (§9).
 - **Ailment uptime from PoB's figures** (D8, R1b's checklist item 2 and D1-build step 7): an earned ailment condition's
   uptime cites PoB's per-hit chance or buildup against the rung's enemy, read from the record's `outputs` where PoB
-  computes it for the main skill (`<Ailment>ChancePerHit`, `pob:Modules/CalcOffence.lua#"local chanceOnHit, chanceOnCrit"`[:5113-5225]), else from `lua_get_stats`;
+  computes it for the main skill (`<Ailment>ChancePerHit`, `pob:Modules/CalcOffence.lua#"local chanceOnHit, chanceOnCrit"`[:5113-5226]), else from `lua_get_stats`;
   a `judgment` from the gem text only where neither shows it (proceed-on). The stage states the expected hits to
   apply it; more than 5 on the Pinnacle boss is a risk and starts the wall rule (§12).
 - **A boss guard** (P2; bosses are a floor), on each boss-rotation entry of `measures.bossGroups`, triggered entries

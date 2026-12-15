@@ -145,7 +145,7 @@
 --   gets no toughness repair. A shortfall left reads the attribute guard's reason with ", after repair".
 -- - A figure within TARGET_TOLERANCE (0.5) of its target meets it; the figures in a reason have at most 2 decimals.
 -- D-463: a socketed Split Personality opens the start its variant names (PoB's alternateClassStart,
--- `pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412]) only while its socket is reached without that start: start_counts counts the
+-- `pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1510-1519]) only while its socket is reached without that start: start_counts counts the
 -- trees leaving it, and unreached seeds it, under that rule, so a move that frees the class-side path to the socket
 -- loses the start; a tree PoB's own looser rule connects is checked against it.
 --
@@ -713,7 +713,7 @@ end
 
 -- D-463: the starts the socketed jewels of `alloc` (an id set over `spec`'s nodes) outside `removed` name: Split
 -- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2676-2678]), the class start PoB paths through
--- (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412]). A start that is the class's own adds nothing, so it is left out. Each entry is
+-- (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1510-1519]). A start that is the class's own adds nothing, so it is left out. Each entry is
 -- {socket, start}.
 local function jewel_starts(spec, alloc, removed)
   local out = {}
