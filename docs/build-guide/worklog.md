@@ -8480,4 +8480,7 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   the golden causes (Flammability and the leech rewrite, no PoB bug) for the landing, the measures (4.4 h and 2.17M
   tokens of agents' time against 6 h to 12 h and 2M to 4M predicted; 540 items against 600 to 1,200; the files by tag;
   each cause's first finder), the questions and the rows the landing must fold. Its status: open, ready to merge.
-- **Next:** D-540's question (a newer release than v0.25.0?), then WU-183's landing with the user's HG-12, HG-40 and HG-8.
+- **D-540** (2026-12-15): v0.26.0 was tagged 2026-12-14; the user's words: "Port v0.26.0 first (Recommended)". The branch's
+  gate passed (15:46, "gate-compare: pass: 52 failure(s), each in the baseline"); the record's status is not merged
+  (shake-down) and the branch is tagged `shakedown/v0.25.0`.
+- **Next:** WU-182, v0.26.0 off `upgrade/v0.25.0`, with its own predictions and isolated repository; then WU-183's landing.
