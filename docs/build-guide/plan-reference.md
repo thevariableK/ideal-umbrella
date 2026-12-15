@@ -1448,7 +1448,7 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1982", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",
@@ -1563,7 +1563,7 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1982", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",

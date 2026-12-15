@@ -24,6 +24,7 @@ import {
 } from '../../src/plan/referenceData';
 import { validatePlan } from '../../src/plan/schema';
 import { exportIt, exportSection } from '../helpers/export';
+import { pobAnchor } from '../helpers/pobAnchor';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const DATA = path.join(REPO, 'data');
@@ -459,7 +460,9 @@ describe('AC-P17 (WU-39, D-214, D-232): validatePlan checks progress keys and da
     }
     // A judgment-sourced fact gets the fact's patch; a member keeps its fact's tag.
     expect(tagOf('campaign/progress.json', 'start.region')).toMatchObject({ kind: 'judgment', patch: '0.5.4', confidence: 'H' });
-    expect(tagOf('enemies/map-monsters.json', 'life.by-level[79]')).toEqual({ kind: 'pob-data', ref: 'Data/Misc.lua:7', patch: '0.5.4', confidence: 'H' });
+    // The life table's line in the pinned Misc.lua, by its anchor (D-532).
+    const lifeLine = pobAnchor('Data/Misc.lua', 'data.monsterLifeTable').line;
+    expect(tagOf('enemies/map-monsters.json', 'life.by-level[79]')).toEqual({ kind: 'pob-data', ref: `Data/Misc.lua:${lifeLine}`, patch: '0.5.4', confidence: 'H' });
     for (const [name, f] of ref.files) {
       for (const [id, x] of Object.entries(f.facts)) {
         expect({ name, id, tag: tagOf(name, id) }).toMatchObject({ name, id, tag: { patch: x.patch, confidence: x.confidence } });

@@ -13,6 +13,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { exportIt, exportSection } from '../helpers/export';
+import { pobAnchor } from '../helpers/pobAnchor';
 import ts from 'typescript';
 import { describe, expect, it } from '@jest/globals';
 import { loadReferenceData, type FactValue } from '../../src/plan/referenceData';
@@ -119,9 +120,10 @@ function groundingUrls(): Map<number, Set<string>> {
 describe('AC-P14 (WU-39): the E1 monster tables are the pin\'s, and pob-data refs name pinned files', () => {
   const monsters = ref.files.get('enemies/map-monsters.json')!;
 
+  // Each table's line in the pinned Misc.lua, found by its anchor (D-532): an upgrade that moves it moves the expected ref.
   const tables: Array<[string, number, string]> = [
-    ['life.by-level', 7, 'monsterLifeTable'],
-    ['damage.by-level', 9, 'monsterDamageTable'],
+    ['life.by-level', pobAnchor('Data/Misc.lua', 'data.monsterLifeTable').line, 'monsterLifeTable'],
+    ['damage.by-level', pobAnchor('Data/Misc.lua', 'data.monsterDamageTable').line, 'monsterDamageTable'],
   ];
   it.each(tables)('AC-P14: %s cites Data/Misc.lua:%i, the line of data.%s', (id, line, name) => {
     const fact = monsters.facts[id];

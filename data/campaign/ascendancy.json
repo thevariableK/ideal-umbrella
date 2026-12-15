@@ -20,13 +20,13 @@
     {
       "id": "pob-area-trial-of-the-sekhemas",
       "kind": "pob-data",
-      "ref": "Data/WorldAreas.lua:1991-2002",
+      "ref": "Data/WorldAreas.lua:2027-2038",
       "patch": "0.5.4"
     },
     {
       "id": "pob-area-trial-of-chaos",
       "kind": "pob-data",
-      "ref": "Data/WorldAreas.lua:2524-2541",
+      "ref": "Data/WorldAreas.lua:2560-2577",
       "patch": "0.5.4"
     },
     {
