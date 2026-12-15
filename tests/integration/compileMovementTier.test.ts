@@ -12,6 +12,8 @@
  *   and the saved config sets are the same lines: the boss measure puts `enemyIsBoss` back. WU-120 (amendment 12 §22):
  *   every field but `measures.arbiter`, which now reads the Pinnacle pass; the new passes put their options back too.
  *   D-511 (amendment 16 §7): nor the saved file's size, smaller now that it leaves out PoB's `<ModRange>` copies.
+ *   PoB v0.25.0's placeholders moved three lines (U-11): `monsterPower` 20 is new, `enemyCriticalWeaknessStacks` 20 → 10
+ *   and `multiplierWitheredStackCountSelf` 15 → 10 (`Modules/ConfigOptions.lua`'s defaultPlaceholderState).
  * - **The boots.** A schema-7 plan of the same Warrior / Titan, its boots written from the pinned data (Rough Greaves with
  *   one movement-speed line, Data/ModItem.lua's tiers 20% to 35%; the unique Birth of Fury, Stone Greaves at 20%,
  *   Data/Uniques/boots.lua; Leap Slam, PoB's Travel type, Data/Skills/act_str.lua): campaign stages at

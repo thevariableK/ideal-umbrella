@@ -1544,6 +1544,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **PoB:** modelled: the enemy's increased damage taken sums apart and multiplies the hit
   (`pob:Modules/CalcOffence.lua#"local takenInc = enemyDB:Sum("INC", cfg"`[:4446-4447], `pob:Modules/CalcOffence.lua#"local effMult = (1 +"`[:4532]); shock is 20% at base (`pob:Data/Misc.lua#data.gameConstants.BaseShockMagnitude`[:77]), Wither up to 10 stacks
   (`pob:Modules/CalcPerform.lua#"if modDB:Max(nil, "WitherEffectStack""`[:781-784]), each a config stand-in for earned state.
+  Wither is increased damage over time taken (since PoB v0.25.0; it was chaos damage taken), so it raises damage over
+  time and ailments, never a hit.
 - **Examples:** The Eraser: Wither from Withering Presence [eraser]. On finished builds a reliable shock was one of two
   enemy-side levers still worth buying [sizing].
 - **Cautions:** each source counts at its uptime only. On a build that inverts resistance: this pool still pays where
