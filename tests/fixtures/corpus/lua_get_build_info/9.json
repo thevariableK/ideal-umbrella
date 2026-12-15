@@ -9,5 +9,5 @@
     "text": "=== Build Info ===\n\nBuild: pg106-switched (pg106-switched.xml)\nName: pg106-switched\nLevel: 90\nClass: Witch\nAscendancy: None\nTree Version: 0_5"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Read tree-0_4.xml (Default) into compile/2026-12-01-1/plan.json: stage f, level 20, 1 item (1 owned), 1 group.\nLeft out:\n- node 5101 (Minion Revive Speed and Energy Shield Recharge): the pin's tree 0_5 has no node 5101\nQuestions:\n- main_group: plan group 1, the file's group 1; PoB's choice, possibly its guess (1 Essence Drain)",
+    "text": "Read tree-0_4.xml (Default) into compile/2026-12-01-1/plan.json: stage f, level 20, 1 item (1 owned), 1 group.\nLeft out:\n- node 5101 (Minion Revive Speed and Energy Shield Recharge): the pin's tree 1_0 has no node 5101\nQuestions:\n- main_group: plan group 1, the file's group 1; PoB's choice, possibly its guess (1 Essence Drain)",
     "files": {
       "plan.json": {
         "schemaVersion": 11,
@@ -19,9 +19,9 @@
           "skill": "Essence Drain"
         },
         "versions": {
-          "pobTag": "v0.24.0",
-          "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
-          "treeVersion": "0_5",
+          "pobTag": "v0.25.0",
+          "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+          "treeVersion": "1_0",
           "enginePatch": "0.5.4",
           "externalPatch": "0.5.5"
         },
@@ -137,7 +137,7 @@
           {
             "node": 5101,
             "name": "Minion Revive Speed and Energy Shield Recharge",
-            "reason": "the pin's tree 0_5 has no node 5101"
+            "reason": "the pin's tree 1_0 has no node 5101"
           }
         ],
         "dropped": [],
@@ -177,5 +177,5 @@
     }
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

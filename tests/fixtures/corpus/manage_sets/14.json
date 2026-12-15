@@ -10,8 +10,8 @@
   },
   "reply": {
     "isError": true,
-    "text": "Error: Failed to manage sets: no loadout named \"Nowhere {9}\"; the loadouts are: \"Default\""
+    "text": "Error: Failed to manage sets: no loadout named \"Nowhere {9}\"; the loadouts are: \"[0_5] Default\""
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

@@ -11,5 +11,5 @@
     "text": "Error: Failed to encode build code: Build name contains path traversal"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

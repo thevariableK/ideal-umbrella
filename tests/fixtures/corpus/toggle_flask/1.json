@@ -12,5 +12,5 @@
     "text": "✅ Charm 1 activated.\n\nUpdated stats:\n  Life: 2977  |  Armour: 10008  |  Evasion: 0\n  Fire: 75%  Cold: 75%  Lightning: 75%  Chaos: 57%\n  PDR: 51%\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

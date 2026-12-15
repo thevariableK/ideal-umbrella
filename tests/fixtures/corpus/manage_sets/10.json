@@ -13,5 +13,5 @@
     "text": "Error: Failed to manage sets: title \"Early {1, 2}\": a title may end with one {...} tag of comma-separated loadout ids of letters and digits (the tag holds only [A-Za-z0-9,]: no spaces, no empty id, as in {1} or {1,2}), the tag PoB links sets to loadouts by; \"{1, 2}\" breaks it"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

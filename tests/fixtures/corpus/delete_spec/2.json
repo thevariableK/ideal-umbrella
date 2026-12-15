@@ -11,5 +11,5 @@
     "text": "Error: Failed to delete spec: spec not found at index 99"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

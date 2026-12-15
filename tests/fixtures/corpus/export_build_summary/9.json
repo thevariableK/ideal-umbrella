@@ -9,5 +9,5 @@
     "text": "# pg106-switched\n\n**Class:** Witch  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,187 |\n| DPS | 5 |\n| Total EHP | 909.119 |\n| Fire/Cold/Light Resist | -50% / -26% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Spark:** Spark\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

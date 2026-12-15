@@ -65,61 +65,61 @@
                   {
                     "id": "explicit.stat_3398787959",
                     "value": {
-                      "weight": 20.419252527773
+                      "weight": 20.410590182849
                     }
                   },
                   {
                     "id": "explicit.stat_328541901",
                     "value": {
-                      "weight": 36.987954370639
+                      "weight": 37.014667676823
                     }
                   },
                   {
                     "id": "explicit.stat_3491815140",
                     "value": {
-                      "weight": 108.1176332103
+                      "weight": 108.18828158783
                     }
                   },
                   {
                     "id": "enchant.stat_2974417149",
                     "value": {
-                      "weight": 10.271159279808
+                      "weight": 10.277753128377
                     }
                   },
                   {
                     "id": "explicit.stat_3015669065",
                     "value": {
-                      "weight": 9.4287904949147
+                      "weight": 9.4344112348647
                     }
                   },
                   {
                     "id": "explicit.stat_2505884597",
                     "value": {
-                      "weight": 9.4274934721251
+                      "weight": 9.4234940994684
                     }
                   },
                   {
                     "id": "explicit.stat_3278136794",
                     "value": {
-                      "weight": 9.4274934721251
+                      "weight": 9.4234940994684
                     }
                   },
                   {
                     "id": "explicit.stat_2891184298",
                     "value": {
-                      "weight": 10
+                      "weight": 10.006357390842
                     }
                   },
                   {
                     "id": "enchant.stat_591105508",
                     "value": {
-                      "weight": 324.34888906156
+                      "weight": 324.53108750886
                     }
                   },
                   {
                     "id": "explicit.stat_1850249186",
                     "value": {
-                      "weight": 37.840411286501
+                      "weight": 37.859498742885
                     }
                   },
                   {
@@ -131,43 +131,43 @@
                   {
                     "id": "enchant.stat_2891184298",
                     "value": {
-                      "weight": 10
+                      "weight": 10.005401392219
                     }
                   },
                   {
                     "id": "explicit.stat_737908626",
                     "value": {
-                      "weight": 0.7408090709557
+                      "weight": 0.74114074005019
                     }
                   },
                   {
                     "id": "explicit.stat_274716455",
                     "value": {
-                      "weight": 0.74085962164873
+                      "weight": 0.74118242401619
                     }
                   },
                   {
                     "id": "enchant.stat_737908626",
                     "value": {
-                      "weight": 0.7408090709557
+                      "weight": 0.74112910152101
                     }
                   },
                   {
                     "id": "explicit.stat_2968503605",
                     "value": {
-                      "weight": 0.00057192389927028
+                      "weight": 0.0048139251638214
                     }
                   },
                   {
                     "id": "explicit.stat_1381474422",
                     "value": {
-                      "weight": 0.00057192389927143
+                      "weight": 0.0048139251638173
                     }
                   },
                   {
                     "id": "enchant.stat_2968503605",
                     "value": {
-                      "weight": 0.00057192389926968
+                      "weight": 0.0048139251638167
                     }
                   }
                 ]
@@ -200,5 +200,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

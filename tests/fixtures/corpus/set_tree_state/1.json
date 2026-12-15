@@ -15,5 +15,5 @@
     "text": "=== Tree State (active passive tree spec) ===\n\n✅ weapon-set tags replaced.\n\nWeapon set 1 (1 node): 3109\nWeapon set 2 (0 nodes): none\n\nAttribute choices of allocated nodes:\n  Strength (6): 2847, 28370, 48635, 49657, 52125, 63526\n  Dexterity (9): 2864, 8493, 21274, 28175, 39298, 51561, 55802, 58814, 64471\n  Intelligence (3): 21755, 54099, 54282\n\nAttributes: Str 119, Dex 91, Int 64"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

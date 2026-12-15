@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/clear-group-granted/plan.json: 1 stage (measure-only) in <s>.\nStage cg \"A spear and a shield, a clear group after them (L80) {cg}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 1\n  - gem-below-tier: Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher\n  - attributes: Strength 20 is below the 65 required by Seismic Cry\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Strength requirement of Seismic Cry\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\"\nSaved in auto-level mode at level 80, with loadout \"A spear and a shield, a clear group after them (L80) {cg}\" active; the engine now holds this build.\nWrote corpus/clear-group-granted/compiled-build.xml in the guides root.\nWrote corpus/clear-group-granted/compile-record.json in the guides root.",
+    "text": "Compiled corpus/clear-group-granted/plan.json: 1 stage (measure-only) in <s>.\nStage cg \"A spear and a shield, a clear group after them (L80) {cg}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 1\n  - gem-below-tier: Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher\n  - attributes: Strength 20 is below the 65 required by Seismic Cry\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Strength requirement of Seismic Cry\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"A spear and a shield, a clear group after them (L80) {cg}\" active; the engine now holds this build.\nWrote corpus/clear-group-granted/compiled-build.xml in the guides root.\nWrote corpus/clear-group-granted/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 6,
@@ -21,13 +21,14 @@
         "cg"
       ],
       "engine": {
-        "pobTag": "v0.24.0",
-        "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
-        "treeVersion": "0_5"
+        "pobTag": "v0.25.0",
+        "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+        "treeVersion": "1_0"
       },
       "versionNotes": [
-        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.24.0\"",
-        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"473b801a0c64ab8d735f92077334e49134c4c8c5\""
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"",
+        "versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\""
       ],
       "loadoutWarnings": [],
       "saveWarnings": [],
@@ -35,9 +36,9 @@
         "location": "run",
         "path": "corpus/clear-group-granted/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 16926
+        "bytes": 17460
       },
-      "importCode": "eNrtXEtv4zgSPie_QvBedoF04kccO4EzA8fOC0i6PVa6e-Y0YKSyzQ1FqknKiWex_33Bh2TJkWzKmQUGi710JKq-KrKqyCoW6R78_BYRbwlcYEYvG63jZsMDGrAQ0_ll4-vTzad-4-efDgcTJBdfZlcJJupL-6fDg4F-8ZAIgIYjgoT4jCK4bDxhiWjDCxaIo0ACf4AlkGEi2SML4bIheQINL1jTf0ecY8YbHlGEl41-s-FFCFOfBS8gbzlL4stGq-FJxOcgv6U9bf7eanhLDK-G7dP0-rrx0-HBwWBC0Aq4L5H0hETysjFcAkdzGKMIzaHhLRFJQI2022r3ev1et3GyFXeVcCFrg_0YIMzom8dnp1WUEw7XsxkEEi9hxLEcLRAN1qIqJZTQnh63tpI_JkTimGDgGaRdRX_3jnu_U0X7xCQi44mfG-_5Wb_V659uRzC5RlRRfsdycUUAwlr8Fep-TrGE2rAJw4LRvUZTAFUaIiEE07kT7RQE8CWSeKNDlbxZ9IxpTV09IopGTKxt0dlKOgEeAJUFRHMHwIeA0bAAabeOe2cOcsrRlQIf8AzcKWuNxQLq9ma_cVz7rnS1Ge_Xoe-I16CspVgLqNObKZo7mtlnCXGklLllccuU_JEnPKtccMfwto4X7S3s8oTV7O6pdGA3hiVTq8Xu0T5x_JxIcCBUi9v13SQnvdM57ndb582z016rMihMFiuBA0Qe0RuOkugOyyf0AuuetZrn3ep5M19Iium8CtxrV2JvMIc9YCNGwn1gC8RE9RD7_eolDtM7RMNhECQcBat1wD-tXBbHiL9QEMI1cEDojvBjzHHOxZo7KL9SbmXsg7HrgwtUraFOGvVjCC4U9T0NdqdPirB0DNUCFGQKAVN54TMBZ8zew57CHKiVuHKLNg8AweIWYTpFLpNbBdp13D_vbNWtIs7rdivXEt1u4V9E1FCTAparqdU97m1D1dTUNQU-X_kLDCSsR532bIRil2kIwUUe7aTworhaTpOH1lSJittuVDX7pKJ73WEskcjHvd52BRtqN90uUQgbW6FqdwQCUAsx4eyfavNH6sH8GAipj9hT2hhmRMGY8gxM584IVwFDHrFknVVV7wy0-Qy1k_XSLMRs4KcQJkEhP6rMpLI9-RVhwcvGONpnO2Fa3fWwQylR8DJm4byeUWshih30kzjmINRkcGWg8qspCJxLqT91Hai_LIE7LYEqE3MXsKZ2FpBll-5SNiDuY1Hp4YYYF2JnAZk5H9kSIqBSF54eWb72dN7eUnsSQAOYohAn4hEkh3WqWFkFuElIvWqPBpSXRywv_wUT4gn17wRxedloeIIlPAD9ZINCjENvKARKiHSXPWGvwEcLVTx0yILz1I9ovS-rTFxuONA_Vs78C-ROAq5pmHA1M51lbCLKxFwls5nwnpPZ7AELre6ARc9IZm8JF2BfDOIJR0BAiDGSyAvtNvMb4hhR2dIF2o3Gtm4UgHiwSNmu324QIc8oeLH8Bye6mqyeRogEQou8p3EiPaqrxBEWwe-qv6rcq1yC6wL19c3N9ejp_tu17WUeor3pd5pEz6reaf6qPhlK38QzL2CEoFhAeNmYISKg4eFwHY9E8iwMYdbmBJfSbK_FBot1uwsbXfcscjBNLuCR3s7lsarFTbCJlsMlw6EJCsUusODl42w2P36cYZak_Am8VEitwcbu-9-Pz3z4OCNM53f1rFfGiUmBaKin2ljl1x_klwWfO0BEVc4Z-RjDzUKKEzMI0GrTE1STE5htzBEdiEz_1M5DrXpOjK4JDDFRAXhjyn9mNDVgRuDEsLDfLGg9_8WJVbo3KnCxjS4MbggSLxvjsm0u8NxRUmExTCtfjjzSM7h35lp_c-FkjoWKbGybEzyKEdmEmzYXeLbFLnLImhm9w9KNk66LFZioFheoqfoUJx5FblAsgjHMVNK44RBf5AJ49uljvHyZ0HHCkfNirliZ1aisV-kXF07m-K_IxLa5wNNcPw83bW7itUP7oAJZkck3DK9mcQKJMKnB7WkVg0oPRcnUkasYRAwBnuHA0Dixjd_lJWbvOkJC6tqRGxf8LkWxbS7w74gHHG96znUUqxQeQvfRmDJWwWAJxYFursSbaww6z0rz8kKqZRv3xWc5_N4czE5jb7jeCLmgq5MDCtFqV5bhwEfVAJMY0TDNCr7sjMtrrmWRS403Evui1SK7K_Zt56DW2o9x-CoxwXLlzmTHqm0Tk92LtzvH3Wn9mtf0XVifpsF8cJJuBwcjRmd47iFzUUa_-CDVhk5LyFo0S3VfCEsCl42hJ2JA3EM09JAndNZ05CEvIKp1rq4XeWgmgXtyAZH394d-8x_ev4L5vzXbg8EoEZJFjyzEMwxc7308oOr8JxuDlTSGmS5NaNyBBp-UoA3b_EYV1EzRxZ80xUk3q-e2jF1Gz0hYg1zV4WqQ34srpk4N0332Z0ahkjgrjtUQUKzLriGnzXaKmRAUwIKRELhFjhYqOKpAI95t6Mvo_YDxYFEHsGDBSw16dWEBK5cdMc6TWJXGR3zlS6TX04xBs5pDCBGjN4xH76RuAWkNpiWKTHP9ZmcHpNTH0uPmalSJp7Vap7tQuetpKarrgNmU1Gk6gJQnfQekj7o3FdnexcAeDTBCpojmRfd2IrGQxRHuFJbtxbI50tyllbKpu1v_-trlGtDf1bHKSbxbVNVc3o20ieRa4Vt6GWWXF0cJ50BlcYe8njdOPMZ4NgPFZRhFTGk4dJrwJQxuOVAUwj481DaHgjogBirJqiZaJ8Crr2J_BliFap0qBy8jllDpA5nlmGzxTIHnmHyZ6TTx3Xpng_5JFpNNJNdv6vE-ihmXHrypP6rev8oS8kTALVDgSEJ4LyF6gjdp46zOB1SbsEmAerYpgCcW7FWl_KlZAhBpeE4EmKtl3wHFjGqEkWZKxhIimzPowU4Rx3J14X3-Mn0cPhzeIR6-MhZ6vkojDn9JENGf281DPcWm8OPCax7eRzHBAZbiwmsd3nJEpfD0DuvCAL2nBWevWitKYFFyu1TyNBESQm-UYI6EODTr_YXXPXXpRLNCVKdUlB8TTKXyBe9JWdQzsyqT2W7vM_ApwgJSVu-645aqmVRshw0PBtOEgk-Y9HhCwdwr1ymLJwiT5v2KhSvPDMhT5N7fskmyF7pdC82k2EPqLWFL2Ad4ByQCuQnUICwhug_V-ZF-nDx_nT6osxkzr4dRQkDWAfDIa9Wkb9egvwJSpzta0zXo9Waw1gAMol0b0amB0Du7Wr0yiDq9Mr5VA2B8qgbgAea1xqDo64xgimk9ARpQW0Idw5nlyWt5_iuK6-Pa1bjWVnmlkHbFDMlWslJUZ2sH09BuV3Ad2HVMVk-fmQR9dKta05eBDvCev2Cvw3Cp0uUnxojIIj6KY6DrilwIQmKKbFWRmAOlgY4oady3NVJpT531rvsWogfz-yHKeJTdOs5_txHsskExMQnDA8xRsLqFaN0bnUcksUpMbiFSpVNx2Rg-PKj7CLpJXK3GEz_NLQqNNypgFX-EYYoftr9_cmXC3JnYqEVomM7ljMvQgCQh3FN7zyIlI-hZ6WrjToX62dVwrWLNYaNNl2Psyb4697dqAHXcr59N9WNwC5EXmE1xaheldduk-mvf056acdwS9oxIxjff2M5stDlk47ePIFGIJDLueKKscqK7fAuRHmc2TPtDs1bTOLe6UvZOFT9SZ2k2zLWU-9DSWBJz7UJdrNC3HTY_26n1l1FE5tJXPJF6aGs95NWQffbuK5RgWWWEJYrIvlnadJ0x9tjive_d1Y7U-qsPWEQ48EbqSuj_rLfaUepBlvpqQQ3lRspYlJgnx__PMsyHrZEuv4TJXFTLLoHZ2qpnjpmqzdYsGM0yrWe2fONuq2VGM3q2_dRbvrXx-gXj6UXfl-i5wnb6DrGmKrFdiZj_2_C_Z0O9a99qSEtRPgszFk6WNKz-0uZsr82p1HfRuagoHfwVzWt6Zq6vlQa_fMGiyqRrHmUra07COzvaxzRrNimtenziAGlqq_thj7TUS_739XYbYFoQDVb3SvEU6Y7Zn9G37G_rVdNZ-pwjO1MuICTwlb0UoVN8Fqo0t9Vu9o46552zo7N-5_yo1emc94467W7n9KjT6XbPjjr9Trtz1Dnv9ltHp2eddvfotNfqdY-63dNeR7mNqtAgvhoW-6xj54eTXk9ygNzP_7s2Df46fTC-tpAyFhcnJ6-vr8cxkgs2gzdM4Dhg0UmMhMBL-KTt-ElxOhkOh8Or-W9Xo1_8zrg9RPKP6bf5m_9NdH-EcvLrb-KX4dBYMJUwMP8lgfhpcJI-6WZ1IM1xaLY-BweD7JZn-sEL4e2z0bFWoZq88vNa6fqcLX1XWs-cp8B6cKI8QjuPcpnUddTNEHuz1pdcX7OtLob-wVi6UeqYt1-1g6un3-yl4sHJu__t4T_vQYDy",
+      "importCode": "eNrtXOtv47gR_5z8FYL7pQWyiR9x7ATOFY7zBJJdn53dvft0YKSxzYYitSTlxFf0fy_40MuWbMo5FFe0X3Ylan4z5MyQMxwyHvz9PSTeErjAjF42WsfNhgfUZwGm88vG1-fbT_3G3386HIyRXHyZXcWYqC_tnw4PBvrFQ8IHGowIEuIzCuGy8Ywlog3PXyCOfAn8EZZAhrFkTyyAy4bkMTQ8P6P_jjjHjDc8oggvG_1mwwsRplPmv4K84yyOLhuthicRn4P8lvS0-Vur4S0xvBm2z5Obm8ZPhwcHgzFBK-BTiaQnJJKXjeESOJrDNQrRHBreEpEY1Ei7rXav1-91GydbcVcxF7I2eBoBBCl98_jstIpyzOFmNgNf4iWMOJajBaJ-JqpSQgnt6XFrK_lTTCSOCAaeQtpV9Pcb3PudKtpnJhG5Hk9z4z0_67d6_dPtCCYzRBXldywXVwQgqMVfoR7mFEuoDRszLBjdazQFUKUhYkIwnTvRTkAAXyKJ1zpUyZuFL5jW1NUTomjERGaLzlbSMXAfqCwgmjsAU_AZDQqQduu4d-YgpxxdKfARz8CdstZYLKBub_Ybx83Ula424_069B3xGpS1FGsBdXozQXNHM09ZTBwpZW5Z3DIlf-QJzyoX3Gt4z-JFewu7PGE1uwcqHdhdw5Kp1WL3aJ85foklOBCqxe3mfpyT3ukc97ut8-bZaa9VGRTGi5XAPiJP6B2HcXiP5TN6haxnreZ5t3rezBeSYjqvAvfaldhbzGEP2IiRYB_YAjFRPcR-v3qJw_Qe0WDo-zFH_ioL-KeVy-I14q8UhHANHBC4I6YR5jjnYs0dlF8ptzL2wdj1wQWq1lAnjU4j8C8U9QP1d6dPirB0DNUCFGQCPlN54QsBZ8zew57AHKiVuHKLNo8A_uIOYTpBLpM7hQxDFlOp53oN1HXMUWG5aW2L6FmCcd7ZakRFnDfi1vSixIhb-BcRNeyhgOX2aHWPe9tQNU2SQmqZJEW5m-SGAp-vpgsMJHDIG3LUiQpGKHJZWMC_yKOdLFsUV2sa5KE1db8BrWWDDbS7LVQK5JYo1VSGSpTq6m-JRL7Tve2WNdRuRl2iANZ2ldUeDQSgFmLM2T_UPprUg00jIKQ-Yk9p1zAjCsaUS2I6d0a4ChjykMVZglq9ydLmM9RO1ksSOlMLmUAQ-wXnrkxK0_LGFWH-69o42mc7YVrd9bBDKZH_es2CeT2j1kIUOziNo4iDUJPBlYFKVScgcG538qnrQP1lCdxp7VVJrbuAjNpZQJqou0tZg7iPRWXaa2JciJ0FpOZ8YksIgUpdw3ti-TLeeXtLGU8A9WGCAhyLJ5Acsqy7sqByG5N6hTMNKK80WV7TV0yIJ9S_Y8TlZaPhCRZzH_STDQoRDryhECgm0l32mL0BHy1UHdZhQ5GnfkLZFrcyNbvlQH9fOfMvkDsJuKFBzNXMdJaxjigTcxXPZsJ7iWezRyy0un0WviCZvsVcgH0xiGccAgEhrpFEXmB37N8Qx4jKlq51rzW2daMAxP1FwjZ7u0WEvCD_1fIfnOjCvHoaIeILLfKBRrH0qC64h1j4v6n-qsq5cgmua_03t7c3o-eHbze2l3mI9qbfaBy-qNKx-T_LZqYmnnk-IwRFAoLLxgwRAQ0PB1k8EvGLMIRpmxNcSlOpEGsssnYXNrqEXORgmlzAI70zzmNVi5tgEy2HS4YDExSKXWD-68fZrH_8OMM0SfkDeKmQWoONLaFsjs98-DgjTOf39axXxolJgWigp9q1yq8_yC8NPveAiDqEYORjDNdrUk7MwEerdU9QTU5gtjZHdCAy_VM7D7XqOTG6ITDERAXgtSn_mdHEgCmBE8PCRreg9fwXJ1bJ3qjAxTa6MLglSLyujcu2ucBzp3KFxTApIjrySI4zN8yVfXPhZE7YimxsmxM8jBBZh5s2F3i6ty9ySJsZvcfSjZMuMRaYqBYXqKlrFSceRW5QLPxrmKmkcc0hvsgF8PTTx3hNZUzTOoQrK7MalfUq-eLCyZykFpnYNhd4kuvn4abNTbx26CmoQFZk8g3Dm1mcQCJManB7XkWg0kNRMnXkKgIRgY9n2Dc0TmyjjbzE7F1HSEhdtHLjgjdSFNvmAv-OuM_xuufchJFK4SFwH40pYxUMFlPs6-ZKvLkRovOsJC8vpFq2cV98msPvzcHsNPaG642QC7o6OaAQrnZlGQ58VA0wjhANkqzgy864nHEti1xqvKHYF60W2V2xbzsHtdZ-jMNXiQmWK3cmO1Ztm5jsXrzdOe5O6zNek42wPkmC-eAk2Q4ORozO8NxD5s6RfpmCVBs6LSFt0SzV1SssCVw2hp6IAHEP0cBDntBZ05GHPJ-o1rm6qeWhmQTuyQWE3l8f-82_ef_05__SbA8Go1hIFj6xAM8wcL338YCqo7R0DFbSNcx0aULjDjT4pARt2OY3qqBmii7-JClOslk9t2XsMnpGghrkqg5Xg_xBXDF1AJvssz8zCpXEaXGshoBiXTaDnDbbCWZMkA8LRgLgFjlaqOCoAo3Y2NCX0U99xv1FHcCC-a816NXdD6xcdsQ4jyNVGh_x1VQivZ6mDJrVHAIIGb1lPNyQugWkNZiUKFLN9ZudHZBSH0tO7qtRJZ7Wap3uQuVu-iWorgNmXVKn6QBSnvQdkL41UFuR9miAETJBNC-6txOJhSyOsL0Lku7F0jnS3KWVsqm7W__6BmsG6O_qWOUk3i2qai7vRtpEMlP4ll6GjAoJ3CQmTgoP05ujo5hzoLK4p84cxInHNZ7NQHEZhiFTNgmclogSBnccKApgHx5qY0RBnWUDlWRVE61T5tVXsT8DrIK7Tq7915E6ZZ4CmbnNNYHnmHyZafttrJA2TThJo7iJ_fpNPT6EEePSg3f1nzohWKUpfCzgDihwJCF4kBA-w7u0kVlnEKpN2LRBPdukwRML9qY2CYlZfBBJQH8DFDGazy4U0CYWenwTxLFcXXifv0yeho-H94gHb4wF3lTlGoc_x4joz-3moZ6HE_hx4TUPH8KIYB9LceG1Du84olJ4eht2YYDe84KzN60IJbAouV0qeRILCYE3ijFHQhyaoHDhdU9dOtGsENUpFTWNCKZSmd97Vkb0zERKZbbb-wx8grCAhNVGd9zyOZOvbZrtYDCJKUwJkx6PKZir-zqV8QRh0rxfsWDlmTF4itz7SzoV9kK3a6GZFHtIvSNsCfsA74GEINeBGoQlhA-BOlfSj-OXr5NHdWZjZu8wjAnIOgAeeq2a9O0a9FdA6nRHa7oGvd4k1hqAQbRrIzo1EHrHV6tXBlGnV8a3agCMT9UAPMK81hgUfZ0RTDCtJ0ADakuoY7jvemnyWp5a0PYDvqGoPq69r8B2tcDW1o6WQtoVczJdO0tRna0dTFIGGyZ0wqBjvXr6zCToQ2TVmrwMdOLgTRfsbRgsVeL-zBgRaSaBoghoVhsMQEhMka1vEnO0NdBhK8knbLVW2vNvvf-_g_DR_FEYZTxMr5Lnv9swedmgmJhE5BHmyF_dQZj1RucncaQSnjsIVRFXXDaGj4_qZoRuEler6_E0yVkKjbcqKhb_ssaUYWx__-Aaibm9sVYV0TCdIxqXoT6JA3ig9sZHQkbQi9LV2u0O9bd0w0zFmsNamy4M2TsG6gaCVQOoiwfpcydRpynKDO4g9HyzV0-MpExgm1Tn7XvSbTOoO8JeEEmF5BvbqcHWx2-c-AkkCpBExjdPlIlOdP_vINSDTsds_5Sw1TSerm66bejlR-I5zYa5LfMQWBpLYm6DqPse-hLG-mc7z_40ikj9-4rHUg8t00NeDeln76FCCZZVSliiiPSbpU0WHWOPLa686bt2pNZ5p4BFiH1vpG6q_m-4rh2yHnGp4xZ0Um6xlEWJrXL8_ygrfdg0ycKcs41OrXPBL721ZovBnjkXq7Zhs2BBy7SeDfONu02YWtAo3fZTbz8zS_YLltSxYSrRS4Uh9aVnTVViyBIx_zfof8igupyw1aqWonx-piyczGpY_ffYtp3ZVunyonNRUeD4M9ra9MzcxCsNmPmySpV9Mx5lC3BOwoZR7WOSdpucWD0-c4AkN9b9sPUz9ZL_1QW7jzAtiPqrB6V4inTH7I8rtOwvLqims-Q5R3am_EGVhFf2fofeI7BA5cmtdrN31DnvnB2d9TvnR61O57x31Gl3O6dHnU63e3bU6XfanaPOebffOjo967S7R6e9Vq971O2e9jrKbdTRDuKrYbHPOsR-OGv2JAfI_ShE1-bRXyePxtcWUkbi4uTk7e3tOEJywWbwjgkc-yw8iZAQeAmftB0_KU4nw-FweDX_9Wr087Rz3R4i-fvk2_x9-k10fwRy_Muv4ufh0FgwkTAwP1QhfhqcJE-6WZ2tcxyYvdPBwSC9sJp88AJ4_2x0rFWoZrL8nCldHxkm70rrqfMUWA9OlEdo51Euk7iOuuRiLwlPJdc3hqurtL8zluy0OubtF-3g6ulXez96cLLxGyD_BqHkKhY=",
       "savedLevel": {
         "level": 80,
         "autoMode": true
@@ -281,15 +282,17 @@
             "EnemyMarkLimit": 1,
             "EnergyShield": 0,
             "EnergyShieldDegen": 0,
-            "EnergyShieldLeechDuration": 0,
+            "EnergyShieldLeechAmountAvg": 0,
+            "EnergyShieldLeechAmountInstant": 0,
+            "EnergyShieldLeechAmountPerHit": 0,
+            "EnergyShieldLeechAmountTotal": 0,
+            "EnergyShieldLeechDuration": 1,
             "EnergyShieldLeechGainRate": 0,
-            "EnergyShieldLeechInstanceRate": 0,
             "EnergyShieldLeechInstances": 0,
-            "EnergyShieldLeechInstant": 0,
             "EnergyShieldLeechInstantProportion": 0,
-            "EnergyShieldLeechInstantRate": 0,
-            "EnergyShieldLeechPerHit": 0,
-            "EnergyShieldLeechRate": 0,
+            "EnergyShieldLeechRateInstant": 0,
+            "EnergyShieldLeechRateOverTime": 0,
+            "EnergyShieldLeechRateTotal": 0,
             "EnergyShieldOnBlock": 0,
             "EnergyShieldOnHit": 0,
             "EnergyShieldOnHitRate": 0,
@@ -354,6 +357,7 @@
             "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
+            "FreezeDurationMod": 1,
             "FrenzyCharges": 0,
             "FrenzyChargesDuration": 15,
             "FrenzyChargesMax": 3,
@@ -389,15 +393,17 @@
             "LifeDegen": 0,
             "LifeFlaskChargeGen": 0,
             "LifeHitPool": 1088,
-            "LifeLeechDuration": 0,
+            "LifeLeechAmountAvg": 0,
+            "LifeLeechAmountInstant": 0,
+            "LifeLeechAmountPerHit": 0,
+            "LifeLeechAmountTotal": 0,
+            "LifeLeechDuration": 1,
             "LifeLeechGainRate": 0,
-            "LifeLeechInstanceRate": 21.76,
             "LifeLeechInstances": 0,
-            "LifeLeechInstant": 0,
             "LifeLeechInstantProportion": 0,
-            "LifeLeechInstantRate": 0,
-            "LifeLeechPerHit": 0,
-            "LifeLeechRate": 0,
+            "LifeLeechRateInstant": 0,
+            "LifeLeechRateOverTime": 0,
+            "LifeLeechRateTotal": 0,
             "LifeOnBlock": 0,
             "LifeOnHit": 0,
             "LifeOnHitRate": 0,
@@ -473,15 +479,17 @@
             "ManaCostRaw": 34.8,
             "ManaDegen": 0,
             "ManaFlaskChargeGen": 0,
-            "ManaLeechDuration": 0,
+            "ManaLeechAmountAvg": 0,
+            "ManaLeechAmountInstant": 0,
+            "ManaLeechAmountPerHit": 0,
+            "ManaLeechAmountTotal": 0,
+            "ManaLeechDuration": 1,
             "ManaLeechGainRate": 0,
-            "ManaLeechInstanceRate": 7.86,
             "ManaLeechInstances": 0,
-            "ManaLeechInstant": 0,
             "ManaLeechInstantProportion": 0,
-            "ManaLeechInstantRate": 0,
-            "ManaLeechPerHit": 0,
-            "ManaLeechRate": 0,
+            "ManaLeechRateInstant": 0,
+            "ManaLeechRateOverTime": 0,
+            "ManaLeechRateTotal": 0,
             "ManaOnBlock": 0,
             "ManaOnHit": 0,
             "ManaOnHitRate": 0,
@@ -501,13 +509,6 @@
             "ManaUncancellableReservation": 0,
             "ManaUnreserved": 393,
             "ManaUnreservedPercent": 100,
-            "MaxEnergyShieldLeechInstance": 0,
-            "MaxEnergyShieldLeechRate": 0,
-            "MaxLifeLeechInstance": 108.8,
-            "MaxLifeLeechRate": 217.6,
-            "MaxLifeLeechRatePercent": 20,
-            "MaxManaLeechInstance": 39.3,
-            "MaxManaLeechRate": 78.6,
             "MaxOffensiveWarcryEffect": 1,
             "MaximumChill": 50,
             "MaximumEnergyShield": 0,
@@ -1174,11 +1175,6 @@
               "origin": "placeholder",
               "class": "baseline"
             },
-            "doomBlastSource": {
-              "value": "vixen",
-              "origin": "default",
-              "class": "baseline"
-            },
             "enemyArmour": {
               "value": 4803,
               "origin": "placeholder",
@@ -1195,7 +1191,7 @@
               "class": "baseline"
             },
             "enemyCriticalWeaknessStacks": {
-              "value": 20,
+              "value": 10,
               "origin": "placeholder",
               "class": "baseline"
             },
@@ -1234,6 +1230,11 @@
               "origin": "default",
               "class": "baseline"
             },
+            "monsterPower": {
+              "value": 20,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
             "multiplierCurrentEnergyShield": {
               "value": 100,
               "origin": "placeholder",
@@ -1265,7 +1266,7 @@
               "class": "baseline"
             },
             "multiplierWitheredStackCountSelf": {
-              "value": 15,
+              "value": 10,
               "origin": "placeholder",
               "class": "baseline"
             },
@@ -1549,5 +1550,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

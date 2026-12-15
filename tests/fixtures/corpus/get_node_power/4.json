@@ -11,5 +11,5 @@
     "text": "Error: Failed to get node power: max_distance must be a whole number from 1 to 12"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

@@ -11,5 +11,5 @@
     "text": "=== Model Coverage (the loaded build: 1 item, 3 nodes, 1 gem) ===\n\nCounts over 8 lines (a joined line counts once): 8 fully parsed.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\nEvery checked line is fully parsed."
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

@@ -9,5 +9,5 @@
     "text": "# pricing-character\n\n**Class:** Witch (Lich)  \n**Level:** 75\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,134 |\n| DPS | 245 |\n| Total EHP | 1,183.412 |\n| Fire/Cold/Light Resist | -22% / -15% / 55% |\n| Chaos Resist | 0% |\n| Armour | 96 |\n| Evasion | 174 |\n| Evade Chance | 2% |\n\n## Main Skill\n\n**Main:** Essence Drain + Magnified Area II\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

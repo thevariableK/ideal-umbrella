@@ -19,8 +19,8 @@
           "skill": "Essence Drain"
         },
         "versions": {
-          "pobTag": "v0.24.0",
-          "pobCommit": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+          "pobTag": "v0.25.0",
+          "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
           "treeVersion": "0_4",
           "enginePatch": "0.5.4",
           "externalPatch": "0.5.5"
@@ -172,5 +172,5 @@
     }
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

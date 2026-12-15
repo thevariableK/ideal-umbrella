@@ -12,5 +12,5 @@
     "text": "=== Nearby Nodes (within 2 nodes) ===\n\nBuild: tree-0_4.xml\nFound 2 nodes\n\n**Distance 1** (1 nodes):\n- Raw Power [51184]\n  20% increased Spell Damage; +10 to Intelligence\n\n**Distance 2** (1 nodes):\n- Reformed Barrier [46726]\n  Your Energy Shield Recharge starts when your Minions are Reformed\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

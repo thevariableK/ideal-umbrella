@@ -14,5 +14,5 @@
     "text": "Error: Failed to get node power: pace_exchange buys damage with pace, nothing else; name MainDamage in stats"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

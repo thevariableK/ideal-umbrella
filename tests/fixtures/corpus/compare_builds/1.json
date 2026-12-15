@@ -9,14 +9,14 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Build Comparison (Live Stats) ===\n\nBuild 1: grenadator.xml\n  Class:    Mercenary / Gemling Legionnaire, level 90\n  Spec:     \"Default\" (113 points, saved active)\n  Item Set: \"Default\" (saved active)\n\nBuild 2: grenadator-copy.xml\n  Class:    Mercenary / Gemling Legionnaire, level 90\n  Spec:     \"Default\" (113 points, saved active)\n  Item Set: \"Default\" (saved active)\n\nLevel: 90 vs 90\n\nStat                         Build 1            Build 2\n------------------------------------------------------------\n  Life                         2,977  vs         2,977  =\n  Energy Shield                  N/A  vs           N/A  =\n  Total EHP                   11,798  vs        11,798  =\n  Mana                           638  vs           638  =\n\n  DPS (combined)             108,095  vs       108,095  =\n  Crit Chance %                    5  vs             5  =\n  Crit Multi %                   224  vs           224  =\n\n  Fire Resist %                   75  vs            75  =\n  Cold Resist %                   75  vs            75  =\n  Lightning Res %                 75  vs            75  =\n  Chaos Resist %                  57  vs            57  =\n\nThe engine's working build is unchanged.",
+    "text": "=== Build Comparison (Live Stats) ===\n\nBuild 1: grenadator.xml\n  Class:    Mercenary / Gemling Legionnaire, level 90\n  Spec:     \"Default\" (113 points, saved active)\n  Item Set: \"Default\" (saved active)\n\nBuild 2: grenadator-copy.xml\n  Class:    Mercenary / Gemling Legionnaire, level 90\n  Spec:     \"Default\" (113 points, saved active)\n  Item Set: \"Default\" (saved active)\n\nLevel: 90 vs 90\n\nStat                         Build 1            Build 2\n------------------------------------------------------------\n  Life                         2,977  vs         2,977  =\n  Energy Shield                  N/A  vs           N/A  =\n  Total EHP                   11,798  vs        11,798  =\n  Mana                           638  vs           638  =\n\n  DPS (combined)             109,605  vs       109,605  =\n  Crit Chance %                    5  vs             5  =\n  Crit Multi %                   224  vs           224  =\n\n  Fire Resist %                   75  vs            75  =\n  Cold Resist %                   75  vs            75  =\n  Lightning Res %                 75  vs            75  =\n  Chaos Resist %                  57  vs            57  =\n\nThe engine's working build is unchanged.",
     "setup": [
       {
         "isError": false,
-        "text": "✅ Saved grenadator-copy.xml (40930 bytes). If this build is open in PoB2, re-open it there to see the changes.\nFile-based tools can now use this build.\nBuild: grenadator-copy (grenadator-copy.xml)"
+        "text": "✅ Saved grenadator-copy.xml (41583 bytes). If this build is open in PoB2, re-open it there to see the changes.\nFile-based tools can now use this build.\nBuild: grenadator-copy (grenadator-copy.xml)"
       }
     ]
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

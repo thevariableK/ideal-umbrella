@@ -11,5 +11,5 @@
     "text": "=== Model Coverage (the loaded build: 1 item, 4 nodes, 8 gems) ===\n\nCounts over 20 lines (a joined line counts once): 18 fully parsed, 2 possibly unmodelled; check config.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\n\nStatuses:\n- possibly unmodelled; check config: PoB's own gem tooltip marks this skill line unsupported (its stat has no stat map); the effect may be modelled only through a config option or skill-specific code, so check the config.\n\n## Gem Flash Grenade / Flash Grenade\n[possibly unmodelled; check config] Blinds Enemies\n  stat: attacks_chance_to_blind_on_hit_%\n\n## Gem Virtuous Barrier / Virtuous Barrier\n[possibly unmodelled; check config] Gains a random Mote every 1.68 seconds\n  stat: base_active_skill_buff_stack_gain_frequency_ms"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

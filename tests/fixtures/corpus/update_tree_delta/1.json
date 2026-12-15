@@ -13,5 +13,5 @@
     "text": "✅ Tree delta applied.\n  Added: 1 node(s)\n  Total allocated: 123 nodes\n\n⚠️  If total count is lower than expected, some nodes may have been dropped (not connected or invalid IDs)."
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

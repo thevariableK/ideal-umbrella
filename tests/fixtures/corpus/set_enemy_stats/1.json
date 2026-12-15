@@ -12,5 +12,5 @@
     "text": "=== Enemy Configuration Updated ===\n\nEnemy level (enemyLevel): 82 (default) → 83\nFire resistance (enemyFireResist): 50 (default) → 30\nEnemy level in effect: 83\n\n=== DPS Update ===\nPrevious DPS: 88,550\nNew DPS: 93,574 (+5.7%)\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

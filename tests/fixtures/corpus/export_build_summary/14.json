@@ -9,5 +9,5 @@
     "text": "# pg114-sceptre\n\n**Class:** Witch  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,187 |\n| DPS | 0 |\n| Total EHP | 922.153 |\n| Fire/Cold/Light Resist | -50% / -18% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Purity of Ice\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

@@ -12,5 +12,5 @@
     "text": "=== Configuration Updated ===\n\nenemyIsBoss:\n  Previous value: \"Pinnacle\"\n  New value: \"None\"\n\n=== Current Stats ===\nTotal DPS: 131,572\nLife: 2,977\nEnergy Shield: 0\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

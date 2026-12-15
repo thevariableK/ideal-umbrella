@@ -11,5 +11,5 @@
     "text": "=== Nearby Nodes (within 3 nodes) ===\n\nBuild: granted-supports.xml\nFound 2 nodes\n\n**Distance 2** (2 nodes):\n- Advanced Thaumaturgy [14429]\n  Gem Quality grants Socketed Skills an additional effect\n- Implanted Gems [60287]\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

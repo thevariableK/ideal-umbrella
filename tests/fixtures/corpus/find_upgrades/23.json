@@ -41,37 +41,37 @@
                   {
                     "id": "explicit.stat_3962278098",
                     "value": {
-                      "weight": 9.881752264985
+                      "weight": 9.8884554221501
                     }
                   },
                   {
                     "id": "explicit.stat_328541901",
                     "value": {
-                      "weight": 36.987354133113
+                      "weight": 37.009617220009
                     }
                   },
                   {
                     "id": "explicit.stat_3015669065",
                     "value": {
-                      "weight": 9.320228723867
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_3278136794",
-                    "value": {
-                      "weight": 9.3192203096063
+                      "weight": 9.324414007981
                     }
                   },
                   {
                     "id": "explicit.stat_2505884597",
                     "value": {
-                      "weight": 9.3192203096063
+                      "weight": 9.315925511474
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3278136794",
+                    "value": {
+                      "weight": 9.315925511474
                     }
                   },
                   {
                     "id": "explicit.stat_4019237939",
                     "value": {
-                      "weight": 4.6596101548031
+                      "weight": 4.657962755737
                     }
                   },
                   {
@@ -84,6 +84,12 @@
                     "id": "implicit.stat_3336230913",
                     "value": {
                       "weight": 0.4212299915754
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3791899485",
+                    "value": {
+                      "weight": 0.0040119261883846
                     }
                   }
                 ]
@@ -116,5 +122,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

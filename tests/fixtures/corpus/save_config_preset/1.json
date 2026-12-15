@@ -8,10 +8,10 @@
   },
   "reply": {
     "isError": false,
-    "text": "Config preset \"hygiene\" saved (49 options set on this build).\nPath: <tmp>\\state\\presets\\hygiene.json"
+    "text": "Config preset \"hygiene\" saved (48 options set on this build).\nPath: <tmp>\\state\\presets\\hygiene.json"
   },
   "normalized": [
     "temporary-paths"
   ],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

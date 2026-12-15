@@ -3316,6 +3316,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Crescent Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Crescent Targe": {
         "type": "Shield",
         "hands": null
@@ -3728,6 +3732,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Gothic Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Grand Bracers": {
         "type": "Gloves",
         "hands": null
@@ -4031,6 +4039,10 @@
       "Runeforged Lizardscale Coat": {
         "type": "Body Armour",
         "hands": null
+      },
+      "Runeforged Long Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
       },
       "Runeforged Luxurious Slippers": {
         "type": "Boots",
@@ -4612,6 +4624,10 @@
         "type": "Gloves",
         "hands": null
       },
+      "Runeforged Steelpoint Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Steelpoint Shoes": {
         "type": "Boots",
         "hands": null
@@ -4976,6 +4992,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Wrapped Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Wrapped Sandals": {
         "type": "Boots",
         "hands": null
@@ -5276,6 +5296,10 @@
         "type": "Gloves",
         "hands": null
       },
+      "Runemastered Gothic Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runemastered Grand Cuisses": {
         "type": "Boots",
         "hands": null
@@ -5435,6 +5459,10 @@
       "Runemastered Lizardscale Boots": {
         "type": "Boots",
         "hands": null
+      },
+      "Runemastered Long Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
       },
       "Runemastered Magus Tiara": {
         "type": "Helmet",
@@ -6077,18 +6105,6 @@
         "hands": 2
       },
       "Shrine Sceptre": {
-        "type": "Sceptre",
-        "hands": 1
-      },
-      "Shrine Sceptre (Purity of Cold)": {
-        "type": "Sceptre",
-        "hands": 1
-      },
-      "Shrine Sceptre (Purity of Fire)": {
-        "type": "Sceptre",
-        "hands": 1
-      },
-      "Shrine Sceptre (Purity of Lighting)": {
         "type": "Sceptre",
         "hands": 1
       },
@@ -7102,5 +7118,5 @@
     ]
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

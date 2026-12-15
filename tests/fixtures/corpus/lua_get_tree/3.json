@@ -9,5 +9,5 @@
     "text": "=== PoB Passive Tree ===\n\nTree Version: 0_5\nClass: Mercenary (ID: 9)\nAscendancy: Gemling Legionnaire (ID: 3)\n\nAllocated Nodes: 122 nodes\nNode IDs: [omitted — use include_node_ids=true to see full list]"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

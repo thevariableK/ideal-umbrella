@@ -12,5 +12,5 @@
     "text": "Error: Failed to run guide_run: new_run and validate conflict: give exactly one of new_run, resume, validate and view. Nothing was done."
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

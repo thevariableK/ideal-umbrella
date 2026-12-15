@@ -13,5 +13,5 @@
     "text": "=== Passive Tree Node Search ===\n\nSearching for: \"Life\"\nDistances from Warrior (the Marauder and Warrior start, node 47175): passive points of the shortest path, the start not counted\n\nFound 430 matching nodes (showing the first 5, sorted by type, then name):\n\n**Blood Magic** [KEYSTONE]\n  Node ID: 51749\n  Distance: 14 points from Warrior\n  Stats:\n    - You have no Mana\n    - Skill Mana Costs Converted to Life Costs\n\n**Chaos Inoculation** [KEYSTONE]\n  Node ID: 56349\n  Distance: 31 points from Warrior\n  Stats:\n    - Maximum Life is 1\n    - Immune to Chaos Damage and Bleeding\n\n**Eternal Youth** [KEYSTONE]\n  Node ID: 33404\n  Distance: 33 points from Warrior\n  Stats:\n    - Life Recharges instead of Energy Shield\n    - 50% less Life Recovery from Flasks\n\n**Giant's Blood** [KEYSTONE]\n  Node ID: 32349\n  Distance: 16 points from Warrior\n  Stats:\n    - You can wield Two-Handed Axes, Maces and Swords in one hand\n    - Triple Attribute requirements of Martial Weapons\n    - Inherent Life granted by Strength is halved\n\n**Mind Over Matter** [KEYSTONE]\n  Node ID: 45918\n  Distance: 20 points from Warrior\n  Stats:\n    - All Damage is taken from Mana before Life\n    - 50% less Mana Recovery Rate\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

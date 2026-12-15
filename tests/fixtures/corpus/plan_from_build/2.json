@@ -13,5 +13,5 @@
     "text": "Error: Failed to read the build into a plan: build_name and import_code conflict: the first call reads one file, a builds-folder name or an import code. Nothing was written."
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

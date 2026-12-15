@@ -9,5 +9,5 @@
     "text": "# weapon-set-2\n\n**Class:** Witch  \n**Level:** 40\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 557 |\n| DPS | 79 |\n| Total EHP | 412.749 |\n| Fire/Cold/Light Resist | -45% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Essence Drain\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

@@ -9,12 +9,12 @@
   },
   "reply": {
     "exitCode": 0,
-    "stdout": "league-digest: re-flagged <tmp>\\league\\conquerors-of-wraeclast.md against the PoB2 pin v0.24.0: 1 of the 211 in the pin.\nNo flag changed.\nOverlay entries the pin now defines, retired (1): Soul Core of Vizoma.\n",
+    "stdout": "league-digest: re-flagged <tmp>\\league\\conquerors-of-wraeclast.md against the PoB2 pin v0.25.0: 5 of the 211 in the pin.\nNo flag changed.\nOverlay entries the pin now defines, retired (1): Soul Core of Vizoma.\n",
     "stderr": "",
     "written": false
   },
   "normalized": [
     "temporary-paths"
   ],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

@@ -12,5 +12,5 @@
     "text": "=== Game Data Lookup (mechanic: \"can_evade_spells\") ===\n\n1 hit: 0 gem, 0 unique, 0 passive, 0 mod, 0 essence, 0 base, 1 constant.\nFound 1 hit (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\n\n[constant] character: can_evade_spells = 1"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

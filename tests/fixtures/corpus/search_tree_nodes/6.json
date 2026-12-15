@@ -11,5 +11,5 @@
     "text": "=== Passive Tree Node Search ===\n\nSearching for: \"Devotion to the King\"\n\nFound 1 matching node:\n\n**Devotion to the King** [NOTABLE]\n  Node ID: 38813\n  Ascendancy: Ritualist\n  Stats:\n    - Grants Skill: Queen's Procession\n"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

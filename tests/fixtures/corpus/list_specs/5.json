@@ -9,5 +9,5 @@
     "text": "=== Passive Tree Specs (2 total) ===\n\n▶ [1] Endgame\n      Class: Mercenary / Gemling Legionnaire\n      Points: 12  |  Tree: 0_5\n  [2] Leveling\n      Class: Mercenary / None\n      Points: 1  |  Tree: 0_5\n\nActive: Spec 1. Use select_spec to switch."
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

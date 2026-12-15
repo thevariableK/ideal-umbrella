@@ -12,5 +12,5 @@
     "text": "Loadouts (2), as PoB's loadout menu lists them:\n- \"Main {1}\" [active] | tree spec 1, item set 1, skill set 1, config set 1\n- \"Swap {2}\" | tree spec 2, item set 2, skill set 1, config set 1"
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

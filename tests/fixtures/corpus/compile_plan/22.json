@@ -9,9 +9,9 @@
   },
   "reply": {
     "isError": true,
-    "text": "Error: Failed to compile the plan: Plan corpus/tree-unserved/plan.json has 1 defect; nothing was compiled:\nversions.treeVersion: the pin serves no passive tree version \"3_26\" (it serves 0_1, 0_2, 0_3, 0_4, 0_5)",
+    "text": "Error: Failed to compile the plan: Plan corpus/tree-unserved/plan.json has 1 defect; nothing was compiled:\nversions.treeVersion: the pin serves no passive tree version \"3_26\" (it serves 0_1, 0_2, 0_3, 0_4, 0_5, 1_0)",
     "record": null
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

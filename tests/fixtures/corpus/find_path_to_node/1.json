@@ -11,5 +11,5 @@
     "text": "=== Path to Cluster Bombs ===\n\nBuild: grenadator (grenadator.xml)\nTarget: Cluster Bombs [29514]\nType: Notable\n\n**Shortest Path**\nTotal Cost: 1 passive points\nNodes to Allocate: 1\n\nAllocation Order:\n→ TARGET: Cluster Bombs [29514]\n      50% increased Grenade Detonation Time\n      Grenade Skills Fire an additional Projectile\n\n**Next Steps:**\nUse lua_set_tree to allocate these nodes and recalculate stats."
   },
   "normalized": [],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }

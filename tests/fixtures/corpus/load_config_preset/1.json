@@ -8,11 +8,11 @@
   },
   "reply": {
     "isError": false,
-    "text": "Config preset \"hygiene\" loaded: 49 options set to their saved values; 1 options the preset doesn't hold cleared to PoB's default.",
+    "text": "Config preset \"hygiene\" loaded: 48 options set to their saved values; 1 options the preset doesn't hold cleared to PoB's default.",
     "setup": [
       {
         "isError": false,
-        "text": "Config preset \"hygiene\" saved (49 options set on this build).\nPath: <tmp>\\state\\presets\\hygiene.json"
+        "text": "Config preset \"hygiene\" saved (48 options set on this build).\nPath: <tmp>\\state\\presets\\hygiene.json"
       },
       {
         "isError": false,
@@ -23,5 +23,5 @@
   "normalized": [
     "temporary-paths"
   ],
-  "pin": "v0.24.0"
+  "pin": "v0.25.0"
 }
