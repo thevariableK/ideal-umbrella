@@ -53,7 +53,7 @@ Every `pob-gaps.md` entry not listed here (about 75 of them) has no issue or PR 
 | Ailments added by another skill (PG-80) | Issue #2075 (Plague Bearer); PR #2541 adds a "sustained ignite" option for Flameblast with Oil Grenade, near but not the Oil Grenade line | Open |
 | Pyromantic Pact (PG-84) | PR #2580; the older PR #742 | Open |
 | A gain keyed to one type read after conversions (PG-87) | Issue #2004: gains and skill conversion in the wrong order; #1078 (closed 2025) | Open, related |
-| Crafted jewel "increased Effect of Prefixes/Suffixes" (PG-99) | PR #2453, mod magnitude | Merged 2026-08-29; checked on dev (`Classes/Item.lua` reads the lines) |
+| Crafted jewel "increased Effect of Prefixes/Suffixes" (PG-99) | PR #2453, mod magnitude | Merged 2026-08-29; checked on dev (`Classes/Item.lua` reads the lines). In v0.24.0: PG-99 retired with the pin upgrade (U-15); the boost applies to lines marked `{prefix}`/`{suffix}` in a crafted or advanced-copy text. |
 | Timeless jewel seeds (PG-102) | Issue #1472. A maintainer: native support isn't coming soon; may bring back PoB1's manual node replacement. | Open |
 | Prism of Belief's generated list (PG-105) | Issue #2549: Living Bomb missing from the list (the other direction) | Open, related |
 | A support in a granted skill counts its group against the skill slots (PG-106) | PR #2411 | Merged 2026-08-26; checked on dev (`Classes/SkillsTab.lua` skips supports). Issues #2400, #2412 still open. In v0.24.0: PG-106 retired with the pin upgrade (U-9b). |

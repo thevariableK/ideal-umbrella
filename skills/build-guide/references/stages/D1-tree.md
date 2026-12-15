@@ -242,7 +242,9 @@ a user's request. Each one runs the same way:
         a must-have at its best tier allowed at the rung's item level (82), at that tier's lowest roll (D-483; the
         tiers from the same lookup's `    T<n> (item level <l>): <range>` lines); D1-finish's spec loop may lower a
         tier or drop a line for the jewel's price. (Before revision 14, `b`'s at a middle roll, `n`'s at the top
-        roll.) No crafted "Effect of Prefixes" or "Effect of Suffixes" line: PoB doesn't read it (PG-99). A line of damage
+        roll.) A crafted "Effect of Prefixes" or "Effect of Suffixes" line may be one of the lines, an affix of the other
+        kind, measured with the lines it boosts: PoB applies it only to lines marked `{prefix}` or `{suffix}` in a text
+        with a `{range:…}` tag (PG-99, retired), so mark each line of a jewel that carries it. A line of damage
         against rares is judged on the map figure like any other (the user judges builds on clear). Write the
         chosen lines and the `tree.scales` they serve in `pieces.md`'s `## Jewel lines` (Writes), and reuse them
         while `tree.scales` is unchanged.

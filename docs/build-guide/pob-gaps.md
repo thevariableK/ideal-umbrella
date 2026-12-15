@@ -588,13 +588,22 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
     (`pob:Modules/CalcDefence.lua#enemyBleedChance`[:4028]), so a bleed's damage over time is never counted. Ignite needs an enemy critical
     hit chance over 10.1% or a set ignite chance (`pob:Modules/CalcDefence.lua#"local enemyCritThreshold"`[:4027-4033]), and poison a set poison chance (`pob:Modules/CalcDefence.lua#"enemyPoisonChance = enemyDB:Sum("`[:4037]).
   - **Effect:** our design enemy has neither, so our measurements count no ailment damage on the player at all.
-- **PG-99, crafted jewel effect lines are unread.** gap, reported (sizing study; coverage).
-  - **Where:** the crafted "(40-60)% increased Effect of Prefixes" and "…of Suffixes" lines
-    (`pob:Data/ModJewel.lua#"["CraftedJewelPrefixEffect""`[:363-364]) read as partly parsed, and nothing in `Classes/Item.lua` scales an item's own
+- **PG-99, crafted jewel effect lines are unread.** closed: retired by PoB v0.24.0 (the v0.24.0 upgrade, U-15,
+  2026-12-14; the user's answer to the triage's §3 item 9). Was: gap, reported (sizing study; coverage).
+  - **Where:** on v0.23.1 the crafted "(40-60)% increased Effect of Prefixes" and "…of Suffixes" lines
+    (`pob:Data/ModJewel.lua#"["CraftedJewelPrefixEffect""`[:363-364]) read as partly parsed, and nothing in `Classes/Item.lua` scaled an item's own
     affixes.
-  - **Effect:** a jewel copied from the game carries the boosted values and reads right; a jewel a compile crafts
-    reads unboosted. Amendment 12's jewel lines leave the craft out (D-453).
-  - **Workaround:** write the boosted values in.
+  - **Effect:** a jewel copied from the game carried the boosted values and read right; a jewel a compile crafted
+    read unboosted. Amendment 12's jewel lines left the craft out (D-453).
+  - **Why it's retired:** v0.24.0 reads "N% increased/reduced effect of prefixes/suffixes" (and "… modifier
+    magnitudes") as a boost to the item's own lines (`pob:Classes/Item.lua#"increased/reduced effect of suffixes/prefixes"`[:1257])
+    and applies it to each line marked `{prefix}` or `{suffix}` (`pob:Classes/Item.lua#"these aren't actual mod tags but do appear in mod magnitude mods"`[:1685]),
+    when the item's text is crafted (`Crafted: true`) or an advanced copy (a `{range:…}` tag)
+    (`pob:Classes/Item.lua#"if self.advancedCopy or self.crafted then"`[:1649]). Probed on v0.24.0: a Sapphire with
+    `{prefix}{range:1}15% increased Spell Damage` and `{suffix}{range:1}50% increased Effect of Prefixes` reads 22%
+    increased Spell Damage; the same two lines unmarked read 15%. `check_model_coverage` still calls the effect line
+    "parsed to nothing" (it adds no modifier of its own); the boosted line shows the effect. D-453's rule that compiled
+    jewels leave the craft out is retired with this entry: a jewel may carry it, its lines marked.
 - **PG-100, a companion's share of deflected hits makes hits survived read high.** ours, confirmed (an
   approximation).
   - **Where:** PoB already puts a companion's share of deflected hits into its max hit, at PoB's own deflect chance

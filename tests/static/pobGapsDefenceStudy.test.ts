@@ -86,7 +86,8 @@ const CANDIDATES: Record<number, { status: string; workaround: boolean }> = {
   96: { status: 'bug (possible), measured', workaround: true },
   97: { status: 'gap, reported (the user)', workaround: true },
   98: { status: 'gap, confirmed in code', workaround: false },
-  99: { status: 'gap, reported (sizing study; coverage)', workaround: true },
+  // PG-99 was 'gap, reported (sizing study; coverage)' with a workaround; PoB v0.24.0 retired it (U-15, the triage's §3 item 9).
+  99: { status: 'closed: retired by PoB v0.24.0', workaround: false },
   100: { status: 'ours, confirmed (an approximation)', workaround: true },
 };
 
@@ -320,11 +321,20 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(cited(98, 'Modules/CalcDefence.lua', '"enemyPoisonChance = enemyDB:Sum("').body).toContain('enemyPoisonChance = enemyDB:Sum("BASE", nil, "PoisonChance")');
   });
 
-  it("PG-99 and PG-100: nothing scales a jewel's own affixes; a companion's deflected share is already in the max hit", () => {
+  it("PG-99 and PG-100: PoB 0.24 scales a crafted or copied item's marked affixes; a companion's deflected share is already in the max hit", () => {
     const crafted = cited(99, 'Data/ModJewel.lua', '"["CraftedJewelPrefixEffect""').body;
     expect(crafted).toContain('"(40-60)% increased Effect of Prefixes"');
     expect(crafted).toContain('"(40-60)% increased Effect of Suffixes"');
-    expect(read(path.join(POB_SRC, 'Classes', 'Item.lua'))).not.toMatch(/Effect of (Prefixes|Suffixes)|LocalPrefixEffect|LocalSuffixEffect/i);
+    // PG-99's retirement (U-15): the effect line is read as a boost to the item's own lines marked prefix or suffix,
+    // applied only to a crafted item or an advanced copy.
+    // A cited comment line's next line (pobLines is 0-based, an anchor's line 1-based).
+    const itemLines = pobLines('Classes/Item.lua');
+    const after = (anchor: string) => itemLines[cited(99, 'Classes/Item.lua', anchor).line];
+    expect(after('"increased/reduced effect of suffixes/prefixes"')).toContain('effect of ([sp][ur][fe]fix)es');
+    expect(after('"these aren\'t actual mod tags but do appear in mod magnitude mods"')).toContain('{ "desecrated", "prefix", "suffix" }');
+    expect(after('"if self.advancedCopy or self.crafted then"')).toContain('-- apply mod magnitude boost to matching mods');
+    expect(entryOf(99)).toMatch(/^- \*\*PG-99, crafted jewel effect lines are unread\.\*\* closed: retired by PoB v0\.24\.0 /);
+    expect(entryOf(99)).toContain("D-453's rule that compiled jewels leave the craft out is retired");
     const companion = cited(100, 'Modules/CalcDefence.lua', '"-- from companions"').body;
     expect(companion).toContain('-- from companions');
     expect(companion).toContain('output["CompanionAllyDamageMitigation"] = companionMitigation + companionMitigationFromDeflected * (output.DeflectChance or 0) / 100');
