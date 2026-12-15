@@ -8448,3 +8448,36 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   against 8 h to 14 h and 1.5M to 3M predicted; the files by tag; each cause's first finder), the questions and the rows
   the landing must fold. Its status: not merged (shake-down); the branch is tagged `shakedown/v0.24.0`.
 - **Next:** WU-181, v0.25.0 off `upgrade/v0.24.0`, with its own predictions and isolated repository.
+
+## 2026-12-14 and 2026-12-15: M-32's second port, v0.25.0, to ready to merge (WU-181)
+
+- **HG-11** was the user's choice G of 2026-12-12: v0.25.0 off `upgrade/v0.24.0` (`shakedown/v0.24.0`), to "ready to
+  merge". The record with its predictions, open, first (`ca8ff09`), with the §1.7 row.
+- **The script** (2026-12-14 20:11, 1,233.7 s): 540 judgment items, 202 of them gate failures outside the Windows
+  baseline; every step ran, nothing retired. Its changes are `8326ef3`.
+- **The isolated repository** `E:\Code\ideal-umbrella-iso\v0.25.0` (the import `0b73796`, from `5c6dd40`; 44 files
+  left out; the spine, the work-log and the anchors list held back). A triage agent cut the items into 17 causes and 15
+  units; it read the main checkout's `CLAUDE.md` to compare the procedure, so it is scored not blind, and the later
+  briefs forbade every file outside the folder by name. Seven porting agents, one at a time, committed 32 commits; each
+  tool log was checked and each stayed in the folder.
+- **The user's answers of 2026-12-14**, each a requirement in the briefs: keep 0_5 and refuse 1_0's choices; two weapon
+  sets, set 3 refused by name; follow PoB on leech, Flammability, Critical Weakness, with `monsterPower` 20; close the
+  gaps PoB fixed and record the new ones.
+- **The coordinator's reviews** confirmed U-3/4/5's G-13 finding in PoB's `SyncLoadouts` and gave it to the next agent
+  as a D-509 patch (PG-119); confirmed U-8's finding that the new attribute options are on 0_5, not 1_0 (a question for
+  the landing); and sent U-14's HG-12 list back once, so the renamed leech stats are refused naming their new names and
+  a saved weight PoB drops is reported (`eee0e5f`).
+- **Two machine reboots** on 2026-12-14: before the second, the running agent committed its finished units and stopped;
+  U-8, not started, went to a new agent after.
+- **The port's gate** in the folder (2026-12-15 15:30, at `eee0e5f`): 49 failures in the Windows baseline and 6 the
+  folder's design; the time bound AC-P37 86.3 s, under 100 s (G-12 settled by measurement).
+- **The replay** (`node scripts/isolated-repo.mjs replay`): the 32 commits onto `upgrade/v0.25.0`, the branch's tree
+  then the folder's in every file but the left-out and held-back ones. The coordinator put `CLAUDE.md`'s mirror count at
+  19 and the triage, the golden table, the corpus reading and the timing beside the record, stamped
+  (`v0.25.0-triage.md`, `v0.25.0-golden.md`, `v0.25.0-corpus.md`, `v0.25.0-timing.md`), with the files table
+  (`v0.25.0-files.md`).
+- **The record** (`docs/upgrades/v0.25.0.md`) holds the units with their times, tokens and commits, the HG-12 list and
+  the golden causes (Flammability and the leech rewrite, no PoB bug) for the landing, the measures (4.4 h and 2.17M
+  tokens of agents' time against 6 h to 12 h and 2M to 4M predicted; 540 items against 600 to 1,200; the files by tag;
+  each cause's first finder), the questions and the rows the landing must fold. Its status: open, ready to merge.
+- **Next:** D-540's question (a newer release than v0.25.0?), then WU-183's landing with the user's HG-12, HG-40 and HG-8.
