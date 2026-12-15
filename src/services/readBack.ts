@@ -5,7 +5,9 @@
  * - **Loadouts** are matched by the titles the compiler wrote (R-77): each tree spec titled `<name> {<ids>}` is a
  *   loadout per id, `<name> {<id>}`, with the item, skill and config set whose own `{…}` tag names that id (the only set
  *   of a kind when there is one), as PoB's `SyncLoadouts` (`pob:Modules/Build.lua#buildMode:SyncLoadouts`[:637-742]) pairs them; a spec with no tag is
- *   a loadout of its own title, its sets those of the same title. A loadout in only one file, or one whose sets one file
+ *   a loadout of its own title, its sets those of the same title, keyed by that plain title also for a spec off the
+ *   latest tree, which PoB's menu labels `[<tree>] <title>` and the bridge's PG-119 patch pairs by the plain title as
+ *   here (`pob-api/API/Patches.lua`). A loadout in only one file, or one whose sets one file
  *   lacks, is listed in `unmatched`, never compared.
  * - **Per matched loadout:** items by slot (each line removed or added, as a multiset of the item text's lines, so a
  *   changed line is one of each), gems by group (removed, added, level, quality, enabled; groups matched in order by
@@ -96,9 +98,9 @@ export interface PobGroup {
   /** U-11: PoB's `set1`, `set2` and (v0.25.0) `set3` as written (`""` when absent); `groupWeaponSet` reads them as PoB does. */
   set1Attr: string;
   set2Attr: string;
+  set3Attr: string;
 }
 
-  set3Attr: string;
 /**
  * A group's weapon set as the plan and the replies name it: 1 or 2 for a group on one set, `both` for a group on both;
  * for a group on PoB v0.25.0's third weapon set, which the server reads but doesn't write (the v0.25.0 upgrade's G-3),
@@ -340,9 +342,9 @@ export function parsePobXml(xml: string): PobFile {
     activeAttr: str(skill.active),
     set1Attr: str(skill.set1),
     set2Attr: str(skill.set2),
+    set3Attr: str(skill.set3),
   });
   let skillSets: PobSkillSet[] = asNodes(skillsNode?.SkillSet).map((set) => ({
-    set3Attr: str(skill.set3),
     id: str(set.id),
     title: str(set.title) || 'Default',
     groups: asNodes(set.Skill).map(groupOf),

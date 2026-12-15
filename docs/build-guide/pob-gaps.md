@@ -936,6 +936,30 @@ Found by the upgrade's compatibility check and triage (T-06), on the pin v0.24.0
     marked group itself.
   - **Upstream:** none; the mark is ours (PoB doesn't save it).
 
+## Found in the v0.25.0 upgrade (2026-12-14)
+
+Found by the upgrade's triage (G-13), on the pin v0.25.0.
+
+- **PG-119, a file on an older tree lists none of its title-paired loadouts.** bug, confirmed by probe; reached by every
+  0_5 file since v0.25.0 made 1_0 the latest tree.
+  - **Where:** PoB lists a spec with no `{id}` link under its label, its title prefixed `[<tree>] ` when the spec isn't
+    on the latest tree, and pairs it only with the item, skill and config sets whose title is that label
+    (`pob:Modules/Build.lua#"t_insert(treeList, (spec.treeVersion ~= latestTreeVersion"`), while the sets hold the plain
+    title; a type with one set joins every loadout. Its lookup of a loadout by that label finds the spec but no set of
+    the types with several (`pob:Modules/Build.lua#buildMode:GetLoadoutByName`), and setting that loadout active sets
+    a nil set.
+  - **Effect:** a 0_5 file with several title-paired loadouts (the importer fixture's "Endgame" and "Leveling") listed
+    no loadouts: `manage_sets` with `set_type` loadout listed none and could select none, and PoB's menu selected none.
+  - **Seen in:** `tests/fixtures/builds/imported-character.xml`, by probe on the v0.25.0 pin.
+  - **Workaround:** corrected in the bridge (D-509). `pob-api/API/Patches.lua`'s PG-119 entry wraps two methods of
+    PoB's build mode: `SyncLoadouts`, after which `M.relist_loadouts` pairs those specs by their plain title as PoB pairs
+    a spec on the latest tree, lists them under PoB's label and selects the active one by PoB's own rule; and
+    `GetLoadoutByName`, which for such a label fills the sets PoB found none of from its lookup of the plain title, so a
+    select by the label reaches the loadout's sets. Brace-linked loadouts are PoB's, unchanged. The read-back
+    (`src/services/readBack.ts`'s `loadoutsOf`) already pairs by the plain title. Its retirement test,
+    `tests/integration/pg119.test.ts`, fails once a release pairs an older tree's loadout by its title.
+  - **Upstream:** not checked (no network in the unit that found it).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

@@ -27,10 +27,12 @@
 --   M.SWITCHED        the mark the compile sets on a PoB socket group it writes disabled but switched as needed
 --   M.PATCHES         the list
 --   M.wrap(c, m, f)   wraps PoB's method `m` of class `c` with f(pobMethod); returns the function that restores it
+--   M.wrap_build_mode(m, f)   the same for a method of PoB's build mode (Modules/Build.lua's buildMode, not a class)
 --   M.apply_all()     bootstrap's step 5d; returns { applied = {pg…}, failed = {{pg, error}…} }
 --   M.apply(pg), M.revert(pg), M.applied()   one entry on or off, and which are on (for tests)
 --   M.switched_group_count(groups)           PG-118's count of the groups marked switched
 --   M.planner_set_list_empty(build)          PG-117's test: whether a build-planner export list would be empty
+--   M.relist_loadouts(build)                 PG-119's relisting of PoB's loadout list (title-paired loadouts off the latest tree)
 
 local M = {}
 
@@ -51,18 +53,37 @@ local function class(name)
   return c
 end
 
-function M.wrap(className, method, make)
-  local c = class(className)
-  local pob = rawget(c, method)
+-- Wraps the method `method` that the table `t` (named `label` in errors) holds itself.
+local function wrap_on(t, label, method, make)
+  local pob = rawget(t, method)
   if type(pob) ~= 'function' then
-    error('PoB method ' .. className .. '.' .. method .. ' is missing', 0)
+    error('PoB method ' .. label .. '.' .. method .. ' is missing', 0)
   end
   local wrapped = make(pob)
-  if type(wrapped) ~= 'function' then error('the wrap of ' .. className .. '.' .. method .. ' is not a function', 0) end
-  c[method] = wrapped
+  if type(wrapped) ~= 'function' then error('the wrap of ' .. label .. '.' .. method .. ' is not a function', 0) end
+  t[method] = wrapped
   return function()
-    if rawget(c, method) == wrapped then c[method] = pob end
+    if rawget(t, method) == wrapped then t[method] = pob end
   end
+end
+
+function M.wrap(className, method, make)
+  return wrap_on(class(className), className, method, make)
+end
+
+-- PoB's build mode, `buildMode` (`pob:Modules/Build.lua#"local buildMode = new("ControlHost")"`): one table, made once
+-- when PoB starts (main.modes.BUILD), whose methods every build load keeps, so a wrap on it reaches every build.
+local function build_mode()
+  local mainObject = rawget(_G, 'mainObject')
+  local modes = type(mainObject) == 'table' and type(mainObject.main) == 'table' and mainObject.main.modes or nil
+  local b = type(modes) == 'table' and modes.BUILD or rawget(_G, 'build')
+  if type(b) ~= 'table' then error('PoB build mode is not loaded', 0) end
+  return b
+end
+
+-- M.wrap_build_mode(m, f): wraps PoB's build-mode method `m` with f(pobMethod), as M.wrap a class's.
+function M.wrap_build_mode(method, make)
+  return wrap_on(build_mode(), 'buildMode', method, make)
 end
 
 -- PG-109's helpers: whether an <Item> node's text carries a `{range:` tag, and a copy of the node without its
@@ -314,7 +335,167 @@ local PG118 = {
   end,
 }
 
-M.PATCHES = { PG109, PG114, PG117, PG118 }
+-- PG-119's helpers. A title's loadout link, as PoB reads it (`%{([%w,]+)%}`), and the label PoB lists a spec under: its
+-- title, prefixed "[<tree>] " when the spec isn't on the latest tree (`pob:Classes/TreeTab.lua#TreeTabClass:GetSpecList`).
+local LOADOUT_LINK = '%{([%w,]+)%}'
+
+local function tree_prefix(spec)
+  local version = type(treeVersions) == 'table' and spec.treeVersion and treeVersions[spec.treeVersion]
+  if spec.treeVersion ~= latestTreeVersion and version then return '[' .. tostring(version.display) .. '] ' end
+  return ''
+end
+
+-- The titles of a tab's sets that link to no loadout, as SyncLoadouts' identifyLinks collects them.
+local function unlinked_titles(order, sets)
+  local out = {}
+  for _, id in ipairs(order or {}) do
+    local title = (sets and sets[id] and sets[id].title) or 'Default'
+    if not title:match(LOADOUT_LINK) then out[title] = true end
+  end
+  return out
+end
+
+-- M.relist_loadouts(b): after PoB's SyncLoadouts on build `b`, its list's loadouts of specs with no link, paired as PoB
+-- pairs a spec on the latest tree: with the item, skill and config sets of the spec's own title (or the type's one set),
+-- each listed under PoB's label. A pairing PoB made by its label stays. The linked loadouts, the menu rows and the
+-- selected entry are PoB's. Returns whether the list changed.
+function M.relist_loadouts(b)
+  local control = b.controls and b.controls.buildLoadouts
+  if not (control and b.treeTab and b.itemsTab and b.skillsTab and b.configTab) then return false end
+  local list = control.list
+  if type(list) ~= 'table' or list[1] ~= '^7^7Loadouts:' then return false end
+  local tabs = {
+    { b.itemsTab.itemSetOrderList, b.itemsTab.itemSets },
+    { b.skillsTab.skillSetOrderList, b.skillsTab.skillSets },
+    { b.configTab.configSetOrderList, b.configTab.configSets },
+  }
+  local function paired(title, label)
+    for _, t in ipairs(tabs) do
+      local titles = unlinked_titles(t[1], t[2])
+      if not (#(t[1] or {}) == 1 or titles[title] or titles[label]) then return false end
+    end
+    return true
+  end
+  local labels, specs = {}, {}
+  for _, spec in ipairs(b.treeTab.specList or {}) do
+    local title = spec.title or 'Default'
+    if not title:match(LOADOUT_LINK) then
+      local label = tree_prefix(spec) .. title
+      if paired(title, label) then
+        labels[#labels + 1] = label
+        specs[#specs + 1] = spec
+      end
+    end
+  end
+  local pobSpecs = b.loadoutsList or {}
+  local same = #specs == #pobSpecs
+  for i = 1, #specs do
+    if specs[i] ~= pobSpecs[i] then same = false end
+  end
+  if same then return false end
+  local selected = control.selIndex and control.selIndex > 1 and list[control.selIndex] or nil
+  local relisted = { list[1] }
+  for _, label in ipairs(labels) do relisted[#relisted + 1] = label end
+  for i = #pobSpecs + 2, #list do relisted[#relisted + 1] = list[i] end
+  control.list = relisted
+  b.loadoutsList = specs
+  if selected ~= nil then
+    control:SelByValue(selected)
+    b.activeLoadout = control.selIndex - 1
+    return true
+  end
+  -- PoB selects the active spec's loadout when the active sets' titles hold its title (or the type has one set); its
+  -- comparison is with the plain title, so a labelled loadout is selected here, by the same rule, without a callback.
+  local active = b.treeTab.specList[b.treeTab.activeSpec]
+  local function holds(order, sets, activeId, title)
+    if #(order or {}) == 1 then return true end
+    local set = sets and sets[activeId]
+    return set ~= nil and ((set.title or 'Default'):find(title, 1, true)) ~= nil
+  end
+  for i, spec in ipairs(specs) do
+    local title = spec.title or 'Default'
+    if spec == active
+      and holds(tabs[1][1], tabs[1][2], b.itemsTab.activeItemSetId, title)
+      and holds(tabs[2][1], tabs[2][2], b.skillsTab.activeSkillSetId, title)
+      and holds(tabs[3][1], tabs[3][2], b.configTab.activeConfigSetId, title) then
+      control:SelByValue(labels[i])
+      b.activeLoadout = control.selIndex - 1
+      break
+    end
+  end
+  return true
+end
+
+-- PG-119 (the v0.25.0 upgrade; D-509): a file whose specs are on an older tree lists none of its title-paired loadouts.
+-- PoB lists a spec with no `{id}` link under its label, "[<tree>] <title>" off the latest tree, and looks that label up
+-- among the item, skill and config sets' titles, which hold the plain title
+-- (`pob:Modules/Build.lua#"t_insert(treeList, (spec.treeVersion ~= latestTreeVersion"`), so with more than one set of a
+-- type such a loadout never pairs; its loadout lookup by that label finds the spec but no set of those types
+-- (`pob:Modules/Build.lua#buildMode:GetLoadoutByName`). Since v0.25.0 made 1_0 the latest tree, every 0_5 file with
+-- several title-paired loadouts lists none. Two wraps on PoB's build mode:
+-- - SyncLoadouts: PoB's own, then M.relist_loadouts, which pairs those specs by their plain title and lists them under
+--   PoB's label;
+-- - GetLoadoutByName: PoB's own, then for a label "[<tree>] <title>" that found its spec, a set PoB found none of is
+--   the one PoB's lookup of the plain title finds, so a select by PoB's label reaches the loadout's sets.
+-- Brace-linked loadouts ("<name> {<id>}") are PoB's, unchanged.
+local restorePG119
+local PG119 = {
+  pg = 'PG-119',
+  fingerprints = {
+    { file = 'Modules/Build.lua',
+      func = 'function buildMode:SyncLoadouts(skipBuildPlannerSync)',
+      sha1 = '66114c641df48f9851b087e9b6741d15200ed27f' },
+    { file = 'Modules/Build.lua',
+      func = 'function buildMode:GetLoadoutByName(loadoutName)',
+      sha1 = 'ae264cbfe75fb2011aa75468898366e07b847ee5' },
+    { file = 'Classes/TreeTab.lua',
+      func = 'function TreeTabClass:GetSpecList()',
+      sha1 = 'ea08b3479d535a1ef40951f3f97ea2dc092d7d3a' },
+  },
+  test = { file = 'tests/integration/pg119.test.ts',
+    case = "with the patch reverted, PoB's own loadout list of imported-character.xml, two title-paired loadouts on tree 0_5, holds neither (if this fails, PoB pairs an older tree's loadout by its title: remove PG-119's entry from pob-api/API/Patches.lua)" },
+  apply = function()
+    local restoreSync = M.wrap_build_mode('SyncLoadouts', function(pob)
+      return function(self, ...)
+        local a, b, c, d = pob(self, ...)
+        M.relist_loadouts(self)
+        return a, b, c, d
+      end
+    end)
+    -- Both wraps or neither: a refused GetLoadoutByName wrap takes the SyncLoadouts wrap back off.
+    local ok, restoreGet = pcall(M.wrap_build_mode, 'GetLoadoutByName', function(pob)
+      return function(self, name, ...)
+        local loadout = pob(self, name, ...)
+        local spec = type(loadout) == 'table' and loadout.specId and self.treeTab and self.treeTab.specList[loadout.specId]
+        if not spec or type(name) ~= 'string' then return loadout end
+        local prefix = tree_prefix(spec)
+        local title = spec.title or 'Default'
+        if prefix == '' or name ~= prefix .. title or title:match(LOADOUT_LINK) then return loadout end
+        local sets = pob(self, title, ...)
+        if type(sets) == 'table' then
+          loadout.itemSetId = loadout.itemSetId or sets.itemSetId
+          loadout.skillSetId = loadout.skillSetId or sets.skillSetId
+          loadout.configSetId = loadout.configSetId or sets.configSetId
+        end
+        return loadout
+      end
+    end)
+    if not ok then
+      restoreSync()
+      error(restoreGet, 0)
+    end
+    restorePG119 = function()
+      restoreGet()
+      restoreSync()
+    end
+  end,
+  revert = function()
+    if restorePG119 then restorePG119() end
+    restorePG119 = nil
+  end,
+}
+
+M.PATCHES = { PG109, PG114, PG117, PG118, PG119 }
 
 local applied = {}
 

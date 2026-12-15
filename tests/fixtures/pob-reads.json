@@ -134,6 +134,20 @@
       "why": "U-7 (T-16): itemLib.addRuneforgingBaseVariants is called only when PoB defines it (_G.itemLib)"
     },
     {
+      "module": "pob-api/API/Patches.lua",
+      "count": "globals",
+      "from": 4,
+      "to": 7,
+      "why": "G-13 (PG-119): the loadout patch labels a spec off the latest tree as PoB's SyncLoadouts does (treeVersions, latestTreeVersion)"
+    },
+    {
+      "module": "pob-api/API/Patches.lua",
+      "count": "_G",
+      "from": 0,
+      "to": 2,
+      "why": "G-13 (PG-119): the loadout patch wraps PoB's build mode, which is no class: found as mainObject.main.modes.BUILD, else the build global (rawget(_G, ...))"
+    },
+    {
       "module": "pob-api/API/TestOps/Build.lua",
       "count": "globals",
       "from": 0,
