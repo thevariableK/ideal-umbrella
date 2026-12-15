@@ -8414,3 +8414,37 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   rebuilt, its export generated and `pnpm run smoke` passed ("smoke: ok"). The worktrees and the merged branches
   (`build-guide/m31`, the units', `design/pob-upgrades`) are removed; `pin/v0.25.0` and its stash stay. Next: M-32,
   whose first step is HG-11 for v0.24.0.
+
+## 2026-12-13 and 2026-12-14: M-32's first port, v0.24.0, the shake-down (WU-180)
+
+- **HG-11** was the user's choice G of 2026-12-12: v0.24.0 on a branch that never merges, on the way to v0.25.0.
+- **Before the port:** the coordinator committed the scoring key (`docs/upgrades/scoring-key.md`, `6a7187d`: K-1 to K-35,
+  K-1, K-2, K-3, K-7 and K-31 absorbed by M-31) and the isolated repository's script (`scripts/isolated-repo.mjs`,
+  `cd2e197`: `make`, `replay`, `check-log`). Then the record with its predictions, open (`00528ff`), and the §1.7 row.
+- **The script** on `upgrade/v0.24.0` (2026-12-13 21:09, 727.6 s): 962 judgment items, 519 of them gate failures outside
+  the Windows baseline; it stopped at the re-flag, on the export's bases section (T-01), not a script fault. Its changes
+  are `9fc703b`; three fixes to the coordinator's tooling followed (`d7e6585`, `8bdd484`, `b33c3cd`).
+- **The isolated repository** `E:\Code\ideal-umbrella-iso\v0.24.0` (the import `5e59fd3`, from `0b85077`; 40 files
+  left out, the spine's amendment-17 passages held back, the work-log cut at amendment 17's approval). A blind triage
+  agent cut the failures into 24 causes and 19 units; blind porting agents, one at a time, committed 43 commits on the
+  import; each agent's tool log was checked (`check-log`): every one stayed in the folder.
+- **The user's answers of 2026-12-13** (D-539's carried questions, as the triage met them), each a requirement in the
+  briefs: granted levels capped as PoB caps them; default attacks as PoB models them; PoB's fixes retired as recommended
+  (PG-106's patch, PG-54, PG-74, D-398's warning, PG-99, D-453); custom modifiers as one "Default" block; an enemy's base
+  resistance below zero "not sure" (follow PoB; open); "both" added to the plan's `weaponSet`; default attacks shown,
+  marked as default.
+- **A machine reboot** on 2026-12-14 stopped the skill-group agent mid-unit; it committed its work as a wip and resumed
+  after.
+- **The port's gate** in the folder (2026-12-14 19:50, at `93ce6ec`): every failure in the Windows baseline but 7, each
+  the folder's design (no `docs/upgrades`, the held-back spine). The first gate (19:24) also found four count and
+  numbering tests still on the pre-0.24 groups, fixed by U-10's agent (`93ce6ec`).
+- **The replay** (`node scripts/isolated-repo.mjs replay`): the 43 commits onto `upgrade/v0.24.0`, the branch's tree then
+  the folder's in every file but the left-out ones, the spine, the work-log and the anchors list. The coordinator then
+  re-anchored the spine's two citations (D-212, D-383), put `CLAUDE.md`'s mirror count at 16, and put the triage and the
+  golden table beside the record, stamped (`v0.24.0-triage.md`, `v0.24.0-golden.md`), with the files table
+  (`v0.24.0-files.md`).
+- **The record** (`docs/upgrades/v0.24.0.md`) holds the units with their times, tokens and commits, the HG-12 list and
+  the golden causes for the landing, the records' readings, the measures (6.9 h and 3.03M tokens of agents' time
+  against 8 h to 14 h and 1.5M to 3M predicted; the files by tag; each cause's first finder), the questions and the rows
+  the landing must fold. Its status: not merged (shake-down); the branch is tagged `shakedown/v0.24.0`.
+- **Next:** WU-181, v0.25.0 off `upgrade/v0.24.0`, with its own predictions and isolated repository.
