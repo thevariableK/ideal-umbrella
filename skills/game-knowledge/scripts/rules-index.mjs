@@ -586,7 +586,12 @@ table.sort(out.uniques, function(a, b)
   if a.name ~= b.name then return a.name < b.name end
   return tostring(a.base) < tostring(b.base)
 end)
-table.sort(out.gems, function(a, b) return a.name < b.name end)
+-- By name, then id: PoB v0.25.0's unique-triggered gems share their name with a gem (Decompose, Ember Fusillade), and
+-- the list is read from a pairs loop, whose order changes from one process to the next.
+table.sort(out.gems, function(a, b)
+  if a.name ~= b.name then return a.name < b.name end
+  return a.id < b.id
+end)
 table.sort(out.legacyGems)
 table.sort(out.unobtainableUniques)
 local f = assert(io.open(outPath, 'w'))

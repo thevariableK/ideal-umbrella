@@ -149,6 +149,8 @@ const build = (order, life) => {
 const unique = (order) => 'Rarity: UNIQUE\\nSelected Variant: 2\\n' + (order ? '{variant:2}Ring\\n{variant:1}Iron Ring\\n' : '{variant:1}Iron Ring\\n{variant:2}Ring\\n') + '+10 to Life';
 // From PoB 0.24, rune-forged bases: {base:N} lines after Selected Base Variant (no variants), or mixed with {variant:N} ones.
 const bases = (order) => 'Rarity: UNIQUE\\nSelected Base Variant: 1\\n' + (order ? '{base:2}Runemastered Heavy Belt\\n{base:1}Heavy Belt\\n' : '{base:1}Heavy Belt\\n{base:2}Runemastered Heavy Belt\\n') + 'LevelReq: 50\\nImplicits: 1\\n{base:1,2}{range:0.5}(20-30)% increased Stun Threshold';
+// PoB 0.25: a unique with variant groups writes its {base:N} lines after its last Selected Variant Group (Atziri's Splendour).
+const groups = (order) => 'Selected Base Variant: 1\\nVariant: Helmet\\nSelected Variant Group: 1=1\\nSelected Variant Group: 2=5\\n' + (order ? '{base:6}Runemastered Sacrificial Regalia\\n{base:1}Sacrificial Regalia\\n{base:2,3,4,5}Runeforged Sacrificial Regalia\\n' : '{base:1}Sacrificial Regalia\\n{base:2,3,4,5}Runeforged Sacrificial Regalia\\n{base:6}Runemastered Sacrificial Regalia\\n') + 'Quality: 20';
 const mixed = (order) => 'Selected Variant: 3\\n' + (order ? '{base:2}Runeforged Plated Vestments\\n{base:1}{variant:1}Ironclad Vestments\\n{base:1}{variant:2,3}Plated Vestments\\n' : '{base:1}{variant:1}Ironclad Vestments\\n{base:1}{variant:2,3}Plated Vestments\\n{base:2}Runeforged Plated Vestments\\n') + 'Quality: 20';
 process.stdout.write(JSON.stringify([
   one(build(0, 100)) === one(build(1, 100)),
@@ -162,6 +164,8 @@ process.stdout.write(JSON.stringify([
   one(bases(0)) === one(bases(0).replace('Runemastered Heavy Belt', 'Runeforged Heavy Belt')),
   one(bases(1)).endsWith('{base:1,2}{range:0.5}(20-30)% increased Stun Threshold'),
   one(mixed(0)) === one(mixed(1)),
+  one(groups(0)) === one(groups(1)),
+  one(groups(0)) === one(groups(0).replace('Runemastered Sacrificial', 'Runeforged Sacrificial')),
   one(encodeBuildCode('<PathOfBuilding2>\\n<Items>\\n<Item>\\n' + mixed(0) + '\\n</Item>\\n<Notes>long enough notes to make the code a hundred characters and more, surely</Notes>\\n</Items>\\n</PathOfBuilding2>')) === one(encodeBuildCode('<PathOfBuilding2>\\n<Items>\\n<Item>\\n' + mixed(1) + '\\n</Item>\\n<Notes>long enough notes to make the code a hundred characters and more, surely</Notes>\\n</Items>\\n</PathOfBuilding2>')),
   one('Supports matched: Fork (matches skill projectile/attack)'),
   one({ pobFile: { name: 'a.xml', sha1: 'abc' }, sha1: 'abc' }),
@@ -180,6 +184,8 @@ process.stdout.write(JSON.stringify([
       false,
       true,
       true,
+      true,
+      false,
       true,
       'Supports matched: Fork (matches skill attack/projectile)',
       { pobFile: { name: 'a.xml', sha1: '<sha1>' }, sha1: 'abc' },
