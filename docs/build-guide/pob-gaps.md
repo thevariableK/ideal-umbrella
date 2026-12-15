@@ -1,7 +1,9 @@
 # PoB gaps and bugs
 
 This is a running list of what our pinned Path of Building gets wrong or doesn't model. The pin is
-PathOfBuilding-PoE2 v0.23.1, for game 0.5.4, under `vendor/PathOfBuilding-PoE2/src/`.
+PathOfBuilding-PoE2 v0.24.0 (newest passive tree 0_5), under `vendor/PathOfBuilding-PoE2/src/`. Entries before the
+v0.24.0 upgrade were found on v0.23.1, for game 0.5.4; the upgrade re-checked the ones its changes reached, closed
+those v0.24.0 fixed (PG-54, PG-55, PG-74, PG-99, PG-106) and added PG-117 and PG-118.
 
 **Who reads it.** The verification phase uses it when it labels how far PoB follows each link of a candidate
 build. The coverage checker could also flag entries from it (idea I14). It is also a starting point for
@@ -305,20 +307,23 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Effect:** Muster's more multiplier, and PG-52's stand-in if it uses PoB's count, run one or two types high.
   - **Seen in:** Varashta.
   - **Workaround:** count the reviving minion types by hand and say so in the plan's reason for the figure.
-- **PG-55, a "Runic Ward:" line isn't read, so the item's text doesn't read back the same.** bug, confirmed in code
-  and on the probe (the M-19 fix batch, 2026-10-18; D-399).
-  - **Where:** PoB 0.23's item reader took a "Ward:" line but not "Runic Ward:"; PoB 0.24 reads both
-    (`pob:Classes/Item.lua#"or specName == "Runic Ward" then"`[:849]), so the entry is to re-check on the pin (the v0.24.0 upgrade). On a Runeforged
-    rare whose "Runic Ward:" line sits before a socketed rune, PoB's own save re-parses the item
-    (`pob:Classes/ItemsTab.lua#ItemsTabClass:Save>"item:BuildAndParseRaw("`[:1369] through `BuildAndParseRaw`, `pob:Classes/Item.lua#ItemClass:BuildAndParseRaw`[:2134]) into text that reads back
-    with one more socket and one more rune.
-  - **Effect:** in PoB, every save adds a socket and a rune's bonuses, and each parse is slower than the last. Before
-    D-399, our session's snapshot after each change did the same, so a heavy build's changes took minutes and its
-    figures drifted. D-399's export no longer re-parses items, so our snapshots and saves leave the item as it was.
-    The item's Runic Ward itself still isn't counted.
-  - **Seen in:** the Varashta comparison: Navira's PoB holds such an item (its figures measured after changes may
-    hold extra rune bonuses; the comparison's §8).
-  - **Workaround:** none needed for our tools since D-399. In PoB itself, re-import the item after a save.
+- **PG-55, a "Runic Ward:" line isn't read, so the item's text doesn't read back the same.** closed: retired by PoB
+  v0.24.0 (the v0.24.0 upgrade, U-18, 2026-12-14). Was: bug, confirmed in code and on the probe (the M-19 fix batch,
+  2026-10-18; D-399).
+  - **Was:** PoB 0.23's item reader took a "Ward:" line but not "Runic Ward:". On a Runeforged rare whose "Runic
+    Ward:" line sits before a socketed rune, PoB's own save re-parses the item
+    (`pob:Classes/ItemsTab.lua#ItemsTabClass:Save>"item:BuildAndParseRaw("`[:1369] through `BuildAndParseRaw`, `pob:Classes/Item.lua#ItemClass:BuildAndParseRaw`[:2134]) into text that read back
+    with one more socket and one more rune, and the item's Runic Ward wasn't counted. In PoB every save added a socket
+    and a rune's bonuses, and each parse was slower than the last; before D-399 our session's snapshot after each change
+    did the same, so a heavy build's changes took minutes and its figures drifted. Seen in the Varashta comparison
+    (Navira's PoB holds such an item; its figures measured after changes may hold extra rune bonuses, the comparison's
+    §8).
+  - **Why it's retired:** v0.24.0 reads both lines (`pob:Classes/Item.lua#"or specName == "Runic Ward" then"`[:849]).
+    Probed in U-18 with PoB's own load and save, without the bridge (`scripts/pin-compat.lua`'s re-save), three times
+    over `tests/fixtures/builds/runic-ward-gloves.xml`: on v0.24.0 the gloves read back the same each time ("Runic Ward:
+    52", "Sockets: S", one Greater Storm Rune) and the saved build's Ward is 52; on v0.23.1 the same probe wrote a
+    "Ward: 52" line beside the item's old text and one more socket and rune per save (S, S S, S S S), with no Ward stat.
+    D-399's export, which leaves the re-parse out, stays: it is the save's text without a release's reading of it.
 - **PG-56, PoB has no rare monster modifiers, and no way to give a companion one.** gap, confirmed in code
   (amendment 8, D-402, 2026-10-18).
   - **Where:** a companion is only a monster id in the build's beast library: `<BeastCompanion id="…">`, read and

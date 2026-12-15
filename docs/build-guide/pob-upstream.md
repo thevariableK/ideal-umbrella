@@ -3,7 +3,9 @@
 What PathOfBuilding-PoE2's GitHub tracker says about the PoB our pin runs, as of 2026-11-06: 135 open issues, 78 open
 pull requests, and 98 pull requests merged to `dev` since our pin. The pin, v0.23.1 (2026-07-28), is still PoB2's
 latest release, so nothing merged since then has shipped. `pob-gaps.md` is our own list of what the pin gets wrong; this
-file says which of those entries upstream already knows about, and what else upstream has open.
+file says which of those entries upstream already knows about, and what else upstream has open. Since the snapshot the pin has
+moved to v0.24.0 (the v0.24.0 upgrade, 2026-12); §1's rows say which of our gaps that release retired (PG-54, PG-55, PG-74,
+PG-99, PG-106), and the rest of the file is as of the snapshot.
 
 **Who reads it.** Whoever files an upstream report (check §1 first), whoever adds an entry to `pob-gaps.md` (§2 lists
 candidates), and whoever weighs a pin upgrade (§5). The build-guide pipeline doesn't read it.
@@ -43,7 +45,7 @@ Every `pob-gaps.md` entry not listed here (about 75 of them) has no issue or PR 
 | Way of the Stonefist (PG-36) | PR #2350 | Open |
 | Cadiro's Gambit (PG-39) | Issue #2415, PR #2416 (#2422 closed) | Open. Issue #2156 (a unique added from PoB's list drops its first line when that line is unsupported and the item has no implicit) names Opportunity, also in PG-39. |
 | Granted skills' supports: dropped on load (PG-54); an item's granted skill takes every support in its slot (PG-74) | PR #2498 makes item and tree granted skills supportable groups, with a weapon set each | Merged 2026-09-10, on dev. Checked on dev for PG-74: a granted group takes its own supports. PG-54's load path not traced. Regression issue #2529 open (§5). In v0.24.0: PG-54 and PG-74 retired with the pin upgrade (U-9). |
-| "Runic Ward:" isn't read; every save adds a socket and a rune (PG-55) | PR #2146 | Merged 2026-08-31; checked on dev (`Classes/Item.lua` reads the line). PR #2367 (open) fixes a duplicated `Sockets:` line on rebuild. |
+| "Runic Ward:" isn't read; every save adds a socket and a rune (PG-55) | PR #2146 | Merged 2026-08-31; checked on dev (`Classes/Item.lua` reads the line). PR #2367 (open) fixes a duplicated `Sockets:` line on rebuild. In v0.24.0: PG-55 retired with the pin upgrade (U-18); probed, the gloves read back the same over three saves and their Ward counts. |
 | A companion's rare monster modifiers (PG-56; PG-73's tablet modifier rests on it) | PR #2147 imports them from the character API's `tamedBeastProperties`; PR #2165 builds on it | Open |
 | Herald of Blood's explosion (PG-65) | Issue #2573: the explosion ignores attack area modifiers | Open. Checked on our pin, 2026-11-06: PoB computes the explosion as the gem's second stat set, without the attack and area flags, and without the Blood Loss share; PG-65 corrected. Unchanged on dev. |
 | Supports counted across both weapon sets (PG-71) | Not filed. Checked on dev: the same "doesn't associate weapon skill supports" comment and loop. | Issues #2167, #510, #1079 ask for weapon-set handling generally. |

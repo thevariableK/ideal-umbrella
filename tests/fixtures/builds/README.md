@@ -28,7 +28,7 @@ requirement of …" fires (spec AC-A1, "Str case").
 |---|---|
 | Edit | Ring 1, the rare "Gale Eye" Prismatic Ring (`<Item id="8">`): its mod line `+17 to Strength` becomes `+7 to Strength`. Nothing else changes. |
 | Effect | Strength drops from 119 to 109. |
-| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119). On PoB2 `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash`. |
+| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119). On PoB2 `v0.24.0`, as on `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash` and nothing else (re-checked 2026-12-14). |
 | Fixture sha1 | `235935ce4df583f465adf312dad2f0358d5de17b` (regenerated from the golden build on the `v0.24.0` pin) |
 
 Regenerate it from the golden build if that ever changes (the same one-line edit), and re-check the
@@ -56,8 +56,8 @@ the game names it) with a Greater Storm Rune in their one socket, and one socket
 
 | | |
 |---|---|
-| Effect | PoB2 `v0.23.1` reads only "Ward:", so the item's text doesn't read back the same: before D-399, every export (`ItemsTab:Save`'s `BuildAndParseRaw`) gave the gloves one more socket and one more rune (`tests/integration/snapshotItemText.test.ts`). |
-| Re-check | On a PoB pin bump: whether PoB reads "Runic Ward:" (`Classes/Item.lua`, `ParseRaw`). |
+| Effect | PoB2 `v0.23.1` reads only "Ward:", so the item's text doesn't read back the same: before D-399, every export (`ItemsTab:Save`'s `BuildAndParseRaw`) gave the gloves one more socket and one more rune (`tests/integration/snapshotItemText.test.ts`). PoB2 `v0.24.0` reads "Runic Ward:": PoB's own save leaves the gloves as they were and counts their Ward, 52 (PG-55, closed in the v0.24.0 upgrade). |
+| Re-check | None needed since `v0.24.0`; `snapshotItemText.test.ts` keeps checking that a snapshot leaves the gloves as they were (D-399). |
 
 ## `pg109-rune-wand.xml` and `pg109-pob-copies.xml` (rolls on an item with a rune, PG-109, D-511)
 

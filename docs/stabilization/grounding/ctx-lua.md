@@ -2,7 +2,9 @@
 
 Citations: repo files as `pob-api/<file>:<line>` (working tree at `968a104`); PoB by anchor,
 `` `pob:<path>#<anchor>`[:<line>] `` (D-532; read at the tag, HEAD `7d6f530cbdab20389ff8bc6ba97a37ac27f74e41`; the lines
-rendered by `scripts/pob-anchors.mjs`).
+rendered by `scripts/pob-anchors.mjs` on the pin). The pin is `v0.24.0` (`473b801a0c64ab8d735f92077334e49134c4c8c5`)
+since the v0.24.0 upgrade: the sheet is still v0.23.1's reading, with what that upgrade's units re-read marked
+"since v0.24.0", and its anchors re-rendered on v0.24.0's tree.
 **[V]** = read in source or observed in a probe run just now; **[I]** = inference.
 Probes (read-only, cwd = tag `src/`, luajit from the repo's `mise.toml`) are in
 `…/scratchpad/formalize/lua-probe/probe{,2,3,4,5}.lua`; the tag clone's `git status` was clean after every run.
@@ -216,7 +218,7 @@ All of the above [V] from `pob-api/API/Handlers.lua` and `pob-api/API/BuildOps.l
 
 ### 4.6 `manifest.xml` format and PoB's hashing
 - **Format** (`tag:manifest.xml`) [V]:
-  - `<PoBVersion>` → `<Version number="0.23.1" />` (line 3; no branch/platform) → 4 `<Source part=… url=…{branch}…>` → 1695 `<File name=… part=… sha1=…>`.
+  - `<PoBVersion>` → `<Version number="0.23.1" />` (line 3; no branch/platform) → 4 `<Source part=… url=…{branch}…>` → 1695 `<File name=… part=… sha1=…>`. (v0.24.0's: `<Version number="0.24.0" />`, the same 4 sources, 1702 files.)
   - Parts: default 3, program 1083, tree 453, runtime 130 + 26 with `runtime="win32"`.
   - Path roots: `default` = repo root, `program`/`tree` = `src/`, `runtime` = `runtime/`.
   - Names may contain the `{space}` placeholder: 1 entry, `Path{space}of{space}Building-PoE2.exe`. It is stored literally in git; `UpdateCheck` matches both spellings (`pob:UpdateCheck.lua#node.attrib.name`[:117], `pob:UpdateCheck.lua#"local sanitizedName ="`[:180-181]).
@@ -401,8 +403,8 @@ each failure as a judgment item; `CLAUDE.md`'s "Upgrading the PoB2 pin" (steps 3
   `TradeQueryGenerator:FinishQuery`'s callback shape; a test-only `--inject` makes each fail
   (`tests/integration/pobInternals.test.ts`).
 - **The fingerprints**, in D-509's form (the sha1 of the PoB lines a piece of ours relies on): the bridge patches'
-  (`pob-api/API/Patches.lua`, `ParseFixes.lua`) and, in `scripts/pob-mirrors.json`, 18 more entries with 43
-  fingerprints: the 15 mirrors of PoB code or constants in our Lua or TypeScript, the two `debug.getupvalue` reads
+  (`pob-api/API/Patches.lua`, `ParseFixes.lua`) and, in `scripts/pob-mirrors.json`, 19 more entries with 45
+  fingerprints: the 16 mirrors of PoB code or constants in our Lua or TypeScript, the two `debug.getupvalue` reads
   (`invalid_options` in `pob-api/API/Compile.lua`, the rune list in `pob-api/API/Overlay.lua`) and the
   `calcs.deflectChance` override, each with a `kind`. `scripts/patch-fingerprints.mjs` reads them;
   `tests/static/patchFingerprints.test.ts` and `tests/static/pobMirrors.test.ts` fail on a changed line, naming the entry

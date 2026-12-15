@@ -1554,7 +1554,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 Paths are from this file; each title is the source's patch.
 
 [worklog]: docs/build-guide/worklog.md "work-log"
-[pob-gaps]: docs/build-guide/pob-gaps.md "pin v0.23.1"
+[pob-gaps]: docs/build-guide/pob-gaps.md "pin v0.24.0"
 [maelstrom]: docs/build-guide/studies/2026-10-09-GsLBMXy3tDk-melting-maelstrom-shaman.md "0.5.5"
 [mirage-sniper]: docs/build-guide/studies/2026-10-10-FUeS6JNqHrw-mirage-sniper.md "0.5"
 [eraser]: docs/build-guide/studies/2026-10-10-4BVTG_E7N-w-the-eraser.md "0.5.5"

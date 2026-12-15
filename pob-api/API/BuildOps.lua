@@ -444,7 +444,8 @@ end
 -- line before a socketed rune, as a newer PoB writes it) gained a socket and a rune on every save, and its parse
 -- slowed with them, so each snapshot after a change took longer than the last and changed the build (D-399). The
 -- export writes the same document, each item's text built from its state as the save builds it, but leaves the
--- items' state as it was.
+-- items' state as it was. PoB v0.24.0 reads the "Runic Ward:" line (PG-55, closed); the export keeps leaving the
+-- re-parse out, so no other text a release doesn't read back the same can change the build.
 -- U-10 (T-09, D-9): a group PoB makes in a calculation (v0.24.0's default attack of a weapon set, a granted skill new
 -- to the file) has no includeInFullDPS, mainActiveSkillCalcs or stat set yet, which PoB's save writes as "nil"
 -- (`pob:Classes/SkillsTab.lua#"includeInFullDPS = tostring(socketGroup.includeInFullDPS),"`) or leaves out, and which
