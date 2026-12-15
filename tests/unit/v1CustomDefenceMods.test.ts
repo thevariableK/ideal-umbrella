@@ -94,14 +94,16 @@ const LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
     'ManaLeechBasedOnChaosDamage', 'ManaLeechBasedOnElementalDamage', 'ManaLeechRate', 'ManaLeechRecoversEnergyShield',
     'ManaOnBlock', 'ManaOnHit', 'ManaOnKill', 'ManaRecoup', 'ManaRecoveryRate', 'ManaRegen',
     'ManaRegenAppliesToEnergyShieldRecharge', 'ManaRegenAppliesToRageRegen', 'ManaRegenToRageRegen',
-    'MaxEnergyShieldLeechInstance', 'MaxEnergyShieldLeechRate', 'MaxLifeLeechInstance', 'MaxLifeLeechRate',
-    'MaxManaLeechInstance', 'MaxManaLeechRate', 'NoEnergyShieldRecharge', 'NoEnergyShieldRegen', 'NoLifeRegen',
+    'NoEnergyShieldRecharge', 'NoEnergyShieldRegen', 'NoLifeRegen',
     'NoManaRegen', 'PhysicalDamageMitigatedEnergyShieldPseudoRecoup', 'PhysicalDamageMitigatedLifePseudoRecoup',
     'PhysicalDamageMitigatedLifePseudoRecoupDuration', 'PhysicalLifeRecoup', 'WardRechargeFaster',
     // PoB 0.24's runic ward and its recovery (T-18): regeneration, gain on block, other recovery applying to it; and life
     // degeneration without it, life regeneration applying to mana, movement speed to energy shield recharge
     'WardRegen', 'WardOnBlock', 'LifeFlaskRecoveryAppliesToWard', 'ManaRegenerationRecoversWard', 'LifeDegenPercent',
-    'LifeRegenAppliesToManaRegen', 'MovementSpeedAppliesToEnergyShieldRecharge'],
+    'LifeRegenAppliesToManaRegen', 'MovementSpeedAppliesToEnergyShieldRecharge',
+    // PoB 0.25's leech rewrite (T-06): the amount a hit leeches ("increased amount of life leeched"); the maximum leech
+    // rates and instances it removed are gone from ModParser
+    'LifeLeechAmount', 'ManaLeechAmount', 'EnergyShieldLeechAmount'],
 };
 
 describe("WU-119: custom-defence's stats are PoB's pool and defence names (D-451)", () => {
