@@ -91,9 +91,11 @@ describe('plan-reference.md documents the weapon set, skillOutputsSet2, travel a
   it("U-9: PG-74's slot rule and weapon-skill-supports are retired; the curse priority with no slot, and a stage measured with set 2 active (N2)", () => {
     expect(ref).not.toContain('weapon-skill-supports`, naming');
     expect(ref).toContain('PG-74, and the slot rule and V1\'s `weapon-skill-supports` that worked around it, are retired');
-    // The cites are anchors (D-532); each names the line the text says it does.
-    expect(ref).toContain('(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:549]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot)');
-    expect(citedIn(ref, 'Modules/CalcPerform.lua', '"local slotPriority ="').body).toContain('data.cursePriority[slot');
+    // The cites are anchors (D-532); each names the line the text says it does: the rendered line is the anchor check's
+    // (C-70), never a literal here (U-14 of the v0.25.0 upgrade).
+    expect(ref).toMatch(/\(`pob:Modules\/CalcPerform\.lua#"local slotPriority ="`\[:\d+\]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot\)/);
+    // PoB v0.25.0 weighs a set's slot by its base slot (`baseWeaponSlotName`), so a swap slot weighs as its hand.
+    expect(citedIn(ref, 'Modules/CalcPerform.lua', '"local slotPriority ="').body).toContain('data.cursePriority[baseWeaponSlotName(slot)]');
     expect(citedIn(ref, 'Modules/CalcSetup.lua', 'migrateLegacySlotSupports').body).toContain('legacyGroup.gemList');
     // U-11: PoB v0.24.0 calculates a group on one set on that set, so N2's clause now says what a set-1 group keeps.
     expect(ref).toContain('On a stage measured on set 2 it is `skillOutputs` itself, where a group on set 1 alone keeps set 1\'s figures');

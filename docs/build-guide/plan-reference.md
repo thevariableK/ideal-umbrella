@@ -992,8 +992,8 @@ measures and the key-figure line stay the stage's own set's, its main group's; a
 **A skill on a weapon set** (D-426, §24.2). A group's `weaponSet` (`1`, `2` or `"both"`) puts it on that set, so its
 skill, buff or reservation counts on its own set only, or on both sets. From PoB v0.24.0 a group's weapon set is the
 group's own setting (set 1, set 2 or both, `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), not
-its slot, so the compiler sockets a plan group in no slot and writes its weapon set as the group's two set checkboxes,
-PoB's `set1` and `set2` (U-11). A group PoB itself places, an item's granted skill in a weapon slot or a default attack, is on its
+its slot, so the compiler sockets a plan group in no slot and writes its weapon set as the group's set checkboxes,
+PoB's `set1` and `set2` (U-11), with PoB v0.25.0's third set, `set3`, off (the v0.25.0 upgrade's U-7). A group PoB itself places, an item's granted skill in a weapon slot or a default attack, is on its
 slot's set whatever the plan says (`pob:Classes/SkillsTab.lua#SkillsTabClass:IsSocketGroupWeaponSetLocked`). A plain group in a weapon slot would now hand its supports to the skill the item there
 grants (PoB moves them into that skill's group, `pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`), while PoB no
 longer gives an item's granted skill the supports of the other groups in its slot: PG-74, and the slot rule and V1's
