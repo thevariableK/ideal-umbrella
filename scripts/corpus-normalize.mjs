@@ -207,9 +207,16 @@ export function canonicalPobXml(xml) {
   return render(root);
 }
 
-/** A unique's base lines after its `Selected Variant:` line, sorted: PoB writes them from `pairs(self.baseLines)` (`Classes/Item.lua`, `BuildRaw`). */
+/**
+ * A unique's base lines, sorted: PoB writes them from its two `pairs(self.baseLines)` loops
+ * (`pob:Classes/Item.lua#ItemClass:BuildRaw`), each line led by its selection tags. Before PoB 0.24 those were
+ * `{variant:N}` lines after `Selected Variant:`; from PoB 0.24 a unique with rune-forged bases also has
+ * `{base:N}` lines (with or before their `{variant:N}`, `{version:N}` or `{group:N}`), after
+ * `Selected Variant:`, or after `Selected Base Variant:` when it has no variants. The run is the lines led only by
+ * those tags right after the selection line; the next line PoB writes (`Quality:`, `LevelReq:`, `Implicits:`) ends it.
+ */
 function sortVariantBases(s) {
-  return s.replace(/(Selected Variant: \d+\r?\n)((?:\{variant:[\d,]+\}[^\r\n]*\r?\n)+)/g, (_, head, run) => {
+  return s.replace(/(Selected (?:Base )?Variant: \d+\r?\n)((?:(?:\{(?:base|variant|version|group):[\d,]+\})+[^{\r\n][^\r\n]*\r?\n)+)/g, (_, head, run) => {
     const lines = run.split(/(?<=\n)/);
     return head + [...lines].sort().join('');
   });
@@ -222,7 +229,7 @@ RULES.push({
     "changes from one process to the next: a saved build's attributes, sections, config inputs and calcs inputs (PAIRS_PARENTS), " +
     "a spec's allocated nodes and mastery effects (PAIRS_LISTS), " +
     "the same in a build code (decoded, ordered, encoded again) and the hash of the saved file (`pobFile.sha1`), a unique's base " +
-    "lines after `Selected Variant:`, and a support's matched skill tags (`matches skill attack/melee`)",
+    "lines after `Selected Variant:` or `Selected Base Variant:` (`{variant:N}` and, from PoB 0.24, `{base:N}`), and a support's matched skill tags (`matches skill attack/melee`)",
   member: (key, value) => (key === 'pobFile' && value && typeof value === 'object' && typeof value.sha1 === 'string' ? { ...value, sha1: '<sha1>' } : undefined),
   text: (s) => {
     let out = s;

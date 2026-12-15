@@ -130,7 +130,7 @@ describe('AC-W166: the normalization rules, each named, each hiding only what it
     });
   });
 
-  it("pob-table-order: the order PoB's pairs loops write in, in a saved build, a build code and a unique's base lines; a changed figure stays", () => {
+  it("pob-table-order: the order PoB's pairs loops write in, in a saved build, a build code and a unique's base lines ({variant:N} and PoB 0.24's {base:N}); a changed figure stays", () => {
     const out = evalModule(
       `${imp(NORMALIZE, 'RULES, normalize, decodeBuildCode, encodeBuildCode')}
 const r = RULES.filter((x) => x.name === 'pob-table-order');
@@ -147,6 +147,9 @@ const build = (order, life) => {
   return '<?xml version="1.0" encoding="UTF-8"?>\\n<PathOfBuilding2 ' + attrs + '>\\n' + keys.map((k) => sections[k]).join('\\n') + '\\n</PathOfBuilding2>';
 };
 const unique = (order) => 'Rarity: UNIQUE\\nSelected Variant: 2\\n' + (order ? '{variant:2}Ring\\n{variant:1}Iron Ring\\n' : '{variant:1}Iron Ring\\n{variant:2}Ring\\n') + '+10 to Life';
+// From PoB 0.24, rune-forged bases: {base:N} lines after Selected Base Variant (no variants), or mixed with {variant:N} ones.
+const bases = (order) => 'Rarity: UNIQUE\\nSelected Base Variant: 1\\n' + (order ? '{base:2}Runemastered Heavy Belt\\n{base:1}Heavy Belt\\n' : '{base:1}Heavy Belt\\n{base:2}Runemastered Heavy Belt\\n') + 'LevelReq: 50\\nImplicits: 1\\n{base:1,2}{range:0.5}(20-30)% increased Stun Threshold';
+const mixed = (order) => 'Selected Variant: 3\\n' + (order ? '{base:2}Runeforged Plated Vestments\\n{base:1}{variant:1}Ironclad Vestments\\n{base:1}{variant:2,3}Plated Vestments\\n' : '{base:1}{variant:1}Ironclad Vestments\\n{base:1}{variant:2,3}Plated Vestments\\n{base:2}Runeforged Plated Vestments\\n') + 'Quality: 20';
 process.stdout.write(JSON.stringify([
   one(build(0, 100)) === one(build(1, 100)),
   one(build(0, 100)) === one(build(0, 101)),
@@ -155,6 +158,11 @@ process.stdout.write(JSON.stringify([
   decodeBuildCode(one(encodeBuildCode(build(1, 100)))).includes('<Input name="a" number="1"/>\\n<Input name="b" number="2"/>'),
   one(unique(0)) === one(unique(1)),
   one(unique(0)) === one(unique(0).replace('+10', '+11')),
+  one(bases(0)) === one(bases(1)),
+  one(bases(0)) === one(bases(0).replace('Runemastered Heavy Belt', 'Runeforged Heavy Belt')),
+  one(bases(1)).endsWith('{base:1,2}{range:0.5}(20-30)% increased Stun Threshold'),
+  one(mixed(0)) === one(mixed(1)),
+  one(encodeBuildCode('<PathOfBuilding2>\\n<Items>\\n<Item>\\n' + mixed(0) + '\\n</Item>\\n<Notes>long enough notes to make the code a hundred characters and more, surely</Notes>\\n</Items>\\n</PathOfBuilding2>')) === one(encodeBuildCode('<PathOfBuilding2>\\n<Items>\\n<Item>\\n' + mixed(1) + '\\n</Item>\\n<Notes>long enough notes to make the code a hundred characters and more, surely</Notes>\\n</Items>\\n</PathOfBuilding2>')),
   one('Supports matched: Fork (matches skill projectile/attack)'),
   one({ pobFile: { name: 'a.xml', sha1: 'abc' }, sha1: 'abc' }),
   normalize('Life: 2,977 | DPS: 85,452.124', {}, r),
@@ -168,6 +176,11 @@ process.stdout.write(JSON.stringify([
       true,
       true,
       false,
+      true,
+      false,
+      true,
+      true,
+      true,
       'Supports matched: Fork (matches skill attack/projectile)',
       { pobFile: { name: 'a.xml', sha1: '<sha1>' }, sha1: 'abc' },
       { value: 'Life: 2,977 | DPS: 85,452.124', applied: [] },
