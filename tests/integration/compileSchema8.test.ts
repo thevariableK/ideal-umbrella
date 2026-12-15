@@ -13,6 +13,10 @@
  *   code, the saved file's sha1 and path). A compile now keeps every one of those fields equal but `measures.arbiter` (the
  *   Pinnacle pass changes it, §22) and the saved file's size (smaller since D-511, amendment 16 §7: no `<ModRange>`), and
  *   `two-stage-count` (schema 2) keeps its findings.
+ *   Both records before were re-recorded for PoB v0.25.0's moves alone (U-14): each stage's `outputs` and `outputsSet2` lose
+ *   the 22 leech outputs v0.25.0 no longer writes and read its three `…LeechDuration` as 1 (the leech rewrite, T-06), and
+ *   `configEffective` loses `doomBlastSource`, with `enemyCriticalWeaknessStacks` 20 → 10 and
+ *   `multiplierWitheredStackCountSelf` 15 → 10, PoB's new placeholders (T-10).
  * - **One tree per loadout** (§7): the ladder at schema 8 without the respec, a `tmpb1` copying `b` listed after it, and
  *   three custom lines on `n`; and the same trees at schema 7.
  * - **The curse cap** (§10): Elemental Weakness, Despair and Frost Bomb (`Data/Skills/act_int.lua`: the curse cap 72 at gem
@@ -34,6 +38,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportLatestTreeVersion } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord, Finding } from '../../src/plan/record';
 
@@ -48,9 +53,13 @@ const ENGINE_TIMEOUT = 600_000;
  * the records before it said 38,326 bytes (schema7-ladder) and 19,375 (two-stage-count), and the compile saved 38,020
  * and 19,341 (the corpus's compile_plan entries), 306 and 34 fewer. PoB 0.24's save writes more (each config set's
  * custom modifier block, the default attack groups, a group's set1/set2): the compile saves 42,361 and 21,079 bytes on
- * v0.24.0, so each bound is that plus the same margin.
+ * v0.24.0. PoB 0.25's save writes 1,167 and 597 more (the v0.25.0 upgrade's U-14, the two pins' saves diffed line by
+ * line): its third weapon set's two empty slots in each item set (+456, +114), the six new leech stats (+331 each),
+ * each config set's `monsterPower` placeholder (+250, +100), a group's `set3` (+195, +78), and an item set's
+ * `weaponSet="1"` in place of `useSecondWeaponSet="false"` (−65, −26): 43,528 and 21,676 bytes on v0.25.0, so each
+ * bound is that plus the same margin.
  */
-const SAVED_BYTES_BOUND = { ladder7: 42_361 + 306, count: 21_079 + 34 };
+const SAVED_BYTES_BOUND = { ladder7: 43_528 + 306, count: 21_676 + 34 };
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });
@@ -78,17 +87,23 @@ const DAMAGE_LINES = ["Your hits can't be evaded", 'Hits ignore enemy Fire Resis
 
 /**
  * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
- * `engine.pobTag` and `pobCommit` and the version notes its plan gave then; compared on today's pin, those fields are
- * the pin's and the notes the plan's `versions` give against it (C-6), so an upgrade moves no literal here.
+ * `engine.pobTag`, `pobCommit` and `treeVersion` (the pin's latest tree, D-531) and the version notes its plan gave
+ * then; compared on today's pin, those fields are the pin's and the notes the plan's `versions` give against it (C-6),
+ * so an upgrade moves no literal here (as compileGrantedQuality's).
  */
 const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
 function onThePin(before: Json, plan: Json): Json {
-  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit };
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: exportLatestTreeVersion() };
   const tagNotes = (['pobTag', 'pobCommit'] as const)
     .filter((k) => plan.versions[k] !== engine[k])
     .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
-  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.pob(Tag|Commit) is /.test(n));
-  return { ...before, engine, versionNotes: [...tagNotes, ...otherNotes] };
+  // A plan on a tree older than the pin's latest compiles on its own tree, noted beside the engine's (D-531).
+  const treeNotes =
+    plan.versions.treeVersion !== engine.treeVersion
+      ? [`versions.treeVersion is "${plan.versions.treeVersion}": the plan compiles on its own passive tree; the pin's latest is "${engine.treeVersion}"`]
+      : [];
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.(pobTag|pobCommit|treeVersion) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...treeNotes, ...otherNotes] };
 }
 
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included). */
