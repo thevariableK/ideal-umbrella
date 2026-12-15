@@ -4,7 +4,7 @@ Runes of Aldur (Return of the Ancients 0.5) on poe2db.tw, fetched 2026-10-18. Le
 
 What this section adds, from poe2db: the gems, uniques and items its list pages show (https://poe2db.tw/us/Runes_of_Aldur_gems, https://poe2db.tw/us/Runes_of_Aldur_uniques, https://poe2db.tw/us/Runes_of_Aldur_items), with poe2db's text, which is the game's own, and the new ascendancies and passives its block on the homepage names (https://poe2db.tw/us/), as names and URLs only. Currency is left out (86 entries: what poe2db marks as currency). Socketables (runes, soul cores and idols) are in the body; the head names only those judged to change a rule, marked `[rule]` with why (`runes-of-aldur.rule-changers.json`). `[not in pin]` marks an entry the PoB pin doesn't know: no plan can compile it, so a card that rests on one can't be finalized yet. Read the head whole; Grep the body by mechanic. Cite an entry by its id: `data | league/runes-of-aldur.md#<id>`. Written by `skills/game-knowledge/scripts/league-digest.mjs Runes_of_Aldur`; re-run it rather than editing by hand, and `--reflag Runes_of_Aldur` after a pin upgrade.
 
-Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 324 in the pin.
+Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 302 of the 324 in the pin.
 
 ## Head
 
@@ -166,41 +166,41 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Uhtred's Saga (item, Omen): While this item is active in your inventory your next Logbook guarantees an Uhtred encounter in … [not in pin]
 - Olroth's Saga (item, Omen): While this item is active in your inventory your next Logbook guarantees an Olroth encounter in … [not in pin]
 - Omen of Chaotic Effectiveness (item, Omen): While this item is active in your inventory your next Chaos Orb will replace all Modifiers … [not in pin]
-- Two-Stone Ring (item, Ring): +(12—16)% to Fire and Cold Resistances [not in pin]
-- Biostatic Ring (item, Ring): +1% to all maximum Resistances [not in pin]
-- Vitalic Ring (item, Ring): (4—6)% increased maximum Life [not in pin]
-- Mnemonic Ring (item, Ring): (4—6)% increased maximum Mana [not in pin]
-- Kinetic Ring (item, Ring): Adds (6—9) to (11—15) Physical Damage to Attacks [not in pin]
-- Oneiric Ring (item, Ring): (11—23)% increased Chaos Damage [not in pin]
-- Grasping Ring (item, Ring): This item gains bonuses from Socketed Items as though it was Gloves [not in pin]
-- Veridical Chain (item, Amulet): +(30—40) to maximum Runic Ward [not in pin]
-- Lament Amulet (item, Amulet): Grants Skill: Level 11 Arctic Armour [not in pin]
-- Portent Amulet (item, Amulet): Grants Skill: Level 11 Wolf Pack [not in pin]
-- Absent Amulet (item, Amulet): Grants Skill: Level 12 Cast on Elemental Ailment [not in pin]
-- Corona Amulet (item, Amulet): This item gains bonuses from Socketed Items as though it was a Helmet [not in pin]
-- Distorted Amulet (item, Amulet): -1 Suffix Modifier allowed [not in pin]
-- Aberrant Sledge (item, TwoHandMace): Physical Damage: 74-154 [not in pin]
-- Warding Quarterstaff (item, Warstaff): +(30—50) to maximum Runic Ward [not in pin]
-- Heartwood Shortbow (item, Bow): Physical Damage: 41-76 [not in pin]
-- Trarthan Cannon (item, Crossbow): Cannot load or fire Ammunition [not in pin]
-- Twisted Wand (item, Wand): Grants Skill: Coiling Bolts [not in pin]
-- Runic Fork (item, Wand) [not in pin]
-- Perching Staff (item, Staff): Grants Skill: Spiraling Conspiracy [not in pin]
-- Ancient Visor (item, Helmet): Armour: 179 [not in pin]
-- Tenebrous Crown (item, Helmet): Armour: 179 [not in pin]
-- Ancient Leggings (item, Boots): Armour: 134 [not in pin]
-- Ancient Gauntlets (item, Gloves): Armour: 89 [not in pin]
-- Ornate Ringmail (item, BodyArmour): Armour: 749 [not in pin]
-- Ancient Mail (item, BodyArmour): Armour: 273 [not in pin]
-- Grasping Mail (item, BodyArmour): Can roll Ring Modifiers [not in pin]
-- Primal Markings (item, BodyArmour): Evasion Rating: 268 [not in pin]
+- Two-Stone Ring (item, Ring): +(12—16)% to Fire and Cold Resistances
+- Biostatic Ring (item, Ring): +1% to all maximum Resistances
+- Vitalic Ring (item, Ring): (4—6)% increased maximum Life
+- Mnemonic Ring (item, Ring): (4—6)% increased maximum Mana
+- Kinetic Ring (item, Ring): Adds (6—9) to (11—15) Physical Damage to Attacks
+- Oneiric Ring (item, Ring): (11—23)% increased Chaos Damage
+- Grasping Ring (item, Ring): This item gains bonuses from Socketed Items as though it was Gloves
+- Veridical Chain (item, Amulet): +(30—40) to maximum Runic Ward
+- Lament Amulet (item, Amulet): Grants Skill: Level 11 Arctic Armour
+- Portent Amulet (item, Amulet): Grants Skill: Level 11 Wolf Pack
+- Absent Amulet (item, Amulet): Grants Skill: Level 12 Cast on Elemental Ailment
+- Corona Amulet (item, Amulet): This item gains bonuses from Socketed Items as though it was a Helmet
+- Distorted Amulet (item, Amulet): -1 Suffix Modifier allowed
+- Aberrant Sledge (item, TwoHandMace): Physical Damage: 74-154
+- Warding Quarterstaff (item, Warstaff): +(30—50) to maximum Runic Ward
+- Heartwood Shortbow (item, Bow): Physical Damage: 41-76
+- Trarthan Cannon (item, Crossbow): Cannot load or fire Ammunition
+- Twisted Wand (item, Wand): Grants Skill: Coiling Bolts
+- Runic Fork (item, Wand)
+- Perching Staff (item, Staff): Grants Skill: Spiraling Conspiracy
+- Ancient Visor (item, Helmet): Armour: 179
+- Tenebrous Crown (item, Helmet): Armour: 179
+- Ancient Leggings (item, Boots): Armour: 134
+- Ancient Gauntlets (item, Gloves): Armour: 89
+- Ornate Ringmail (item, BodyArmour): Armour: 749
+- Ancient Mail (item, BodyArmour): Armour: 273
+- Grasping Mail (item, BodyArmour): Can roll Ring Modifiers
+- Primal Markings (item, BodyArmour): Evasion Rating: 268
 - Expedition Logbook (item, Expedition2Logbooks): Reveals an Ocean Biome on the Atlas [not in pin]
-- Stalking Belt (item, Belt): Has (1—3) Charm Slots [not in pin]
-- Invoking Belt (item, Belt): Has (1—3) Charm Slots [not in pin]
-- Sinew Belt (item, Belt): Has (1—3) Charm Slots [not in pin]
-- Forking Belt (item, Belt): Has (1—3) Charm Slots [not in pin]
-- Glacial Fortress (item, Shield): Grants Skill: Raise Shield [not in pin]
-- Venerable Defender (item, Shield): Grants Skill: Raise Shield [not in pin]
+- Stalking Belt (item, Belt): Has (1—3) Charm Slots
+- Invoking Belt (item, Belt): Has (1—3) Charm Slots
+- Sinew Belt (item, Belt): Has (1—3) Charm Slots
+- Forking Belt (item, Belt): Has (1—3) Charm Slots
+- Glacial Fortress (item, Shield): Grants Skill: Raise Shield
+- Venerable Defender (item, Shield): Grants Skill: Raise Shield
 - Temple Tablet (item, TowerAugmentation): Adds Vaal Beacons to a Map 10 uses remaining [not in pin]
 - Lavish Wombgift (item, BrequelFruit): Can grow into a Currency item on the Genesis Tree [not in pin]
 - Ornate Wombgift (item, BrequelFruit): Can grow into an Amulet on the Genesis Tree [not in pin]
@@ -4051,7 +4051,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: two-stone-ring
 - Kind: item
 - Tags: Ring
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Two-Stone_Ring
 - Fetched: 2026-10-18
 - Text (variant 1 of 3):
@@ -4068,7 +4068,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: biostatic-ring
 - Kind: item
 - Tags: Ring
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Biostatic_Ring
 - Fetched: 2026-10-18
 - Text:
@@ -4079,7 +4079,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: vitalic-ring
 - Kind: item
 - Tags: Ring
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Vitalic_Ring
 - Fetched: 2026-10-18
 - Text:
@@ -4090,7 +4090,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: mnemonic-ring
 - Kind: item
 - Tags: Ring
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Mnemonic_Ring
 - Fetched: 2026-10-18
 - Text:
@@ -4101,7 +4101,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: kinetic-ring
 - Kind: item
 - Tags: Ring
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Kinetic_Ring
 - Fetched: 2026-10-18
 - Text:
@@ -4112,7 +4112,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: oneiric-ring
 - Kind: item
 - Tags: Ring
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Oneiric_Ring
 - Fetched: 2026-10-18
 - Text:
@@ -4123,7 +4123,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: grasping-ring
 - Kind: item
 - Tags: Ring
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Grasping_Ring
 - Fetched: 2026-10-18
 - Text:
@@ -4134,7 +4134,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: veridical-chain
 - Kind: item
 - Tags: Amulet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Veridical_Chain
 - Fetched: 2026-10-18
 - Text:
@@ -4145,7 +4145,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: lament-amulet
 - Kind: item
 - Tags: Amulet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Lament_Amulet
 - Fetched: 2026-10-18
 - Text:
@@ -4193,7 +4193,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: portent-amulet
 - Kind: item
 - Tags: Amulet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Portent_Amulet
 - Fetched: 2026-10-18
 - Text:
@@ -4211,7 +4211,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: absent-amulet
 - Kind: item
 - Tags: Amulet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Absent_Amulet
 - Fetched: 2026-10-18
 - Text:
@@ -4230,7 +4230,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: corona-amulet
 - Kind: item
 - Tags: Amulet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Corona_Amulet
 - Fetched: 2026-10-18
 - Text:
@@ -4241,7 +4241,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: distorted-amulet
 - Kind: item
 - Tags: Amulet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Distorted_Amulet
 - Fetched: 2026-10-18
 - Text:
@@ -4251,7 +4251,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: aberrant-sledge
 - Kind: item
 - Tags: TwoHandMace
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Aberrant_Sledge
 - Fetched: 2026-10-18
 - Text:
@@ -4265,7 +4265,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: warding-quarterstaff
 - Kind: item
 - Tags: Warstaff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Warding_Quarterstaff
 - Fetched: 2026-10-18
 - Text:
@@ -4280,7 +4280,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: heartwood-shortbow
 - Kind: item
 - Tags: Bow
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Heartwood_Shortbow
 - Fetched: 2026-10-18
 - Text:
@@ -4293,7 +4293,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: trarthan-cannon
 - Kind: item
 - Tags: Crossbow
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Trarthan_Cannon
 - Fetched: 2026-10-18
 - Text:
@@ -4307,7 +4307,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: twisted-wand
 - Kind: item
 - Tags: Wand
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Twisted_Wand
 - Fetched: 2026-10-18
 - Text:
@@ -4318,7 +4318,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: runic-fork
 - Kind: item
 - Tags: Wand
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Runic_Fork
 - Fetched: 2026-10-18
 - Text:
@@ -4328,7 +4328,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: perching-staff
 - Kind: item
 - Tags: Staff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Perching_Staff
 - Fetched: 2026-10-18
 - Text:
@@ -4339,7 +4339,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: ancient-visor
 - Kind: item
 - Tags: Helmet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ancient_Visor
 - Fetched: 2026-10-18
 - Text:
@@ -4351,7 +4351,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: tenebrous-crown
 - Kind: item
 - Tags: Helmet
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Tenebrous_Crown
 - Fetched: 2026-10-18
 - Text:
@@ -4363,7 +4363,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: ancient-leggings
 - Kind: item
 - Tags: Boots
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ancient_Leggings
 - Fetched: 2026-10-18
 - Text:
@@ -4375,7 +4375,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: ancient-gauntlets
 - Kind: item
 - Tags: Gloves
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ancient_Gauntlets
 - Fetched: 2026-10-18
 - Text:
@@ -4387,7 +4387,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: ornate-ringmail
 - Kind: item
 - Tags: BodyArmour
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ornate_Ringmail
 - Fetched: 2026-10-18
 - Text:
@@ -4400,7 +4400,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: ancient-mail
 - Kind: item
 - Tags: BodyArmour
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ancient_Mail
 - Fetched: 2026-10-18
 - Text:
@@ -4413,7 +4413,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: grasping-mail
 - Kind: item
 - Tags: BodyArmour
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Grasping_Mail
 - Fetched: 2026-10-18
 - Text:
@@ -4429,7 +4429,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: primal-markings
 - Kind: item
 - Tags: BodyArmour
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Primal_Markings
 - Fetched: 2026-10-18
 - Text:
@@ -4452,7 +4452,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: stalking-belt
 - Kind: item
 - Tags: Belt
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Stalking_Belt
 - Fetched: 2026-10-18
 - Text:
@@ -4465,7 +4465,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: invoking-belt
 - Kind: item
 - Tags: Belt
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Invoking_Belt
 - Fetched: 2026-10-18
 - Text:
@@ -4478,7 +4478,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: sinew-belt
 - Kind: item
 - Tags: Belt
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Sinew_Belt
 - Fetched: 2026-10-18
 - Text:
@@ -4491,7 +4491,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: forking-belt
 - Kind: item
 - Tags: Belt
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Forking_Belt
 - Fetched: 2026-10-18
 - Text:
@@ -4504,7 +4504,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: glacial-fortress
 - Kind: item
 - Tags: Shield
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Glacial_Fortress
 - Fetched: 2026-10-18
 - Text:
@@ -4518,7 +4518,7 @@ Entries: 57 gems, 46 uniques, 217 items, 2 ascendancies, 2 passives; 268 of the 
 - Id: venerable-defender
 - Kind: item
 - Tags: Shield
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Venerable_Defender
 - Fetched: 2026-10-18
 - Text:
