@@ -68,7 +68,8 @@
 //   reflag           the new pin's PoB data export (scripts/pob-export.mjs: league-digest.mjs reads it, D-530), then
 //                    league-digest.mjs --reflag on each digest in data/league/, offline; a digest is written only
 //                    when a flag or the pin's label changes. From M-30 (D-523) the overlay entries of its sidecar the
-//                    new pin now defines, which retire, are listed as judgment (`overlayRetired`).
+//                    new pin now defines, which retire, are listed as judgment (`overlayRetired`); the sidecar's lines
+//                    take the new pin's statOrders (written when one moved, its count as `overlayRestat`; U-15).
 // The probe, the candidates, the exports and pin-compat boot PoB: each runs with POB_DIRECTORY, XDG_STATE_HOME, TMPDIR
 // and POB_GUIDES_DIRECTORY at temporary folders, the candidates, pin-compat and the anchors from a temporary cwd, the
 // probe from the tree's src/ (PoB loads its modules relative to it, as the engine's cwd is), never the repository root.
@@ -1387,6 +1388,9 @@ export async function pinUpgrade(tag) {
             out[d].overlayRetired = retired;
             report.judgment.push({ kind: 'overlayRetired', digest: d, entries: retired });
           }
+          // U-15: a release renumbers PoB's statOrders; --reflag gives the sidecar's lines the new pin's.
+          const restat = /^Overlay lines whose statOrder follows the pin's: (\d+)\.$/m.exec(r.stdout);
+          if (restat) out[d].overlayRestat = Number(restat[1]);
         }
       } finally {
         t.remove();

@@ -73,7 +73,8 @@
 // **The sidecar** (amendment 16 §19, D-523; Appendix A.11): beside every digest it writes, `<file slug>.overlay.json`, the
 // socketables and uniques the pin doesn't define, as the server's overlay adds them to PoB's data (`overlay.mjs` says
 // how), and the entries it can't add, which it lists. `--reflag` prints the sidecar's entries the pin now defines, which
-// retire (the server skips them at load).
+// retire (the server skips them at load), and gives its lines the pin's statOrders again (a release renumbers them; the
+// lines stay as written), writing the sidecar only when one moved.
 //
 // **`--running --out <league folder>`** (D-523), the `bin/` command `ideal-umbrella-league-digest` a runner runs at a run's start,
 // online and not under `--test`: the digests of the running leagues that have none, made on the user's side in the
@@ -87,7 +88,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LEAGUE_SENTENCE, leagueSentence, leagueDigests, runningDigests, isRunning, instantOf } from './leagues.mjs';
-import { readSlots, sidecarOf, sidecarName, pinRunesFromExport, pinRunesFromNames } from './overlay.mjs';
+import { readSlots, sidecarOf, sidecarName, pinRunesFromExport, pinRunesFromNames, restatSidecar } from './overlay.mjs';
 import { ExportMissing, openExport } from './pob-data.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -894,6 +895,22 @@ function loadPin(opts) {
 
 export const RETIRED_LINE = 'Overlay entries the pin now defines, retired';
 
+export const RESTAT_LINE = "Overlay lines whose statOrder follows the pin's";
+
+/** U-15: the sidecar's statOrders recomputed against the pin's rune lines (`overlay.mjs`'s restatSidecar), written when one
+ * moved; the number of lines that moved (0 when the file can't be read). */
+export function restatOverlay(file, pin) {
+  let json;
+  try {
+    json = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return 0;
+  }
+  const { sidecar, moved } = restatSidecar(json, pin.runes);
+  if (moved.length > 0) fs.writeFileSync(file, `${JSON.stringify(sidecar, null, 2)}\n`);
+  return moved.length;
+}
+
 /** D-523: the sidecar's entries the pin now defines (a socketable or a unique of that name), which the server skips. */
 export function retiredOverlay(file, pin) {
   let json;
@@ -1115,6 +1132,9 @@ async function run(opts, preloaded = null) {
     // D-523: the overlay's entries the pin now defines retire: the server skips them at load.
     const retired = retiredOverlay(path.join(opts.out, sidecarName(fileSlug)), pin);
     if (retired.length > 0) console.log(`${RETIRED_LINE} (${retired.length}): ${retired.join(', ')}.`);
+    // U-15: the sidecar's statOrders follow the pin's renumbering, its lines unchanged; written only when one moved.
+    const restat = restatOverlay(path.join(opts.out, sidecarName(fileSlug)), pin);
+    if (restat > 0) console.log(`${RESTAT_LINE}: ${restat}.`);
     return;
   }
   const { home, section, lists } = await loadPages(opts.slug, opts, preloaded);

@@ -9,9 +9,10 @@
  *   names the league folder; `start.md` and build-guide's `SKILL.md` carry the fetch line.
  * - bootstrap step 5e follows 5d and reads `API/Overlay.lua` in a pcall; `guide_run`'s description names the league
  *   folder; W1 states the mark's wording; the upgrade script's reflag step lists the retired overlay entries.
+ * - every committed sidecar's lines carry the pin's statOrders (U-15: a release renumbers them).
  */
 import { beforeAll, describe, it, expect } from '@jest/globals';
-import { exportDescribe, exportPobData } from '../helpers/export';
+import { exportDescribe, exportDir, exportPobData } from '../helpers/export';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -144,6 +145,23 @@ exportDescribe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the
     expect(r.stderr).toBe('');
     const given = JSON.parse(r.stdout) as string[];
     expect(names.map((n, i) => ({ n, given: given[i], pin: [...groups.get(n)!] }))).toEqual(names.map((n, i) => ({ n, given: given[i], pin: [given[i]] })));
+  });
+
+  // U-15: a PoB release renumbers its statOrders, and a sidecar line keeps merging with the pin's line of its text only
+  // with the pin's number (`league-digest.mjs --reflag` gives it again). Every committed sidecar's lines carry what
+  // overlay.mjs's statOrderOf gives them against the pin's export.
+  it("gives every committed sidecar's lines the pin's statOrders (overlay.mjs's restatSidecar moves none)", () => {
+    const dir = path.join(REPO, 'data', 'league');
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.overlay.json')).map((f) => path.join(dir, f));
+    expect(files.length).toBeGreaterThan(0);
+    const url = (f: string) => JSON.stringify(pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', f)).href);
+    const code = `import { restatSidecar, pinRunesFromExport } from ${url('overlay.mjs')}; import { openExport } from ${url('pob-data.mjs')}; import fs from 'node:fs';
+      const pin = pinRunesFromExport(openExport());
+      process.stdout.write(JSON.stringify(${JSON.stringify(files)}.map((f) => ({ f, moved: restatSidecar(JSON.parse(fs.readFileSync(f, 'utf8')), pin).moved }))));`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LANG: 'C', POB_EXPORT_DIR: path.dirname(exportDir()) } });
+    expect(r.stderr).toBe('');
+    const moved = JSON.parse(r.stdout) as Array<{ f: string; moved: unknown[] }>;
+    expect(moved.map((m) => ({ file: path.basename(m.f), moved: m.moved }))).toEqual(files.map((f) => ({ file: path.basename(f), moved: [] })));
   });
 });
 

@@ -120,6 +120,27 @@ export function statOrderOf(line, pinRunes) {
   return pinRunes.orders.get(key) ?? pinRunes.max + 1 + (fnv1a(key) % 1000000);
 }
 
+/**
+ * A sidecar's statOrders recomputed against a pin's rune lines, each line's text unchanged (`league-digest.mjs --reflag`):
+ * a PoB release renumbers its statOrders (v0.24.0 moved 10260 to 10267), so a line written against the old pin would no
+ * longer merge with the pin's line of the same text. Returns the sidecar and each line whose number moved.
+ */
+export function restatSidecar(sidecar, pinRunes) {
+  const moved = [];
+  const socketables = (sidecar.socketables ?? []).map((s) => ({
+    ...s,
+    slots: (s.slots ?? []).map((slot) => ({
+      ...slot,
+      statOrder: (slot.lines ?? []).map((line, i) => {
+        const n = statOrderOf(line, pinRunes);
+        if (n !== slot.statOrder?.[i]) moved.push({ name: s.name, label: slot.label, line, from: slot.statOrder?.[i], to: n });
+        return n;
+      }),
+    })),
+  }));
+  return { sidecar: { ...sidecar, socketables }, moved };
+}
+
 /** A stat text poe2db may join with ", ", as PoB's lines (see the header). */
 export function splitStats(text, pinRunes) {
   if (pinRunes.orders.has(strippedLine(text))) return [text];
