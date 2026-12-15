@@ -216,7 +216,7 @@ left:
    new code and then update its `sha1`, never retire it on that alone. Also re-check `invalid_options` in
    `pob-api/API/Compile.lua`: a read plan's configuration callout reads PoB's option gate in `Classes/ConfigTab.lua`
    through `debug.getupvalue` (D-519). If a release renames that upvalue, the callout reports nothing, and
-   `tests/integration/compileReadPlan.test.ts` fails. The same check covers `scripts/pob-mirrors.json` (D-533): our 14
+   `tests/integration/compileReadPlan.test.ts` fails. The same check covers `scripts/pob-mirrors.json` (D-533): our 16
    mirrors of PoB code or constants (Lua and TypeScript), both upvalue reads and the `calcs.deflectChance` override, each
    with fingerprints in the same form (`tests/static/pobMirrors.test.ts`); a changed one means re-check our copy against
    PoB's diff, with a reading in the upgrade record, then update its `sha1`, never only update it. The ratchet,
