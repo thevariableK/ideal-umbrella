@@ -61,11 +61,18 @@ export interface ExportTree {
   jewelSockets: number[];
 }
 
-/** A base definition (`bases.json`'s `byKey` entry): PoB's fields, its file and whether PoB keeps it. */
+/**
+ * A base definition (`bases.json`'s `byKey` entry, keyed by GGG's base-type id since PoB 0.25): PoB's fields, its id,
+ * its display name, its file, whether PoB loads it and whether it is its name's default (`data.getItemBase`).
+ */
 export interface ExportBase {
+  id: string;
   name: string;
   file: string;
-  kept: boolean;
+  default: boolean;
+  loadedByPoB: boolean;
+  implicitLines: string[];
+  hidden?: boolean;
   type?: string;
   subType?: string;
   implicit?: string;
@@ -75,7 +82,7 @@ export interface ExportBase {
   [field: string]: unknown;
 }
 
-/** `bases.json`: every definition under PoB's key, and a name's keys in load order, PoB's kept one last. */
+/** `bases.json`: every definition under its id, and each display name's ids in PoB's order, its default first (`data.itemBasesByName`). */
 export interface ExportBases {
   byKey: Record<string, ExportBase>;
   byName: Record<string, string[]>;
@@ -268,12 +275,12 @@ export function defaultPobData(root: string = packageRoot()): PobData {
 // ---------------------------------------------------------------------------------------------------
 // Derived reads shared by several readers
 
-/** Each base name PoB loads, and the definition PoB keeps for it (the last its load gives). */
-export function keptBases(bases: ExportBases): Map<string, ExportBase> {
+/** Each base name PoB loads, and its default definition (the first of its name's list, PoB's `data.getItemBase`). */
+export function defaultBases(bases: ExportBases): Map<string, ExportBase> {
   const out = new Map<string, ExportBase>();
-  for (const [name, keys] of Object.entries(bases.byName)) {
-    const kept = bases.byKey[keys[keys.length - 1]];
-    if (kept !== undefined) out.set(name, kept);
+  for (const [name, ids] of Object.entries(bases.byName)) {
+    const base = bases.byKey[ids[0]];
+    if (base !== undefined) out.set(name, base);
   }
   return out;
 }

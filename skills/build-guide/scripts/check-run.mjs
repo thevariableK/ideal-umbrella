@@ -7242,7 +7242,7 @@ export function pobItemData() {
   let exp;
   try {
     exp = openExport();
-    for (const [name, b] of exp.keptBases()) {
+    for (const [name, b] of exp.defaultBases()) {
       const tags = isObj(b.tags) ? b.tags : {};
       pobItems.bases.set(name, { type: typeof b.type === 'string' ? b.type : null, hands: tags.twohand === true ? 2 : tags.onehand === true ? 1 : null });
     }

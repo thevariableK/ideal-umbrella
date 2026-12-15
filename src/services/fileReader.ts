@@ -32,7 +32,7 @@
 import { ITEM_SLOTS, ACTIVATABLE_SLOTS } from '../server/toolSchemas.js';
 import type { PassiveTreeData } from '../types.js';
 import { assertPoe2BuildXml } from '../utils/buildCode.js';
-import { ExportMissingError, keptBases, type PobData } from './pobData.js';
+import { defaultBases, ExportMissingError, type PobData } from './pobData.js';
 import { groupWeaponSet, loadoutsOf, parsePobXml, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
 
 // ---------------------------------------------------------------------------------------------------
@@ -65,9 +65,9 @@ export interface SkillInfo {
 }
 
 export interface ReaderGameData {
-  /** Base name → its last definition (PoB keeps the last, PG-111). */
+  /** Base name → its default definition (the first of PoB's `data.itemBasesByName` list, `data.getItemBase`). */
   bases: Map<string, BaseInfo>;
-  /** PG-111: the base names the data defines more than once with differing implicits. */
+  /** PG-111: the base names the data defines more than once with differing implicits (PoB resolves an item among them). */
   doubleDefined: Set<string>;
   gemsByGameId: Map<string, GemInfo[]>;
   gemsBySkillId: Map<string, GemInfo>;
@@ -89,7 +89,7 @@ function readBases(data: PobData): { bases: Map<string, BaseInfo>; doubleDefined
   const exported = data.bases();
   const bases = new Map<string, BaseInfo>();
   const doubleDefined = new Set<string>();
-  for (const [name, base] of keptBases(exported)) {
+  for (const [name, base] of defaultBases(exported)) {
     const buff = base.flask?.buff ?? base.charm?.buff;
     bases.set(name, {
       name,
@@ -97,8 +97,8 @@ function readBases(data: PobData): { bases: Map<string, BaseInfo>; doubleDefined
       ...(typeof base.subType === 'string' ? { subType: base.subType } : {}),
       buffLines: Array.isArray(buff) ? buff.length : 0,
     });
-    const keys = exported.byName[name] ?? [];
-    if (keys.length > 1 && new Set(keys.map((k) => exported.byKey[k]?.implicit ?? '')).size > 1) doubleDefined.add(name);
+    const ids = exported.byName[name] ?? [];
+    if (ids.length > 1 && new Set(ids.map((id) => (exported.byKey[id]?.implicitLines ?? []).join('\n'))).size > 1) doubleDefined.add(name);
   }
   return { bases, doubleDefined };
 }

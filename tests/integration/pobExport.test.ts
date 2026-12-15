@@ -227,11 +227,19 @@ exportDescribe('what the readers will read (D-530)', () => {
     for (const c of classes) expect(n5[String(c.startNodeId)].classesStart).toContain(c.name);
   });
 
-  it("a base name PoB defines twice is listed twice, PoB's kept one last", () => {
+  it("each base is under its base-type id, and a name PoB holds more than once lists its ids in PoB's order, its default first", () => {
     const bases = readJson(path.join(exportDir(), 'bases.json'));
-    expect(bases.byName['Golden Blade']).toEqual(['Golden Blade#1', 'Golden Blade']);
-    expect(bases.byKey['Golden Blade'].kept).toBe(true);
-    expect(bases.byKey['Golden Blade#1'].kept).toBe(false);
+    const ring = 'Metadata/Items/Rings/FourRing13';
+    // PoB 0.25 keeps every definition (data.itemBasesByName): visible first, then by level, then by id.
+    expect(bases.byName['Two-Stone Ring']).toEqual([`${ring}a`, `${ring}b`, `${ring}c`]);
+    expect(bases.byKey[`${ring}a`]).toMatchObject({ id: `${ring}a`, name: 'Two-Stone Ring', file: 'ring', default: true, loadedByPoB: true, implicitLines: ['+(12-16)% to Fire and Cold Resistances'] });
+    expect(bases.byKey[`${ring}c`]).toMatchObject({ name: 'Two-Stone Ring', default: false, implicitLines: ['+(12-16)% to Cold and Lightning Resistances'] });
+    // Every id listed by name is a definition of that name; every definition is listed once.
+    const listed = Object.entries(bases.byName as Record<string, string[]>).flatMap(([name, ids]) => ids.map((id) => [name, id]));
+    for (const [name, id] of listed) expect(bases.byKey[id].name).toBe(name);
+    expect(listed.map(([, id]) => id).sort()).toEqual(Object.keys(bases.byKey).sort());
+    // The trap bases PoB ships but doesn't load are kept, by their own ids.
+    expect(bases.byKey[bases.byName['Clay Trap'][0]]).toMatchObject({ file: 'traptool', loadedByPoB: false, default: true });
   });
 
   it("the call literals are the source scan's (D-336)", async () => {

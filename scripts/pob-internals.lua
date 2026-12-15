@@ -21,7 +21,8 @@
 -- The shape probes (D-533, amendment 17 §10), when the list has a "shapes" section: facts about the shape of PoB's data
 -- and code the bridge relies on, which a body hash can't see, each run in its own pcall after the symbols, inside the
 -- loaded build. <out.json> gains "shapes": { <id>: { "ok": <boolean>, "detail": <what was found> } }, the ids:
---   itemBasesByName   data.itemBases is keyed by a base's display name (each listed base is a key, of its type);
+--   itemBasesByName   a base is found by its display name: data.itemBasesByName lists each listed name's bases, and
+--                     data.getItemBase gives the first, of its type, held in data.itemBases under its id (PoB 0.25);
 --   configOptions     every config option the bridge writes is one of Modules/ConfigOptions' vars, of its type, a list
 --                     offering the value written;
 --   runeFields        every entry of data.itemMods.Runes, and of the items tab's rune list, carries the fields
@@ -291,17 +292,24 @@ end
 
 local probes = {}
 
--- data.itemBases is keyed by a base's display name.
+-- A base is found by its display name (PoB 0.25: data.itemBasesByName lists a name's bases, data.getItemBase gives its
+-- default, and data.itemBases holds each under its id).
 function probes.itemBasesByName(spec)
-  local bases = game_data().itemBases
-  if type(bases) ~= 'table' then return false, 'data.itemBases is a ' .. type(bases) end
+  local d = game_data()
+  if type(d.itemBasesByName) ~= 'table' then return false, 'data.itemBasesByName is a ' .. type(d.itemBasesByName) end
+  if type(d.getItemBase) ~= 'function' then return false, 'data.getItemBase is a ' .. type(d.getItemBase) end
   local bad = {}
   for _, b in ipairs(spec.bases or {}) do
-    local entry = bases[b.name]
-    if type(entry) ~= 'table' then
-      bad[#bad + 1] = b.name .. ' is not a key'
-    elseif entry.type ~= b.type then
-      bad[#bad + 1] = b.name .. "'s type is " .. tostring(entry.type) .. ', not ' .. b.type
+    local list = d.itemBasesByName[b.name]
+    local base = d.getItemBase(b.name)
+    if type(list) ~= 'table' or #list == 0 then
+      bad[#bad + 1] = b.name .. ' is not a name'
+    elseif base ~= list[1] then
+      bad[#bad + 1] = b.name .. "'s default is not the first of its list"
+    elseif base.name ~= b.name or base.type ~= b.type then
+      bad[#bad + 1] = b.name .. "'s default is " .. tostring(base.name) .. ' of type ' .. tostring(base.type) .. ', not ' .. b.type
+    elseif type(d.itemBases) ~= 'table' or base.id == nil or d.itemBases[base.id] ~= base then
+      bad[#bad + 1] = b.name .. "'s default is not data.itemBases[" .. tostring(base.id) .. ']'
     end
   end
   if #bad > 0 then return false, table.concat(bad, '; ') end

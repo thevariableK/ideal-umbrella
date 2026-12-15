@@ -180,7 +180,7 @@
   "shapes": {
     "note": "The shape probes (D-533, amendment 17 §10): facts about the shape of PoB's data and code the bridge relies on, which a symbol's body hash can't see. scripts/pob-internals.lua runs each inside the loaded build and writes { ok, detail } per id under \"shapes\"; at an upgrade each one that fails on the new tree is a judgment item (scripts/pin-upgrade.mjs). Add an entry when bridge code starts relying on one.",
     "itemBasesByName": {
-      "note": "data.itemBases is keyed by a base's display name: pob-api/API/Overlay.lua (a unique's base) and Compile.lua's item_exists (a plan's base) look a base up by its name. Each base here must be a key, with its type.",
+      "note": "A base is found by its display name (PoB 0.25 keys data.itemBases by GGG's base-type id): pob-api/API/Overlay.lua (a unique's base), Compile.lua's item_exists (a plan's base) and the TestOps base reads look a base up by its name through data.itemBasesByName and data.getItemBase. Each name here must list its bases, its default (the first) of its type and held in data.itemBases under its id.",
       "bases": [
         {
           "name": "Gold Amulet",

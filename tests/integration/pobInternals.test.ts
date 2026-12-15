@@ -45,15 +45,14 @@ const failing = (p: Probe) => Object.entries(p.shapes ?? {}).filter(([, v]) => !
  */
 const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
   {
-    what: 'data.itemBases keyed by a base id, not its name',
-    // The trade generator reads the bases by name too, so its probe fails with it.
+    what: 'data.itemBasesByName keyed by a base id, not its name',
+    // PoB's item parse finds a base by its name there too, so the trade probe's item has none and its probe fails with it.
     fails: ['finishQuery', 'itemBasesByName'],
-    says: 'Gold Amulet is not a key',
+    says: 'Gold Amulet is not a name',
     lua: [
       'local byId = {}',
-      "for name, base in pairs(data.itemBases) do byId['Metadata/Items/' .. name:gsub('%s', '')] = base end",
-      'data.itemBases = byId',
-      'if build.data then build.data.itemBases = byId end',
+      'for _, list in pairs(data.itemBasesByName) do for _, base in ipairs(list) do byId[base.id] = { base } end end',
+      'data.itemBasesByName = byId',
     ].join('\n'),
   },
   {

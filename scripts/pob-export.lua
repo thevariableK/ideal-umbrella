@@ -74,12 +74,12 @@ end
 -- ---------------------------------------------------------------------------------------------------------------
 -- PoB's loader, watched: HeadlessWrapper's _SimpleGraphic.def.lua defines the global LoadModule. A Data/Bases/ or
 -- Data/Skills/ module returns a function that fills the table it is called with (`LoadModule("Data/Bases/" .. type)
--- (data.itemBases)` in Modules/Data.lua; PoB 0.24's convention). The watcher wraps that function so it fills a proxy of
--- the table: watching the assignments records every base definition in PoB's own load order, the ones a later file
--- overwrites included (PG-111), and the skill files each skill comes from. A module that returns anything else
--- (Data/Skills/SkillAssets, a table) is passed through.
+-- (data.itemBases)` in Modules/Data.lua; PoB 0.24's convention, kept in 0.25). The watcher wraps that function so it
+-- fills a proxy of the table: watching the assignments records every base definition in PoB's own load order, each
+-- under its key (since PoB 0.25 GGG's base-type id, `Metadata/Items/...`), and the skill files each skill comes from. A
+-- module that returns anything else (Data/Skills/SkillAssets, a table) is passed through.
 
-local baseDefs = {}   -- { name, file, def } in load order
+local baseDefs = {}   -- { name = <PoB's key: the base-type id>, file, def } in load order
 local skillFile = {}  -- skill id -> its Data/Skills file
 do
   local function watched(orig)
@@ -285,7 +285,9 @@ local function section(name, fn)
 end
 
 -- meta: PoB's version, treeVersionList, the latest tree, and PoB's output keys (the keys of a blank build's main
--- output, with every name Modules/Calc*.lua assigns as `output.<Name> =` or `output["<Name>"] =`).
+-- output, with every name Modules/Calc*.lua assigns as `output.<Name> =` or `output["<Name>"] =`, and each damaging
+-- ailment's `<Ailment>DPS`, which PoB 0.25 writes only as `output[ailment .. "DPS"] =`).
+local DAMAGING_AILMENTS = { 'Bleed', 'Poison', 'Ignite' }
 local function output_keys()
   local keys = {}
   local b = _G.build
@@ -299,6 +301,9 @@ local function output_keys()
     if text then
       for name in text:gmatch('[^%w_%.]output%.([%a_][%w_]*)%s*=[^=]') do keys[name] = true end
       for name in text:gmatch('[^%w_%.]output%[%s*"([%a_][%w_]*)"%s*%]%s*=[^=]') do keys[name] = true end
+      if text:find('[^%w_%.]output%[%s*ailment%s*%.%.%s*"DPS"%s*%]%s*=[^=]') then
+        for _, ailment in ipairs(DAMAGING_AILMENTS) do keys[ailment .. 'DPS'] = true end
+      end
     end
   end
   return sorted_keys(keys)
@@ -427,9 +432,20 @@ for _, v in ipairs(treeVersionList) do section('tree-' .. v, tree_section(v)) en
 -- (its definitions are already PoB's); a file a release removes is skipped too.
 local UNLOADED_BASE_FILES = { 'traptool' }
 
--- bases: every definition PoB loads, under PoB's own key (the name) for the one data.itemBases keeps, and
--- `<name>#<n>` for an earlier one a later definition overwrote; byName lists a name's keys in load order, PoB's kept
--- one last. Then the definitions of UNLOADED_BASE_FILES, `loadedByPoB = false`.
+-- PoB's order of the bases sharing a name (`pob:Modules/Data.lua#"data.itemBasesByName = { }"`): visible first, then by
+-- required level, then by id; the first is the name's default (`pob:Modules/Data.lua#data.getItemBase`).
+local function base_order(a, b)
+  if not a.hidden ~= not b.hidden then return not a.hidden end
+  local la, lb = (a.req and a.req.level) or 1, (b.req and b.req.level) or 1
+  if la ~= lb then return la < lb end
+  return a.id < b.id
+end
+
+-- bases: every definition PoB loads, under PoB's own key, GGG's base-type id (PoB 0.25 keys data.itemBases by it),
+-- each with its display `name`, its `id`, `implicitLines` (PoB's split of `implicit`), its `file`, `loadedByPoB`, and
+-- `default` when it is its name's default; byName lists each display name's ids in PoB's order, its default first
+-- (`data.itemBasesByName`). Then the definitions of UNLOADED_BASE_FILES, `loadedByPoB = false`, each given an id and
+-- implicitLines as PoB gives its own, and ordered within its name as PoB orders a name's bases.
 section('bases', function()
   if #baseDefs == 0 then error('no base definitions were seen loading (Data/Bases/ through LoadModule)') end
   local pobDefs = #baseDefs
@@ -446,27 +462,50 @@ section('bases', function()
       end
     end
   end
-  local byName, perName = {}, {}
-  for _, d in ipairs(baseDefs) do perName[d.name] = (perName[d.name] or 0) + 1 end
-  local seen = {}
+  if type(data.itemBasesByName) ~= 'table' then error('PoB has no data.itemBasesByName (its by-name index of the bases)') end
   local byKey, count = {}, 0
   for i, d in ipairs(baseDefs) do
-    seen[d.name] = (seen[d.name] or 0) + 1
-    local kept = seen[d.name] == perName[d.name]
-    local key = kept and d.name or (d.name .. '#' .. seen[d.name])
+    local id = d.name
+    if type(id) ~= 'string' then error('a base was defined under a ' .. type(id) .. ' key, not an id') end
+    if byKey[id] then error('the base id "' .. id .. '" is defined twice (' .. byKey[id].file .. ', ' .. d.file .. ')') end
+    if type(d.def) ~= 'table' or type(d.def.name) ~= 'string' then error('the base "' .. id .. '" has no name') end
+    local loaded = i <= pobDefs
+    if loaded and data.itemBases[id] ~= d.def then error('data.itemBases does not hold the base "' .. id .. '" its load defined') end
     local entry = plain(d.def)
-    entry.name = d.name
+    entry.id = id
+    entry.implicitLines = array()
+    for line in (d.def.implicit or ''):gmatch('[^\n]+') do entry.implicitLines[#entry.implicitLines + 1] = line end
     entry.file = d.file
-    entry.kept = kept
-    entry.loadedByPoB = i <= pobDefs
-    byKey[key] = entry
-    byName[d.name] = byName[d.name] or {}
-    table.insert(byName[d.name], key)
+    entry.loadedByPoB = loaded
+    entry.default = false
+    byKey[id] = entry
     count = count + 1
   end
-  for name, base in pairs(data.itemBases) do
-    if not byName[name] then error('data.itemBases has "' .. tostring(name) .. '", which no watched load defined') end
+  local byName = {}
+  for name, list in pairs(data.itemBasesByName) do
+    local ids = array()
+    for _, base in ipairs(list) do
+      if not (base.id and byKey[base.id]) then error('data.itemBasesByName["' .. tostring(name) .. '"] lists a base no watched load defined') end
+      ids[#ids + 1] = base.id
+    end
+    byName[name] = ids
   end
+  for id in pairs(data.itemBases) do
+    if not byKey[id] then error('data.itemBases has "' .. tostring(id) .. '", which no watched load defined') end
+  end
+  local extras = {}
+  for i = pobDefs + 1, #baseDefs do
+    local entry = byKey[baseDefs[i].name]
+    extras[entry.name] = extras[entry.name] or {}
+    table.insert(extras[entry.name], entry)
+  end
+  for name, list in pairs(extras) do
+    table.sort(list, base_order)
+    local ids = byName[name] or array()
+    for _, entry in ipairs(list) do ids[#ids + 1] = entry.id end
+    byName[name] = ids
+  end
+  for _, ids in pairs(byName) do byKey[ids[1]].default = true end
   return { byKey = byKey, byName = byName }, count
 end)
 
