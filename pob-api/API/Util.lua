@@ -4,7 +4,7 @@
 -- construct(className, ...): build a PoB class instance across PoB's two constructor styles.
 --   * Old style (v0.23.1 and before): `new(className, ...)` forwards constructor args to the class
 --     constructor, e.g. `new('Item', raw)`.
---   * New style (from v0.24.0, the pin): `new(className)` takes no constructor args, and the constructor
+--   * New style (from v0.24.0; the pin is v0.25.0): `new(className)` takes no constructor args, and the constructor
 --     is a method named after the class: `new('Item'):Item(raw)`.
 -- The style is detected from `new` itself (spike S-2): the old `new` is vararg, the new one isn't.
 
