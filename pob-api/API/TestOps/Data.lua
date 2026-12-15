@@ -316,11 +316,15 @@ Q.gem_names = function(args)
   return out
 end
 
--- unique_names {} -> [{name, type}]: every unique of PoB's unique database (its title, else its name, else its key).
+-- unique_names {} -> [{name, type}]: every obtainable unique of PoB's unique database (its title, else its name, else
+-- its key): one whose source is "No longer obtainable" or whose league is Race Events is left out, as PoB's own
+-- "Obtainable" filter does (`pob:Classes/ItemDBControl.lua#"local obtainable = not (source =="`) and the lookups do (D-384).
 Q.unique_names = function(args)
   local out = {}
   for key, item in pairs(main.uniqueDB.list) do
-    table.insert(out, { name = item.title or item.name or tostring(key), type = item.type })
+    if not (item.source == 'No longer obtainable' or item.league == 'Race Events') then
+      table.insert(out, { name = item.title or item.name or tostring(key), type = item.type })
+    end
   end
   return out
 end

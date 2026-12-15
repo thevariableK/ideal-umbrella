@@ -1289,7 +1289,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         if (arr(w.empty).length > 0) emptyIn.push(gem.name);
       }
       expect(withGemling).toBe(257);
-      expect(emptyIn.sort(byteCmp)).toEqual(['Detonate Living', 'Flash Grenade', 'Fortifying Cry', 'Siege Cascade']);
+      // PoB 0.24 describes Flash Grenade's Gemling stats (its gain-as-lightning and gain-as-cold lines), so it left this list.
+      expect(emptyIn.sort(byteCmp)).toEqual(['Detonate Living', 'Fortifying Cry', 'Siege Cascade']);
       // A gem whose Gemling entries all describe to no line says so.
       const silent = [...gems.values()].find((g) => g.hasGemling && g.gemlingLines.length === 0);
       if (silent) {
@@ -1374,7 +1375,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
       // PoB's base lists, each base name once, with its implicit lines (the variant tag removed).
       const bases = await pobQuery<Array<{ name: string; type: string; lines: Array<{ line: string; variants?: string[] }> }>>('base_implicit_lines');
-      expect(bases.length).toBe(501);
+      // 502 at v0.24.0: Runeforged Warden Bow is new.
+      expect(bases.length).toBe(502);
       bases.sort((a, b) => byteCmp(a.name, b.name));
       for (const query of ['Spirit', 'Grants Skill', 'Resistance']) {
         const q = query.toLowerCase();

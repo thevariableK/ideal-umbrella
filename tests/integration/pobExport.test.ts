@@ -8,7 +8,8 @@
  * - the shape checks pass on the pin, and each fails naming its section on a copy of the export that breaks it;
  * - the committed profile regenerates identically;
  * - what the readers will need holds: the latest tree's jewel sockets are C-46's, links go both ways, the engine's
- *   0_5 graph lacks nodes 30100 and 38813, the call literals are the source scan's (D-336).
+ *   0_5 graph holds Ritualist's nodes 30100 and 38813 (v0.23.1's lacked them), the call literals are the source scan's
+ *   (D-336).
  */
 import { expect, it, afterAll, beforeAll } from '@jest/globals';
 import { spawn, spawnSync } from 'child_process';
@@ -207,7 +208,7 @@ exportDescribe('what the readers will read (D-530)', () => {
     expect(readJson(path.join(REPO, 'data', 'pob', 'export-profile.json')).jewelSockets).toEqual([...TREE_JEWEL_SOCKETS]);
   });
 
-  it("links go both ways, and the engine's 0_5 graph lacks nodes 30100 and 38813", () => {
+  it("links go both ways, and the engine's 0_5 graph holds Ritualist's nodes 30100 and 38813", () => {
     for (const v of ['0_4', '0_5']) {
       const nodes = readJson(path.join(exportDir(), `tree-${v}.json`)).nodes as Record<string, { linked: number[]; out: number[] }>;
       for (const [id, n] of Object.entries(nodes)) {
@@ -215,8 +216,10 @@ exportDescribe('what the readers will read (D-530)', () => {
       }
     }
     const n5 = readJson(path.join(exportDir(), 'tree-0_5.json')).nodes;
-    expect(n5['30100']).toBeUndefined();
-    expect(n5['38813']).toBeUndefined();
+    // v0.23.1's tree.lua lacked both; v0.24.0's links As the Whispers Demand (30233) through a Movement Speed node (30100)
+    // to Devotion to the King (38813), a notable whose one line PoB doesn't parse.
+    expect(n5['30100']).toMatchObject({ name: 'Movement Speed', ascendancyName: 'Ritualist', linked: [30233, 38813], out: [38813] });
+    expect(n5['38813']).toMatchObject({ name: 'Devotion to the King', ascendancyName: 'Ritualist', isNotable: true, linked: [30100], stats: ["Grants Skill: Queen's Procession"], unknown: true });
     // An attribute node keeps its options; a class start its class; the Lich phylactery its socket.
     expect(n5['722'].options.map((o: { name: string }) => o.name)).toEqual(['Strength', 'Dexterity', 'Intelligence']);
     expect(n5['17788']).toMatchObject({ name: 'Crystalline Phylactery', containJewelSocket: true, ascendancyName: 'Lich' });
