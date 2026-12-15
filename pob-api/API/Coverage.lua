@@ -436,8 +436,12 @@ local RANGE_PATTERN = '%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)'
 -- An item line's status as PoB applies it. ParseRaw parses the line at range 1, and BuildModList drops a
 -- line that kept a remainder (`pob:Classes/Item.lua#"if not modLine.extra then"`[:2785]). getRangedModList (`pob:Classes/Item.lua#getRangedModList`[:2727-2737]) re-parses a ranged line at
 -- its range: a zero-value line applies nothing, and a failed ranged parse keeps the range-1 mod list.
--- Returns the entry and the parse it rates (nil for a zero-value line).
+-- Returns the entry and the parse it rates (nil for a zero-value line). A Bonded rune line's "Bonded: " is
+-- display text: PoB parses the line without it (`pob:Classes/Item.lua#ItemClass:UpdateRunes`'s addModLine) and
+-- BuildModList puts its mods in the line's bondedModList (`pob:Classes/Item.lua#"modLine.bondedModList = new("`),
+-- so the line is rated as PoB parses it.
 local function itemLineStatus(modLine, text, reader)
+  if modLine.bonded then text = text:gsub('^Bonded:%s*', '') end
   local scalar = modLine.valueScalar or 1
   local list, extra = modLib.parseMod(itemLib.applyRange(text, 1, scalar, modLine.corruptedRange))
   if failed(list, extra) then return M.classify(list, extra, reader), list end

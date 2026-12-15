@@ -492,6 +492,39 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   );
 
   it(
+    'U-18: a Bonded rune line is rated as PoB 0.24 parses it, without its "Bonded: " display text (the grenadator gloves)',
+    async () => {
+      // The gloves' item text, as the build file holds it: two Bonded lines from their Greater Desert Rune.
+      const xml = fs.readFileSync(path.join(FIXTURES, 'builds', 'grenadator.xml'), 'utf8');
+      const gloves = /<Item id="12">\s*([\s\S]*?)\s*<ModRange/.exec(xml)?.[1] ?? '';
+      expect(gloves).toMatch(/^Rarity: RARE\r?\nOblivion Nails\r?\nRuneforged Ancient Mitts/);
+      const bonded = ['Bonded: +20 to maximum Life', 'Bonded: +20 to maximum Mana'];
+      for (const line of bonded) expect(gloves).toContain(`{enchant}{rune}${line}`);
+
+      // PoB parses each line without its prefix, whole; with the prefix it parses nothing.
+      const stripped = await parses(bonded.map((l) => l.replace(/^Bonded:\s*/, '')));
+      expect(stripped.map((p) => ({ list: p.n > 0, extra: p.extra }))).toEqual(bonded.map(() => ({ list: true, extra: undefined })));
+      expect(stripped.flatMap((p) => p.names)).toEqual(expect.arrayContaining(['Life', 'Mana']));
+      const prefixed = await parses(bonded);
+      expect(prefixed.map((p) => p.n === 0 || p.extra !== undefined)).toEqual(bonded.map(() => true));
+
+      // The tool shows each line with its prefix, fully parsed.
+      const cov = parseCoverage(await okTool({ item_text: gloves }));
+      expect(cov.entries.filter((e) => e.line.startsWith('Bonded: ')).map((e) => ({ line: e.line, status: e.status }))).toEqual(
+        bonded.map((line) => ({ line, status: 'fully parsed' })),
+      );
+
+      // Build mode lists no Bonded line of the gloves, nor any Bonded line whose unprefixed text PoB parses whole.
+      const build = parseCoverage(await okTool({ build: true }));
+      expect(build.entries.filter((e) => /Oblivion Nails/.test(e.source) && e.line.startsWith('Bonded: '))).toEqual([]);
+      const listed = build.entries.filter((e) => e.line.startsWith('Bonded: ') && (e.status === 'unparsed' || e.status === 'partly parsed'));
+      const pob = await parses(listed.map((e) => e.line.replace(/^Bonded:\s*/, '')));
+      expect(listed.filter((_, i) => pob[i].n > 0 && pob[i].extra === undefined).map((e) => e.line)).toEqual([]);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
     'AC-K14: {} and {build:true, gems:["Heft"]} are isError',
     async () => {
       const none = await f.call('check_model_coverage', {});
