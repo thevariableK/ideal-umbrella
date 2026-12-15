@@ -455,6 +455,7 @@ no upgrade (WU-178's run to itself and its rehearsal on v0.23.0), are in `docs/u
 | Upgrade | From → to | Status | Record |
 |---|---|---|---|
 | U-v0.24.0 | v0.23.1 → v0.24.0 | not merged (shake-down) | docs/upgrades/v0.24.0.md |
+| U-v0.25.0 | v0.24.0 → v0.25.0 | open | docs/upgrades/v0.25.0.md |
 
 ## 2. Problem and goals
 
