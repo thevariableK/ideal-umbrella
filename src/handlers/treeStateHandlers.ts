@@ -11,9 +11,12 @@
  *   node) and that the allocation stays the same, putting the spec back if it wouldn't.
  * - The output is what the build now holds: the tags per weapon set and the allocated nodes' attribute
  *   choices (from the engine's export of the active spec), and Str, Dex and Int.
+ * - U-8 (the v0.25.0 upgrade, G-14): PoB v0.25.0's added attribute options (Damage, Defences, Cost Efficiency) are
+ *   refused by name; a spec that already holds one, or a 1_0 multiple-choice node's option, keeps it, and the output
+ *   names it (`unsupportedChoiceLines`, which `lua_get_tree` prints too).
  */
 import type { LuaHandlerContext } from "./luaHandlers.js";
-import { ATTRIBUTE_CHOICES, type AttributeChoice } from "../engine/schemas.js";
+import { ATTRIBUTE_CHOICES, unsupportedAttributeOption, unsupportedAttributeText, type AttributeChoice, type TreeResult } from "../engine/schemas.js";
 import { wrapHandler } from "../utils/errorHandling.js";
 
 export type TreeStateContext = Pick<LuaHandlerContext, "getLuaClient" | "ensureLuaClient">;
@@ -87,8 +90,12 @@ function parseArgs(args: SetTreeStateArgs): Request {
     const choices: Record<string, AttributeChoice> = {};
     for (const [key, value] of Object.entries(args.attributeChoices)) {
       const id = nodeId(key);
+      const option = unsupportedAttributeOption(value);
       if (id === undefined) {
         problems.push(`node ${JSON.stringify(key)} in attribute_choices: not a node id`);
+      } else if (option !== undefined) {
+        // U-8 (G-14): PoB v0.25.0's added attribute options are refused by name.
+        problems.push(`node ${id}: ${unsupportedAttributeText(option)}`);
       } else if (typeof value !== "string" || !(ATTRIBUTE_CHOICES as readonly string[]).includes(value)) {
         problems.push(`node ${id}: the attribute must be strength, dexterity or intelligence, not ${JSON.stringify(value)}`);
       } else {
@@ -149,7 +156,27 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const listOf = (ids: number[]) => (ids.length > 0 ? ids.join(", ") : "none");
 const statValue = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? String(Math.round(v * 100) / 100) : "unknown");
 
-function render(req: Request, state: SpecTreeState, allocated: Set<number>, stats: Record<string, unknown>): string {
+/**
+ * U-8 (G-14): the choices PoB v0.25.0 adds that the spec holds and the server doesn't make (from the engine's tree:
+ * attribute nodes on an added option, multiple-choice variant nodes and their options), kept as they are; none when
+ * the spec holds none.
+ */
+export function unsupportedChoiceLines(tree: Pick<TreeResult, "variantChoices" | "otherAttributeChoices">): string[] {
+  const lines: string[] = [];
+  const others = tree.otherAttributeChoices ?? [];
+  if (others.length > 0) {
+    lines.push(`Attribute nodes on an option the server doesn't choose (${others.length}, kept as they are): ${others.map((o) => `${o.node} ${o.option}`).join(", ")}`);
+  }
+  const variants = tree.variantChoices ?? [];
+  if (variants.length > 0) {
+    const named = variants.map((v) => `${v.name} [${v.node}]: ${v.option !== undefined ? `${v.option} (effect ${v.effectId})` : v.effectId !== undefined ? `effect ${v.effectId}` : "none chosen"}`);
+    lines.push(`Multiple-choice nodes, whose option the server doesn't choose (${variants.length}, kept as they are): ${named.join("; ")}`);
+  }
+  return lines;
+}
+
+function render(req: Request, state: SpecTreeState, tree: TreeResult, stats: Record<string, unknown>): string {
+  const allocated = new Set(tree.nodes);
   const changed: string[] = [];
   if (req.weaponSets) changed.push("weapon-set tags replaced");
   if (req.attributeChoices) changed.push(`${plural(Object.keys(req.attributeChoices).length, "attribute choice", "attribute choices")} applied`);
@@ -167,6 +194,8 @@ function render(req: Request, state: SpecTreeState, allocated: Set<number>, stat
     const ids = state.choices[choice].filter((id) => allocated.has(id));
     lines.push(`  ${ATTRIBUTE_NAMES[choice]} (${ids.length}): ${listOf(ids)}`);
   }
+  const unsupported = unsupportedChoiceLines(tree);
+  if (unsupported.length > 0) lines.push("", ...unsupported);
   lines.push("", `Attributes: Str ${statValue(stats.Str)}, Dex ${statValue(stats.Dex)}, Int ${statValue(stats.Int)}`);
   return lines.join("\n");
 }
@@ -192,7 +221,7 @@ export async function handleSetTreeState(context: TreeStateContext, args: SetTre
     });
     const state = activeSpecTreeState(await luaClient.exportBuildXml());
     const stats = await luaClient.getStats(["Str", "Dex", "Int"]);
-    const text = render(req, state, new Set(tree.nodes), stats);
+    const text = render(req, state, tree, stats);
     return { content: [{ type: "text" as const, text }] };
   });
 }

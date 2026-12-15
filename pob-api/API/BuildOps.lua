@@ -193,6 +193,9 @@ function M.get_tree()
   end
   table.sort(out.nodes)
   out.jewelStarts = jewel_starts(spec)
+  -- U-8 (G-14): the choices PoB v0.25.0 adds that the server reads but doesn't make, each by node.
+  out.variantChoices = M.variant_choices(spec)
+  out.otherAttributeChoices = M.other_attribute_choices(spec)
   return out
 end
 
@@ -244,6 +247,94 @@ end
 
 -- C-40 attribute names → PoB's option names (the attribute node's `options`, TreeTab:ModifyAttributePopup).
 local ATTRIBUTE_OPTIONS = { strength = 'Strength', dexterity = 'Dexterity', intelligence = 'Intelligence' }
+
+-- U-8 (the v0.25.0 upgrade, G-14: "keep 0_5, refuse 1_0 choices"): the choices PoB v0.25.0 adds that the server
+-- doesn't make. The 1_0 tree's multiple-choice notables are variant nodes, one node whose options are inline, each
+-- with an `effectId` (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:SwitchVariantNode`); PoB's AllocNode gives a
+-- variant node allocated without a choice its first option (`pob:Classes/PassiveSpec.lua#"self:SwitchVariantNode(pathNode.id, pathNode.options[1].effectId)"`).
+-- The attribute nodes gain options beyond the three attributes, each unlocked by the nodes its `unlockedBy` names
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:IsUnlockedAttributeForNodeId`; on PoB v0.25.0's 0_4 and 0_5 trees,
+-- Damage, Defences and Cost Efficiency by Traveller's Wisdom). A call that would make either choice is refused by name;
+-- a loaded file that holds one keeps it, and `get_tree` reports it.
+local UNSUPPORTED_CHOICE = "the server doesn't support that choice yet (an amendment will design it)"
+M.UNSUPPORTED_CHOICE = UNSUPPORTED_CHOICE
+
+-- A multiple-choice variant node's options as `<name> (effect <effectId>)`, in PoB's order.
+local function variant_option_names(treeNode)
+  local names = {}
+  for _, option in ipairs(treeNode.options or {}) do
+    names[#names + 1] = string.format('%s (effect %s)', tostring(option.name or option.dn or '?'), tostring(option.effectId))
+  end
+  return table.concat(names, ', ')
+end
+
+-- The refusal for allocating `treeNode` (a passive tree's own node, unswitched) when it is a multiple-choice variant
+-- node, else nil.
+function M.variant_refusal(treeNode)
+  if not (treeNode and treeNode.isMultipleChoiceVariant) then return nil end
+  return string.format('node %d (%s) is a multiple-choice node whose option is chosen as it is allocated (%s): %s',
+    treeNode.id, tostring(treeNode.name or treeNode.dn), variant_option_names(treeNode), UNSUPPORTED_CHOICE)
+end
+
+-- Why attribute node `treeNode`'s option `option` can't be chosen when it is one beyond the three attributes, else
+-- nil. The nodes that unlock it are named from `tree`.
+function M.attribute_option_refusal(treeNode, option, tree)
+  if not (treeNode and treeNode.isAttribute and option) then return nil end
+  local name = tostring(option.dn or option.name)
+  for _, known in pairs(ATTRIBUTE_OPTIONS) do
+    if known == name then return nil end
+  end
+  local by = {}
+  for _, id in ipairs(option.unlockedBy or {}) do
+    local node = tree and tree.nodes[id]
+    by[#by + 1] = string.format('%d (%s)', id, tostring(node and (node.name or node.dn) or '?'))
+  end
+  return string.format("its %s option (PoB v0.25.0's%s) is not one of the three attributes: %s",
+    name, #by > 0 and (', unlocked by ' .. table.concat(by, ', ')) or '', UNSUPPORTED_CHOICE)
+end
+
+-- The active spec's allocated multiple-choice variant nodes and their choices (PoB's `variantEffectId` on the node's
+-- override, `pob:Classes/PassiveSpec.lua#"elseif node.isMultipleChoiceVariant and node.variantEffectId then"`), by
+-- node: { {node, name, effectId?, option?}, ... }, a node allocated with no choice without the last two.
+function M.variant_choices(spec)
+  local out = {}
+  for id in pairs(spec.allocNodes or {}) do
+    local treeNode = spec.tree.nodes[id]
+    if treeNode and treeNode.isMultipleChoiceVariant then
+      local entry = { node = id, name = tostring(treeNode.name or treeNode.dn) }
+      local override = spec.hashOverrides and spec.hashOverrides[id]
+      local effectId = override and override.variantEffectId
+      if effectId then
+        entry.effectId = effectId
+        for _, option in ipairs(treeNode.options or {}) do
+          if option.effectId == effectId then entry.option = tostring(option.name or option.dn) end
+        end
+      end
+      out[#out + 1] = entry
+    end
+  end
+  table.sort(out, function(a, b) return a.node < b.node end)
+  return out
+end
+
+-- The active spec's allocated attribute nodes set to an option beyond the three attributes (PoB's `<other id dn>`
+-- children of `<AttributeOverride>`): { {node, option}, ... } by node.
+function M.other_attribute_choices(spec)
+  local out = {}
+  for id in pairs(spec.allocNodes or {}) do
+    local override = spec.hashOverrides and spec.hashOverrides[id]
+    if override and override.isAttribute then
+      local name = tostring(override.dn)
+      local known = false
+      for _, option in pairs(ATTRIBUTE_OPTIONS) do
+        if option == name then known = true end
+      end
+      if not known then out[#out + 1] = { node = id, option = name } end
+    end
+  end
+  table.sort(out, function(a, b) return a.node < b.node end)
+  return out
+end
 
 -- The index of the attribute node's option named `optionName` (SwitchAttributeNode's `attributeIndex`).
 local function attribute_option_index(treeNode, optionName)
@@ -318,8 +409,17 @@ local function tree_state_params(params, nodes)
       if id then
         local treeNode = spec.tree.nodes[id]
         local optionName = type(choice) == 'string' and ATTRIBUTE_OPTIONS[choice] or nil
+        -- U-8 (G-14): an option of the node's beyond the three attributes (PoB v0.25.0's), named as PoB names it.
+        local other
+        if not optionName and type(choice) == 'string' and treeNode and treeNode.isAttribute then
+          for _, option in ipairs(treeNode.options or {}) do
+            if tostring(option.dn or option.name):lower() == choice:lower() then other = option end
+          end
+        end
         if not (treeNode and treeNode.isAttribute) then
           bad(key, 'not an attribute node')
+        elseif other and M.attribute_option_refusal(treeNode, other, spec.tree) then
+          bad(key, M.attribute_option_refusal(treeNode, other, spec.tree))
         elseif not optionName then
           bad(key, 'the attribute must be strength, dexterity or intelligence, not ' .. tostring(choice))
         else
@@ -348,6 +448,27 @@ local function tree_state_params(params, nodes)
   return state
 end
 
+-- U-8 (G-14): the refusal for the multiple-choice variant nodes among `ids` that the active spec doesn't already hold
+-- on tree `treeVersion` (default: the spec's), or nil. A node the spec holds keeps its choice (the re-import keeps the
+-- overrides); any other would be allocated with no choice, or by AllocNode with PoB's first option.
+local function variant_refusals(ids, treeVersion)
+  local spec = build.spec
+  local version = treeVersion or spec.treeVersion
+  local same = version == spec.treeVersion
+  local tree = same and spec.tree or main:LoadTree(version)
+  if not tree then return nil end
+  local problems, seen = {}, {}
+  for _, id in ipairs(ids) do
+    local why = not seen[id] and not (same and spec.allocNodes[id]) and M.variant_refusal(tree.nodes[id])
+    seen[id] = true
+    if why then problems[#problems + 1] = why end
+  end
+  -- main:LoadTree sets the jewel radii for the tree it loads; a refused call leaves them the spec's.
+  if not same then main:LoadTree(spec.treeVersion) end
+  if #problems == 0 then return nil end
+  return table.concat(problems, '; ') .. '. Nothing was changed.'
+end
+
 -- Set tree allocation from parameters
 -- params: { classId, ascendClassId, secondaryAscendClassId?, nodes:[int], treeVersion?,
 --   weaponSets?: {[nodeId]: 1|2}, attributeChoices?: {[nodeId]: "strength"|"dexterity"|"intelligence"} }
@@ -355,7 +476,8 @@ end
 -- PoB drops any node that doesn't connect (AC-E29). With either (C-40), `weaponSets` replaces every tag,
 -- `attributeChoices` is applied over the kept choices, and the call is all-or-nothing: a listed node
 -- that isn't in `nodes`, can't take the tag or choice, or would leave the allocation (PoB connects an
--- untagged node only through untagged nodes) fails it, with the spec as it was.
+-- untagged node only through untagged nodes) fails it, with the spec as it was. Either way, a multiple-choice
+-- variant node in `nodes` that the spec doesn't already hold fails the call by name (U-8, `variant_refusals`).
 function M.set_tree(params)
   if not build or not build.spec then
     return nil, "build/spec not initialized"
@@ -372,6 +494,8 @@ function M.set_tree(params)
       table.insert(nodes, tonumber(v))
     end
   end
+  local refused = variant_refusals(nodes, params.treeVersion)
+  if refused then return nil, refused end
   if params.weaponSets == nil and params.attributeChoices == nil then
     reimport_nodes(classId, ascendId, secondaryId, nodes, params.treeVersion)
     -- Rebuild calcs to reflect changes
@@ -697,10 +821,11 @@ end
 --     `retagged`, not allocated;
 --  3. every node allocated before the call keeps its attribute choice (AllocNode sets path attribute
 --     nodes to PoB's default, `pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:1080]).
--- Returns the result ({autoPathedNodes, autoPathedNames, skippedAscendancyNodes, retagged}) and whether `spec`
--- changed.
+-- An add whose path runs through an unallocated multiple-choice variant node is listed in `variants` (U-8), not
+-- allocated. Returns the result ({autoPathedNodes, autoPathedNames, skippedAscendancyNodes, retagged, variants}) and
+-- whether `spec` changed.
 local function apply_delta(spec, params, current, removeNodes, addNodes)
-  local result = { autoPathedNodes = {}, autoPathedNames = {}, skippedAscendancyNodes = {}, retagged = {} }
+  local result = { autoPathedNodes = {}, autoPathedNames = {}, skippedAscendancyNodes = {}, retagged = {}, variants = {} }
   local changed = false
   local priorChoices = {}
   for id in pairs(spec.allocNodes) do priorChoices[id] = spec.hashOverrides[id] or false end
@@ -753,7 +878,15 @@ local function apply_delta(spec, params, current, removeNodes, addNodes)
         if not pathNode.alloc and is_ascendancy_point(spec, pathNode) then cost = cost + 1 end
         if pathNode.alloc and (pathNode.allocMode or 0) ~= 0 then branch[#branch + 1] = pathNode.id end
       end
-      if #branch > 0 then
+      -- U-8 (G-14): an unallocated multiple-choice variant node on the path (the add itself is refused before) would
+      -- be given PoB's first option by AllocNode; the add is listed in `variants`, not allocated.
+      local variant
+      for _, pathNode in ipairs(#(node.intuitiveLeapLikesAffecting or {}) > 0 and { node } or path) do
+        if not pathNode.alloc and pathNode.isMultipleChoiceVariant then variant = variant or pathNode.id end
+      end
+      if variant then
+        table.insert(result.variants, { id = id, via = variant })
+      elseif #branch > 0 then
         table.sort(branch)
         table.insert(result.retagged, { id = id, branch = branch })
       elseif cost > 0 and ascendancy_points_used(spec) + cost > MAX_ASCENDANCY_POINTS then
@@ -801,6 +934,28 @@ local function retag_refusal(retagged)
     .. 'Nothing was changed; weapon-set tags change only through set_tree_state.'
 end
 
+-- U-8 (G-14): the refusal for adds whose path runs through an unallocated multiple-choice variant node.
+local function variant_path_refusal(spec, variants)
+  local problems = {}
+  for _, v in ipairs(variants) do
+    problems[#problems + 1] = string.format('node %s: its path runs through %s', node_label(v.id),
+      M.variant_refusal(spec.tree.nodes[v.via]) or tostring(v.via))
+  end
+  return table.concat(problems, '; ') .. '. Nothing was changed.'
+end
+
+-- Whether `tree` has a multiple-choice variant node (PoB v0.25.0's 1_0 tree does), remembered per tree.
+local hasVariants = setmetatable({}, { __mode = 'k' })
+local function tree_has_variants(tree)
+  if hasVariants[tree] == nil then
+    hasVariants[tree] = false
+    for _, node in pairs(tree.nodes or {}) do
+      if node.isMultipleChoiceVariant then hasVariants[tree] = true break end
+    end
+  end
+  return hasVariants[tree]
+end
+
 -- Update tree by delta lists (C-48, D-194).
 -- params: { addNodes?, removeNodes?, classId?, ascendClassId?, secondaryAscendClassId?, treeVersion? }
 -- See apply_delta: one re-import of (current - remove + add) keeping the tags and choices, then each add
@@ -809,8 +964,9 @@ end
 -- order, and an add whose path would take the ascendancy points (as PassiveSpec:CountAllocNodes counts them)
 -- over 8 is in `skippedAscendancyNodes`. Already allocated nodes keep their tags and choices: an add that only
 -- a path through a weapon-set branch reaches (it would untag the branch) fails the whole call, decided by a
--- dry run on a throwaway spec, so the build is left as it was. An unknown, unreachable or already allocated
--- node adds nothing, and an empty delta changes nothing.
+-- dry run on a throwaway spec, so the build is left as it was. So does a multiple-choice variant node among the adds
+-- or on an add's path (U-8: the server doesn't choose its option), decided by the same dry run on a tree that has
+-- them. An unknown, unreachable or already allocated node adds nothing, and an empty delta changes nothing.
 -- Returns { autoPathedNodes, autoPathedNames, skippedAscendancyNodes, ascendancyPointsUsed } (the points after
 -- the call).
 function M.update_tree_delta(params)
@@ -820,35 +976,40 @@ function M.update_tree_delta(params)
   if not current then return nil, err end
   local removeNodes, addNodes = id_list(params.removeNodes), id_list(params.addNodes)
   local spec = build.spec
+  local refused = variant_refusals(addNodes, params.treeVersion)
+  if refused then return nil, refused end
 
   -- What the spec holds now: its tags and choices, also what puts it back.
   local tags = {}
   for id, node in pairs(spec.allocNodes) do
     if node.allocMode and node.allocMode ~= 0 then tags[id] = node.allocMode end
   end
-  if next(tags) ~= nil and #addNodes > 0 then
-    -- Only a tree with weapon-set nodes can have a branch untagged: try the delta on a throwaway spec
-    -- (made as create_spec makes one, never added to the tree tab) first.
+  if (next(tags) ~= nil or tree_has_variants(spec.tree)) and #addNodes > 0 then
+    -- Only a tree with weapon-set nodes can have a branch untagged, and only one with variant nodes a path through
+    -- one: try the delta on a throwaway spec (made as create_spec makes one, never added to the tree tab) first.
     local scratch = construct('PassiveSpec', build, spec.treeVersion)
     scratch.jewels = copyTable(spec.jewels or {})
     scratch:ImportFromNodeList(nil, current.classId, current.ascendClassId, current.secondaryAscendClassId,
       current.nodes, tags, copyTable(spec.hashOverrides or {}, true), copyTable(spec.masterySelections or {}, true))
     local dry = apply_delta(scratch, params, current, removeNodes, addNodes)
     if #dry.retagged > 0 then return nil, retag_refusal(dry.retagged) end
+    if #dry.variants > 0 then return nil, variant_path_refusal(scratch, dry.variants) end
   end
 
   local priorChoices = copyTable(spec.hashOverrides or {}, true)
   local result, changed = apply_delta(spec, params, current, removeNodes, addNodes)
-  if #result.retagged > 0 then
+  if #result.retagged > 0 or #result.variants > 0 then
     -- Never expected after the dry run (it can differ only on a tie between equal paths); the
     -- allocation, tags and choices are put back all the same.
     reimport_nodes(current.classId, current.ascendClassId, current.secondaryAscendClassId, current.nodes,
       current.treeVersion, { weaponSets = tags, hashOverrides = priorChoices })
     M.get_main_output()
+    if #result.variants > 0 then return nil, variant_path_refusal(spec, result.variants) end
     return nil, retag_refusal(result.retagged)
   end
   if changed then M.get_main_output() end
   result.retagged = nil
+  result.variants = nil
   result.ascendancyPointsUsed = ascendancy_points_used(build.spec)
   return result
 end
@@ -2726,10 +2887,21 @@ function M.search_nodes(params)
         for _, pathNode in ipairs(node.path) do table.insert(path, pathNode.id) end
       end
 
+      -- U-8 (G-14): a multiple-choice variant node's options, inline on the tree's node ({effectId, name}, PoB's order).
+      local variantOptions
+      local treeNode = build.spec.tree.nodes[id]
+      if treeNode and treeNode.isMultipleChoiceVariant then
+        variantOptions = {}
+        for _, option in ipairs(treeNode.options or {}) do
+          variantOptions[#variantOptions + 1] = { effectId = option.effectId, name = tostring(option.name or option.dn) }
+        end
+      end
+
       table.insert(results, {
         id = id,
         name = node.name or 'Unnamed',
         type = rNodeType,
+        variantOptions = variantOptions,
         stats = stats,
         allocated = allocatedSet[id] == true,
         x = node.x,

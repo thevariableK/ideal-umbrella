@@ -7,6 +7,7 @@ import { handleGetBuildIssues } from "./buildGoalsHandlers.js";
 import { renderIssueLines } from "../advice/report.js";
 import path from "path";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { unsupportedChoiceLines } from "./treeStateHandlers.js";
 import { dropModRangeCopies, resolveBuildXml } from "../utils/buildCode.js";
 
 export interface LuaHandlerContext {
@@ -508,6 +509,9 @@ export async function handleLuaGetTree(context: LuaHandlerContext, includeNodeId
           textLines.push(`Node IDs: [omitted — use include_node_ids=true to see full list]`);
         }
       }
+      // U-8 (G-14): the choices PoB v0.25.0 adds that the spec holds and the server doesn't make.
+      const unsupported = unsupportedChoiceLines(tree);
+      if (unsupported.length > 0) textLines.push("", ...unsupported);
     } else {
       textLines.push('No tree data available.');
     }

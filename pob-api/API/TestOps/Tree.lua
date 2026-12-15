@@ -772,8 +772,9 @@ Q.path_measures = function(args)
   return out
 end
 
--- multiple_choice_notables {} -> [{id, name, lines, options}]: the build's ascendancy's unallocated multiple-choice
--- notables, with their stat line count and their linked options {id, name}
+-- multiple_choice_notables {} -> [{id, name, lines, options, variant?}]: the build's ascendancy's unallocated
+-- multiple-choice notables, with their stat line count and their options: on 0_5 the option nodes linked to them
+-- {id, name}; on 1_0 (U-8) a variant node's inline options {effectId, name}, with `variant` true.
 Q.multiple_choice_notables = function(args)
   local out = {}
   local asc = build.spec.curAscendClassName
@@ -784,6 +785,12 @@ Q.multiple_choice_notables = function(args)
         if other.isMultipleChoiceOption then options[#options + 1] = { id = other.id, name = other.name } end
       end
       out[#out + 1] = { id = id, name = node.name, lines = #(node.sd or {}), options = options }
+    elseif node.ascendancyName == asc and node.isMultipleChoiceVariant and not build.spec.allocNodes[id] then
+      local options = {}
+      for _, option in ipairs(build.spec.tree.nodes[id].options or {}) do
+        options[#options + 1] = { effectId = option.effectId, name = option.name }
+      end
+      out[#out + 1] = { id = id, name = node.name, lines = #(node.sd or {}), options = options, variant = true }
     end
   end
   return out

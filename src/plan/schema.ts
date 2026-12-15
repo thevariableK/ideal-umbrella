@@ -129,6 +129,7 @@ import { checkLedgerEntry, ledgerErrorText } from './ledger.js';
 import { PROGRESS_KEY_RE, type PlanReferenceData } from './referenceData.js';
 import { claimSourceSchema, isoDateSchema, parseCitation, sourceTagSchema } from './sourceTag.js';
 import { MonsterModTableError, type MonsterModTable } from './monsterMods.js';
+import { unsupportedAttributeOption, unsupportedAttributeText } from '../engine/schemas.js';
 
 export type { PlanReferenceData } from './referenceData.js';
 
@@ -273,6 +274,15 @@ const TWO_SETS_NODES = `weaponSetNodes holds set1 and set2 only: ${TWO_SETS}`;
 const slotErrorMap: z.ZodErrorMap = (_issue, ctx) =>
   typeof ctx.data === 'string' && / Set 3$/.test(ctx.data) ? { message: `${ctx.data} is a slot of weapon set 3: ${TWO_SETS}; the Swap slots are weapon set 2` } : { message: ctx.defaultError };
 
+/**
+ * U-8 (the v0.25.0 upgrade, G-14): an attribute choice the plan can't hold. PoB v0.25.0's added attribute options
+ * (Damage, Defences, Cost Efficiency) are refused by name; the server doesn't choose them yet.
+ */
+const attributeErrorMap: z.ZodErrorMap = (_issue, ctx) => {
+  const option = unsupportedAttributeOption(ctx.data);
+  return { message: option !== undefined ? `${unsupportedAttributeText(option)}; the attribute is strength, dexterity or intelligence` : ctx.defaultError };
+};
+
 const treeSchema = z
   .object({
     nodes: z.array(nodeId),
@@ -280,7 +290,7 @@ const treeSchema = z
     // The v0.25.0 upgrade's G-4: the plan holds two weapon sets; PoB v0.25.0's third (`set3`) is refused by name.
     weaponSetNodes: z.object({ set1: z.array(nodeId), set2: z.array(nodeId) }).strict({ message: TWO_SETS_NODES }),
     attributeChoices: z.array(
-      z.object({ node: nodeId, attribute: z.enum(['strength', 'dexterity', 'intelligence']) }).strict(),
+      z.object({ node: nodeId, attribute: z.enum(['strength', 'dexterity', 'intelligence'], { errorMap: attributeErrorMap }) }).strict(),
     ),
     needs: z.array(needSchema).optional(),
     // D-438 (schema 7): the stats that scale the stage, one short line.

@@ -629,6 +629,12 @@ local function check_tree(tree, roll, st, defect, jewels)
       ascIds[#ascIds + 1] = id
     end
   end
+  -- U-8 (the v0.25.0 upgrade, G-14): a multiple-choice variant node (the 1_0 tree's) is allocated with its option
+  -- chosen, which a plan can't name: each is a defect by name (BuildOps.variant_refusal).
+  for _, id in ipairs(listed) do
+    local why = BuildOps.variant_refusal(nodes[id])
+    if why then defect(why) end
+  end
   local tagged = {}
   for set, name in ipairs(SET_NAMES) do
     for _, id in ipairs(list(st.weaponSets and st.weaponSets[name])) do

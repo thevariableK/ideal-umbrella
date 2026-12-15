@@ -447,6 +447,8 @@ interface UpgradeCandidate {
   pathCost: number;
   /** An ascendancy notable (`include_ascendancy`): its cost is in ascendancy points. */
   ascendancy: boolean;
+  /** U-8 (G-14): a multiple-choice variant node's options (the 1_0 tree's), each by its `effectId`. */
+  variantOptions?: Array<{ effectId: number; name: string }>;
 }
 
 /** The build's own ascendancy, for `include_ascendancy` (C-47, D-197, D-227). */
@@ -499,7 +501,10 @@ async function ascendancyPool(luaClient: PoBLuaApiClient): Promise<AscendancyPoo
   const candidates = own
     .filter((n) => n.type === 'notable' && reachable(n))
     .sort((a, b) => a.pathDist! - b.pathDist! || a.name.localeCompare(b.name) || a.id - b.id)
-    .map((n) => ({ id: n.id, name: n.name, stats: n.stats, path: n.path!, pathCost: n.pathDist!, ascendancy: true }));
+    .map((n) => ({
+      id: n.id, name: n.name, stats: n.stats, path: n.path!, pathCost: n.pathDist!, ascendancy: true,
+      ...(Array.isArray(n.variantOptions) ? { variantOptions: n.variantOptions } : {}),
+    }));
   const options = own
     .filter((n) => n.type === 'mastery' && !n.allocated && Array.isArray(n.path))
     .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id)
@@ -627,6 +632,8 @@ export async function handleGetPassiveUpgrades(
   }
   const ascScored: PassiveUpgrade[] = [];
   for (const c of ascCandidates) {
+    // U-8 (G-14): a multiple-choice variant node gives the option chosen, which the server doesn't choose: unmeasured.
+    if (c.variantOptions !== undefined) continue;
     const u = await measure(c);
     if (u) ascScored.push(u);
   }
@@ -659,8 +666,13 @@ export async function handleGetPassiveUpgrades(
 
   // D-247: a multiple-choice ascendancy notable has no stat lines of its own; its effect is the option
   // chosen, so PoB measures it as nothing. Its options are the option nodes whose path runs through it.
+  // U-8 (G-14): the 1_0 tree's multiple-choice node holds its options inline, each by its effectId; it isn't measured.
   const choices = new Map<number, string[]>();
   for (const c of ascCandidates) {
+    if (c.variantOptions !== undefined) {
+      choices.set(c.id, c.variantOptions.map((o) => `${o.name} [effect ${o.effectId}]`));
+      continue;
+    }
     if (c.stats.length > 0) continue;
     choices.set(c.id, (asc?.options ?? []).filter((o) => o.path.includes(c.id)).map((o) => `${o.name} [${o.id}]`));
   }
@@ -690,7 +702,8 @@ export async function handleGetPassiveUpgrades(
     if (unsure) reason('advisory', unsure.join('; '));
     const options = choices.get(c.id);
     if (options) {
-      reason('choice', `its effect is the option chosen; options: ${options.length > 0 ? options.join(', ') : 'none reachable'}`);
+      const unset = c.variantOptions !== undefined ? `, which the server doesn't choose yet (not measured)` : '';
+      reason('choice', `its effect is the option chosen${unset}; options: ${options.length > 0 ? options.join(', ') : 'none reachable'}`);
     }
     const failure = unmeasured.get(c.id);
     if (failure) reason('no value', failure);

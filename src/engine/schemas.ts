@@ -331,6 +331,16 @@ export const treeSchema = z
     jewelStarts: luaArray(
       z.object({ socket: z.number().int(), start: z.number().int(), className: z.string() }).passthrough(),
     ).optional(),
+    /**
+     * U-8 (the v0.25.0 upgrade, G-14): the choices PoB v0.25.0 adds that the server reads but doesn't make, by node:
+     * each allocated multiple-choice variant node (the 1_0 tree's) with its chosen option's `effectId` and name (none
+     * for a node allocated with no choice), and each allocated attribute node set to an option beyond the three
+     * attributes (PoB's name of it). `get_tree` always sends both; optional, so a reply from an engine before it reads.
+     */
+    variantChoices: luaArray(
+      z.object({ node: z.number().int(), name: z.string(), effectId: z.number().int().optional(), option: optString }).passthrough(),
+    ).optional(),
+    otherAttributeChoices: luaArray(z.object({ node: z.number().int(), option: z.string() }).passthrough()).optional(),
   })
   .passthrough();
 export type TreeResult = z.infer<typeof treeSchema>;
@@ -362,6 +372,28 @@ export interface UpdateTreeDeltaResult {
 /** C-40's attribute choices, as `set_tree`'s `attributeChoices` takes them. */
 export const ATTRIBUTE_CHOICES = ['strength', 'dexterity', 'intelligence'] as const;
 export type AttributeChoice = (typeof ATTRIBUTE_CHOICES)[number];
+
+/**
+ * U-8 (the v0.25.0 upgrade, G-14): the attribute options PoB v0.25.0 adds beside the three attributes (on its 0_4 and
+ * 0_5 trees, each unlocked by Pathfinder's Traveller's Wisdom; the 1_0 tree's attribute nodes have none), which the
+ * server doesn't choose. The bridge refuses them by the node's own options; these names let a call be refused before.
+ */
+export const UNSUPPORTED_ATTRIBUTE_OPTIONS = ['Damage', 'Defences', 'Cost Efficiency'] as const;
+/** The bridge's words for a choice the server doesn't make yet (`BuildOps.UNSUPPORTED_CHOICE`). */
+export const UNSUPPORTED_CHOICE = "the server doesn't support that choice yet (an amendment will design it)";
+
+/** PoB's name of the unsupported attribute option `value` names (any case, spaces or underscores), else undefined. */
+export function unsupportedAttributeOption(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const key = value.toLowerCase().replace(/[^a-z]/g, '');
+  const wanted = key === 'defenses' ? 'defences' : key;
+  return UNSUPPORTED_ATTRIBUTE_OPTIONS.find((o) => o.toLowerCase().replace(/[^a-z]/g, '') === wanted);
+}
+
+/** The refusal of the unsupported attribute option `option` (PoB's name), naming it. */
+export function unsupportedAttributeText(option: string): string {
+  return `${option} is an attribute option PoB v0.25.0 adds (unlocked by Traveller's Wisdom), not one of the three attributes: ${UNSUPPORTED_CHOICE}`;
+}
 
 export const addItemTextReply = baseReply.extend({
   item: z
@@ -502,6 +534,11 @@ export const searchNodesReply = baseReply.extend({
             pathDist: z.number().int().optional(),
             /** The node ids allocating it takes (PoB's `node.path`, the node itself first). */
             path: luaArray(z.number().int()).optional(),
+            /**
+             * U-8 (the v0.25.0 upgrade, G-14): a multiple-choice variant node's options (the 1_0 tree's), each by its
+             * `effectId`; the server doesn't choose one.
+             */
+            variantOptions: luaArray(z.object({ effectId: z.number().int(), name: z.string() }).passthrough()).optional(),
           })
           .passthrough(),
       ),
