@@ -96,10 +96,12 @@ local READS = {
       from = '-- Migration check for legacy builds',
       to = 'self:SetActiveConfigSet(tonumber(xml.attrib.activeConfigSet) or 1)',
       sha1 = 'b8fbfce58277749ddad4db8e1dbe153379fdf99f' },
-    -- The specs and the slots.
+    -- The specs and the slots: each spec's title, tree version and allocated nodes. PoB v0.25.0's Load applies a
+    -- 1_0 file's variant choices before the import and the attribute choices after it (each by its option's name,
+    -- `<other>` children too), then rebuilds the paths; a file's title, tree version and allocation read the same.
     { file = 'Classes/PassiveSpec.lua',
       func = 'function PassiveSpecClass:Load(xml, dbFileName)',
-      sha1 = '3a9a3c6e24e8b42e2783ce64babe0f9f63a70ec8' },
+      sha1 = '27cb00b2584b6997622b8200fd282ce967b373c1' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:SetActiveItemSet(itemSetId, deferSync)',
       sha1 = 'dd3172531357eb4518f1b4796c13d0e75d3e99f7' },
