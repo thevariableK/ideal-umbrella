@@ -14,6 +14,13 @@
  *   a `{range:}` tag and a `<ModRange>` copy); a ranged line with no roll reads as PoB's default roll, 0.5;
  * - `granted`: only the plain groups (PoB rebuilds its granted groups, `source="…"`, at calculation and saves them, PG-108;
  *   the reader handles them apart);
+ * - `adopted`: but a group the re-save holds as granted where the fixture holds a plain group with the same first gem, at
+ *   the same place in the skill set, counts as that plain group on both sides. Since PoB v0.24.0 a plain group whose first
+ *   gem is a skill an item, a passive or a weapon's default attack grants is adopted as the granted group: PoB keeps the
+ *   user's group where it was, with its label and gems, sets its `source` and `slot` (so its slot is not compared), and
+ *   drops the granted group it replaces (`pob:Modules/CalcSetup.lua#"legacyGroup = socketGroup"`). Pass the re-save's
+ *   text to read the fixture's model (`dialectModel(fixture, data, starts, resave)`) and the fixture's to read the
+ *   re-save's;
  * - `gem`: a gem by the name the reader resolves from its ids or name (PoB writes each gem's ids and name), its level,
  *   quality, `count` and corruption with PoB's defaults (1, 0, 1, 0) when absent;
  * - `defaults`: `<Import exportParty>` absent reads as "false"; a `<Build>`'s text and PoB's computed elements are not read.
@@ -21,7 +28,7 @@
 import { loadoutsOf, parsePobXml, type PobFile, type PobGem, type PobGroup } from '../../src/services/readBack';
 import { readItem, withModRanges, type ReaderGameData } from '../../src/services/fileReader';
 
-export const DIALECT_RULES = ['nodes', 'starts', 'item', 'granted', 'gem', 'defaults'] as const;
+export const DIALECT_RULES = ['nodes', 'starts', 'item', 'granted', 'adopted', 'gem', 'defaults'] as const;
 
 const int = (v: string, fallback: number): number => (/^-?\d+$/.test(v.trim()) ? Number(v) : fallback);
 const RANGED = /\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)/;
@@ -51,10 +58,11 @@ function gemName(g: PobGem, data: ReaderGameData): string {
   return gem?.name ?? effect?.name ?? (g.nameSpec || g.skillId || g.gemId || 'unnamed gem');
 }
 
-function groupModel(group: PobGroup, data: ReaderGameData): unknown {
+function groupModel(group: PobGroup, data: ReaderGameData, adopted = false): unknown {
   return {
     label: group.label,
-    slot: group.slot,
+    // `adopted`: PoB sets an adopted group's slot to its grant's.
+    slot: adopted ? null : group.slot,
     // The file reader's rule: a group is on when its `enabled` or `active` is "true".
     enabled: group.enabledAttr === 'true' || group.activeAttr === 'true',
     gems: group.gems.map((g) => ({
@@ -70,12 +78,33 @@ function groupModel(group: PobGroup, data: ReaderGameData): unknown {
 
 const sorted = <T>(xs: Iterable<T>): T[] => [...xs].sort((a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0));
 
+/**
+ * The `adopted` rule: the places in a skill set's group list where one file holds a plain group and the other a granted
+ * group with the same first gem.
+ */
+function adoptedPlaces(mine: readonly PobGroup[], theirs: readonly PobGroup[], data: ReaderGameData): Set<number> {
+  const first = (g: PobGroup | undefined): string | undefined => (g === undefined || g.gems.length === 0 ? undefined : gemName(g.gems[0], data));
+  const out = new Set<number>();
+  mine.forEach((g, i) => {
+    const other = theirs[i];
+    if (other === undefined || (g.source === '') === (other.source === '')) return;
+    if (first(g) !== undefined && first(g) === first(other)) out.add(i);
+  });
+  return out;
+}
+
 /** A PoB file's dialect model: its build, active sets, import and party, and each loadout as PoB pairs it. */
-/** `starts`: the start nodes of every tree the pin serves (the `starts` rule). */
-export function dialectModel(xml: string, data: ReaderGameData, starts: ReadonlySet<number>): Record<string, unknown> {
+/**
+ * `starts`: the start nodes of every tree the pin serves (the `starts` rule); `other`: the file it is compared with, for
+ * the `adopted` rule (none: only the plain groups).
+ */
+export function dialectModel(xml: string, data: ReaderGameData, starts: ReadonlySet<number>, other?: string): Record<string, unknown> {
   const file = parsePobXml(xml);
+  const otherLoadouts = other === undefined ? undefined : loadoutsOf(parsePobXml(other));
   const loadouts: Record<string, unknown> = {};
   for (const [title, l] of loadoutsOf(file)) {
+    const theirs = otherLoadouts?.get(title)?.skillSet?.groups ?? [];
+    const adopted = l.skillSet === null ? new Set<number>() : adoptedPlaces(l.skillSet.groups, theirs, data);
     loadouts[title] = {
       spec: {
         title: l.spec.title,
@@ -94,7 +123,7 @@ export function dialectModel(xml: string, data: ReaderGameData, starts: Readonly
               slots: Object.fromEntries(sorted(l.itemSet.slots.keys()).map((s) => [s, itemModel(file, l.itemSet!.slots.get(s), data)])),
               active: Object.fromEntries(sorted(l.itemSet.active.keys()).map((s) => [s, l.itemSet!.active.get(s)])),
             },
-      skillSet: l.skillSet === null ? null : { title: l.skillSet.title, groups: l.skillSet.groups.filter((g) => g.source === '').map((g) => groupModel(g, data)) },
+      skillSet: l.skillSet === null ? null : { title: l.skillSet.title, groups: l.skillSet.groups.flatMap((g, i) => (g.source === '' || adopted.has(i) ? [groupModel(g, data, adopted.has(i))] : [])) },
       configSet: l.configSet === null ? null : { title: l.configSet.title, inputs: Object.fromEntries(sorted(l.configSet.typed.keys()).map((k) => [k, l.configSet!.typed.get(k)])) },
     };
   }

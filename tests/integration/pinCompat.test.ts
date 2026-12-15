@@ -57,6 +57,14 @@ const CONTENT_CHANGES: Record<string, Array<{ path: string; why: string }>> = {
     { path: 'loadouts.Endgame.itemSet.active.Gloves', why: 'the same dropped item' },
     { path: 'loadouts.Endgame.itemSet.slots.Boots.rolls', why: "PG-109: PoB's load misnumbers the <ModRange> copies of an item with a rune line (the soul core), so the saved rolls move" },
     { path: 'loadouts.Endgame.skillSet.groups.4.gems.0.level', why: "PoB clamps a gem's level to the levels its data holds: the plain Parry copy's 20 is saved as 1, Parry's one level" },
+    { path: 'loadouts.Endgame.skillSet.groups.3.gems.0.level', why: "since PoB v0.24.0 a granted skill's level is the highest its item's grant allows the character (T-08): the Purity of Ice copy PoB adopts as the Shrine Sceptre's granted group (the `adopted` rule) is saved at 4, not 20" },
+    { path: 'loadouts.Endgame.skillSet.groups.3.gems.0.quality', why: "PG-114: PoB gives a granted skill quality 0 on every calculation, so the adopted Purity of Ice copy's 5 is saved as 0 (the bridge's patch gives it the sceptre's quality; the re-save is vanilla PoB's)" },
+  ],
+  'pg106-purity-copy.xml': [
+    { path: 'loadouts.Default.skillSet.groups.9.gems.0.level', why: "since PoB v0.24.0 a granted skill's level is the highest its item's grant allows the character (T-08): the Purity of Ice copy PoB adopts as the sceptre's granted group is saved at 3, not 20" },
+  ],
+  'pg106-switched.xml': [
+    { path: 'loadouts.Default.skillSet.groups.10.gems.0.level', why: "since PoB v0.24.0 a granted skill's level is the highest its item's grant allows the character (T-08): the Purity of Ice copy PoB adopts as the sceptre's granted group is saved at 3, not 20" },
   ],
   'no-tree-version.xml': [
     {
@@ -123,14 +131,16 @@ exportDescribe('AC-W178: each fixture and its re-save give our readers the same 
   }, 900000);
 
   it('the layout rules are named', () => {
-    expect([...DIALECT_RULES]).toEqual(['nodes', 'starts', 'item', 'granted', 'gem', 'defaults']);
+    expect([...DIALECT_RULES]).toEqual(['nodes', 'starts', 'item', 'granted', 'adopted', 'gem', 'defaults']);
   });
 
   it.each(FIXTURES.filter((f) => f !== 'tree-3_26.xml'))('%s', (name) => {
     expect(manifest.fixtures[name].status).toBe('ok');
     const data = loadReaderGameData(exportPobData());
-    const a = dialectModel(fs.readFileSync(path.join(BUILDS, name), 'utf8'), data, starts);
-    const b = dialectModel(fs.readFileSync(path.join(dir, name), 'utf8'), data, starts);
+    const fixture = fs.readFileSync(path.join(BUILDS, name), 'utf8');
+    const resaved = fs.readFileSync(path.join(dir, name), 'utf8');
+    const a = dialectModel(fixture, data, starts, resaved);
+    const b = dialectModel(resaved, data, starts, fixture);
     const known = CONTENT_CHANGES[name] ?? [];
     const diffs = modelDiff(a, b);
     const unexplained = diffs.filter((d) => !known.some((k) => d.path === k.path || d.path.startsWith(`${k.path}.`)));
