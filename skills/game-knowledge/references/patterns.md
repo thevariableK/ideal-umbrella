@@ -312,7 +312,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   [twister] chain 4, 6.
 - **Levels:** up to +4 projectile and +4 melee levels on a spear (pin: `Data/ModItem.lua`).
 - **Amazon:** Predatory Instinct first (50% more against an Open Weakness, revealed on rares and uniques), Critical
-  Strike, Elemental Surge; Dance with Death (25% more skill speed, empty off hand) to early maps
+  Strike, Elemental Surge; the tree notable Dance with Death (25% more skill speed, empty off hand; on the 0_5 tree
+  only, gone from 1_0) to early maps
   [mob-spear-amazon] §3; [mob-glacial-lance] §3.
 
 ### Damage over time
@@ -907,7 +908,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** a ramp gains per hit and may cap stacks per second, so a few big hits gain little.
 - **Search:** the ramp's text; stacks per second at the real hit rate.
 - **PoB:** hand calculation: rate caps aren't in the data (PG-45).
-- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge].
+- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge] (Acolyte of
+  Chayula's notable on the 0_5 tree; the 1_0 tree has no Volatility node).
 - **Cautions:** reject ramps that want many small hits for a big-hit build.
 
 ### Speed as a damage dial
@@ -1143,7 +1145,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** self-event payoffs ("per … exploded"); `mechanic "Take no Damage from" (passive)`; `mechanic
   "detonate" (gem)`.
 - **PoB:** custom modifier at the expected size; the volatility nodes don't parse.
-- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions].
+- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions] (Inner Turmoil on the 0_5 tree only:
+  the 1_0 tree has no Volatility node; the Catharsis support is in the pin).
 - **Cautions:** the base chaos payoff isn't in the pin.
 
 ## 8. Item and slot tricks

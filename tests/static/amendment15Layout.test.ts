@@ -214,6 +214,19 @@ const PIN_V0250_EDITS: Record<string, [string, string][]> = {
       "each a config stand-in for earned state.\n  Wither is increased damage over time taken (since PoB v0.25.0; it was chaos damage taken), so it raises damage over\n  time and ailments, never a hit.",
       'each a config stand-in for earned state.',
     ],
+    // U-14: two study examples name 0_5 notables the 1_0 tree dropped (Dance with Death, Inner Turmoil).
+    [
+      "  Strike, Elemental Surge; the tree notable Dance with Death (25% more skill speed, empty off hand; on the 0_5 tree\n  only, gone from 1_0) to early maps",
+      "  Strike, Elemental Surge; Dance with Death (25% more skill speed, empty off hand) to early maps",
+    ],
+    [
+      "- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge] (Acolyte of\n  Chayula's notable on the 0_5 tree; the 1_0 tree has no Volatility node).",
+      "- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge].",
+    ],
+    [
+      "- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions] (Inner Turmoil on the 0_5 tree only:\n  the 1_0 tree has no Volatility node; the Catharsis support is in the pin).",
+      "- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions].",
+    ],
   ],
 };
 
