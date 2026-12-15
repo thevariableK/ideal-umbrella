@@ -547,6 +547,24 @@
       ]
     },
     {
+      "id": "power-cache-key",
+      "kind": "mirror",
+      "copies": "PoB's node power cache key (U-12, PoB v0.25.0's powerCacheKey, its fix of what PG-112 described): the node's modKey, type, attribute flag, ascendancy and weapon-set tag (allocMode), and each radius jewel of the main calculation whose radius holds it, which node power keys its measures by as PowerBuilder does",
+      "ours": [
+        {
+          "file": "pob-api/API/NodePower.lua",
+          "anchor": "local function power_key(node)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/CalcsTab.lua",
+          "func": "local function powerCacheKey(env, node)",
+          "sha1": "3c13eb593740e0f317dcd2f41c00582612d438c1"
+        }
+      ]
+    },
+    {
       "id": "upvalue-innerShown",
       "kind": "upvalue",
       "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519); since PoB 0.24 reached through the wrapper ConfigTab adds for collapsible sections, which keeps that shown as 'eligibleShown' (U-6)",

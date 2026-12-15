@@ -804,27 +804,21 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     Resistance. The compile fills that pick's implicits (D-435) and V1's `implicit-variant` notes it (a note, not a
     finding), `picked` beside the others; the file reader names a text on such a base with neither a `Base Type Id:` nor an `Implicits:` line
     (`read.json`'s `doubleDefined`). Write the `Implicits:` line and the implicit when the item is another.
-- **PG-112, node power gives a node the score of another with the same lines.** ours, confirmed by probe.
-  - **Where:** `pob-api/API/NodePower.lua` caches each node's measure by its `modKey`, the text of its lines
-    (`:603-614`, `:651`, `:662`, `:669`), on purpose, to match PoB's own power pass (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes"`[:654-659],
-    `pob:Classes/CalcsTab.lua#"if not cache[node.modKey.."_remove""`[:652-655]); its comment names only weapon-set twins (`NodePower.lua`:627-631). A radius jewel's lines reach only the nodes in
-    its radius (`pob:Modules/CalcSetup.lua#"-- Run first pass radius"`[:215-217], `pob:Modules/CalcSetup.lua#"-- Run second pass radius"`[:274-276]), and PoB scales small and notable passives apart, so
-    nodes with the same `modKey` can measure differently. The first one measured sets the score for all.
-  - **Effect:** the probe used the golden build, with lightning resistance put under its cap, whose Time-Lost Diamond
-    gives small passives in its radius +3% Lightning Resistance. Two small passives outside the radius (14572, 35284)
-    scored like their twins inside (+16.5 on the lightning max-hit stat, +140 EHP), though each alone adds nothing.
-    `get_node_power`'s rows, the swap and rebuild searches' estimates (`NodePower.lua`:1677-1692, :1706-1717, the pools'
-    :2392-2398) and `get_passive_upgrades` at one point away read the cached figure. A path of two or more points
-    and a swap are measured whole, so they're right. The other order is as likely: a node inside the radius reads
-    nothing.
-  - **Seen in:** PR #2559 (no issue); the probe above.
-  - **Workaround:** near a radius jewel, trust a node's figure only with its path of two or more points, or a swap's
-    own measure.
-  - **Fix (not built):** key the cache, as PR #2559 keys PoB's, on the `modKey` plus the node's type, its attribute
-    flag, its weapon set (`allocMode`) and the radius jewels (`build.calcsTab.mainEnv.radiusJewelList`) whose `nodes`
-    hold it, at the call sites above. Nodes that measure alike still share. The figures then differ from PoB's tree
-    tab for such twins, so the header's "equal PowerBuilder's" changes.
-  - **Upstream:** PR #2559 (open), the same fix in PoB's `Classes/CalcsTab.lua`.
+- **PG-112, node power gives a node the score of another with the same lines.** ours, closed: fixed with PoB v0.25.0
+  (the v0.25.0 upgrade, U-12, 2026-12-14; the user's answer to the triage's §3 G-10).
+  - **Was:** `pob-api/API/NodePower.lua` cached each node's measure by its `modKey`, the text of its lines, on purpose,
+    to match PoB's own power pass, which did the same. A radius jewel's lines reach only the nodes in its radius
+    (`pob:Modules/CalcSetup.lua#"-- Run first pass radius"`[:215-217], `pob:Modules/CalcSetup.lua#"-- Run second pass radius"`[:274-276]), and PoB scales small and notable passives apart, so nodes with the
+    same `modKey` could measure differently, and the first one measured set the score for all: on the golden build,
+    with lightning resistance put under its cap, two small passives outside its Time-Lost Diamond's radius (14572,
+    35284) scored like their twins inside (+16.5 on the lightning max-hit stat, +140 EHP), though each alone adds
+    nothing. `get_node_power`'s rows, the swap and rebuild searches' estimates and `get_passive_upgrades` at one point
+    away read the cached figure; a path of two or more points and a swap were measured whole, so they were right.
+  - **Why it's closed:** v0.25.0 keys PoB's own pass by the node's `modKey`, type, attribute flag, ascendancy, weapon set
+    (`allocMode`) and each radius jewel of the main calculation whose radius holds it
+    (`pob:Classes/CalcsTab.lua#powerCacheKey`[:559-567], PR #2559), and node power keys its measures the same way (`NodePower.lua`'s
+    `power_key`, the registered mirror `power-cache-key`), so its figures still equal PoB's tree tab's. Nodes that
+    measure alike still share.
 - **PG-113, an imported character's main skill is the group with the most gems.** bug, confirmed in code.
   - **Where:** a first import, into a build with no skill groups (`pob:Classes/ImportTab.lua#mainSkillEmpty`[:1110]), picks the main group
     with `GuessMainSocketGroup`: the most gems, the first on a tie (`pob:Classes/ImportTab.lua#"if mainSkillEmpty then"`[:1318-1319], `pob:Classes/ImportTab.lua#"-- Return the index of"`[:1613-1624]), a PoE1 rule. A

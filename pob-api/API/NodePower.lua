@@ -10,12 +10,15 @@
 -- every Normal, Notable and Keystone node of the main tree whose modKey isn't empty, that no item grants and that no
 -- locked ascendancy node hides, within `maxDistance` of the tree (node.pathDist, as PowerBuilder adjusts it for an
 -- intuitive leap). PoB's own misc calculator (build.calcsTab:GetMiscCalculator()) measures each one: an unallocated
--- node alone (cached by modKey) and with its whole path (node.path) when it is more than 1 point away (R-61: not in
+-- node alone (cached by PoB's key, power_key) and with its whole path (node.path) when it is more than 1 point away (R-61: not in
 -- the compact mode, `limit` 0, which lists no node; the swaps and the rebuild read each node alone); an allocated
--- node removed alone (cached by modKey .. "_remove") and with every node that depends on it (node.depends) when it
+-- node removed alone (cached by that key .. "_remove") and with every node that depends on it (node.depends) when it
 -- has dependants. Each output is read for every stat by CalcsTab:CalculatePowerStat, so a second stat costs almost
 -- nothing, and its figures equal PowerBuilder's for that stat alone. PowerBuilder passes useFullDPS only for Full
--- DPS; the pass passes it when Full DPS is one of the stats, which changes no other stat's figure. The tree tab's
+-- DPS; the pass passes it when Full DPS is one of the stats, which changes no other stat's figure. U-12: since PoB
+-- v0.25.0 PowerBuilder also asks its calculator for the Full DPS roll-up alone (fullDPSOnly) when ranking by Full DPS,
+-- and to skip the EHP estimates for a stat that doesn't read them (skipEHP); the pass reads EHP, the maximum hits and
+-- movement speed from every output beside its stats, so it asks for neither. The tree tab's
 -- power report (Classes/TreeTab.lua, BuildPowerReportList) divides an unallocated node's path figure by its
 -- distance, and an allocated node's by its dependants' count; the lists here do the same. A calculation PoB fails
 -- is caught and reported against its node, never as a failed call.
@@ -577,6 +580,22 @@ local function extract(ctx, out, calcBase)
   return v
 end
 
+-- A node's measure's cache key, PoB's own (U-12): a copy of `pob:Classes/CalcsTab.lua#powerCacheKey`[:559-567], registered as the
+-- mirror `power-cache-key` in scripts/pob-mirrors.json. PoB v0.25.0 keys its power pass by the node's modKey, type,
+-- attribute flag, ascendancy and weapon-set tag (allocMode) and each radius jewel of the main calculation whose radius
+-- holds the node, so two nodes with the same lines that measure differently (a radius jewel reaches one; small, notable
+-- and ascendancy passives scale apart; a weapon-set tag adds a condition) are measured apart. It was the modKey alone
+-- before, in PoB and here (PG-112, closed by v0.25.0).
+local function power_key(node)
+  local key = node.modKey .. '|' .. tostring(node.type) .. (node.isAttribute and '|attribute' or '')
+    .. (node.ascendancyName and '|' .. node.ascendancyName or '') .. '|' .. (node.allocMode or 0)
+  local env = build.calcsTab and build.calcsTab.mainEnv
+  for index, rad in ipairs(env and env.radiusJewelList or {}) do
+    if rad.nodes and rad.nodes[node.id] then key = key .. '|' .. index end
+  end
+  return key
+end
+
 -- The node's power distance, as PowerBuilder computes it, or nil when PowerBuilder leaves the node out.
 local function power_distance(spec, node, granted)
   if node.modKey == nil or node.modKey == '' or granted[node.id] then return nil end
@@ -628,9 +647,11 @@ local function run_pass(ctx)
   local measure = ctx.measure
   -- PowerBuilder's own order: the nodes bucketed by distance as it buckets them (each bucket a table filled in
   -- pairs(spec.nodes) order, so pairs over it runs in PowerBuilder's order), the buckets nearest first. Its single-node
-  -- outputs are cached by modKey, so a node sharing its modKey with another (a weapon-set twin of an untagged node)
-  -- gets the output of whichever PoB measured first; measuring every node PowerBuilder measures, in its order, gives
-  -- the same figures. Only the main tree's Normal, Notable and Keystone nodes are reported.
+  -- outputs are cached by PoB's key (power_key), so nodes sharing a key get the output of whichever PoB measured
+  -- first; measuring every node PowerBuilder measures, in its order, gives the same figures. Only the main tree's
+  -- Normal, Notable and Keystone nodes are reported. PoB v0.25.0 measures an unallocated node's whole path only for a
+  -- reported node with a positive score alone, and later (CalcsTab:PathPowerBuilder); the pass measures every reported
+  -- node's path more than 1 point away, as before, so a node PoB gives no path figure still has one here.
   local distanceMap = {}
   for nodeId, node in pairs(spec.nodes) do
     local dist = power_distance(spec, node, ctx.granted)
@@ -651,7 +672,7 @@ local function run_pass(ctx)
       if not node.alloc then
         if ctx.mode == 'power' or report then
           local e = { id = id, node = node, dist = dist }
-          if ctx.mode == 'power' then e.single = measure(node.modKey, { addNodes = { [node] = true } }) end
+          if ctx.mode == 'power' then e.single = measure(power_key(node), { addNodes = { [node] = true } }) end
           if report and node.path then
             -- R-61 (D-467): the compact mode (limit 0) lists no node, so a node's path isn't measured; the swaps and the
             -- rebuild rank by each node alone.
@@ -662,14 +683,14 @@ local function run_pass(ctx)
               for _, p in pairs(node.path) do set[p] = true end
               e.path = measure(nil, { addNodes = set })
             else
-              e.path = e.single or measure(node.modKey, { addNodes = { [node] = true } })
+              e.path = e.single or measure(power_key(node), { addNodes = { [node] = true } })
             end
             unalloc[#unalloc + 1] = e
           end
         end
       elseif ctx.mode == 'power' then
         local e = { id = id, node = node }
-        e.single = measure(node.modKey .. '_remove', { removeNodes = { [node] = true } })
+        e.single = measure(power_key(node) .. '_remove', { removeNodes = { [node] = true } })
         if report then
           local deps = node.depends or {}
           if #deps > 1 then
@@ -1689,10 +1710,10 @@ local function measure_call(params, ctx)
     if not node or node.modKey == nil or node.modKey == '' or ctx.granted[id] then return 0 end
     local v
     if node.alloc then
-      v = ctx.measure(node.modKey .. '_remove', { removeNodes = { [node] = true } })
+      v = ctx.measure(power_key(node) .. '_remove', { removeNodes = { [node] = true } })
       return v.err and 0 or -v.delta[1]
     end
-    v = ctx.measure(node.modKey, { addNodes = { [node] = true } })
+    v = ctx.measure(power_key(node), { addNodes = { [node] = true } })
     return v.err and 0 or v.delta[1]
   end
   result.heldBranches = held
@@ -1716,10 +1737,10 @@ local function measure_call(params, ctx)
       local e = byId[id]
       local v, sign
       if node.alloc then
-        v = (e and e.single) or ctx.measure(node.modKey .. '_remove', { removeNodes = { [node] = true } })
+        v = (e and e.single) or ctx.measure(power_key(node) .. '_remove', { removeNodes = { [node] = true } })
         sign = -1
       else
-        v = (e and e.single) or ctx.measure(node.modKey, { addNodes = { [node] = true } })
+        v = (e and e.single) or ctx.measure(power_key(node), { addNodes = { [node] = true } })
         sign = 1
       end
       if v and not v.err then
@@ -2400,7 +2421,7 @@ local function measure_call(params, ctx)
     c.estimate = function(id)
       local node = spec.nodes[id]
       if not node or node.modKey == nil or node.modKey == '' or ctx.granted[id] then return 0 end
-      local key = node.alloc and (node.modKey .. '_remove') or node.modKey
+      local key = node.alloc and (power_key(node) .. '_remove') or power_key(node)
       local v = c.measure(key, node.alloc and { removeNodes = { [node] = true } } or { addNodes = { [node] = true } })
       if v.err then return 0 end
       return node.alloc and -v.delta[1] or v.delta[1]

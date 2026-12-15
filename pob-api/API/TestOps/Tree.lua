@@ -569,8 +569,9 @@ Q.depends_of = function(args)
 end
 
 -- power_builder {stat, depth} -> {<id> = {s, p}}: PoB's own PowerBuilder for one power stat (data.powerStatList) at
--- that depth, after a BuildOutput, the calcs tab's own stat and depth put back: each node's singleStat and pathPower
--- (false when none)
+-- that depth, after a BuildOutput, then its PathPowerBuilder over the paths it queued (U-12: PoB v0.25.0 defers them),
+-- the calcs tab's own stat and depth put back: each node's singleStat and pathPower (false when none: since v0.25.0 an
+-- unallocated node more than 1 point away gets one only when its singleStat is positive)
 Q.power_builder = function(args)
   local stat
   for _, s in ipairs(data.powerStatList) do if s.stat == args.stat then stat = s end end
@@ -580,6 +581,7 @@ Q.power_builder = function(args)
   calcs.powerStat = stat
   calcs.nodePowerMaxDepth = args.depth
   calcs:PowerBuilder()
+  if calcs.pathPowerQueue and type(calcs.PathPowerBuilder) == 'function' then calcs:PathPowerBuilder() end
   calcs.powerStat, calcs.nodePowerMaxDepth = priorStat, priorDepth
   local out = {}
   for id, n in pairs(build.spec.nodes) do

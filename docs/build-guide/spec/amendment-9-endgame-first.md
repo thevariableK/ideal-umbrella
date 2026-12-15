@@ -121,7 +121,8 @@ D2 gate's.
 every node with modifiers, not ascendancy-locked, within `nodePowerMaxDepth` of the tree. With a stat selected, an
 unallocated node gets its gain alone (`singleStat`) and with its whole path (`pathPower`); an allocated node gets its
 loss alone and with every node that depends on it (`node.depends`). Ascendancy nodes get no path figure (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes) do"`[:654-662],
-`pob:Classes/CalcsTab.lua#"if node.depends and not"`[:658]). The stat is an entry of `data.powerStatList` (`pob:Modules/Data.lua#data.powerStatList`[:132]), to which PoB appends minion versions
+`pob:Classes/CalcsTab.lua#"if node.depends and self.build.treeTab:IsPowerReportNode(node) then"`[:695]). Since PoB v0.25.0 an unallocated node's path figure is measured only when its gain alone
+is positive, later (`pob:Classes/CalcsTab.lua#CalcsTabClass:PathPowerBuilder`[:753]); node power still measures every listed node's path (U-12). The stat is an entry of `data.powerStatList` (`pob:Modules/Data.lua#data.powerStatList`[:132]), to which PoB appends minion versions
 at load (`pob:Modules/Data.lua#"for i = 1, #data.powerStatList"`[:234-244]). Its combined "Offence/Defence" entry has no `stat`, and gives a node's own offence and defence
 only, with no path figure and no allocated loss (`pob:Classes/CalcsTab.lua#"for nodeId, node in pairs(nodes) do"`[:654-693]). The tree tab's power report
 (`Classes/TreeTab.lua`, `BuildPowerReportList`) divides `pathPower` by the path's points (`node.power.distance`), or an
