@@ -2076,7 +2076,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 61.152681922359,
                 "AverageDamage": 61.152681922359,
                 "CombinedDPS": 61.152681922359,
@@ -2585,7 +2585,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 61.152681922359,
                 "AverageDamage": 61.152681922359,
                 "CombinedDPS": 61.152681922359,
@@ -5557,7 +5557,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 93.418847899998,
                 "AverageDamage": 93.418847899998,
                 "CombinedDPS": 93.418847899998,
@@ -6066,7 +6066,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 93.418847899998,
                 "AverageDamage": 93.418847899998,
                 "CombinedDPS": 93.418847899998,
@@ -9057,7 +9057,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.5,
                 "AverageBurstDamage": 237.13845489251,
                 "AverageDamage": 237.13845489251,
                 "CombinedDPS": 237.13845489251,
@@ -9566,7 +9566,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.5,
                 "AverageBurstDamage": 211.79388724492,
                 "AverageDamage": 211.79388724492,
                 "CombinedDPS": 211.79388724492,
@@ -12464,7 +12464,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.5,
                 "AverageBurstDamage": 406.692894237,
                 "AverageDamage": 406.692894237,
                 "CombinedDPS": 406.692894237,
@@ -12973,7 +12973,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.5,
                 "AverageBurstDamage": 387.14765642472,
                 "AverageDamage": 387.14765642472,
                 "CombinedDPS": 387.14765642472,
@@ -15934,7 +15934,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.5,
                 "AverageBurstDamage": 711.91042394988,
                 "AverageDamage": 711.91042394988,
                 "CombinedDPS": 711.91042394988,
@@ -16443,7 +16443,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.5,
                 "AverageBurstDamage": 735.16606333508,
                 "AverageDamage": 735.16606333508,
                 "CombinedDPS": 735.16606333508,
@@ -19247,7 +19247,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.9,
+                "AreaOfEffectRadiusMetres": 2.7,
                 "AverageBurstDamage": 1009.4549393372,
                 "AverageDamage": 1009.4549393372,
                 "CombinedDPS": 1009.4549393372,
@@ -19756,7 +19756,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.8,
+                "AreaOfEffectRadiusMetres": 2.6,
                 "AverageBurstDamage": 913.76039923235,
                 "AverageDamage": 913.76039923235,
                 "CombinedDPS": 913.76039923235,
@@ -22554,7 +22554,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.1,
                 "AverageBurstDamage": 3622.6744027204,
                 "AverageDamage": 3622.6744027204,
                 "CombinedDPS": 3622.6744027204,
@@ -23063,7 +23063,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.1,
                 "AverageBurstDamage": 3757.0909497437,
                 "AverageDamage": 3757.0909497437,
                 "CombinedDPS": 3757.0909497437,
@@ -25888,7 +25888,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 1.9,
+                "AreaOfEffectRadiusMetres": 2.9,
                 "AverageBurstDamage": 3102.6088395675,
                 "AverageDamage": 3102.6088395675,
                 "CombinedDPS": 3102.6088395675,
@@ -26397,7 +26397,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.1,
                 "AverageBurstDamage": 3513.3920813747,
                 "AverageDamage": 3513.3920813747,
                 "CombinedDPS": 3513.3920813747,
@@ -29223,7 +29223,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.1,
                 "AverageBurstDamage": 2703.2650021914,
                 "AverageDamage": 2703.2650021914,
                 "CombinedDPS": 2703.2650021914,
@@ -29732,7 +29732,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.1,
                 "AverageBurstDamage": 2505.8420917578,
                 "AverageDamage": 2505.8420917578,
                 "CombinedDPS": 2505.8420917578,
@@ -32617,7 +32617,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.3,
                 "AverageBurstDamage": 3527.8177806589,
                 "AverageDamage": 3527.8177806589,
                 "CombinedDPS": 3527.8177806589,
@@ -33126,7 +33126,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.3,
                 "AverageBurstDamage": 3527.8177806589,
                 "AverageDamage": 3527.8177806589,
                 "CombinedDPS": 3527.8177806589,
@@ -35987,7 +35987,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.3,
                 "AverageBurstDamage": 4221.3810577587,
                 "AverageDamage": 4221.3810577587,
                 "CombinedDPS": 4221.3810577587,
@@ -36496,7 +36496,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.3,
                 "AverageBurstDamage": 4312.9866696831,
                 "AverageDamage": 4312.9866696831,
                 "CombinedDPS": 4312.9866696831,
@@ -39414,7 +39414,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.4,
                 "AverageBurstDamage": 5560.108678815,
                 "AverageDamage": 5560.108678815,
                 "CombinedDPS": 5560.108678815,
@@ -39923,7 +39923,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.4,
                 "AverageBurstDamage": 5668.4873728274,
                 "AverageDamage": 5668.4873728274,
                 "CombinedDPS": 5668.4873728274,
@@ -42875,7 +42875,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.4,
                 "AverageBurstDamage": 6279.6919489551,
                 "AverageDamage": 6279.6919489551,
                 "CombinedDPS": 6279.6919489551,
@@ -43384,7 +43384,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.4,
                 "AverageBurstDamage": 6098.2316389401,
                 "AverageDamage": 6098.2316389401,
                 "CombinedDPS": 6098.2316389401,
@@ -46431,7 +46431,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.6,
                 "AverageBurstDamage": 8740.1500196408,
                 "AverageDamage": 8740.1500196408,
                 "CombinedDPS": 8740.1500196408,
@@ -46945,7 +46945,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.6,
                 "AverageBurstDamage": 9589.2357657195,
                 "AverageDamage": 9589.2357657195,
                 "CombinedDPS": 9589.2357657195,
@@ -50126,7 +50126,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.6,
                 "AverageBurstDamage": 11591.519826899,
                 "AverageDamage": 11591.519826899,
                 "CombinedDPS": 11591.519826899,
@@ -50637,7 +50637,7 @@
               "skill": "Earthquake",
               "statSetLabel": "Aftershock",
               "fields": {
-                "AreaOfEffectRadiusMetres": 2.1,
+                "AreaOfEffectRadiusMetres": 3.6,
                 "AverageBurstDamage": 10497.489575435,
                 "AverageDamage": 10497.489575435,
                 "CombinedDPS": 10497.489575435,

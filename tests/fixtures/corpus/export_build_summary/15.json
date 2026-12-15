@@ -6,7 +6,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "# pg114-spear\n\n**Class:** Witch  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,187 |\n| DPS | 9 |\n| Total EHP | 872.138 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Spear Stab\n\n---\n_Generated with pob-mcp-server_\n"
+    "text": "# pg114-spear\n\n**Class:** Witch  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 1,187 |\n| DPS | 9 |\n| Total EHP | 872.138 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Spear Stab\n\n_Default attack: added by PoB for the weapon in Weapon 1, not a socketed gem._\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
   "pin": "v0.24.0"

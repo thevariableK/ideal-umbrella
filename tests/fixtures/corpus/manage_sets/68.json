@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Skill sets (1; active: 1). The main socket group index, 1, is shared by every skill set:\n1. \"Default\" [active] | main group 1: label (none); active skills: Spear Stab"
+    "text": "Skill sets (1; active: 1). The main socket group index, 1, is shared by every skill set:\n1. \"Default\" [active] | main group 1: label (none); active skills: Spear Stab (Default attack: added by PoB for the weapon in Weapon 1, not a socketed gem)"
   },
   "normalized": [],
   "pin": "v0.24.0"
