@@ -3,19 +3,19 @@
   "files": {
     "skills/game-knowledge/references/patterns.md": [
       [
-        "  [amendment-8] §4; pin: `pob:Modules/CalcDefence.lua#activeSkill.skillData.spiritReservationPercent`[:204]); two tames take 78–90%, and reservation efficiency cuts",
+        "  [amendment-8] §4; pin: `pob:Modules/CalcDefence.lua#activeSkill.skillData.spiritReservationPercent`[:206]); two tames take 78–90%, and reservation efficiency cuts",
         "  [amendment-8] §4; pin: `Modules/CalcDefence.lua:204`); two tames take 78–90%, and reservation efficiency cuts"
       ],
       [
-        "- **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `pob:Modules/Data.lua#data.defaultAilmentDamageTypes`[:440],",
+        "- **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `pob:Modules/Data.lua#data.defaultAilmentDamageTypes`[:445],",
         "- **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `Modules/Data.lua:440`,"
       ],
       [
-        "  `pob:Data/Misc.lua#\"[\"BleedingHitDamagePercentPerMinute\"\"`[:86-96]).",
+        "  `pob:Data/Misc.lua#\"[\"BleedingHitDamagePercentPerMinute\"\"`[:87-97]).",
         "  `Data/Misc.lua:86-96`)."
       ],
       [
-        "  (`pob:Modules/CalcOffence.lua#calcGainedDamage`[:90-107]); a gain keyed to a type that gear converts away reads nothing (PG-87).",
+        "  (`pob:Modules/CalcOffence.lua#calcGainedDamage`[:158-175]); a gain keyed to a type that gear converts away reads nothing (PG-87).",
         "  (`Modules/CalcOffence.lua:90-107`); a gain keyed to a type that gear converts away reads nothing (PG-87)."
       ],
       [
@@ -23,15 +23,15 @@
         "  `Data/Skills/act_int.lua:94`); the penalty's reducers keep the pace of a build that walks as it casts or fires. A"
       ],
       [
-        "  (`TreeData/0_5/tree.lua`) Unhindered 6% (`pob:TreeData/0_5/tree.lua#nodes.32543.stats.2`[:76368]), Afterimage (`pob:TreeData/0_5/tree.lua#nodes.4716.stats.2`[:31383]), Ether Flow (`pob:TreeData/0_5/tree.lua#nodes.16256.stats.3`[:50126]), Freedom of Movement",
+        "  (`TreeData/0_5/tree.lua`) Unhindered 6% (`pob:TreeData/0_5/tree.lua#nodes.32543.stats.2`[:80420]), Afterimage (`pob:TreeData/0_5/tree.lua#nodes.4716.stats.2`[:33389]), Ether Flow (`pob:TreeData/0_5/tree.lua#nodes.16256.stats.3`[:52985]), Freedom of Movement",
         "  (`TreeData/0_5/tree.lua`) Unhindered 6% (:76368), Afterimage (:31383), Ether Flow (:50126), Freedom of Movement"
       ],
       [
-        "  (`pob:TreeData/0_5/tree.lua#nodes.51606.stats.3`[:109115]), Run and Gun (`pob:TreeData/0_5/tree.lua#nodes.53566.stats.1`[:112505]) and Spray and Pray (`pob:TreeData/0_5/tree.lua#nodes.23736.stats.3`[:62110]), 5% each; the Pathfinder's Running Assault, 30% less",
+        "  (`pob:TreeData/0_5/tree.lua#nodes.51606.stats.3`[:114662]), Run and Gun (`pob:TreeData/0_5/tree.lua#nodes.53566.stats.1`[:118209]) and Spray and Pray (`pob:TreeData/0_5/tree.lua#nodes.23736.stats.3`[:65501]), 5% each; the Pathfinder's Running Assault, 30% less",
         "  (:109115), Run and Gun (:112505) and Spray and Pray (:62110), 5% each; the Pathfinder's Running Assault, 30% less"
       ],
       [
-        "  (`pob:TreeData/0_5/tree.lua#nodes.61991.stats.2`[:126975]); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/0_5/tree.lua#nodes.30996.stats.4`[:73885]);",
+        "  (`pob:TreeData/0_5/tree.lua#nodes.61991.stats.2`[:133321]); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/0_5/tree.lua#nodes.30996.stats.4`[:77820]);",
         "  (:126975); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (:73885);"
       ],
       [
@@ -43,19 +43,19 @@
         "  (`Data/ModVeiled.lua:169`). Deliberation is 30% more penalty for 20% more damage (`sup_dex.lua:1898-1899`)."
       ],
       [
-        "  (`pob:Modules/CalcOffence.lua#\"if activeSkill.skillTypes[SkillType.UsableWhileMoving\"`[:3161-3168]; the lines at `pob:Modules/ModParser.lua#\"[\"(%d+)%% reduced movement speed penalty from\"`[:6099-6102]). Messages give the regular",
+        "  (`pob:Modules/CalcOffence.lua#\"if activeSkill.skillTypes[SkillType.UsableWhileMoving\"`[:3315-3322]; the lines at `pob:Modules/ModParser.lua#\"[\"(%d+)%% reduced movement speed penalty from\"`[:6211-6214]). Messages give the regular",
         "  (`Modules/CalcOffence.lua:3161-3168`; the lines at `Modules/ModParser.lua:6099-6102`). Messages give the regular"
       ],
       [
-        "  cold-skill lines as reducers (`pob:Data/ModCache.lua#\"c[\"5% reduced Movement Speed Penalty from using Cold\"`[:3105-3106]).",
+        "  cold-skill lines as reducers (`pob:Data/ModCache.lua#\"c[\"5% reduced Movement Speed Penalty from using Cold\"`[:4459-4460]).",
         "  cold-skill lines as reducers (`Data/ModCache.lua:3105-3106`)."
       ],
       [
-        "  Blistering Bond, fire to bleeding, `pob:Data/Uniques/ring.lua#\"{variant:2}{tags:fire}Fire\"`[:86]; Blood Barbs, elemental to bleeding,",
+        "  Blistering Bond, fire to bleeding, `pob:Data/Uniques/ring.lua#\"{variant:2}{tags:fire}Fire\"`[:87]; Blood Barbs, elemental to bleeding,",
         "  Blistering Bond, fire to bleeding, `Data/Uniques/ring.lua:86`; Blood Barbs, elemental to bleeding,"
       ],
       [
-        "  `pob:TreeData/0_5/tree.lua#nodes.26282.stats.1`[:66284]; Plaguefinger, every hit to poison, `pob:Data/Uniques/gloves.lua#\"All Damage from Hits\"`[:377]; for the",
+        "  `pob:TreeData/0_5/tree.lua#nodes.26282.stats.1`[:69865]; Plaguefinger, every hit to poison, `pob:Data/Uniques/gloves.lua#\"All Damage from Hits\"`[:378]; for the",
         "  `TreeData/0_5/tree.lua:66284`; Plaguefinger, every hit to poison, `Data/Uniques/gloves.lua:377`; for the"
       ],
       [
@@ -63,63 +63,63 @@
         "  non-damaging ailments, Vestige of Darkness, physical to chill and freeze, `Data/Uniques/helmet.lua:462`); a type"
       ],
       [
-        "  feeds a different ailment (fire to shock and the like, `pob:Modules/ModParser.lua#\"[\"fire damage from hits contributes\"`[:3027-3036]); an ailment ties into",
+        "  feeds a different ailment (fire to shock and the like, `pob:Modules/ModParser.lua#\"[\"fire damage from hits contributes\"`[:3060-3069]); an ailment ties into",
         "  feeds a different ailment (fire to shock and the like, `Modules/ModParser.lua:3027-3036`); an ailment ties into"
       ],
       [
-        "  stun (Rupture aggravates bleeding on heavily stunned enemies, `pob:Data/Skills/sup_str.lua#skills.SupportRupturePlayer.description`[:6424]; Bloodhound's Mark, a",
+        "  stun (Rupture aggravates bleeding on heavily stunned enemies, `pob:Data/Skills/sup_str.lua#skills.SupportRupturePlayer.description`[:6425]; Bloodhound's Mark, a",
         "  stun (Rupture aggravates bleeding on heavily stunned enemies, `Data/Skills/sup_str.lua:6424`; Bloodhound's Mark, a"
       ],
       [
-        "  skill: \"Marked target receives Heavy Stun buildup equal to 300% of Blood Loss\", `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:496-620],",
+        "  skill: \"Marked target receives Heavy Stun buildup equal to 300% of Blood Loss\", `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:495-619],",
         "  skill: \"Marked target receives Heavy Stun buildup equal to 300% of Blood Loss\", `Data/Skills/act_dex.lua:496-620`,"
       ],
       [
-        "  the build-up stat at `pob:Data/Skills/act_dex.lua#\"{ \"hunters_mark_%_of_phys_damage_over_time_as_build_up\", 300\"`[:570], `pob:Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua#3.1.1.text`[:52]).",
+        "  the build-up stat at `pob:Data/Skills/act_dex.lua#\"{ \"hunters_mark_%_of_phys_damage_over_time_as_build_up\", 300\"`[:569], `pob:Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua#3.1.1.text`[:52]).",
         "  the build-up stat at `:570`, `Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua:52`)."
       ],
       [
-        "  (`pob:Modules/CalcOffence.lua#\"-- We will be using a\"`[:5063-5069]); Bloodhound's Mark's stun build-up is not modelled (PG-101).",
+        "  (`pob:Modules/CalcOffence.lua#\"-- We will be using a\"`[:5228-5234]); Bloodhound's Mark's stun build-up is not modelled (PG-101).",
         "  (`Modules/CalcOffence.lua:5063-5069`); Bloodhound's Mark's stun build-up is not modelled (PG-101)."
       ],
       [
-        "  and chaos damage over time lines but not the ailment lines (`pob:Modules/CalcOffence.lua#\"-- Calculate skill DOT\"`[:5874-5882] against",
+        "  and chaos damage over time lines but not the ailment lines (`pob:Modules/CalcOffence.lua#\"-- Calculate skill DOT\"`[:6039-6047] against",
         "  and chaos damage over time lines but not the ailment lines (`Modules/CalcOffence.lua:5874-5882` against"
       ],
       [
-        "  `pob:Modules/CalcOffence.lua#\"activeSkill[pass.label\"`[:5041-5048]), unconfirmed (PoB's model only; if it fails: the damage over time lines, which they take either",
+        "  `pob:Modules/CalcOffence.lua#\"activeSkill[pass.label\"`[:5206-5213]), unconfirmed (PoB's model only; if it fails: the damage over time lines, which they take either",
         "  `:5040-5048`), unconfirmed (PoB's model only; if it fails: the damage over time lines, which they take either"
       ],
       [
-        "- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`pob:Data/ModCache.lua#\"c[\"Attacks consume an Endurance Charge to Critically Hit\"\"`[:4794]); the crit damage",
+        "- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`pob:Data/ModCache.lua#\"c[\"Attacks consume an Endurance Charge to Critically Hit\"\"`[:6636]); the crit damage",
         "- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`Data/ModCache.lua:4794`); the crit damage"
       ],
       [
-        "  (`pob:Modules/CalcSetup.lua#\"modDB:NewMod(\"Condition:WeaponSet\"\"`[:854], `pob:Modules/CalcSetup.lua#group.slotEnabled`[:1729]), and the compile measures set 2 on a stage that uses it; supports count",
+        "  (`pob:Modules/CalcSetup.lua#\"modDB:NewMod(\"Condition:WeaponSet\"\"`[:1162], `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`[:1398-1405]), and the compile measures set 2 on a stage that uses it; supports count",
         "  (`Modules/CalcSetup.lua:854`, `:1729`), and the compile measures set 2 on a stage that uses it; supports count"
       ],
       [
-        "- **PoB:** modelled: reductions and exposure reach −200% (`pob:Modules/Data.lua#data.misc.ResistFloor`[:242]), penetration only 0",
+        "- **PoB:** modelled: reductions and exposure reach −200% (`pob:Modules/Data.lua#data.misc.ResistFloor`[:248]), penetration only 0",
         "- **PoB:** modelled: reductions and exposure reach −200% (`Modules/Data.lua:242`), penetration only 0"
       ],
       [
-        "  (`pob:Modules/CalcOffence.lua#calcPenResist`[:4193-4195]); a Pinnacle boss halves curses and exposure",
+        "  (`pob:Modules/CalcOffence.lua#calcPenResist`[:466-468]); a Pinnacle boss halves curses and exposure",
         "  (`Modules/CalcOffence.lua:4193-4195`); a Pinnacle boss halves curses and exposure"
       ],
       [
-        "  (`pob:Modules/ConfigOptions.lua#\"elseif val == \"Pinnacle\" then\"`[:2039-2044]); penetration reads nothing on the map figure (PG-90); a curse's",
+        "  (`pob:Modules/ConfigOptions.lua#\"elseif val == \"Pinnacle\" then\"`[:2057-2062]); penetration reads nothing on the map figure (PG-90); a curse's",
         "  (`Modules/ConfigOptions.lua:2043-2044`); penetration reads nothing on the map figure (PG-90); a curse's"
       ],
       [
-        "  positive one (`pob:Modules/CalcOffence.lua#\"if isElemental[damageType] and\"`[:4200-4201]), and a resisting enemy raises damage (7–63%); Rakiata's Flow costs",
+        "  positive one (`pob:Modules/CalcOffence.lua#\"if isElemental[damageType] and\"`[:4382-4383]), and a resisting enemy raises damage (7–63%); Rakiata's Flow costs",
         "  positive one (`Modules/CalcOffence.lua:4200-4201`), and a resisting enemy raises damage (7–63%); Rakiata's Flow costs"
       ],
       [
-        "  (`pob:Modules/CalcOffence.lua#\"local takenInc = enemyDB:Sum(\"INC\", cfg\"`[:4099-4100], `pob:Modules/CalcOffence.lua#\"local effMult = (1 +\"`[:4190]); shock is 20% at base (`pob:Data/Misc.lua#data.gameConstants.BaseShockMagnitude`[:75]), Wither up to 10 stacks",
+        "  (`pob:Modules/CalcOffence.lua#\"local takenInc = enemyDB:Sum(\"INC\", cfg\"`[:4290-4291], `pob:Modules/CalcOffence.lua#\"local effMult = (1 +\"`[:4373]); shock is 20% at base (`pob:Data/Misc.lua#data.gameConstants.BaseShockMagnitude`[:76]), Wither up to 10 stacks",
         "  (`Modules/CalcOffence.lua:4099-4100`, `:4190`); shock is 20% at base (`Data/Misc.lua:75`), Wither up to 10 stacks"
       ],
       [
-        "  (`pob:Modules/CalcPerform.lua#\"if modDB:Max(nil, \"WitherEffectStack\"\"`[:707-710]), each a config stand-in for earned state.",
+        "  (`pob:Modules/CalcPerform.lua#\"if modDB:Max(nil, \"WitherEffectStack\"\"`[:714-717]), each a config stand-in for earned state.",
         "  (`Modules/CalcPerform.lua:707-710`), each a config stand-in for earned state."
       ]
     ],
@@ -129,7 +129,7 @@
         "  PoB's default roll is the midpoint (`Modules/Main.lua`:105), so the plan's text and the query agree; a copy with a"
       ],
       [
-        "  plan's runes, and sockets up to the plan's count, on every listing (`pob:Classes/ItemsTab.lua#\"if shouldChangeAugments and\"`[:1761-1763]), so the scores",
+        "  plan's runes, and sockets up to the plan's count, on every listing (`pob:Classes/ItemsTab.lua#\"if shouldChangeAugments and\"`[:1952-1954]), so the scores",
         "  plan's runes, and sockets up to the plan's count, on every listing (`Classes/ItemsTab.lua`:1761–1763), so the scores"
       ]
     ]
