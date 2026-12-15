@@ -457,3 +457,78 @@ exportDescribe('AC-W149 (WU-160): rolls from <ModRange> are numbered as PoB\'s l
     expect(readItem(['Rarity: RARE', 'Old Rod', 'Shrine Sceptre (Purity of Fire)'], data).base?.name).toBe('Shrine Sceptre');
   });
 });
+
+// U-8 (the v0.25.0 upgrade, G-14: "keep 0_5, refuse 1_0 choices"): a file that holds a choice the server doesn't make is
+// read without error, the choice named in `left` with its node, never dropped silently or changed.
+exportDescribe("U-8 (G-14): a file's choices the server doesn't make are named in left", () => {
+  let L: ReaderLayout;
+  const UNSUPPORTED = "the server doesn't support that choice yet (an amendment will design it)";
+  /** The importer fixture with its Endgame spec's start tag and overrides changed. */
+  function variantOf(name: string, edit: (spec: string) => string): void {
+    const at = xml.indexOf('<Spec title="Endgame"');
+    const end = xml.indexOf('</Spec>', at);
+    fs.writeFileSync(path.join(L.builds, `${name}.xml`), xml.slice(0, at) + edit(xml.slice(at, end)) + xml.slice(end));
+  }
+  beforeAll(async () => {
+    L = await readerLayout();
+  });
+  afterAll(async () => {
+    await L?.close();
+  });
+
+  it("an attribute node on PoB v0.25.0's Damage option (an <other> child, 0_5) is left out and named with its option", async () => {
+    variantOf('u8-damage', (spec) =>
+      spec.replace('strNodes="7741,42500,59881"', 'strNodes="42500,59881"').replace(/(<AttributeOverride [^>]*?)\/>/, '$1>\n<other id="7741" dn="Damage"/>\n</AttributeOverride>'),
+    );
+    const rel = L.run();
+    const r = await L.read({ run_folder: rel, build_name: 'u8-damage' });
+    expect(r.isError).toBeFalsy();
+    const plan = L.json(rel, 'plan.json');
+    const read = L.json(rel, 'read.json');
+    const tree = plan.stages[0].tree;
+    expect(tree.nodes).not.toContain(7741);
+    expect(tree.attributeChoices.map((c: Json) => c.node)).not.toContain(7741);
+    expect(tree.attributeChoices).toContainEqual({ node: 42500, attribute: 'strength' });
+    const entry = read.left.find((l: Json) => l.node === 7741);
+    expect(entry).toMatchObject({ node: 7741, option: 'Damage', reason: `an attribute node set to PoB v0.25.0's Damage option: ${UNSUPPORTED}` });
+    expect(textOf(r)).toContain(`- node 7741 (${entry.name}): an attribute node set to PoB v0.25.0's Damage option`);
+    expect(validatePlan(plan, ref).ok).toBe(true);
+  });
+
+  it('a 1_0 file\'s multiple-choice variant node (Implanted Gems, its <VariantOverride>) is left out of the plan and named with its option', async () => {
+    variantOf('u8-variant', (spec) =>
+      spec
+        .replace('treeVersion="0_5"', 'treeVersion="1_0"')
+        .replace(/nodes="([^"]*)"/, 'nodes="$1,60287"')
+        .replace('<Overrides>', '<Overrides>\n<VariantOverride nodeId="60287" effectId="63259"/>'),
+    );
+    const rel = L.run();
+    const r = await L.read({ run_folder: rel, build_name: 'u8-variant' });
+    expect(r.isError).toBeFalsy();
+    const plan = L.json(rel, 'plan.json');
+    const read = L.json(rel, 'read.json');
+    expect(plan.versions.treeVersion).toBe('1_0');
+    expect(plan.stages[0].tree.ascendancyNodes).not.toContain(60287);
+    expect(read.left.find((l: Json) => l.node === 60287)).toEqual({
+      node: 60287,
+      name: 'Implanted Gems',
+      effectId: 63259,
+      option: 'Motoric Implants',
+      reason: `a multiple-choice node on its option Motoric Implants (effect 63259): ${UNSUPPORTED}`,
+    });
+    expect(textOf(r)).toContain('- node 60287 (Implanted Gems): a multiple-choice node on its option Motoric Implants (effect 63259)');
+  });
+
+  it('a 1_0 variant node allocated with no choice is left out too, named as having none', async () => {
+    variantOf('u8-unchosen', (spec) => spec.replace('treeVersion="0_5"', 'treeVersion="1_0"').replace(/nodes="([^"]*)"/, 'nodes="$1,60287"'));
+    const rel = L.run();
+    const r = await L.read({ run_folder: rel, build_name: 'u8-unchosen' });
+    expect(r.isError).toBeFalsy();
+    expect(L.json(rel, 'plan.json').stages[0].tree.ascendancyNodes).not.toContain(60287);
+    expect(L.json(rel, 'read.json').left.find((l: Json) => l.node === 60287)).toEqual({
+      node: 60287,
+      name: 'Implanted Gems',
+      reason: `a multiple-choice node with no option chosen: ${UNSUPPORTED}`,
+    });
+  });
+});

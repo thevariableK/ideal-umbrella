@@ -43,6 +43,16 @@ export interface PobSpec {
   /** Attribute node → its chosen attribute (`<AttributeOverride>`). */
   attributes: Map<number, AttributeName>;
   /**
+   * U-8 (the v0.25.0 upgrade, G-14): attribute node → PoB v0.25.0's added option it is set to (Damage, Defences, Cost
+   * Efficiency: `<AttributeOverride>`'s `<other id dn>` children), which the server reads but doesn't choose.
+   */
+  otherAttributes: Map<number, string>;
+  /**
+   * U-8 (G-14): multiple-choice variant node (the 1_0 tree's) → its chosen option's effect id (`<Overrides>`'s
+   * `<VariantOverride nodeId effectId>`), which the server reads but doesn't choose.
+   */
+  variants: Map<number, number>;
+  /**
    * D-517: the nodes tagged to weapon set 1 and 2 (`<WeaponSet1 nodes>`, `<WeaponSet2 nodes>`), and to PoB v0.25.0's third
    * (`<WeaponSet3 nodes>`), which the server reads but doesn't write (the v0.25.0 upgrade's G-4).
    */
@@ -233,6 +243,8 @@ const ARRAYS = new Set([
 type Node = Record<string, unknown>;
 
 const asNodes = (v: unknown): Node[] => (Array.isArray(v) ? v.filter((x): x is Node => typeof x === 'object' && x !== null) : []);
+/** An element the parser leaves single or repeated (not in ARRAYS): its nodes either way. */
+const oneOrMany = (v: unknown): Node[] => (Array.isArray(v) ? asNodes(v) : typeof v === 'object' && v !== null ? [v as Node] : []);
 const str = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '');
 const child = (n: Node | undefined, key: string): Node | undefined => {
   const v = n?.[key];
@@ -278,17 +290,31 @@ export function parsePobXml(xml: string): PobFile {
       if (Number.isInteger(node) && item !== '' && item !== '0') sockets.set(node, item);
     }
     const attributes = new Map<number, AttributeName>();
-    for (const o of asNodes(child(spec, 'Overrides')?.AttributeOverride)) {
+    const otherAttributes = new Map<number, string>();
+    const overrides = child(spec, 'Overrides');
+    for (const o of asNodes(overrides?.AttributeOverride)) {
       for (const id of idList(o.strNodes)) attributes.set(id, 'Strength');
       for (const id of idList(o.dexNodes)) attributes.set(id, 'Dexterity');
       for (const id of idList(o.intNodes)) attributes.set(id, 'Intelligence');
+      // U-8: PoB's `<other id dn>` children (`pob:Classes/PassiveSpec.lua#"if other.elem == "other" then"`).
+      for (const other of oneOrMany(o.other)) {
+        const id = Number(str(other.id));
+        if (Number.isInteger(id) && str(other.dn) !== '') otherAttributes.set(id, str(other.dn));
+      }
+    }
+    // U-8: `pob:Classes/PassiveSpec.lua#"if child.elem == "VariantOverride" then"`.
+    const variants = new Map<number, number>();
+    for (const v of oneOrMany(overrides?.VariantOverride)) {
+      const id = Number(str(v.nodeId));
+      const effect = Number(str(v.effectId));
+      if (Number.isInteger(id) && Number.isInteger(effect) && str(v.effectId) !== '') variants.set(id, effect);
     }
     const weaponSets = {
       set1: idList(child(spec, 'WeaponSet1')?.nodes),
       set2: idList(child(spec, 'WeaponSet2')?.nodes),
       set3: idList(child(spec, 'WeaponSet3')?.nodes),
     };
-    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, weaponSets };
+    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, otherAttributes, variants, weaponSets };
   });
 
   const itemsNode = child(root, 'Items');

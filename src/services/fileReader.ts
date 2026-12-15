@@ -12,7 +12,9 @@
  * - the tree: nodes split into `nodes` and `ascendancyNodes` by the tree data, the class and ascendancy starts left out
  *   (PoB allocates them itself); weapon-set tags; attribute choices; socketed jewels as owned tree jewels; a file on an
  *   older tree is read onto the pin's newest ("newest", the nodes it lacks left out and named) or kept on its own
- *   ("keep", D-531), the plan's `versions.treeVersion` the tree read onto;
+ *   ("keep", D-531), the plan's `versions.treeVersion` the tree read onto; a choice the plan can't name (the v0.25.0
+ *   upgrade's G-14: a 1_0 multiple-choice variant node, an attribute node on an option PoB v0.25.0 adds) leaves its node
+ *   out, named in `left` with the file's choice;
  * - items, as owned: each slot's text whole, its rolls from the text, or for an item with no `{range:` tag from its
  *   `<ModRange>` numbered as PoB's load numbers them (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1256-1270]); a slot the plan's slot list
  *   lacks, and an item on a base the pin lacks (PG-110), go to `left`, the latter with a `stand_in` question;
@@ -34,6 +36,7 @@
 import { ITEM_SLOTS, ACTIVATABLE_SLOTS } from '../server/toolSchemas.js';
 import type { PassiveTreeData } from '../types.js';
 import { assertPoe2BuildXml } from '../utils/buildCode.js';
+import { UNSUPPORTED_CHOICE } from '../engine/schemas.js';
 import { defaultBases, ExportMissingError, type PobData } from './pobData.js';
 import { groupWeaponSet, loadoutsOf, parsePobXml, weaponSetCount, type GroupSet, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
 
@@ -572,6 +575,25 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
   for (const id of nodes.filter((n) => setThree.has(n))) {
     left.push({ node: id, name: nodeOf(id)?.name ?? `node ${id}`, reason: `tagged to weapon set 3; ${TWO_SETS}` });
     nodes.splice(nodes.indexOf(id), 1);
+  }
+  // U-8 (the v0.25.0 upgrade, G-14): a choice the plan can't name is left out, the node named in `left` with the file's
+  // choice: a multiple-choice variant node (the 1_0 tree's), chosen (`<VariantOverride>`) or not, and an attribute node
+  // set to an option PoB v0.25.0 adds (`<other>`).
+  for (const list of [nodes, ascendancyNodes]) {
+    for (const id of [...list]) {
+      const node = nodeOf(id);
+      const name = node?.name ?? `node ${id}`;
+      const other = loadout.spec.otherAttributes.get(id);
+      if (node?.variantOptions !== undefined) {
+        const effectId = loadout.spec.variants.get(id);
+        const option = node.variantOptions.find((o) => o.effectId === effectId)?.name;
+        const chosen = effectId === undefined ? 'with no option chosen' : `on its option ${option ?? '(not on this tree)'} (effect ${effectId})`;
+        left.push({ node: id, name, ...(effectId !== undefined ? { effectId, ...(option !== undefined ? { option } : {}) } : {}), reason: `a multiple-choice node ${chosen}: ${UNSUPPORTED_CHOICE}` });
+      } else if (other !== undefined && node?.isAttribute) {
+        left.push({ node: id, name, option: other, reason: `an attribute node set to PoB v0.25.0's ${other} option: ${UNSUPPORTED_CHOICE}` });
+      } else continue;
+      list.splice(list.indexOf(id), 1);
+    }
   }
   const allocated = new Set(nodes);
   const set1 = loadout.spec.weaponSets.set1.filter((id) => allocated.has(id));
