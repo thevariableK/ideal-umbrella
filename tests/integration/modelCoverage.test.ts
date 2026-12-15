@@ -1023,9 +1023,12 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       // Gems that are neither support nor meta get none.
       const active = await scannedAction({ gems: ['Fireball', 'Gas Grenade', 'Snipe'] });
       expect(arr(active.flags).filter((x) => x.flag === 'stat not mapped')).toEqual([]);
-      // The counts at the pin: one flag per gem, listing every qualifying stat.
-      expect(flagged).toHaveLength(115);
-      expect(expected).toHaveLength(318);
+      // The counts at the pin: one flag per gem, listing every qualifying stat. PoB v0.25.0 (U-14): 115 -> 116 gems, the new
+      // support Empowered Sparks II (11 stats); 318 -> 311 stats, as its rewritten CalcTriggers maps the meta gems' Energy
+      // stat (generic_ongoing_trigger_maximum_energy_is_total_of_socketed_skills, 11 gems) and seven supports' trigger
+      // stats (Bone Shrapnel, Eonyr's Thunder, Fan The Flames I and II, Frozen Spite, Mana Flare, Volcanic Eruption).
+      expect(flagged).toHaveLength(116);
+      expect(expected).toHaveLength(311);
     },
     ENGINE_TIMEOUT,
   );
@@ -1112,7 +1115,8 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         })
         .sort();
       expect(actual).toEqual(expected);
-      expect(expected).toHaveLength(52);
+      // 53 at PoB v0.25.0 (U-14): the new support Empowered Sparks II grants Empowered Sparks (TriggeredEmpoweredSparkPlayerTwo).
+      expect(expected).toHaveLength(53);
       // Empowered Sparks I grants two skills named Empowered Sparks; the flag names the visible one.
       // TriggeredSparkEmpowerPlayer is hideFromSideBar, which `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2332] skips.
       expect(actual.filter((k) => k.startsWith('Empowered Sparks I|'))).toEqual(['Empowered Sparks I|Empowered Sparks|TriggeredEmpoweredSparkPlayer|-']);
@@ -1140,7 +1144,8 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
       const withAdditional = (await gemCatalogue()).filter((g) => g.additional);
-      expect(withAdditional.length).toBe(156);
+      // 157 at PoB v0.25.0 (U-14): the new support Empowered Sparks II.
+      expect(withAdditional.length).toBe(157);
       const result = await scannedAction({ gems: withAdditional.map((g) => g.name) });
       const expected = arr(
         await query<string[]>('data', 'undefined_granted_skills', { names: withAdditional.map((g) => g.name) }),

@@ -1375,8 +1375,10 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
       // PoB's base lists, each base name once, with its implicit lines (the variant tag removed).
       const bases = await pobQuery<Array<{ name: string; type: string; lines: Array<{ line: string; variants?: string[] }> }>>('base_implicit_lines');
-      // 502 at v0.24.0: Runeforged Warden Bow is new.
-      expect(bases.length).toBe(502);
+      // 502 at v0.24.0: Runeforged Warden Bow is new. 503 at v0.25.0 (U-14): Golden Blade and the Runeforged Long and
+      // Wrapped Quarterstaffs are new, and the three Shrine Sceptres, keyed by base-type id since (T-01), share one name
+      // where v0.24.0 named them "Shrine Sceptre (Purity of Cold)" and so on.
+      expect(bases.length).toBe(503);
       bases.sort((a, b) => byteCmp(a.name, b.name));
       for (const query of ['Spirit', 'Grants Skill', 'Resistance']) {
         const q = query.toLowerCase();
@@ -1517,17 +1519,17 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const line = async (name: string, extra: Record<string, unknown> = {}) =>
         lineWith(gemBlockOf(await okTool({ mode: 'gem', query: name, ...extra }), name), 'Can support (');
-      expect(await line("Ailith's Chimes")).toBe('2 of 399 active gems): Mantra of Destruction; Tempest Bell');
+      expect(await line("Ailith's Chimes")).toBe('2 of 402 active gems): Mantra of Destruction; Tempest Bell');
       const culm = (await line('Culmination II'))!;
-      expect(culm.startsWith('93 of 399 active gems): ')).toBe(true);
+      expect(culm.startsWith('93 of 402 active gems): ')).toBe(true);
       expect(culm).not.toContain('all except');
-      const culmNames = culm.slice('93 of 399 active gems): '.length).split('; ');
+      const culmNames = culm.slice('93 of 402 active gems): '.length).split('; ');
       expect(culmNames).toContain('Whirling Assault');
       // Gems that share a name print once, with ×n; the count still counts every gem.
       expect(culmNames).toContain('Mace Strike ×3');
       expect(culmNames).toContain('Spear Stab ×2');
       expect(culmNames).not.toContain('Mace Strike');
-      expect(await line("Uhtred's Exodus")).toBe('398 of 399 active gems): all except Abyssal Apparition');
+      expect(await line("Uhtred's Exodus")).toBe('401 of 402 active gems): all except Abyssal Apparition');
 
       for (const [name, extra] of [
         ["Ailith's Chimes", {}],
@@ -1538,7 +1540,9 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       ] as const) {
         const [{ id }] = await gemsNamed(name);
         const want = await reachOf(id);
-        expect(want.total).toBe(399);
+        // 402 at PoB v0.25.0 (U-14): three gems for uniques' own triggered skills (gem.uniqueTriggered: Earthbound's
+        // Spark, Dusk Vigil's Ember Fusillade, Corpsewade's Decompose), each named as an existing gem.
+        expect(want.total).toBe(402);
         expect({ name, got: await line(name, extra) }).toEqual({ name, got: canSupportOf(want) });
       }
 
@@ -1612,7 +1616,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   );
 
   it(
-    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning, Artillery Ballista and Raise Zombie name theirs; Snipe and Mirage Archer have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (94 of 126 effects; 121 gems)",
+    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning, Artillery Ballista and Raise Zombie name theirs; Snipe and Mirage Archer have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (95 of 127 effects; 122 gems)",
     async () => {
       const children = async (name: string, extra: Record<string, unknown> = {}) =>
         listUnder(gemBlockOf(await okTool({ mode: 'gem', query: name, ...extra }), name), 'Hit-making children:', '')!.filter(
@@ -1645,14 +1649,15 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       }
 
       const want = await pobQuery<{ other: number; hit: number; gems: Record<string, string[] | Record<string, never>> }>('hit_children');
-      expect({ other: want.other, hit: want.hit }).toEqual({ other: 126, hit: 94 });
+      // 95 of 127 at PoB v0.25.0 (U-14): the new support Empowered Sparks II's triggered Empowered Sparks hits.
+      expect({ other: want.other, hit: want.hit }).toEqual({ other: 127, hit: 95 });
       let withChild = 0;
       for (const [id, gem] of await sweep()) {
         const got = gem.children.map((c) => `- ${c.name} (${c.kind === 'minion' ? `minion ${c.minion}` : c.kind})`);
         expect({ id, got }).toEqual({ id, got: arr(want.gems[id]) });
         if (got.length > 0) withChild += 1;
       }
-      expect(withChild).toBe(121);
+      expect(withChild).toBe(122);
     },
     ENGINE_TIMEOUT,
   );
