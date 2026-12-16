@@ -30,8 +30,8 @@ export const TAME_BEAST_GEM = 'Tame Beast';
 
 /**
  * PoB's options for a companion, each on by default, which PoB shows once the stage has one (`Modules/ConfigOptions.lua`
- * at the pin: `summonCompanionEnableBuffs` `pob:Modules/ConfigOptions.lua#"{ var = "summonCompanionEnableBuffs""`[:639] and `summonCompanionEnableCurses` `pob:Modules/ConfigOptions.lua#"{ var = "summonCompanionEnableCurses""`[:642], "Enable buffs:" and "Enable
- * curses:" for the companion's skills; `companionInPresence` `pob:Modules/ConfigOptions.lua#"{ var = "companionInPresence""`[:1042], "Is a Companion in your Presence?"). The compile
+ * at the pin: `summonCompanionEnableBuffs` `pob:Modules/ConfigOptions.lua#"{ var = "summonCompanionEnableBuffs""`[:643] and `summonCompanionEnableCurses` `pob:Modules/ConfigOptions.lua#"{ var = "summonCompanionEnableCurses""`[:646], "Enable buffs:" and "Enable
+ * curses:" for the companion's skills; `companionInPresence` `pob:Modules/ConfigOptions.lua#"{ var = "companionInPresence""`[:1050], "Is a Companion in your Presence?"). The compile
  * writes them on as earned state, so V2 finds them listed (D-250); a stage that lists one keeps its own entry.
  */
 export const COMPANION_OPTIONS: readonly string[] = ['companionInPresence', 'summonCompanionEnableBuffs', 'summonCompanionEnableCurses'];

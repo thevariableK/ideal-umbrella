@@ -29,7 +29,7 @@
  *   both radii and isn't linked to the stage's tree.
  * - **Granted sockets** (B3, the fix round): Voices (`Data/Uniques/jewel.lua`, "Allocates 2 Sinister Jewel sockets") in
  *   26725 grants the Sinister Jewel sockets aliased voices_jewel_slot1 and 2 (`TreeData/0_5/tree.lua`: 62152 and 26178,
- *   no links), which PoB allocates itself (`pob:Classes/PassiveSpec.lua#"function PassiveSpecClass:ResolveGrantedPassiveNodes("`[:1227-1377]); the magic Ruby above sits in 62152.
+ *   no links), which PoB allocates itself (`pob:Classes/PassiveSpec.lua#"function PassiveSpecClass:ResolveGrantedPassiveNodes("`[:1269-1419]); the magic Ruby above sits in 62152.
  * - **The custom lines** (the fix round): damage lines PoB parses to the enemy's side ("Your hits can't be evaded",
  *   "Hits ignore enemy Fire Resistance", "Critical Hits ignore Enemy Monster Elemental Resistances") and a damage-taken
  *   line ("10% reduced Physical Damage from Hits taken").

@@ -1,7 +1,7 @@
 -- API/ParseFixes.lua
 -- The bridge's corrections to PoB's parse of a modifier line (C-6, D-492). PoB's own files in vendor/ are never
 -- modified: each fix sets the line's entry in PoB's parse cache (`modLib.parseModCache`, keyed by the exact line,
--- `pob:Modules/ModParser.lua#"if not cache[line] then"`[:7437-7454], exported by `pob:Modules/ModTools.lua#modLib.parseModCache`[:93]) and re-processes the tree nodes that carry
+-- `pob:Modules/ModParser.lua#"if not cache[line] then"`[:7489-7506], exported by `pob:Modules/ModTools.lua#modLib.parseModCache`[:93]) and re-processes the tree nodes that carry
 -- the line, with their switch copies (`options`, `pob:Classes/PassiveTree.lua#"-- if this node isSwitchable"`[:592-612]), so each node's mod list reads it.
 --
 -- bootstrap.lua applies the list once the tree has loaded (HeadlessWrapper's OnInit, `pob:Modules/Main.lua#"self:LoadTree(latestTreeVersion"`[:144]), before
@@ -27,8 +27,8 @@ local M = {}
 M.FIXES = {
   {
     -- Crystalline Phylactery (17788), the Lich's jewel socket, and its Abyssal Lich copy. PoB maps only the older
-    -- wording "Effect of the Socketed Jewel" (`pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:890-892]) and reads this one as `LocalEffect` with
-    -- a remainder (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:1808]), so the node adds nothing and the jewel counts once.
+    -- wording "Effect of the Socketed Jewel" (`pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:895-897]) and reads this one as `LocalEffect` with
+    -- a remainder (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:2101]), so the node adds nothing and the jewel counts once.
     pg = 'PG-103',
     line = '100% increased Effect of bonuses gained from Socketed Jewel',
     mods = { { name = 'SocketedJewelEffect', type = 'INC', value = 100 } },

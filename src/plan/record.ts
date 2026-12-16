@@ -52,8 +52,8 @@
  * `requirements {level, by[]}`: the highest level requirement among its equipped items and socketed gems, as PoB
  * computes them, and the items and gems that set it (`stageRequirements`). They are `compile_stage`'s V1 inputs, the
  * ones V1's `gem-level-requirement` and `item-level-requirement` read: a gem's is PoB's `reqLevel`, its granted
- * effect's `levelRequirement` at its level (`pob:Classes/SkillsTab.lua#gemInstance.reqLevel`[:1393]), for every gem of the plan's groups; an
- * item's is PoB's `requirements.level` (`pob:Classes/Item.lua#"self.requirements.level = self.requirements.level"`[:1793-1794]: the item text's, else its base's, raised to
+ * effect's `levelRequirement` at its level (`pob:Classes/SkillsTab.lua#gemInstance.reqLevel`[:1408]), for every gem of the plan's groups; an
+ * item's is PoB's `requirements.level` (`pob:Classes/Item.lua#"self.requirements.level = self.requirements.level"`[:1822-1823]: the item text's, else its base's, raised to
  * its runes'), for every item in the item slots.
  *
  * **A skill on a weapon set and the travel skill** (WU-102; D-426, D-427, §24.2; the user's HG-12 grant), additive. A
@@ -555,7 +555,7 @@ export interface MaxHit {
 
 /**
  * `measures.toughness.chance` (D-449): PoB's `ConfiguredNotHitChance` and `ConfiguredDamageChance` (percent;
- * `pob:Modules/CalcDefence.lua#"output.ConfiguredNotHitChance = output[damageCategoryConfig.."NotHitChance""`[:2212-2222], `pob:Modules/CalcDefence.lua#output.ConfiguredDamageChance`[:3309]), `factor` = 1 ÷ ((1 − notHit/100) × damage/100), the EHP multiple the chance
+ * `pob:Modules/CalcDefence.lua#"output.ConfiguredNotHitChance = output[damageCategoryConfig.."NotHitChance""`[:2211-2221], `pob:Modules/CalcDefence.lua#output.ConfiguredDamageChance`[:3317]), `factor` = 1 ÷ ((1 − notHit/100) × damage/100), the EHP multiple the chance
  * layers give, and `share` = 1 − 1 ÷ `factor`, the part of the EHP that evade, block and deflection make. With nothing
  * getting through (a product of 0), `factor` is null and `share` 1.
  */

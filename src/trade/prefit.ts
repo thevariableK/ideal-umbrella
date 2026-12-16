@@ -5,7 +5,7 @@
  * trade2 rejects a query whose complexity is over its budget (about 200 for a logged-in search, A-3)
  * with a 400, and every 4xx counts toward GGG's invalid-request threshold. So before sending, the
  * query's complexity is estimated with PoB's budget model, which over-estimates on every fixture data
- * point (A-3). Since PoB 0.24 it is the pin's own (`pob:Classes/TradeQueryGenerator.lua#"local complexityBudget = 200 - 54 - 4 - 4"`[:1001]):
+ * point (A-3). Since PoB 0.24 it is the pin's own (`pob:Classes/TradeQueryGenerator.lua#"local complexityBudget = 200 - 54 - 4 - 4"`[:1026]):
  *
  *   estimate = 54 (weight group) + 4 (category + rarity) + 4 (and group)
  *            + 4 per filter in the and / not / weight groups

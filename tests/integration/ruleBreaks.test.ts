@@ -3,7 +3,7 @@
  * tools that judge through it (`validate_build`, `get_build_issues`).
  *
  * - D-383: a node whose unlock constraint is unmet. PoB unlocks such a node only while every node its
- *   constraint names is allocated (vendor `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1497-1500]); 197 of the pin's 200 constraints
+ *   constraint names is allocated (vendor `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1542-1545]); 197 of the pin's 200 constraints
  *   name the Oracle's The Unseen Path (5571). PoB's tree view refuses them, but a node list (a saved file, an
  *   import, `set_tree`) allocates them anyway.
  *

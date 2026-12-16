@@ -105,8 +105,8 @@ local function without_mod_ranges(node)
 end
 
 -- PG-109 (D-511, amendment 16 §7): a saved item's ranged rolls move when it holds a rune. PoB's save writes each
--- line's roll twice: as the `{range:<r>}` tag on the item text's line (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:2069-2071]) and as a
--- <ModRange>, numbered across the enchant, rune, implicit and explicit lines (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1374-1398]). Its
+-- line's roll twice: as the `{range:<r>}` tag on the item text's line (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:2098-2100]) and as a
+-- <ModRange>, numbered across the enchant, rune, implicit and explicit lines (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1378-1402]). Its
 -- load walks the lines without the rune lines (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1263]) and sets each <ModRange> roll over the text's, so on an item
 -- with rune lines each roll lands that many lines further down. Both sides are wrapped:
 -- - the save: PoB's own Save, then every <Item> it built loses its <ModRange> children, so every file the engine
@@ -168,11 +168,11 @@ local PG109 = {
 }
 
 -- PG-114 (D-512, amendment 16 §8): a granted skill gets quality 0. PoB sets a granted skill's gem to quality 0 on
--- every calculation and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2007-2012]); since PoB 0.24 a value a file saved
+-- every calculation and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2028-2033]); since PoB 0.24 a value a file saved
 -- on the group doesn't stand either. The game's rule
 -- (the user's, 2026-11-08): a granted skill gains base quality only on a wand, a staff or a sceptre, and it is the
 -- item's own quality (raised with Arcanist's Etchers). A quarterstaff passes none: PoB's staff bases with subType
--- "Warstaff" (`pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:180-182]). A skill another item or a passive grants has no quality of its own; quality
+-- "Warstaff" (`pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:191-193]). A skill another item or a passive grants has no quality of its own; quality
 -- modifiers (PoB's GemProperty) apply on top as PoB applies them.
 --
 -- M.gives_quality(item): whether `item`'s base passes its quality to the skills it grants (a wand, a staff that isn't a
@@ -184,7 +184,7 @@ function M.gives_quality(item)
 end
 
 -- The wrap: PoB's calculation setup calls ProcessSocketGroup on every granted group right after it makes or updates it,
--- `sourceItem` and the gem's `fromItem` set (`pob:Modules/CalcSetup.lua#"group.sourceItem = grantedSkill.sourceItem"`[:2005-2024]), so the wrap reaches every calculation, the first
+-- `sourceItem` and the gem's `fromItem` set (`pob:Modules/CalcSetup.lua#"group.sourceItem = grantedSkill.sourceItem"`[:2026-2045]), so the wrap reaches every calculation, the first
 -- included, by every path. For a group whose source item gives quality, it sets each item-granted gem's quality to the
 -- item's, then runs PoB's method: an import's 0 never hides the item's, and a value saved on the group doesn't stand.
 -- Every other group (no source item, another base, a passive's skill, a default attack: PoB 0.24 marks its gem

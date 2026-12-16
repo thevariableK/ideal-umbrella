@@ -182,7 +182,7 @@ export interface CustomModBlock {
 /**
  * U-3 (the PoB2 pin v0.24.0): a config set's custom modifiers as one text, as PoB 0.24 loads and applies them, or
  * undefined for none. PoB keeps them in blocks and applies each enabled block's lines
- * (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1256-1278]); an older file's `customMods` input (`legacy`) fills
+ * (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1260-1282]); an older file's `customMods` input (`legacy`) fills
  * the set's blocks when it has none or one empty block, and is dropped otherwise
  * (`pob:Classes/ConfigTab.lua#"-- Migration check for legacy builds"`[:988-1000]). The text is the enabled blocks' texts
  * that hold any, in order, joined by a line break.

@@ -72,7 +72,7 @@ Detail and citations are in [grounding/ctx-lua.md](../grounding/ctx-lua.md) and
   | — | `new_build` ignores its params |
   | — | `set_enemy_stats` level is a no-op |
   | — | Unknown gems are accepted |
-  | X12 | `toggle_flask` writes only `activeItemSet[...].active`, not `slot.active`. Charms always load inactive (`pob:Classes/ItemsTab.lua#"itemSet[slotName].active ="`[:1304], `pob:Classes/ItemsTab.lua#"slot.active = curSet[slotName"`[:1687]) |
+  | X12 | `toggle_flask` writes only `activeItemSet[...].active`, not `slot.active`. Charms always load inactive (`pob:Classes/ItemsTab.lua#"itemSet[slotName].active ="`[:1308], `pob:Classes/ItemsTab.lua#"slot.active = curSet[slotName"`[:1691]) |
   | — | PoE1 class maps in TS |
   | — | `export_build`/`save_tree` write a PoE1 `<PathOfBuilding>` root (`buildExportService.ts:324`) |
   | — | `lua_save_build` overwrites silently |

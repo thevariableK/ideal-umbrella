@@ -21,12 +21,12 @@
  *
  * **Placeholder-driven** (D-212): a numeric option (`count`, `integer`, `countAllowZero`, `float`) with no
  * effective input in the set (nil, or 0 for a `count`) whose placeholder is set (non-zero for a `count`),
- * as `BuildModList` decides (`pob:Classes/ConfigTab.lua#"self:UpdateLevel() --"`[:1232-1242]); and `enemyLevel` when its input isn't above 0
- * and its placeholder is (`UpdateLevel`, `pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1183-1193]). The rule also covers the numeric options without an
+ * as `BuildModList` decides (`pob:Classes/ConfigTab.lua#"self:UpdateLevel() --"`[:1236-1246]); and `enemyLevel` when its input isn't above 0
+ * and its placeholder is (`UpdateLevel`, `pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1187-1197]). The rule also covers the numeric options without an
  * `apply` whose placeholder PoB's calculations read directly: the enemy's damage, penetration, overwhelm,
- * speed, crit and roll range that `enemyIsBoss` sets (`pob:Modules/CalcDefence.lua#"if enemyDamage == nil"`[:2267-2275],
- * `pob:Modules/CalcDefence.lua#"local enemyCritChance"`[:2251], `pob:Modules/CalcDefence.lua#enemyCritDamage`[:2256],
- * `pob:Modules/CalcDefence.lua#"output.enemySkillTime = (env.configInput.enemySpeed"`[:1632], `pob:Modules/ConfigOptions.lua#rollRangeMult`[:2232]), which D-212 names among the placeholders that count as set.
+ * speed, crit and roll range that `enemyIsBoss` sets (`pob:Modules/CalcDefence.lua#"if enemyDamage == nil"`[:2266-2274],
+ * `pob:Modules/CalcDefence.lua#"local enemyCritChance"`[:2250], `pob:Modules/CalcDefence.lua#enemyCritDamage`[:2255],
+ * `pob:Modules/CalcDefence.lua#"output.enemySkillTime = (env.configInput.enemySpeed"`[:1631], `pob:Modules/ConfigOptions.lua#rollRangeMult`[:2249]), which D-212 names among the placeholders that count as set.
  *
  * **A file's configuration** (WU-161; amendment 16 §13, §15, D-519): on a stage with `config.file` (a read plan's, written
  * as the file set it), each file input is listed (`explicit`, class `file`), a scenario entry whose source is the read's
@@ -49,7 +49,7 @@ import { C1, FactReader } from './facts.js';
 
 /** The numeric option types whose placeholder PoB applies when there is no input (BuildModList). */
 const NUMERIC_TYPES = new Set(['count', 'integer', 'countAllowZero', 'float']);
-/** The option whose placeholder `UpdateLevel` applies (`pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1183-1193]). */
+/** The option whose placeholder `UpdateLevel` applies (`pob:Classes/ConfigTab.lua#ConfigTabClass:UpdateLevel`[:1187-1197]). */
 const ENEMY_LEVEL = 'enemyLevel';
 /** The option that makes a stage's enemy a boss (any value but its first list entry, "None"). */
 const ENEMY_IS_BOSS = 'enemyIsBoss';
@@ -119,7 +119,7 @@ const same = (a: string, b: string | undefined) => b !== undefined && a.toLowerC
 /**
  * D-402: the gem a companion's producer names, and PoB's names for it once captured: the compile turns a stage's Tame
  * Beast gem into PoB's companion gem, "Tamed Companion" until it summons a beast and "Companion: <beast>" after
- * (`pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:205-209]), so a Tame Beast producer is present when that gem is.
+ * (`pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:204-208]), so a Tame Beast producer is present when that gem is.
  */
 const TAME_BEAST = 'Tame Beast';
 const CAPTURED_TAME_BEAST = /^(companion: .+|tamed companion)$/i;

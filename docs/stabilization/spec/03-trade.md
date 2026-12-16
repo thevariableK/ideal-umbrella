@@ -78,7 +78,7 @@ The spikes ([S-1](../spikes/S-1-headless-trade-generator.md), [S-3](../spikes/S-
     (`meanStatDiff`, `|weight|`) with an unstable sort. (Amended at the v0.24.0 pin upgrade: since PoB 0.24 the
     budget is the trade site's complexity, `200 - 54 - 4 - 4` charged 2 a query extra, 4 a required or blocked stat and
     3 each for the mirrored, price, account, level and rune-socket filters, then 4 a weighted stat while at least 8 is
-    left (`pob:Classes/TradeQueryGenerator.lua#"local complexityBudget = 200 - 54 - 4 - 4"`[:1001]): 33 weighted filters with no other
+    left (`pob:Classes/TradeQueryGenerator.lua#"local complexityBudget = 200 - 54 - 4 - 4"`[:1026]): 33 weighted filters with no other
     filter, as before. It always emits a `not` group too, and hands its callback the query table, not its JSON; PoB's
     "Find best" wraps it as `{query, sort}`, with no `engine` key.)
   - **Evaluation:** `TradeQuery` (`FilterToSafeItems`, `ReduceOutput`, `GetResultEvaluation`) and

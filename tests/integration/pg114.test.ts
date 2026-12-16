@@ -2,12 +2,12 @@
  * AC-W137's engine rows (WU-154, amendment 16 §8, D-512, PG-114; engine, Lua-direct): a granted skill's quality from its
  * wand, staff or sceptre, and PG-115's check.
  *
- * PoB makes a granted skill's group with quality 0 and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2007-2012]); a group a
+ * PoB makes a granted skill's group with quality 0 and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2028-2033]); a group a
  * file saved keeps its saved value. The game's rule (the user, 2026-11-08): a granted skill gains base quality only on a
  * wand, a staff or a sceptre, and it is the item's own quality; a quarterstaff (PoB's Staff base with subType "Warstaff",
- * `pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:180-182]) passes none, and a skill another item grants has no quality of its own.
+ * `pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:191-193]) passes none, and a skill another item grants has no quality of its own.
  * `pob-api/API/Patches.lua`'s PG-114 entry wraps `SkillsTabClass:ProcessSocketGroup`, which the calculation setup calls on
- * every granted group (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:2028-2031]), to give such a group its item's quality.
+ * every granted group (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:2049-2052]), to give such a group its item's quality.
  *
  * The fixtures (`tests/fixtures/builds/pg114-*.xml`) are written from the pinned game data: a level-90 Witch holding one
  * quality 20 weapon in Weapon 1, each with its base's `Grants Skill:` implicit written out (`Data/Bases/*.lua`).
@@ -22,10 +22,10 @@
  * them, not the item's:
  * - `pg114-sceptre.xml`: a Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:58-78]; the
  *   `Implicits:` line written, PG-111). Purity of Ice gives +41% Cold Resistance at level 20 and +0.4% per 1% quality
- *   (`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16766], `pob:Data/Skills/act_int.lua#skills.PurityOfIcePlayer.statSets.1.levels.20`[:16854]), so quality 20 gives 8 points more; the Witch's cold resistance stays under
+ *   (`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16801], `pob:Data/Skills/act_int.lua#skills.PurityOfIcePlayer.statSets.1.levels.20`[:16887]), so quality 20 gives 8 points more; the Witch's cold resistance stays under
  *   its cap (PoB's -50% penalty by default);
  * - `pg114-sceptre-saved.xml`: the same, with the granted group saved at quality 0, as a file saved after an import holds
- *   it (the importer starts every gem at 0, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:1172], `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1235-1236]; PoB then saves its own group);
+ *   it (the importer starts every gem at 0, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:1222], `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1285-1286]; PoB then saves its own group);
  * - `pg114-wand.xml`: a rare Withered Wand, "Grants Skill: Level 20 Chaos Bolt" (`Data/Bases/wand.lua`), with the wand
  *   suffix "+2 to Level of all Spell Skills" (`Data/ModItem.lua`'s GlobalSpellGemsLevelWeapon2);
  * - `pg114-staff.xml`: an Ashen Staff, "Grants Skill: Level 20 Firebolt" (`pob:Data/Bases/staff.lua#"name = "Ashen Staff""`[:6-13]);
@@ -35,12 +35,12 @@
  *   (`pob:Data/Bases/spear.lua#"name = "Hardwood Spear""`[:6-14]): its Spear Throw is a default attack (`pob:Data/CharacterMeleeSkills.lua#Spear`), which no item is the source of.
  *
  * PG-115 (§8): PoB applies skill level and quality modifiers (`GemProperty`) to an active skill only when it has a gem
- * (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2367-2372]), so an item-only granted skill would miss them. The check runs on the
+ * (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2392-2397]), so an item-only granted skill would miss them. The check runs on the
  * fixture wand: PoB gives its Chaos Bolt the wand's +2 levels and a quality modifier, because the granted gem has PoB's
  * gem data. Every `Grants Skill:` line resolves through ModParser's name lookup, built from the gems
- * (`pob:Modules/ModParser.lua#"for id in pairs(data.gems"`[:2191-2207]), so at the pin every skill a `Grants Skill:` line grants has a gem; PG-115
+ * (`pob:Modules/ModParser.lua#"for id in pairs(data.gems"`[:2207-2223]), so at the pin every skill a `Grants Skill:` line grants has a gem; PG-115
  * doesn't hold for those, and `docs/build-guide/pob-gaps.md` doesn't record it. A skill PoB grants through another line
- * may have none: Bloodbarrier (`pob:Data/Skills/other.lua#skills.BloodbarrierPlayer`[:21102], granted at `pob:Modules/ModParser.lua#"mod("ExtraSkill", "LIST", { skillId = "BloodbarrierPlayer""`[:3672] without the lookup) has
+ * may have none: Bloodbarrier (`pob:Data/Skills/other.lua#skills.BloodbarrierPlayer`[:21336], granted at `pob:Modules/ModParser.lua#"mod("ExtraSkill", "LIST", { skillId = "BloodbarrierPlayer""`[:3700] without the lookup) has
  * no gem, but it has one level and no quality stats, so no figure changes.
  */
 import fs from 'fs';
@@ -198,7 +198,7 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
         '<ConfigSet id="1" title="Default">\n\t\t\t<Input name="customMods" string="+5% to Quality of all Skills"/>\n\t\t</ConfigSet>',
       );
       expect(granted(await measure('pg114-wand-quality.xml', withQuality)).skill).toEqual({ name: 'Chaos Bolt', level: 5, quality: 25, fromItem: true });
-      // Why: the granted gem has PoB's gem data, which applyGemMods needs (`pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2367-2372]).
+      // Why: the granted gem has PoB's gem data, which applyGemMods needs (`pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2392-2397]).
       expect(
         await evalLua<boolean>(`
           for _, g in ipairs(build.skillsTab.socketGroupList) do

@@ -36,7 +36,7 @@ formats; §20 lists the proceed-on assumptions.
 - A **trade** is an option the design measures and shows at the design gate, with what it gains and what it costs,
   for the user to take or leave.
 - An **unmodelled** node or item is one whose stat lines PoB doesn't apply (`check_model_coverage` says so), such as
-  "Meta Skills gain X% increased Energy" (`pob:Data/ModCache.lua#"c["Meta Skills gain 15%"`[:8580-8585]).
+  "Meta Skills gain X% increased Energy" (`pob:Data/ModCache.lua#"c["Meta Skills gain 15%"`[:8947-8952]).
 - **Engagement** is how close the character stands to the enemies while it deals its damage: **close** (in or next to
   the pack or the boss) or **distance** (well away). It decides the toughness target (§9), not the skill's tag.
 - The **boss rotation** is what the build presses on a boss, each entry one skill and stat set of a group, and how
@@ -86,7 +86,7 @@ From [study], the run and the surveys:
   (`D1-tree.md`:39–41) [run].
 - **The level-95 tree swapped five measured crit-damage nodes for Energy nodes PoB doesn't apply.** The pinned PoB
   has no model of meta-skill Energy, and rates a skill Cast on Critical triggers at its hand-cast speed
-  (`pob:Modules/CalcTriggers.lua#calcs.triggers`[:1014-1036], `pob:Modules/CalcOffence.lua#"if activeSkill.activeEffect.grantedEffect.castTime"`[:2999-3026]). Those nodes may be what makes the trigger fire as
+  (`pob:Modules/CalcTriggers.lua#calcs.triggers`[:1022-1044], `pob:Modules/CalcOffence.lua#"if activeSkill.activeEffect.grantedEffect.castTime"`[:3015-3042]). Those nodes may be what makes the trigger fire as
   often as PoB assumes.
 - **The body armour gave up all defence** for aggravated bleeding: a defensive rare plus Crimson Assault (1 point)
   costs 9% damage for +17% EHP ([study] §4.2). No step compares a unique's lost defences with a rare.
@@ -382,16 +382,16 @@ correction outside revision 2's list, which this section now carries. After it t
     stack once: an entry's `ignite`, `bleed` and `poison` are its `IgniteDPS`, `BleedDPS` and `PoisonDPS` (a
     minion's `MinionIgniteDPS` and so on, `src/plan/record.ts`:132–138, listed but not summed: a minion's figure is
     `MinionTotalDPS` alone, so a named minion source reads its own figure; built in WU-111) when PoB doesn't let that ailment stack (no
-    `<Ailment>CanStack` flag, `pob:Modules/CalcOffence.lua#"if skillModList:Flag(skillCfg, ailment"`[:5578]; each stacks to 1 by default,
+    `<Ailment>CanStack` flag, `pob:Modules/CalcOffence.lua#"if skillModList:Flag(skillCfg, ailment"`[:5596]; each stacks to 1 by default,
     `pob:Modules/CalcSetup.lua#"modDB:NewMod("IgniteStacksMax""`[:53-55], and PoB's own Full DPS keeps the largest, `pob:Modules/Calcs.lua#"{ key = "BleedDPS", target"`[:162-166]), else 0, and the sum keeps
     only the largest of each. A triggered entry is listed but not summed (PoB rates it at its hand-cast speed). When no entry
     can be summed, `damage.boss` is the named source's figure at its hand-cast speed, and the display says so.
   - PoB alone rates every entry as if it were pressed all the time, so with entries that take turns it reads high
     (the study's Wolfman: 1.40M summed, 449k estimated); the hand estimate then corrects it.
   - The record's per-skill fields gain PoB's `CastRate` and `Cooldown` where PoB sets them (`MEASURE_FIELDS`,
-    `src/plan/compiler.ts`:905): a cooldown skill's `Speed` is capped by its cooldown (`pob:Modules/CalcOffence.lua#"if globalOutput.Cooldown"`[:3156-3160])
-    and its `Time` is `1 / Speed` after the cap (`pob:Modules/CalcOffence.lua#"skillModList:ReplaceMod("Multiplier:BoltsReloadedPastEightSeconds""`[:3197-3204]), so neither is a use's time. `CastRate` is a spell's
-    rate before the cap (`pob:Modules/CalcOffence.lua#"output.Speed = 1 / ("`[:3131-3154]); an attack's use time before the cap comes from its gem or weapon data, as a
+    `src/plan/compiler.ts`:905): a cooldown skill's `Speed` is capped by its cooldown (`pob:Modules/CalcOffence.lua#"if globalOutput.Cooldown"`[:3174-3178])
+    and its `Time` is `1 / Speed` after the cap (`pob:Modules/CalcOffence.lua#"skillModList:ReplaceMod("Multiplier:BoltsReloadedPastEightSeconds""`[:3215-3222]), so neither is a use's time. `CastRate` is a spell's
+    rate before the cap (`pob:Modules/CalcOffence.lua#"output.Speed = 1 / ("`[:3149-3172]); an attack's use time before the cap comes from its gem or weapon data, as a
     `pob-data` input.
 - **The hand estimate.** D1-finish writes a ledger entry `boss_<stage>` (C-33) where PoB can't read part of the
   rotation, and always when the rotation has a `triggered` entry or an entry with `turns`. Its formula starts from

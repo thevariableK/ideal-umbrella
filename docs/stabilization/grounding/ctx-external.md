@@ -157,7 +157,7 @@ Headers common to all 10 responses [V]:
 - **Listing price shape:** `listing.price = {type: "~b/o"|"~price", amount: number, currency: string}`. Currency ids seen: `exalted`, `divine`, `chaos`. All amounts were integers [V fixtures]. Fractional amounts and unpriced listings were not observed. PoB reads `listing.price.amount/currency/type` without nil checks (`pob:Classes/TradeQueryRequests.lua#"amount = trade_entry.listing.price.amount"`[:452-454]) [V].
 - **Whisper presence:**
   - 20/20 listings from status `available` have `fee` (gold) and no `whisper`. 10/10 from status `online` have `whisper` and no `fee` [V fixtures].
-  - PoB maps its dialog options to API status values: "Instant buyout"→`securable`, "Instant buyout and in person"→`available`, "In person (online in league)"→`onlineleague`, "In person (online)"→`online`, "Any (includes offline)"→`any` (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:375-381] + `pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:960-966]) [V].
+  - PoB maps its dialog options to API status values: "Instant buyout"→`securable`, "Instant buyout and in person"→`available`, "In person (online in league)"→`onlineleague`, "In person (online)"→`online`, "Any (includes offline)"→`any` (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:375-381] + `pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:985-991]) [V].
   - **`securable` (PoB's "instant buyout") has no fixture.** That it yields the `fee`/no-whisper shape is [I].
   - PoB reads `listing.whisper` unguarded (`pob:Classes/TradeQueryRequests.lua#"whisper = trade_entry.listing.whisper"`[:456]) [V].
 - **Listing extras:** `listing.method: "psapi"` on all 30, `indexed` (ISO-8601), `stash {name, x, y}`, `account.name` (`name#0000`). No `whisper_token`, no `gone` [V fixtures].
@@ -296,7 +296,7 @@ Exchange-overview response schema as documented:
    - PoB2's own default (first in API order) would pick `Forbidden Rites`, while S-3/S-4 and every fixture use `Runes of Aldur`.
    - The spec must choose a rule. Options: PoB's first-in-order rule; poe.ninja's "first entry"; or refuse and ask for `league`/`POE_LEAGUE` when more than one candidate exists. It must also exclude `HC `/`Hardcore`, and it needs a committed `/data/leagues` fixture (none exists).
 2. **D-6 default trade status "instant buyout" ≠ the fixtures' `available`.**
-   - In PoB, instant buyout is API value `securable`; `available` is "Instant buyout and in person" (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:960-966]).
+   - In PoB, instant buyout is API value `securable`; `available` is "Instant buyout and in person" (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:985-991]).
    - No `securable` response is captured. Its shape (fee, no whisper) is inferred.
    - With the default, outputs will essentially never carry a `whisper`, so the exact-item-URL path (D-6, I-8b) is the main path, not the fallback.
 3. **D-7 identity: a User-Agent that names "a contact" vs current practice.**

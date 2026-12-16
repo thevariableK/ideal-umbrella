@@ -2,7 +2,7 @@
  * The config values a PoB save drops, put back (D-248, D-212).
  *
  * PoB's `ConfigTab:Save` writes a config set's input only when it differs from `GetDefaultState`, which
- * reads the *active* config set's placeholder (pin `pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:1006-1009], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1035-1036]), not the
+ * reads the *active* config set's placeholder (pin `pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:1010-1013], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1039-1040]), not the
  * placeholder of the set being saved. So a stage whose explicit value equals the saved stage's placeholder
  * (or a default) loses it in the file, and on reload PoB applies that stage's own placeholder instead:
  * the loadout no longer reproduces its record. The compiler therefore puts every listed option the save
@@ -89,7 +89,7 @@ function savedSets(xml: string): SavedSet[] {
 /**
  * An `<Input>` line as PoB writes one: the value's kind is its JSON type. U-3: the custom modifiers (`customMods`) as
  * the one enabled block titled "Default" the compiler writes, as PoB 0.24's save writes a block
- * (`pob:Classes/ConfigTab.lua#ConfigTabClass:Save>"if configSet.customModsList then"`[:1057-1069]).
+ * (`pob:Classes/ConfigTab.lua#ConfigTabClass:Save>"if configSet.customModsList then"`[:1061-1073]).
  */
 function inputLine(option: string, value: ConfigValue, indent: string): string {
   if (option === CUSTOM_MODS_INPUT) {

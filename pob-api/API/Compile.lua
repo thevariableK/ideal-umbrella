@@ -23,18 +23,18 @@
 --     granted_sockets), and a socket such a jewel grants that the stage doesn't list; a weapon-set tag on a node PoB never tags (an ascendancy node, a keystone, a jewel
 --     socket); an attribute choice on a node that isn't an attribute node, and an allocated attribute
 --     node without one (PoB gives such a node no stat); a tree jewel on a node that isn't a jewel socket, or (D-492,
---     WU-137) a unique or a subtyped jewel in an ascendancy jewel socket, which PoB refuses there (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2664-2669]);
+--     WU-137) a unique or a subtyped jewel in an ascendancy jewel socket, which PoB refuses there (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2668-2673]);
 --     an unknown config option or a bad value (BuildOps' own config check); a main group or main active
 --     skill outside the stage's groups or their active skills; a custom modifier line (`customMods[]`,
 --     D-293) PoB can't parse whole, which PoB's custom modifier block would skip without a word
---     (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1256-1278]).
+--     (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1260-1282]).
 --     It also reports (WU-42), for V2: `producers`, whether each `{kind, name}` producer the plan's earned
 --     config names exists in the game data (by kind: an item base or unique; a gem, as C-37's lookup finds
 --     it; a passive or ascendancy node; an active skill; a flask or charm base or unique), names compared
 --     ignoring case (an unknown producer is no defect: V2 reports it, D-221); and `configBaseline`, per
 --     config option its type, whether it has an `apply`, its default (`defaultState`, or the
 --     `defaultIndex` entry of its list), its `defaultPlaceholderState` and its first list value, read from
---     PoB's option list as ConfigTab:CreateConfigSet fills a new set (`pob:Classes/ConfigTab.lua#"-- there are default"`[:1378-1386]),
+--     PoB's option list as ConfigTab:CreateConfigSet fills a new set (`pob:Classes/ConfigTab.lua#"-- there are default"`[:1382-1390]),
 --     without creating a set, and whether PoB shows it only for some builds (`conditional`: it has a
 --     show gate such as ifSkill or ifCond, `pob:Classes/ConfigTab.lua#"if varData.ifNode then"`[:410-710]).
 --     The anoint (WU-65, D-358): a stage's `anoint` names the notable its amulet is anointed with. It is a
@@ -178,11 +178,11 @@
 --     it captures the beast. The reply's `companion` is that companion as the stage's measurement left it: its
 --     group (the plan's number) and active skill, the beast, the species' Spirit percentage, and PoB's reservation
 --     for it, its percentage after the build's reservation modifiers and the Spirit that takes (skillData's
---     SpiritReservedPercent and SpiritReservedBase, `pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:205-327]). Absent without a companion.
+--     SpiritReservedPercent and SpiritReservedBase, `pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:204-326]). Absent without a companion.
 --     `minionSkills` (D-377) is each group's resolved minion selection, in group order, as select_minion_skill
 --     returns it, with its group.
 --     `dotCanStack` (D-293) says whether each measured skill's damage over time stacks: PoB's DotCanStack,
---     which CalcOffence sets on the measured main skill's stat-set flags (`pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6490-6491],
+--     which CalcOffence sets on the measured main skill's stat-set flags (`pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6531-6532],
 --     6011-6012) and calcFullDPS reads to decide whether Count multiplies the DoT (`pob:Modules/Calcs.lua#dotCanStack`[:362], `pob:Modules/Calcs.lua#"dotScale = dotCanStack"`[:393]).
 --     `main` is the stage's main skill; `skills` is keyed as `skillOutputs`, read after each breakdown rebuild.
 --     `checks` (WU-42) are the V1 and V2 inputs, read right after the measurement: PassiveSpec:CountAllocNodes'
@@ -515,7 +515,7 @@ end
 -- "Passives in radius of <keystone> can be Allocated without being connected to your tree" (From Nothing:
 -- `jewelData.fromNothingKeystones`) frees the nodes in its radius around each keystone it names. PoB keeps such a node
 -- unconnected while the jewel sits in an allocated socket, and prunes any node that hangs on it outside the radius
--- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:NodesInIntuitiveLeapLikeRadius`[:1446-1475], `pob:Classes/PassiveSpec.lua#"if itemId ~= 0 then"`[:1635-1651], `pob:Classes/PassiveSpec.lua#"node.visited = false"`[:2059-2099]), so only the radius nodes themselves go free, and only
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:NodesInIntuitiveLeapLikeRadius`[:1491-1520], `pob:Classes/PassiveSpec.lua#"if itemId ~= 0 then"`[:1686-1702], `pob:Classes/PassiveSpec.lua#"node.visited = false"`[:2110-2150]), so only the radius nodes themselves go free, and only
 -- for a jewel on a socket the stage lists and connects (`connected`). A radius is the jewel's (`jewelRadiusIndex`).
 local function radius_nodes(tree, jewels, connected)
   local out = {}
@@ -537,7 +537,7 @@ local function radius_nodes(tree, jewels, connected)
 end
 
 -- B3 (amendment 12 §15): a granted passive (a `GrantedPassive` modifier's value) resolved against `tree` by PoB's own
--- PassiveSpec:ResolveGrantedPassiveNodes (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:ResolveGrantedPassiveNodes`[:1227-1269]): for Voices' {type = "SinisterJewelSockets",
+-- PassiveSpec:ResolveGrantedPassiveNodes (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:ResolveGrantedPassiveNodes`[:1269-1311]): for Voices' {type = "SinisterJewelSockets",
 -- count}, the Sinister Jewel sockets aliased voices_jewel_slot1 to voices_jewel_slot5, the first `count` (at the pin 62152,
 -- 26178, 23960, 39087, 3367).
 local function resolve_granted(tree, passive)
@@ -548,10 +548,10 @@ end
 
 -- B3 (amendment 12 §15): the jewel sockets the stage's jewels grant, socket node id -> the granting jewel's node. A jewel
 -- whose text PoB parses as "Allocates <n> Sinister Jewel sockets" (Voices: `GrantedPassive` {type = "SinisterJewelSockets",
--- count}, `pob:Modules/ModParser.lua#"["allocates (%d+) sinister"`[:5960]), socketed on a node `holds` accepts, grants the sockets resolve_granted names: PoB
+-- count}, `pob:Modules/ModParser.lua#"["allocates (%d+) sinister"`[:5997]), socketed on a node `holds` accepts, grants the sockets resolve_granted names: PoB
 -- allocates each as a free node, with no path and no point, while the jewel sits in an allocated socket
--- (PassiveSpec:CollectGrantedPassiveNodesFromItems and SetGrantedPassiveNodes, `pob:Classes/PassiveSpec.lua#"function PassiveSpecClass:SetGrantedPassiveNodes("`[:1301-1377];
--- `pob:Modules/CalcSetup.lua#"local grantedNodes ="`[:1204-1212]), and only a socket (a node of type "Socket").
+-- (PassiveSpec:CollectGrantedPassiveNodesFromItems and SetGrantedPassiveNodes, `pob:Classes/PassiveSpec.lua#"function PassiveSpecClass:SetGrantedPassiveNodes("`[:1346-1422];
+-- `pob:Modules/CalcSetup.lua#"local grantedNodes ="`[:1196-1204]), and only a socket (a node of type "Socket").
 local function granted_sockets(tree, jewels, holds)
   local out = {}
   for _, j in ipairs(jewels) do
@@ -571,10 +571,10 @@ end
 
 -- D-463 (amendment 13 §4): the starts the stage's Split Personality jewels name, one tree start entry each (tree_shape's
 -- `starts`): a jewel PoB parses as "Can Allocate Passive Skills from the <class>'s starting point" (`AlternateClassStart`,
--- `pob:Modules/ModParser.lua#"["can allocate passives"`[:2827-2828]; its `jewelData.alternateClassStart`, `pob:Classes/Item.lua#"for _, className in ipairs("`[:2815-2817], the selected variant's
+-- `pob:Modules/ModParser.lua#"["can allocate passives"`[:2847-2848]; its `jewelData.alternateClassStart`, `pob:Classes/Item.lua#"for _, className in ipairs("`[:2860-2862], the selected variant's
 -- line only), on a jewel socket, names the class start PoB maps that class to (`tree.classStartNodeNameMap`, the six
 -- start nodes' class names, `pob:Classes/PassiveTree.lua#"if node.classesStart then"`[:227-235]). PoB paths through that start while the jewel sits in any
--- allocated socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1572-1581], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:1959-1966]); our rule is stricter: the start opens (`granted`)
+-- allocated socket (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1623-1632], `pob:Classes/PassiveSpec.lua#"local otherAlloc = other.alloc or alternateClassStartNodes[other.id"`[:2010-2017]); our rule is stricter: the start opens (`granted`)
 -- only when `connected` reaches the socket without it (R-63). Sorted by socket.
 local function jewel_starts(tree, jewels, connected)
   local out = {}
@@ -758,7 +758,7 @@ local numbered = BuildOps.numbered
 
 -- D-377: the active skills PoB builds for a gem the compile adds: its granted effects that are neither supports
 -- nor hidden from the sidebar, a global-effect one only while its enableGlobal<n> switch is on. add_gem turns the
--- first switch on and the second off (vendor `pob:Modules/CalcSetup.lua#"local grantedEffectList"`[:2330-2332]).
+-- first switch on and the second off (vendor `pob:Modules/CalcSetup.lua#"local grantedEffectList"`[:2353-2355]).
 local function gem_actives(gemData)
   local out = {}
   for index, ge in ipairs(gemData.grantedEffectList or { gemData.grantedEffect }) do
@@ -770,7 +770,7 @@ local function gem_actives(gemData)
 end
 
 -- D-377: the active skills PoB builds for a compiled group, in its order: each enabled gem's (a disabled gem builds
--- none, `pob:Modules/CalcSetup.lua#"if gemInstance.enabled and"`[:2329]). `gems` are { gemData, enabled }.
+-- none, `pob:Modules/CalcSetup.lua#"if gemInstance.enabled and"`[:2352]). `gems` are { gemData, enabled }.
 local function group_actives(gems)
   local out = {}
   for _, gem in ipairs(gems) do
@@ -816,7 +816,7 @@ end
 
 -- D-377: the summon's minion and the skills it can use, from the game data as PoB builds them for a gem the compile
 -- adds. The minion is the first type of the summon's minionList: add_gem sets no `skillMinion`, so PoB takes index 1
--- (vendor `pob:Modules/CalcActiveSkill.lua#"local index = isValueInArray(minionList, activeEffect.srcInstance.skillMinion)"`[:961-963]). Its list is calcs.createMinionSkills' (`pob:Modules/CalcActiveSkill.lua#calcs.createMinionSkills`[:1147-1165]): the minion's
+-- (vendor `pob:Modules/CalcActiveSkill.lua#"local index = isValueInArray(minionList, activeEffect.srcInstance.skillMinion)"`[:981-983]). Its list is calcs.createMinionSkills' (`pob:Modules/CalcActiveSkill.lua#calcs.createMinionSkills`[:1167-1185]): the minion's
 -- skillList in data order, ids without skill data skipped, then the supports' ExtraMinionSkill skills meant for it.
 -- { name, id, skills = {grantedEffect...} }, or nil when the game data has no such minion.
 local function summon_minion(d, summon, extras)
@@ -936,7 +936,7 @@ local OFF_HAND = { ['Weapon 2'] = true, ['Weapon 2 Swap'] = true }
 
 -- A custom modifier line as PoB's custom modifier block parses it (D-293; U-3, PoB 0.24's blocks): stripped of colour
 -- codes and of white space at either end, then modLib.parseMod
--- (`pob:Classes/ConfigTab.lua#"for line in block.text:gmatch("`[:1263-1266]). Returns its mods and any unparsed rest.
+-- (`pob:Classes/ConfigTab.lua#"for line in block.text:gmatch("`[:1267-1270]). Returns its mods and any unparsed rest.
 local function parse_custom_line(line)
   if type(modLib) ~= 'table' or type(modLib.parseMod) ~= 'function' then fail("PoB's modifier parser is not available") end
   local stripped = StripEscapes(tostring(line)):match('^%s*(.-)%s*$')
@@ -951,7 +951,7 @@ local function parses_whole(line)
 end
 
 -- D-469 (amendment 13 §10): the comment line written before a schema-9 custom modifier line, from its reason, or nil
--- for none. PoB adds a line only when it parses whole (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1256-1278]), so this one reads as a
+-- for none. PoB adds a line only when it parses whole (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1260-1282]), so this one reads as a
 -- comment unless parses_whole says otherwise, which check_stage refuses.
 local function comment_line(reason)
   if reason == nil or tostring(reason) == '' then return nil end
@@ -979,8 +979,8 @@ end
 
 -- D-402 (WU-87): the companion gems. Tame Beast (TameBeastPlayer) is the gem a plan holds; a capture turns it into
 -- PoB's companion gem (SummonBeastPlayer, "Companion: {0}", which PoB names "Tamed Companion" until it summons a beast
--- and then "Companion: <beast>", `pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:205-209]). Its minion comes from the build's beast library
--- (`pob:Modules/CalcActiveSkill.lua#"elseif activeGrantedEffect.minionList and activeGrantedEffect.name:match("`[:938-940]).
+-- and then "Companion: <beast>", `pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:204-208]). Its minion comes from the build's beast library
+-- (`pob:Modules/CalcActiveSkill.lua#"elseif activeGrantedEffect.minionList and activeGrantedEffect.name:match("`[:958-960]).
 local TAME_BEAST = 'TameBeastPlayer'
 local COMPANION = 'SummonBeastPlayer'
 local COMPANION_GEM = 'Metadata/Items/Gems/SkillGemSummonBeast'
@@ -1120,7 +1120,7 @@ local function check_stage(tree, roll, st, defect)
     elseif node.containJewelSocket and item and item.base
         and (item.rarity == 'UNIQUE' or item.rarity == 'RELIC' or item.base.subType ~= nil) then
       -- D-492 (WU-137): an ascendancy jewel socket (Crystalline Phylactery) takes only a non-Unique Basic Jewel, and PoB
-      -- refuses a unique or a jewel with a subtype there (ItemsTab:IsItemValidForSlot, `pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2664-2669]), so
+      -- refuses a unique or a jewel with a subtype there (ItemsTab:IsItemValidForSlot, `pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2668-2673]), so
       -- the stage could not be built; V1's `ascendancy-jewel` names any other base PoB takes (a rare Diamond).
       defect(('tree jewel on node %s: %s takes only a non-Unique Basic Jewel (D-492), and PoB refuses %s there (%s)'):format(
         tostring(j.node), tostring(node.dn or node.name or j.node), tostring(item.title or item.name),
@@ -1334,12 +1334,12 @@ end
 
 -- ---------------------------------------------------------------------------------------------------
 -- The anoint (WU-65, D-358): one notable on the stage's amulet, written as the enchant `Allocates
--- <notable>`, which PoB grants with no path or point (`pob:Modules/CalcSetup.lua#addGrantedPassiveNode`[:19-22], `pob:Modules/CalcSetup.lua#"-- Add granted passives"`[:1822-1831])
+-- <notable>`, which PoB grants with no path or point (`pob:Modules/CalcSetup.lua#addGrantedPassiveNode`[:19-22], `pob:Modules/CalcSetup.lua#"-- Add granted passives"`[:1821-1830])
 
 local ANOINT_SLOT = 'Amulet'
 
 -- The notable PoB's `Allocates <name>` grants: the tree's notable of that name, lowercased and trimmed as
--- PassiveSpec:ResolveGrantedPassiveNodes matches it (`pob:Classes/PassiveSpec.lua#"local function normalisePassiveName("`[:1215-1256]), or nil.
+-- PassiveSpec:ResolveGrantedPassiveNodes matches it (`pob:Classes/PassiveSpec.lua#"local function normalisePassiveName("`[:1257-1298]), or nil.
 local function anoint_node(tree, notable)
   local key = tostring(notable or ''):lower():gsub('^%s+', ''):gsub('%s+$', '')
   return tree.notableMap and tree.notableMap[key] or nil
@@ -1398,7 +1398,7 @@ end
 -- item text written as a bare base none (no spear's Spear Throw, no ring's resistance, no amulet's attribute), and a
 -- plan's item text is often one. So a text with no `Implicits:` line gets its base's implicits (Data/Bases/*.lua's
 -- `implicit`, each line with its `implicitModTypes` tags) as PoB's own rare list fills a base's
--- (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:175-181]) and its crafting window makes an item from a base (`pob:Classes/ItemsTab.lua#"if base.base.implicit"`[:2823-2830]): the
+-- (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:175-181]) and its crafting window makes an item from a base (`pob:Classes/ItemsTab.lua#"if base.base.implicit"`[:2827-2834]): the
 -- lines go into the item's implicitModLines, and PoB re-reads the item (Item:BuildAndParseRaw), which gives a range
 -- PoB's default roll, main.defaultItemAffixQuality (0.5, `pob:Modules/Main.lua#"self.decimalSeparator = ".""`[:104-105]). Kept as written: a text with an
 -- `Implicits:` line (`Implicits: 0` too, the designer's choice), a unique or relic (PoB's unique data carries its
@@ -1890,7 +1890,7 @@ local function build_tree(st)
   local weaponSets, choices = tree_state(st)
   -- B3 (amendment 12 §15): the tree jewels go in first, into the new spec's sockets (the slot writes spec.jewels), so
   -- the import keeps the nodes a radius jewel frees: PoB prunes an unconnected node unless a jewel already socketed
-  -- holds it (`pob:Classes/PassiveSpec.lua#"node.visited = false"`[:2059-2099]), and set_tree's dry run reads the spec's jewels.
+  -- holds it (`pob:Classes/PassiveSpec.lua#"node.visited = false"`[:2110-2150]), and set_tree's dry run reads the spec's jewels.
   local socketed, listed = {}, {}
   for _, j in ipairs(list(st.jewels)) do
     local res = must('socketing the tree jewel on node ' .. tostring(j.node),
@@ -1994,7 +1994,7 @@ end
 -- calculation, D-382), so it may already hold PoB's own groups.
 -- D-402: with a companion, the stage's Tame Beast gem goes in as PoB's companion gem, as the game turns the gem when
 -- it captures the beast, with the beast as its minion (skillMinion, which CalcActiveSkill picks from the beast library,
--- `pob:Modules/CalcActiveSkill.lua#"elseif activeGrantedEffect.minionList and activeGrantedEffect.name:match("`[:938-963]).
+-- `pob:Modules/CalcActiveSkill.lua#"elseif activeGrantedEffect.minionList and activeGrantedEffect.name:match("`[:958-983]).
 -- U-9 (PoB v0.24.0): PoB makes a plain group whose first gem is a skill the tree or an item grants, at the grant's
 -- level, that skill's granted group, keeping its supports and settings and giving it the grant's `source`
 -- (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`). Such a group is still the plan's
@@ -2050,8 +2050,8 @@ local function build_skills(st, fresh)
         quality = gem.quality, enabled = gem.enabled ~= false,
       }))
       -- D-471 (amendment 13 §12): a corrupted skill gem gets PoB's corruption state (BuildOps' CORRUPT_STATES, as PoB's
-      -- dropdown sets it), so PoB calculates it at its level plus the corruption's (`pob:Modules/CalcSetup.lua#"if activeEffect.corruptLevel"`[:2361-2362]) and
-      -- adds GemCorruptionLevel (`pob:Modules/CalcActiveSkill.lua#"if activeSkill.activeEffect.srcInstance"`[:804-806]). A support gem PoB doesn't corrupt: V1's
+      -- dropdown sets it), so PoB calculates it at its level plus the corruption's (`pob:Modules/CalcSetup.lua#"if activeEffect.corruptLevel"`[:2386-2387]) and
+      -- adds GemCorruptionLevel (`pob:Modules/CalcActiveSkill.lua#"if activeSkill.activeEffect.srcInstance"`[:821-823]). A support gem PoB doesn't corrupt: V1's
       -- `corruption` reports it.
       if gem.corrupt ~= nil and not added.support then
         must(('corrupting gem "%s" in group %d'):format(tostring(gem.name), gi), BuildOps.set_gem_corruption({
@@ -2070,7 +2070,7 @@ end
 
 -- D-382: the plan's groups in the active skill set are its groups without a `source`, in order. PoB's own groups
 -- (a skill the tree or an item grants, Thorns, monster explosions) have one, and a MAIN-mode calculation adds them
--- at the end of the list and removes stale ones (vendor `pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1923-2090]), so they come before the
+-- at the end of the list and removes stale ones (vendor `pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1931-2098]), so they come before the
 -- plan's groups when a calculation runs before those are built. Returns PoB's index of each plan group, and each
 -- PoB group's number in the reply: the plan's groups first, in plan order, then PoB's own, in PoB's order; a plan
 -- group is one plan_group names.
@@ -2095,7 +2095,7 @@ M.group_indices = group_indices
 -- its main hand grants (a spear's Spear Throw, which a bare base now gets, base_implicits) lands before them, and the
 -- same plan group would sit at another index in a stage without an off-hand. PoB keeps one main group for the build
 -- (Build.lua's mainSocketGroup, saved once), so the saved file would show another stage's loadout with the wrong main
--- skill. PoB finds its own groups by their `source`, wherever they are (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1923-2090]), so the list
+-- skill. PoB finds its own groups by their `source`, wherever they are (`pob:Modules/CalcSetup.lua#"-- Process extra skills"`[:1931-2098]), so the list
 -- is reordered in place.
 local function plan_groups_first()
   local groups = build.skillsTab.socketGroupList
@@ -2124,7 +2124,7 @@ end
 
 -- D-377: each group's minion skill, selected by name against its minion's live skill list once the stage's
 -- groups are built (BuildOps.select_minion_skill writes PoB's own fields and rebuilds). PoB builds a disabled
--- group's skills only while it is the main group (vendor `pob:Modules/CalcSetup.lua#"-- Process calculated active skill lists"`[:2438-2444]), so each group is the main
+-- group's skills only while it is the main group (vendor `pob:Modules/CalcSetup.lua#"-- Process calculated active skill lists"`[:2509-2515]), so each group is the main
 -- group for its own call; select_main then makes the stage's main selection. For the main group the stage's main
 -- active skill must be the summon. Returns the selections, each with its group (the plan's number, D-382), in
 -- group order.
@@ -2244,7 +2244,7 @@ end
 
 -- Whether the last calculation's main skill stacks its damage over time (D-293): PoB's DotCanStack, which
 -- CalcOffence sets on that skill's stat-set flags (MAIN mode: activeEffect.statSet.skillFlags,
--- `pob:Modules/CalcOffence.lua#"local skillFlags"`[:680-684], `pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6490-6491]) and calcFullDPS reads (`pob:Modules/Calcs.lua#dotCanStack`[:362]).
+-- `pob:Modules/CalcOffence.lua#"local skillFlags"`[:680-684], `pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6531-6532]) and calcFullDPS reads (`pob:Modules/Calcs.lua#dotCanStack`[:362]).
 local function main_dot_can_stack()
   local env = build.calcsTab.mainEnv
   local skill = env and env.player and env.player.mainSkill
@@ -2263,7 +2263,7 @@ local function skill_type_names()
 end
 
 -- The damaging ailments PoB caps at one per enemy unless the skill has `<Ailment>CanStack` (each stacks to 1 by
--- default, `pob:Modules/CalcSetup.lua#"modDB:NewMod("IgniteStacksMax""`[:53-55]; `pob:Modules/CalcOffence.lua#"if skillModList:Flag(skillCfg, ailment"`[:5578] sets the stat set's `<ailment>CanStack` flag).
+-- default, `pob:Modules/CalcSetup.lua#"modDB:NewMod("IgniteStacksMax""`[:53-55]; `pob:Modules/CalcOffence.lua#"if skillModList:Flag(skillCfg, ailment"`[:5596] sets the stat set's `<ailment>CanStack` flag).
 local AILMENTS = { 'ignite', 'bleed', 'poison' }
 
 -- PoB's own trigger test, a copy of `pob:Modules/CalcTriggers.lua#"local function isTriggered(skill)"`[:32-34]: a
@@ -2286,7 +2286,7 @@ end
 -- types by name (the types its supports add included), PoB's own trigger test (is_triggered, PoB's isTriggered: a
 -- triggered skill type or flag, an inbuilt trigger, an item's trigger), the meta gem
 -- whose support triggers it (`activeSkill.triggeredBy`, set by a support with `isTrigger`,
--- `pob:Modules/CalcActiveSkill.lua#"local match = skillEffect.grantedEffect.addSkillTypes"`[:775-783]; nil for an inbuilt or item trigger), and whether its damage over time and each
+-- `pob:Modules/CalcActiveSkill.lua#"local match = skillEffect.grantedEffect.addSkillTypes"`[:792-800]; nil for an inbuilt or item trigger), and whether its damage over time and each
 -- damaging ailment stack (its stat set's flags, MAIN mode). A minion's ailments are its own skill's.
 local function skill_meta(skill)
   local statSet = skill.activeEffect and skill.activeEffect.statSet
@@ -2514,7 +2514,7 @@ end
 
 -- D-455 (amendment 12 §10): the stats that stop a skill's debuff on a target above a level, in the order they're
 -- read, with the debuff each one caps. A per-level stat (Despair's curse: 72 at gem level 14, 78 at 17, 0 from 18,
--- `pob:Data/Skills/act_int.lua#skills.DespairPlayer.statSets.1.stats>""skill_curses_cannot_apply_to_targets_above_level""`[:5500-5528]); PoB's calculation reads none of them (PG-86).
+-- `pob:Data/Skills/act_int.lua#skills.DespairPlayer.statSets.1.stats>""skill_curses_cannot_apply_to_targets_above_level""`[:5506-5534]); PoB's calculation reads none of them (PG-86).
 local LEVEL_CAP_STATS = {
   { stat = 'skill_curses_cannot_apply_to_targets_above_level', of = 'curse' },
   { stat = 'frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X', of = 'exposure' },
@@ -2522,8 +2522,8 @@ local LEVEL_CAP_STATS = {
 }
 
 -- D-455: the level the last calculation computed each gem's skill at, by gem instance: its active effect's level, the
--- socketed level with the gem-level modifiers of the build's gear and passives applied (`pob:Modules/CalcSetup.lua#activeEffect>"level = gemInstance.level"`[:2353-2372],
--- applyGemMods), the level its stats are read at (`pob:Modules/CalcActiveSkill.lua#"for stat, statValue in pairs(calcLib.buildSkillInstanceStats("`[:579]). A gem PoB doesn't calculate (a
+-- socketed level with the gem-level modifiers of the build's gear and passives applied (`pob:Modules/CalcSetup.lua#activeEffect>"level = gemInstance.level"`[:2378-2397],
+-- applyGemMods), the level its stats are read at (`pob:Modules/CalcActiveSkill.lua#"for stat, statValue in pairs(calcLib.buildSkillInstanceStats("`[:596]). A gem PoB doesn't calculate (a
 -- disabled one) has none.
 local function calculated_levels()
   local out = {}
@@ -2639,7 +2639,7 @@ local function line_numbers(text)
   return template, nums
 end
 
--- PoB's desecrated-list filter (`pob:Classes/ItemsTab.lua#isDesecratedMod`[:3545-3551]), as the lookup reads it (Lookup.lua's DESECRATED_TAGS).
+-- PoB's desecrated-list filter (`pob:Classes/ItemsTab.lua#isDesecratedMod`[:3549-3555]), as the lookup reads it (Lookup.lua's DESECRATED_TAGS).
 local DESECRATED_TAGS = { ulaman_mod = true, amanamu_mod = true, kurgal_mod = true, unveiled_mod = true }
 local function has_desecrated_tag(mod)
   for _, tag in ipairs(mod.modTags or {}) do
@@ -2692,9 +2692,9 @@ end
 -- base can roll that write it: per group its affix type and its tiers, each tier's item level, top roll at each "#" and
 -- `writes`, every line template that tier's mod writes. A hybrid's mod writes two (LocalIncreasedEnergyShieldAndBase's
 -- flat and % Energy Shield, `pob:Data/ModItem.lua#"["LocalIncreasedEnergyShieldAndBase1""`[:402-407]), so it sits on an item only with both lines; a group's tiers may
--- word one line two ways (AdditionalAmmo's "Loads an additional bolt" and "Loads 2 additional bolts", `pob:Data/ModItem.lua#"["AdditionalAmmo1"] ="`[:1242-1243]), so the
+-- word one line two ways (AdditionalAmmo's "Loads an additional bolt" and "Loads 2 additional bolts", `pob:Data/ModItem.lua#"["AdditionalAmmo1"] ="`[:1316-1317]), so the
 -- lines are each tier's own, never the group's. A line no mod writes has no groups. With the rare's affix limit: 3
--- prefixes and 3 suffixes, 2 and 2 on a jewel (`pob:Classes/Item.lua#"elseif self.rarity == "RARE""`[:1815]).
+-- prefixes and 3 suffixes, 2 and 2 on a jewel (`pob:Classes/Item.lua#"elseif self.rarity == "RARE""`[:1844]).
 local function rare_affixes(item)
   local byTemplate, writes = {}, {}
   for _, mod in ipairs(rollable_mods(item)) do
@@ -3039,7 +3039,7 @@ end
 -- companion skill (the breakdown key's numbers), the beast PoB summoned, the species' Spirit percentage
 -- (companionReservation, Data/Spectres.lua) and the Spirit PoB reserves for it: its reserved percentage after the
 -- build's reservation modifiers and the Spirit that takes (skillData.SpiritReservedPercent and SpiritReservedBase,
--- `pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:205-327]). Nil without a companion; a failure when PoB built no companion skill.
+-- `pob:Modules/CalcDefence.lua#"if activeSkill.skillCfg.skillName:match("^Companion:""`[:204-326]). Nil without a companion; a failure when PoB built no companion skill.
 local function companion_measure(st)
   if companion_id(st) == nil then return nil end
   local env = build.calcsTab and build.calcsTab.mainEnv
@@ -3076,7 +3076,7 @@ end
 -- D-518, D-519 (amendment 16 §13 to §15; WU-161): the Spirit question's figures, with `spiritBuffs` in the params (a read
 -- stage): on the set the stage is measured on, as the last calculation measured it, each plan group's active skill that
 -- reserves Spirit, {group (the plan's number), activeSkill, skill, reserved}, PoB's SpiritReservedBase for it after its
--- supports and the build's reservation modifiers (`pob:Modules/CalcDefence.lua#"local isTotemAndAncestralBond"`[:199-327]), in group order, and PoB's Spirit and
+-- supports and the build's reservation modifiers (`pob:Modules/CalcDefence.lua#"local isTotemAndAncestralBond"`[:198-326]), in group order, and PoB's Spirit and
 -- unreserved Spirit. PoB's own granted groups aren't the plan's and are left out of `buffs`, though their reservation is
 -- in the totals. Nil without `spiritBuffs`.
 local function stage_spirit(st, output)
@@ -3111,7 +3111,7 @@ end
 local MAX_HIT_TYPES = { 'Physical', 'Fire', 'Cold', 'Lightning', 'Chaos' }
 
 -- WU-120 (D-449): an output's max hits: the finite `<Type>MaximumHitTaken` by field, and the types PoB makes the
--- build immune to (an infinite max hit: a part whose taken multiplier is 0, `pob:Modules/CalcDefence.lua#"if damageConvertedMulti"`[:3673-3728]),
+-- build immune to (an infinite max hit: a part whose taken multiplier is 0, `pob:Modules/CalcDefence.lua#"if damageConvertedMulti"`[:3681-3736]),
 -- lowercase, in MAX_HIT_TYPES' order. A max hit of 0 is finite and kept: it is a one-shot.
 local function max_hits(output)
   local hits, immune = {}, {}
@@ -3169,8 +3169,8 @@ end
 -- D-426: the stage measured with weapon set 2 active, as output_map gives it. U-11: PoB v0.24.0 calculates on its main
 -- group's weapon set (`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`), so set 2 is made the calculation's
 -- own (BuildOps.with_weapon_set: the item set's weapon set, which a group on every set follows, and every
--- calculation's override.weaponSet), whatever the main group's set: set 2's passives (`pob:Modules/CalcSetup.lua#"modDB:NewMod("Condition:WeaponSet""`[:1181]),
--- its Swap slots' items in place of set 1's (`pob:Modules/CalcSetup.lua#"if slot.weaponSet and slot.weaponSet ~= env.weaponSet then"`[:1294]), and each group on set 1
+-- calculation's override.weaponSet), whatever the main group's set: set 2's passives (`pob:Modules/CalcSetup.lua#"modDB:NewMod("Condition:WeaponSet""`[:1173]),
+-- its Swap slots' items in place of set 1's (`pob:Modules/CalcSetup.lua#"if slot.weaponSet and slot.weaponSet ~= env.weaponSet then"`[:1293]), and each group on set 1
 -- alone calculated in set 1's own context (`pob:Modules/CalcSetup.lua#replaceWeaponSetActiveSkills`). The flag, the groups' sets and the
 -- last weapon-fit flags are put back however it ends, so the stage's own measurement after it sees the build as it would
 -- without it; the weapon-fit flags are cleared for it, so PoB's slot check doesn't unequip a set's off-hand against the
@@ -3241,13 +3241,13 @@ local function measure_groups(st, nums, fields)
 end
 
 -- WU-120 (amendment 12 §4, D-449): the chances at the Arbiter, from the last calculation (the Pinnacle pass, on the stage's
--- own weapon set): PoB's own melee evade chance (`pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "CannotEvade""`[:1496-1513], calcs.monsterHitChance at `pob:Modules/CalcDefence.lua#calcs.monsterHitChance`[:41-47], on
+-- own weapon set): PoB's own melee evade chance (`pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "CannotEvade""`[:1495-1512], calcs.monsterHitChance at `pob:Modules/CalcDefence.lua#calcs.monsterHitChance`[:41-47], on
 -- the build's MeleeEvasion, its EvadeChance base, the enemy's HitChance and the evade cap) and deflect chance
 -- (calcs.deflectChance, `pob:Modules/CalcDefence.lua#calcs.deflectChance`[:49-55], on its DeflectionRating), each with `accuracy` in place of the enemy's (PoB's config
--- can't set an accuracy above 2,357: the enemy level clamps at 85, `pob:Modules/CalcSetup.lua#"enemyDB:NewMod("Accuracy""`[:1045]), no blind and no distance;
--- unlucky evasion and lucky deflection applied as PoB applies them (`pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "UnluckyEvade") then"`[:1525-1530], `pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "DeflectIsLucky") then"`[:1567-1570]). `deflectEffect` is PoB's
+-- can't set an accuracy above 2,357: the enemy level clamps at 85, `pob:Modules/CalcSetup.lua#"enemyDB:NewMod("Accuracy""`[:1037]), no blind and no distance;
+-- unlucky evasion and lucky deflection applied as PoB applies them (`pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "UnluckyEvade") then"`[:1524-1529], `pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "DeflectIsLucky") then"`[:1566-1569]). `deflectEffect` is PoB's
 -- DeflectEffect, the share of a deflected hit prevented. `companionDeflected` (PG-100) is the percent of a deflected hit
--- a companion takes before the build (TakenFromCompanionBeforeYouFromDeflected, `pob:Modules/CalcDefence.lua#"local companionMitigation ="`[:3122-3124]), which PoB's max hit already
+-- a companion takes before the build (TakenFromCompanionBeforeYouFromDeflected, `pob:Modules/CalcDefence.lua#"local companionMitigation ="`[:3130-3132]), which PoB's max hit already
 -- counts at PoB's own deflect chance.
 local function arbiter_chances(output, accuracy)
   local env = build.calcsTab.mainEnv
@@ -3278,8 +3278,8 @@ local function arbiter_chances(output, accuracy)
 end
 
 -- WU-120 (amendment 12 §4, the G9 spike: `pass`): the stage measured with every hit deflected, for the deflected ratio.
--- PoB counts deflection in the max hit only at a 100% chance (`pob:Modules/CalcDefence.lua#deflectMulti`[:2620]) and caps the chance at 95%
--- (`pob:Modules/Data.lua#data.misc.DeflectionChanceCap`[:257], data.misc.DeflectionChanceCap). The pass lifts the cap to 100 and has PoB's own deflect formula
+-- PoB counts deflection in the max hit only at a 100% chance (`pob:Modules/CalcDefence.lua#deflectMulti`[:2619]) and caps the chance at 95%
+-- (`pob:Modules/Data.lua#data.misc.DeflectionChanceCap`[:259], data.misc.DeflectionChanceCap). The pass lifts the cap to 100 and has PoB's own deflect formula
 -- (calcs.deflectChance, `pob:Modules/CalcDefence.lua#calcs.deflectChance`[:49-55]) read an enemy accuracy of 0, which a build with any deflection rating deflects at the
 -- cap; nothing else of the calculation changes. vendor/ is unmodified: the cap and the formula are put back however the
 -- pass ends, before the build is read again. The five max hits (`max_hits`) when PoB's chance came out 100, else nil
@@ -3301,7 +3301,7 @@ local function deflected_pass()
 end
 
 -- WU-111 (amendment 11 §5, §9b; D-437, D-447): the boss measure. The stage is measured again under its own config with
--- only `enemyIsBoss` set to "Pinnacle" (the community convention, `pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:2011]: its apply sets the
+-- only `enemyIsBoss` set to "Pinnacle" (the community convention, `pob:Modules/ConfigOptions.lua#"{ var = "enemyIsBoss""`[:2028]: its apply sets the
 -- Pinnacle boss's placeholders and conditions), the plan's earned conditions and every other listed option as they are.
 -- `boss.groups` are the reply's group numbers to measure (the named source's and the boss rotation's), each with
 -- `boss.fields`, on its own weapon set (`measure_groups`). Each is read as skill_outputs reads it, so the keys and fields

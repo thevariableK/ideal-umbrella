@@ -23,7 +23,7 @@
  * For the same flag it keeps `skillNameTemplates`: the templates of the mod-list reads in `Modules/` and
  * `Classes/` whose arguments build a name from `activeGrantedEffect.name`, as
  * `skillModList:Sum("BASE", cfg, "Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."MaxStages")`
- * does (`pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:900-903]). Only in these may a `*` be a skill's name (D-336). The
+ * does (`pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:920-923]). Only in these may a `*` be a skill's name (D-336). The
  * requests carry them as `sourceSkillTemplates`.
  *
  * The scan runs once per server process, lazily on the first call, and is memoized per source directory:

@@ -8,7 +8,7 @@
  * says how a plan models the modifier on a tamed beast that keeps it (amendment 8, §4):
  * - `stats`: its lines go in as custom modifiers (D-293), each an estimate the record marks. Who it reaches decides the
  *   line's form (the row's `Reach`): `the beast` gives `Companions have <line>`, which PoB gives companion skills only
- *   (`pob:Modules/ModParser.lua#"["^companions [hd][ae"`[:1267-1268]), or PoB's wording for a companion where it can't parse that (`companionLine`);
+ *   (`pob:Modules/ModParser.lua#"["^companions [hd][ae"`[:1275-1276]), or PoB's wording for a companion where it can't parse that (`companionLine`);
  *   the beast's allies, "the player and minions", give the line as written for the
  *   player and `Minions have <line>` for the minions.
  * - `condition`: what it supplies is the config option its `Config` field names.

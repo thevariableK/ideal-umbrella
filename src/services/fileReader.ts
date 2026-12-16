@@ -16,7 +16,7 @@
  *   upgrade's G-14: a 1_0 multiple-choice variant node, an attribute node on an option PoB v0.25.0 adds) leaves its node
  *   out, named in `left` with the file's choice;
  * - items, as owned: each slot's text whole, its rolls from the text, or for an item with no `{range:` tag from its
- *   `<ModRange>` numbered as PoB's load numbers them (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1256-1270]); a slot the plan's slot list
+ *   `<ModRange>` numbered as PoB's load numbers them (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1260-1274]); a slot the plan's slot list
  *   lacks, and an item on a base the pin lacks (PG-110), go to `left`, the latter with a `stand_in` question;
  * - PG-111: a text on a base the pin defines more than once, with differing implicits, that names neither its
  *   `Base Type Id:` (PoB v0.25.0 writes one for such a base) nor an `Implicits:` line is named: PoB then picks the
@@ -210,7 +210,7 @@ export interface ItemRead {
 const stripTags = (line: string): string => line.replace(/^(?:\{[^}]*\})+/, '');
 
 /**
- * A base name as PoB's `ParseRaw` matches it (`pob:Classes/Item.lua#"if not self.base and"`[:1069-1106]): a name it
+ * A base name as PoB's `ParseRaw` matches it (`pob:Classes/Item.lua#"if not self.base and"`[:1092-1129]): a name it
  * doesn't hold loses a " (…)" suffix, as an older PoB saved some same-named bases (`pob:Classes/Item.lua#"Older builds saved some same-named bases"`).
  */
 function matchBase(rarity: string, name: string, baseLine: string, data: ReaderGameData): BaseInfo | null {
@@ -265,7 +265,7 @@ const NOT_MOD_LINES = new Set(['--------', 'Sanctified', 'Mirrored', 'Corrupted'
 
 /**
  * An item's text with its `<ModRange>` rolls written into it as `{range:<r>}` tags, numbered as PoB's load numbers them
- * (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1256-1270]): the base's flask or charm buff lines first, then the enchant lines, the implicit
+ * (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1260-1274]): the base's flask or charm buff lines first, then the enchant lines, the implicit
  * lines and the explicit lines; rune lines are skipped (PG-109's misnumbering, the load side as it is). Only a line with a
  * `(min-max)` range takes a tag; an item whose text already carries a `{range:` tag keeps its text (the rolls are there).
  */

@@ -260,7 +260,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
       // PoB's own option list (Modules/ConfigOptions): each checkbox and its defaultState.
       const checks = await query<{ on: string[]; off: string[] }>('build', 'config_check_defaults');
       const goldenInput = await engineInput();
-      // A default-on checkbox the build holds on (a new config set holds every defaultState, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:1380]).
+      // A default-on checkbox the build holds on (a new config set holds every defaultState, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:1384]).
       const onKey = checks.on.find((k) => goldenInput[k] === true);
       expect(onKey).toBeDefined();
       // A default-off checkbox the golden build doesn't set, set on here.

@@ -24,7 +24,7 @@ Re-run the script to change it; its judgments are in the script.
   (D-293), each an estimate the record marks; `condition`, what it supplies is the config entry its `Config` line names,
   as enemies on Chilled Ground are; `none`, PoB can't take it, and the card says so.
 - **Reach,** who the modifier acts on: `the beast`, lines for the companion alone, written as `Companions have …` lines
-  (PoB gives them to companion skills only, `pob:Modules/ModParser.lua#"["^companions [hd][ae"`[:1267-1268], and the tamed beast's skill is one);
+  (PoB gives them to companion skills only, `pob:Modules/ModParser.lua#"["^companions [hd][ae"`[:1275-1276], and the tamed beast's skill is one);
   `its allies: the player and minions`, player lines and `Minions have` lines; enemies, for what it inflicts or leaves
   on the ground.
 - **Creates** is what the beast supplies to the build beyond its own stats; **Pays off on** is what makes the modifier
@@ -580,7 +580,7 @@ Re-run the script to change it; its judgments are in the script.
 - Reach: the beast
 - Creates: none | Pays off on: companion
 - Note: PoB likely doesn't parse its line: it leaves "…% reduced Slowing Potency of Debuffs on You" unparsed
-  (`pob:Data/ModCache.lua#"c["10% reduced Slowing Potency of Debuffs on You""`[:1751]).
+  (`pob:Data/ModCache.lua#"c["10% reduced Slowing Potency of Debuffs on You""`[:2039]).
 
 ### Crit Resistant
 - Id: crit-resistant

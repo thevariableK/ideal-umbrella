@@ -246,7 +246,7 @@ it are the entry's `listing`, and the spec is its `spec` ("Recording a price").
   `max_price: 3077`. A depth check is within the target when its 5th cheapest is at most that budget.
   `exalted_equivalent` counts a listing in any currency.
 - **`rune_behaviour: "remove"`** on every pricing call of `mcp__ideal-umbrella__find_upgrades`: its default, `copy`, puts the
-  plan's runes, and sockets up to the plan's count, on every listing (`pob:Classes/ItemsTab.lua#"if shouldChangeAugments and"`[:1962-1964]), so the scores
+  plan's runes, and sockets up to the plan's count, on every listing (`pob:Classes/ItemsTab.lua#"if shouldChangeAugments and"`[:1966-1968]), so the scores
   would read the plan's item, not the listing.
 - **Sockets** (D-484): a rare's searches ask for its base's standard rune sockets (`data/items/sockets.json`: none on
   jewellery, belts and quivers but Corona Amulet, Grasping Ring and Stalking Belt, which have 1), never the Exceptional

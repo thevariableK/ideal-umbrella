@@ -3,10 +3,10 @@
  * `# <reason>` before its line in PoB's custom modifier box, through `compile_plan`, in process and engine-required. The
  * schema rows (a missing reason, a reason with a line break) are `tests/unit/planSchema9.test.ts`.
  *
- * PoB adds a custom line only when it parses whole (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1256-1278]), so `# <reason>` reads as a
+ * PoB adds a custom line only when it parses whole (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1260-1282]), so `# <reason>` reads as a
  * comment, unless PoB's parser takes the whole of it: a jewel function's pattern is found anywhere in a line
- * (`pob:Modules/ModParser.lua#parseMod`[:6651-6659]), so a reason holding "Increases and Reductions to Life in Radius are Transformed to
- * apply to Mana at 30% of their value" (`jewelOtherFuncs`, `pob:Modules/ModParser.lua#"["Increases and Reductions to Life in Radius are Transformed to apply to Mana"`[:7098-7099]) parses whole even after `# ` (R-68).
+ * (`pob:Modules/ModParser.lua#parseMod`[:6690-6698]), so a reason holding "Increases and Reductions to Life in Radius are Transformed to
+ * apply to Mana at 30% of their value" (`jewelOtherFuncs`, `pob:Modules/ModParser.lua#"["Increases and Reductions to Life in Radius are Transformed to apply to Mana"`[:7150-7151]) parses whole even after `# ` (R-68).
  *
  * The stage is the two-stage fixture's stage 2 on `b`, with three custom lines: a damage line, a pool line whose reason
  * gives no coverage result (`custom-defence`), and one whose reason gives one. The same stage at schema 8 is the box as

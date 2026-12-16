@@ -818,7 +818,7 @@ campaign stage, `b` from `m`, `n` from `b`, by rung whatever the plan order, wit
 **The D1 gate's parts.** The D1 gate compiles `plan.json` measure-only and reads the record. "Endgame
 stages" are the plan's stages with a `variant`.
 - **floor** (D-118, D-119, D-234). Per endgame stage, at the Endgame resistance penalty (−60%, pin
-  `pob:Modules/CalcDefence.lua#"output["Missing"..elem.."Resist""`[:970]):
+  `pob:Modules/CalcDefence.lua#"output["Missing"..elem.."Resist""`[:969]):
   - `MissingFireResist`, `MissingColdResist`, `MissingLightningResist` and `MissingChaosResist` are 0.
     Chaos may stay uncapped only through the stage's `chaosResistException {reason, tag}`, which D1 uses
     only when capping chaos is infeasible; the floor then passes and the gate adds a `chaos-exception`
@@ -826,7 +826,7 @@ stages" are the plan's stages with a `variant`.
     and the record's `ChaosResist` with `%`.
   - **The reference hits** (D-254, D-256). The stage's scenario holds a waystone-scaled hit for each of
     `enemyPhysicalDamage`, `enemyFireDamage`, `enemyColdDamage`, `enemyLightningDamage` and
-    `enemyChaosDamage` (C-32; pin `pob:Modules/ConfigOptions.lua#"{ var = "enemyPhysicalDamage""`[:2314-2322]). Each is derived by the ledger
+    `enemyChaosDamage` (C-32; pin `pob:Modules/ConfigOptions.lua#"{ var = "enemyPhysicalDamage""`[:2331-2339]). Each is derived by the ledger
     entry `hit_<stage id>_<type>`: the damage at the variant's area level
     (`enemies/map-monsters.json#damage.by-level[<area level>]`) × (1 + the top of
     `mods.increased-monster-damage` / 100), and × the top of `mods.extra-damage-as-element` / 100 for an
@@ -2247,7 +2247,7 @@ and its file is shown to the user with item 1's approval.
     AC-W1's "lists every shared reference" rule until `SKILL.md` lists it; the exemption expires once
     WU-57's `references/stages/R1a-assemble.md` exists (its review made it fail closed).
   - **Its review** checked all 60 entries against their sources (three fixed; "Dazed" restored with a
-    `[crossbow]` citation, `pob:Modules/ConfigOptions.lua#"{ var = "conditionEnemyDazed""`[:1731]) and tightened AC-W27…AC-W29's assertions to the named
+    `[crossbow]` citation, `pob:Modules/ConfigOptions.lua#"{ var = "conditionEnemyDazed""`[:1742]) and tightened AC-W27…AC-W29's assertions to the named
     elements. Its fold item is D-338: R1b's checklist writes probes and the card's results that R1b's header
     and the checker don't admit yet.
   - **Against D-335:** the merged template still carries poe.ninja player evidence (§7.5); WU-57 restates

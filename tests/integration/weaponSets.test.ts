@@ -11,7 +11,7 @@
  *   of Ash at level 1, which reserves 30 Spirit (`Data/Skills/act_str.lua`) on both sets, since a plan's group follows
  *   no slot. So set 1 holds its Spirit, set 2 doesn't.
  * Every expected value comes from PoB itself (its own weapon swap: the item set's `weaponSet`, since PoB v0.25.0, and a
- * rebuild, as the items tab's swap buttons do, `pob:Classes/ItemsTab.lua#"local weaponSwapAnchor, weaponSwapRect"`[:350-367]; read through
+ * rebuild, as the items tab's swap buttons do, `pob:Classes/ItemsTab.lua#"local weaponSwapAnchor, weaponSwapRect"`[:354-371]; read through
  * TestOps' `build.weapon_set_outputs` and `tree.alloc_modes`), from the
  * game data, or from a second compile; never from the tool's own output.
  *

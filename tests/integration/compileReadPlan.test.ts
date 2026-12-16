@@ -68,7 +68,7 @@ function sceptreAt10(plan: Json): Json {
  * D-384: Thunderstep, a unique PoB's data marks no longer obtainable (`vendor/…/Data/Uniques/boots.lua`, as
  * `tests/integration/ruleBreaks.test.ts` uses it), in Boots; and in the tree socket a unique jewel no longer obtainable.
  * PoB2's unique data marks no jewel so, so the jewel's own text says it: PoB reads an item's `Source:` line
- * (`pob:Classes/Item.lua#"elseif specName == "Source""`[:969-970]), and `BuildOps.is_unobtainable_unique` reads it for a unique its data doesn't list.
+ * (`pob:Classes/Item.lua#"elseif specName == "Source""`[:992-993]), and `BuildOps.is_unobtainable_unique` reads it for a unique its data doesn't list.
  * `ownedBoots` and `ownedJewel` keep or take off each one's mark.
  */
 const THUNDERSTEP = 'Rarity: UNIQUE\nThunderstep\nSteeltoe Boots';

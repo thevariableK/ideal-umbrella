@@ -59,7 +59,7 @@ engineDescribe('AC-A1 (WU-18, D-30): get_warnings reads PoB\'s warnings without 
     expect(Array.isArray(reply.result.lines)).toBe(true);
     for (const line of reply.result.lines) expect(typeof line).toBe('string');
     // No skill-slot line: PoB v0.24.0's own count skips supports (PG-106, retired): the Grenade group is a skill the crossbow grants
-    // (`pob:Data/Skills/other.lua#skills.MeleeGrenadeLauncherPlayer.fromItem`[:7887]), which its three supports no longer count, so the golden build holds 9 groups
+    // (`pob:Data/Skills/other.lua#skills.MeleeGrenadeLauncherPlayer.fromItem`[:7952]), which its three supports no longer count, so the golden build holds 9 groups
     // against PoB's 9 slots (v0.23.1's own count was 10). Colour codes stripped.
     expect(reply.result.lines.filter((l: string) => l.startsWith('You have too many gem groups'))).toEqual([]);
     expect(reply.result.lines.join('\n')).not.toMatch(/\^(x[0-9A-Fa-f]{6}|\d)/);

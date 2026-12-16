@@ -691,7 +691,7 @@ clear measure's chains and projectiles hold on any schema.
   `node`. The compile sockets the jewel before the tree goes in, and its stats reach the record at their face value
   (PoB parses the node's "100% increased Effect of bonuses gained from Socketed Jewel" only partly; the bridge's parse
   fix, WU-139, doubles them). PoB refuses a unique, or a jewel with a subtype (a Time-Lost or Timeless jewel), in that
-  socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2664-2669]), so the compile's check reports one as a defect and nothing compiles; V1's
+  socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2668-2673]), so the compile's check reports one as a defect and nothing compiles; V1's
   `ascendancy-jewel` reports any other base than a basic jewel (Ruby, Emerald, Sapphire) PoB takes there, such as a rare
   Diamond, since the node takes only a "non-Unique Basic Jewel".
 - **V1's item checks** (D-485, any schema), each finding with `data.path` the item's text:
@@ -999,7 +999,7 @@ grants (PoB moves them into that skill's group, `pob:Modules/CalcSetup.lua#migra
 longer gives an item's granted skill the supports of the other groups in its slot: PG-74, and the slot rule and V1's
 `weapon-skill-supports` that worked around it, are retired (the v0.24.0 upgrade). With no slot, a group's curses take no
 slot weight in PoB's curse priority, when more curses are cast than the limit allows
-(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:616]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot). A group without `weaponSet`, or
+(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:749]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot). A group without `weaponSet`, or
 with `"both"`, is on both sets, as PoB makes a new group: a buff or a reservation in it counts on each. A group on set 2
 makes its stage one that uses set 2. PoB calculates a group as the main skill on its own set, and a group on both sets
 on the stage's, so `skillOutputs` holds a set-1 group's set-1 figures and a set-2 group's set-2 figures. On a stage that

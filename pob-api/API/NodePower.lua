@@ -24,7 +24,7 @@
 -- is caught and reported against its node, never as a failed call.
 --
 -- Stats are the entries of data.powerStatList that have a `stat` and aren't ignoreForNodes, minion versions included
--- (`pob:Modules/Data.lua#"data.powerStatList ="`[:132-237]), named by PoB's id or label, case ignored. The combined "Offence/Defence" has no stat:
+-- (`pob:Modules/Data.lua#"data.powerStatList ="`[:134-239]), named by PoB's id or label, case ignored. The combined "Offence/Defence" has no stat:
 -- it gives a node's own offence and defence only, with no path figure and no loss, so it is refused, as is an
 -- unknown name, each with the list. Beside them, `MainDamage` (D-437): the main group's damage figure, read from each
 -- output by the compile record's Count rule (src/plan/record.ts COUNT_RULE): TotalDPS × Count, TotalDot × Count only
@@ -126,7 +126,7 @@
 --   config.
 -- - Always on, the attribute guard: a move is legal only when its result meets PoB's own ReqStr, ReqDex and ReqInt
 --   (Str ≥ ReqStr and so on, as V1's `attributes` reads them, PoB's satisfaction flags already applied,
---   `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:1965-2043]).
+--   `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:2133-2211]).
 -- D-490 (amendment 14 §16):
 -- - `exclude` [ids]: no swap, rebuild, repair (toughness or attribute), pool move or free refill adds an excluded node or
 --   paths through one; an excluded node the loadout has allocated refuses the call, naming it.
@@ -136,7 +136,7 @@
 --   A node the loadout already holds keeps its choice.
 -- - Always on, the attribute repair: after a refill (a swap's, the rebuild's or a free's) and the toughness repair, when
 --   the result's Str, Dex or Int is under its requirement (requirements come only from items and gems,
---   `pob:Modules/CalcSetup.lua#"t_insert(env.requirementsTableItems"`[:1542], so the tree doesn't move them): (1) the move's added attribute nodes are re-pointed, each
+--   `pob:Modules/CalcSetup.lua#"t_insert(env.requirementsTableItems"`[:1541], so the tree doesn't move them): (1) the move's added attribute nodes are re-pointed, each
 --   to the attribute with the largest shortfall left (what each attribute would be without them, 5 a node), else the
 --   class's main attribute: no points, one measure; (2) on a main-tree move, while a shortfall is left (at most
 --   MAX_ATTRIBUTE_STEPS steps): the refilled tree's branch with the least first-stat loss per point (as the toughness
@@ -148,7 +148,7 @@
 --   gets no toughness repair. A shortfall left reads the attribute guard's reason with ", after repair".
 -- - A figure within TARGET_TOLERANCE (0.5) of its target meets it; the figures in a reason have at most 2 decimals.
 -- D-463: a socketed Split Personality opens the start its variant names (PoB's alternateClassStart,
--- `pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1572-1581]) only while its socket is reached without that start: start_counts counts the
+-- `pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1623-1632]) only while its socket is reached without that start: start_counts counts the
 -- trees leaving it, and unreached seeds it, under that rule, so a move that frees the class-side path to the socket
 -- loses the start; a tree PoB's own looser rule connects is checked against it.
 --
@@ -736,8 +736,8 @@ end
 -- untagged branch; removing such a branch disconnects that node. This walks the tree itself.
 
 -- D-463: the starts the socketed jewels of `alloc` (an id set over `spec`'s nodes) outside `removed` name: Split
--- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2815-2817]), the class start PoB paths through
--- (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1572-1581]). A start that is the class's own adds nothing, so it is left out. Each entry is
+-- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2860-2862]), the class start PoB paths through
+-- (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1623-1632]). A start that is the class's own adds nothing, so it is left out. Each entry is
 -- {socket, start}.
 local function jewel_starts(spec, alloc, removed)
   local out = {}
@@ -983,7 +983,7 @@ end
 M.num2 = num2
 
 -- C-55a: whether PoB can tag a node to a weapon set (PassiveSpec:AllocNode gives a keystone, a jewel socket or an
--- ascendancy node allocMode 0, `pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1072-1077]).
+-- ascendancy node allocMode 0, `pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1113-1118]).
 local function taggable(node)
   return is_main(node) and node.type ~= 'Keystone' and node.type ~= 'Socket' and not node.containJewelSocket
 end

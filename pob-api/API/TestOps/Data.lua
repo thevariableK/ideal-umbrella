@@ -10,7 +10,7 @@ local Q = {}
 M.queries = Q
 
 -- The lookups' shared rule (lookupGameData.test.ts): a gem's granted effects and the ones PoB makes active skills
--- (not a support, not hideFromSideBar; `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2332]), and whether PoB applies a support, from PoB's engine:
+-- (not a support, not hideFromSideBar; `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]), and whether PoB applies a support, from PoB's engine:
 -- `applied` builds the skill with `calcs.createActiveSkill` and a support list, as CalcSetup does, for the build's
 -- player, after PoB's addBestSupport rule (one support per gem family; `pob:Modules/CalcSetup.lua#addBestSupport`[:583-624], a local there, so
 -- restated); `raw` skips it. Gems are C.live_gems' (D-384: without the legacy ones).
@@ -42,7 +42,7 @@ GemRules.typeNames = function(set)
   return out
 end
 
--- How PoB's gem tooltip names a granted effect: its name, else its first stat set's label (`pob:Classes/SkillsTab.lua#"if grantedEffect.name"`[:981-982]);
+-- How PoB's gem tooltip names a granted effect: its name, else its first stat set's label (`pob:Classes/SkillsTab.lua#"if grantedEffect.name"`[:996-997]);
 -- n is its place among the gem's granted effects.
 GemRules.effectName = function(e, n)
   if type(e.name) == 'string' and e.name ~= '' then return e.name end

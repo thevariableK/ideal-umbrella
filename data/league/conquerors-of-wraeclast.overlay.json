@@ -21,8 +21,8 @@
             "Bonded: Cannot be Light Stunned while Channeling"
           ],
           "statOrder": [
-            639212,
-            152106
+            6839,
+            5609
           ]
         }
       ]
@@ -45,8 +45,8 @@
             "Bonded: Loads an additional bolt"
           ],
           "statOrder": [
-            538667,
-            251997
+            2923,
+            1154
           ]
         }
       ]
@@ -68,7 +68,7 @@
             "+150 to Accuracy Rating"
           ],
           "statOrder": [
-            835
+            836
           ]
         },
         {
@@ -81,7 +81,7 @@
             "20% increased Critical Hit Chance for Spells"
           ],
           "statOrder": [
-            978
+            1144
           ]
         }
       ]
@@ -105,9 +105,9 @@
             "Bonded: +3 to Maximum Rage"
           ],
           "statOrder": [
-            10654,
-            6871,
-            9611
+            11255,
+            7367,
+            10141
           ]
         }
       ]
@@ -130,8 +130,8 @@
             "Bonded: 20% increased Energy Shield Recharge Rate"
           ],
           "statOrder": [
-            20298,
-            1032
+            839,
+            1203
           ]
         }
       ]
@@ -155,9 +155,9 @@
             "Bonded: Banner Skills have 12% increased Aura Magnitudes"
           ],
           "statOrder": [
-            323096,
-            743534,
-            3066
+            4601,
+            4602,
+            3343
           ]
         }
       ]

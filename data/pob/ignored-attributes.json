@@ -1,8 +1,8 @@
 {
   "about": "Every element and attribute PoB's Save functions wrote into the re-saves of tests/fixtures/builds/ that our readers (parsePobXml, src/services/readBack.ts) never read (amendment 17 §12, D-535). Written by `node scripts/pin-compat.mjs ignored --write`; at an upgrade only its difference from the old pin's list is judgment.",
   "pin": {
-    "tag": "v0.25.0",
-    "commit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0"
+    "tag": "v0.26.0",
+    "commit": "3d6df1a6600976d50131baa5698e606f31e51db5"
   },
   "ignored": [
     "PathOfBuilding2/Build/Buffs@buffList",
@@ -46,6 +46,10 @@
     "PathOfBuilding2/Skills/SkillSet/Skill/Gem@statSetIndexCalcs",
     "PathOfBuilding2/Skills/SkillSet/Skill@includeInFullDPS",
     "PathOfBuilding2/Skills/SkillSet/Skill@mainActiveSkillCalcs",
+    "PathOfBuilding2/Skills/SkillSet/Skill@removed",
+    "PathOfBuilding2/Skills/SkillSet/Skill@removedSkillId",
+    "PathOfBuilding2/Skills/SkillSet/Skill@removedSlot",
+    "PathOfBuilding2/Skills/SkillSet/Skill@removedSource",
     "PathOfBuilding2/Skills@defaultGemLevel",
     "PathOfBuilding2/Skills@defaultGemQuality",
     "PathOfBuilding2/Skills@showLegacyGems",

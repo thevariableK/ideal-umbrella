@@ -15,7 +15,7 @@
  *   (`pob-api/API/ParseFixes.lua`, D-492, PG-103) reads it as 100% more effect, so the jewel's +1% counts twice.
  * - AC-P93 (V1 `ascendancy-jewel`, D-492): the rare Ruby is no finding; a rare Diamond (a base other than a basic jewel,
  *   which PoB takes there) is one. A unique jewel (Grand Spectrum, an Emerald, `Data/Uniques/jewel.lua`) PoB refuses in
- *   the socket outright (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2664-2669], "Lich socket can only accept basic non-unique jewels"), so the
+ *   the socket outright (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2668-2673], "Lich socket can only accept basic non-unique jewels"), so the
  *   compile can't build the stage: `compile_check` reports it as a defect naming the rule, and nothing is compiled (the
  *   closest faithful form of AC-P93's unique row, a deviation the report names).
  * - AC-P94 (D-491): Arc, a clear skill with no radius that chains, records `clearSpeed` with `noArea`, `chains` and

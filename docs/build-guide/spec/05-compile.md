@@ -71,8 +71,8 @@ this section gives their detail as built.
   It reads the file as written, never through a load: every item, one on a base the pin lacks included (PG-110);
   every gem of a granted group, which a load drops (D-398); each roll from the item's text, never PoB's misnumbered
   `<ModRange>` copy (PG-109), except that an item with no `{range:` tag reads its `<ModRange>`, numbered by PoB's load
-  rule (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1254-1270]; WL:7514, :7544). Base names match as PoB matches them (
-  `pob:Classes/Item.lua#"if not self.base and"`[:1069-1106]); node names come from the tree service.
+  rule (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1258-1274]; WL:7514, :7544). Base names match as PoB matches them (
+  `pob:Classes/Item.lua#"if not self.base and"`[:1092-1129]); node names come from the tree service.
 - **The read plan** (Appendix A.5): one stage `f`, `progress: "endgame"`, no variant, at the file's level, its
   `loadoutName` "<the loadout's title> (L<level>) {f}", its `source` `{kind, name, sha1, loadout}`; items, groups and
   tree jewels marked `owned: true` (a stand-in also `standIn: true`); `config.file`, the loadout's config set by input
@@ -354,7 +354,7 @@ the coordinator remaps them to the signed commits at HG-8. The units' order is t
   built (WL:7665–7687, :7700–7713, :7733–7745, :7755–7778): the record's extras ruled inside the grant; `measure_as`
   only `"non-budget"`, only with `measure_only` and a read stage; the file's configuration written raw; a switch
   measured on its group's own set; a read stage with a rung reads toughness at the rung's hits; `keepQuality` gives an
-  item with no quality line 0, as PoB's parser does (`pob:Classes/Item.lua#ItemClass:ParseRaw>"if not self.quality"`[:1851-1852]); `record-verdicts` leaves `from-file`
+  item with no quality line 0, as PoB's parser does (`pob:Classes/Item.lua#ItemClass:ParseRaw>"if not self.quality"`[:1880-1881]); `record-verdicts` leaves `from-file`
   findings out; callout (a) as `unproduced-state` from PoB's own judgement (§2.3); the D1 gate's band from
   `measures.ehp` on a stage naming `source`; the unobtainable unique's exemption tested on Thunderstep and on a unique
   jewel carrying its own "No longer obtainable" line. All 22 committed fixture plans compiled at base and head with

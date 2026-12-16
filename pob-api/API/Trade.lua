@@ -32,7 +32,7 @@ local M = {}
 -- ---------------------------------------------------------------------------------------------------
 -- Constants (mirroring PoB's trade dialog on the pinned tag)
 
--- PoB's currencyTable (`pob:Classes/TradeQueryGenerator.lua#currencyTable`[:760-772]); a nil id is "Exalted Orb Equivalent".
+-- PoB's currencyTable (`pob:Classes/TradeQueryGenerator.lua#currencyTable`[:785-797]); a nil id is "Exalted Orb Equivalent".
 local CURRENCIES = {
   { id = nil, label = 'Exalted Orb Equivalent' },
   { id = 'exalted', label = 'Exalted Orb' },
@@ -51,7 +51,7 @@ for _, c in ipairs(CURRENCIES) do
   if c.id then CURRENCY_IDS[c.id] = true end
 end
 
--- The trade types (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:960-966]) and the trader pane's labels (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:375-381]),
+-- The trade types (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:985-991]) and the trader pane's labels (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:375-381]),
 -- in PoB's order: the index is the generator's tradeTypeIndex.
 local STATUSES = {
   { id = 'securable', label = 'Instant buyout' },
@@ -72,7 +72,7 @@ local DEFAULT_WEIGHTS = {
 local BEHAVIOURS = { copy = true, keep = true, remove = true }
 local JEWEL_TYPES = { Base = true, Radius = true }
 -- The required stats find_upgrades takes (its `required_mods`, maxItems 3): PoB 0.23's dialog had three selectors.
--- PoB 0.24's has five, and five more for blocked stats (`pob:Classes/TradeQueryGenerator.lua#"local maxSelectors = 5"`[:1433]), each 4 of
+-- PoB 0.24's has five, and five more for blocked stats (`pob:Classes/TradeQueryGenerator.lua#"local maxSelectors = 5"`[:1458]), each 4 of
 -- the query's complexity; taking more, or blocked stats, would change the tool's arguments (HG-12), so it stays 3.
 local MAX_REQUIRED_MODS = 3
 
@@ -174,7 +174,7 @@ local function selectableStats()
   return selectableCache
 end
 
--- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1321-1338]), minus what can't be searched by:
+-- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1325-1342]), minus what can't be searched by:
 -- [{stat, weight}] or nil when there are none.
 local function savedWeights()
   local tq = build.itemsTab.tradeQuery
@@ -286,7 +286,7 @@ local function isJewelSlot(slotName)
   return slotName:find('Jewel') ~= nil
 end
 
--- Which of the dialog's options PoB shows for a slot (`pob:Classes/TradeQueryGenerator.lua#"local isJewelSlot = slot"`[:1148-1268]).
+-- Which of the dialog's options PoB shows for a slot (`pob:Classes/TradeQueryGenerator.lua#"local isJewelSlot = slot"`[:1173-1293]).
 local function slotShows(slotName)
   local jewel = isJewelSlot(slotName)
   local function has(s) return slotName:find(s, 1, true) ~= nil end
@@ -374,7 +374,7 @@ local generator
 local function getGenerator()
   local itemsTab = build.itemsTab
   if not generator then
-    -- The generator reads only queryTab.itemsTab (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:TradeQueryGenerator`[:118-127]); InitMods loads the
+    -- The generator reads only queryTab.itemsTab (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:TradeQueryGenerator`[:130-139]); InitMods loads the
     -- shipped Data/QueryMods.lua once.
     generator = construct('TradeQueryGenerator', { itemsTab = itemsTab })
   end
@@ -542,11 +542,11 @@ function M.generate_query(params)
   end
   local includeCorrupted = optionalBoolean(params.includeCorrupted, 'includeCorrupted')
   if includeCorrupted == nil then
-    -- PoB's dialog: on, unless the slot's current item is already corrupted (`pob:Classes/TradeQueryGenerator.lua#"controls.includeCorrupted.state = "`[:1157]).
+    -- PoB's dialog: on, unless the slot's current item is already corrupted (`pob:Classes/TradeQueryGenerator.lua#"controls.includeCorrupted.state = "`[:1182]).
     includeCorrupted = not (existingItem and existingItem.corrupted)
   end
   local includeMirrored = optionalBoolean(params.includeMirrored, 'includeMirrored')
-  if includeMirrored == nil then includeMirrored = true end -- PoB's dialog default (`pob:Classes/TradeQueryGenerator.lua#"controls.includeMirrored.state = "`[:1165])
+  if includeMirrored == nil then includeMirrored = true end -- PoB's dialog default (`pob:Classes/TradeQueryGenerator.lua#"controls.includeMirrored.state = "`[:1190])
   local runeBehaviour = checkBehaviour(params.runeBehaviour, 'runeBehaviour')
   local status = optional(params.status) or 'securable'
   if not STATUS_INDEX[status] then
@@ -565,14 +565,14 @@ function M.generate_query(params)
 
   local gen = getGenerator()
 
-  -- The dialog's sticky "last*" values override the options in StartQuery (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:StartQuery`[:774-879]).
+  -- The dialog's sticky "last*" values override the options in StartQuery (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:StartQuery`[:799-904]).
   gen.lastMaxPrice, gen.lastMaxPriceTypeIndex, gen.lastMaxLevel = nil, nil, nil
   gen.tradeTypeIndex = STATUS_INDEX[status]
   local options = {
     statWeights = weights,
     includeCorrupted = includeCorrupted,
     includeMirrored = includeMirrored,
-    -- Only "Keep" weights runes, and only where the dialog shows the rune behaviour (`pob:Classes/TradeQueryGenerator.lua#"options.includeRunes = "`[:1313]).
+    -- Only "Keep" weights runes, and only where the dialog shows the rune behaviour (`pob:Classes/TradeQueryGenerator.lua#"options.includeRunes = "`[:1338]).
     includeRunes = shows.runeBehaviour and runeBehaviour == 'keep',
     maxPrice = maxPrice,
     maxPriceType = currency,
@@ -580,11 +580,11 @@ function M.generate_query(params)
     sockets = sockets,
     jewelType = jewelType,
     requiredMods = requiredMods,
-    -- options.account is never set: FinishQuery writes it into the price filter, so without a max price it crashes (`pob:Classes/TradeQueryGenerator.lua#"if options.account then"`[:1090]).
+    -- options.account is never set: FinishQuery writes it into the price filter, so without a max price it crashes (`pob:Classes/TradeQueryGenerator.lua#"if options.account then"`[:1115]).
   }
 
   -- Since PoB 0.24 FinishQuery hands the callback the query table itself, the `query` part of a search, not its JSON
-  -- (`pob:Classes/TradeQueryGenerator.lua#"self.requesterCallback(self.requesterContext, queryTable, errMsg)"`[:1133]).
+  -- (`pob:Classes/TradeQueryGenerator.lua#"self.requesterCallback(self.requesterContext, queryTable, errMsg)"`[:1158]).
   local result
   gen.requesterContext = {}
   gen.requesterCallback = function(_, queryTable, errMsg) result = { queryTable = queryTable, err = errMsg } end
@@ -604,7 +604,7 @@ function M.generate_query(params)
   end
 
   -- Drive the coroutine directly: OnFrame swallows its errors outside devMode and would then build a
-  -- query from partial weights (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:OnFrame`[:745-758]). Headless GetTime() is constant, so it never yields.
+  -- query from partial weights (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:OnFrame`[:770-783]). Headless GetTime() is constant, so it never yields.
   while coroutine.status(co) ~= 'dead' do
     local ok, err = coroutine.resume(co, gen)
     if not ok then
@@ -813,7 +813,7 @@ function M.query_options(params)
     return reply
   end
 
-  -- The "+ Add Required Stat" choices (getModList, `pob:Classes/TradeQueryGenerator.lua#getModList`[:1384-1405]): the slot
+  -- The "+ Add Required Stat" choices (getModList, `pob:Classes/TradeQueryGenerator.lua#getModList`[:1409-1430]): the slot
   -- category's Explicit, Implicit and Corrupted entries. A jewel slot lists the "Base" jewel type's,
   -- the dialog's default.
   local queryStr, category = tradeHelpers().getTradeCategory(slotName, item)

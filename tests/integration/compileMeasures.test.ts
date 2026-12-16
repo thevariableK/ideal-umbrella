@@ -394,7 +394,7 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
  *   deflected hit survived; `nA`: the same with +6000 armour, where PoB applies armour to the full hit before deflection;
  * - `nCI`: Chaos Inoculation with +2000 energy shield: immune to chaos; `bP`: the plain stage, with neither evasion nor
  *   deflection at the Arbiter's accuracy; `nW`: `nE` with Forgotten Warden's companion line at its top roll, 15%
- *   (`pob:Data/Uniques/body.lua#"(10-15)% of Damage from"`[:765]), whose hits survived PoB's max hit makes read high (PG-100).
+ *   (`pob:Data/Uniques/body.lua#"(10-15)% of Damage from"`[:770]), whose hits survived PoB's max hit makes read high (PG-100).
  *
  * The data copies (`tests/fixtures/enemies/`) are the Arbiter's data with the slam, or the smaller slam, unevadable, and
  * with a chaos hit; they are compiled through `compilePlan` itself with that data.
