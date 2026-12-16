@@ -110,7 +110,7 @@
     {
       "id": "custom-mod-lines",
       "kind": "mirror",
-      "copies": "PoB's custom modifiers (D-293; since PoB 0.24 a config set's blocks, customModsList = {title, enabled, text}, U-3): BuildModList applies each enabled block's lines, each stripped of colour codes and of white space at either end and kept only when modLib.parseMod parses all of it; a new set holds one enabled empty block titled Default; the load reads a block enabled when its attribute is absent or \"true\" and moves a legacy customMods input into a Default block; the save writes each block as <CustomModifierBlock title enabled>text",
+      "copies": "PoB's custom modifiers (D-293; since PoB 0.24 a config set's blocks, customModsList = {title, enabled, text}, U-3): BuildModList applies each enabled block's lines, each stripped of colour codes and of white space at either end and kept only when modLib.parseMod parses all of it; a new set holds one enabled empty block titled Default; the load reads a block enabled when its attribute is absent or \"true\" and moves a legacy customMods input into a Default block (and, since PoB 0.26, a legacy reservedDarkness input to reservedNightguard, keeping a reservedNightguard already held: the readers' migrateConfigInputs); the save writes each block as <CustomModifierBlock title enabled>text",
       "ours": [
         {
           "file": "pob-api/API/Compile.lua",
@@ -135,6 +135,10 @@
         {
           "file": "src/plan/savedConfig.ts",
           "anchor": "if (option === CUSTOM_MODS_INPUT) {"
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function migrateConfigInputs<V>("
         }
       ],
       "fingerprints": [
@@ -165,7 +169,7 @@
           "file": "Classes/ConfigTab.lua",
           "from": "-- Migration check for legacy builds",
           "to": "self:SetActiveConfigSet(tonumber(xml.attrib.activeConfigSet) or 1)",
-          "sha1": "b8fbfce58277749ddad4db8e1dbe153379fdf99f"
+          "sha1": "c07740b7eb3ab89010321cfc6dddb97264b55736"
         },
         {
           "file": "Classes/ConfigTab.lua",

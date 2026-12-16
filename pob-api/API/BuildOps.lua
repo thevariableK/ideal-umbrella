@@ -9,7 +9,8 @@
 local M = {}
 
 -- Version-portable constructor for PoB classes (C-6, E3).
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 -- Constants
 local MIN_PLAYER_LEVEL = 1
@@ -1275,6 +1276,8 @@ function M.set_config(params)
       for _, o in ipairs(opts.list) do
         if o.var:lower() == k:lower() then hint = string.format(" (did you mean '%s'?)", o.var) break end
       end
+      local renamed = Util.renamed_config_option(k)
+      if renamed then hint = ' (' .. renamed .. ')' end
       return nil, string.format("unknown config option '%s'%s; get_config lists PoB2's option keys", k, hint)
     end
     local ok, value = config_value(option, params[k], checkDefaults)

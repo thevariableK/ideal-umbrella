@@ -263,7 +263,8 @@ local BuildOps = require('API.BuildOps')
 local Lookup = require('API.Lookup')
 local Patches = require('API.Patches')
 local Sets = require('API.Sets')
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 local M = {}
 
@@ -1204,7 +1205,8 @@ local function check_stage(tree, roll, st, defect)
   for _, entry in ipairs(list(st.config)) do
     local option = opts.byVar[entry.option]
     if not option then
-      defect(('unknown config option "%s"'):format(tostring(entry.option)))
+      local renamed = Util.renamed_config_option(entry.option)
+      defect(('unknown config option "%s"%s'):format(tostring(entry.option), renamed and (' (' .. renamed .. ')') or ''))
     else
       local ok, why = BuildOps.config_value(option, entry.value)
       if not ok then defect(why) end

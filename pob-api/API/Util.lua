@@ -67,6 +67,20 @@ function M.renamed_stat_message(old, newId)
   return old .. ' is ' .. newId .. ' since PoB v0.25.0'
 end
 
+-- The config options PoB v0.26.0 renamed with Darkness's rename to Nightguard (the v0.26.0 upgrade's U-8). PoB's load
+-- moves a saved build's old input to the new one (`pob:Classes/ConfigTab.lua#"configSet.input.reservedNightguard = configSet.input.reservedNightguard or"`),
+-- and the server's file readers do the same (src/services/readBack.ts RENAMED_CONFIG_INPUTS); an old name given to
+-- set_config or in a plan is refused with its new one, as a renamed sort stat is.
+M.RENAMED_CONFIG_OPTIONS = { reservedDarkness = 'reservedNightguard' }
+
+-- renamed_config_option(name): the refusal's text for an old config option name, `reservedDarkness is
+-- reservedNightguard since PoB v0.26.0`, or nil when `name` isn't one.
+function M.renamed_config_option(name)
+  local newName = type(name) == 'string' and M.RENAMED_CONFIG_OPTIONS[name] or nil
+  if not newName then return nil end
+  return name .. ' is ' .. newName .. ' since PoB v0.26.0'
+end
+
 -- The skill types PoB v0.26.0 renamed for 1.0, each kept beside its old name with the old name's value
 -- (`pob:Data/Global.lua#"-- Renamed in 1.0, sharing the value of the old name"`): Hit (Damage), ShieldSkill
 -- (RequiresShield), Strike (MeleeSingleTarget), TriggersOtherSkill (Triggers) and TriggeredByTrap (Trapped). PoB's own

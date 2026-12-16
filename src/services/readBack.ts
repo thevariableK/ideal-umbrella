@@ -170,6 +170,23 @@ export interface PobConfigSet extends PobSet {
 /** The custom-modifiers input (PoB's `customMods` before 0.24, one modifier per line), compared line by line. */
 export const CUSTOM_MODS_INPUT = 'customMods';
 
+/**
+ * U-8 (the v0.26.0 upgrade, T-07): the config inputs PoB's load renames, old name → new. PoB v0.26.0 renamed Darkness to
+ * Nightguard; its load moves a legacy `reservedDarkness` input to `reservedNightguard`, keeping a `reservedNightguard`
+ * the set already holds, and drops the old one (`pob:Classes/ConfigTab.lua#"configSet.input.reservedNightguard = configSet.input.reservedNightguard or"`).
+ */
+export const RENAMED_CONFIG_INPUTS: Readonly<Record<string, string>> = { reservedDarkness: 'reservedNightguard' };
+
+/** U-8: a config set's inputs with each legacy name PoB's load renames moved to its new name, as that load moves it. */
+export function migrateConfigInputs<V>(inputs: Map<string, V>): Map<string, V> {
+  for (const [old, renamed] of Object.entries(RENAMED_CONFIG_INPUTS)) {
+    if (!inputs.has(old)) continue;
+    if (!inputs.has(renamed)) inputs.set(renamed, inputs.get(old) as V);
+    inputs.delete(old);
+  }
+  return inputs;
+}
+
 /** U-3: one custom modifier block of a config set, as PoB 0.24's load reads a `<CustomModifierBlock title enabled>text</CustomModifierBlock>`. */
 export interface CustomModBlock {
   title: string;
@@ -403,8 +420,9 @@ export function parsePobXml(xml: string): PobFile {
   };
   // U-3: the set's custom modifier blocks, and their text (customModsText) as its `customMods`, in place of a legacy input.
   const configSetOf = (n: Node, id: string, title: string): PobConfigSet => {
-    const inputs = inputsOf(n);
-    const typed = typedOf(n);
+    // U-8: a legacy reservedDarkness read as reservedNightguard, as PoB v0.26.0's load moves it.
+    const inputs = migrateConfigInputs(inputsOf(n));
+    const typed = migrateConfigInputs(typedOf(n));
     const customModBlocks = customModBlocksOf(n.CustomModifierBlock);
     const legacy = inputs.get(CUSTOM_MODS_INPUT);
     const text = customModsText(customModBlocks, legacy);

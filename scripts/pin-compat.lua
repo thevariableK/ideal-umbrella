@@ -85,7 +85,8 @@ local READS = {
       sha1 = 'cc4fb5c606c07df07a0d6cf066ef28f83f24ec23' },
     -- The config: its inputs, the modifiers built from them (since PoB 0.24 the custom lines too, from the set's
     -- blocks, each mod's source `Custom:<block title>`), the calculation's read of them, and the load's move of a
-    -- legacy customMods input into a block, which takes it out of the inputs (U-3).
+    -- legacy customMods input into a block, which takes it out of the inputs (U-3), and (PoB v0.26.0) of a legacy
+    -- reservedDarkness input to reservedNightguard, so a file saved before v0.26.0 dumps the new name (U-8).
     { file = 'Classes/ConfigTab.lua',
       func = 'function ConfigTabClass:BuildModList()',
       sha1 = '2037fbbabd157626e0942c7e4add065a10975585' },
@@ -95,7 +96,7 @@ local READS = {
     { file = 'Classes/ConfigTab.lua',
       from = '-- Migration check for legacy builds',
       to = 'self:SetActiveConfigSet(tonumber(xml.attrib.activeConfigSet) or 1)',
-      sha1 = 'b8fbfce58277749ddad4db8e1dbe153379fdf99f' },
+      sha1 = 'c07740b7eb3ab89010321cfc6dddb97264b55736' },
     -- The specs and the slots: each spec's title, tree version and allocated nodes. PoB v0.25.0's Load applies a
     -- 1_0 file's variant choices before the import and the attribute choices after it (each by its option's name,
     -- `<other>` children too), then rebuilds the paths; a file's title, tree version and allocation read the same.

@@ -17,7 +17,7 @@
  * `customMods` input included), and a `customMods` the save left out is put back as one block.
  */
 
-import { CUSTOM_MODS_INPUT, customModsText } from '../services/readBack.js';
+import { CUSTOM_MODS_INPUT, customModsText, migrateConfigInputs } from '../services/readBack.js';
 
 export type ConfigValue = boolean | number | string;
 
@@ -77,6 +77,8 @@ function savedSets(xml: string): SavedSet[] {
       const a = attributes(bm[1]);
       return { title: a.title || 'Default', enabled: a.enabled === undefined || a.enabled === 'true', text: decode(bm[2] ?? '').replace(/^\s+|\s+$/g, '') };
     });
+    // U-8 (the v0.26.0 upgrade): a legacy reservedDarkness read as reservedNightguard, as PoB v0.26.0's load moves it.
+    migrateConfigInputs(inputs);
     const legacy = inputs.get(CUSTOM_MODS_INPUT);
     const custom = customModsText(blocks, typeof legacy === 'string' ? legacy : undefined);
     if (custom === undefined) inputs.delete(CUSTOM_MODS_INPUT);
