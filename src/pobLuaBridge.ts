@@ -95,6 +95,19 @@ const COOKIE_VARS = ["POESESSID", "POE_SESSION_ID"];
 const BANNER_TIMEOUT_MS = 15_000;
 const STDERR_RING_LINES = 50;
 const STDERR_SHOWN_LINES = 20;
+/**
+ * The component tags the bridge's own Lua writes to stderr as `io.stderr:write('[<Tag>] …')` (pob-api/): its warnings, such
+ * as a patch or parse fix not applied, which the server echoes always (the v0.26.0 upgrade's D-1, the coordinator's
+ * review). An explicit list, not a pattern: PoB's own prints are never echoed outside POB_DEBUG, whatever their shape.
+ * tests/unit/pobLuaBridge.test.ts fails when pob-api/ writes a tag this list lacks.
+ */
+export const BRIDGE_STDERR_TAGS: readonly string[] = ["Handlers", "Overlay", "ParseFixes", "Patches", "Server"];
+
+/** Whether an engine stderr line is one of the bridge's own, `[<Tag>] …` with a tag of BRIDGE_STDERR_TAGS. */
+export function isBridgeStderrLine(line: string): boolean {
+  return BRIDGE_STDERR_TAGS.some((tag) => line.startsWith(`[${tag}] `));
+}
+
 const QUIT_GRACE_MS = 2000;
 /**
  * D-47 request timeouts. The long actions: `trade_generate_query` (60 s), `node_power` (120 s, amended by D-417:
@@ -525,16 +538,18 @@ export class PoBLuaApiClient {
   }
 
   /**
-   * One engine stderr line: kept in the ring of the last STDERR_RING_LINES, which the start and exit errors quote, and
-   * echoed to the server's stderr only under POB_DEBUG=true (the v0.26.0 upgrade's D-1). A PoB release that prints on
-   * every calculation (v0.26.0's `minionTypes:` line, PG-123) then costs a ring slot per line, not a console call.
+   * One engine stderr line: kept in the ring of the last STDERR_RING_LINES, which the start and exit errors quote. The
+   * bridge's own tagged lines (BRIDGE_STDERR_TAGS: a patch or parse fix not applied, the overlay's skips) are echoed to
+   * the server's stderr always; every other line, PoB's own, only under POB_DEBUG=true (the v0.26.0 upgrade's D-1). A PoB
+   * release that prints on every calculation (v0.26.0's `minionTypes:` line, PG-123) then costs a ring slot per line,
+   * not a console call.
    */
   private pushStderr(conn: Conn, rawLine: string): void {
     const line = rawLine.replace(/\r$/, "");
     if (line.trim() === "") return;
     conn.stderrRing.push(line);
     if (conn.stderrRing.length > STDERR_RING_LINES) conn.stderrRing.shift();
-    if (this.env.POB_DEBUG === "true") console.error("[PoB API stderr]", line);
+    if (this.env.POB_DEBUG === "true" || isBridgeStderrLine(line)) console.error("[PoB API stderr]", line);
   }
 
   private onLine(conn: Conn, line: string): void {
