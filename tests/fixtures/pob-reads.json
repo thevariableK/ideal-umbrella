@@ -18,7 +18,7 @@
       "_G": 15
     },
     "pob-api/API/Lookup.lua": {
-      "globals": 32,
+      "globals": 26,
       "_G": 7
     },
     "pob-api/API/NodePower.lua": {
@@ -123,7 +123,7 @@
       "module": "pob-api/API/Compile.lua",
       "count": "globals",
       "from": 137,
-      "to": 142,
+      "to": 141,
       "why": "U-11 (T-10): a plan group's weaponSet written as PoB 0.24's set1/set2 (place_groups, IsSocketGroupWeaponSetLocked), and skill_outputs puts back the groups PoB's reconcile moved during its measures"
     },
     {
@@ -201,7 +201,7 @@
       "module": "pob-api/API/TestOps/Data.lua",
       "count": "globals",
       "from": 0,
-      "to": 117,
+      "to": 116,
       "why": "D-534: TestOps data op, a new test-only module: the tests' reads of game data (gems, skills, mods, bases, uniques), moved from __test_eval snippets"
     },
     {

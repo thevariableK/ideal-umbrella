@@ -163,7 +163,7 @@ function record(set1: Fields, set2?: Fields): Pick<StageRecord, 'outputs' | 'ski
 }
 
 describe('WU-111 (D-437): the named source\'s figures, cull, trigger and types', () => {
-  const coc = meta({ types: ['Buff', 'Meta', 'Persistent', 'Triggers'] });
+  const coc = meta({ types: ['Buff', 'Meta', 'Persistent', 'TriggersOtherSkill'] });
   const spark = meta({ types: ['Projectile', 'Spell', 'Triggered'], triggered: true, triggeredBy: 'Cast on Critical' });
   const stage = (over: Partial<Stage['skills']> = {}, variant: Stage['variant'] | null = 'non-budget'): Pick<Stage, 'skills' | 'variant'> => {
     const gems = [{ name: 'X', level: 1, quality: 0, enabled: true }];

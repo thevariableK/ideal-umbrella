@@ -1017,8 +1017,11 @@ export interface BossGroupMeasure {
   poison: number;
 }
 
-/** PoB's skill types that mark a meta gem that triggers its socketed skills (D-437). */
-export const META_TRIGGER_TYPES: readonly string[] = ['Meta', 'Triggers'];
+/**
+ * PoB's skill types that mark a meta gem that triggers its socketed skills (D-437). PoB v0.26.0 renamed Triggers to
+ * TriggersOtherSkill for 1.0, keeping both names on one value; the bridge names it by its 1.0 name (the upgrade's U-2).
+ */
+export const META_TRIGGER_TYPES: readonly string[] = ['Meta', 'TriggersOtherSkill'];
 
 /**
  * The boss measure `compile_stage` gives with `boss` in its params (D-437, D-447). WU-120 (D-449): with the Pinnacle

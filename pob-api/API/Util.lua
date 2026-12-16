@@ -10,6 +10,9 @@
 --
 -- RENAMED_STATS, renamed_stat(name, ignoreCase), renamed_stat_message(old, new): the sort stats PoB renamed, for the
 -- callers that take a stat id (Trade.lua's weights and report stats, NodePower.lua's stats).
+--
+-- SKILL_TYPES_RENAMED, skill_type_names(skillType): PoB's SkillType numbers as names, one name per number on every run
+-- (the v0.26.0 upgrade's U-2), for every reader of a skill's types (Compile.lua, Lookup.lua, TestOps, the data export).
 
 local M = {}
 
@@ -62,6 +65,35 @@ end
 -- The refusal's text: `LifeLeechRate is LifeLeechRateTotal since PoB v0.25.0`.
 function M.renamed_stat_message(old, newId)
   return old .. ' is ' .. newId .. ' since PoB v0.25.0'
+end
+
+-- The skill types PoB v0.26.0 renamed for 1.0, each kept beside its old name with the old name's value
+-- (`pob:Data/Global.lua#"-- Renamed in 1.0, sharing the value of the old name"`): Hit (Damage), ShieldSkill
+-- (RequiresShield), Strike (MeleeSingleTarget), TriggersOtherSkill (Triggers) and TriggeredByTrap (Trapped). PoB's own
+-- data writes the new names. tests/integration/skillTypeNames.test.ts fails when a value of the pin's SkillType has
+-- several names and not exactly one of them here.
+M.SKILL_TYPES_RENAMED = { Hit = true, ShieldSkill = true, Strike = true, TriggersOtherSkill = true, TriggeredByTrap = true }
+
+-- Whether name `a` is kept over name `b` for one SkillType value: a 1.0 name over its old one, else the first in byte
+-- order, so the choice never depends on `pairs`' order (LuaJIT seeds its string hash per process).
+local function skill_type_name_before(a, b)
+  local ra, rb = M.SKILL_TYPES_RENAMED[a] == true, M.SKILL_TYPES_RENAMED[b] == true
+  if ra ~= rb then return ra end
+  return a < b
+end
+
+-- skill_type_names(skillType): PoB's SkillType table (Data/Global.lua's global) inverted, each value to one name, the same
+-- on every run: where two names share a value, its 1.0 name (M.SKILL_TYPES_RENAMED). PoB's own inversion, the global
+-- SkillTypeName (`pob:Data/Global.lua#"SkillTypeName[v] = k"`), takes either by hash order, so the bridge reads this one.
+function M.skill_type_names(skillType)
+  local out = {}
+  for name, value in pairs(type(skillType) == 'table' and skillType or {}) do
+    if type(name) == 'string' then
+      local held = out[value]
+      if held == nil or skill_type_name_before(name, held) then out[value] = name end
+    end
+  end
+  return out
 end
 
 return M

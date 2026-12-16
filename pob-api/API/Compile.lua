@@ -2252,12 +2252,12 @@ local function main_dot_can_stack()
   return statSet ~= nil and type(statSet.skillFlags) == 'table' and statSet.skillFlags.DotCanStack == true
 end
 
--- PoB's skill type names by id (the global SkillType, Data/Global.lua), for a skill's live `skillTypes`.
+-- PoB's skill type names by id (the global SkillType, Data/Global.lua), for a skill's live `skillTypes`: one name per
+-- id, a 1.0 name over the old one it shares its id with (API/Util.lua's skill_type_names, the v0.26.0 upgrade's U-2).
 local skillTypeNames = nil
 local function skill_type_names()
   if skillTypeNames == nil then
-    skillTypeNames = {}
-    for name, id in pairs(type(SkillType) == 'table' and SkillType or {}) do skillTypeNames[id] = tostring(name) end
+    skillTypeNames = require('API.Util').skill_type_names(SkillType)
   end
   return skillTypeNames
 end

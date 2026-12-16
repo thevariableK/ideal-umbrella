@@ -4,6 +4,7 @@
   "sources": [
     "scripts/pob-export.json",
     "scripts/pob-export.lua",
-    "scripts/pob-export.mjs"
+    "scripts/pob-export.mjs",
+    "pob-api/API/Util.lua"
   ]
 }

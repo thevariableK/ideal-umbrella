@@ -1316,7 +1316,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const snipe = gemBlockOf(await okTool({ mode: 'gem', query: 'Snipe', max_results: 1 }), 'Snipe');
       expect(lineWith(snipe, 'Skill types: ')).toBe(
-        'Area, Attack, Barrageable, Bow, Channel, Cold, MirageArcherCanUse, PerfectTiming, Projectile, ProjectilesFromUser, RangedAttack, SkillConsumesFreeze',
+        // v0.26.0 adds Hit (1.0's name for the value Damage shares) to Snipe's types; U-2 names a shared value by its 1.0 name.
+        'Area, Attack, Barrageable, Bow, Channel, Cold, Hit, MirageArcherCanUse, PerfectTiming, Projectile, ProjectilesFromUser, RangedAttack, SkillConsumesFreeze',
       );
       expect(lineWith(snipe, 'Usable by: ')).toBe('Animus Splinters; Mirage Archer; Mirage Deadeye');
       const fireball = lineWith(gemBlockOf(await okTool({ mode: 'gem', query: 'Fireball' }), 'Fireball'), 'Usable by: ')!.split('; ');
@@ -1462,7 +1463,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         'support_unlock_facts',
         { gem: 'Whirling Assault', support: "Ailith's Chimes", enabler: 'Culmination II', skillType: 'ComboStacking' },
       ).then((r) => ({ types: r.types, req: r.req, adds: r.adds, c2: r.enablerAlone, ac: r.supportAlone, pair: r.pair }));
-      expect(facts).toEqual({ types: ['Area', 'Attack', 'Melee', 'MeleeSingleTarget'], req: ['ComboStacking'], adds: true, c2: true, ac: false, pair: true });
+      // v0.26.0: Hit is new on Whirling Assault, and MeleeSingleTarget is named by its 1.0 name, Strike (U-2).
+      expect(facts).toEqual({ types: ['Area', 'Attack', 'Hit', 'Melee', 'Strike'], req: ['ComboStacking'], adds: true, c2: true, ac: false, pair: true });
 
       // Family: on Gas Grenade, PoB's engine applies both Nova Projectiles I and II when both reach it, but
       // PoB keeps one support per family, so the pair never forms.

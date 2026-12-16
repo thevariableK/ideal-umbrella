@@ -572,6 +572,8 @@ beforeAll(() => {
     'scripts/pob-export.mjs',
     'scripts/pob-export.json',
     'scripts/pob-export.lua',
+    // The v0.26.0 upgrade's U-2: the exporter names skill types through the bridge's helper, one of its key's sources.
+    'pob-api/API/Util.lua',
     'scripts/pob-export-profile.mjs',
     // D-537 (WU-178): the compatibility check and the re-saves, the anchors, and the gate's baseline reader.
     'scripts/pin-compat.mjs',

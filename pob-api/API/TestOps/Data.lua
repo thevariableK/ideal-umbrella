@@ -5,6 +5,13 @@
 
 local C = require('API.TestOps.Common')
 
+-- PoB's SkillType numbers as names, as the tools read them (API/Util.lua's skill_type_names, the v0.26.0 upgrade's U-2).
+local typeNames = nil
+local function typeName(t)
+  if typeNames == nil then typeNames = require('API.Util').skill_type_names(SkillType) end
+  return typeNames[t]
+end
+
 local M = {}
 local Q = {}
 M.queries = Q
@@ -37,7 +44,7 @@ end
 
 GemRules.typeNames = function(set)
   local out = {}
-  for t, on in pairs(set or {}) do if on then table.insert(out, SkillTypeName[t] or tostring(t)) end end
+  for t, on in pairs(set or {}) do if on then table.insert(out, typeName(t) or tostring(t)) end end
   table.sort(out)
   return out
 end
@@ -144,8 +151,8 @@ Q.first_typed_support = function(args)
     end
   end
   local req, exc = {}, {}
-  for _, t in ipairs(best.g.grantedEffect.requireSkillTypes) do table.insert(req, SkillTypeName[t]) end
-  for _, t in ipairs(best.g.grantedEffect.excludeSkillTypes) do table.insert(exc, SkillTypeName[t]) end
+  for _, t in ipairs(best.g.grantedEffect.requireSkillTypes) do table.insert(req, typeName(t)) end
+  for _, t in ipairs(best.g.grantedEffect.excludeSkillTypes) do table.insert(exc, typeName(t)) end
   local levels = {}
   for l = 1, best.g.naturalMaxLevel do
     local lv = best.g.grantedEffect.levels[l]
@@ -598,6 +605,37 @@ Q.support_unlocks = function(args)
   return out
 end
 
+-- skill_type_names {} -> {shared, renamed}: each SkillType value PoB gives more than one name, by value, as {value,
+-- names (sorted), chosen} where chosen is the bridge's name for it (API/Util.lua's skill_type_names); and the names
+-- Util.SKILL_TYPES_RENAMED lists, sorted, each with whether PoB's SkillType holds it (the v0.26.0 upgrade's U-2).
+Q.skill_type_names = function()
+  local Util = require('API.Util')
+  local byValue = {}
+  for name, value in pairs(SkillType) do
+    if type(name) == 'string' then
+      byValue[value] = byValue[value] or {}
+      table.insert(byValue[value], name)
+    end
+  end
+  local values = {}
+  for value, names in pairs(byValue) do
+    if #names > 1 then values[#values + 1] = value end
+  end
+  table.sort(values)
+  local shared = {}
+  for _, value in ipairs(values) do
+    local names = byValue[value]
+    table.sort(names)
+    shared[#shared + 1] = { value = value, names = names, chosen = typeName(value) }
+  end
+  local renamed = {}
+  for name in pairs(Util.SKILL_TYPES_RENAMED) do renamed[#renamed + 1] = name end
+  table.sort(renamed)
+  local listed = {}
+  for i, name in ipairs(renamed) do listed[i] = { name = name, inPoB = SkillType[name] ~= nil } end
+  return { shared = shared, renamed = listed }
+end
+
 -- support_unlock_facts {gem, support, enabler, skillType} -> {types, req, adds, enablerAlone, supportAlone, pair}: the
 -- gem's skill type names, the support's requireSkillTypes names, whether the enabler adds that skill type, whether PoB
 -- applies each alone to the gem, and whether it applies both socketed as (enabler, support) to its granted effect.
@@ -605,7 +643,7 @@ Q.support_unlock_facts = function(args)
   local gem = GemRules.gemNamed(args.gem)
   local sup, en = GemRules.gemNamed(args.support).grantedEffect, GemRules.gemNamed(args.enabler).grantedEffect
   local req = {}
-  for _, t in ipairs(sup.requireSkillTypes) do table.insert(req, SkillTypeName[t]) end
+  for _, t in ipairs(sup.requireSkillTypes) do table.insert(req, typeName(t)) end
   local adds = false
   for _, t in ipairs(en.addSkillTypes) do if t == SkillType[args.skillType] then adds = true end end
   local on = GemRules.applied(gem.grantedEffect, gem, { en, sup })

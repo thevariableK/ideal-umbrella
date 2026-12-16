@@ -46,8 +46,11 @@ function mjs<T = unknown>(code: string): T {
 /** A minimal package root: pob-pin.json and the exporter's key inputs, copied from the repository. */
 function fakeRoot(commit = 'a'.repeat(40)): string {
   const root = fs.mkdtempSync(path.join(TMP, 'root-'));
-  fs.mkdirSync(path.join(root, 'scripts'));
-  for (const f of ['pob-export.json', 'pob-export.lua', 'pob-export.mjs']) fs.copyFileSync(path.join(REPO, 'scripts', f), path.join(root, 'scripts', f));
+  const sources = (JSON.parse(fs.readFileSync(path.join(REPO, 'scripts', 'pob-export.json'), 'utf8')) as { sources: string[] }).sources;
+  for (const f of sources) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.copyFileSync(path.join(REPO, f), path.join(root, f));
+  }
   fs.writeFileSync(path.join(root, 'pob-pin.json'), JSON.stringify({ repo: 'x', tag: 'v0.0.1', commit, version: '0.0.1', headlessWrapperSha1: 'b'.repeat(40) }));
   return root;
 }

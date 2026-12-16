@@ -58,6 +58,14 @@ local BuildOps = require('API.BuildOps')
 -- D-523: the league overlay's entries, which every lookup that shows one marks "not in PoB's release" (`notInRelease`).
 local Overlay = require('API.Overlay')
 
+-- PoB's SkillType numbers as names, one name per number (API/Util.lua, the v0.26.0 upgrade's U-2): PoB's own SkillTypeName
+-- names a number two 1.0 names share by hash order. Built at the first read, after PoB has loaded its data.
+local typeNames = nil
+local function typeName(t)
+  if typeNames == nil then typeNames = require('API.Util').skill_type_names(SkillType) end
+  return typeNames[t]
+end
+
 local DEFAULT_MAX_RESULTS = 20
 
 -- D-384: what the lookups leave out, as PoB's own selectors do: a gem PoB marks legacy (hidden unless "Show
@@ -197,7 +205,7 @@ end
 local function skillTypeNames(list)
   local out = {}
   for _, t in ipairs(list or {}) do
-    table.insert(out, SkillTypeName and SkillTypeName[t] or tostring(t))
+    table.insert(out, typeName(t) or tostring(t))
   end
   return out
 end
@@ -381,7 +389,7 @@ end
 local function skillTypeSet(grantedEffect)
   local out = {}
   for t, on in pairs(grantedEffect.skillTypes or {}) do
-    if on then table.insert(out, SkillTypeName and SkillTypeName[t] or tostring(t)) end
+    if on then table.insert(out, typeName(t) or tostring(t)) end
   end
   table.sort(out)
   return out
@@ -1641,8 +1649,8 @@ local function conditionValues(key, v)
   local list = type(v) == 'table' and v or { v }
   local out = {}
   for _, item in ipairs(list) do
-    if key == 'ifSkillType' and type(item) == 'number' and SkillTypeName and SkillTypeName[item] then
-      table.insert(out, SkillTypeName[item])
+    if key == 'ifSkillType' and type(item) == 'number' and typeName(item) then
+      table.insert(out, typeName(item))
     else
       table.insert(out, tostring(item))
     end

@@ -249,10 +249,14 @@ local function count_keys(t)
   return n
 end
 
--- SkillType numbers as names.
+-- SkillType numbers as names, one name per number on every run: the bridge's own inversion (pob-api/API/Util.lua's
+-- skill_type_names, the v0.26.0 upgrade's U-2), which names a number two names share by its 1.0 name. Read from the
+-- repository, as the utf8 fallback is; scripts/pob-export.json lists the file among the export's sources.
 local skillTypeName = {}
 if type(_G.SkillType) == 'table' then
-  for name, num in pairs(SkillType) do skillTypeName[num] = name end
+  local okUtil, Util = pcall(dofile, REPO .. '/pob-api/API/Util.lua')
+  if not okUtil then fail('pob-api/API/Util.lua: ' .. tostring(Util)) end
+  skillTypeName = Util.skill_type_names(SkillType)
 end
 local function skill_type_names(set)
   if type(set) ~= 'table' then return nil end
