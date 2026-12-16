@@ -5,7 +5,8 @@
 --
 -- Every patch is a wrap set on PoB's class table, `common.classes.<Class>` (`pob:Modules/Common.lua#newClass`[:83-87]), so it reaches
 -- every instance and caller; its `revert` restores PoB's method. A class not yet loaded is loaded once with
--- LoadModule. A wrap refuses when the method it wraps is missing, so a renamed method fails loudly.
+-- LoadModule. A wrap refuses when the method it wraps is missing, so a renamed method fails loudly. Two kinds of target
+-- aren't classes: PoB's build mode (PG-119) and a global function of PoB's host (PG-123), each wrapped the same way.
 --
 -- bootstrap.lua applies the list at step 5d, after the parse fixes (5c), before the server starts: each entry's
 -- `apply` in its own pcall. A failure writes `[Patches] <pg> not applied: <error>` to stderr, the engine starts
@@ -28,6 +29,8 @@
 --   M.PATCHES         the list
 --   M.wrap(c, m, f)   wraps PoB's method `m` of class `c` with f(pobMethod); returns the function that restores it
 --   M.wrap_build_mode(m, f)   the same for a method of PoB's build mode (Modules/Build.lua's buildMode, not a class)
+--   M.wrap_global(n, f)       the same for a global function of PoB's host (_SimpleGraphic.def.lua's ConPrintf)
+--   M.DROPPED_FORMATS         PG-123's ConPrintf formats that are dropped, by format string
 --   M.apply_all()     bootstrap's step 5d; returns { applied = {pg…}, failed = {{pg, error}…} }
 --   M.apply(pg), M.revert(pg), M.applied()   one entry on or off, and which are on (for tests)
 --   M.switched_group_count(groups)           PG-118's count of the groups marked switched
@@ -84,6 +87,12 @@ end
 -- M.wrap_build_mode(m, f): wraps PoB's build-mode method `m` with f(pobMethod), as M.wrap a class's.
 function M.wrap_build_mode(method, make)
   return wrap_on(build_mode(), 'buildMode', method, make)
+end
+
+-- M.wrap_global(name, f): wraps PoB's global function `name` (one its host defines, such as ConPrintf) with
+-- f(pobFunction), as M.wrap a class's method. PoB's modules call such a global by name, so the wrap reaches every caller.
+function M.wrap_global(name, make)
+  return wrap_on(_G, 'global', name, make)
 end
 
 -- PG-109's helpers: whether an <Item> node's text carries a `{range:` tag, and a copy of the node without its
@@ -495,7 +504,45 @@ local PG119 = {
   end,
 }
 
-M.PATCHES = { PG109, PG114, PG117, PG118, PG119 }
+-- PG-123 (the v0.26.0 upgrade's D-1; D-509): PoB v0.26.0 left a debug print in calcs.perform's loop over the active
+-- skills (`pob:Modules/CalcPerform.lua#"ConPrintf("minionTypes: %d, undeadMinionTypes %d""`), so every calculation
+-- prints one line per active skill: about 870 lines for one get_stats of the golden build, 23 000 for one node_power.
+-- ConPrintf is the headless host's global, `print` of the formatted line (`pob:_SimpleGraphic.def.lua#ConPrintf`), and
+-- bootstrap routes `print` to stderr. The wrap drops a call whose format string is that print's before anything is
+-- formatted, so the line costs one table lookup: no string.format, no write to the pipe, no line for the server to split
+-- or hold in its stderr ring (where it would push out the lines an engine error quotes). Every other ConPrintf call is
+-- PoB's. Done here rather than in the server, which since D-1 only keeps engine stderr unless POB_DEBUG is set, because
+-- the print runs on every calculation and the cheapest line is one never written.
+M.DROPPED_FORMATS = { ['minionTypes: %d, undeadMinionTypes %d'] = true }
+local restorePG123
+local PG123 = {
+  pg = 'PG-123',
+  fingerprints = {
+    { file = 'Modules/CalcPerform.lua',
+      line = 'ConPrintf("minionTypes: %d, undeadMinionTypes %d", minionTypeCount, undeadMinionTypeCount)',
+      sha1 = '59f86df096fc33a16ee2b1871b0d8a7773cd038b' },
+    { file = '_SimpleGraphic.def.lua',
+      func = 'function ConPrintf(fmt, ...)',
+      sha1 = 'e02bd037dd6cb08fd773ba5387625f8c3b2ed908' },
+  },
+  test = { file = 'tests/integration/pg123.test.ts',
+    case = "with the patch reverted, PoB's own calculation of the golden build prints its minionTypes: line (if this fails, PoB no longer prints it: remove PG-123's entry from pob-api/API/Patches.lua)" },
+  apply = function()
+    local dropped = M.DROPPED_FORMATS
+    restorePG123 = M.wrap_global('ConPrintf', function(pob)
+      return function(fmt, ...)
+        if dropped[fmt] then return end
+        return pob(fmt, ...)
+      end
+    end)
+  end,
+  revert = function()
+    if restorePG123 then restorePG123() end
+    restorePG123 = nil
+  end,
+}
+
+M.PATCHES = { PG109, PG114, PG117, PG118, PG119, PG123 }
 
 local applied = {}
 

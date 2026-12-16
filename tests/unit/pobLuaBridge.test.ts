@@ -381,6 +381,37 @@ describe('start() (C-4)', () => {
     await expect(starting).rejects.toThrow(/engine exited during startup \(code 2, signal null\): lua: cannot open bootstrap\.lua/);
   });
 
+  it("the v0.26.0 upgrade's D-1: 20 000 stderr lines on a running engine make no console.error call, and its exit error quotes the last 20", async () => {
+    const { client, proc } = await startedClient();
+    errorSpy.mockClear();
+    proc.hold('get_stats');
+    const pending = client.request('get_stats');
+    // As PoB v0.26.0 prints on every skill calculation (PG-123), in chunks that split lines.
+    const flood = Array.from({ length: 20_000 }, (_, i) => `minionTypes: 0, undeadMinionTypes ${i}`).join('\n');
+    for (let at = 0; at < flood.length; at += 4096) proc.stderr.emit('data', flood.slice(at, at + 4096));
+    proc.stderr.emit('data', '\n');
+    expect(errorSpy).not.toHaveBeenCalled();
+    proc.crash(1);
+    const err = (await pending.catch((e) => e)) as EngineExitedError;
+    expect(err).toBeInstanceOf(EngineExitedError);
+    const tail = Array.from({ length: 20 }, (_, i) => `minionTypes: 0, undeadMinionTypes ${19_980 + i}`).join('\n');
+    expect(err.message).toBe(`engine exited (code 1, signal null): ${tail}`);
+    expect(err.lastStderr.length).toBeLessThanOrEqual(50);
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it("the v0.26.0 upgrade's D-1: under POB_DEBUG=true each stderr line is echoed as [PoB API stderr]", async () => {
+    const { proc } = await startedClient({ POB_DEBUG: 'true' });
+    errorSpy.mockClear();
+    proc.sendStderr('first line');
+    proc.sendStderr('second line\r');
+    proc.sendStderr('   ');
+    expect(errorSpy.mock.calls.filter((c) => c[0] === '[PoB API stderr]')).toEqual([
+      ['[PoB API stderr]', 'first line'],
+      ['[PoB API stderr]', 'second line'],
+    ]);
+  });
+
   it('AC-E14: a banner with apiVersion 1.0.0 rejects start() with "bridge protocol mismatch"', async () => {
     newClient();
     mockSpawn.queue({ banner: defaultBanner({ apiVersion: '1.0.0' }) });

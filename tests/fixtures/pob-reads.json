@@ -162,6 +162,13 @@
       "why": "G-13 (PG-119): the loadout patch wraps PoB's build mode, which is no class: found as mainObject.main.modes.BUILD, else the build global (rawget(_G, ...))"
     },
     {
+      "module": "pob-api/API/Patches.lua",
+      "count": "_G",
+      "from": 2,
+      "to": 3,
+      "why": "v0.26.0 D-1 (PG-123): M.wrap_global wraps a global function of PoB's host, ConPrintf, on _G, to drop PoB's minionTypes: debug print"
+    },
+    {
       "module": "pob-api/API/TestOps/Build.lua",
       "count": "globals",
       "from": 0,

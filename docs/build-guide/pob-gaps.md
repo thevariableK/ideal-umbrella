@@ -1018,6 +1018,30 @@ Found by the upgrade's triage (G-13) and its units, on the pin v0.25.0.
     as a custom modifier while a Power Charge is held.
   - **Upstream:** not checked (no network in the unit that found it).
 
+## Found in the v0.26.0 upgrade (2026-12-15)
+
+Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
+
+- **PG-123, PoB prints a debug line on every skill calculation.** bug, confirmed in code and by probe; new in v0.26.0.
+  - **Where:** v0.26.0 left a debug print in `calcs.perform`'s loop over the active skills, beside its new count of
+    persistent undead minion types
+    (`pob:Modules/CalcPerform.lua#"ConPrintf("minionTypes: %d, undeadMinionTypes %d""`), so every calculation prints
+    `minionTypes: <n>, undeadMinionTypes <n>` once per active skill. `ConPrintf` is the headless host's `print` of the
+    formatted line (`pob:_SimpleGraphic.def.lua#ConPrintf`), which the bridge routes to stderr. It changes no figure.
+  - **Effect:** on the golden build (`tests/fixtures/builds/grenadator.xml`) one load printed 1258 stderr lines
+    (v0.25.0: 136), one `get_stats` 867 (0), one `get_node_power` 23 443 (0) and one trade query generation 22 798 (1).
+    The server echoed each line to its own stderr, so one `get_node_power` wrote about 23 000 lines to the MCP log, and
+    under the gate's parallel load Jest's buffering of those console calls starved the event loop: 237 engine tests
+    timed out (the triage's T-01).
+  - **Seen in:** every build with a skill; the v0.26.0 upgrade's gate, by probe on both pins.
+  - **Workaround:** corrected in the bridge (D-509, the upgrade's D-1). `pob-api/API/Patches.lua`'s PG-123 entry wraps
+    the global `ConPrintf` and drops a call whose format string is that print's (`Patches.DROPPED_FORMATS`), before PoB
+    formats it; every other `ConPrintf` call is PoB's. PoB's own start prints the line three times before the patches
+    apply. Beside it, the server no longer echoes engine stderr unless `POB_DEBUG=true`; it keeps the last 50 lines,
+    which its start and exit errors quote (`src/pobLuaBridge.ts`). Its retirement test, `tests/integration/pg123.test.ts`,
+    fails once a release no longer prints the line.
+  - **Upstream:** not checked (no network in the unit that found it).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

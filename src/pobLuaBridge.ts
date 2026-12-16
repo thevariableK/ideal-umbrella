@@ -64,8 +64,9 @@ export type Pin = PobPin;
 
 export interface PoBLuaApiOptions {
   /**
-   * The server's env (deps.env, C-7): POB_CMD, POB_ARGS, POB_TIMEOUT_MS, POB_ALLOW_UNPINNED, POB_DEBUG,
-   * and the child's base environment (minus the cookie variables, D-28).
+   * The server's env (deps.env, C-7): POB_CMD, POB_ARGS, POB_TIMEOUT_MS, POB_ALLOW_UNPINNED, POB_DEBUG (`true` echoes
+   * the engine's stdout and stderr to the server's stderr), and the child's base environment (minus the cookie
+   * variables, D-28).
    */
   env: Readonly<Record<string, string | undefined>>;
   /** The process factory (deps.spawn, C-7). */
@@ -523,12 +524,17 @@ export class PoBLuaApiClient {
     for (const line of lines) this.pushStderr(conn, line);
   }
 
+  /**
+   * One engine stderr line: kept in the ring of the last STDERR_RING_LINES, which the start and exit errors quote, and
+   * echoed to the server's stderr only under POB_DEBUG=true (the v0.26.0 upgrade's D-1). A PoB release that prints on
+   * every calculation (v0.26.0's `minionTypes:` line, PG-123) then costs a ring slot per line, not a console call.
+   */
   private pushStderr(conn: Conn, rawLine: string): void {
     const line = rawLine.replace(/\r$/, "");
     if (line.trim() === "") return;
     conn.stderrRing.push(line);
     if (conn.stderrRing.length > STDERR_RING_LINES) conn.stderrRing.shift();
-    console.error("[PoB API stderr]", line);
+    if (this.env.POB_DEBUG === "true") console.error("[PoB API stderr]", line);
   }
 
   private onLine(conn: Conn, line: string): void {

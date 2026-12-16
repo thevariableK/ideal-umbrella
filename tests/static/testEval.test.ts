@@ -25,6 +25,7 @@ const EXCEPTIONS: Record<string, string> = {
   'tests/integration/pg117.test.ts': "D-509's retirement test of PG-117: it turns the patch off and runs the pin's own, unpatched code",
   'tests/integration/pg118.test.ts': "D-509's retirement test of PG-118: it turns the patch off and runs the pin's own, unpatched code",
   'tests/integration/pg119.test.ts': "D-509's retirement test of PG-119: it turns the patch off and runs the pin's own, unpatched code",
+  'tests/integration/pg123.test.ts': "D-509's retirement test of PG-123: it turns the patch off and runs the pin's own, unpatched code",
   'tests/integration/patches.test.ts':
     "D-509's patch frame, which the retirement tests rely on: it reads and toggles the patch modules themselves, also on a copy of the bridge with a broken entry",
   'tests/integration/protocol.lua.test.ts':

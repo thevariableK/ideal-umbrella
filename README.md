@@ -122,7 +122,7 @@ wins over `.env`, so a refreshed cookie there would be ignored.
 | `POB_FORK_PATH` | `<repo>/vendor/PathOfBuilding-PoE2/src` | Another PoB2 `src/` checkout. It must still match the pin. |
 | `POB_ALLOW_UNPINNED` | unset | `true` turns the pin check's refusal into a warning. For PoB2 development only. |
 | `POB_CMD`, `POB_ARGS` | `luajit`, the bridge's `bootstrap.lua` | The engine command and its argument. |
-| `POB_DEBUG` | unset | `true` logs the engine's stdout to stderr. |
+| `POB_DEBUG` | unset | `true` logs the engine's stdout and stderr to the server's stderr. Unset, the engine's stderr is kept only as the last lines an engine error quotes. |
 | `POE_TRADE_BASE`, `POE_TRADE_REALM` | `https://www.pathofexile.com/api/trade2`, `poe2` | The trade API base URL and realm. |
 
 ### League

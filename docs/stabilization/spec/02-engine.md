@@ -184,8 +184,9 @@ class PoBLuaApiClient {
 - `cwd` is `pobSrc` (C-6).
 - The env is `opts.env` **minus `POESESSID` and `POE_SESSION_ID`** (D-28), plus `LUA_PATH`/`LUA_CPATH` as
   today.
-- stderr is always drained into a ring buffer of the last 50 lines and logged as `[PoB API stderr] …`
-  (`POB_DEBUG=true` also echoes stdout).
+- stderr is always drained into a ring buffer of the last 50 lines, which the start and exit errors quote; it is
+  logged as `[PoB API stderr] …` only under `POB_DEBUG=true`, which also echoes stdout (the v0.26.0 upgrade's D-1:
+  PoB v0.26.0 prints a line on every skill calculation).
 
 **Start.** `checkPin()` (C-6) runs first; a refusal throws `EnginePinError(reason, hint)`. Then:
 - wait ≤ 15 s for the banner;
