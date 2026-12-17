@@ -48,6 +48,57 @@ const UPGRADE_RENAMES: Record<string, Array<[string, string]>> = {
   'r2-s-2': [['Pure Brutality', 'Brutality III']],
 };
 
+/**
+ * The text a pin upgrade rewrote in the plans since the copy, each `{now, before, count, why}`: the plan holds `now` `count`
+ * times, and with each put back to `before` (before the renames) and the renames put back, the plan is byte-equal to the
+ * run folder's again. The v0.26.0 upgrade's U-16: Bleed III, Poison III and Admixture, in the plans' groups, are gems
+ * the game made unobtainable at 1.0, so the groups holding them are owned (a schema-11 field), and Pure Brutality lost
+ * the chance the plans' config entry averaged. Removing the entry moves no figure: PoB reads the mode only when that
+ * chance is above 0 (`pob:Modules/CalcOffence.lua#"if ChanceToIgnoreEnemyPhysicalDamageReduction > 0 and"`), and AVERAGE is its default.
+ */
+const UPGRADE_EDITS: Record<string, Array<{ now: string; before: string; count: number; why: string }>> = {
+  'r2-s-1': [
+    {
+      now: "\"schemaVersion\": 11,",
+      before: "\"schemaVersion\": 8,",
+      count: 1,
+      why: "schema 8 -> 11, the version from which a group may be owned (D-517)",
+    },
+    {
+      now: "          {\n            \"option\": \"multiplierRage\",",
+      before: "          {\n            \"option\": \"ChanceToIgnoreEnemyPhysicalDamageReductionMode\",\n            \"value\": \"AVERAGE\",\n            \"producer\": { \"kind\": \"gem\", \"name\": \"Pure Brutality\" },\n            \"uptime\": \"Pure Brutality's 20% chance per hit to ignore physical damage reduction, averaged over hits as PoB does by default\"\n          },\n          {\n            \"option\": \"multiplierRage\",",
+      count: 3,
+      why: "the ChanceToIgnoreEnemyPhysicalDamageReductionMode entry dropped: since 1.0 Pure Brutality (v0.25.0's Brutality III) has no chance to ignore physical damage reduction, and PoB v0.26.0 shows the option only when a mod grants that chance",
+    },
+    {
+      now: "\"label\": \"Shield Wall\",\n            \"enabled\": true,\n            \"owned\": true,",
+      before: "\"label\": \"Shield Wall\",\n            \"enabled\": true,",
+      count: 3,
+      why: "the groups holding a gem the game made unobtainable at 1.0 marked owned, so compile_check takes them (D-519, PG-129)",
+    },
+  ],
+  'r2-s-2': [
+    {
+      now: "\"schemaVersion\": 11,",
+      before: "\"schemaVersion\": 8,",
+      count: 1,
+      why: "schema 8 -> 11, the version from which a group may be owned (D-517)",
+    },
+    {
+      now: "          { \"option\": \"multiplierRage\",",
+      before: "          { \"option\": \"ChanceToIgnoreEnemyPhysicalDamageReductionMode\", \"value\": \"AVERAGE\", \"producer\": {\"kind\":\"gem\",\"name\":\"Pure Brutality\"}, \"uptime\": \"Pure Brutality's 20% chance per hit to ignore physical damage reduction on the walls, averaged over hits as PoB does by default\" },\n          { \"option\": \"multiplierRage\",",
+      count: 3,
+      why: "the ChanceToIgnoreEnemyPhysicalDamageReductionMode entry dropped: since 1.0 Pure Brutality (v0.25.0's Brutality III) has no chance to ignore physical damage reduction, and PoB v0.26.0 shows the option only when a mod grants that chance",
+    },
+    {
+      now: "\"enabled\": true, \"owned\": true, \"role\"",
+      before: "\"enabled\": true, \"role\"",
+      count: 9,
+      why: "the groups holding a gem the game made unobtainable at 1.0 marked owned, so compile_check takes them (D-519, PG-129)",
+    },
+  ],
+};
+
 type Json = Record<string, any>;
 
 const readPlan = (): Json => JSON.parse(fs.readFileSync(PLAN, 'utf8')) as Json;
@@ -72,12 +123,16 @@ function applyMove(stage: Json, s: PowerSwap): void {
 }
 
 describe('AC-K77: the Titan Rake fixtures and the get_node_power sample', () => {
-  it("tests/fixtures/plans/titan-rake/ holds the two plans, each byte-equal to the run folder's (its sha1) once the pin upgrades' renames are put back", () => {
+  it("tests/fixtures/plans/titan-rake/ holds the two plans, each byte-equal to the run folder's (its sha1) once the pin upgrades' edits and renames are put back", () => {
     expect(fs.readdirSync(TITAN_RAKE).sort()).toEqual(['r2-s-1', 'r2-s-2']);
     for (const [id, sha1] of Object.entries(RUN_FOLDER_SHA1)) {
       const file = path.join(TITAN_RAKE, id, 'plan.json');
       expect(fs.readdirSync(path.dirname(file))).toEqual(['plan.json']);
       let text = fs.readFileSync(file, 'utf8');
+      for (const { now, before, count } of UPGRADE_EDITS[id] ?? []) {
+        expect({ id, now, count: text.split(now).length - 1 }).toEqual({ id, now, count });
+        text = text.split(now).join(before);
+      }
       for (const [now, before] of UPGRADE_RENAMES[id] ?? []) {
         expect({ id, now, renamed: text.includes(now) }).toEqual({ id, now, renamed: true });
         text = text.split(now).join(before);

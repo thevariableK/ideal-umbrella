@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 8,
+  "schemaVersion": 11,
   "roll": { "className": "Warrior", "ascendancy": "Titan", "skill": "Rake" },
   "versions": {
     "pobTag": "v0.23.1",
@@ -119,6 +119,7 @@
           {
             "label": "Shield Wall",
             "enabled": true,
+            "owned": true,
             "role": "single_target",
             "gems": [
               { "name": "Shield Wall", "level": 16, "quality": 20, "enabled": true },
@@ -179,12 +180,6 @@
             "value": true,
             "producer": { "kind": "gem", "name": "Rake" },
             "uptime": "map packs walk and run at you while Rake's bleed ticks on them, so most of a bleed counts as moving (an estimate); a pack that stops loses the extra 100% unless Herald of Blood's 59% aggravation lands; on a standing boss the same 100% comes from aggravation, Saitha's Spear's Rapid Assault stabs"
-          },
-          {
-            "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
-            "value": "AVERAGE",
-            "producer": { "kind": "gem", "name": "Pure Brutality" },
-            "uptime": "Pure Brutality's 20% chance per hit to ignore physical damage reduction, averaged over hits as PoB does by default"
           },
           {
             "option": "multiplierRage",
@@ -372,6 +367,7 @@
           {
             "label": "Shield Wall",
             "enabled": true,
+            "owned": true,
             "role": "single_target",
             "gems": [
               { "name": "Shield Wall", "level": 20, "quality": 20, "enabled": true },
@@ -432,12 +428,6 @@
             "value": true,
             "producer": { "kind": "gem", "name": "Rake" },
             "uptime": "map packs walk and run at you while Rake's bleed ticks on them, so most of a bleed counts as moving (an estimate); a pack that stops loses the extra 100% unless Herald of Blood's 59% aggravation lands; on a standing boss the same 100% comes from aggravation, Saitha's Spear's Rapid Assault stabs"
-          },
-          {
-            "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
-            "value": "AVERAGE",
-            "producer": { "kind": "gem", "name": "Pure Brutality" },
-            "uptime": "Pure Brutality's 20% chance per hit to ignore physical damage reduction, averaged over hits as PoB does by default"
           },
           {
             "option": "multiplierRage",
@@ -607,6 +597,7 @@
           {
             "label": "Shield Wall",
             "enabled": true,
+            "owned": true,
             "role": "single_target",
             "gems": [
               { "name": "Shield Wall", "level": 20, "quality": 20, "enabled": true },
@@ -675,12 +666,6 @@
             "value": true,
             "producer": { "kind": "gem", "name": "Rake" },
             "uptime": "map packs walk and run at you while Rake's bleed ticks on them, so most of a bleed counts as moving (an estimate); a pack that stops loses the extra 100% unless Herald of Blood's 59% aggravation lands; on a standing boss the same 100% comes from aggravation, Saitha's Spear's Rapid Assault stabs"
-          },
-          {
-            "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
-            "value": "AVERAGE",
-            "producer": { "kind": "gem", "name": "Pure Brutality" },
-            "uptime": "Pure Brutality's 20% chance per hit to ignore physical damage reduction, averaged over hits as PoB does by default"
           },
           {
             "option": "multiplierRage",

@@ -70,6 +70,27 @@ const UPGRADE_RENAMES: Record<string, Array<[string, string]>> = {
   'r1-s-4': [['Plumed Cap', 'Armoured Cap']],
 };
 
+/**
+ * The text a pin upgrade rewrote in the plans since the copy, each `{now, before, count, why}`: the plan holds `now` `count`
+ * times, and with each put back to `before` (before the renames) and the renames put back, the plan is byte-equal to the
+ * run folder's again. The v0.26.0 upgrade's U-16: 1.0 reworked Inhibitor into Charge Inhibitor ("It now Supports any Skill
+ * you use or Trigger yourself, causing them to deal more Damage if you have a Charge, but prevents them from consuming
+ * Charges.", Content Update 1.0.0, https://pathofexile2.com/community/post/683), so r1-s-2's `m-inhibitor` hinge no
+ * longer says it stops infusions; its source keeps the stat map's line as the run recorded it (v0.26.0 has it at
+ * `pob:Data/SkillStatMap.lua#"["cannot_consume_power_frenzy_endurance_charges"] = {"`). Price of Power's parsed line still
+ * reads no Condition:CannotConsumeCharges (`pob:Modules/ModParser.lua#"["spells consume a power charge if able to deal (%d+)%% more damage"]"`).
+ */
+const UPGRADE_EDITS: Record<string, Array<{ now: string; before: string; count: number; why: string }>> = {
+  'r1-s-2': [
+    {
+      now: "\"text\": \"Charge Inhibitor goes on Lightning Warp, Ball Lightning and Snap and never on Arc: since 1.0 it stops a skill consuming charges (no longer infusions) and gives it 15% more damage while you hold a charge, so on Arc it would switch off Price of Power's 40% more, and on the other three it saves the Power Charge for Arc. PoB sets its guard but Price of Power's line doesn't read it, so those three skills' figures keep a 40% more they can't take in game.\"",
+      before: "\"text\": \"Charge Inhibitor goes on Lightning Warp, Ball Lightning and Snap and never on Arc: it stops a skill consuming charges and infusions, so on Arc it would switch off the infusion's 200% more, and on the other three it saves the Power Charge for Arc. PoB sets its guard but no calculation reads it, so those three skills' figures keep a 40% more they can't take in game.\"",
+      count: 1,
+      why: "the m-inhibitor hinge re-read on 1.0's Charge Inhibitor: it no longer stops infusions; it adds 15% more damage while a charge is held",
+    },
+  ],
+};
+
 /** r1-s-4's `n`: Mind Over Matter, which the build leaves out for mana (§16's example), and the core needs. */
 const MIND_OVER_MATTER = 45918;
 const CORE_NEEDS = [42245, 50485];
@@ -126,12 +147,16 @@ const lineOf = (text: string, head: RegExp): string => {
 const longFigures = (reason: string): string[] => (reason.match(/\d+\.\d+/g) ?? []).filter((x) => x.split('.')[1].length > 2);
 
 describe('AC-K82: the open-spell fixtures and the get_node_power samples (HG-33)', () => {
-  it("tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the run folder's (its sha1) once the pin upgrades' renames are put back", () => {
+  it("tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the run folder's (its sha1) once the pin upgrades' edits and renames are put back", () => {
     expect(fs.readdirSync(OPEN_SPELL).sort()).toEqual(['r1-s-2', 'r1-s-4']);
     for (const [id, sha1] of Object.entries(RUN_FOLDER_SHA1)) {
       const file = path.join(OPEN_SPELL, id, 'plan.json');
       expect(fs.readdirSync(path.dirname(file))).toEqual(['plan.json']);
       let text = fs.readFileSync(file, 'utf8');
+      for (const { now, before, count } of UPGRADE_EDITS[id] ?? []) {
+        expect({ id, now, count: text.split(now).length - 1 }).toEqual({ id, now, count });
+        text = text.split(now).join(before);
+      }
       for (const [now, before] of UPGRADE_RENAMES[id] ?? []) {
         expect({ id, now, renamed: text.includes(now) }).toEqual({ id, now, renamed: true });
         text = text.split(now).join(before);
