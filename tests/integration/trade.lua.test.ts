@@ -38,8 +38,20 @@ const STAT_IDS: Set<string> = (() => {
   };
   return new Set(data.result.flatMap((group) => group.entries.map((e) => e.id)));
 })();
-/** Ids PoB's shipped QueryMods.lua has that trade2 no longer does (spike S-1). */
-const KNOWN_STALE_STAT_IDS = new Set(['rune.stat_3170380905']);
+/**
+ * Implicit trade ids PoB v0.26.0's shipped Data/QueryMods.lua gives two 1.0 body armour bases, each in the /data/stats
+ * catalogue re-recorded for this pin (the v0.26.0 upgrade's D-6). PoB maps a base's implicit line to its trade id, under
+ * the base type's category (`Chest`), when it builds that file (BuildModData's implicit block,
+ * `pob:Classes/TradeQueryGenerator.lua#"-- implicit mods"`); the bridge reads the shipped file. The lines:
+ * Lamellar Mail's "(15-20)% increased Cooldown Recovery Rate" (`pob:Data/Bases/body.lua#"BodyArmours/FourBodyStrDex9"]"`)
+ * and Umbral Garb's "Gain Accuracy Rating equal to your Intelligence" (`pob:Data/Bases/body.lua#"BodyArmours/FourBodyDexInt12"]"`,
+ * Devout Garb with a chaos resistance implicit in v0.25.0). v0.25.0's bases had neither line, and the catalogue
+ * recorded before 1.0 had neither id, so on the new pin with the old catalogue both were dropped as unknown.
+ */
+const BODY_IMPLICITS = [
+  { tradeId: 'implicit.stat_1004011302', text: '#% increased Cooldown Recovery Rate', kind: 'implicit' },
+  { tradeId: 'implicit.stat_1870821854', text: 'Gain Accuracy Rating equal to your Intelligence', kind: 'implicit' },
+];
 
 const ENGINE_TIMEOUT = 240_000;
 
@@ -168,8 +180,11 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       expect(inCanonicalOrder(a.rankedWeights)).toBe(true);
 
       const ids = [...weightGroup.filters.map((f) => f.id), ...a.rankedWeights.map((w) => w.tradeId)];
-      const unknown = [...new Set(ids)].filter((id) => !STAT_IDS.has(id) && !KNOWN_STALE_STAT_IDS.has(id));
+      const unknown = [...new Set(ids)].filter((id) => !STAT_IDS.has(id));
       expect(unknown).toEqual([]);
+      // v0.26.0: the two 1.0 body armour implicits move the golden build's figures, so PoB weighs them (the re-recorded
+      // catalogue knows both, so no id is dropped).
+      expect(a.rankedWeights.map((w) => w.tradeId)).toEqual(expect.arrayContaining(BODY_IMPLICITS.map((c) => c.tradeId)));
 
       // Two fresh engine processes: deep-equal (arrays in order, object keys unordered).
       expect(b.query).toEqual(a.query);
@@ -298,7 +313,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
   );
 
   it(
-    'AC-T26: trade_query_options for Body Armour lists sort stats, 11 currencies, 5 statuses, the shown options and sorted required-mod choices; Amulet shows the anoint behaviour',
+    'AC-T26: trade_query_options for Body Armour lists sort stats, 11 currencies, 5 statuses, the shown options and sorted required-mod choices, 1.0\'s body armour implicits among them; the flask slots list choices; Amulet shows the anoint behaviour',
     async () => {
       const options = await engine.tradeQueryOptions('Body Armour');
       expect(options.supported).toBe(true);
@@ -319,6 +334,18 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       const ids = choices.map((c) => c.tradeId);
       expect(ids).toEqual([...ids].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)));
       expect(ids.filter((id) => !STAT_IDS.has(id))).toEqual([]);
+      // v0.26.0: 1.0's body armour implicits are choices, by their implicit trade ids (BODY_IMPLICITS' reading).
+      expect(choices).toEqual(expect.arrayContaining(BODY_IMPLICITS));
+
+      // v0.26.0's TradeHelpers names the flask categories as QueryMods.lua keys them (`LifeFlask`, `ManaFlask`,
+      // `pob:Classes/TradeHelpers.lua#"return "flask.life", "LifeFlask""`); v0.25.0's "Life Flask" matched no key, so a
+      // flask slot listed no choice.
+      for (const slot of ['Flask 1', 'Flask 2']) {
+        const flask = await engine.tradeQueryOptions(slot);
+        expect(flask.supported).toBe(true);
+        expect(flask.requiredModChoices.length).toBeGreaterThan(0);
+        expect(flask.requiredModChoices.filter((c) => !STAT_IDS.has(c.tradeId))).toEqual([]);
+      }
 
       const amulet = await engine.tradeQueryOptions('Amulet');
       expect(amulet.shows.anointBehaviour).toBe(true);
