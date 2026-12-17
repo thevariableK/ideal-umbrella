@@ -255,8 +255,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 ### Crossbows
 
 - **Kit:** (bolts) Woolie's Witchhunter (4.7K favourites): one crossbow in both sets, a clear ammo on set 1
-  (Galvanic Shards, Herald of Thunder), a boss ammo on set 2 (Stormblast Bolts), Emergency Reload between clips
-  [mob-witchhunter] §2, §3; [glacial-bolt] §1.
+  (Galvanic Shards, now Shockburst Shards; Herald of Thunder), a boss ammo on set 2 (Stormblast Bolts), Emergency
+  Reload between clips [mob-witchhunter] §2, §3; [glacial-bolt] §1.
 - **Kit:** (grenades) DEADRABB1T's Gemling (1.6K): five grenades from level 1, no bolt skill: Explosive Grenade
   the main hit, Flash, Gas, Oil, Cluster Grenade at 52, Projected Mirage re-firing Cluster at endgame; Pounce on set 2
   [mob-grenades] §2, §3.
@@ -1146,7 +1146,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   "detonate" (gem)`.
 - **PoB:** custom modifier at the expected size; the volatility nodes don't parse.
 - **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions] (Inner Turmoil on the 0_5 tree only:
-  the 1_0 tree has no Volatility node; the Catharsis support is in the pin).
+  the 1_0 tree has no Volatility node; Catharsis left the pin at v0.26.0).
 - **Cautions:** the base chaos payoff isn't in the pin.
 
 ## 8. Item and slot tricks

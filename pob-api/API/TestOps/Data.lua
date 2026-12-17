@@ -636,14 +636,21 @@ Q.skill_type_names = function()
   return { shared = shared, renamed = listed }
 end
 
--- renamed_gems {} -> [{old, new, oldIsGem, newIsGem}]: each gem rename Util.RENAMED_GEMS lists (the v0.26.0 upgrade's
--- U-3), sorted by old name, with whether a live gem of the pin (C.all_gems) has the old name and the new one.
+-- renamed_gems {} -> [{old, new, kind, oldIsGem, newIsGem}]: each gem Util.RENAMED_GEMS (kind 'renamed'),
+-- REPLACED_GEMS ('replaced') and REMOVED_GEMS ('removed', no new) list (the v0.26.0 upgrade's U-3 and D-9), sorted by old
+-- name, with whether a live gem of the pin (C.all_gems) has the old name and the new one.
 Q.renamed_gems = function()
+  local Util = require('API.Util')
   local names = {}
   for _, g in ipairs(C.all_gems()) do names[g.name] = true end
   local out = {}
-  for old, new in pairs(require('API.Util').RENAMED_GEMS) do
-    out[#out + 1] = { old = old, new = new, oldIsGem = names[old] == true, newIsGem = names[new] == true }
+  for kind, list in pairs({ renamed = Util.RENAMED_GEMS, replaced = Util.REPLACED_GEMS }) do
+    for old, new in pairs(list) do
+      out[#out + 1] = { old = old, new = new, kind = kind, oldIsGem = names[old] == true, newIsGem = names[new] == true }
+    end
+  end
+  for old in pairs(Util.REMOVED_GEMS) do
+    out[#out + 1] = { old = old, kind = 'removed', oldIsGem = names[old] == true, newIsGem = false }
   end
   table.sort(out, function(a, b) return a.old < b.old end)
   return out

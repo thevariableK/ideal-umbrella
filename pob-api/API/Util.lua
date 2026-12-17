@@ -145,13 +145,40 @@ M.RENAMED_GEMS = {
   ["Upheaval II"] = "Seismic Upheaval",
 }
 
--- renamed_gem(name): the refusal's text for an old gem name, matched ignoring case (`Brutality III is Pure Brutality
--- since PoB v0.26.0`), or nil when `name` isn't one.
+-- The gems PoB v0.26.0 removed by key, each named with its successor (the v0.26.0 upgrade's D-9: proposed, awaiting the
+-- user's confirmation). Each old gem's game id is the successor's now, though the successor works differently:
+-- - Fire Penetration I, Cold Penetration and Lightning Penetration merged into Elemental Penetration (Penetrate all
+--   three Elemental resistances, by 30%): Data/Gems.lua defines its key four times, once per game id, and Lua keeps the
+--   last, so PoB loads a saved gem with one of the three old game ids as no gem at all (PG-124).
+-- - Galvanic Shards is Shockburst Shards (the same fragmenting bolts, which Merge; its Hits now release pulses on a
+--   target with a Lightning Ailment), and Shockburst Rounds is Galvanic Rounds (its Hits now release Chaining
+--   Lightning beams, the payoff Galvanic Shards had).
+M.REPLACED_GEMS = {
+  ["Cold Penetration"] = "Elemental Penetration",
+  ["Fire Penetration I"] = "Elemental Penetration",
+  ["Galvanic Shards"] = "Shockburst Shards",
+  ["Lightning Penetration"] = "Elemental Penetration",
+  ["Shockburst Rounds"] = "Galvanic Rounds",
+}
+
+-- The gems PoB v0.26.0 removed with no successor (D-9, proposed): Catharsis, the support that detonated Volatility.
+M.REMOVED_GEMS = { ["Catharsis"] = true }
+
+-- renamed_gem(name): the refusal's text for a gem name PoB v0.26.0 renamed, replaced or removed, matched ignoring case
+-- (`Brutality III is Pure Brutality since PoB v0.26.0`), or nil when `name` is none of them.
 function M.renamed_gem(name)
   if type(name) ~= 'string' then return nil end
   local wanted = name:match('^%s*(.-)%s*$'):lower()
   for old, newName in pairs(M.RENAMED_GEMS) do
     if old:lower() == wanted then return old .. ' is ' .. newName .. ' since PoB v0.26.0' end
+  end
+  for old, newName in pairs(M.REPLACED_GEMS) do
+    if old:lower() == wanted then
+      return old .. ' is gone since PoB v0.26.0; its game id now names ' .. newName .. ', which works differently'
+    end
+  end
+  for old in pairs(M.REMOVED_GEMS) do
+    if old:lower() == wanted then return old .. ' is gone since PoB v0.26.0, with no successor' end
   end
   return nil
 end

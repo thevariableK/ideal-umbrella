@@ -15,7 +15,8 @@ import { testOp } from '../helpers/testOps';
 
 interface Rename {
   old: string;
-  new: string;
+  new?: string;
+  kind: 'renamed' | 'replaced' | 'removed';
   oldIsGem: boolean;
   newIsGem: boolean;
 }
@@ -35,22 +36,35 @@ engineDescribe("U-3 (T-02): PoB v0.26.0's gem renames", () => {
     "each old name of Util.RENAMED_GEMS is no gem of the pin and each new one is (if this fails, PoB renamed a gem again or brought an old name back: update RENAMED_GEMS in pob-api/API/Util.lua)",
     async () => {
       const renames = await testOp<Rename[]>(engine.client, 'data', 'renamed_gems');
-      expect(renames.length).toBeGreaterThanOrEqual(55);
+      expect(renames.filter((r) => r.kind === 'renamed')).toHaveLength(55);
+      // D-9 (proposed, awaiting the user's confirmation): the six gems removed by key, five with a successor by game id.
+      expect(renames.filter((r) => r.kind !== 'renamed').map((r) => [r.old, r.new ?? null])).toEqual([
+        ['Catharsis', null],
+        ['Cold Penetration', 'Elemental Penetration'],
+        ['Fire Penetration I', 'Elemental Penetration'],
+        ['Galvanic Shards', 'Shockburst Shards'],
+        ['Lightning Penetration', 'Elemental Penetration'],
+        ['Shockburst Rounds', 'Galvanic Rounds'],
+      ]);
       for (const r of renames) {
-        expect(r).toEqual({ old: r.old, new: r.new, oldIsGem: false, newIsGem: true });
+        expect(r).toEqual({ ...r, oldIsGem: false, newIsGem: r.kind !== 'removed' });
       }
     },
     CONTRACT_TIMEOUT,
   );
 
   it(
-    'an old gem name is refused naming its new one, ignoring case; the new name resolves',
+    'an old gem name is refused naming its new one, ignoring case, a removed one naming its successor or none; the new name resolves',
     async () => {
       await engine.fresh();
       await engine.refused('add_gem', { gemName: 'Brutality III', validateOnly: true },
         'unknown gem "Brutality III": Brutality III is Pure Brutality since PoB v0.26.0');
       await engine.refused('add_gem', { gemName: 'mirage archer', validateOnly: true },
         'unknown gem "mirage archer": Mirage Archer is Projected Mirage since PoB v0.26.0');
+      await engine.refused('add_gem', { gemName: 'Fire Penetration I', validateOnly: true },
+        "unknown gem \"Fire Penetration I\": Fire Penetration I is gone since PoB v0.26.0; its game id now names Elemental Penetration, which works differently");
+      await engine.refused('add_gem', { gemName: 'Catharsis', validateOnly: true },
+        'unknown gem "Catharsis": Catharsis is gone since PoB v0.26.0, with no successor');
       const checked = await engine.reply('add_gem', { gemName: 'Pure Brutality', validateOnly: true });
       expect(checked.gem).toMatchObject({ name: 'Pure Brutality' });
     },

@@ -1042,6 +1042,24 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     fails once a release no longer prints the line.
   - **Upstream:** not checked (no network in the unit that found it).
 
+- **PG-124, PoB loads a saved Fire Penetration I, Cold Penetration or Lightning Penetration as no gem.** bug, confirmed
+  in code; new in v0.26.0.
+  - **Where:** 1.0 merged the three supports into Elemental Penetration, and v0.26.0's `Data/Gems.lua` writes its key
+    four times, once per game id (`pob:Data/Gems.lua#"SupportGemFirePenetration","`, the cold and lightning ones after it,
+    then `pob:Data/Gems.lua#"SupportGemElementalPenetration"`). A Lua table keeps a key's last value, so `data.gems`
+    holds one Elemental Penetration, with the last game id, and `data.gemsByGameId` has no entry for the other three.
+    PoB loads a saved gem by its game id (`pob:Classes/SkillsTab.lua#"data.gemsByGameId"`), so a gem saved with one of
+    the three keeps only its name: no gem data, no support. (Skeletal Sniper's key is written twice the same way, on
+    v0.25.0 too.)
+  - **Effect:** a build saved before v0.26.0 with one of the three supports loads without it: its skill loses the
+    penetration, and PoB's figures fall, with no message. The three names are no gem of the pin: `add_gem` and a plan
+    refuse them, naming Elemental Penetration as the game id's gem now (`pob-api/API/Util.lua`'s REPLACED_GEMS, D-9).
+  - **Seen in:** the v0.26.0 upgrade's U-3, by reading both pins' `Data/Gems.lua`, 2026-12-16; no fixture holds one of
+    the three.
+  - **Workaround:** replace the gem with Elemental Penetration in PoB (or the plan) and save again; for a fire-only
+    build, Fire Penetration II ignores the target's Fire resistance instead.
+  - **Upstream:** not checked (no network in the unit that found it).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

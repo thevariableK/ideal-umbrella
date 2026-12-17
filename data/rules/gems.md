@@ -140,14 +140,6 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: no
 
-### Catharsis (support gem, tier 2)
-- Id: catharsis
-- Rule: The supported skill detonates the Volatility on you, and can be used only while you have enough of it.
-- Lines: "Supports any Skill you use yourself, causing supported Skill to detonate Volatility that is present on you. Supported Skill can only be used while you have a certain amount of Volatility and cannot support Skills which already have another Condition."
-- Creates: none | Pays off on: volatility
-- Penalties: none
-- PoB models it: no
-
 ### Chaotic Freeze (support gem, tier 3)
 - Id: chaotic-freeze
 - Rule: Enemies taking damage over time from the supported Spells' Debuffs build Freeze from Chaos damage Hits of any source.
