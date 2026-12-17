@@ -145,14 +145,21 @@ M.RENAMED_GEMS = {
   ["Upheaval II"] = "Seismic Upheaval",
 }
 
--- The gems PoB v0.26.0 removed by key, each named with its successor (the v0.26.0 upgrade's D-9: proposed, awaiting the
--- user's confirmation). Each old gem's game id is the successor's now, though the successor works differently:
--- - Fire Penetration I, Cold Penetration and Lightning Penetration merged into Elemental Penetration (Penetrate all
---   three Elemental resistances, by 30%): Data/Gems.lua defines its key four times, once per game id, and Lua keeps the
---   last, so PoB loads a saved gem with one of the three old game ids as no gem at all (PG-124).
--- - Galvanic Shards is Shockburst Shards (the same fragmenting bolts, which Merge; its Hits now release pulses on a
---   target with a Lightning Ailment), and Shockburst Rounds is Galvanic Rounds (its Hits now release Chaining
---   Lightning beams, the payoff Galvanic Shards had).
+-- The gems PoB v0.26.0 removed by key, each named with its successor (the v0.26.0 upgrade's D-9, confirmed by the user).
+-- Each old gem's game id is the successor's now:
+-- - Fire Penetration I, Cold Penetration and Lightning Penetration: Content Update 1.0.0's notes
+--   (https://pathofexile2.com/community/post/683) say of each "Can no longer be obtained, existing items have been
+--   converted into the new Elemental Penetration Support." Data/Gems.lua defines Elemental Penetration's key four times,
+--   once per game id, and Lua keeps the last, so PoB loads a saved gem with one of the three old game ids as no gem at
+--   all (PG-124).
+-- - Galvanic Shards and Shockburst Rounds are renames, reworked, by the same notes: "Galvanic Shards: Has been renamed
+--   to Shockburst Shards." (the same fragmenting bolts, which Merge; its Hits now release pulses on a target with a
+--   Lightning Ailment) and "Shockburst Rounds: Has been renamed to Galvanic Rounds." (its Hits now release Chaining
+--   Lightning beams, the payoff Galvanic Shards had). They are kept here, not in RENAMED_GEMS, because each new name was
+--   the other gem's old one: the refusal says the gem was reworked.
+-- The two of them that are renames, reworked (the notes' "Has been renamed to").
+M.REWORKED_RENAMES = { ["Galvanic Shards"] = true, ["Shockburst Rounds"] = true }
+
 M.REPLACED_GEMS = {
   ["Cold Penetration"] = "Elemental Penetration",
   ["Fire Penetration I"] = "Elemental Penetration",
@@ -161,7 +168,8 @@ M.REPLACED_GEMS = {
   ["Shockburst Rounds"] = "Galvanic Rounds",
 }
 
--- The gems PoB v0.26.0 removed with no successor (D-9, proposed): Catharsis, the support that detonated Volatility.
+-- The gems PoB v0.26.0 removed with no successor (D-9, confirmed by the user): Catharsis, the support that detonated
+-- Volatility ("Catharsis: Can no longer be obtained, existing versions of this gem will be deleted upon logging in.").
 M.REMOVED_GEMS = { ["Catharsis"] = true }
 
 -- renamed_gem(name): the refusal's text for a gem name PoB v0.26.0 renamed, replaced or removed, matched ignoring case
@@ -174,7 +182,8 @@ function M.renamed_gem(name)
   end
   for old, newName in pairs(M.REPLACED_GEMS) do
     if old:lower() == wanted then
-      return old .. ' is gone since PoB v0.26.0; its game id now names ' .. newName .. ', which works differently'
+      if M.REWORKED_RENAMES[old] then return old .. ' is ' .. newName .. ' since PoB v0.26.0 (reworked)' end
+      return old .. ' can no longer be obtained since PoB v0.26.0; existing gems became ' .. newName
     end
   end
   for old in pairs(M.REMOVED_GEMS) do

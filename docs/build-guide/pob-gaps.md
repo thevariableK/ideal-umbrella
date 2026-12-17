@@ -1067,7 +1067,8 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     v0.25.0 too.)
   - **Effect:** a build saved before v0.26.0 with one of the three supports loads without it: its skill loses the
     penetration, and PoB's figures fall, with no message. The three names are no gem of the pin: `add_gem` and a plan
-    refuse them, naming Elemental Penetration as the game id's gem now (`pob-api/API/Util.lua`'s REPLACED_GEMS, D-9).
+    refuse them, saying each can no longer be obtained and existing gems became Elemental Penetration, as the game's
+    notes say (`pob-api/API/Util.lua`'s REPLACED_GEMS, the upgrade's D-9, confirmed by the user).
   - **Seen in:** the v0.26.0 upgrade's U-3, by reading both pins' `Data/Gems.lua`, 2026-12-16; no fixture holds one of
     the three.
   - **Workaround:** replace the gem with Elemental Penetration in PoB (or the plan) and save again. (Fire Penetration II,

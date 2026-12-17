@@ -234,7 +234,7 @@ const PIN_V0250_EDITS: Record<string, [string, string][]> = {
  * The PoB v0.26.0 upgrade (2026-12-15): the lines its game facts changed in the moved references, each `[its text now,
  * its text before]`. They are put back first, on the text as it is (before WU-174's anchors are, so no cite is
  * restated here), and give the text the v0.25.0 upgrade's edits find. U-3 (T-02): gems PoB renamed for 1.0, by game id
- * (`pob-api/API/Util.lua`'s RENAMED_GEMS); D-9 (proposed, awaiting the user's confirmation): the gems it removed.
+ * (`pob-api/API/Util.lua`'s RENAMED_GEMS); D-9 (confirmed by the user): the gems it removed or renamed and reworked.
  */
 const PIN_V0260_EDITS: Record<string, [string, string][]> = {
   'lookups.md': [['Snipe is usable by Projected Mirage', 'Snipe is usable by Mirage Archer']],
@@ -248,7 +248,7 @@ const PIN_V0260_EDITS: Record<string, [string, string][]> = {
     ['coverage gives Projected Mirage a false', 'coverage gives Mirage Archer a false'],
     ['Flash Grenade, Surprise Attack and Blinding Potency)', 'Flash Grenade, Blind I and II)'],
     ['  stun (Compound Fracture aggravates bleeding', '  stun (Rupture aggravates bleeding'],
-    // D-9 (proposed): Galvanic Shards' successor by game id; Catharsis, gone with no successor.
+    // D-9 (confirmed by the user): Galvanic Shards renamed Shockburst Shards, reworked; Catharsis, gone with no successor.
     [
       '  (Galvanic Shards, now Shockburst Shards; Herald of Thunder), a boss ammo on set 2 (Stormblast Bolts), Emergency\n  Reload between clips [mob-witchhunter] §2, §3; [glacial-bolt] §1.',
       '  (Galvanic Shards, Herald of Thunder), a boss ammo on set 2 (Stormblast Bolts), Emergency Reload between clips\n  [mob-witchhunter] §2, §3; [glacial-bolt] §1.',
