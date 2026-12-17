@@ -698,7 +698,8 @@ generated list (§20). Every `file:line` below was checked against the pin on 20
     can't exist (the user's ruling: it rolls only gem skills).
   - **Seen in:** the open-spell live test (2026-10-31), its Coiling Bolts Lich.
   - **Workaround:** the lookup drops the skills `data/items/item-only-skills.json` lists from a generated unique's
-    variants (D-494); the user adds names as they're found (R-84).
+    variants (D-494); the user adds names as they're found (R-84). Since v0.26.0 it also drops a template gem's variant
+    (PG-128).
 
 ## Found in amendment 15 (2026-11-06)
 
@@ -1132,6 +1133,23 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     the limit as a custom modifier once the game's figure is known. `tests/integration/pg126.test.ts` holds a case
     that fails when PoB gives mines a limit again, to re-read this entry.
   - **Upstream:** not checked.
+
+- **PG-128, Prism of Belief's generated list holds a template gem, "Soul Crystal: {0}".** data, confirmed in code and
+  by probe; new in v0.26.0, in PG-105's family.
+  - **Where:** v0.26.0's gem data holds a gem whose name is a template with a placeholder
+    (`pob:Data/Gems.lua#"name = "Soul Crystal: {0}""`), with a skill marked neither an item's nor the tree's. PoB's
+    generator renames two such templates, Spectre's and Companion's
+    (`pob:Data/Uniques/Special/Generated.lua#"gemData.name = gemData.name:gsub("Spectre: {0}""`), but not this one, so
+    Prism of Belief lists "Soul Crystal: {0}" as a variant, with the line "+(1-3) to Level of all Soul Crystal: {0}
+    Skills", which PoB itself reads as "… Soul Crystal:  Skills", the placeholder cut out.
+  - **Effect:** `lookup_game_data`'s Prism of Belief listed a variant no game item can roll, and its item text held a
+    line that names no skill.
+  - **Seen in:** the v0.26.0 upgrade's gate (lookupGameData AC-K87, T-18), 2026-12-16.
+  - **Workaround:** the lookup drops a generated unique's variant whose name holds a placeholder (`{0}`), as it drops
+    an item-only skill's (PG-105; the upgrade's D-7, `pob-api/API/Lookup.lua`'s `isTemplateName`), and renumbers the
+    rest. `tests/integration/lookupGameData.test.ts`'s PG-128 case fails once PoB no longer lists the template, so the
+    filter can go. Whether a Soul Crystal skill rolls on Prism of Belief under another name is not known (a game fact).
+  - **Upstream:** not checked (agents send no requests).
 
 ## Data: missing, out of range, or stale
 

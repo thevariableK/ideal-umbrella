@@ -497,8 +497,10 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(block).toBeDefined();
       expect(block!.type).toBe(prism.type);
       expect(block!.matched).toContain(`${prism.line} (variant ${prism.index}: Blood Hunt)`);
-      // PG-105 (D-494): the jewel's text is PoB's without the variants of the skills only items grant, renumbered.
-      if (found.length === 1) expect(byVariantNames(block!.raw!, [])).toEqual(byVariantNames(prism.raw, ITEM_ONLY));
+      // PG-105 (D-494): the jewel's text is PoB's without the variants of the skills only items grant, and (PG-128) of the
+      // template gems, a `{0}` in the name, renumbered.
+      const templates = prism.raw.split('\n').filter((l) => l.startsWith('Variant: ') && /\{\d+\}/.test(l)).map((l) => l.slice('Variant: '.length));
+      if (found.length === 1) expect(byVariantNames(block!.raw!, [])).toEqual(byVariantNames(prism.raw, [...ITEM_ONLY, ...templates]));
 
       const hits = hitLines(await okTool({ mode: 'mechanic', query: 'Level of all Blood' }));
       expect(hits).toContain(`[unique] Prism of Belief (${prism.type}; variant Blood Hunt): ${prism.line}`);
@@ -1925,7 +1927,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
   // -------------------------------------------------------------------------------------------------
   // AC-K87 (WU-139, amendment 14 §20, D-494, PG-105): a generated unique's variants drop the skills only items grant,
-  // named in `data/items/item-only-skills.json`; the rest are renumbered in the item text.
+  // named in `data/items/item-only-skills.json`, and (PG-128, the v0.26.0 upgrade's D-7) those of a template gem, whose
+  // name holds a `{0}` placeholder; the rest are renumbered in the item text.
 
   it(
     'AC-K87 (PG-105): Prism of Belief lists no Coiling Bolts variant and keeps Spark, Herald of Ash and Arc; its item text, read by PoB, numbers every variant line afresh; Volatile Dead is absent from PoB\'s own list',
@@ -1941,15 +1944,20 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(found.map((u) => u.name)).toEqual(['Prism of Belief']);
       const raw = found[0].raw!;
       expect(raw).not.toContain('Coiling Bolts');
-      // PoB's text without the item-only variants and the lines only they have, the rest renumbered.
-      expect(byVariantNames(raw, [])).toEqual(byVariantNames(pob.raw, ITEM_ONLY));
-      expect(raw.split('\n').length).toBe(pob.raw.split('\n').length - 2);
+      // PG-128: PoB's list holds the template gem "Soul Crystal: {0}"; the lookup drops it as it drops an item-only skill.
+      const templates = pob.variants.filter((name) => /\{\d+\}/.test(name));
+      expect(templates).toEqual(['Soul Crystal: {0}']);
+      expect(raw).not.toMatch(/\{\d+\}/);
+      const dropped = [...ITEM_ONLY, ...templates];
+      // PoB's text without those variants and the lines only they have, the rest renumbered.
+      expect(byVariantNames(raw, [])).toEqual(byVariantNames(pob.raw, dropped));
+      expect(raw.split('\n').length).toBe(pob.raw.split('\n').length - 2 * dropped.length);
       for (const name of ['Spark', 'Herald of Ash', 'Arc']) {
         expect({ name, variant: raw.split('\n').includes(`Variant: ${name}`) }).toEqual({ name, variant: true });
       }
       // PoB reads the text back: one variant fewer, each variant's line naming its own skill, the same selected variant.
       const back = await pobQuery<{ count: number; bad: string[]; lines: number; selected: string }>('skill_variant_lines', { text: raw }, 'item');
-      expect(back).toEqual({ count: pob.variants.length - 1, bad: [], lines: pob.variants.length - 1, selected: pob.selected });
+      expect(back).toEqual({ count: pob.variants.length - dropped.length, bad: [], lines: pob.variants.length - dropped.length, selected: pob.selected });
       expect(found[0].selected).toMatch(new RegExp(`\\(${pob.selected}\\)$`));
       // The selected variant's number in the reply is its number in the text.
       const selectedNumber = Number(/^(\d+)/.exec(found[0].selected!)![1]);
@@ -1963,7 +1971,21 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       const spark = blocks(await okTool({ mode: 'unique', query: 'Level of all Spark Skills' })).map(parseUnique);
       const sparkNumber = raw.split('\n').filter((l) => l.startsWith('Variant: ')).indexOf('Variant: Spark') + 1;
       expect(spark.find((u) => u.name === 'Prism of Belief')!.matched).toEqual([`+(1-3) to Level of all Spark Skills (variant ${sparkNumber}: Spark)`]);
-      expect(sparkNumber).toBe(pob.variants.indexOf('Spark'));
+      const droppedBefore = pob.variants.slice(0, pob.variants.indexOf('Spark')).filter((name) => dropped.includes(name)).length;
+      expect(sparkNumber).toBe(pob.variants.indexOf('Spark') + 1 - droppedBefore);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    "PG-128: PoB's own Prism of Belief lists the template gem \"Soul Crystal: {0}\", and PoB reads its line without a skill name (if this fails, PoB no longer lists a template gem: remove PG-128's filter, isTemplateName, from pob-api/API/Lookup.lua)",
+    async () => {
+      const pob = await pobQuery<{ variants: string[]; raw: string }>('unique_variants', { title: 'Prism of Belief' });
+      const own = await pobQuery<{ bad: string[] }>('skill_variant_lines', { text: pob.raw }, 'item');
+      expect({ listed: pob.variants.includes('Soul Crystal: {0}'), bad: own.bad }).toEqual({
+        listed: true,
+        bad: ['Soul Crystal: {0}: +(1-3) to Level of all Soul Crystal:  Skills'],
+      });
     },
     ENGINE_TIMEOUT,
   );

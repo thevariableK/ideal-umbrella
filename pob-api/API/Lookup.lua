@@ -18,7 +18,8 @@
 --     unique    main.uniqueDB names, mod lines (every variant's, legacy "Pre x.y" variants skipped) or
 --               type -> name, base, type and the matched lines; BuildRaw() text, ready for add_item,
 --               only when exactly one unique is returned (D-239). A generated unique's variants named in
---               `itemOnlySkills` (skills only items grant) are left out, the rest renumbered (PG-105, D-494)
+--               `itemOnlySkills` (skills only items grant), and those of a template gem (a `{0}` in its name, PG-128), are
+--               left out, the rest renumbered (PG-105, D-494)
 --     mechanic  gem descriptions, stat-set lines (naming the stat set's number), quality and Gemling
 --               quality lines, unique mod lines (every variant's), passive `sd` lines, data.itemMods text,
 --               the essences' mod lines (or names) and the item bases' implicit lines (or names) -> one hit
@@ -930,13 +931,23 @@ local function generatedTitles()
   return titles
 end
 
+-- PG-128 (the v0.26.0 upgrade's D-7): a gem whose name holds a placeholder, `{0}`, is a template, no skill of its own.
+-- v0.26.0's gem data holds "Soul Crystal: {0}" (`pob:Data/Gems.lua#"name = "Soul Crystal: {0}""`), and
+-- PoB's generator renames only the Spectre and Companion templates (`pob:Data/Uniques/Special/Generated.lua#"gemData.name = gemData.name:gsub("Spectre: {0}""`),
+-- so Prism of Belief lists it as a variant, whose line PoB itself reads with the placeholder cut out. Its variant is
+-- dropped as an item-only skill's is.
+local function isTemplateName(name)
+  return type(name) == 'string' and name:find('{%d+}') ~= nil
+end
+M.isTemplateName = isTemplateName
+
 -- The item's variants to drop and the others' new numbers, or nil when it drops none.
 local function droppedVariants(item)
-  if next(itemOnlySkills) == nil or type(item.variantList) ~= 'table' then return nil end
+  if type(item.variantList) ~= 'table' then return nil end
   if not generatedTitles()[item.title or ''] then return nil end
   local dropped, newIndex, n, any = {}, {}, 0, false
   for i, name in ipairs(item.variantList) do
-    if itemOnlySkills[name] then
+    if itemOnlySkills[name] or isTemplateName(name) then
       dropped[i], any = true, true
     else
       n = n + 1
