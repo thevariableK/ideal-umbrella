@@ -404,6 +404,8 @@ export const addItemTextReply = baseReply.extend({
       /** D-384: a unique PoB marks no longer obtainable, added as PoB adds it; `title` is its name. */
       unobtainable: z.boolean().optional(),
       title: optString,
+      /** U-7 (the v0.26.0 upgrade, D-2): why PoB leaves the item out of its calculation (a Prospero's Coin slot without EnableProsperosCoins). */
+      notice: optString,
     })
     .passthrough(),
 });

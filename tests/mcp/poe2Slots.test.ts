@@ -40,10 +40,11 @@ function slotEnum(schemas: Array<{ name: string; inputSchema: unknown }>, tool: 
 }
 
 describe('AC-E38: PoE2 slot enums (static)', () => {
-  it('AC-E38: PoB2 baseSlots on the pin are the 20 PoE2 slots, Arm/Leg included', () => {
+  // U-7 (the v0.26.0 upgrade, T-06): PoB v0.26.0 added the two Prospero's Coin slots to baseSlots.
+  it("AC-E38: PoB2 baseSlots on the pin are the 22 PoE2 slots, Arm/Leg and Prospero's Coin included", () => {
     const base = pobBaseSlots();
-    expect(base).toHaveLength(20);
-    expect(base).toEqual(expect.arrayContaining(['Arm 1', 'Arm 2', 'Leg 1', 'Leg 2', 'Charm 3', 'Flask 2']));
+    expect(base).toHaveLength(22);
+    expect(base).toEqual(expect.arrayContaining(['Arm 1', 'Arm 2', 'Leg 1', 'Leg 2', 'Charm 3', 'Flask 2', "Prospero's Coin 1", "Prospero's Coin 2"]));
   });
 
   it('AC-E38: create_socket_group and setup_skill_with_gems slot enums = baseSlots minus Arm/Leg plus the weapon swap slots, with no PoE1 slot', () => {

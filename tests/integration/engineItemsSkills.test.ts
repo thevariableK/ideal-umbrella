@@ -514,6 +514,22 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   );
 
   it(
+    "U-7 (the v0.26.0 upgrade, D-2): add_item takes the Prospero's Coin slots; a coin counts only by PoB's rule, and the reply says so",
+    async () => {
+      // A Prospero's Coin slot takes a coin alone (PoB's IsItemValidForSlot). Without "You can equip up to 2 Prospero's
+      // Coins" PoB holds the coin but leaves it out of its calculation; the add is PoB's, the reply says why.
+      const ring = await f.call('add_item', { item_text: RUBY_RING, slot_name: "Prospero's Coin 1" });
+      expect(ring.isError).toBe(true);
+      expect(ring.text).toContain("cannot be equipped in Prospero's Coin 1: only a Prospero's Coin fits it");
+      const coin = await f.call('add_item', { item_text: "Rarity: Normal\nProspero's Coin", slot_name: "Prospero's Coin 1" });
+      expect(coin.isError).toBe(false);
+      expect(coin.text).toContain("→ Prospero's Coin 1");
+      expect(coin.text).toContain("PoB holds the item but hides the slot and leaves the item out of its calculation");
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
     'AC-E41: lua_get_stats shows EvadeChance and DeflectChance lines on the golden build',
     async () => {
       const stats = await f.call('lua_get_stats');

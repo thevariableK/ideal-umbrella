@@ -20,12 +20,15 @@ export interface ToolSchema {
 
 /**
  * PoE2 equipment slots (WU-11): PoB2's `baseSlots` (`Classes/ItemsTab.lua`) minus the `Arm 1/2` and
- * `Leg 1/2` slots, plus each weapon's swap slot, in PoB's slot order.
+ * `Leg 1/2` slots, plus each weapon's swap slot, in PoB's slot order. U-7 (the v0.26.0 upgrade, D-2): PoB v0.26.0's
+ * two Prospero's Coin slots, which count only with "You can equip up to 2 Prospero's Coins" (PoB's own rule; the
+ * `add_item` reply says so when the build lacks it).
  */
 export const ITEM_SLOTS = [
   "Weapon 1", "Weapon 1 Swap", "Weapon 2", "Weapon 2 Swap",
   "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt",
   "Charm 1", "Charm 2", "Charm 3", "Flask 1", "Flask 2",
+  "Prospero's Coin 1", "Prospero's Coin 2",
 ] as const;
 
 /** The committed profile of the PoB data export (C-67, Appendix A.3), at the package root. */
@@ -759,7 +762,7 @@ export function getLuaToolSchemas(): any[] {
           },
           slot_name: {
             type: "string",
-            description: "PoE2 slot to equip the item in (it replaces what is there). Ring 3 exists only with an extra ring slot; the Swap slots are the second weapon set. 'Jewel <node id>' sockets a jewel into that passive tree jewel socket of the active tree spec (only a jewel fits; the socket applies it once allocated).",
+            description: "PoE2 slot to equip the item in (it replaces what is there). Ring 3 exists only with an extra ring slot; the Prospero's Coin slots count only when the build can equip Prospero's Coins (the reply says when it can't); the Swap slots are the second weapon set. 'Jewel <node id>' sockets a jewel into that passive tree jewel socket of the active tree spec (only a jewel fits; the socket applies it once allocated).",
             enum: [...ADD_ITEM_SLOTS],
           },
         },

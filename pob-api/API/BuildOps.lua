@@ -1975,6 +1975,19 @@ end
 -- NormaliseQuality would raise an item below its base's quality to 20 (`pob:Classes/Item.lua#ItemClass:NormaliseQuality`[:1981-1989]) unless it has a
 -- `Unique ID:` line or is corrupted, mirrored or a Charm.
 -- params: { text: string, slotName?: string, noAutoEquip?: boolean, validateOnly?: boolean, keepQuality?: boolean }
+-- U-7 (the v0.26.0 upgrade, T-06, D-2): PoB's Prospero's Coin slots count only with the EnableProsperosCoins flag
+-- ("You can equip up to 2 Prospero's Coins"). PoB holds an item there without it, but hides the slot
+-- (`pob:Classes/ItemsTab.lua#"elseif slotName:match("Prospero's Coin") then"`) and its calculation leaves the item out
+-- (`pob:Modules/CalcSetup.lua#"if slotName:match("Prospero's Coin") and not nodesModsList:Flag(nil, "EnableProsperosCoins") then"`).
+-- The add is PoB's; the reply says why the item does nothing. Read from the calculation PoB's slot reads.
+local function coin_slot_notice(slotName)
+  if type(slotName) ~= 'string' or not slotName:match("^Prospero's Coin") then return nil end
+  local env = build.calcsTab and build.calcsTab.mainEnv
+  if env and env.modDB and env.modDB:Flag(nil, 'EnableProsperosCoins') then return nil end
+  return slotName .. " counts only with \"You can equip up to 2 Prospero's Coins\" (PoB's EnableProsperosCoins), which "
+    .. "the build doesn't have: PoB holds the item but hides the slot and leaves the item out of its calculation"
+end
+
 function M.add_item_text(params)
   if not build or not build.itemsTab then return nil, 'items not initialized' end
   if type(params) ~= 'table' or type(params.text) ~= 'string' then return nil, 'missing text' end
@@ -2004,14 +2017,16 @@ function M.add_item_text(params)
   if not item or not item.baseName then return nil, 'failed to parse item' end
   if slotCtrl and type(build.itemsTab.IsItemValidForSlot) == 'function'
       and not build.itemsTab:IsItemValidForSlot(item, slotCtrl.slotName) then
-    return nil, string.format('%s (%s) cannot be equipped in %s', tostring(item.name), tostring(item.baseName),
-      slotCtrl.slotName)
+    -- U-7: a Prospero's Coin slot takes a Prospero's Coin alone (PoB's slot type against the item's).
+    local only = slotCtrl.slotName:match("^Prospero's Coin") and ": only a Prospero's Coin fits it" or ''
+    return nil, string.format('%s (%s) cannot be equipped in %s%s', tostring(item.name), tostring(item.baseName),
+      slotCtrl.slotName, only)
   end
   -- D-384: a unique PoB marks no longer obtainable is added as PoB adds it; the reply says so.
   local unobtainable = M.is_unobtainable_unique(item) or nil
   if params.validateOnly == true then
     return { id = 0, name = item.name, slot = slotCtrl and slotCtrl.slotName or nil, unobtainable = unobtainable,
-      title = unobtainable and item.title or nil }
+      title = unobtainable and item.title or nil, notice = coin_slot_notice(slotCtrl and slotCtrl.slotName) }
   end
 
   if params.keepQuality == true then
@@ -2031,8 +2046,9 @@ function M.add_item_text(params)
   build.itemsTab:AddUndoState()
   build.buildFlag = true
   M.get_main_output()
-  return { id = item.id, name = item.name, slot = slotCtrl and slotCtrl.slotName or equipped_slot(item.id),
-    unobtainable = unobtainable, title = unobtainable and item.title or nil }
+  local slot = slotCtrl and slotCtrl.slotName or equipped_slot(item.id)
+  return { id = item.id, name = item.name, slot = slot, unobtainable = unobtainable,
+    title = unobtainable and item.title or nil, notice = coin_slot_notice(slot) }
 end
 
 -- The slots with an activation checkbox in PoB2 (ItemSlotControl: "Flask N" and "Charm N").

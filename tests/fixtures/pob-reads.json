@@ -120,6 +120,13 @@
       "why": "U-5 (T-04, D-3, v0.26.0): default_skills reads PoB's public itemLib.getDefaultSkills, and equipped_weapon_sets the build's weapon slots, items and weapon set count (build.itemsTab), the context resolve_gem settles an ambiguous gem name (Parry) by"
     },
     {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 332,
+      "to": 334,
+      "why": "U-7 (T-06, D-2, v0.26.0): add_item_text's Prospero's Coin notice reads the calculation's EnableProsperosCoins flag (build.calcsTab.mainEnv), as PoB's own slot does, to say why PoB leaves a coin out"
+    },
+    {
       "module": "pob-api/API/Compile.lua",
       "count": "globals",
       "from": 136,

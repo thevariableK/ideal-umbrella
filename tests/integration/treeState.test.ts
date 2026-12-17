@@ -35,11 +35,15 @@ const RUBY_RING = fs.readFileSync(path.join(FIXTURES, 'items', 'ruby-ring.txt'),
  */
 const LATEST_TREE_SOCKETS = 67;
 
-/** The 18 PoE2 equipment slots WU-11 settled (AC-E38): `ITEM_SLOTS` must stay exactly these (D-223). */
+/**
+ * The 18 PoE2 equipment slots WU-11 settled (AC-E38), and the two Prospero's Coin slots PoB v0.26.0 added (U-7 of the
+ * v0.26.0 upgrade, D-2): `ITEM_SLOTS` must stay exactly these (D-223).
+ */
 const WU11_ITEM_SLOTS = [
   'Weapon 1', 'Weapon 1 Swap', 'Weapon 2', 'Weapon 2 Swap',
   'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt',
   'Charm 1', 'Charm 2', 'Charm 3', 'Flask 1', 'Flask 2',
+  "Prospero's Coin 1", "Prospero's Coin 2",
 ];
 
 // ---------------------------------------------------------------------------------------------------

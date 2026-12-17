@@ -39,6 +39,7 @@ export async function handleAddItem(
 
     let text = `✅ Item added: ${result.name || 'Unknown'} → ${result.slot || 'Not equipped'}`;
     if (result.unobtainable) text += `\n${unobtainableUniqueWarning(result.title ?? result.name)}`;
+    if (result.notice) text += `\n⚠️ ${result.notice}`;
 
     return {
       content: [
@@ -896,6 +897,7 @@ export async function handleAddMultipleItems(
       const result = await luaClient.addItem(item.item_text, item.slot_name);
       addedItems.push(`${result.name || 'Unknown'} → ${result.slot || 'Not equipped'}`);
       if (result.unobtainable) warnings.push(unobtainableUniqueWarning(result.title ?? result.name));
+      if (result.notice) warnings.push(`⚠️ ${result.notice}`);
     }
 
     let text = `✅ Added ${addedItems.length} item${addedItems.length > 1 ? 's' : ''}:\n`;
