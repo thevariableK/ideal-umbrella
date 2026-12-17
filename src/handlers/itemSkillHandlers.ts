@@ -483,7 +483,7 @@ export async function handleAddGem(
     });
 
     let text = `✅ Added ${gemLabel(result)} (L${level || 20}, Q${quality || 0}) to group ${groupIndex}.`;
-    if (result.legacy) text += `\n${legacyGemWarning(result.name)}`;
+    if (result.legacy) text += `\n${legacyGemWarning(result.name, result.legacyReason)}`;
 
     return {
       content: [
@@ -828,7 +828,7 @@ export async function handleSetupSkillWithGems(
         });
 
         addedGems.push(`${gemLabel(result)} (L${gem.level || 20}, Q${gem.quality || 0})`);
-        if (result.legacy) warnings.push(legacyGemWarning(result.name));
+        if (result.legacy) warnings.push(legacyGemWarning(result.name, result.legacyReason));
       }
     } catch (error) {
       try {

@@ -12,14 +12,23 @@
  *   database's own rule: source "No longer obtainable", or a Race Events league). The lookups leave them out and
  *   say so, the editing tools add them with a warning, as PoB allows them, and the advice tools judge them.
  *
+ * - PG-129 (the v0.26.0 upgrade's U-15b): two gems the game took out at Content Update 1.0.0 that PoB v0.26.0 still
+ *   lists without its legacy mark, Volatility (deleted) and Fire Penetration II (no longer obtainable), are legacy gems
+ *   to the server, with why (`BuildOps.REMOVED_AT_1_0`). The golden build holds Fire Penetration II.
+ *
  * The real Client, router, handlers, session and engine run in process over a private builds folder
  * (`startSessionFixture`); the fixtures are the golden build with one change each.
  */
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { CALL_TIMEOUT_MS, GOLDEN_XML, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { testOp } from '../helpers/testOps';
 
 const T = CALL_TIMEOUT_MS + 60_000;
+
+/** PG-129's reasons (`BuildOps.REMOVED_AT_1_0`), after "is a legacy gem: ". */
+const VOLATILITY_REASON = 'the game deleted it at 1.0, which PoB v0.26.0 does not mark (PG-129)';
+const FIRE_PEN_II_REASON = 'the game made it unobtainable at 1.0, which PoB v0.26.0 does not mark (PG-129)';
 
 /**
  * Eight attribute nodes from the golden tree to Physical and Lightning Damage (18353), one of the Oracle-only
@@ -44,10 +53,14 @@ engineDescribe('D-383: get_rule_breaks and the advice tools judge what the game 
   }, T);
   afterAll(async () => f?.close(), 30_000);
 
-  it('D-383: the golden build has no rule breaks, and validate_build reports none', async () => {
+  it('D-383: the golden build has no locked node and no unique no longer obtainable, and validate_build reports no lock; its one legacy gem is Fire Penetration II (PG-129)', async () => {
     expect((await f.call('lua_load_build', { build_name: 'grenadator.xml' })).isError).toBe(false);
     const { value } = await f.session.run({ tool: 'test:breaks', kind: 'read' }, (ctx) => ctx.client.getRuleBreaks());
-    expect(value).toEqual({ lockedNodes: [], legacyGems: [], unobtainableUniques: [] });
+    expect(value).toEqual({
+      lockedNodes: [],
+      legacyGems: [expect.objectContaining({ name: 'Fire Penetration II', reason: FIRE_PEN_II_REASON })],
+      unobtainableUniques: [],
+    });
     const out = await f.call('validate_build', {});
     expect(out.text).not.toContain('is locked');
   }, T);
@@ -84,7 +97,7 @@ engineDescribe('D-384: legacy gems and uniques no longer obtainable', () => {
   let f: SessionFixture;
 
   beforeAll(async () => {
-    f = await startSessionFixture({ files: { 'grenadator.xml': GOLDEN_XML } });
+    f = await startSessionFixture({ testActions: true, files: { 'grenadator.xml': GOLDEN_XML } });
   }, T);
   afterAll(async () => f?.close(), 30_000);
 
@@ -127,7 +140,11 @@ engineDescribe('D-384: legacy gems and uniques no longer obtainable', () => {
     const out = await f.call('add_gem', { group_index: 1, gem_name: 'Commandment', level: 1 });
     expect(out.isError).toBe(false);
     expect(out.text).toContain(LEGACY_WARNING);
-    expect((await breaks()).legacyGems).toEqual([expect.objectContaining({ name: 'Commandment', group: 1 })]);
+    // Beside the golden build's own Fire Penetration II (PG-129), which PoB doesn't mark: no reason for Commandment.
+    expect((await breaks()).legacyGems).toEqual([
+      { name: 'Commandment', group: 1 },
+      expect.objectContaining({ name: 'Fire Penetration II', reason: FIRE_PEN_II_REASON }),
+    ]);
     const validate = await f.call('validate_build', {});
     expect(validate.text).toMatch(/Commandment \(socket group 1(, "[^"]*")?\) is a legacy gem: PoB marks it legacy, and it is no longer in the game\./);
   }, T);
@@ -152,4 +169,42 @@ engineDescribe('D-384: legacy gems and uniques no longer obtainable', () => {
     expect(many.isError).toBe(false);
     expect(many.text).toContain(UNOBTAINABLE_WARNING);
   }, T);
+
+  it('PG-129: gem mode leaves Volatility out, naming it as a gem the game took out at 1.0; list_gems lists it with the warning', async () => {
+    const out = await f.call('lookup_game_data', { mode: 'gem', query: 'Volatility' });
+    expect(out.isError).toBe(false);
+    expect(out.text).toContain('Left out: Volatility, which the game took out at 1.0 (PoB v0.26.0 still lists it, PG-129).');
+    expect(out.text).not.toMatch(/^## Volatility/m);
+    const listed = await f.call('list_gems', { search: 'Fire Penetration' });
+    expect(listed.isError).toBe(false);
+    expect(listed.text).toContain('**Fire Penetration II** [support/Support]');
+    expect(listed.text).toContain(`⚠ Fire Penetration II is a legacy gem: ${FIRE_PEN_II_REASON}, and it is no longer in the game.`);
+    // PoB's own legacy gems are flagged the same way, without a reason of ours.
+    const commandment = await f.call('list_gems', { search: 'Commandment' });
+    expect(commandment.text).toContain(LEGACY_WARNING.replace('⚠', '  ⚠'));
+  }, T);
+
+  it('PG-129: add_gem adds Volatility with its warning, and the advice tools judge it with why', async () => {
+    await load();
+    const out = await f.call('add_gem', { group_index: 1, gem_name: 'Volatility', level: 1 });
+    expect(out.isError).toBe(false);
+    expect(out.text).toContain(`⚠ Volatility is a legacy gem: ${VOLATILITY_REASON}, and it is no longer in the game.`);
+    expect((await breaks()).legacyGems).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'Volatility', group: 1, reason: VOLATILITY_REASON })]),
+    );
+    const issues = await f.call('get_build_issues', {});
+    expect(issues.text).toMatch(/Volatility \(socket group 1(, "[^"]*")?\) is a legacy gem: the game deleted it at 1\.0, which PoB v0\.26\.0 does not mark \(PG-129\), and it is no longer in the game\./);
+  }, T);
+
+  it(
+    "PG-129: PoB's own gem data still lists Volatility and Fire Penetration II, neither marked legacy (if this fails, PoB dropped or marked one: remove its key from BuildOps.REMOVED_AT_1_0 in pob-api/API/BuildOps.lua, and PG-129 when none is left)",
+    async () => {
+      const marks = (await f.session.run({ tool: 'test:pg129', kind: 'read' }, (ctx) => testOp(ctx.client, 'data', 'removed_gem_marks'))).value;
+      expect(marks).toEqual([
+        { id: 'Metadata/Items/Gems/SkillGemFirePenetrationSupportTwo', listed: true, name: 'Fire Penetration II', pobLegacy: false },
+        { id: 'Metadata/Items/Gems/SkillGemVolatilitySupport', listed: true, name: 'Volatility', pobLegacy: false },
+      ]);
+    },
+    T,
+  );
 });

@@ -1160,9 +1160,10 @@ local function check_stage(tree, roll, st, defect)
       else
         -- D-384: PoB builds a legacy gem behind "Show legacy gems", but the game no longer has it. D-519 (amendment 16
         -- §15): an owned group's (a read plan's, the character's own) is measured as the character has it.
+        -- PG-129: a gem the game took out at 1.0 that PoB doesn't mark says so.
         if BuildOps.is_legacy_gem(gemData) and group.owned ~= true then
-          defect(('skills.groups[%d].gems[%d]: %s is a legacy gem: PoB marks it legacy, and it is no longer in the game')
-            :format(gi - 1, k - 1, tostring(gemData.name)))
+          defect(('skills.groups[%d].gems[%d]: %s is a legacy gem: %s, and it is no longer in the game')
+            :format(gi - 1, k - 1, tostring(gemData.name), BuildOps.legacy_gem_reason(gemData) or 'PoB marks it legacy'))
         end
         activeCounts[gi] = activeCounts[gi] + active_skill_count(gemData)
         if resolved[gi] then table.insert(resolved[gi], { gemData = gemData, enabled = gem.enabled ~= false }) end

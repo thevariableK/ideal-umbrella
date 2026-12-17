@@ -441,8 +441,11 @@ export const unlockNeedSchema = z.object({ id: z.number().int(), name: z.string(
 /** An allocated node whose unlock constraint is unmet, with the nodes it still needs (D-383). */
 export const lockedNodeSchema = z.object({ id: z.number().int(), name: z.string(), needs: luaArray(unlockNeedSchema) }).passthrough();
 
-/** A gem PoB marks legacy in the active skill set (D-384): its name, group and the group's label. */
-export const legacyGemSchema = z.object({ name: z.string(), group: z.number().int(), label: optString }).passthrough();
+/**
+ * A legacy gem in the active skill set (D-384): its name, group and the group's label; `reason` when PoB doesn't mark
+ * it (PG-129: a gem the game took out at 1.0).
+ */
+export const legacyGemSchema = z.object({ name: z.string(), group: z.number().int(), label: optString, reason: optString }).passthrough();
 /** An equipped unique PoB marks no longer obtainable (D-384): its name and slot. */
 export const unobtainableUniqueSchema = z.object({ name: z.string(), slot: z.string() }).passthrough();
 
@@ -512,6 +515,8 @@ export const addGemReply = baseReply.extend({
       support: z.boolean().optional(),
       /** D-384: a gem PoB marks legacy, added as PoB adds it behind "Show legacy gems". */
       legacy: z.boolean().optional(),
+      /** PG-129: why a legacy gem is one when PoB doesn't mark it (the game took it out at 1.0). */
+      legacyReason: optString,
     })
     .passthrough(),
 });
@@ -569,6 +574,9 @@ export const listGemsReply = baseReply.extend({
             reqStr: optNumber,
             reqDex: optNumber,
             reqInt: optNumber,
+            /** D-384: a legacy gem; PG-129's `legacyReason` when PoB doesn't mark it. */
+            legacy: z.boolean().optional(),
+            legacyReason: optString,
           })
           .passthrough(),
       ),
@@ -1175,11 +1183,12 @@ export const lookupGameDataReply = baseReply.extend({
       /** Only when nothing matched and the query was too long to rank names against (D-258). */
       suggestionsSkipped: z.object({ queryLength: z.number().int(), maxQueryLength: z.number().int() }).passthrough().optional(),
       /**
-       * D-384: what the query matched but the lookup left out, by name, sorted: gems PoB marks legacy and uniques
-       * PoB marks no longer obtainable. Only when there are some.
+       * D-384: what the query matched but the lookup left out, by name, sorted: gems PoB marks legacy, gems the game
+       * took out at 1.0 that PoB doesn't mark (PG-129, `removedGems`) and uniques PoB marks no longer obtainable. Only
+       * when there are some.
        */
       leftOut: z
-        .object({ legacyGems: luaArray(z.string()), unobtainableUniques: luaArray(z.string()) })
+        .object({ legacyGems: luaArray(z.string()), removedGems: luaArray(z.string()).optional(), unobtainableUniques: luaArray(z.string()) })
         .passthrough()
         .optional(),
     })

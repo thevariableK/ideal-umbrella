@@ -161,13 +161,18 @@ engineDescribe('AC-A3, AC-A4, AC-A5 (WU-18): the advice tools on the golden buil
     expect(canonicalizeAcrossReload(await exportXml())).toBe(canonicalizeAcrossReload(before.xml));
   };
 
-  /** What judge() finds for the engine's build, read independently of the tools (default get_stats). */
+  /**
+   * What judge() finds for the engine's build, read independently of the tools (default get_stats), with the rule breaks
+   * the tools judge too (D-383, D-384): since the v0.26.0 upgrade the golden build's Fire Penetration II is a legacy gem
+   * (PG-129).
+   */
   const expectedIssueLines = async (): Promise<string[]> => {
     const { value } = await f.session.run({ tool: 'test:judge', kind: 'read' }, async (ctx) => {
       const warnings = await ctx.client.getWarnings();
       const stats = await ctx.client.getStats();
       const items = await ctx.client.getItems();
-      return judge(stats, warnings, items);
+      const breaks = await ctx.client.getRuleBreaks();
+      return judge(stats, warnings, items, breaks);
     });
     return renderIssueLines(value);
   };

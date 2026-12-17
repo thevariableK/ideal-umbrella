@@ -404,7 +404,8 @@ Q.groups = function(args)
   return { mainSocketGroup = build.mainSocketGroup, groups = groups }
 end
 
--- support_pool {group, asMain?} -> [name]: every non-legacy support gem of the build's data that
+-- support_pool {group, asMain?} -> [name]: every non-legacy support gem of the build's data (PoB's legacy mark, and the
+-- gems the game took out at 1.0 that BuildOps.REMOVED_AT_1_0 lists, PG-129) that
 -- calcLib.canGrantedEffectSupportActiveSkill accepts for one of the group's active skills (displaySkillList), minus
 -- the supports in the group, sorted. `asMain`: the skill list is read with the group made the main one (PoB builds a
 -- group's displaySkillList only when it is the main group or enabled in the active weapon set), then put back.
@@ -427,7 +428,7 @@ Q.support_pool = function(args)
   local names = {}
   for _, gemData in pairs(build.data.gems) do
     local ge = gemData.grantedEffect
-    if ge.support and not ge.legacy and not inGroup[gemData.name] then
+    if ge.support and not ge.legacy and not require('API.BuildOps').REMOVED_AT_1_0[gemData.id] and not inGroup[gemData.name] then
       for _, activeSkill in ipairs(skills) do
         if calcLib.canGrantedEffectSupportActiveSkill(ge, activeSkill) then
           table.insert(names, gemData.name)

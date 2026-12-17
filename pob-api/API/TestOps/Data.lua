@@ -656,6 +656,22 @@ Q.renamed_gems = function()
   return out
 end
 
+-- removed_gem_marks {} -> [{id, listed, name?, pobLegacy}]: for each gem key on BuildOps.REMOVED_AT_1_0 (PG-129), sorted,
+-- whether PoB's own gem data lists it and whether PoB marks it legacy (its granted effect's `legacy`), the bridge's list
+-- aside.
+Q.removed_gem_marks = function()
+  local BuildOps = require('API.BuildOps')
+  local gems = C.live_gems(true)
+  local out = {}
+  for id in pairs(BuildOps.REMOVED_AT_1_0) do
+    local g = gems[id]
+    out[#out + 1] = { id = id, listed = type(g) == 'table', name = type(g) == 'table' and g.name or nil,
+      pobLegacy = type(g) == 'table' and type(g.grantedEffect) == 'table' and g.grantedEffect.legacy == true }
+  end
+  table.sort(out, function(a, b) return a.id < b.id end)
+  return out
+end
+
 -- support_unlock_facts {gem, support, enabler, skillType} -> {types, req, adds, enablerAlone, supportAlone, pair}: the
 -- gem's skill type names, the support's requireSkillTypes names, whether the enabler adds that skill type, whether PoB
 -- applies each alone to the gem, and whether it applies both socketed as (enabler, support) to its granted effect.

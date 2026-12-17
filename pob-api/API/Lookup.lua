@@ -71,17 +71,21 @@ local DEFAULT_MAX_RESULTS = 20
 
 -- D-384: what the lookups leave out, as PoB's own selectors do: a gem PoB marks legacy (hidden unless "Show
 -- legacy gems" is ticked) and a unique PoB marks no longer obtainable (its item database's "Obtainable"
--- filter). Each call names the ones its query matched (`leftOut`), so a search never silently loses them.
+-- filter). Each call names the ones its query matched (`leftOut`), so a search never silently loses them. PG-129: a gem
+-- the game took out at 1.0 that PoB doesn't mark legacy is left out the same way, and named apart (`removedGems`).
 local function leftOutList()
-  local seen, out = { gem = {}, unique = {} }, { legacyGems = {}, unobtainableUniques = {} }
+  local seen = { gem = {}, removedGem = {}, unique = {} }
+  local out = { legacyGems = {}, removedGems = {}, unobtainableUniques = {} }
+  local lists = { gem = out.legacyGems, removedGem = out.removedGems, unique = out.unobtainableUniques }
   local function note(kind, name)
     if seen[kind][name] then return end
     seen[kind][name] = true
-    table.insert(kind == 'gem' and out.legacyGems or out.unobtainableUniques, name)
+    table.insert(lists[kind], name)
   end
   local function result()
-    if #out.legacyGems == 0 and #out.unobtainableUniques == 0 then return nil end
+    if #out.legacyGems == 0 and #out.removedGems == 0 and #out.unobtainableUniques == 0 then return nil end
     table.sort(out.legacyGems)
+    table.sort(out.removedGems)
     table.sort(out.unobtainableUniques)
     return out
   end
@@ -89,6 +93,8 @@ local function leftOutList()
 end
 
 local function isLegacyGem(gem) return BuildOps.is_legacy_gem(gem) end
+-- The leave-out kind of a legacy gem: 'removedGem' for PG-129's, which PoB doesn't mark.
+local function legacyKind(gem) return BuildOps.legacy_gem_reason(gem) and 'removedGem' or 'gem' end
 local function isUnobtainable(item) return BuildOps.is_unobtainable_unique(item) end
 
 local Failure = {}
@@ -803,7 +809,7 @@ local function lookupGems(query, level, quality, maxResults, leaveOut)
   local matches = {}
   for id, gem in pairs(d.gems) do
     if type(gem) == 'table' and type(gem.name) == 'string' and gem.grantedEffect and contains(gem.name, query) then
-      if isLegacyGem(gem) then leaveOut('gem', gem.name)
+      if isLegacyGem(gem) then leaveOut(legacyKind(gem), gem.name)
       else table.insert(matches, { id = id, name = gem.name, gem = gem }) end
     end
   end
@@ -1809,7 +1815,7 @@ local function lookupMechanics(match, kind, maxResults, leaveOut)
       local function add(source, line)
         n = n + 1
         if match(line) then
-          if legacy then leaveOut('gem', gem.name)
+          if legacy then leaveOut(legacyKind(gem), gem.name)
           else table.insert(hits, { kind = 'gem', id = id, name = gem.name, order = n, source = source, line = line }) end
         end
       end

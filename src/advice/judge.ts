@@ -49,15 +49,21 @@ export interface UnlockNeed {
 export interface RuleBreaks {
   /** Each allocated node whose unlock constraint is unmet, with the nodes it still needs. */
   lockedNodes?: readonly { id: number; name: string; needs: readonly UnlockNeed[] }[];
-  /** Each gem PoB marks legacy in the active skill set, with its group and the group's label. */
-  legacyGems?: readonly { name: string; group: number; label?: string }[];
+  /**
+   * Each legacy gem in the active skill set, with its group and the group's label; `reason` when PoB doesn't mark it
+   * (PG-129: a gem the game took out at 1.0).
+   */
+  legacyGems?: readonly { name: string; group: number; label?: string; reason?: string }[];
   /** Each equipped unique PoB marks no longer obtainable, with its slot. */
   unobtainableUniques?: readonly { name: string; slot: string }[];
 }
 
-/** D-384: the editing tools' warning for a gem PoB marks legacy (they add it, as PoB does). */
-export function legacyGemWarning(name: string): string {
-  return `⚠ ${name} is a legacy gem: PoB marks it legacy, and it is no longer in the game.`;
+/**
+ * D-384: the editing tools' warning for a legacy gem (they add it, as PoB does). `reason`, PG-129's, says why when PoB
+ * doesn't mark it.
+ */
+export function legacyGemWarning(name: string, reason?: string): string {
+  return `⚠ ${name} is a legacy gem: ${reason ?? 'PoB marks it legacy'}, and it is no longer in the game.`;
 }
 
 /** D-384: the editing tools' warning for a unique PoB marks no longer obtainable (they add it, as PoB does). */
@@ -135,7 +141,7 @@ export function judge(
     issues.push({
       kind: 'legacy_gem',
       category: 'judgment',
-      text: `${gem.name} (socket group ${gem.group}${label}) is a legacy gem: PoB marks it legacy, and it is no longer in the game.`,
+      text: `${gem.name} (socket group ${gem.group}${label}) is a legacy gem: ${gem.reason ?? 'PoB marks it legacy'}, and it is no longer in the game.`,
     });
   }
 

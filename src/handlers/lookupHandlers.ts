@@ -568,14 +568,20 @@ function renderSuggestion(mode: Mode, s: LookupSuggestion): string {
 }
 
 /**
- * D-384: one line per kind the lookup left out, naming them: gems PoB marks legacy and uniques PoB marks no
- * longer obtainable, which the game no longer has.
+ * D-384: one line per kind the lookup left out, naming them: gems PoB marks legacy, gems the game took out at 1.0
+ * that PoB v0.26.0 doesn't mark (PG-129), and uniques PoB marks no longer obtainable, which the game no longer has.
  */
 export function leftOutLines(leftOut: LookupGameDataResult["leftOut"]): string[] {
   const lines: string[] = [];
   const gems = leftOut?.legacyGems ?? [];
   if (gems.length === 1) lines.push(`Left out: ${gems[0]}, which PoB marks legacy: it is no longer in the game.`);
   else if (gems.length > 1) lines.push(`Left out: ${gems.length} gems PoB marks legacy (${gems.join(", ")}): they are no longer in the game.`);
+  // PG-129: gems the game took out at 1.0 that PoB v0.26.0 still lists unmarked.
+  const removed = leftOut?.removedGems ?? [];
+  if (removed.length === 1) lines.push(`Left out: ${removed[0]}, which the game took out at 1.0 (PoB v0.26.0 still lists it, PG-129).`);
+  else if (removed.length > 1) {
+    lines.push(`Left out: ${removed.length} gems the game took out at 1.0 (${removed.join(", ")}; PoB v0.26.0 still lists them, PG-129).`);
+  }
   const uniques = leftOut?.unobtainableUniques ?? [];
   if (uniques.length === 1) lines.push(`Left out: ${uniques[0]}, which PoB's unique data marks no longer obtainable.`);
   else if (uniques.length > 1) {

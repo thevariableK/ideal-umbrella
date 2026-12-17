@@ -769,8 +769,31 @@ end
 -- D-384: a gem PoB marks legacy: its granted effect's `legacy` (vendor Data/Skills/*.lua), which PoB's gem
 -- selector hides unless "Show legacy gems" is ticked (`pob:Classes/GemSelectControl.lua#"if gemData.grantedEffect.legacy"`[:126]). Not PoB's `Tier = 0`,
 -- which ascendancy- and item-granted skills have too.
+-- PG-129 (the v0.26.0 upgrade's U-15b): a gem the game took out at Content Update 1.0.0 that PoB v0.26.0 still lists
+-- without its legacy mark is a legacy gem too, by PoB's gem key, with why. The game's patch notes
+-- (https://pathofexile2.com/community/post/683): "Volatility: Can no longer be obtained, and existing items will be
+-- deleted upon logging in." (with "The Volatility buff is no longer obtainable. All sources of it have been removed");
+-- "Fire Penetration II: Can no longer be obtained." tests/integration/ruleBreaks.test.ts's PG-129 case fails once PoB
+-- drops or marks one, so its entry can go.
+M.REMOVED_AT_1_0 = {
+  ['Metadata/Items/Gems/SkillGemVolatilitySupport'] =
+    'the game deleted it at 1.0, which PoB v0.26.0 does not mark (PG-129)',
+  ['Metadata/Items/Gems/SkillGemFirePenetrationSupportTwo'] =
+    'the game made it unobtainable at 1.0, which PoB v0.26.0 does not mark (PG-129)',
+}
+
 function M.is_legacy_gem(gemData)
-  return type(gemData) == 'table' and type(gemData.grantedEffect) == 'table' and gemData.grantedEffect.legacy == true
+  if type(gemData) ~= 'table' then return false end
+  if type(gemData.grantedEffect) == 'table' and gemData.grantedEffect.legacy == true then return true end
+  return M.REMOVED_AT_1_0[gemData.id] ~= nil
+end
+
+-- Why a legacy gem is one, when PoB doesn't mark it (PG-129): the text after "is a legacy gem: ", else nil (PoB marks it,
+-- or it isn't legacy).
+function M.legacy_gem_reason(gemData)
+  if type(gemData) ~= 'table' then return nil end
+  if type(gemData.grantedEffect) == 'table' and gemData.grantedEffect.legacy == true then return nil end
+  return M.REMOVED_AT_1_0[gemData.id]
 end
 
 -- D-384: whether a unique item (an equipped or parsed Item, or a main.uniqueDB entry) is one PoB marks no
@@ -788,7 +811,7 @@ end
 -- D-383, D-384: what the game won't allow in the loaded build, which PoB itself allows (from a node list: a
 -- saved file, an import, set_tree; legacy gems behind "Show legacy gems"; any unique's text). A read:
 -- - lockedNodes: each allocated node whose unlock constraint is unmet, by id;
--- - legacyGems: each gem PoB marks legacy in the active skill set's groups, by group, then gem;
+-- - legacyGems: each legacy gem (D-384; PG-129's with their `reason`) in the active skill set's groups, by group, then gem;
 -- - unobtainableUniques: each equipped unique PoB marks no longer obtainable, by slot.
 function M.get_rule_breaks()
   local spec = build and build.spec
@@ -805,7 +828,8 @@ function M.get_rule_breaks()
     for _, gem in ipairs(group.gemList or {}) do
       if M.is_legacy_gem(gem.gemData) then
         legacy[#legacy + 1] = { name = tostring(gem.gemData.name), group = gi,
-          label = (type(group.label) == 'string' and group.label ~= '') and group.label or nil }
+          label = (type(group.label) == 'string' and group.label ~= '') and group.label or nil,
+          reason = M.legacy_gem_reason(gem.gemData) }
       end
     end
   end
@@ -2446,7 +2470,7 @@ function M.add_gem(params)
     local gemData, err = M.resolve_gem(params.gemName, context)
     if not gemData then return nil, err end
     return { gemIndex = 0, name = gemData.name, gemId = gemData.id, support = gemData.grantedEffect and gemData.grantedEffect.support == true or false,
-      legacy = M.is_legacy_gem(gemData) or nil }
+      legacy = M.is_legacy_gem(gemData) or nil, legacyReason = M.legacy_gem_reason(gemData) }
   end
   if not params.groupIndex or not params.gemName then return nil, 'missing groupIndex or gemName' end
 
@@ -2487,7 +2511,7 @@ function M.add_gem(params)
 
   return { gemIndex = gemIndex, name = gemInstance.nameSpec, gemId = gemData.id,
     support = gemData.grantedEffect and gemData.grantedEffect.support == true or false,
-    legacy = M.is_legacy_gem(gemData) or nil }
+    legacy = M.is_legacy_gem(gemData) or nil, legacyReason = M.legacy_gem_reason(gemData) }
 end
 
 -- Set gem level
@@ -2876,7 +2900,7 @@ function M.list_support_candidates(params)
   local candidates = {}
   for _, gemData in pairs(gems) do
     local grantedEffect = gemData.grantedEffect
-    if grantedEffect and grantedEffect.support and not grantedEffect.legacy and not inGroup[gemData.name]
+    if grantedEffect and grantedEffect.support and not M.is_legacy_gem(gemData) and not inGroup[gemData.name]
         and can_support(grantedEffect) then
       table.insert(candidates, { name = gemData.name, gemId = gemData.id, tags = gemData.tagString, gemData = gemData })
     end
@@ -3166,6 +3190,9 @@ function M.list_gems(params)
           reqStr = g.reqStr,
           reqDex = g.reqDex,
           reqInt = g.reqInt,
+          -- D-384: a legacy gem, flagged (PG-129's with why, when PoB doesn't mark it).
+          legacy = M.is_legacy_gem(g) or nil,
+          legacyReason = M.legacy_gem_reason(g),
         })
       end
     end
