@@ -6,8 +6,8 @@
  * The fixture is `tests/fixtures/plans/weapon-set-groups/plan.json`, written from the pinned game data: a Warrior / Titan
  * at level 80, the tree of `tests/fixtures/plans/weapon-sets` (its stage 1, and for stage `p2` its stage 2 with the
  * passives tagged to each set), five endgame stages with no variant (card skeletons, so each has the pace measures):
- * - `ws`: a Slim Mace in set 1 and a Wooden Club in set 2 (`Data/Bases/mace.lua`: 11-17 at 1.55 attacks a second, 6-10
- *   at 1.45), Boneshatter on set 1 (`weaponSet: 1`, the main group), Rolling Slam on set 2 (`weaponSet: 2`, the clear
+ * - `ws`: a Slim Mace in set 1 and a Wooden Club in set 2 (`Data/Bases/mace.lua`: 12-18 and 6-10, both at 1.45
+ *   attacks a second since PoB v0.26.0; v0.25.0's Slim Mace was 11-17 at 1.55), Boneshatter on set 1 (`weaponSet: 1`, the main group), Rolling Slam on set 2 (`weaponSet: 2`, the clear
  *   group), Leap Slam on both (no `weaponSet`). Leap Slam's granted effect, `LeapSlamPlayer`, has PoB's Travel type
  *   (`Data/Skills/act_str.lua`), Rolling Slam's and Boneshatter's don't.
  * - `both`: the same items and groups with no `weaponSet`: today's compile, and set 2's only use the Swap-slot item.
@@ -185,8 +185,11 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       }
       expect(s.skillOutputs.g1s1p1.fields.TotalDPS).toBeGreaterThan(0);
       expect(set2.g2s1p1.fields.TotalDPS).toBeGreaterThan(0);
-      // Set 2's Wooden Club is slower than set 1's Slim Mace, so a skill on both sets differs between the sets.
-      expect(set2.g3s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g3s1p1.fields.Speed);
+      // Set 2's Wooden Club hits for less than set 1's Slim Mace, so a skill on both sets differs between the sets. U-5 (the
+      // v0.26.0 upgrade): the Slim Mace's attack rate fell from 1.55 to 1.45, the Wooden Club's, so Leap Slam's speed
+      // is the same on both sets now (0.746) and its damage tells them apart.
+      expect(set2.g3s1p1.fields.TotalDPS).toBeLessThan(s.skillOutputs.g3s1p1.fields.TotalDPS);
+      expect(set2.g3s1p1.fields.Speed).toBe(s.skillOutputs.g3s1p1.fields.Speed);
       // U-11: PoB measures a group on one set as the main skill on its own set, so Rolling Slam (set 2) has set 2's
       // figure in skillOutputs too.
       expect(s.skillOutputs.g2s1p1.fields).toEqual(set2.g2s1p1.fields);

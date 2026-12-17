@@ -171,7 +171,8 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
       ['Whirling Slash', 'Bloodlust', 'Rage III', 'Frantic Rapid Attacks', 'Blazing Critical', "Rigwald's Ferocity", 'Magnified Area II'],
       ['Wind Dancer', 'Magnified Area II'],
       ['Combat Frenzy', 'Charge Profusion II'],
-      ['Parry', 'Heft'],
+      // U-5 (the v0.26.0 upgrade, D-3): PoB v0.26.0 holds four gems named Parry, so the plan names the buckler's by its id.
+      ['Metadata/Items/Gems/SkillGemParry', 'Heft'],
     ]);
     expect(read.groups).toEqual([1, 3, 4, 7, 8, 9, 10, 11, 12, 13, 16].map((file, i) => ({ plan: i + 1, file })));
     // The supported copy over the unsupported one; a granted group with supports added in desktop PoB when no copy has
@@ -256,9 +257,11 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect(s.skills.main).toEqual({ group: 4, activeSkill: 1 });
     expect(s.skills.groups[3].role).toBe('single_target');
     expect(s.skills.groups[7].role).toBe('utility');
-    // Virtuous Barrier, the Blasphemy group and Combat Frenzy reserve Spirit and are in neither list: switched.
+    // Virtuous Barrier, the Blasphemy group and Combat Frenzy reserve Spirit and are in neither list: switched. U-5 (the
+    // v0.26.0 upgrade): so is the sceptre's Purity of Ice with Clarity II (group 3), as PoB v0.26.0 no longer makes the
+    // Purities' reservation free (their levels' reservationMultiplier -100 is gone), so Clarity II's 20 Spirit is reserved.
     const switched = s.skills.groups.flatMap((g: Json, i: number) => (g.switch ? [{ group: i + 1, enabled: g.enabled, switch: g.switch }] : []));
-    expect(switched).toEqual([2, 7, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
+    expect(switched).toEqual([2, 3, 7, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
     // Wind Dancer moves to the set the file doesn't measure (set 1 is measured: useSecondWeaponSet false).
     expect(s.skills.groups[8].weaponSet).toBe(2);
     for (const n of [4, 5]) expect(s.skills.groups[n].enabled).toBe(true);
@@ -279,15 +282,16 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
       plan.stages[0].skills.groups.flatMap((g: Json, i: number) => (g.switch ? [{ group: i + 1, enabled: g.enabled, switch: g.switch }] : []));
     expect(switched(p)).toEqual([
       { group: 2, enabled: false, switch: { when: 'as needed', off: [] } },
+      { group: 3, enabled: false, switch: { when: 'as needed', off: [] } },
       { group: 7, enabled: false, switch: { when: 'as needed', off: [5] } },
       { group: 10, enabled: false, switch: { when: 'as needed', off: [5, 6] } },
     ]);
     // A later answer that leaves the buff list alone keeps the off lists.
     expect((await L.call({ run_folder: rel, main_group: 4 })).isError).toBeFalsy();
-    expect(switched(L.json(rel, 'plan.json'))[1].switch.off).toEqual([5]);
+    expect(switched(L.json(rel, 'plan.json')).find((g: Json) => g.group === 7).switch.off).toEqual([5]);
     // A new buff list asks the measure's question again: the earlier off lists go.
     expect((await L.call({ run_folder: rel, buffs_on: [5, 6, 7], buffs_swap: [9] })).isError).toBeFalsy();
-    expect(switched(L.json(rel, 'plan.json'))).toEqual([2, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
+    expect(switched(L.json(rel, 'plan.json'))).toEqual([2, 3, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
     expect(L.json(rel, 'read.json').answers.switch_off).toBeUndefined();
   });
 

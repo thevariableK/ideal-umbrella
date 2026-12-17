@@ -489,6 +489,31 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   );
 
   it(
+    'U-5 (the v0.26.0 upgrade, D-3): add_gem settles "Parry", a name PoB holds four times, by the equipped weapons: refused with the reason when none gets one, SkillGemParry with a buckler',
+    async () => {
+      // PoB v0.26.0 holds "Parry" four times. The equipped weapons settle the name when they get exactly one of
+      // them from PoB (`pob:Modules/ItemTools.lua#"function itemLib.getDefaultSkills"`). The build's weapons are
+      // crossbows (AC-E40's new build keeps the items): no hand gets a Parry, and the name is refused with the reason.
+      // A buckler on weapon set 2, beside a one-hand mace, gets SkillGemParry, the one Parry of either set.
+      const setup = await f.call('setup_skill_with_gems', { active_gem: 'Fireball', support_gems: [] });
+      expect(setup.isError).toBe(false);
+      const group = (await groups()).groups.length;
+      const parry = await f.call('add_gem', { group_index: group, gem_name: 'Parry' });
+      expect(parry.isError).toBe(true);
+      expect(parry.text).toContain('ambiguous gem name "Parry"');
+      expect(parry.text).toContain('get none of them from PoB');
+      const club = await f.call('add_item', { item_text: 'Rarity: Normal\nWooden Club', slot_name: 'Weapon 1 Swap' });
+      expect(club.isError).toBe(false);
+      const buckler = await f.call('add_item', { item_text: 'Rarity: Normal\nLeather Buckler', slot_name: 'Weapon 2 Swap' });
+      expect(buckler.isError).toBe(false);
+      const settled = await f.call('add_gem', { group_index: group, gem_name: 'Parry' });
+      expect(settled.isError).toBe(false);
+      expect((await lastGemOf(group)).id).toBe('Metadata/Items/Gems/SkillGemParry');
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
     'AC-E41: lua_get_stats shows EvadeChance and DeflectChance lines on the golden build',
     async () => {
       const stats = await f.call('lua_get_stats');

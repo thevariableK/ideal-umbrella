@@ -296,28 +296,29 @@
     {
       "id": "default-attack-class",
       "kind": "mirror",
-      "copies": "PoB's default attacks of a weapon set (U-10, PoB v0.24.0): the class it keys a hand by (a buckler's Buckler, a weapon's sub-type or type, else Unarmed) and each set's hand slots (since PoB v0.25.0 three sets', the third's 'Weapon 1 Set 3' and 'Weapon 2 Set 3', which a plan never fills), which the compile's granted_by reads data.characterMeleeSkills with",
+      "copies": "PoB's default attacks of a weapon set (U-10, PoB v0.24.0; U-5, PoB v0.26.0): since PoB v0.26.0 the attacks are a read of PoB's public itemLib.getDefaultSkills(mainItem, offItem) (BuildOps.default_skills), no longer a copy of the class it keys a hand by; what is left copied is each set's hand slots (CalcSetup's local defaultAttackSlots; since PoB v0.25.0 three sets', the third's 'Weapon 1 Set 3' and 'Weapon 2 Set 3', which a plan never fills) and CalcSetup's loop over them, the main hand's list to a set's first slot and the off hand's to its second, which the compile's granted_by and resolve_gem's weapon context read the function with",
       "ours": [
         {
-          "file": "pob-api/API/Compile.lua",
-          "anchor": "local function melee_class(item)"
+          "file": "pob-api/API/BuildOps.lua",
+          "anchor": "M.DEFAULT_ATTACK_SLOTS = {"
         },
         {
           "file": "pob-api/API/Compile.lua",
-          "anchor": "local DEFAULT_ATTACK_SLOTS = {"
+          "anchor": "for hand, skills in ipairs({ mainSkills, offSkills }) do"
         }
       ],
       "fingerprints": [
         {
           "file": "Modules/CalcSetup.lua",
-          "func": "local function getCharacterMeleeSkillClass(item)",
-          "sha1": "6118a56399dc15b9481e42b95ac0060ff1699b10"
-        },
-        {
-          "file": "Modules/CalcSetup.lua",
           "from": "local defaultAttackSlots = {",
           "to": "}",
           "sha1": "efa11a146f472738a61dd0251701d68cb5e9e42d"
+        },
+        {
+          "file": "Modules/CalcSetup.lua",
+          "from": "for set = 1, build.itemsTab:GetWeaponSetCount(env.modDB) do",
+          "to": "local gems = hand == 1 and mainSkills or offSkills",
+          "sha1": "fa73952a72bbbe06218319af2c8d7fbfa87b8177"
         }
       ]
     },

@@ -95,9 +95,13 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
         ['Rapid Assault', false],
         ['Seismic Cry', false],
         // U-10: PoB v0.24.0's default attacks of the spear (Spear Stab and Spear Throw, `Default Attack` groups), then the
-        // shield's granted Raise Shield.
-        ['Spear Stab', true],
+        // shield's Raise Shield. U-5 (the v0.26.0 upgrade): all three are `Default Attack` groups now, PoB's
+        // itemLib.getDefaultSkills giving the tower shield Raise Shield, and Spear Throw comes first: with a shield in the
+        // off hand the spear's Spear Stab is its off-hand variant (MeleeSpearOffHandPlayer, CharacterMeleeSkills'
+        // Spear.Any; v0.25.0 read a tower shield as Unarmed, Spear.Unarmed's MeleeSpearPlayer), a skill the spear alone
+        // doesn't give, so PoB adds its group after the Spear Throw group an earlier calculation of the compile made.
         ['Spear Throw', true],
+        ['Spear Stab', true],
         ['Raise Shield', true],
       ]);
       const r = await power({ loadout: LOADOUT, clearGroup: 2, limit: 0 });
@@ -114,7 +118,7 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
       const { radius, uses } = clearEntry();
       // PoB's own order for a build whose spear and shield went in before its groups: its granted groups first.
       const order = await testOps<string[]>('skills', 'granted_groups_first', { loadout: LOADOUT });
-      expect(order).toEqual(['Spear Stab', 'Spear Throw', 'Raise Shield', 'Rapid Assault', 'Seismic Cry']);
+      expect(order).toEqual(['Spear Throw', 'Spear Stab', 'Raise Shield', 'Rapid Assault', 'Seismic Cry']);
 
       const r = await power({ loadout: LOADOUT, clearGroup: 2, limit: 0 });
       expect(r.clear).toMatchObject({ group: 2, label: 'Seismic Cry', radius, usesPerSecond: uses });
@@ -129,10 +133,10 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
       expect(main.clear).toMatchObject({ group: 1, label: 'Rapid Assault' });
       expect(await testOps<number>('skills', 'main_socket_group')).toBe(4);
 
-      // The record's number for Spear Throw's group (the plan's two groups, then PoB's own: Spear Stab, Spear Throw)
+      // The record's number for Spear Throw's group (the plan's two groups, then PoB's own: Spear Throw, Spear Stab; U-5)
       // selects that group.
       const number = recordNumber('Spear Throw');
-      expect(number).toBe(4);
+      expect(number).toBe(3);
       const spear = await power({ loadout: LOADOUT, clearGroup: number, limit: 0 });
       expect(spear.clear.group).toBe(number);
       expect(spear.clear.usesPerSecond).toBe(record.stages.cg.skillOutputs[`g${number}s1p1`].fields.Speed);

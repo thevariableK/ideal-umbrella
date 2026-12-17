@@ -302,6 +302,9 @@ local function list(v)
   return type(v) == 'table' and v or {}
 end
 
+-- U-5 (the v0.26.0 upgrade): a plan group's context for BuildOps.resolve_gem (defined with the default attacks below).
+local gem_context
+
 -- ---------------------------------------------------------------------------------------------------
 -- The tree: class and ascendancy start nodes, and PoB's weapon-set connectivity rule
 
@@ -1148,7 +1151,7 @@ local function check_stage(tree, roll, st, defect)
     activeCounts[gi] = 0
     resolved[gi] = {}
     for k, gem in ipairs(list(group.gems)) do
-      local gemData, err = BuildOps.resolve_gem(gem.name)
+      local gemData, err = BuildOps.resolve_gem(gem.name, gem_context(st, group))
       if not gemData then
         defect(('skills.groups[%d].gems[%d]: %s'):format(gi - 1, k - 1, tostring(err)))
         resolved[gi] = false
@@ -1551,42 +1554,52 @@ end
 -- jewels; the granting passives its tree and ascendancy nodes (each node's ExtraSkill lines, as PoB reads them,
 -- `pob:Modules/CalcSetup.lua#"node.grantedSkills ="`[:318-326]). A gem's `quality` comes only from schema 11 (the compiler's checkStageOf), so an older
 -- plan is never refused for it.
--- U-10 (PoB v0.24.0): the class PoB keys a hand's default attacks by, a copy of CalcSetup's local
--- `pob:Modules/CalcSetup.lua#getCharacterMeleeSkillClass` (registered in scripts/pob-mirrors.json, default-attack-class):
--- a buckler's "Buckler", a weapon's sub-type or type, anything else "Unarmed".
-local function melee_class(item)
-  if item and item.base then
-    if item.base.tags and item.base.tags.buckler then
-      return 'Buckler'
-    elseif item.base.weapon then
-      return item.base.subType or item.base.type
-    end
-  end
-  return 'Unarmed'
-end
-
--- U-10: each weapon set's hands, as CalcSetup's `pob:Modules/CalcSetup.lua#defaultAttackSlots` pairs them; PoB v0.25.0 adds
--- its third set's, which a plan never fills (it holds two weapon sets, G-4), so that pair finds no armed hand.
-local DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' }, { 'Weapon 1 Set 3', 'Weapon 2 Set 3' } }
-
--- U-10: the default attacks PoB gives a weapon set's main and off hand (`Data/CharacterMeleeSkills.lua`, resolved to gems
--- by Modules/Data.lua), each a `Default Attack` group (`pob:Modules/CalcSetup.lua#"source = "Default Attack","`); a
--- spear's Spear Throw is one. Calls add(skillId, item, slot) for each, the item the hand whose class isn't "Unarmed"
--- (the main hand's first); a set with neither hand armed is skipped, as its attacks are no item's.
+-- U-10 (PoB v0.24.0), U-5 (the v0.26.0 upgrade): the default attacks PoB gives each weapon set's main and off hand,
+-- each a `Default Attack` group (`pob:Modules/CalcSetup.lua#"source = "Default Attack","`); a spear's Spear Throw is one,
+-- a shield's Parry or Raise Shield another. PoB v0.26.0 made them public, `itemLib.getDefaultSkills` (BuildOps.default_skills,
+-- which reads it): CalcSetup gives the main hand's list to the set's first slot and the off hand's to its second
+-- (`pob:Modules/CalcSetup.lua#"local gems = hand == 1 and mainSkills or offSkills"`), the pairs BuildOps.DEFAULT_ATTACK_SLOTS.
+-- Calls add(skillId, item, slot) for each, the item that slot's; a slot with no item is skipped, as its attacks (an
+-- unarmed hand's) are no item's.
 local function default_attacks(bySlot, add)
-  local melee = data.characterMeleeSkills
-  if type(melee) ~= 'table' then return end
-  for _, slots in ipairs(DEFAULT_ATTACK_SLOTS) do
-    local main, off = bySlot[slots[1]], bySlot[slots[2]]
-    local byMain = melee[melee_class(main)]
-    local gems = byMain and byMain[melee_class(off)]
-    local hand = melee_class(main) ~= 'Unarmed' and slots[1] or (melee_class(off) ~= 'Unarmed' and slots[2] or nil)
-    if hand then
-      for _, gemData in ipairs(gems or {}) do
-        if gemData then add(gemData.grantedEffectId, bySlot[hand], hand) end
+  for _, slots in ipairs(BuildOps.DEFAULT_ATTACK_SLOTS) do
+    local mainSkills, offSkills = BuildOps.default_skills(bySlot[slots[1]], bySlot[slots[2]])
+    for hand, skills in ipairs({ mainSkills, offSkills }) do
+      local slot = slots[hand]
+      if bySlot[slot] then
+        for _, gemData in ipairs(skills) do
+          if gemData then add(gemData.grantedEffectId, bySlot[slot], slot) end
+        end
       end
     end
   end
+end
+
+-- U-5 (the v0.26.0 upgrade, D-3): the context BuildOps.resolve_gem takes a name PoB gives several gems by ("Parry"):
+-- the stage's weapon sets, each {main, off} as the compile equips them (an item's text as item_text writes it, a pinned
+-- Swap slot's its set-1 slot's item), constructed once per stage and only when a name needs them, and the plan
+-- group's weapon set (none: both sets).
+local weaponSetsOf = setmetatable({}, { __mode = 'k' })
+local function stage_weapon_sets(st)
+  if weaponSetsOf[st] then return weaponSetsOf[st] end
+  local bySlot = {}
+  for _, it in ipairs(list(st.items)) do
+    if it.sameAs == nil and tostring(it.slot):match('^Weapon ') then
+      local ok, item = pcall(construct, 'Item', item_text(it))
+      if ok and item then bySlot[tostring(it.slot)] = item end
+    end
+  end
+  for _, it in ipairs(list(st.items)) do
+    if it.sameAs ~= nil then bySlot[tostring(it.slot)] = bySlot[tostring(it.sameAs)] end
+  end
+  local sets = {}
+  for set, slots in ipairs(BuildOps.DEFAULT_ATTACK_SLOTS) do sets[set] = { bySlot[slots[1]], bySlot[slots[2]] } end
+  weaponSetsOf[st] = sets
+  return sets
+end
+
+gem_context = function(st, group)
+  return { sets = function() return stage_weapon_sets(st) end, weaponSet = type(group) == 'table' and tonumber(group.weaponSet) or nil }
 end
 
 local function granted_by(tree, st)
@@ -1640,7 +1653,7 @@ local function check_granted_quality(st, grants, defect)
     for k, gem in ipairs(list(group.gems)) do
       local quality = tonumber(gem.quality)
       if quality and quality > 0 then
-        local gemData = BuildOps.resolve_gem(gem.name)
+        local gemData = BuildOps.resolve_gem(gem.name, gem_context(st, group))
         local skillId = type(gemData) == 'table' and (gemData.grantedEffectId or (gemData.grantedEffect and gemData.grantedEffect.id))
         local source = skillId and grants()[skillId]
         if source then
@@ -1680,7 +1693,7 @@ local function granted_qualities(st, grants, out)
   for gi, group in ipairs(list(st.groups)) do
     for k, gem in ipairs(list(group.gems)) do
       if gem.quality ~= nil then
-        local gemData = BuildOps.resolve_gem(gem.name)
+        local gemData = BuildOps.resolve_gem(gem.name, gem_context(st, group))
         local effect = type(gemData) == 'table' and gemData.grantedEffect or nil
         local skillId = type(gemData) == 'table' and (gemData.grantedEffectId or (effect and effect.id))
         local source = skillId and not (effect and effect.support) and grants()[skillId]
@@ -1703,7 +1716,7 @@ end
 local function granted_copies(st, grants, out)
   for gi, group in ipairs(list(st.groups)) do
     local gem = list(group.gems)[1]
-    local gemData = gem and BuildOps.resolve_gem(gem.name)
+    local gemData = gem and BuildOps.resolve_gem(gem.name, gem_context(st, group))
     local effect = type(gemData) == 'table' and gemData.grantedEffect or nil
     local skillId = type(gemData) == 'table' and not (effect and effect.support) and (gemData.grantedEffectId or (effect and effect.id))
     local source = skillId and grants()[skillId]
@@ -2015,10 +2028,10 @@ M.plan_group = plan_group
 -- U-9: a plan group whose first gem is a skill an item or the tree grants (a copy PoB may make that skill's group, at
 -- this calculation or a later one, once the character's level gives the grant the copy's level) and that has no label
 -- gets its gem's name as its label, so a saved file still tells it from PoB's own bare groups (plan_group).
-local function copy_label(group)
+local function copy_label(st, group)
   if type(group.label) == 'string' and group.label:match('%S') then return group.label end
   local first = list(group.gems)[1]
-  local gemData = first and BuildOps.resolve_gem(first.name)
+  local gemData = first and BuildOps.resolve_gem(first.name, gem_context(st, group))
   local effect = type(gemData) == 'table' and gemData.grantedEffect
   if type(effect) == 'table' and not effect.support and (effect.fromItem or effect.fromTree) then
     return tostring(gemData.name or first.name)
@@ -2038,7 +2051,7 @@ local function build_skills(st, fresh)
   local beast = companion_id(st)
   for gi, group in ipairs(list(st.groups)) do
     local created = must('creating socket group ' .. gi, BuildOps.create_socket_group({
-      label = copy_label(group), enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
+      label = copy_label(st, group), enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
       groupCount = group.groupCount,
     }))
     -- The active skill set's list (BuildOps.create_socket_group's `index`).
@@ -2049,7 +2062,7 @@ local function build_skills(st, fresh)
       local captured = beast ~= nil and is_companion_gem(BuildOps.resolve_gem(gem.name))
       local added = must(('adding gem "%s" to group %d'):format(tostring(gem.name), gi), BuildOps.add_gem({
         groupIndex = created.index, gemName = captured and COMPANION_GEM or gem.name, level = gem.level,
-        quality = gem.quality, enabled = gem.enabled ~= false,
+        quality = gem.quality, enabled = gem.enabled ~= false, context = gem_context(st, group),
       }))
       -- D-471 (amendment 13 §12): a corrupted skill gem gets PoB's corruption state (BuildOps' CORRUPT_STATES, as PoB's
       -- dropdown sets it), so PoB calculates it at its level plus the corruption's (`pob:Modules/CalcSetup.lua#"if activeEffect.corruptLevel"`[:2386-2387]) and

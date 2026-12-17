@@ -58,6 +58,13 @@ export interface GemInfo {
   variantId: string;
   skillId: string;
   support: boolean;
+  /** PoB's base-type name, when the export gives one (BuildOps.resolve_gem matches it first). */
+  baseTypeName?: string;
+  /**
+   * U-5 (the v0.26.0 upgrade, D-3): the name the plan gives it: its own, or its id when BuildOps.resolve_gem would
+   * resolve its name to another gem, or to several (planGemNames).
+   */
+  planName: string;
 }
 
 export interface SkillInfo {
@@ -130,13 +137,49 @@ function readGems(data: PobData): Pick<ReaderGameData, 'gemsByGameId' | 'gemsByS
       variantId: typeof g.variantId === 'string' ? g.variantId : '',
       skillId: typeof g.grantedEffectId === 'string' ? g.grantedEffectId : '',
       support: g.support === true || g.gemType === 'Support',
+      ...(typeof g.baseTypeName === 'string' ? { baseTypeName: g.baseTypeName } : {}),
+      planName: '',
     };
     if (!gemsByGameId.has(gem.gameId)) gemsByGameId.set(gem.gameId, []);
     gemsByGameId.get(gem.gameId)!.push(gem);
     if (gem.skillId !== '' && !gemsBySkillId.has(gem.skillId)) gemsBySkillId.set(gem.skillId, gem);
     if (!gemsByName.has(gem.name.toLowerCase())) gemsByName.set(gem.name.toLowerCase(), gem);
   }
+  planGemNames([...gemsByGameId.values()].flat());
   return { gemsByGameId, gemsBySkillId, gemsByName };
+}
+
+/**
+ * U-5 (the v0.26.0 upgrade, D-3): each gem's plan name. A plan names a gem by its name, which compile_plan resolves as
+ * BuildOps.resolve_gem does (exact case here, as the reader writes the gem's own name): the gems one of whose base
+ * names (its name, a support's "<name> Support" but Barrage's, its base-type name) is the name, else the gems so named;
+ * of several, the ones whose id doesn't hold "Unique". When that isn't this gem alone, the plan names it by its id,
+ * which compile_plan takes: PoB v0.26.0 holds four "Parry" gems (the shield's, the dagger's, the one-hand sword's and
+ * a two-hand one it keeps for old files), as it holds three "Mace Strike" default attacks. A gem a plan names by name
+ * alone would be refused as ambiguous, or taken for another gem.
+ */
+function planGemNames(gems: readonly GemInfo[]): void {
+  const byBase = new Map<string, GemInfo[]>();
+  const byName = new Map<string, GemInfo[]>();
+  const add = (map: Map<string, GemInfo[]>, key: string, gem: GemInfo) => {
+    const list = map.get(key) ?? [];
+    if (!list.includes(gem)) list.push(gem);
+    map.set(key, list);
+  };
+  for (const gem of gems) {
+    const base = gem.support && gem.skillId !== 'SupportBarrage' ? `${gem.name} Support` : gem.name;
+    add(byBase, base, gem);
+    if (gem.baseTypeName !== undefined && gem.baseTypeName !== base) add(byBase, gem.baseTypeName, gem);
+    add(byName, gem.name, gem);
+  }
+  for (const gem of gems) {
+    let best = byBase.get(gem.name) ?? byName.get(gem.name) ?? [];
+    if (best.length > 1) {
+      const regular = best.filter((g) => !g.id.includes('Unique'));
+      if (regular.length > 0) best = regular;
+    }
+    gem.planName = best.length === 1 && best[0] === gem ? gem.name : gem.id;
+  }
 }
 
 /** The skills (D-530: the export's `skills`): name, support, legacy, and whether it reserves Spirit as PoB's data says. */
@@ -407,6 +450,8 @@ export function cleanLoadoutTitle(title: string): string {
 interface GemRead {
   file: PobGem;
   name: string;
+  /** U-5 (D-3): the name the plan writes, the gem's id where its name would resolve to another gem (planGemNames). */
+  planName: string;
   skillId: string;
   support: boolean;
   known: boolean;
@@ -432,6 +477,7 @@ function readGem(g: PobGem, data: ReaderGameData): GemRead {
   return {
     file: g,
     name,
+    planName: gem?.planName || name,
     skillId: gem?.skillId ?? effect?.id ?? g.skillId,
     support: gem?.support ?? effect?.support ?? /^Support/.test(g.skillId),
     known: gem !== undefined || effect !== undefined,
@@ -840,7 +886,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
         if (quality !== 0) notes.quality.push({ plan: planNumber, file: g.file, skill: gem.name, fileQuality: quality, reason: 'a granted skill has no quality of its own (PG-114, §8): written at 0' });
         quality = 0;
       }
-      const out: Record<string, unknown> = { name: gem.name, level: gem.level, quality, enabled: gem.enabled };
+      const out: Record<string, unknown> = { name: gem.planName, level: gem.level, quality, enabled: gem.enabled };
       if (gem.corruptLevel === 1) out.corrupt = 'plus_one_level';
       else if (gem.corruptLevel !== 0) {
         out.level = Math.max(1, gem.level + gem.corruptLevel);
@@ -905,7 +951,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
   const mainGroupRead = [...planOf].find(([, n]) => n === planMain)![0];
   const actives = (mainGroupRead.gems.filter((x) => !x.support && x.known));
   const activeSkill = Math.min(Math.max(1, int(mainGroupRead.group.mainActiveSkill, 1)), Math.max(1, actives.length));
-  const rolled = actives[activeSkill - 1]?.name ?? actives[0]?.name ?? String((planGroups[planMain - 1].gems as Array<{ name: string }>)[0].name);
+  const rolled = actives[activeSkill - 1]?.planName ?? actives[0]?.planName ?? String((planGroups[planMain - 1].gems as Array<{ name: string }>)[0].name);
   planGroups[planMain - 1].role = 'single_target';
   const groupLabel = (n: number) => {
     const g = [...planOf].find(([, k]) => k === n)![0];

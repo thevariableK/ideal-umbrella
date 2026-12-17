@@ -2216,6 +2216,70 @@ local function gem_match_score(gemData, name, lower)
   return score
 end
 
+-- U-10, U-5 (the v0.26.0 upgrade): each weapon set's hands, as CalcSetup's local `pob:Modules/CalcSetup.lua#defaultAttackSlots`
+-- pairs them (registered in scripts/pob-mirrors.json, default-attack-class); PoB v0.25.0 adds its third set's, which a
+-- plan never fills (it holds two weapon sets, G-4).
+M.DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' }, { 'Weapon 1 Set 3', 'Weapon 2 Set 3' } }
+
+-- U-5 (the v0.26.0 upgrade): the default attacks PoB gives a weapon set's main and off hand, read from PoB's own
+-- `pob:Modules/ItemTools.lua#"function itemLib.getDefaultSkills"` (a hand's class, a shield's by its tags, an item's
+-- skill display mods; `pob:Modules/CalcSetup.lua#"itemLib.getDefaultSkills(mainItem, offItem)"` calls it the same
+-- way): two lists of PoB's gem data, the main hand's (PoB's slot 1) and the off hand's (slot 2). Either item may be nil.
+function M.default_skills(mainItem, offItem)
+  if type(itemLib) ~= 'table' or type(itemLib.getDefaultSkills) ~= 'function' then return {}, {} end
+  local mainSkills, offSkills = itemLib.getDefaultSkills(mainItem, offItem)
+  return mainSkills or {}, offSkills or {}
+end
+
+-- U-5: the build's weapon sets, each {main item, off item} as the active item set equips them, for resolve_gem's
+-- context: the sets PoB counts (`ItemsTab:GetWeaponSetCount`, three with the third set on), as CalcSetup gives each
+-- its default attacks.
+function M.equipped_weapon_sets()
+  local itemsTab = build and build.itemsTab
+  if not itemsTab or not itemsTab.slots then return {} end
+  local count = type(itemsTab.GetWeaponSetCount) == 'function' and itemsTab:GetWeaponSetCount() or 2
+  local function item(name)
+    local slot = itemsTab.slots[name]
+    return slot and itemsTab.items and itemsTab.items[slot.selItemId] or nil
+  end
+  local out = {}
+  for set, slots in ipairs(M.DEFAULT_ATTACK_SLOTS) do
+    if set <= count then out[set] = { item(slots[1]), item(slots[2]) } end
+  end
+  return out
+end
+
+-- U-5 (the v0.26.0 upgrade, D-3): a name PoB gives several gems that are one skill's variants by weapon (PoB v0.26.0
+-- holds four "Parry" gems: the shield's, the dagger's, the one-hand sword's and a two-hand one PoB keeps for old files;
+-- the "Mace Strike" default attacks) picks the one PoB gives the equipped weapons: among `best`, the one gem the
+-- weapon sets' default attacks (default_skills) hold. `context.sets` is a list of {main, off} (or a function giving
+-- one), `context.weaponSet` (1 or 2) narrows it to that set. Returns the gem, or nil and why the context doesn't settle it.
+local function pick_by_weapons(best, context)
+  local sets = context.sets
+  if type(sets) == 'function' then sets = sets() end
+  local candidate = {}
+  for _, gemData in ipairs(best) do candidate[tostring(gemData.id)] = gemData end
+  local found, ids = {}, {}
+  for set, pair in pairs(sets or {}) do
+    if context.weaponSet == nil or tonumber(context.weaponSet) == set then
+      local mainSkills, offSkills = M.default_skills(pair[1], pair[2])
+      for _, skills in ipairs({ mainSkills, offSkills }) do
+        for _, gemData in ipairs(skills) do
+          local id = type(gemData) == 'table' and tostring(gemData.id) or nil
+          if id and candidate[id] and not found[id] then
+            found[id] = candidate[id]
+            ids[#ids + 1] = id
+          end
+        end
+      end
+    end
+  end
+  if #ids == 1 then return found[ids[1]] end
+  local where = context.weaponSet and ('weapon set ' .. tostring(context.weaponSet)) or 'the weapon sets'
+  if #ids == 0 then return nil, ('the weapons and shields equipped in %s get none of them from PoB'):format(where) end
+  return nil, ('the weapons and shields equipped in %s get %d of them from PoB'):format(where, #ids)
+end
+
 -- Resolve a gem name against PoB's gem data (`data.gems`), the same way in every engine process
 -- (pairs order never decides):
 -- - a gem id (a `data.gems` key) names that gem;
@@ -2224,11 +2288,14 @@ end
 --   is a spell and a support, whose base-type name is "Unleash Support"), so this tells them apart;
 -- - several best matches: the ones not granted by a unique item (no "Unique" in the id) are kept;
 --   if several remain (e.g. the "Mace Strike" default attacks), the name is ambiguous, as PoB's own
---   SkillsTab:FindSkillGem rules it, and the error lists their ids, one of which picks the gem.
+--   SkillsTab:FindSkillGem rules it, and the error lists their ids, one of which picks the gem;
+-- - U-5 (D-3): with a `context` (pick_by_weapons: the weapon sets equipped), an ambiguous name is the one gem of them
+--   PoB gives those weapons as a default attack ("Parry" with a buckler is SkillGemParry); a context that settles none
+--   or several leaves the name ambiguous, and the error says so.
 -- An unknown name PoB renamed (Util.RENAMED_GEMS) fails naming its new name; any other fails with up to
 -- MAX_GEM_SUGGESTIONS names, matched ignoring case: names that start with it first, then names that contain it,
 -- each group in name order.
-function M.resolve_gem(name)
+function M.resolve_gem(name, context)
   name = tostring(name or '')
   if name:match('^%s*$') then return nil, 'missing gem name' end
   local gems = build and build.data and build.data.gems
@@ -2256,13 +2323,19 @@ function M.resolve_gem(name)
   if #best == 1 then return best[1] end
   if #best > 1 then
     table.sort(best, function(a, b) return tostring(a.id) < tostring(b.id) end)
+    local unsettled
+    if type(context) == 'table' then
+      local picked
+      picked, unsettled = pick_by_weapons(best, context)
+      if picked then return picked end
+    end
     local choices = {}
     for _, gemData in ipairs(best) do
       local detail = gemData.weaponRequirements or gemData.tagString
       table.insert(choices, tostring(gemData.id) .. (detail and detail ~= '' and (' (' .. detail .. ')') or ''))
     end
-    return nil, string.format('ambiguous gem name "%s": PoB has %d gems by that name; pass one of their ids instead: %s',
-      name, #best, table.concat(choices, '; '))
+    return nil, string.format('ambiguous gem name "%s": PoB has %d gems by that name%s; pass one of their ids instead: %s',
+      name, #best, unsettled and (', and ' .. unsettled) or '', table.concat(choices, '; '))
   end
   local renamed = Util.renamed_gem(name)
   if renamed then return nil, string.format('unknown gem "%s": %s', name, renamed) end
@@ -2301,8 +2374,11 @@ end
 function M.add_gem(params)
   if not build or not build.skillsTab then return nil, 'skills not initialized' end
   if type(params) ~= 'table' then return nil, 'invalid params' end
+  -- U-5 (D-3): a name PoB gives several gems resolves by the weapons equipped: the caller's context (the compile's, the
+  -- stage's weapons and the plan group's weapon set), else the build's weapon sets.
+  local context = params.context or { sets = M.equipped_weapon_sets }
   if params.validateOnly == true then
-    local gemData, err = M.resolve_gem(params.gemName)
+    local gemData, err = M.resolve_gem(params.gemName, context)
     if not gemData then return nil, err end
     return { gemIndex = 0, name = gemData.name, gemId = gemData.id, support = gemData.grantedEffect and gemData.grantedEffect.support == true or false,
       legacy = M.is_legacy_gem(gemData) or nil }
@@ -2317,7 +2393,7 @@ function M.add_gem(params)
   local socketGroup = skillSet.socketGroupList[groupIndex]
   if not socketGroup then return nil, 'socket group not found at index ' .. tostring(groupIndex) end
 
-  local gemData, err = M.resolve_gem(params.gemName)
+  local gemData, err = M.resolve_gem(params.gemName, context)
   if not gemData then return nil, err end
 
   local gemInstance = {

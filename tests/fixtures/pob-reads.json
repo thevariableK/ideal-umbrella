@@ -113,6 +113,13 @@
       "why": "U-8 (T-05, G-14, v0.25.0): the refusal of a 1_0 multiple-choice variant node reads the spec (build.spec) and the tree a call names (main:LoadTree, then the spec's again for its jewel radii); search_nodes reads a variant node's options from the spec's tree"
     },
     {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 327,
+      "to": 332,
+      "why": "U-5 (T-04, D-3, v0.26.0): default_skills reads PoB's public itemLib.getDefaultSkills, and equipped_weapon_sets the build's weapon slots, items and weapon set count (build.itemsTab), the context resolve_gem settles an ambiguous gem name (Parry) by"
+    },
+    {
       "module": "pob-api/API/Compile.lua",
       "count": "globals",
       "from": 136,
@@ -123,7 +130,7 @@
       "module": "pob-api/API/Compile.lua",
       "count": "globals",
       "from": 137,
-      "to": 141,
+      "to": 140,
       "why": "U-11 (T-10): a plan group's weaponSet written as PoB 0.24's set1/set2 (place_groups, IsSocketGroupWeaponSetLocked), and skill_outputs puts back the groups PoB's reconcile moved during its measures"
     },
     {
