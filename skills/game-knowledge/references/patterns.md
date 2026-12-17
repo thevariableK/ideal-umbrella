@@ -205,7 +205,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   [mob-invoker] §8; [mob-plants] §6; [enervating] chain 2; [fangs] arc (46:16); Elemental Weakness for elemental
   hits [mob-arc-totems] §3; [mob-thyworm] §3.
 - **Crit:** Cast on Critical into Arc "is standard" [widowhail] §3, or fired for what the spell makes (Meta
-  trigger as a supply) [mob-plants] §3; [mob-invoker] §3; Pinpoint Critical trades crit bonus for chance
+  trigger as a supply) [mob-plants] §3; [mob-invoker] §3; Pinpoint Critical (legacy) traded crit bonus for chance
   [enervating] chain 6.
 - **Defence:** Mind over Matter or Eldritch Battery on a large mana pool [enervating] chain 7; [oracle] chain 9;
   see Mana as a hit pool.
@@ -324,8 +324,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   [maelstrom] §1 (7) or on set 2 [mob-ed-lich] §3.
 - **Levers:** the skill's level; for a spread ailment, its magnitude and enough duration to spread (an ignite of
   2–3 s) [eraser] §1, while Contagion itself isn't an ailment: it takes damage over time lines, not ailment lines (A
-  second ailment type); Swift Affliction, Brutality and Herald of Blood on Corrupted Blood, said to take its host
-  cry's level (unverified, Level-carrier host) [infernal-cry] chain 2, 4.
+  second ailment type); Swift Affliction, Brutality (before 1.0) and Herald of Blood on Corrupted Blood, said to
+  take its host cry's level (unverified, Level-carrier host) [infernal-cry] chain 2, 4.
 - **Ramp:** Contagion deals 100% more per spread, up to 300% (pin) [mob-ed-lich] §2.
 - **Bosses:** a hit keyed to the DoT: Dark Effigy bombards only enemies with a chaos DoT debuff (pin)
   [mob-ed-lich] §3; Toxic Growth's pustules store the poison Gas Arrow's cloud puts on them [mob-poison] §2.
@@ -345,8 +345,9 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   ballistas firing a socketed Cluster Grenade [mob-ballista] §2, §3; or a totem repeats the combo [empyrean]
   process 6.
 - **Levers:** count, from Spirit under Ancestral Bond (a Spirit amulet beats a +levels one if it reaches the next
-  totem) [mob-arc-totems] §4, or from gem quality and the weapon for ballistas [mob-ballista] §4; Urgent Totems III
-  at every tier [mob-arc-totems] §3; [mob-ballista] §3; the totem gems grant their own resistances (pin).
+  totem) [mob-arc-totems] §4, or from gem quality and the weapon for ballistas [mob-ballista] §4; Urgent Totems
+  III (legacy) at every tier [mob-arc-totems] §3; [mob-ballista] §3; the totem gems grant their own resistances
+  (pin).
 - **Order:** guides differ: survival supports before a second totem [empyrean] process 6; count first, with no
   Hardy or Reinforced Totems [mob-arc-totems] §7; [mob-ballista] §9.
 - **Limits:** Spell Totem and Ancestral Warrior Totem consume three charges per totem (pin:
@@ -945,13 +946,13 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   Mobility, 25% less (`pob:Data/Skills/sup_dex.lua#"{ "support_mobility_movement_speed_penalty_+%_final_while_performing_action""`[:3128]); the boots' Abyss suffix "of Ulaman", 6–10%
   (`pob:Data/ModVeiled.lua#AbyssModBootsUlamanSuffixReducedMovementPenaltyWhileSkilling`[:169]). Deliberation is 30% more penalty for 20% more damage (`pob:Data/Skills/sup_dex.lua#"{ "support_deliberation_movement_speed_penalty_+%_final_while_performing_action""`[:1966-1967]).
 - **PoB:** modelled: `MovementSpeedWhileUsingSkillPercent` for a skill usable while moving
-  (`pob:Modules/CalcOffence.lua#"if activeSkill.skillTypes[SkillType.UsableWhileMoving"`[:3485-3492]; the lines at `pob:Modules/ModParser.lua#"["(%d+)%% reduced movement speed penalty from"`[:6208-6211]). Messages give the regular
+  (`pob:Modules/CalcOffence.lua#"if activeSkill.skillTypes[SkillType.UsableWhileMoving"`[:3485-3492]; the lines at `pob:Modules/ModParser.lua#"reduced movement speed penalty from using skills"`[:6245-6250]). Messages give the regular
   movement figure, never this one (D-491).
 - **Examples:** Shockchain Arrow Gemling took Gem Studded over quality "because I can actually move", and it later
   paid for Deliberation's slow [shockchain]; the run-and-gun Witchhunter's crossbow skills fire while moving, with
   Mobility in its HYPER endgame [mob-witchhunter].
-- **Cautions:** a reducer helps only skills usable while moving; PoB doesn't read Pyromancer's and Flurry's fire- and
-  cold-skill lines as reducers (`pob:Data/ModCache.lua#"c["5% reduced Movement Speed Penalty from using Cold"`[:5074-5075]).
+- **Cautions:** a reducer helps only skills usable while moving, and Pyromancer's and Flurry's only fire or cold
+  skills (`pob:Data/ModCache.lua#"c["5% reduced Movement Speed Penalty from using Cold"`[:5074-5075]).
 
 ### Duration to the floor
 
@@ -1070,15 +1071,14 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** `mechanic "each different type" (gem)`, then passive; for each count, what pays for one more
   (Spirit, a socket group), and rough arithmetic before any compile: Muster at eight types is 7% × 8, about
   ×1.56.
-- **PoB:** modelled for Muster, by PoB's own count, which runs one or two types high (PG-3, PG-53); At your
+- **PoB:** modelled for Muster, counting undead types since 1.0, each spectre one (PG-3); At your
   Command adds nothing (PG-52), so a custom modifier stands in at the build's type count. Demolitionist: config
   stand-in, `# different Grenade Types Shot`.
 - **Examples:** Navira's Fracturing: about eight types on a sceptre's 334 Spirit, where Muster measures ×1.63
-  [comparison]. Supporting Fire: a zoo of the cheapest types for Muster [supporting-fire]. Varashta: a new
-  skeleton type with each Spirit gain [varashta]. Gemlings: Demolitionist's grenade types [mob-grenades]; Spell
-  Totem's cast-speed line per totem, each 75 Spirit [mob-arc-totems].
+  [comparison]. Varashta: a new skeleton type with each Spirit gain [varashta]. Gemlings: Demolitionist's grenade
+  types [mob-grenades]; Spell Totem's cast-speed line per totem, each 75 Spirit [mob-arc-totems].
 - **Cautions:** at two or three types it loses to a plain damage support, so a slot-by-slot ranking drops it
-  and no run of single upgrades reaches the army [comparison]; count the reviving types by hand (PG-53).
+  and no run of single upgrades reaches the army [comparison]; count undead reviving types by hand (PG-3).
 
 ## 7. Conditions
 
@@ -1106,16 +1106,16 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 
 - **Shape:** a pivot: once every hit crits, crit chance buys nothing and the crit damage bonus is the open pool, so a
   line that trades chance for bonus pays in full.
-- **Search:** `mechanic "to Critically Hit" (unique)` (Nebuloch: "Attacks consume an Endurance Charge to Critically
-  Hit"), `mechanic "always Critical"`; then the crit clusters (`tree "Critical Damage Bonus"`) and Supercritical
-  (more damage with crits, 20% less crit chance, pin).
-- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`pob:Data/ModCache.lua#"c["Attacks consume an Endurance Charge to Critically Hit""`[:6624]); the crit damage
+- **Search:** `mechanic "to Critically Hit" (unique)` (Nebuloch: "Damaging Attacks which do not already consume
+  Endurance Charges consume an Endurance Charges if able to Critically Hit"), `mechanic "always Critical"`; then the
+  crit clusters (`tree "Critical Damage Bonus"`) and Supercritical (more damage with crits, 20% less crit chance, pin).
+- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`pob:Data/ModCache.lua#"able to Critically Hit"]"`[:7190]); the crit damage
   bonus and Supercritical are modelled.
 - **Examples:** Lexd's Shield Wall + Rake Bleed Titan, on Nebuloch: Supercritical is worth 20% of its Shield Wall's
   damage, and four crit damage passives on weapon set 2 26% [amendment-13] §2.
 - **Cautions:** the pieces don't transfer alone: Supercritical and Poison III, moved into the Titan Rake run's Shield
-  Wall with no crit bonus to stack, cut it 20% [amendment-13] §2. Nebuloch's wielder takes 100 chaos damage per
-  second per Endurance Charge (pin).
+  Wall with no crit bonus to stack, cut it 20% [amendment-13] §2. A Nebuloch dropped since 1.0 gains chaos
+  instead; any wielder takes 100 chaos damage per second per Endurance Charge (pin).
 
 ### Saturated type count
 

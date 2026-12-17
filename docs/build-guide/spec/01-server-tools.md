@@ -83,8 +83,8 @@ cited as "pin §"). `vendor/` is `vendor/PathOfBuilding-PoE2/src` at v0.23.1.
   - "Charms use no Charges" gives the flag `CharmsUseNoCharges`, which no file in `Modules/` or
     `Classes/` names except `ModParser.lua`;
   - "Your Hits are Crushing Blows" gives no mod list.
-- **Stat sets.** The golden build's Gas Grenade has Impact, Poison Cloud and Explosion. Blood Hunt has Dash
-  and Explosion.
+- **Stat sets.** The golden build's Gas Grenade has Primary Grenade, Gas Cloud and Explosion (Impact and Poison
+  Cloud before PoB v0.26.0). Blood Hunt has Dash and Explosion.
 - **Red-tooltip rule.** A described line is unsupported when its stat is in neither `statSet.statMap` nor
   `data.skillStatMap` (`pob:Classes/GemTooltip.lua#"local source = statSet.statMap[stat"`[:17-37]).
 
@@ -421,7 +421,7 @@ applies or drops), ranged as PoB ranges them; a node's `sd` lines.
 - **For the flags (WU-54, D-336).** It also reads every `.lua` file directly under `Data/Skills/` for
   `skillCallNames`: the string literals passed to a mod-list read (`:Sum`, `:Flag`, `:More`, `:Override`,
   `:Max`, `:Min`, `:List`, `:Tabulate`, `:HasMod`) in a skill's own functions, such as
-  `AdditionalFlickersPerPowerCharge` (`pob:Data/Skills/act_int.lua#strikesPerCharge`[:9191]). And it keeps `skillNameTemplates`:
+  `AdditionalFlickersPerPowerCharge` (`pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]). And it keeps `skillNameTemplates`:
   the templates of the mod-list reads in `Modules/` and `Classes/` that build a name from
   `activeGrantedEffect.name` (`Multiplier:*MaxStages` and `Multiplier:*MinimumStage` at the pin,
   `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:920-923]). Only the `mapped but unread` flag reads these two, so no line
@@ -1035,7 +1035,7 @@ The test classes are the spine's (§12). Terms used below:
 - **In-process, engine-required** means `startSessionFixture` (`tests/helpers/engineSession.ts`) inside
   `engineDescribe`.
 - **Lua query** means `__test_eval`, with test actions on, run through `session.run`.
-- **G** is the golden socket group whose active skill is Gas Grenade (Impact, Poison Cloud, Explosion),
+- **G** is the golden socket group whose active skill is Gas Grenade (Primary Grenade, Gas Cloud, Explosion),
   found by a Lua query. It isn't the main group.
 
 Cross-checks compare against PoB's own data and functions, never against the tool's earlier output.
@@ -1163,7 +1163,7 @@ Cross-checks compare against PoB's own data and functions, never against the too
   labels, with the export and `revision` unchanged. `set_main_skill {group_index:11}` (the golden main
   group) adds no `<StatSetIndex>`, and CombinedDPS stays 104489.78 ± 0.01. The schema lists `skill_part`,
   and no Lua under `pob-api/API/` writes `srcInstance.skillPart`.
-- **AC-K17 (C-45 values).** `lua_get_stats {breakdown:true, group_index:G}` shows Impact, Poison Cloud and
+- **AC-K17 (C-45 values).** `lua_get_stats {breakdown:true, group_index:G}` shows Primary Grenade, Gas Cloud and
   Explosion blocks, in that order. For each i, block i's lines equal the non-zero lines of
   `lua_get_stats {category:"offense"}` after `set_main_skill {group_index:G, skill_part:i}` on a fresh
   golden load.
@@ -1394,7 +1394,7 @@ line, the tools and the threshold "not settled: blocked" (D-335).
       `Condition:CannotConsumeCharges`, is read: condition tags in skill data name `CannotConsumeCharges`.
     - PoB reads these, so none is flagged: Raise Zombie's limit line (`ActiveZombieLimit`, a minion limit),
       Flameblast's stage line (`Multiplier:FlameblastMaxStages`, a template fit) and Flicker Strike's extra
-      strikes (`AdditionalFlickersPerPowerCharge`, `pob:Data/Skills/act_int.lua#strikesPerCharge`[:9191]).
+      strikes (`AdditionalFlickersPerPowerCharge`, `pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]).
     - One call covers every gem (Lua query). It flags exactly the lines that the rule above, applied in the
       test, gives for each gem's mapped lines and mod names, which a Lua query lists at the gem's checked
       level and quality. That is 24 lines at the pin at the default levels.

@@ -220,7 +220,8 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
   });
 
   it("PG-86: the curses' level cap and the two debuffs' caps are per-level stats that nothing computing reads", () => {
-    const curse = cited(86, 'Data/Skills/act_int.lua', '"[16] = { 7000, 28, -55, 76"');
+    // v0.26.0 lengthened the curse's duration (the row's first figure, 7000 at v0.25.0); the cap column is unchanged.
+    const curse = cited(86, 'Data/Skills/act_int.lua', '"[16] = { 8800, 28, -55, 76"');
     expect(skillAt('Data/Skills/act_int.lua', curse.line)).toBe('ElementalWeaknessPlayer');
     expect(curse.lines).toHaveLength(3);
     expect(curse.lines[0]).toMatch(/^\s*\[16\] = \{ \d+, \d+, -?\d+, 76,/);
@@ -247,7 +248,8 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(tul.body).toContain('"non_skill_base_cold_damage_%_to_gain_as_chaos"');
     const sin = cited(87, 'Data/Uniques/ring.lua', '"100% of Elemental Damage"');
     expect(uniqueAt('Data/Uniques/ring.lua', sin.line)).toBe('Original Sin');
-    expect(sin.body).toBe('100% of Elemental Damage Converted to Chaos Damage');
+    // Since v0.26.0 the unique's data line carries its mod tag, `{tags:chaos}`, as the line above it already did.
+    expect(sin.body).toBe('{tags:chaos}100% of Elemental Damage Converted to Chaos Damage');
     const conv = cited(88, 'Modules/CalcOffence.lua', 'processDamageConversion>"for _, toType in"').body;
     expect(conv).toMatch(/^\s*for _, toType in ipairs\(dmgTypeList\) do/);
     expect(conv).not.toContain('toType ~= fromType');

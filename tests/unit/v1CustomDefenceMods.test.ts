@@ -56,7 +56,15 @@ const LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
     'FullyBrokenArmourIncreasesAllDamageFromHits', 'IgnoreColdResistance', 'IgnoreElementalResistances',
     'IgnoreEnemyArmour', 'IgnoreEnemyImpalePhysicalDamageReduction', 'IgnoreEnemyPhysicalDamageReduction',
     'IgnoreFireResistance', 'IgnoreLightningResistance', 'PartialIgnoreEnemyPhysicalDamageReduction',
-    'reduceEnemyBlock'],
+    'reduceEnemyBlock',
+    // PoB 0.26's (the v0.26.0 upgrade, U-16): "Withered you inflict also increases Chaos Hit damage taken", a debuff on
+    // the enemy (`pob:Modules/CalcPerform.lua#"modDB:Flag(nil, "WitheredAddsChaosHitDamageTaken")"`)
+    'WitheredAddsChaosHitDamageTaken'],
+  // Guard (PoB 0.26's names, the v0.26.0 upgrade, U-16): a layer outside D-451's list, whose own names, GuardAbsorbRate
+  // and GuardAbsorbLimit, hold no defence word and so aren't in DEFENCE_MODS either: its cap's base, energy shield
+  // instead of life (`pob:Modules/CalcDefence.lua#"modDB:Flag(nil, "GuardMaximumBasedOnEnergyShield")"`), and guard
+  // gained from a life or mana flask's recovery
+  guard: ['GuardMaximumBasedOnEnergyShield', 'GuardFromLifeFlaskRecovery', 'GuardFromManaFlaskRecovery'],
   // a totem's, a corpse's or an ice crystal's
   others: ['CorpseLife', 'IceCrystalLife', 'TotemChaosResist', 'TotemColdResist', 'TotemElementalResist',
     'TotemElementalResistMax', 'TotemFireResist', 'TotemLife', 'TotemLightningResist', 'TotemPhysicalResist'],

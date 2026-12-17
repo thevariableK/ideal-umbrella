@@ -17,7 +17,7 @@
  * It also reads every `.lua` file directly under `Data/Skills/` for `skillCallNames` (D-336, WU-54): the
  * string literals passed to a mod-list read in a skill's own functions, such as
  * `activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "AdditionalFlickersPerPowerCharge")`
- * (`pob:Data/Skills/act_int.lua#strikesPerCharge`[:9191]). The requests carry them as `sourceCallNames`; only the
+ * (`pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]). The requests carry them as `sourceCallNames`; only the
  * `mapped but unread` flag reads them, so no line status depends on them.
  *
  * For the same flag it keeps `skillNameTemplates`: the templates of the mod-list reads in `Modules/` and

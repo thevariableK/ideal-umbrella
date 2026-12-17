@@ -10,8 +10,8 @@ import { modListCallLiterals, skillNameTemplates } from '../../src/engine/pobSou
 describe('D-336: modListCallLiterals', () => {
   it('collects the literals of :Sum("BASE", cfg, "Name")-style reads, nested parentheses included', () => {
     const lua = [
-      // `pob:Data/Skills/act_int.lua#strikesPerCharge`[:9191]'s shape.
-      'local strikesPerCharge = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "AdditionalFlickersPerPowerCharge")',
+      // `pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]'s shape.
+      'local additionalStrikes = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "AdditionalFlickersPerPowerCharge")',
       'local a = math.ceil(skillModList:Sum("BASE", cfg, "Multiplier:BonestormStage") / output.ProjectileCount)',
       "local b = modDB:Flag(nil, 'SingleQuoted')",
       'local c = skillModList:List(skillCfg, "ExplodeMod")',

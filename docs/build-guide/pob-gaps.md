@@ -54,10 +54,13 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     shows level 39, which is about 400× more base damage.
   - **Not verified:** the game rule itself. The creator says the granted skill takes the host's level.
   - **Workaround:** set the support gem's level by hand (untested).
-- **PG-3, Muster counts minion types by granted effect.** bug (possible), confirmed in code.
-  - **Where:** `pob:Modules/CalcPerform.lua#"not minionType[activeSkill.activeEffect.grantedEffect.id]"`[:1464-1467] counts persistent minion skills by `grantedEffect.id`.
-    Every spectre counts as one type, and Supporting Fire counts too. The game says "different type of
-    Reviving Minion".
+- **PG-3, Muster counts minion types by granted effect.** bug (possible), confirmed in code; re-read on v0.26.0.
+  - **Where:** `pob:Modules/CalcPerform.lua#"local minionTypeId = activeSkill.activeEffect.grantedEffect.id"`[:1608-1616] counts persistent minion skills by `grantedEffect.id`,
+    and since v0.26.0 the undead ones apart (`PersistentUndeadMinionTypes`), the count Muster now reads.
+    Every spectre counts as one type, Summon Spectre being one skill typed undead. The game says "different type of
+    Undead Reviving Minion" since 1.0 (Content Update 1.0.0, https://pathofexile2.com/community/post/683: "Muster: …
+    It instead now grants Supported Undead Minions deal 7% more Damage for each different type of Undead Reviving
+    Minion you have summoned."), so Supporting Fire, which isn't undead, no longer counts for Muster.
   - **Seen in:** Supporting Fire Tactician, Varashta.
 - **PG-4, Mirage Archer never produces mirages.** half, confirmed earlier.
   - **Where:** `skill_can_own_mirage_archers` appears only at `pob:Data/SkillStatMap.lua#"["skill_can_own_mirage_archers"]"`[:417], and no gem has it.
@@ -74,7 +77,7 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Workaround:** Count 1–3, by how many novas hit one target.
 - **PG-7, Glory gates aren't modelled.** gap (optimistic), confirmed earlier.
   - **Where:** no file in `Modules/` mentions Glory. "Glory generation" lines are unparsed
-    (`pob:Data/ModCache.lua#"c["15% increased Glory"`[:2327]).
+    (`pob:Data/ModCache.lua#"c["15% increased Glory generation"]"`[:2681]). Re-read on v0.26.0: unchanged.
   - **Effect:** a Glory-gated skill (Hammer of the Gods, Starborn Onslaught, Walking Calamity) computes as if
     spammable.
   - **Seen in:** the Autobomber Shaman's Apocalypse (the Mobalytics review).
@@ -185,7 +188,8 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Workaround:** Count (about 2.5 for a command limited by its cooldown).
 - **PG-12, crossbow reload triggers.** gap, confirmed.
   - **Where:**
-    - Double Vision's "When you reload, triggers Gemini Surge…" is unparsed (`pob:Data/ModCache.lua#"c["When you reload, triggers Gemini Surge to alternately"]"`[:9776]).
+    - Double Vision's "When you reload, triggers Gemini Surge…" is unparsed (`pob:Data/ModCache.lua#"c["When you Reload, triggers Gemini Surge to alternately"]"`[:10405]; re-read on v0.26.0, its wording
+      "When you Reload").
     - Double Barrel III's `crossbow_reload_on_heavy_stun` is unmapped.
   - **Seen in:** Crossbow Titan; the Run n Gun Witchhunter's reload items (Ratha's Assault, Arjun's Medal).
   - **Workaround:** hand calc: surge hit × bolts per second.
@@ -198,13 +202,15 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     `support_tricksters_shard_maximum_active_mimics` are unmapped (`pob:Data/Skills/other.lua#"{ "skill_used_by_fractured_mimic_spell_damage_+%_final""`[:19378], `pob:Data/Skills/other.lua#"{ "support_tricksters_shard_maximum_active_mimics""`[:19452]).
   - **Workaround:** Count.
 - **PG-15, Now and Again's repeat chance.** gap, confirmed.
-  - **Where:** "Repeatable Spells have 20% chance to Repeat" is unparsed (`pob:Data/ModCache.lua#"c["Repeatable Spells"`[:9293]).
+  - **Where:** "Repeatable Spells have 20% chance to Repeat" is unparsed (`pob:Data/ModCache.lua#"c["Repeatable Spells have 20%"`[:9764]; re-read on v0.26.0: 1_0's node reads "Repeat an
+    additional time", still unparsed).
   - **Workaround:** Count ×1.2.
 - **PG-16, the Primal Bounty chain.** gap, confirmed.
   - **Where:**
     - `multishot_empowered_projectile_speed_+%` is unmapped;
     - the extra-projectile count isn't in the data;
-    - The Mhacha's Gift is unparsed (`pob:Data/ModCache.lua#"c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain"`[:7211]).
+    - The Mhacha's Gift is unparsed (`pob:Data/ModCache.lua#"c["Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain"`[:7284]; re-read
+      on v0.26.0: 1_0's node expends up to 3 Feathers, 0_5's 2, both unparsed).
   - **Seen in:** Twister Spirit Walker.
 - **PG-17, Midnight Zenith's petals and crystals.** gap, reported.
   - **Effect:** nothing models petal gain or crystal creation, and the shatter bonus has no number.
@@ -262,15 +268,20 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
 - **PG-33, chill-shatter** (Polcirkeln, Loreweave). gap, confirmed (`pob:Data/ModCache.lua#"c["Enemies Chilled by your Hits can be Shattered as though Frozen""`[:7333]). Seen in the Shaman Bear
   (the Mobalytics review).
 - **PG-34, Spirit of the Wolf** (Rite of Passage). gap, confirmed (`pob:Data/ModCache.lua#"c["Possessed by Spirit Of The Wolf for 20 seconds"`[:9356]).
-- **PG-35, The Taming's multiple ground surfaces.** gap, confirmed (`pob:Data/ModCache.lua#"c["Wind Skills which can be boosted by Elemental Ground Surfaces can be boosted by multiple Elemental Ground Surfaces""`[:9784], `pob:Data/ModCache.lua#"c["Wind Skills which can be boosted by Elemental Ground Surfaces count as being boosted by Ignited,"`[:9792]).
-  - **Workaround:** config, ticking all three ground boxes.
+- **PG-35, The Taming's multiple ground surfaces.** gap, confirmed; re-read on v0.26.0. Since 1.0 The Taming no longer
+  counts a Wind Skill as boosted by all three grounds; it has "Wind Skills which can be boosted by Elemental Ground
+  Surfaces have:" a 25–50% chance for each of Ignited, Shocked and Chilled Ground (Content Update 1.0.0,
+  https://pathofexile2.com/community/post/683, "Rebalanced Unique item: The Taming"). Its lines are unparsed
+  (`pob:Data/ModCache.lua#"c["Wind Skills which can be boosted by Elemental Ground Surfaces have: 38% chance"`[:10431]).
+  - **Workaround:** hand calc: a ground box ticked boosts every use, so weigh the boosted and unboosted figures by the
+    item's chance.
 - **PG-36, Way of the Stonefist's glove transform.** gap, confirmed (`pob:Data/ModCache.lua#"c["Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and""`[:8085]).
   - **Workaround:** type the transformed mods.
 - **PG-37, other unparsed lines:**
   - Thaumaturgical Dynamism (`pob:Data/ModCache.lua#"c["Grants Thaumaturgical"`[:8414]);
   - Magnum Opus's charm effect per empty slot (`pob:Data/ModCache.lua#"c["Charms applied to you have 100%"`[:6944]);
   - Eventide's crystal life per cold resistance (`pob:Data/ModCache.lua#"c["Ice Crystals have 3% reduced"`[:8554]);
-  - Puppet Master stacks (`pob:Data/ModCache.lua#"c["15% Surpassing Chance"`[:2183], empty parse).
+  - Puppet Master stacks (`pob:Data/ModCache.lua#"c["15% Surpassing Chance to gain a Puppet Master"`[:2526], empty parse).
 
   All gaps, confirmed.
 
@@ -300,22 +311,28 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Where:** the Disciple of Varashta notable's line, "Minions deal 10% increased Damage with Command Skills for
     each different type of Persistent Minion in your Presence", parses to a minion modifier whose multiplier
     `PersistentMinionTypes` has no `actor = "parent"` (`pob:Data/ModCache.lua#"c["Minions deal 10% increased Damage with"`[:9003]). PoB sets that multiplier only on
-    the player's mod list (`pob:Modules/CalcPerform.lua#"if activeSkill.activeEffect.grantedEffect and activeSkill.skillTypes[SkillType.Minion"`[:1607-1611]), so on the minion it is 0. Muster reads the same
-    multiplier with `actor = "parent"` and gets it (`pob:Data/Skills/sup_int.lua#"actor = "parent", var = "PersistentMinionTypes""`[:7359]).
+    the player's mod list (`pob:Modules/CalcPerform.lua#"if activeSkill.activeEffect.grantedEffect and activeSkill.skillTypes[SkillType.Minion"`[:1607-1611]), so on the minion it is 0. Muster reads its
+    own count, since v0.26.0 the undead types' (`PersistentUndeadMinionTypes`, PG-3), with `actor = "parent"` and gets it
+    (`pob:Data/Skills/sup_int.lua#"actor = "parent", var = "PersistentUndeadMinionTypes""`[:7350]). Re-read on v0.26.0: unchanged.
   - **Effect:** PoB measures a command skill without the bonus, 10% per persistent minion type.
   - **Seen in:** Varashta: Navira's Fracturing with Skeletal Warrior, Skeletal Arsonist and Navira.
   - **Workaround:** a `config.customMods` stand-in for the bonus at the stage's type count, with its reason
     (D-293), as the run's plan did.
-- **PG-53, Muster counts minions that don't revive.** gap (optimistic), confirmed in code (the Varashta run,
-  2026-10-17).
-  - **Where:** Muster says "more Damage the more different kinds of Reviving Minions you have summoned", but PoB's
-    count takes every active skill with the Minion and Persistent skill types (`pob:Modules/CalcPerform.lua#"not minionType[activeSkill.activeEffect.grantedEffect.id]"`[:1464-1467]).
-    That includes Navira, the Last Mirage, which can't be damaged (`MinionsAreUndamagable`,
-    `pob:Data/Skills/other.lua#skills.SummonWaterDjinnPlayer.skillTypes`[:12400]), and Cast on Minion Death, a meta skill typed Minion and Persistent
-    (`pob:Data/Skills/act_int.lua#skills.MetaCastOnMinionDeathPlayer.skillTypes`[:2771]).
-  - **Effect:** Muster's more multiplier, and PG-52's stand-in if it uses PoB's count, run one or two types high.
-  - **Seen in:** Varashta.
-  - **Workaround:** count the reviving minion types by hand and say so in the plan's reason for the figure.
+- **PG-53, Muster counts minions that don't revive.** closed: retired by the game's 1.0 Muster rework and PoB v0.26.0
+  (the v0.26.0 upgrade, U-16, 2026-12-16). Was: gap (optimistic), confirmed in code (the Varashta run, 2026-10-17).
+  - **Was:** Muster said "more Damage the more different kinds of Reviving Minions you have summoned", but PoB's
+    count took every active skill with the Minion and Persistent skill types, Navira, the Last Mirage, which can't be
+    damaged, and Cast on Minion Death, a meta skill typed Minion and Persistent, among them. Muster's more multiplier
+    ran one or two types high.
+  - **Why it's retired:** since 1.0 Muster supports undead minions and counts "each different type of Undead Reviving
+    Minion" (Content Update 1.0.0, https://pathofexile2.com/community/post/683), and v0.26.0 gives it that count: its
+    supported skills must be typed undead (`pob:Data/Skills/sup_int.lua#skills.SupportMusterPlayer.requireSkillTypes`[:7336]), and it reads
+    `PersistentUndeadMinionTypes`, which counts only a persistent minion skill typed `CreatesUndeadMinion` (PG-3).
+    Neither Navira (`pob:Data/Skills/other.lua#skills.SummonWaterDjinnPlayer.skillTypes`[:12400]) nor Cast on Minion Death
+    (`pob:Data/Skills/act_int.lua#skills.MetaCastOnMinionDeathPlayer.skillTypes`[:2771]) is.
+  - **What stays (a note):** both still count in `PersistentMinionTypes`, which only the "for each different type of
+    Persistent Minion in your Presence" lines read (At your Command, PG-52). Navira is a persistent minion; Cast on
+    Minion Death isn't, so a stand-in for PG-52 at PoB's count runs one type high with it.
 - **PG-55, a "Runic Ward:" line isn't read, so the item's text doesn't read back the same.** closed: retired by PoB
   v0.24.0 (the v0.24.0 upgrade, U-18, 2026-12-14). Was: bug, confirmed in code and on the probe (the M-19 fix batch,
   2026-10-18; D-399).
@@ -527,7 +544,8 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
   - **Where:** `skill_curses_cannot_apply_to_targets_above_level` is a per-level stat of the curse skills (Despair,
     Elemental Weakness, Enfeeble, Temporal Chains and Vulnerability among them), and no file under `Modules/` or
     `Classes/`, nor `Data/SkillStatMap.lua`, reads it. Elemental Weakness can't curse a monster above level 76 at gem
-    level 16, or above 78 at 17, and has no cap from 18 (`pob:Data/Skills/act_int.lua#"[16] = { 7000, 28, -55, 76"`[:6265-6267]).
+    level 16, or above 78 at 17, and has no cap from 18 (`pob:Data/Skills/act_int.lua#"[16] = { 8800, 28, -55, 76"`[:6272-6274]; re-read on
+    v0.26.0, which lengthened the curse's duration and left the caps).
   - **Effect:** below gem level 18 a curse counts in PoB against a monster it can't curse in areas 79 and 82; below
     14, in area 69 too. The same cap, also unread, is on Frost Bomb's exposure (`pob:Data/Skills/act_int.lua#""frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X""`[:9653]) and
     Thunderstorm's Wet (`pob:Data/Skills/act_str.lua#""thunderstorm_wet_debuff_cannot_apply_to_targets_above_level""`[:19600]), on the same schedule by gem level (the sizing study; Frost
@@ -665,7 +683,7 @@ generated list (§20). Every `file:line` below was checked against the pin on 20
 
 - **PG-103, Crystalline Phylactery's current wording is parsed only partly.** gap, confirmed in code.
   - **Where:** the Lich's jewel socket, node 17788, and its Abyssal Lich copy (on 0_5, and on 1_0 since v0.26.0,
-    `pob:TreeData/1_0/tree.lua#nodes.17788.options`) say "100% increased Effect of bonuses
+    `pob:TreeData/1_0/tree.lua#nodes.17788.options`[:58781-58785]) say "100% increased Effect of bonuses
     gained from Socketed Jewel" (`pob:TreeData/0_5/tree.lua#nodes.17788.stats.2`[:58498]). PoB maps only the older wording, "Effect of the
     Socketed Jewel" (`pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:895-897]), and reads this one as `LocalEffect` with a remainder
     (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:2101]), so the node keeps none of it (`pob:Classes/PassiveTree.lua#node.extra`[:518], `pob:Classes/PassiveTree.lua#"if mod.list and not mod.extra"`[:535]), and the jewel's
@@ -1018,12 +1036,15 @@ Found by the upgrade's triage (G-13) and its units, on the pin v0.25.0.
     in the guide and leave `items.anoint` out.
   - **Upstream:** not checked (no network in the unit that found it).
 
-- **PG-122, PoB doesn't parse Price of Power's 1_0 wording.** gap, confirmed by probe; new in v0.25.0.
+- **PG-122, PoB doesn't parse Price of Power's 1_0 wording.** gap, confirmed by probe; new in v0.25.0; re-read in code on
+  v0.26.0.
   - **Where:** on the 1_0 tree Lich's Price of Power (2516) reads "Spells which do not already consume Power Charges
     consume a Power Charge if able to deal 40% more Damage" (`pob:TreeData/1_0/tree.lua#"Spells which do not already consume Power Charges consume a Power Charge"`);
-    0_5's "Spells consume a Power Charge if able to deal 40% more Damage" is in PoB's mod cache as 40% more spell damage
-    while a removable Power Charge is held (`pob:Data/ModCache.lua#"c["Spells consume a Power Charge if able to deal 40% more Damage"]"`),
-    and the new wording isn't, nor does `modLib.parseMod` read it (no mod, the whole line left over).
+    0_5's "Spells consume a Power Charge if able to deal 40% more Damage" parses as 40% more spell damage while a
+    removable Power Charge is held (`pob:Modules/ModParser.lua#"["spells consume a power charge if able to deal (%d+)%% more damage"]"`; since v0.26.0
+    PoB's mod cache no longer holds the 0_5 line, so it is parsed when the tree loads, by that pattern),
+    and the new wording isn't: the cache holds it unparsed, no mod and the whole line left over
+    (`pob:Data/ModCache.lua#"c["Spells which do not already consume Power Charges consume a Power Charge"`).
   - **Effect:** on a 1_0 build the node adds nothing to PoB's figures: no 40% more damage for a spell with a Power Charge
     to spend. `check_model_coverage` marks the line unmodelled, and the rule-changer index says "PoB models it: no"
     (`data/rules/nodes.md`, U-13). On 0_5 it is modelled as before.
@@ -1190,6 +1211,22 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
   - **Not handled:** five more the notes name have their game id under a new name in v0.26.0 (Armour Break I, Inexorable
     Critical I and II, Projectile Acceleration III, Rapid Attacks III: U-3's renames), so they are not removals here, and
     Branching Fissures is no gem of either pin.
+  - **Upstream:** not checked (agents send no requests).
+
+- **PG-130, PoB's tooltip rates Flicker Strike's 1.0 line as unmodelled, though PoB models it.** bug, confirmed in
+  code and by probe; new in v0.26.0.
+  - **Where:** v0.26.0 describes Flicker Strike's two stats in one line, "Teleports and Strikes 2 additional times per
+    Power Charge, with 185% more Attack Speed". PoB's describer maps a line to one stat
+    (`pob:Modules/StatDescriber.lua#"lineMap[line] = stat"`), here `flicker_strike_repeat_attack_speed_+%_final`,
+    which the skill's stat map leaves out. The skill reads the strikes stat
+    (`pob:Data/Skills/act_int.lua#additionalStrikes`) and writes the 185% into its own figure
+    (`pob:Data/Skills/act_int.lua#"local averageMore = (1 + additionalStrikes) / (1 + additionalStrikes / 3.85)"`).
+  - **Effect:** PoB's gem tooltip shows the line red, and `check_model_coverage`, which follows that rule (AC-K13),
+    rates it "possibly unmodelled; check config". Both parts are modelled; only the 185% is fixed in PoB's code, so a
+    change to it reaches PoB only with a new release.
+  - **Seen in:** the v0.26.0 upgrade's U-16 (modelCoverage's Flicker Strike case), 2026-12-16.
+  - **Workaround:** read the line as modelled. `tests/integration/modelCoverage.test.ts`'s Flicker Strike case finds
+    the line by its text.
   - **Upstream:** not checked (agents send no requests).
 
 ## Data: missing, out of range, or stale

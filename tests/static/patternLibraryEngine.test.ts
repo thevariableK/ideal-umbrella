@@ -787,20 +787,25 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
     expect(calc.text).toMatch(/if activeSkill\.skillTypes\[SkillType\.UsableWhileMoving\] then/);
     expect(calc.lines[calc.lines.length - 1]).toMatch(/output\.MovementSpeedWhileUsingSkillPercent = /);
     // The parser's two lines for the penalty from using skills, "reduced" and "less", inside the cited range.
-    const parser = citedIn(pob, 'Modules/ModParser.lua', '"["(%d+)%% reduced movement speed penalty from"');
+    const parser = citedIn(pob, 'Modules/ModParser.lua', '"reduced movement speed penalty from using skills"');
     const reads = /movement speed penalty from using skills while moving"\] = function\(num\) return \{ mod\("MovementSpeedPenalty"/;
     expect(parser.text).toMatch(reads);
     expect(parser.lines.filter((l) => reads.test(l)).map((l) => /%% (\w+) movement/.exec(l)?.[1])).toEqual(['reduced', 'less']);
   });
 
-  it("says PoB misreads Pyromancer's and Flurry's lines, as the pin's cache holds them, and gives the regular movement figure in messages", () => {
+  // Until v0.25.0 PoB's cache read Pyromancer's and Flurry's lines as plain movement speed (name="MovementSpeed"), and
+  // the entry said PoB misread them. v0.26.0's parser reads them as reducers of the fire or cold skills' penalty
+  // (`pob:Modules/ModParser.lua#"["(%d+)%% reduced movement speed penalty from using (%D+) skills while moving"]"`), and
+  // the entry says what they reduce (the v0.26.0 upgrade, U-16).
+  it("says Pyromancer's and Flurry's lines reduce only fire or cold skills' penalty, as the pin's cache holds them, and gives the regular movement figure in messages", () => {
     const cautions = field(e!.body, 'Cautions');
-    expect(cautions).toContain("PoB doesn't read Pyromancer's and Flurry's fire- and cold-skill lines as reducers (`pob:Data/ModCache.lua#");
+    expect(cautions).toContain("a reducer helps only skills usable while moving, and Pyromancer's and Flurry's only fire or cold skills (`pob:Data/ModCache.lua#");
     const cache = citedIn(cautions, 'Data/ModCache.lua', '"c["5% reduced Movement Speed Penalty from using Cold"');
     const kinds = ['Cold', 'Fire'];
     expect(cache.lines).toHaveLength(kinds.length);
+    const skillType = (kind: string) => Number(new RegExp(`^\\s*${kind} = (\\d+),`).exec(pobLines('Data/Global.lua').find((l) => new RegExp(`^\\s*${kind} = \\d+,`).test(l))!)![1]);
     cache.lines.forEach((l, i) => {
-      expect(l).toMatch(new RegExp(`^c\\["5% reduced Movement Speed Penalty from using ${kinds[i]} Skills while moving"\\]=\\{\\{\\[1\\]=\\{.*name="MovementSpeed",`));
+      expect(l).toMatch(new RegExp(`^c\\["5% reduced Movement Speed Penalty from using ${kinds[i]} Skills while moving"\\]=\\{\\{\\[1\\]=\\{\\[1\\]=\\{skillType=${skillType(kinds[i])},type="SkillType"\\},.*name="MovementSpeedPenalty",type="INC",value=-5\\}`));
     });
     expect(field(e!.body, 'PoB')).toContain('Messages give the regular movement figure, never this one (D-491)');
   });
