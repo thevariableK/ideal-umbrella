@@ -2,7 +2,7 @@
  * AC-P95 (WU-139, amendment 14 §18, D-492, PG-103; engine, Lua-direct): the bridge's parse fix for Crystalline
  * Phylactery.
  *
- * PoB's trees at the pin give node 17788 (the Lich's jewel socket, and on 0_5 its Abyssal Lich copy) the line "100% increased
+ * PoB's trees at the pin give node 17788 (the Lich's jewel socket, and on 0_5 and 1_0 its Abyssal Lich copy) the line "100% increased
  * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:2101]), so a jewel
  * there counts once. `pob-api/API/ParseFixes.lua`, applied by `bootstrap.lua`, sets the line's parse-cache entry to
  * `SocketedJewelEffect INC 100` and re-processes the node and its switch copies.
@@ -115,10 +115,11 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
   );
 
   it(
-    'the fix re-processes 17788 and each of its switch copies (the Abyssal Lich\'s on 0_5; 1_0 has none): each reads SocketedJewelEffect INC 100 and no remainder',
+    'the fix re-processes 17788 and each of its switch copies (the Abyssal Lich\'s, on 0_5 and on 1_0): each reads SocketedJewelEffect INC 100 and no remainder',
     async () => {
-      // 0_5 holds the Abyssal Lich's copy of 17788 (`pob:Classes/PassiveTree.lua#"-- if this node isSwitchable"`); the 1_0
-      // tree (v0.25.0) has no switch copy of it, and its own node carries the same line.
+      // Both trees hold the Abyssal Lich's copy of 17788 (`pob:Classes/PassiveTree.lua#"-- if this node isSwitchable"`): 0_5
+      // (`pob:TreeData/0_5/tree.lua#nodes.17788.options`) and, since v0.26.0, 1_0 (`pob:TreeData/1_0/tree.lua#nodes.17788.options`;
+      // v0.25.0's 1_0 node had none). The fix re-processes every copy a node holds, so it needs no change for 1_0's.
       const read = (version: string) => evalLua<Array<{ copy: string; jewelEffect: number; extra: boolean; lineExtra: string | null }>>(`
         local tree = main:LoadTree(${JSON.stringify(version)})
         local node = tree.nodes[${PHYLACTERY}]
@@ -139,7 +140,7 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
       expect(nodes.map((n) => n.copy)).toEqual(['base', 'Abyssal Lich']);
       for (const n of nodes) expect(n).toEqual({ copy: n.copy, jewelEffect: 100, extra: false, lineExtra: false });
       const latest = await read('1_0');
-      expect(latest.map((n) => n.copy)).toEqual(['base']);
+      expect(latest.map((n) => n.copy)).toEqual(['base', 'Abyssal Lich']);
       for (const n of latest) expect(n).toEqual({ copy: n.copy, jewelEffect: 100, extra: false, lineExtra: false });
     },
     ENGINE_TIMEOUT,

@@ -664,7 +664,8 @@ live test (2026-10-31) found: Crystalline Phylactery's line (§18), Event Horizo
 generated list (§20). Every `file:line` below was checked against the pin on 2026-11-02.
 
 - **PG-103, Crystalline Phylactery's current wording is parsed only partly.** gap, confirmed in code.
-  - **Where:** the Lich's jewel socket, node 17788, and its Abyssal Lich copy say "100% increased Effect of bonuses
+  - **Where:** the Lich's jewel socket, node 17788, and its Abyssal Lich copy (on 0_5, and on 1_0 since v0.26.0,
+    `pob:TreeData/1_0/tree.lua#nodes.17788.options`) say "100% increased Effect of bonuses
     gained from Socketed Jewel" (`pob:TreeData/0_5/tree.lua#nodes.17788.stats.2`[:58498]). PoB maps only the older wording, "Effect of the
     Socketed Jewel" (`pob:Modules/ModParser.lua#"["effect of socketed jewels""`[:895-897]), and reads this one as `LocalEffect` with a remainder
     (`pob:Data/ModCache.lua#"c["100% increased Effect of bonuses gained from Socketed Jewel""`[:2101]), so the node keeps none of it (`pob:Classes/PassiveTree.lua#node.extra`[:518], `pob:Classes/PassiveTree.lua#"if mod.list and not mod.extra"`[:535]), and the jewel's
@@ -741,20 +742,30 @@ Legionnaire), read in the session; nothing copied. The user sees the first two o
 
 Reports from `pob-upstream.md` §2, checked against the pin's code and, where a probe could show it, on the engine.
 
-- **PG-109, a saved item's rolls move to other lines when it holds a rune.** bug, confirmed by probe.
-  - **Where:** a save writes each line's roll as a `<ModRange>`, numbered across the enchant, rune, implicit and
-    explicit lines (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1378-1402]). A load walks the lines without the rune lines (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1263]), so
-    each roll lands as many lines further down as the item has rune lines, and the last ones are dropped. The load
-    sets the roll after it reads the item's text, so it overrides the text's `{range:}`, and the next save writes the
-    moved roll into the text (`pob:Classes/Item.lua#"line = "{range:" .. round("`[:2099]). A rune line PoB rebuilds from its `Rune:` line has no roll
-    (`pob:Classes/Item.lua#modLine.rune`[:2329]): it writes no `<ModRange>` but still takes a number.
+- **PG-109, a saved item's rolls move to other lines.** bug, confirmed by probe; re-read on v0.26.0 (below).
+  - **Where:** a save writes each line's roll as a `<ModRange>`, numbered by position across the enchant, rune,
+    implicit and explicit lines (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1378-1402]), and a load sets each roll by the same count
+    (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{ item.buffModLines"`), so a roll lands on another line whenever the
+    lists' order at the load differs from the save's. The load sets the roll after it reads the item's text, so it
+    overrides the text's `{range:}`, and the next save writes the moved roll into the text
+    (`pob:Classes/Item.lua#"line = "{range:" .. round("`[:2099]). Up to v0.25.0 the load skipped the rune lines, so each roll landed as many
+    lines further down as the item had rune lines, and the last ones were dropped (a rune line PoB rebuilds from its
+    `Rune:` line has no roll, `pob:Classes/Item.lua#modLine.rune`[:2329]: it writes no `<ModRange>` but still takes a number). v0.26.0's load
+    counts the rune lines, so PoB's own save and load on one release agree. But PoB orders an item's explicit lines by
+    their stat order (`pob:Classes/Item.lua#sortCraftedModLines`, `pob:Classes/Item.lua#"modLine.order = uniqueModStatOrder.exact[exactLine]"`), which is game data,
+    and 1.0's data renumbered it: Liminal Coil's per-curse lines went from 9306 to 924
+    (`pob:Data/ModItemExclusive.lua#UniqueSpellDamageAsExtraChaosPerCurse1`), ahead of its Spell Damage and Cast Speed. So a
+    file an earlier release saved loads on v0.26.0 with its rolls on other lines, rune or none, wherever the new stat
+    order reorders an item's ranged lines; a later release that renumbers the stat order again will do the same.
   - **Effect:** only a line written as a range moves. An imported character is safe, since its lines carry the game's
     numbers. Our compiled builds weren't, until the bridge's patch: plans write uniques with `{range:}` lines and a
     rune. The compile measured before it saved, so its record was right, but the file it wrote read differently once
     loaded: by the user in PoB, by `lua_load_build`, or, after the user saved it in PoB, by the read-back, which
     compares item lines and would have reported the moved rolls as the user's change. In the probe, the open-spell
     plan's corrupted Liminal Coil (two rune lines) read 9% Cast Speed and 29% per-curse gains; after one save and load,
-    13% (the Coiling Bolts level's 0.95 roll) and 27%.
+    13% (the Coiling Bolts level's 0.95 roll) and 27%. On v0.26.0, PoB's own save and load of that wand keep its rolls,
+    but its own load of the wand v0.25.0 saved (`tests/fixtures/builds/pg109-pob-copies.xml`) reads 92% Spell Damage,
+    10% Cast Speed and 25% per curse.
   - **Seen in:** issue #2275 (a pasted helmet's +28 mana read +30 after reopening); the probe on the open-spell plan's
     items.
   - **Workaround:** corrected in the bridge (D-509, D-511). `pob-api/API/Patches.lua`'s PG-109 entry wraps
@@ -764,7 +775,8 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     text carries a `{range:` tag before PoB reads them, so every load, reload, temporary load and snapshot restore
     takes the rolls from the text. An item with no `{range:` tag (an older PoB's, its rolls only in `<ModRange>`)
     loads as before. `import_build {save_as}` writes a code's items by the load's rule. Its retirement test,
-    `tests/integration/pg109.test.ts`, fails once a release keeps the rolls on their lines itself. What it can't
+    `tests/integration/pg109.test.ts`, fails once a release keeps the rolls on their lines itself: since v0.26.0 its
+    case is PoB's own load of the wand an earlier release saved (the v0.26.0 upgrade's U-11). What it can't
     cover: a file the user saves again in desktop PoB holds the misnumbered copies again, and the next open there
     moves the rolls; only an upstream fix prevents that, though our engine still reads the file right.
   - **Upstream:** issue #2275 (open), no pull request. Its thread blames hybrid mods and doesn't name this cause.

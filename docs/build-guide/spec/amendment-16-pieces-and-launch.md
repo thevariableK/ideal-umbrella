@@ -144,7 +144,7 @@ From the surveys, at `cf16e07`:
 - **PoB's bugs in our path** (`pob-gaps.md`, "Found in amendment 15" and "Checked from PoB2's tracker"): PG-106, a
   support in a granted skill counts its group against the skill slots (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1896-1934]); PG-107, an
   import turns every skill on; PG-108, an import holds each granted skill twice; PG-109, a saved item's ranged rolls
-  move when it holds a rune (save numbers rune lines, `pob:Classes/ItemsTab.lua#"for _, modLine in ipairs(item.runeModLines"`[:1385-1390]; load skips them, `pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1263]); PG-110,
+  move when it holds a rune (save numbers rune lines, `pob:Classes/ItemsTab.lua#"for _, modLine in ipairs(item.runeModLines"`[:1385-1390]; load skipped them until v0.26.0, whose load counts them, `pob:Classes/ItemsTab.lua#"for _, list in ipairs{ item.buffModLines"`); PG-110,
   an item on a base the pin lacks is dropped silently; PG-111, 19 base names defined twice keep the last; PG-113, an
   import's main group is the one with most gems; PG-114, a granted skill gets quality 0
   (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2028-2033]); PG-115 (new, §8), an item-only granted skill misses skill level and quality

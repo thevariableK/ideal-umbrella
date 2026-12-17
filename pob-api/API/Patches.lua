@@ -115,11 +115,18 @@ local function without_mod_ranges(node)
   return out
 end
 
--- PG-109 (D-511, amendment 16 §7): a saved item's ranged rolls move when it holds a rune. PoB's save writes each
--- line's roll twice: as the `{range:<r>}` tag on the item text's line (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:2098-2100]) and as a
--- <ModRange>, numbered across the enchant, rune, implicit and explicit lines (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1378-1402]). Its
--- load walks the lines without the rune lines (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1263]) and sets each <ModRange> roll over the text's, so on an item
--- with rune lines each roll lands that many lines further down. Both sides are wrapped:
+-- PG-109 (D-511, amendment 16 §7): a saved item's ranged rolls move to other lines. PoB's save writes each line's
+-- roll twice: as the `{range:<r>}` tag on the item text's line (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:2098-2100]) and as a <ModRange>,
+-- numbered by position across the enchant, rune, implicit and explicit lines (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1378-1402]); its load
+-- sets each <ModRange> roll over the text's, by the same count
+-- (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{ item.buffModLines"`), so a roll lands on another line whenever the
+-- lists' order at the load differs from the save's. Until v0.26.0 the load skipped the rune lines, so on an item with
+-- rune lines each roll landed that many lines further down; v0.26.0's load counts them (the only change to Load), so
+-- PoB's own save and load on one release now agree. But PoB orders an item's explicit lines by their stat order
+-- (`pob:Classes/Item.lua#sortCraftedModLines`, `pob:Classes/Item.lua#"modLine.order = uniqueModStatOrder.exact[exactLine]"`), which is game data: 1.0's renumbered it
+-- (Liminal Coil's per-curse lines, `pob:Data/ModItemExclusive.lua#UniqueSpellDamageAsExtraChaosPerCurse1`, 9306 in v0.25.0,
+-- 924 now, moved ahead of its Spell Damage and Cast Speed), so a file an earlier release saved loads with its rolls on
+-- other lines. Both sides are wrapped:
 -- - the save: PoB's own Save, then every <Item> it built loses its <ModRange> children, so every file the engine
 --   composes (export_build_xml's: the compile's files, the saved builds, export_build with notes, the snapshots, the
 --   tree-state reads) carries each roll once, in the text, which an unpatched PoB reads right on its first open;
@@ -133,13 +140,13 @@ local PG109 = {
   fingerprints = {
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Load(xml, dbFileName)',
-      sha1 = '639e88a6eb3b3551aaae7e72420897d47aa13f5d' },
+      sha1 = '5a34fcdcdf73032afccebec2c7fbd301ef4a49a4' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Save(xml)',
       sha1 = '5d2bb31e47d84e8f18ac3d397df6622bcb9d5f78' },
   },
   test = { file = 'tests/integration/pg109.test.ts',
-    case = "with both wraps reverted, PoB's own save and load move the wand's rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)" },
+    case = "with both wraps reverted, PoB's own load of the wand an earlier PoB saved moves its rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)" },
   apply = function()
     local restoreSave = M.wrap('ItemsTab', 'Save', function(pob)
       return function(self, xml, ...)
@@ -199,7 +206,10 @@ end
 -- included, by every path. For a group whose source item gives quality, it sets each item-granted gem's quality to the
 -- item's, then runs PoB's method: an import's 0 never hides the item's, and a value saved on the group doesn't stand.
 -- Every other group (no source item, another base, a passive's skill, a default attack: PoB 0.24 marks its gem
--- `fromItem` but gives its group no source item) keeps PoB's value.
+-- `fromItem` but gives its group no source item) keeps PoB's value. v0.26.0 changed the block only where it finds an
+-- old group to carry over (the default attacks' `legacySource`, `legacySlot` and `legacySkillId`, the removed-group
+-- key, the support migration's slot); the lines the wrap relies on are as before, and a default attack's granted
+-- skill still has no `sourceItem` (`pob:Modules/CalcSetup.lua#"skillId = gemData.grantedEffectId, nameSpec = gemData.name"`).
 local restorePG114
 local PG114 = {
   pg = 'PG-114',
@@ -210,7 +220,7 @@ local PG114 = {
     { file = 'Modules/CalcSetup.lua',
       from = '-- Process extra skills granted by items or tree nodes',
       to = 'build.skillsTab:ProcessSocketGroup(group)',
-      sha1 = '7fea0bb9b0fd3a3e9b3cfc9cc6244ce2efce85cc' },
+      sha1 = '19debb73543f42c3238c45088c9f8b520bbb2585' },
   },
   test = { file = 'tests/integration/pg114.test.ts',
     case = "with the wrap reverted, PoB's own quality of the quality 20 Shrine Sceptre's Purity of Ice is 0 (if this fails, PoB gives a granted skill its item's quality: remove PG-114's entry from pob-api/API/Patches.lua)" },
