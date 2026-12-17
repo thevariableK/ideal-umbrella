@@ -230,6 +230,27 @@ const PIN_V0250_EDITS: Record<string, [string, string][]> = {
   ],
 };
 
+/**
+ * The PoB v0.26.0 upgrade (2026-12-15): the lines its game facts changed in the moved references, each `[its text now,
+ * its text before]`. They are put back first, on the text as it is (before WU-174's anchors are, so no cite is
+ * restated here), and give the text the v0.25.0 upgrade's edits find. U-3 (T-02): gems PoB renamed for 1.0, by game id
+ * (`pob-api/API/Util.lua`'s RENAMED_GEMS).
+ */
+const PIN_V0260_EDITS: Record<string, [string, string][]> = {
+  'lookups.md': [['Snipe is usable by Projected Mirage', 'Snipe is usable by Mirage Archer']],
+  'patterns.md': [
+    ['Projected Mirage re-firing Cluster', 'Mirage Archer re-firing Cluster'],
+    ['Malignant Growth and Branching', 'Accelerated Growth II and Branching'],
+    ['modelled: Ballistics;', 'modelled: Projectile Acceleration III;'],
+    ['projectile speed (Ballistics)', 'projectile speed (Projectile Acceleration III)'],
+    ['block to damage, Subjugation;', 'block to damage, Refraction III;'],
+    ['about 6 Projected Mirage archers fire Snipe', 'about 6 Mirage Archers fire Snipe'],
+    ['coverage gives Projected Mirage a false', 'coverage gives Mirage Archer a false'],
+    ['Flash Grenade, Surprise Attack and Blinding Potency)', 'Flash Grenade, Blind I and II)'],
+    ['  stun (Compound Fracture aggravates bleeding', '  stun (Rupture aggravates bleeding'],
+  ],
+};
+
 describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
   const GK = path.join(REPO, 'skills', 'game-knowledge');
   const BG = path.join(REPO, 'skills', 'build-guide');
@@ -243,9 +264,13 @@ describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
     }
   });
 
-  it("the references differ from their a8d735c text only in paths (and in amendment 16's league lines, D-507, and the v0.25.0 upgrade's game facts)", () => {
+  it("the references differ from their a8d735c text only in paths (and in amendment 16's league lines, D-507, and the v0.25.0 and v0.26.0 upgrades' game facts)", () => {
     for (const [name, sha] of Object.entries(A8D735C_WITHOUT_PATHS)) {
       let text = fs.readFileSync(path.join(GK, 'references', name), 'utf8');
+      for (const [now, before] of PIN_V0260_EDITS[name] ?? []) {
+        expect({ name, edited: text.includes(now) }).toEqual({ name, edited: true });
+        text = text.replace(now, before);
+      }
       // WU-174 (D-532) rewrote patterns.md's PoB cites to anchors: put them back.
       if (name === 'patterns.md') text = beforeAnchors('skills/game-knowledge/references/patterns.md', text);
       for (const [now, before] of [...(D507_EDITS[name] ?? []), ...(PIN_V0250_EDITS[name] ?? [])]) {

@@ -347,15 +347,17 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     );
 
     it(
-      'C-45 heading: every block of the Mirage Archer group is headed "## <skill> / <stat set label> [skill_part <i>]" with a non-empty skill; its hidden effect (PoB name "") takes the gem\'s name',
+      'C-45 heading: every block of the Projected Mirage group is headed "## <skill> / <stat set label> [skill_part <i>]" with a non-empty skill; its hidden effect, MirageArcherSpawnPlayer, is headed by its name',
       async () => {
         await freshGolden();
         // PoB's own view of the group: its display skills, with each granted effect's name and the gem's name.
         const mirage = await query<{ group: number; skills: Array<{ name: string; nameSpec: string; id: string }> }>('gem_group_display_skills', {
-          name: 'Mirage Archer',
+          name: 'Projected Mirage',
         });
-        const hidden = mirage.skills.find((s) => s.name === '');
-        expect(hidden).toBeDefined();
+        // PoB v0.26.0 renamed Mirage Archer Projected Mirage and named its hidden effect (its name was "", so the heading
+        // took the gem's name, `effect_name` in pob-api/API/BuildOps.lua): both give "Projected Mirage" now.
+        const hidden = mirage.skills.find((s) => s.id === 'MirageArcherSpawnPlayer');
+        expect(hidden).toMatchObject({ name: 'Projected Mirage', nameSpec: 'Projected Mirage' });
 
         const view = await ok('lua_get_stats', { breakdown: true, group_index: mirage.group });
         const headings = blocks(view).map((b) => b.heading);

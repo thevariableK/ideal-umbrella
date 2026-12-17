@@ -14,7 +14,7 @@ of unique mods, 30% of keystones and 32% of ascendancy notables, so hand calcula
     - **Gemling quality.** Under `At +20% Quality, with the Gemling Legionnaire's Advanced Thaumaturgy:`,
       the extra quality lines PoB applies only with that node (PG-46).
     - **Usable by.** An active gem's `Skill types:` and `Usable by:`, the meta gems that can socket it,
-      `(trigger)` marking those that trigger it. Example: Snipe is usable by Mirage Archer.
+      `(trigger)` marking those that trigger it. Example: Snipe is usable by Projected Mirage.
     - **Hit-making children.** Its granted and triggered skills and its minions' skills that make hits, for
       the payoff-thief check. Example: Bloodhound's Mark's `Blood Explosion (triggered)`.
     - **With exactly one gem returned** (its exact name, or `max_results: 1`), or when every returned gem

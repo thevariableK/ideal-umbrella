@@ -1309,7 +1309,8 @@ local function nonblank(v)
 end
 
 -- A skill's name for headings and messages: PoB's granted-effect name; for a hidden effect whose name
--- is "" (Mirage Archer's MirageArcherSpawnPlayer), the gem's name, else the granted effect's id.
+-- is "" (Charged Mark's TriggeredChargedMarkPlayer; Mirage Archer's MirageArcherSpawnPlayer before PoB v0.26.0 named it),
+-- the gem's name, else the granted effect's id.
 local function effect_name(grantedEffect, srcInstance)
   return nonblank(grantedEffect.name) or nonblank(srcInstance and srcInstance.nameSpec) or tostring(grantedEffect.id)
 end
@@ -2224,8 +2225,9 @@ end
 -- - several best matches: the ones not granted by a unique item (no "Unique" in the id) are kept;
 --   if several remain (e.g. the "Mace Strike" default attacks), the name is ambiguous, as PoB's own
 --   SkillsTab:FindSkillGem rules it, and the error lists their ids, one of which picks the gem.
--- An unknown name fails with up to MAX_GEM_SUGGESTIONS names, matched ignoring case: names that start
--- with it first, then names that contain it, each group in name order.
+-- An unknown name PoB renamed (Util.RENAMED_GEMS) fails naming its new name; any other fails with up to
+-- MAX_GEM_SUGGESTIONS names, matched ignoring case: names that start with it first, then names that contain it,
+-- each group in name order.
 function M.resolve_gem(name)
   name = tostring(name or '')
   if name:match('^%s*$') then return nil, 'missing gem name' end
@@ -2262,6 +2264,8 @@ function M.resolve_gem(name)
     return nil, string.format('ambiguous gem name "%s": PoB has %d gems by that name; pass one of their ids instead: %s',
       name, #best, table.concat(choices, '; '))
   end
+  local renamed = Util.renamed_gem(name)
+  if renamed then return nil, string.format('unknown gem "%s": %s', name, renamed) end
   local prefix, contains, seen = {}, {}, {}
   for _, gemData in pairs(gems) do
     local gemName = gemData.name

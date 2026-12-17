@@ -287,7 +287,7 @@ async function coverageParams(): Promise<Json> {
     itemText: COVERAGE_AMULET,
     nodes: ['38570', 'Gem Studded'],
     // U-14: Cast on Melee Kill carries the energy flag since PoB v0.25.0 models Cast on Critical's Energy (U-9, G-9).
-    gems: ['Blood Hunt', 'Aftershock I', 'Mirage Archer', 'Cast on Critical', 'Cast on Melee Kill', "Paquate's Pact", 'Concussive Runes'],
+    gems: ['Blood Hunt', 'Aftershock I', 'Projected Mirage', 'Cast on Critical', 'Cast on Melee Kill', "Paquate's Pact", 'Concussive Runes'],
     sourceNames: [...scan.names],
     sourceTemplates: scan.templates,
     sourceCallNames: scan.skillCallNames,

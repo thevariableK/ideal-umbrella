@@ -834,7 +834,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   }
 
   it(
-    'AC-K50 (mapped but unread): Aftershock I flags its AftershockChance line; Mirage Archer\'s "cannot consume Charges" line is read through skill-data condition tags',
+    'AC-K50 (mapped but unread): Aftershock I flags its AftershockChance line; Projected Mirage\'s "cannot consume Charges" line is read through skill-data condition tags',
     async () => {
       const aftershock = await okTool({ gems: ['Aftershock I'] });
       const line = 'Supported skills have 25% chance to cause an additional Aftershock';
@@ -849,7 +849,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       // The line's status is unchanged: fully parsed, as AC-K13's rule rates a mapped stat.
       expect(parseCoverage(aftershock).entries.find((e) => e.line === line)?.status).toBe('fully parsed');
 
-      const mirage = await okTool({ gems: ['Mirage Archer'] });
+      const mirage = await okTool({ gems: ['Projected Mirage'] });
       const charges = parseCoverage(mirage).entries.find((e) => e.line === 'Socketed Skills cannot consume Charges');
       expect(charges?.status).toBe('fully parsed');
       expect(ofFlag(parseFlags(mirage), 'mapped but unread').filter((x) => x.line === 'Socketed Skills cannot consume Charges')).toEqual([]);
@@ -965,21 +965,21 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   );
 
   it(
-    'AC-K50 (stat not mapped): Mirage Archer reports triggered_by_lingering_mirage, which ends its false all-clear',
+    'AC-K50 (stat not mapped): Projected Mirage reports triggered_by_lingering_mirage, which ends its false all-clear',
     async () => {
-      const text = await okTool({ gems: ['Mirage Archer'] });
+      const text = await okTool({ gems: ['Projected Mirage'] });
       // Every described line is fully parsed: without the flag this would be an all-clear.
       expect(parseCoverage(text).entries.every((e) => e.status === 'fully parsed')).toBe(true);
       // One flag for the gem, no line; its note lists the stat ids sorted, triggered_by_lingering_mirage among them.
       const flags = ofFlag(parseFlags(text), 'stat not mapped');
       expect(flags).toHaveLength(1);
-      expect(flags[0].source).toBe('Gem Mirage Archer');
+      expect(flags[0].source).toBe('Gem Projected Mirage');
       expect(flags[0].line).toBeUndefined();
       const ids = unmappedIds(flags[0].note);
       expect(ids).toContain('triggered_by_lingering_mirage');
       expect(ids).toEqual([...ids].sort());
       expect(flags[0].note).toContain("PoB may derive some of these from the gem's skill types.");
-      // Display-only stats are left out (Mirage Archer's quality_display_lingering_mirage_is_gem).
+      // Display-only stats are left out (Projected Mirage's quality_display_lingering_mirage_is_gem).
       expect(ids.some((id) => id.startsWith('quality_display_') || id.startsWith('display_'))).toBe(false);
     },
     ENGINE_TIMEOUT,
@@ -1019,7 +1019,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         actualByGem[gem] = unmappedIds(x.note);
       }
       expect(actualByGem).toEqual(expectedByGem);
-      expect(actualByGem['Mirage Archer']).toContain('triggered_by_lingering_mirage');
+      expect(actualByGem['Projected Mirage']).toContain('triggered_by_lingering_mirage');
       // Gems that are neither support nor meta get none.
       const active = await scannedAction({ gems: ['Fireball', 'Gas Grenade', 'Snipe'] });
       expect(arr(active.flags).filter((x) => x.flag === 'stat not mapped')).toEqual([]);
@@ -1072,7 +1072,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(expected).toHaveLength(7);
       expect(expected).toEqual(expect.arrayContaining(['Cast on Melee Kill', 'Spellslinger', 'Barrier Invocation']));
       expect(expected).not.toContain('Cast on Critical');
-      expect(expected).not.toContain('Mirage Archer');
+      expect(expected).not.toContain('Projected Mirage');
       expect(expected).not.toContain('Trail of Caltrops');
 
       expect((await pobSourceNames(POB_SRC)).has('GeneratesEnergy')).toBe(false);
@@ -1099,7 +1099,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(cov.entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
       const supports = (await gemCatalogue()).filter((g) => g.support && g.additional);
-      const result = await scannedAction({ gems: [...supports.map((g) => g.name), 'Pounce', 'Mirage Archer'] });
+      const result = await scannedAction({ gems: [...supports.map((g) => g.name), 'Pounce', 'Projected Mirage'] });
       const levels = new Map(arr(result.gems).map((g) => [g.name, g.level]));
       const expected = arr(
         await query<string[]>('data', 'additional_active_effects', { names: supports.map((g) => g.name) }),
@@ -1116,15 +1116,21 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         .sort();
       expect(actual).toEqual(expected);
       // 53 at PoB v0.25.0 (U-14): the new support Empowered Sparks II grants Empowered Sparks (TriggeredEmpoweredSparkPlayerTwo).
-      expect(expected).toHaveLength(53);
-      // Empowered Sparks I grants two skills named Empowered Sparks; the flag names the visible one.
-      // TriggeredSparkEmpowerPlayer is hideFromSideBar, which `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356] skips.
-      expect(actual.filter((k) => k.startsWith('Empowered Sparks I|'))).toEqual(['Empowered Sparks I|Empowered Sparks|TriggeredEmpoweredSparkPlayer|-']);
+      // 96 at PoB v0.26.0 (the upgrade's U-3): 28 from 25 supports new in 1.0 (Impaling Blade I-III, Dismember I and II,
+      // Mana Burst, Overchannel, Splintering Ice and the rest); 22 effect ids new on older supports, most an attack twin of
+      // a spell's (Living Lightning I and II, whose bolts are now listed too, Fan The Flames I and II, Mana Flare, Static
+      // Shocks, Coursing Current, Electromagnetism, Catalysing Elements, Accelerated Growth and Malignant Growth), Barbs I-III
+      // newly granting, Poison Spores' and Armour Explosion's re-named ids; 7 v0.25.0 ids gone, those among them.
+      expect(expected).toHaveLength(96);
+      // Charged Sparks (v0.25.0's Empowered Sparks I, renamed by PoB v0.26.0) grants one skill, which v0.26.0 names Spark
+      // (Empowered Sparks before). At v0.25.0 the gem also granted TriggeredSparkEmpowerPlayer, hideFromSideBar, which
+      // `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356] skips.
+      expect(actual.filter((k) => k.startsWith('Charged Sparks|'))).toEqual(['Charged Sparks|Spark|TriggeredEmpoweredSparkPlayer|-']);
       // A granted skill with a global effect is computed only when its enableGlobal switch is on
       // (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]): Morrigan's Insight's Nature's Exchange, the one such skill at the pin.
       expect(actual.filter((k) => k.endsWith('|global'))).toEqual(["Morrigan's Insight|Nature's Exchange|TriggeredMorrigansInsightPlayer|global"]);
       expect(actual.filter((k) => k.startsWith('Concussive Runes|'))).toEqual([]);
-      expect(actual.filter((k) => k.startsWith('Pounce|') || k.startsWith('Mirage Archer|'))).toEqual([]);
+      expect(actual.filter((k) => k.startsWith('Pounce|') || k.startsWith('Projected Mirage|'))).toEqual([]);
     },
     ENGINE_TIMEOUT,
   );
@@ -1230,7 +1236,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     async () => {
       // No status moves: the gem lines keep PoB's red-tooltip rule, the node lines PoB's parse, and the
       // counts cover the entries.
-      const gems = ['Cast on Critical', "Paquate's Pact", 'Concussive Runes', 'Mirage Archer', 'Aftershock I'];
+      const gems = ['Cast on Critical', "Paquate's Pact", 'Concussive Runes', 'Projected Mirage', 'Aftershock I'];
       const text = await okTool({ gems, nodes: ['Gem Studded'] });
       const cov = parseCoverage(text);
       expect(parseFlags(text).length).toBeGreaterThan(0);

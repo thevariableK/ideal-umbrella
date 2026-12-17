@@ -76,6 +76,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: yes
 
+### Ballistics (support gem, tier 5)
+- Id: ballistics
+- Rule: Increases and reductions to Projectile speed also apply to the supported skills' Projectile damage.
+- Lines: "Increases and reductions to Projectile speed also apply to Projectile Damage with Supported Skills"
+- Creates: none | Pays off on: projectile
+- Penalties: none
+- PoB models it: yes
+
 ### Battershout (support gem, tier 1)
 - Id: battershout
 - Rule: Supported Warcries consume Fully Broken Armour to set off Physical explosions, but can't Break Armour themselves.
@@ -106,6 +114,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Lines: "Supports any Skill which creates Runic Inscriptions when Cast, causing those Runic Inscriptions to trigger Burning Inscription when they expire. Burning Inscription is a Spell which creates Ignited Ground based off of your Maximum Mana.", "Create Ignited Ground, Igniting enemies as though dealing Fire Damage equal to 20% of your Maximum Mana"
 - Creates: ignited-ground | Pays off on: mana
 - Penalties: none
+- PoB models it: partly
+
+### Burst Nova (support gem, tier 4)
+- Id: burst-nova
+- Rule: Supported Projectile skills fire extra Projectiles in a circle, for less damage and a cooldown.
+- Lines: "Supports Projectile Skills, making them fire extra Projectiles in a circle, at the cost of Damage and gaining a cooldown. Does not Support Skills which rain down Projectiles from above. Cannot Support Skills which already have a cooldown."
+- Creates: projectile | Pays off on: none
+- Penalties: "Supported Skills deal 50% less Damage"
 - PoB models it: partly
 
 ### Cackling Companions (spirit gem, tier 0)
@@ -244,14 +260,6 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: "Supported Skills cannot Ignite"
 - PoB models it: partly
 
-### Flamepierce (support gem, tier 0)
-- Id: flamepierce
-- Rule: The first Projectile of supported skills always Pierces Ignited enemies, but they can't Ignite themselves.
-- Lines: "Supports Skills which can fire Projectiles. Initial Projectile created by Supported Skills will always Pierce Ignited Enemies, but Supported Skills cannot inflict Ignite themselves."
-- Creates: projectile | Pays off on: ignite
-- Penalties: "Supported Skills cannot Ignite"
-- PoB models it: yes
-
 ### Fortress I (support gem, tier 1)
 - Id: fortress-i
 - Rule: Supported wall skills create their walls in a circle instead of a line, for less Hit damage.
@@ -266,14 +274,6 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Lines: "Walls from Supported Skills are created in a Circle instead"
 - Creates: none | Pays off on: none
 - Penalties: "Supported Skills have 20% less Area of Effect", "Supported Skills deal 30% less damage with Hits"
-- PoB models it: partly
-
-### Freezefork (support gem, tier 0)
-- Id: freezefork
-- Rule: Projectiles of supported skills always Fork when the first one Hits a Frozen enemy, but the skills can't build Freeze.
-- Lines: "Supports Skills which can fire Projectiles. Projectiles from Supported Skills always Fork when the initial Projectile Hits Frozen Enemies, but Supported Skills cannot build up Freeze themselves."
-- Creates: projectile | Pays off on: freeze
-- Penalties: "Supported Skills cannot cause Freeze buildup"
 - PoB models it: partly
 
 ### Heightened Accuracy II (support gem, tier 3)
@@ -308,13 +308,13 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: partly
 
-### Jagged Ground II (support gem, tier 5)
-- Id: jagged-ground-ii
-- Rule: Aftershocks of supported Slams always create Jagged Ground.
-- Lines: "Supports Slam skills. Aftershocks caused by Supported Slam Skills always create patches of Jagged Ground."
-- Creates: other-ground | Pays off on: none
-- Penalties: none
-- PoB models it: no
+### Innocence's Ambition (support gem, tier 0)
+- Id: innocences-ambition
+- Rule: The first Projectile of supported skills always Pierces Ignited enemies, but they can't Ignite themselves.
+- Lines: "Supports Skills which can fire Projectiles. Initial Projectile created by Supported Skills will always Pierce Ignited Enemies, but Supported Skills cannot inflict Ignite themselves."
+- Creates: projectile | Pays off on: ignite
+- Penalties: "Supported Skills cannot Ignite"
+- PoB models it: yes
 
 ### Lifetap (support gem, tier 2)
 - Id: lifetap
@@ -356,21 +356,13 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: yes
 
-### Nova Projectiles I (support gem, tier 2)
-- Id: nova-projectiles-i
+### Nova Projectiles (support gem, tier 2)
+- Id: nova-projectiles
 - Rule: Supported Projectile skills fire their Projectiles in a circle.
 - Lines: "Supports Projectile Skills, making them fire Projectiles in a circle. Does not Support Skills which rain down Projectiles from above."
 - Creates: projectile | Pays off on: none
 - Penalties: none
 - PoB models it: no
-
-### Nova Projectiles II (support gem, tier 4)
-- Id: nova-projectiles-ii
-- Rule: Supported Projectile skills fire extra Projectiles in a circle, for less damage and a cooldown.
-- Lines: "Supports Projectile Skills, making them fire extra Projectiles in a circle, at the cost of Damage and gaining a cooldown. Does not Support Skills which rain down Projectiles from above. Cannot Support Skills which already have a cooldown."
-- Creates: projectile | Pays off on: none
-- Penalties: "Supported Skills deal 50% less Damage"
-- PoB models it: partly
 
 ### Oisin's Oath (support gem, tier 0)
 - Id: oisins-oath
@@ -404,8 +396,8 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: no
 
-### Pin I (support gem, tier 1)
-- Id: pin-i
+### Pin (support gem, tier 1)
+- Id: pin
 - Rule: Supported skills' Stun buildup modifiers apply to Pin buildup instead, and the skills can't Stun.
 - Lines: "Modifiers to Stun Buildup for Supported Skills instead apply to Pin Buildup Supported Skills cannot cause Stun Buildup"
 - Creates: pin | Pays off on: stun
@@ -508,6 +500,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: yes
 
+### Sin's Lament (support gem, tier 0)
+- Id: sins-lament
+- Rule: Projectiles of supported skills always Fork when the first one Hits a Frozen enemy, but the skills can't build Freeze.
+- Lines: "Supports Skills which can fire Projectiles. Projectiles from Supported Skills always Fork when the initial Projectile Hits Frozen Enemies, but Supported Skills cannot build up Freeze themselves."
+- Creates: projectile | Pays off on: freeze
+- Penalties: "Supported Skills cannot cause Freeze buildup"
+- PoB models it: partly
+
 ### Spar (support gem, tier 0)
 - Id: spar
 - Rule: Supported Melee Attacks Stun as though they dealt more damage the fuller your own Stun bar is.
@@ -547,6 +547,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Creates: companion | Pays off on: none
 - Penalties: none
 - PoB models it: partly
+
+### Tectonic Ground (support gem, tier 5)
+- Id: tectonic-ground
+- Rule: Aftershocks of supported Slams always create Jagged Ground.
+- Lines: "Supports Slam skills. Aftershocks caused by Supported Slam Skills always create patches of Jagged Ground."
+- Creates: other-ground | Pays off on: none
+- Penalties: none
+- PoB models it: no
 
 ### Uhtred's Augury (support gem, tier 0)
 - Id: uhtreds-augury
@@ -635,14 +643,6 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Creates: none | Pays off on: flask
 - Penalties: none
 - PoB models it: partly
-
-### Projectile Acceleration III (support gem, tier 5)
-- Id: projectile-acceleration-iii
-- Rule: Increases and reductions to Projectile speed also apply to the supported skills' Projectile damage.
-- Lines: "Increases and reductions to Projectile speed also apply to Projectile Damage with Supported Skills"
-- Creates: none | Pays off on: projectile
-- Penalties: none
-- PoB models it: yes
 
 ### Refraction I (support gem, tier 2)
 - Id: refraction-i

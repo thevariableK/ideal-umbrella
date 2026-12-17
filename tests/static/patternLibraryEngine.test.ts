@@ -473,8 +473,10 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
   it("searches what §11's Search names, in skills as well as modifiers, in the game's words", () => {
     const ours = field(entry(TITLE)!.body, 'Search');
     const theirs = specField('Search', 'PoB');
+    // PoB v0.26.0 renamed the Rupture support Compound Fracture (the upgrade's U-3); the spec keeps its name then.
+    const RENAMED: Record<string, string> = { Rupture: 'Compound Fracture' };
     for (const part of ["the skill's other damage types", '`tree "ailments"`', 'Blistering Bond', 'Blood Barbs', 'Plaguefinger', 'Vestige of Darkness', 'fire to shock and the like', 'Rupture', "Bloodhound's Mark", '"Blood Loss"', 'as well as modifier']) {
-      expect({ part, inSpec: theirs.includes(part) || theirs.includes(part.replace('modifier', 'modifier lines')), inLibrary: ours.includes(part) }).toEqual({ part, inSpec: true, inLibrary: true });
+      expect({ part, inSpec: theirs.includes(part) || theirs.includes(part.replace('modifier', 'modifier lines')), inLibrary: ours.includes(RENAMED[part] ?? part) }).toEqual({ part, inSpec: true, inLibrary: true });
     }
   });
 
@@ -506,7 +508,8 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
       [K.gloves]: (c) => [c.body.includes('All Damage from Hits Contributes to Poison Magnitude'), uniqueAt(c.file, c.line)],
       [K.helmet]: (c) => [c.body.includes('Physical damage from Hits Contributes to Chill Magnitude and Freeze Buildup'), uniqueAt(c.file, c.line)],
       [K.parser]: (c) => [/fire damage from hits contributes to shock chance/.test(c.body), /cold damage from hits contributes to flammability/.test(c.body)],
-      [K.rupture]: (c) => [/Aggravate Bleeding on Hitting Heavily Stunned Enemies/.test(c.body), nameAbove(c.file, c.line)],
+      // PoB v0.26.0's text ends "Heavily Stunned targets" ("Enemies" before).
+      [K.rupture]: (c) => [/Aggravate Bleeding on Hitting Heavily Stunned (Enemies|targets)/.test(c.body), nameAbove(c.file, c.line)],
       // The whole skill: its first line opens it, and the line after the cited range opens the next skill.
       [K.mark]: (c) => [c.text.includes('skills["BloodhoundsMarkPlayer"]'), /^skills\[/.test(pinLines(c.file)[c.line - 1 + c.lines.length])],
       [K.buildUp]: (c) => /\{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", \d+ \}/.test(c.body),
@@ -523,7 +526,7 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
       [K.gloves]: [true, 'Plaguefinger'],
       [K.helmet]: [true, 'Vestige of Darkness'],
       [K.parser]: [true, true],
-      [K.rupture]: [true, 'Rupture'],
+      [K.rupture]: [true, 'Compound Fracture'],
       [K.mark]: [true, true],
       [K.buildUp]: true,
       [K.markText]: true,

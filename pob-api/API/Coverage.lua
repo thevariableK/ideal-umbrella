@@ -814,7 +814,8 @@ local function resolveGems(list)
         table.insert(out, gem)
       end
     else
-      table.insert(unknown, name or tostring(v))
+      local renamed = name and Util.renamed_gem(name)
+      table.insert(unknown, renamed and (name .. ' (' .. renamed .. ')') or name or tostring(v))
     end
   end
   if #unknown > 0 then

@@ -636,6 +636,19 @@ Q.skill_type_names = function()
   return { shared = shared, renamed = listed }
 end
 
+-- renamed_gems {} -> [{old, new, oldIsGem, newIsGem}]: each gem rename Util.RENAMED_GEMS lists (the v0.26.0 upgrade's
+-- U-3), sorted by old name, with whether a live gem of the pin (C.all_gems) has the old name and the new one.
+Q.renamed_gems = function()
+  local names = {}
+  for _, g in ipairs(C.all_gems()) do names[g.name] = true end
+  local out = {}
+  for old, new in pairs(require('API.Util').RENAMED_GEMS) do
+    out[#out + 1] = { old = old, new = new, oldIsGem = names[old] == true, newIsGem = names[new] == true }
+  end
+  table.sort(out, function(a, b) return a.old < b.old end)
+  return out
+end
+
 -- support_unlock_facts {gem, support, enabler, skillType} -> {types, req, adds, enablerAlone, supportAlone, pair}: the
 -- gem's skill type names, the support's requireSkillTypes names, whether the enabler adds that skill type, whether PoB
 -- applies each alone to the gem, and whether it applies both socketed as (enabler, support) to its granted effect.

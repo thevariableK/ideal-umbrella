@@ -1332,7 +1332,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         // v0.26.0 adds Hit (1.0's name for the value Damage shares) to Snipe's types; U-2 names a shared value by its 1.0 name.
         'Area, Attack, Barrageable, Bow, Channel, Cold, Hit, MirageArcherCanUse, PerfectTiming, Projectile, ProjectilesFromUser, RangedAttack, SkillConsumesFreeze',
       );
-      expect(lineWith(snipe, 'Usable by: ')).toBe('Animus Splinters; Mirage Archer; Mirage Deadeye');
+      // PoB v0.26.0 renamed Mirage Archer Projected Mirage (the upgrade's U-3), and Animus Splinters no longer takes Snipe.
+      expect(lineWith(snipe, 'Usable by: ')).toBe('Mirage Deadeye; Projected Mirage');
       const fireball = lineWith(gemBlockOf(await okTool({ mode: 'gem', query: 'Fireball' }), 'Fireball'), 'Usable by: ')!.split('; ');
       const spark = lineWith(gemBlockOf(await okTool({ mode: 'gem', query: 'Spark', max_results: 1 }), 'Spark'), 'Usable by: ')!.split('; ');
       expect(fireball).toContain('Fire Spell on Hit (trigger)');
@@ -1470,11 +1471,12 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   const unlockWant = (want: string[]): string[] => (want.length > 0 ? want.map((l) => `- ${l}`) : ['  (none)']);
 
   it(
-    "AC-K61 (type-granting unlocks): Whirling Assault lists Ailith's Chimes after Culmination II among 28 lines; Gas Grenade's Nova Projectiles II isn't unlocked by its own family; Herald of Ash has none; the lines equal PoB's createActiveSkill for eight gems, Mace Strike's three among them",
+    "AC-K61 (type-granting unlocks): Whirling Assault lists Ailith's Chimes after Culmination II among 28 lines; Gas Grenade's Burst Nova isn't unlocked by its own family; Herald of Ash has none; the lines equal PoB's createActiveSkill for eight gems, Mace Strike's three among them",
     async () => {
       const wa = gemBlockOf(await okTool({ mode: 'gem', query: 'Whirling Assault' }), 'Whirling Assault');
       const waLines = listUnder(wa, UNLOCKED, '- ')!;
-      expect(waLines).toContain("Ailith's Chimes: after Combo Finisher I; Combo Finisher II; Culmination I; Culmination II; Vruun's Inevitability");
+      // PoB v0.26.0 adds Garukhan's Resolve, a gem that grants ComboStacking too.
+      expect(waLines).toContain("Ailith's Chimes: after Combo Finisher I; Combo Finisher II; Culmination I; Culmination II; Garukhan's Resolve; Vruun's Inevitability");
       // 29 before D-384, which leaves the supports PoB marks legacy out of every gem's lists.
       expect(waLines).toHaveLength(28);
       // The example's facts, from PoB's data and engine.
@@ -1485,13 +1487,14 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // v0.26.0: Hit is new on Whirling Assault, and MeleeSingleTarget is named by its 1.0 name, Strike (U-2).
       expect(facts).toEqual({ types: ['Area', 'Attack', 'Hit', 'Melee', 'Strike'], req: ['ComboStacking'], adds: true, c2: true, ac: false, pair: true });
 
-      // Family: on Gas Grenade, PoB's engine applies both Nova Projectiles I and II when both reach it, but
+      // Family: on Gas Grenade, PoB's engine applies both Nova Projectiles and Burst Nova (v0.25.0's Nova Projectiles I
+      // and II, renamed by PoB v0.26.0, U-3) when both reach it, but
       // PoB keeps one support per family, so the pair never forms.
-      const nova = await pobQuery<{ alone: boolean; raw: boolean; kept: boolean; family: boolean }>('support_family_facts', { gem: 'Gas Grenade', first: 'Nova Projectiles I', second: 'Nova Projectiles II' });
+      const nova = await pobQuery<{ alone: boolean; raw: boolean; kept: boolean; family: boolean }>('support_family_facts', { gem: 'Gas Grenade', first: 'Nova Projectiles', second: 'Burst Nova' });
       expect(nova).toEqual({ alone: false, raw: true, kept: false, family: true });
       const gg = listUnder(gemBlockOf(await okTool({ mode: 'gem', query: 'Gas Grenade' }), 'Gas Grenade'), UNLOCKED, '- ')!;
-      expect(gg.find((l) => l.startsWith('Nova Projectiles II: ') && l.includes('Nova Projectiles I;'))).toBeUndefined();
-      expect(gg.find((l) => l.startsWith('Nova Projectiles II: ') && l.endsWith('Nova Projectiles I'))).toBeUndefined();
+      expect(gg.find((l) => l.startsWith('Burst Nova: ') && l.includes('Nova Projectiles;'))).toBeUndefined();
+      expect(gg.find((l) => l.startsWith('Burst Nova: ') && l.endsWith('Nova Projectiles'))).toBeUndefined();
 
       // A gem with no unlock says so: Herald of Ash.
       expect(unlockLines(gemBlockOf(await okTool({ mode: 'gem', query: 'Herald of Ash' }), 'Herald of Ash'))).toEqual(['  (none)']);
@@ -1557,7 +1560,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         ['Culmination II', {}],
         ["Uhtred's Exodus", {}],
         ["Paquate's Pact", {}],
-        ['Living Lightning', { max_results: 1 }],
+        ['Living Lightning I', { max_results: 1 }],
       ] as const) {
         const [{ id }] = await gemsNamed(name);
         const want = await reachOf(id);
@@ -1637,7 +1640,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   );
 
   it(
-    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning, Artillery Ballista and Raise Zombie name theirs; Snipe and Mirage Archer have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (95 of 127 effects; 122 gems)",
+    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning I, Artillery Ballista and Raise Zombie name theirs; Snipe and Projected Mirage have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (95 of 127 effects; 122 gems)",
     async () => {
       const children = async (name: string, extra: Record<string, unknown> = {}) =>
         listUnder(gemBlockOf(await okTool({ mode: 'gem', query: name, ...extra }), name), 'Hit-making children:', '')!.filter(
@@ -1645,11 +1648,19 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         );
       expect(await children("Bloodhound's Mark")).toEqual(['- Blood Explosion (triggered)']);
       expect(await children('Pounce')).toEqual(['- Basic Attack (minion Wolf Companion)', '- Leap Slam (minion Wolf Companion)']);
-      expect(await children('Living Lightning', { max_results: 1 })).toEqual(['- Zap (minion Living Lightning)']);
+      // PoB v0.26.0 renamed Living Lightning Living Lightning I (U-3) and split its triggered skill into an attack and a
+      // spell, each granting a Living Bolt; the minion's Zap became a Basic Attack and the two bolts.
+      expect(await children('Living Lightning I', { max_results: 1 })).toEqual([
+        '- Living Bolt (Attack) (granted)',
+        '- Living Bolt (Spell) (granted)',
+        '- Basic Attack (minion Living Lightning)',
+        '- Living Bolt (Attack) (minion Living Lightning)',
+        '- Living Bolt (Spell) (minion Living Lightning)',
+      ]);
       expect(await children('Artillery Ballista')).toEqual(['- Ballista Bolt (granted)']);
       expect(await children('Raise Zombie')).toEqual(['- Basic Attack (minion Raised Zombie)']);
       expect(await children('Snipe', { max_results: 1 })).toEqual(['  (none)']);
-      expect(await children('Mirage Archer')).toEqual(['  (none)']);
+      expect(await children('Projected Mirage')).toEqual(['  (none)']);
 
       // Unnamed effects take their first stat set's label, as PoB's gem tooltip names them: Charged Mark's
       // and Voltaic Barrier's triggered effects have no name.

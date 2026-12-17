@@ -258,7 +258,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   (Galvanic Shards, Herald of Thunder), a boss ammo on set 2 (Stormblast Bolts), Emergency Reload between clips
   [mob-witchhunter] §2, §3; [glacial-bolt] §1.
 - **Kit:** (grenades) DEADRABB1T's Gemling (1.6K): five grenades from level 1, no bolt skill: Explosive Grenade
-  the main hit, Flash, Gas, Oil, Cluster Grenade at 52, Mirage Archer re-firing Cluster at endgame; Pounce on set 2
+  the main hit, Flash, Gas, Oil, Cluster Grenade at 52, Projected Mirage re-firing Cluster at endgame; Pounce on set 2
   [mob-grenades] §2, §3.
 - **Levers:** the crossbow's DPS with +Attack or +Projectile levels: 500+ and +2–4 at 1–3 divines, 700+ and +3–5
   at 10 [mob-witchhunter] §4, §6; Rage with Berserk [glacial-bolt] §1; [mob-ballista] §3; Rakiata's Flow and
@@ -391,7 +391,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Kit:** Raxxanterax's Plant Oracle (3.2K favourites): Entangle to clear, Thrashing Vines on bosses, Forced
   Outcome's crits firing Thunderstorm through Cast on Critical to keep plants Overgrown, Sigil of Power on set 2;
   the core of [oracle] chain 4–6 [mob-plants] §2, §3.
-- **Supports:** Accelerated Growth II and Branching Fissures II on Entangle; Concentrated Area and Heft on Thrashing
+- **Supports:** Malignant Growth and Branching Fissures II on Entangle; Concentrated Area and Heft on Thrashing
   Vines, in both builds [mob-plants] §3; [oracle] chain 1, 7.
 - **Levers:** Overgrowth: Thrashing Vines 50% more damage and 50% larger, Entangle 3 more vines per enemy (pin);
   Thrashing Vines placed once per 8 s, Entangle spammed between [mob-plants] §2, §4.
@@ -700,7 +700,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   to", "also affects you").
 - **Search:** `mechanic "also apply to" (gem)`, "also affect" (unique, passive), filtered by the skill's
   types; then the bridged stat's sources.
-- **PoB:** modelled: Projectile Acceleration III; scope bridges not established.
+- **PoB:** modelled: Ballistics; scope bridges not established.
 - **Examples:** Widowhail and Twister: projectile speed becomes damage [widowhail] [twister]. Empyrean:
   Trenchtimbre makes minion attack speed yours [empyrean].
 - **Cautions:** Twister's speed source, Primal Bounty, is not modelled (PG-16), and The Mhacha's Gift lags the
@@ -758,7 +758,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   the next link would multiply something small, or costs a slot a plain damage line would beat.
 - **PoB:** modelled: quiver effect [widowhail], rune effect and Bonded lines [mana-flare]; check coverage at
   every link, since one unparsed link hides the whole chain above it.
-- **Examples:** Widowhail: Spark's damage ← projectile speed (Projectile Acceleration III) ← the quiver's
+- **Examples:** Widowhail: Spark's damage ← projectile speed (Ballistics) ← the quiver's
   lines ← Widowhail's "increased bonuses gained from Equipped Quiver" (280%) ← the tree's 32% on top, for 300%
   and a 4× quiver [widowhail]. Mana Flare Shaman: a hit worth 25% of current mana ← maximum mana ← six Mind
   Runes ← Runeseeker's Call's "200% increased effect of Socketed Runes", with Wisdom of the Maji turning on the
@@ -780,7 +780,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 
 - **Shape:** a defence stat also pays damage (block, armour); a layer sized from another is Derived defence layer.
 - **Search:** `mechanic "per 1% Chance to Block" (passive)`, "of Armour"; then unique and gem.
-- **PoB:** modelled: block to damage, Refraction III; Arctic Armour's per-stage armour is not modelled
+- **PoB:** modelled: block to damage, Subjugation; Arctic Armour's per-stage armour is not modelled
   (PG-30), so armour reads low.
 - **Examples:** The Eraser and Infernal Cry: block as damage [eraser] [infernal-cry]. Earthshatter: armour
   into exposure [earthshatter].
@@ -839,10 +839,10 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   Archer); `mechanic "Repeat" (gem)`, "fired at".
 - **PoB:** Count: mirages (PG-4), Spell Cascade (PG-6), mimics (PG-14), Now and Again (PG-15), aftershocks
   (PG-24); Tornado Shot's copies are zero (PG-21).
-- **Examples:** Mirage Sniper: about 6 Mirage Archers fire Snipe [mirage-sniper]. Enervating Nova: Spell
+- **Examples:** Mirage Sniper: about 6 Projected Mirage archers fire Snipe [mirage-sniper]. Enervating Nova: Spell
   Cascade and mimics [enervating]. Totems: Spell Totems [mob-arc-totems] and ballistas [mob-ballista], their count
   unmapped (PG-68).
-- **Cautions:** coverage gives Mirage Archer a false all-clear (PG-49); Count also multiplies per-copy
+- **Cautions:** coverage gives Projected Mirage a false all-clear (PG-49); Count also multiplies per-copy
   reservation [worklog].
 
 ### A proxy presses the button
@@ -988,7 +988,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   `pob:TreeData/0_5/tree.lua#nodes.26282.stats.1`[:73363]; Plaguefinger, every hit to poison, `pob:Data/Uniques/gloves.lua#"All Damage from Hits"`[:377]; for the
   non-damaging ailments, Vestige of Darkness, physical to chill and freeze, `pob:Data/Uniques/helmet.lua#"Physical damage from"`[:463]); a type
   feeds a different ailment (fire to shock and the like, `pob:Modules/ModParser.lua#"["fire damage from hits contributes"`[:3119-3128]); an ailment ties into
-  stun (Rupture aggravates bleeding on heavily stunned enemies, `pob:Data/Skills/sup_str.lua#skills.SupportRupturePlayer.description`[:6769]; Bloodhound's Mark, a
+  stun (Compound Fracture aggravates bleeding on heavily stunned enemies, `pob:Data/Skills/sup_str.lua#skills.SupportRupturePlayer.description`[:6769]; Bloodhound's Mark, a
   skill: "Marked target receives Heavy Stun buildup equal to 300% of Blood Loss", `pob:Data/Skills/act_dex.lua#skills.BloodhoundsMarkPlayer`[:492-616],
   the build-up stat at `pob:Data/Skills/act_dex.lua#"{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", 300"`[:566], `pob:Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua#3.1.1.text`[:52]).
 - **PoB:** modelled for the types, one instance each unless `<Ailment>CanStack`
@@ -1448,7 +1448,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 ### Blind as defence
 
 - **Shape:** blinding the enemies that hit you cuts their accuracy, which raises evade and deflection together.
-- **Search:** `mechanic "Blind" (gem)` (Twister, Whirling Slash, Flash Grenade, Blind I and II), `tree "Blind
+- **Search:** `mechanic "Blind" (gem)` (Twister, Whirling Slash, Flash Grenade, Surprise Attack and Blinding Potency), `tree "Blind
   Effect"` (Pocket Sand), then unique; then check that it lands on the enemies that attack you, and how often.
 - **PoB:** config stand-in: "Is the enemy Blinded?" cuts the enemy's accuracy and evasion (accuracy to 0.68–0.81 ×
   by the build's blind effect [sizing]), in EHP only.

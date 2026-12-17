@@ -81,6 +81,81 @@ function M.renamed_config_option(name)
   return name .. ' is ' .. newName .. ' since PoB v0.26.0'
 end
 
+-- The gems PoB v0.26.0 renamed for 1.0, old name → new (the v0.26.0 upgrade's U-3). PoB keeps no gem rename map, so this
+-- one was made from both pins' Data/Gems.lua by game id: each old name's gem keeps its key and its gameId under the new
+-- name. A saved build loads its gems by game id, so it reads the new names unaided; a name a caller gives (a plan's gem,
+-- add_gem, check_model_coverage's gems) is refused with its new one, as a renamed sort stat is, never taken as an alias:
+-- a plan's names are written into its guide. tests/integration/gemRenames.test.ts fails when an old name is a gem of the
+-- pin again or a new one is not.
+M.RENAMED_GEMS = {
+  ["Accelerated Growth II"] = "Malignant Growth",
+  ["Ambrosia"] = "Ambrosia I",
+  ["Ambush"] = "Find Weakness",
+  ["Ammo Conservation III"] = "Measured Ammo Conservation",
+  ["Armour Break I"] = "Armour Break",
+  ["Bidding III"] = "Master's Will",
+  ["Blind I"] = "Surprise Attack",
+  ["Blind II"] = "Blinding Potency",
+  ["Bounty I"] = "Bounty",
+  ["Brutality III"] = "Pure Brutality",
+  ["Crescendo III"] = "Ancestral Crescendo",
+  ["Durability"] = "Durability I",
+  ["Elemental Armament III"] = "Elemental Confluence",
+  ["Empowered Sparks I"] = "Charged Sparks",
+  ["Empowered Sparks II"] = "Polar Sparks",
+  ["Eternal Flame III"] = "Inferno",
+  ["Fan The Flames"] = "Fan The Flames I",
+  ["Flamepierce"] = "Innocence's Ambition",
+  ["Freezefork"] = "Sin's Lament",
+  ["Fresh Clip I"] = "Fresh Clip",
+  ["Fresh Clip II"] = "Rapid Clip",
+  ["Inexorable Critical I"] = "Inexorable Critical",
+  ["Inexorable Critical II"] = "Avowed Inexorable Critical",
+  ["Inhibitor"] = "Charge Inhibitor",
+  ["Jagged Ground I"] = "Jagged Ground",
+  ["Jagged Ground II"] = "Tectonic Ground",
+  ["Living Lightning"] = "Living Lightning I",
+  ["Mark for Death"] = "Mark for Death I",
+  ["Mark of Siphoning"] = "Mark of Siphoning I",
+  ["Mirage Archer"] = "Projected Mirage",
+  ["Nova Projectiles I"] = "Nova Projectiles",
+  ["Nova Projectiles II"] = "Burst Nova",
+  ["Overcharge"] = "Overamplification",
+  ["Pin I"] = "Pin",
+  ["Practical Magic I"] = "Practical Magic",
+  ["Profanity I"] = "Profanity",
+  ["Profanity II"] = "Pervasive Profanity",
+  ["Projectile Acceleration I"] = "Projectile Acceleration",
+  ["Projectile Acceleration II"] = "Phasing",
+  ["Projectile Acceleration III"] = "Ballistics",
+  ["Projectile Deceleration I"] = "Heavy Projectiles I",
+  ["Projectile Deceleration II"] = "Heavy Projectiles II",
+  ["Rapid Attacks III"] = "Frantic Rapid Attacks",
+  ["Rapid Casting III"] = "Shifting Rapid Casting",
+  ["Refraction III"] = "Subjugation",
+  ["Remnant Potency I"] = "Remnant Potency",
+  ["Remnant Potency II"] = "Remnant Resonance",
+  ["Rupture"] = "Compound Fracture",
+  ["Shock Conduction"] = "Shock Conduction I",
+  ["Spiraling Conspiracy"] = "Spiralling Conspiracy",
+  ["Stun III"] = "Relentless Stun",
+  ["Swift Affliction III"] = "Acute Affliction",
+  ["Thrill of the Kill"] = "Thrill of the Kill I",
+  ["Upheaval I"] = "Upheaval",
+  ["Upheaval II"] = "Seismic Upheaval",
+}
+
+-- renamed_gem(name): the refusal's text for an old gem name, matched ignoring case (`Brutality III is Pure Brutality
+-- since PoB v0.26.0`), or nil when `name` isn't one.
+function M.renamed_gem(name)
+  if type(name) ~= 'string' then return nil end
+  local wanted = name:match('^%s*(.-)%s*$'):lower()
+  for old, newName in pairs(M.RENAMED_GEMS) do
+    if old:lower() == wanted then return old .. ' is ' .. newName .. ' since PoB v0.26.0' end
+  end
+  return nil
+end
+
 -- The skill types PoB v0.26.0 renamed for 1.0, each kept beside its old name with the old name's value
 -- (`pob:Data/Global.lua#"-- Renamed in 1.0, sharing the value of the old name"`): Hit (Damage), ShieldSkill
 -- (RequiresShield), Strike (MeleeSingleTarget), TriggersOtherSkill (Triggers) and TriggeredByTrap (Trapped). PoB's own

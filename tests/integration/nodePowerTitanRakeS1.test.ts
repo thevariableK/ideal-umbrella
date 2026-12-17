@@ -39,6 +39,15 @@ const RUN_FOLDER_SHA1 = {
   'r2-s-2': '0a298c1ff83f28241c7c72a7eef55deb64652c17',
 };
 
+/**
+ * The names a PoB pin upgrade renamed in the plans since the copy, each `[the plan's name now, the run folder's]`: put
+ * back, the plan is byte-equal to the run folder's again. The v0.26.0 upgrade's U-3: Brutality III, renamed by PoB for 1.0.
+ */
+const UPGRADE_RENAMES: Record<string, Array<[string, string]>> = {
+  'r2-s-1': [['Pure Brutality', 'Brutality III']],
+  'r2-s-2': [['Pure Brutality', 'Brutality III']],
+};
+
 type Json = Record<string, any>;
 
 const readPlan = (): Json => JSON.parse(fs.readFileSync(PLAN, 'utf8')) as Json;
@@ -63,12 +72,17 @@ function applyMove(stage: Json, s: PowerSwap): void {
 }
 
 describe('AC-K77: the Titan Rake fixtures and the get_node_power sample', () => {
-  it("tests/fixtures/plans/titan-rake/ holds the two plans, each byte-equal to the run folder's (its sha1)", () => {
+  it("tests/fixtures/plans/titan-rake/ holds the two plans, each byte-equal to the run folder's (its sha1) once the pin upgrades' renames are put back", () => {
     expect(fs.readdirSync(TITAN_RAKE).sort()).toEqual(['r2-s-1', 'r2-s-2']);
     for (const [id, sha1] of Object.entries(RUN_FOLDER_SHA1)) {
       const file = path.join(TITAN_RAKE, id, 'plan.json');
       expect(fs.readdirSync(path.dirname(file))).toEqual(['plan.json']);
-      expect({ id, sha1: crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex') }).toEqual({ id, sha1 });
+      let text = fs.readFileSync(file, 'utf8');
+      for (const [now, before] of UPGRADE_RENAMES[id] ?? []) {
+        expect({ id, now, renamed: text.includes(now) }).toEqual({ id, now, renamed: true });
+        text = text.split(now).join(before);
+      }
+      expect({ id, sha1: crypto.createHash('sha1').update(text).digest('hex') }).toEqual({ id, sha1 });
     }
   });
 

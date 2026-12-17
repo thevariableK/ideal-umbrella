@@ -62,10 +62,11 @@ const RUN_FOLDER_SHA1 = {
 
 /**
  * The names a PoB pin upgrade renamed in the plans since the copy, each `[the plan's name now, the run folder's]`: put
- * back, the plan is byte-equal to the run folder's again. The v0.26.0 upgrade: U-4's base (Armoured Cap), renamed by PoB
- * for 1.0.
+ * back, the plan is byte-equal to the run folder's again. The v0.26.0 upgrade: U-3's gem (Inhibitor) and U-4's base
+ * (Armoured Cap), renamed by PoB for 1.0.
  */
 const UPGRADE_RENAMES: Record<string, Array<[string, string]>> = {
+  'r1-s-2': [['Charge Inhibitor', 'Inhibitor']],
   'r1-s-4': [['Plumed Cap', 'Armoured Cap']],
 };
 
