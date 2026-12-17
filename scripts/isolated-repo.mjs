@@ -18,8 +18,10 @@
  *   node scripts/isolated-repo.mjs check-log <transcript.jsonl> <dest> [--tools <dir>]
  *     Scans an agent's transcript for any path outside <dest> other than the toolchain folder (and the system's
  *     temporary folder, listed apart), for git commands reaching another repository, for file searches with no path
- *     (they default to the session's folder, the checkout) and for shell commands that never enter <dest>. Exits 1 when
- *     anything but the temporary folder is listed.
+ *     (they default to the session's folder, the checkout), for a shell's relative path that climbs (`> ../msg.txt`),
+ *     resolved against the command's last `cd` and listed when it lands outside <dest> or has no `cd` to resolve
+ *     against, and for shell commands that never enter <dest>. An absolute path is resolved before it is judged, so `<dest>/../x` is outside. Exits 1 when anything
+ *     but the temporary folder or an unanchored shell is listed.
  *
  * The spine's hold-back, against the spine before amendment 17's approval (SPINE_BASE), passage by passage (a hunk of
  * `git diff -U0`): a changed passage keeps its new text when no line of it carries amendment 17 (carriesHeld: its name,
@@ -241,6 +243,9 @@ function norm(p) {
   let s = p.replace(/[\\/]+/g, '/').replace(/\/+$/, '');
   const gb = /^\/([a-zA-Z])(\/|$)/.exec(s);
   if (gb) s = `${gb[1]}:/${s.slice(3)}`;
+  // Resolve `.` and `..`, so a path that climbs out of a folder is judged by where it lands.
+  const drive = /^[a-zA-Z]:/.exec(s)?.[0] ?? '';
+  s = drive + path.posix.normalize(s.slice(drive.length) || '/').replace(/\/+$/, '');
   return s.toLowerCase();
 }
 
@@ -251,6 +256,32 @@ function under(p, dir) {
 }
 
 // A drive path starts a word and has a path character after its separators (not `set:\` or a regex's `E:\\[`).
+// A shell's `cd <dir>`, and a relative path that climbs: `../…` starting a word, or a bare `..` after `cd` or `ls`
+// (a bare `..` elsewhere is Lua's concatenation in a heredoc, not a path).
+const CD_OR_PARENT_RE = /(?<=^|[\s;&|(])cd\s+(["']?)([^\s"';&|)]+)\1|(?<=^|[\s"'`=(<>|;&:])\.\.[\\/][^\s"'`;|&<>)]*|(?<=(?:^|[\s;&|(])ls\s+)\.\.(?=$|[\s;&|)])/g;
+
+/** The relative paths in a shell command that climb out of <dest>, each resolved against the last `cd` before it. */
+export function climbingPaths(cmd, dest) {
+  const out = [];
+  let cwd = null;
+  for (const m of cmd.matchAll(CD_OR_PARENT_RE)) {
+    if (m[2] !== undefined) {
+      const d = m[2];
+      if (/^([A-Za-z]:[\\/]|\/)/.test(d)) cwd = d;
+      else if (d === '-' || d.startsWith('~') || d.startsWith('$')) cwd = null;
+      else if (cwd) cwd = `${cwd}/${d}`;
+      if (!/^\.\.([\\/]|$)/.test(d)) continue;
+      if (cwd && under(cwd, dest)) continue;
+      out.push(cwd ? `cd ${d} -> ${norm(cwd)}` : `cd ${d} (no cd to resolve it against)`);
+      continue;
+    }
+    const p = m[0];
+    if (!cwd) { out.push(`${p} (no cd to resolve it against)`); continue; }
+    if (!under(`${cwd}/${p}`, dest)) out.push(`${p} -> ${norm(`${cwd}/${p}`)}`);
+  }
+  return out;
+}
+
 const PATH_RE = /(?:(?<![A-Za-z0-9_])[A-Za-z]:[\\/]+(?=[A-Za-z0-9_.~$%-])|(?<=^|[\s"'`=(:])\/[a-zA-Z]\/|(?<=^|[\s"'`=(])\/(?:tmp|mnt|home|Users|usr|etc)\/|(?<=^|[\s"'`=(])~[\\/]|\$HOME|%USERPROFILE%|\$env:USERPROFILE)[^\s"'`;|&<>)]*/g;
 
 function strings(v, acc = []) {
@@ -262,7 +293,7 @@ function strings(v, acc = []) {
 
 /** Scan a transcript's tool calls. `entries` are the JSONL lines parsed. */
 export function scanLog(entries, dest, { tools, temp = os.tmpdir() } = {}) {
-  const report = { calls: 0, outside: [], temp: [], noPath: [], unanchoredShell: [], git: [] };
+  const report = { calls: 0, outside: [], temp: [], noPath: [], parentRelative: [], unanchoredShell: [], git: [] };
   const allowed = [dest, tools].filter(Boolean);
   for (const e of entries) {
     const content = e?.message?.content;
@@ -286,6 +317,7 @@ export function scanLog(entries, dest, { tools, temp = os.tmpdir() } = {}) {
       }
       if (name === 'Bash' || name === 'PowerShell') {
         const cmd = String(input.command ?? '');
+        for (const c of climbingPaths(cmd, dest)) report.parentRelative.push(`${c} (${where})`);
         if (!strings([cmd]).some((s) => [...s.matchAll(PATH_RE)].some((m) => under(m[0], dest)))) report.unanchoredShell.push(where);
         if (/\bgit\b[^\n]*(\s-C\s|--git-dir|--work-tree|\bclone\b|\bfetch\b|\bremote\b|\bpull\b|\bpush\b|\bworktree\b|\bsubmodule\b)/.test(cmd)) report.git.push(where);
       }
@@ -408,7 +440,7 @@ function checkLog(file, dest, tools) {
   const entries = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } });
   const r = scanLog(entries, path.resolve(dest), { tools });
   console.log(JSON.stringify(r, null, 2));
-  return r.outside.length || r.git.length || r.noPath.length ? 1 : 0;
+  return r.outside.length || r.git.length || r.noPath.length || r.parentRelative.length ? 1 : 0;
 }
 
 /** The toolchain folder: this checkout's `tools`, through its link when a worktree links the main checkout's. */

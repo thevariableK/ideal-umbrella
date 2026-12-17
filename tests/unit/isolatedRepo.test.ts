@@ -144,4 +144,25 @@ describe('the tool-log check', () => {
     expect(r.unanchoredShell).toEqual([expect.stringContaining('ls docs')]);
     expect(r.git).toEqual([expect.stringContaining('git -C')]);
   });
+
+  it('lists a shell write that climbs out with ..; resolves .. in an absolute path (the v0.26.0 port\'s U-17 slip)', () => {
+    const use = (name: string, input: Record<string, unknown>) => ({ message: { content: [{ type: 'tool_use', name, input }] } });
+    const entries = [
+      use('Bash', { command: "cd /d/iso/v1 && git log -1 --format=%B | sed 's/a/b/' > ../msg.txt; rm -f ../msg.txt" }),
+      use('Bash', { command: 'cd /d/iso/v1 && ls ..' }),
+      use('Bash', { command: 'cd /d/iso/v1 && git diff HEAD~1..HEAD && node x.js ./a/b' }),
+      use('Bash', { command: "cd /d/iso/v1/vendor/tmp/u18 && R=../../../tests/fixtures; cat ../u9/env.sh; cat > a.lua <<'EOF'\nlocal s = a .. b\nEOF" }),
+      use('Bash', { command: 'cat ../x.txt' }),
+      use('Write', { file_path: 'D:/iso/v1/../msg.txt' }),
+      use('Read', { file_path: 'D:/iso/v1/src/./a.ts' }),
+    ];
+    const r = run(`return m.scanLog(${JSON.stringify(entries)}, 'D:/iso/v1', { tools: 'D:/tools', temp: 'T:/tmp' });`) as Record<string, unknown[]>;
+    expect((r.parentRelative as string[]).map((s) => s.split(' (')[0])).toEqual([
+      '../msg.txt -> d:/iso/msg.txt',
+      '../msg.txt -> d:/iso/msg.txt',
+      '.. -> d:/iso',
+      '../x.txt',
+    ]);
+    expect((r.outside as string[]).map((s) => s.split(' ')[0])).toEqual(['D:/iso/v1/../msg.txt']);
+  });
 });
