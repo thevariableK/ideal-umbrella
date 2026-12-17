@@ -16,7 +16,8 @@
 --
 -- <out.json>: { "version": <launch.versionNumber>, "build": <the build's file name or null>, "symbols": { <symbol>:
 --   { "type": <Lua type>, "file", "line", "lastLine", "sha1" } } }; a path that stops at a nil reads
---   { "type": "nil", "at": <the part that was nil> }. Exit 0 written, 1 a failure (on stdout as `FAIL: <why>`).
+--   { "type": "nil", "at": <the part that was nil> }, and "stderr", the lines PoB printed by phase (below). Exit 0
+--   written, 1 a failure (on stdout as `FAIL: <why>`).
 --
 -- The shape probes (D-533, amendment 17 §10), when the list has a "shapes" section: facts about the shape of PoB's data
 -- and code the bridge relies on, which a body hash can't see, each run in its own pcall after the symbols, inside the
@@ -68,13 +69,42 @@ local REPO = script_dir() .. '/..'
 package.path = '../runtime/lua/?.lua;../runtime/lua/?/init.lua;' .. package.path
 
 -- PoB is chatty on stdout during init; keep stdout for this script's own failure line.
+-- Each line PoB prints (print, and ConPrintf through it) is counted by the phase that printed it, `boot`, `load`,
+-- `symbols` and `shapes`, with its most repeated text (digits as #): <out.json>'s "stderr", { <phase>: { lines, top,
+-- topCount } }. The upgrade script compares the two trees' counts, so a release that floods the engine's stderr is named
+-- at once (the v0.26.0 upgrade's U-20: PoB 0.26's "minionTypes: %d, undeadMinionTypes %d" in CalcPerform, PG-123).
+local PHASES = { 'boot', 'load', 'symbols', 'shapes' }
+local printed = {}
+for _, p in ipairs(PHASES) do printed[p] = { lines = 0, texts = {} } end
+local phase = 'boot'
+local function set_phase(p) phase = p end
 do
   local stderr = io.stderr
   print = function(...)
     local parts = {}
     for i = 1, select('#', ...) do parts[i] = tostring((select(i, ...))) end
-    stderr:write(table.concat(parts, '\t') .. '\n')
+    local text = table.concat(parts, '\t')
+    stderr:write(text .. '\n')
+    local tally = printed[phase]
+    for line in (text .. '\n'):gmatch('([^\n]*)\n') do
+      tally.lines = tally.lines + 1
+      local key = line:gsub('%d+', '#')
+      tally.texts[key] = (tally.texts[key] or 0) + 1
+    end
   end
+end
+
+-- The phases' counts, as <out.json> carries them.
+local function printed_counts()
+  local out = {}
+  for _, p in ipairs(PHASES) do
+    local top, topCount = nil, 0
+    for text, n in pairs(printed[p].texts) do
+      if n > topCount or (n == topCount and top ~= nil and text < top) then top, topCount = text, n end
+    end
+    out[p] = { lines = printed[p].lines, top = top, topCount = topCount }
+  end
+  return out
 end
 
 local function fail(msg)
@@ -118,6 +148,7 @@ if not okBoot then fail('HeadlessWrapper.lua did not boot: ' .. tostring(bootErr
 if _G.main then main.disableDevAutoSave = true end
 if type(_G.build) ~= 'table' then fail('HeadlessWrapper did not leave a global build') end
 
+set_phase('load')
 local buildName = nil
 if buildPath then
   local xml = read_file(buildPath)
@@ -185,6 +216,7 @@ local function resolve(symbol)
   return value
 end
 
+set_phase('symbols')
 local results = {}
 for _, group in pairs(list.groups) do
   if type(group) == 'table' then
@@ -216,6 +248,7 @@ end
 -- ---------------------------------------------------------------------------------------------------------------
 -- The shape probes (D-533)
 
+set_phase('shapes')
 if injectPath then
   local okInject, injectErr = pcall(dofile, injectPath)
   if not okInject then fail('the injected file failed: ' .. tostring(injectErr)) end
@@ -534,6 +567,7 @@ local out = {
   version = _G.launch and launch.versionNumber or json.null,
   build = buildName or json.null,
   symbols = results,
+  stderr = printed_counts(),
   shapes = shapes,
 }
 local f = io.open(outPath, 'wb')

@@ -31,10 +31,16 @@
 //                    the same inventory for both) and their diff, the report's game-data part (<stage>/export-diff.txt):
 //                    a section or a field gone (`exportSection`, `exportFields`), each consumed name gone, with where
 //                    we use it (`vocabulary`), and the jewel sockets moved (`jewelSockets`) are judgment; each tree
-//                    version list and count. The new profile is <stage>/export-profile.json.
+//                    version list and count. The new profile is <stage>/export-profile.json. The renames (U-20 of the
+//                    v0.26.0 upgrade, `renamesOf`): a gem whose game id names another gem now, the old name gone, is a
+//                    rename (`rename`, with where we use the old name; under a new key too, `renameReworked`), and a
+//                    base PoB's Data/RenamedBases_*.lua maps (the export's bases.renamed) one that the repository uses
+//                    (`rename`); neither is a name gone plus a name added.
 //   probe            scripts/pob-internals.lua on both trees (scripts/pob-internals.symbols.json): every symbol that
 //                    is missing, changed type or changed body; every shape probe (D-533) that fails on the new tree
-//                    (`shape`); and the current pin's rule-index candidates.
+//                    (`shape`); the lines PoB printed to stderr in each of the probe's phases (boot, load, symbols,
+//                    shapes) on both trees, a jump judgment (`stderrJump`, U-20); and the current pin's rule-index
+//                    candidates.
 //   fingerprints     every bridge patch's fingerprints on the new tree (scripts/patch-fingerprints.mjs), and every
 //                    entry's of scripts/pob-mirrors.json, the mirrors, upvalue reads and override (D-533,
 //                    `mirrorFingerprint`), and scripts/pin-compat.lua's own PoB reads (D-535, `compatFingerprint`);
@@ -56,13 +62,6 @@
 //                    rewritten are listed, and each anchor that no longer resolves (or resolves twice) is judgment
 //                    (`anchor`).
 //   skillSlotMethod  SkillsTabClass:UpdateGlobalGemCountAssignments and PoB's skill-slot warning, still in the tree.
-//   gate             mise.toml's test task (GATE_TASK), with Jest's JSON results, at nice 19 under mise. A patch retires only when
-//                    its retirement test fails on its "bug still present" case: its entry and that case are removed
-//                    and the failed suites re-run once. Any other failure of a retirement test is judgment; a golden
-//                    test's failure lists each figure, old and new; any other failure is listed as it is. On Windows
-//                    (D-528) the failures go through scripts/gate-compare.mjs first: a failure the Windows baseline
-//                    (tests/fixtures/windows-baseline.json) lists is counted in the section, not judgment, and the
-//                    section carries gate-compare's line and the baseline entries that now pass.
 //   rulesIndex       the new pin's candidates (written for the agents who rewrite changed entries, amendment 8 §3),
 //                    the entries that differ from the old pin's, and `rules-index.mjs check --text` on them.
 //   reflag           the new pin's PoB data export (scripts/pob-export.mjs: league-digest.mjs reads it, D-530), then
@@ -70,6 +69,14 @@
 //                    when a flag or the pin's label changes. From M-30 (D-523) the overlay entries of its sidecar the
 //                    new pin now defines, which retire, are listed as judgment (`overlayRetired`); the sidecar's lines
 //                    take the new pin's statOrders (written when one moved, its count as `overlayRestat`; U-15).
+//   gate             mise.toml's test task (GATE_TASK), with Jest's JSON results, at nice 19 under mise, last: it checks
+//                    what every step before it wrote, the re-flagged digests included (U-20). A patch retires only when
+//                    its retirement test fails on its "bug still present" case: its entry and that case are removed
+//                    and the failed suites re-run once. Any other failure of a retirement test is judgment; a golden
+//                    test's failure lists each figure, old and new; any other failure is listed as it is. On Windows
+//                    (D-528) the failures go through scripts/gate-compare.mjs first: a failure the Windows baseline
+//                    (tests/fixtures/windows-baseline.json) lists is counted in the section, not judgment, and the
+//                    section carries gate-compare's line and the baseline entries that now pass.
 // The probe, the candidates, the exports and pin-compat boot PoB: each runs with POB_DIRECTORY, XDG_STATE_HOME, TMPDIR
 // and POB_GUIDES_DIRECTORY at temporary folders, the candidates, pin-compat and the anchors from a temporary cwd, the
 // probe from the tree's src/ (PoB loads its modules relative to it, as the engine's cwd is), never the repository root.
@@ -103,8 +110,11 @@ export function overlayRetiredOf(stdout) {
   return m ? m[1].split(', ').filter((x) => x !== '') : [];
 }
 
-/** The steps, in the order they run. */
-export const STEPS = ['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag'];
+/**
+ * The steps, in the order they run. The gate runs last (the v0.26.0 upgrade's U-20), after the digests' re-flag, so the
+ * tests that read data/league/ (static/runningLeagueReaders among them) see the digests the upgrade leaves.
+ */
+export const STEPS = ['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'rulesIndex', 'reflag', 'gate'];
 
 /** D-537: the steps amendment 17 added, each a section of the report. */
 export const NEW_STEPS = ['export', 'compat', 'dialect', 'anchors'];
@@ -709,7 +719,7 @@ export function sortFailures(suites, entries) {
  * only the new tree's export has, a section or a field gone, a consumed name gone (with where we use it) and the jewel
  * sockets moved are judgment; the section counts, schemas and added names are the game-data part, listed only.
  */
-export function exportFindings({ diff, problems = {}, trees = {} }) {
+export function exportFindings({ diff, problems = {}, trees = {}, renames = null }) {
   const oldProblems = problems.old ?? [];
   const had = new Set(oldProblems);
   const newOnly = (problems.new ?? []).filter((p) => !had.has(p));
@@ -718,11 +728,26 @@ export function exportFindings({ diff, problems = {}, trees = {} }) {
     if (s.change === 'removed') judgment.push({ kind: 'exportSection', section: s.section, change: 'removed' });
     else if ((s.removedKeys ?? []).length > 0) judgment.push({ kind: 'exportFields', section: s.section, removed: s.removedKeys });
   }
+  // U-20: a renamed name is a rename, never a name gone plus one added (renamesOf).
+  const r = { gems: renames?.gems ?? [], reworked: renames?.reworked ?? [], bases: renames?.bases ?? [] };
+  const pairs = { gemNames: [...r.gems, ...r.reworked], baseNames: r.bases };
+  const usedIn = {};
   const vocabulary = {};
   for (const [list, d] of Object.entries(diff.vocabulary ?? {})) {
-    vocabulary[list] = { removed: (d.removed ?? []).length, added: (d.added ?? []).length };
-    for (const r of d.removed ?? []) judgment.push({ kind: 'vocabulary', list, name: r.name, usedIn: r.usedIn });
+    const olds = new Set((pairs[list] ?? []).map((p) => p.old));
+    const news = new Set((pairs[list] ?? []).map((p) => p.new));
+    usedIn[list] = new Map((d.removed ?? []).filter((x) => olds.has(x.name)).map((x) => [x.name, x.usedIn ?? []]));
+    const removed = (d.removed ?? []).filter((x) => !olds.has(x.name));
+    vocabulary[list] = { removed: removed.length, added: (d.added ?? []).filter((x) => !news.has(x)).length };
+    for (const x of removed) judgment.push({ kind: 'vocabulary', list, name: x.name, usedIn: x.usedIn });
   }
+  const where = (list, name) => usedIn[list]?.get(name) ?? [];
+  // Every gem rename is judgment: the bridge refuses an old name naming the new one (pob-api/API/Util.lua's
+  // RENAMED_GEMS), as PoB keeps no gem rename map. A base rename only where we use the old name: PoB's own map resolves
+  // the rest, as the file reader and the export read it.
+  for (const g of r.gems) judgment.push({ kind: 'rename', list: 'gemNames', old: g.old, new: g.new, gameId: g.gameId, usedIn: where('gemNames', g.old) });
+  for (const g of r.reworked) judgment.push({ kind: 'renameReworked', list: 'gemNames', old: g.old, new: g.new, gameId: g.gameId, oldKey: g.oldKey, newKey: g.newKey, usedIn: where('gemNames', g.old) });
+  for (const b of r.bases) if (where('baseNames', b.old).length > 0) judgment.push({ kind: 'rename', list: 'baseNames', old: b.old, new: b.new, usedIn: where('baseNames', b.old) });
   const jewelSockets = { removed: diff.jewelSockets?.removed ?? [], added: diff.jewelSockets?.added ?? [] };
   if (jewelSockets.removed.length > 0 || jewelSockets.added.length > 0) judgment.push({ kind: 'jewelSockets', ...jewelSockets });
   const oldTrees = trees.old ?? [];
@@ -742,6 +767,103 @@ export function exportFindings({ diff, problems = {}, trees = {} }) {
     jewelSockets,
     differences: (diff.lines ?? []).length,
   };
+  if (renames) section.renames = { gems: r.gems, reworked: r.reworked, bases: r.bases };
+  return { section, judgment };
+}
+
+const byOld = (a, b) => (a.old < b.old ? -1 : a.old > b.old ? 1 : 0);
+
+/**
+ * U-20 (the v0.26.0 upgrade): the names PoB renamed between two exports' sections (readExport's `sections`).
+ * - Gems by game id, as U-3 found PoB 1.0's 55: a gem of the new tree whose game id an old gem had, under another name,
+ *   the old name no gem of the new tree. Under the same key it is a rename (`gems`); under a new key (`reworked`) the
+ *   game kept the old gem's id for its successor (the v0.26.0 upgrade's D-9: Galvanic Shards and Shockburst Rounds).
+ *   PoB keeps no gem rename map, so the name comparison alone read each as a gem gone (4 of the 55, the 4 we used).
+ * - Bases by PoB's own map (Data/RenamedBases_*.lua, the export's bases.renamed since schema 6, U-4): each old name ->
+ *   new name pair the new tree's map has and the old tree's hadn't.
+ * Returns { gems: [{old, new, gameId}], reworked: [{old, new, gameId, oldKey, newKey}], bases: [{old, new}] }, each by
+ * old name.
+ */
+export function renamesOf(oldSections, newSections) {
+  const gemsOf = (s) => Object.entries(s?.gems?.gems ?? {}).filter(([, g]) => g && typeof g.name === 'string');
+  const before = new Map();
+  for (const [key, g] of gemsOf(oldSections)) if (typeof g.gameId === 'string') before.set(g.gameId, { key, name: g.name });
+  const now = gemsOf(newSections);
+  const names = new Set(now.map(([, g]) => g.name));
+  const gems = [];
+  const reworked = [];
+  for (const [key, g] of now) {
+    const o = typeof g.gameId === 'string' ? before.get(g.gameId) : undefined;
+    if (!o || o.name === g.name || names.has(o.name)) continue;
+    if (o.key === key) gems.push({ old: o.name, new: g.name, gameId: g.gameId });
+    else reworked.push({ old: o.name, new: g.name, gameId: g.gameId, oldKey: o.key, newKey: key });
+  }
+  const had = oldSections?.bases?.renamed ?? {};
+  const bases = Object.entries(newSections?.bases?.renamed ?? {})
+    .filter(([o, n]) => typeof n === 'string' && had[o] !== n)
+    .map(([o, n]) => ({ old: o, new: n }));
+  return { gems: gems.sort(byOld), reworked: reworked.sort(byOld), bases: bases.sort(byOld) };
+}
+
+/** The renames as the export's diff text lists them (<stage>/export-diff.txt). */
+export function renameLines(renames) {
+  return [
+    ...renames.gems.map((g) => `renamed gem name ${g.old} -> ${g.new} (game id ${g.gameId})`),
+    ...renames.reworked.map((g) => `renamed gem name ${g.old} -> ${g.new} under a new key, ${g.oldKey} -> ${g.newKey} (game id ${g.gameId})`),
+    ...renames.bases.map((b) => `renamed base name ${b.old} -> ${b.new}`),
+  ];
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// U-20 (the v0.26.0 upgrade): the lines PoB prints to stderr, per action, on both trees
+
+/** A jump: the new tree's count more than `factor` times the old tree's and at least `minExtra` lines more. */
+export const STDERR_JUMP = { factor: 2, minExtra: 100 };
+
+/** A stderr text's lines: { lines, top, topCount }, `top` its most repeated line with digits as # (the probe's form). */
+export function stderrCounts(text) {
+  const lines = String(text ?? '').split(/\r?\n/);
+  if (lines[lines.length - 1] === '') lines.pop();
+  const tally = new Map();
+  for (const l of lines) {
+    const key = l.replace(/\d+/g, '#');
+    tally.set(key, (tally.get(key) ?? 0) + 1);
+  }
+  let top = null;
+  let topCount = 0;
+  for (const [k, n] of tally) if (n > topCount || (n === topCount && top !== null && k < top)) [top, topCount] = [k, n];
+  return { lines: lines.length, top, topCount };
+}
+
+/**
+ * The probe's stderr on both trees, per action: each phase the probe counted (its output's `stderr`: boot, load,
+ * symbols, shapes, `probe <phase>`), or, when either output lacks them, the whole run's captured stderr (`probe`).
+ * Returns { section: { <action>: { old, new } }, judgment: [{ kind: 'stderrJump', action, old, new, top, topCount }] }:
+ * a jump (STDERR_JUMP) is judgment, with the new tree's most repeated line, which names the print. On the v0.26.0
+ * upgrade the probe's load went from 136 lines to 1258, 1122 of them PoB 0.26's "minionTypes: #, undeadMinionTypes #"
+ * (T-01, PG-123), which only the gate's 391 failures had shown.
+ */
+export function stderrFindings({ oldOut = null, newOut = null, oldText = '', newText = '' } = {}, jump = STDERR_JUMP) {
+  const phased = (out) => out?.stderr && typeof out.stderr === 'object' && !Array.isArray(out.stderr);
+  const actions = {};
+  if (phased(oldOut) && phased(newOut)) {
+    const order = ['boot', 'load', 'symbols', 'shapes'];
+    const rank = (p) => (order.includes(p) ? order.indexOf(p) : order.length);
+    const phases = [...new Set([...Object.keys(oldOut.stderr), ...Object.keys(newOut.stderr)])].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+    for (const p of phases) {
+      actions[`probe ${p}`] = { old: oldOut.stderr[p] ?? { lines: 0, top: null, topCount: 0 }, new: newOut.stderr[p] ?? { lines: 0, top: null, topCount: 0 } };
+    }
+  } else {
+    actions.probe = { old: stderrCounts(oldText), new: stderrCounts(newText) };
+  }
+  const section = {};
+  const judgment = [];
+  for (const [action, c] of Object.entries(actions)) {
+    const o = Number(c.old.lines ?? 0);
+    const n = Number(c.new.lines ?? 0);
+    section[action] = { old: o, new: n };
+    if (n > o * jump.factor && n - o >= jump.minExtra) judgment.push({ kind: 'stderrJump', action, old: o, new: n, top: c.new.top ?? null, topCount: c.new.topCount ?? 0 });
+  }
   return { section, judgment };
 }
 
@@ -852,7 +974,12 @@ export function sectionLines(report) {
   const list = (xs) => (xs && xs.length > 0 ? xs.join(', ') : 'none');
   if (s.export?.ok) {
     const e = s.export;
-    out.push(`  export: trees ${list(e.trees.old)} -> ${list(e.trees.new)} (${e.trees.count[0]} -> ${e.trees.count[1]}); shape-check problems ${e.checks.old} -> ${e.checks.new}, ${e.checks.newOnly} new; ${e.gameData.length} section(s) differ; vocabulary gone: ${Object.entries(e.vocabulary).map(([k, v]) => `${k} ${v.removed}`).join(', ') || 'none'}; jewel sockets -${e.jewelSockets.removed.length} +${e.jewelSockets.added.length}`);
+    const renamed = e.renames ? `; renamed: gems ${e.renames.gems.length} (and ${e.renames.reworked.length} under a new key), bases ${e.renames.bases.length}` : '';
+    out.push(`  export: trees ${list(e.trees.old)} -> ${list(e.trees.new)} (${e.trees.count[0]} -> ${e.trees.count[1]}); shape-check problems ${e.checks.old} -> ${e.checks.new}, ${e.checks.newOnly} new; ${e.gameData.length} section(s) differ; vocabulary gone: ${Object.entries(e.vocabulary).map(([k, v]) => `${k} ${v.removed}`).join(', ') || 'none'}; jewel sockets -${e.jewelSockets.removed.length} +${e.jewelSockets.added.length}${renamed}`);
+  }
+  // U-20: the probe's stderr lines per action, old -> new.
+  if (s.probe?.ok && s.probe.stderr) {
+    out.push(`  probe stderr lines: ${Object.entries(s.probe.stderr).map(([a, c]) => `${a} ${c.old} -> ${c.new}`).join(', ') || 'none'}; ${s.probe.stderrJumps ?? 0} jump(s)`);
   }
   if (s.compat?.ok) out.push(`  compat: ${s.compat.items} difference(s) over ${s.compat.fixtures} fixtures; refused on the pin: ${list(s.compat.refusedOnPin)}`);
   if (s.dialect?.ok) {
@@ -1044,25 +1171,31 @@ export async function pinUpgrade(tag) {
     // D-537: the two exports' shape checks, their profiles' diff (the game-data part) and the vocabulary diff.
     async export() {
       const inv = collectInventory(REPO);
-      const profileOf = (root) => {
+      const exportAt = (root) => {
         const dir = exportDirOf(root);
         if (!dir) throw new Error(`no export at ${rel(root)} (its current.json is missing)`);
-        return buildProfile(readExport(dir), inv, REPO);
+        return readExport(dir);
       };
-      const oldProfile = profileOf(ctx.exports.old.root);
+      const oldExport = exportAt(ctx.exports.old.root);
+      const newExport = exportAt(ctx.exports.new.root);
+      const oldProfile = buildProfile(oldExport, inv, REPO);
       // The new tree's profile names the new pin, as the committed one will once the pin moves.
-      const newProfile = { ...profileOf(ctx.exports.new.root), pin: { tag: ctx.newPin.tag, commit: ctx.newPin.commit } };
+      const newProfile = { ...buildProfile(newExport, inv, REPO), pin: { tag: ctx.newPin.tag, commit: ctx.newPin.commit } };
       ctx.newProfile = newProfile;
       const diff = diffProfiles(oldProfile, newProfile, inv);
+      // U-20: the gems renamed by game id and the bases PoB's rename map renames, from the two exports whole.
+      const renames = renamesOf(oldExport.sections, newExport.sections);
       const { section, judgment } = exportFindings({
         diff,
         problems: { old: ctx.exports.old.problems, new: ctx.exports.new.problems },
         trees: { old: treeList(ctx.exports.old.root), new: treeList(ctx.exports.new.root) },
+        renames,
       });
       report.judgment.push(...judgment);
+      const lines = [...diff.lines, ...renameLines(renames)];
       fs.writeFileSync(path.join(stage, 'export-profile.json'), profileText(newProfile));
-      fs.writeFileSync(path.join(stage, 'export-diff.json'), `${JSON.stringify(diff, null, 1)}\n`);
-      fs.writeFileSync(path.join(stage, 'export-diff.txt'), diff.lines.length > 0 ? `${diff.lines.join('\n')}\n` : 'no differences\n');
+      fs.writeFileSync(path.join(stage, 'export-diff.json'), `${JSON.stringify({ ...diff, renames }, null, 1)}\n`);
+      fs.writeFileSync(path.join(stage, 'export-diff.txt'), lines.length > 0 ? `${lines.join('\n')}\n` : 'no differences\n');
       return { ...section, profile: rel(path.join(stage, 'export-profile.json')), diff: rel(path.join(stage, 'export-diff.txt')) };
     },
 
@@ -1074,26 +1207,31 @@ export async function pinUpgrade(tag) {
       const probeTree = (tree, out) => {
         const t = tempFolders('probe');
         try {
-          runOk(luajit(), [path.join(REPO, 'scripts', 'pob-internals.lua'), path.join(REPO, 'scripts', 'pob-internals.symbols.json'), out, build], {
+          const r = runOk(luajit(), [path.join(REPO, 'scripts', 'pob-internals.lua'), path.join(REPO, 'scripts', 'pob-internals.symbols.json'), out, build], {
             cwd: path.join(tree, 'src'),
             env: baseEnv({ ...t.env, ...luaEnv(tree) }),
             timeout: 600000,
           });
-          return readJson(out);
+          return { out: readJson(out), stderr: r.stderr };
         } finally {
           t.remove();
         }
       };
-      const oldOut = probeTree(ctx.vendor, path.join(stage, 'probe-old.json'));
-      const newOut = probeTree(ctx.pob, path.join(stage, 'probe-new.json'));
+      const oldRun = probeTree(ctx.vendor, path.join(stage, 'probe-old.json'));
+      const newRun = probeTree(ctx.pob, path.join(stage, 'probe-new.json'));
+      const oldOut = oldRun.out;
+      const newOut = newRun.out;
       const changes = diffProbe(oldOut, newOut, symbols);
       for (const c of changes) report.judgment.push({ kind: 'symbol', ...c });
       // D-533: the shape probes, each a judgment item when it fails on the new tree.
       const shapes = shapeIds(list);
       const failed = failedShapes(oldOut, newOut, shapes);
       for (const s of failed) report.judgment.push({ kind: 'shape', ...s });
+      // U-20: the lines PoB printed in each phase, both trees; a jump is judgment.
+      const printed = stderrFindings({ oldOut, newOut, oldText: oldRun.stderr, newText: newRun.stderr });
+      report.judgment.push(...printed.judgment);
       ctx.oldCandidates = candidates(path.join(stage, 'candidates-old.json'));
-      return { symbols: symbols.length, changed: changes.length, shapes: shapes.length, shapesFailed: failed.length, old: rel(path.join(stage, 'probe-old.json')), new: rel(path.join(stage, 'probe-new.json')), oldCandidates: rel(path.join(stage, 'candidates-old.json')) };
+      return { symbols: symbols.length, changed: changes.length, shapes: shapes.length, shapesFailed: failed.length, stderr: printed.section, stderrJumps: printed.judgment.length, old: rel(path.join(stage, 'probe-old.json')), new: rel(path.join(stage, 'probe-new.json')), oldCandidates: rel(path.join(stage, 'candidates-old.json')) };
     },
 
     // 3. Every bridge patch's fingerprints on the new tree; the mirrored PoB files.
@@ -1393,7 +1531,7 @@ export async function pinUpgrade(tag) {
 
     // 9. The digests' in-pin flags, offline.
     async reflag() {
-      // D-530: league-digest.mjs reads the pin's data export; the new pin's is written first (fresh after the gate's).
+      // D-530: league-digest.mjs reads the pin's data export; the new pin's is written first (the gate, after this step, finds it fresh).
       const exported = exportOf();
       const dir = path.join(REPO, 'data', 'league');
       const digests = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort() : [];
