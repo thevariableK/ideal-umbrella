@@ -1151,40 +1151,44 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     filter can go. Whether a Soul Crystal skill rolls on Prism of Belief under another name is not known (a game fact).
   - **Upstream:** not checked (agents send no requests).
 
-- **PG-129, PoB still lists two gems the game took out at 1.0, Volatility and Fire Penetration II, without its legacy
-  mark.** data, confirmed in code and by the game's patch notes; new in v0.26.0.
+- **PG-129, PoB still lists 40 gems the game took out at 1.0 without its legacy mark: Volatility, Fire Penetration II
+  and 38 more.** data, confirmed in code and by the game's patch notes; new in v0.26.0.
   - **Where:** v0.26.0's gem data keeps the Volatility support (`pob:Data/Gems.lua#"SkillGemVolatilitySupport"`, its
-    skill `pob:Data/Skills/sup_int.lua#skills.SupportVolatilityPlayer`) and Fire Penetration II
-    (`pob:Data/Gems.lua#"SkillGemFirePenetrationSupportTwo"`, `pob:Data/Skills/sup_str.lua#skills.SupportFirePenetrationPlayerTwo`),
-    and neither skill carries `legacy = true`, the mark by which PoB's gem selector hides a gem the game no longer has
-    (`pob:Classes/GemSelectControl.lua#"if gemData.grantedEffect.legacy"`). The game's notes for Content Update 1.0.0
-    (https://pathofexile2.com/community/post/683): "The Volatility buff is no longer obtainable. All sources of it have
-    been removed, and support gems relating to it will be deleted upon logging in."; "Volatility: Can no longer be
-    obtained, and existing items will be deleted upon logging in."; "Fire Penetration II: Can no longer be obtained."
-    PoB dropped Volatility's detonator, Catharsis, and Fire Penetration I (PG-124), but not these two.
-  - **Effect:** PoB offers both as live gems: before this entry, `lookup_game_data` described them, `list_gems`
+    skill `pob:Data/Skills/sup_int.lua#skills.SupportVolatilityPlayer`), Fire Penetration II
+    (`pob:Data/Gems.lua#"SkillGemFirePenetrationSupportTwo"`, `pob:Data/Skills/sup_str.lua#skills.SupportFirePenetrationPlayerTwo`)
+    and the 38 below, and none of their skills carries `legacy = true`, the mark by which PoB's gem selector hides a gem
+    the game no longer has (`pob:Classes/GemSelectControl.lua#"if gemData.grantedEffect.legacy"`). The game's notes for
+    Content Update 1.0.0 (https://pathofexile2.com/community/post/683): "The Volatility buff is no longer obtainable. All
+    sources of it have been removed, and support gems relating to it will be deleted upon logging in."; "Volatility: Can
+    no longer be obtained, and existing items will be deleted upon logging in."; "Fire Penetration II: Can no longer be
+    obtained."; and, each "Can no longer be obtained.": Refutation, Admixture, Alignment I, II and III, Armour Break II
+    and III (whose line adds "Existing gems now grant the same benefit as Break Endurance, and now have the same family
+    as Break Endurance."), Barbs III, Bleed I to IV, Blindside, Bounty II, Brutus' Brain, Catha's Brilliance,
+    Commiserate, Crackling Barrier, Excise, Execrate, Incision, Overreach, Persistent Ground III, Pin II and III,
+    Pinpoint Critical, Poison I, II and III, Practical Magic II, Reinforced Totems I and II, Remnant Potency III, Rending
+    Apex, Syzygy, Upwelling I and II, Urgent Totems III. Each is the same gem key, name and game id in v0.25.0 and
+    v0.26.0. PoB dropped Volatility's detonator, Catharsis, and Fire Penetration I (PG-124), but not these.
+  - **Effect:** PoB offers all 40 as live gems: before this entry, `lookup_game_data` described them, `list_gems`
     listed them, `suggest_supports` could rank them, `add_gem` and a plan took them without a word, and the advice
-    tools judged a build holding one as clean. The golden build (`tests/fixtures/builds/grenadator.xml`) holds Fire
-    Penetration II.
+    tools judged a build holding one as clean. The golden build (`tests/fixtures/builds/grenadator.xml`) holds three:
+    Armour Break III, Persistent Ground III and Fire Penetration II.
   - **Seen in:** the v0.26.0 upgrade's U-15b, from the patch notes (read from a mirror at the user's request),
-    2026-12-17.
-  - **Workaround:** the server treats both as legacy gems (D-384): `pob-api/API/BuildOps.lua`'s `REMOVED_AT_1_0` lists
-    them by gem key, `is_legacy_gem` answers yes for them, and `legacy_gem_reason` says why ("the game deleted it at
-    1.0" / "the game made it unobtainable at 1.0", "which PoB v0.26.0 does not mark (PG-129)"). So the lookups leave them
-    out and name them apart (`leftOut.removedGems`), `suggest_supports` and the rule-changer candidates leave them out,
-    `list_gems` flags them, `add_gem` and `setup_skill_with_gems` add them with that warning, the advice tools judge
-    a build holding one (`get_rule_breaks`' `reason`), and `compile_check` refuses one in a plan unless its group is
-    owned. They are not filtered from the gem data: a saved build that holds one still loads and calculates, as in PoB.
+    2026-12-17. The user chose to mark the 38 too (U-15b's follow-up).
+  - **Workaround:** the server treats all 40 as legacy gems (D-384): `pob-api/API/BuildOps.lua`'s `REMOVED_AT_1_0`
+    lists them by gem key, each with its line of the notes, `is_legacy_gem` answers yes for them, and
+    `legacy_gem_reason` says why ("the game deleted it at 1.0" for Volatility; "the game made it unobtainable at 1.0"
+    for the rest, with "and existing copies grant the same benefit as Break Endurance" for Armour Break II and III; each
+    ending "which PoB v0.26.0 does not mark (PG-129)"). So the lookups leave them out and name them apart
+    (`leftOut.removedGems`), `suggest_supports` and the rule-changer candidates leave them out, `list_gems` flags them,
+    `add_gem` and `setup_skill_with_gems` add them with that warning, the advice tools judge a build holding one
+    (`get_rule_breaks`' `reason`), and `compile_check` refuses one in a plan unless its group is owned. They are not
+    filtered from the gem data: a saved build that holds one still loads and calculates, as in PoB. Whether PoB's effect
+    for Armour Break II and III (the gems' v0.25.0 effect, under the family Break Endurance) is the benefit the notes give
+    existing copies is not checked (a game fact).
     `tests/integration/ruleBreaks.test.ts`'s PG-129 case fails once PoB drops or marks one, so its key can go.
-  - **Not handled:** the same notes say 38 other gems "can no longer be obtained" that v0.26.0 still lists unmarked:
-    Refutation, Admixture, Alignment I, II and III, Armour Break II and III, Barbs III, Bleed I to IV, Blindside,
-    Bounty II, Brutus' Brain, Catha's Brilliance, Commiserate, Crackling Barrier, Excise, Execrate, Incision,
-    Overreach, Persistent Ground III, Pin II and III, Pinpoint Critical, Poison I, II and III, Practical Magic II,
-    Reinforced Totems I and II, Remnant Potency III, Rending Apex, Syzygy, Upwelling I and II, Urgent Totems III.
-    Existing copies of those stay in the game (only Volatility and Catharsis were deleted), so whether each is a legacy
-    gem to the server is the user's decision; adding its key to `REMOVED_AT_1_0` makes it one. Five more the notes name
-    have their game id under a new name in v0.26.0 (Armour Break I, Inexorable Critical I and II, Projectile
-    Acceleration III, Rapid Attacks III: U-3's renames), and Branching Fissures is no gem of either pin.
+  - **Not handled:** five more the notes name have their game id under a new name in v0.26.0 (Armour Break I, Inexorable
+    Critical I and II, Projectile Acceleration III, Rapid Attacks III: U-3's renames), so they are not removals here, and
+    Branching Fissures is no gem of either pin.
   - **Upstream:** not checked (agents send no requests).
 
 ## Data: missing, out of range, or stale

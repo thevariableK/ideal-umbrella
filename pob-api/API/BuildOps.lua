@@ -770,16 +770,88 @@ end
 -- selector hides unless "Show legacy gems" is ticked (`pob:Classes/GemSelectControl.lua#"if gemData.grantedEffect.legacy"`[:126]). Not PoB's `Tier = 0`,
 -- which ascendancy- and item-granted skills have too.
 -- PG-129 (the v0.26.0 upgrade's U-15b): a gem the game took out at Content Update 1.0.0 that PoB v0.26.0 still lists
--- without its legacy mark is a legacy gem too, by PoB's gem key, with why. The game's patch notes
--- (https://pathofexile2.com/community/post/683): "Volatility: Can no longer be obtained, and existing items will be
--- deleted upon logging in." (with "The Volatility buff is no longer obtainable. All sources of it have been removed");
--- "Fire Penetration II: Can no longer be obtained." tests/integration/ruleBreaks.test.ts's PG-129 case fails once PoB
--- drops or marks one, so its entry can go.
+-- without its legacy mark is a legacy gem too, by PoB's gem key (each key in v0.26.0's Data/Gems.lua, under the same
+-- name and game id as in v0.25.0, so none is a renamed gem), with why. Each entry quotes its line of the game's notes,
+-- "Content Update 1.0.0 — Path of Exile 2: Full Release" (https://pathofexile2.com/community/post/683). Beyond
+-- Volatility and Fire Penetration II, the user chose the other 38 as legacy gems too (the upgrade's U-15b follow-up).
+-- tests/integration/ruleBreaks.test.ts's PG-129 case fails once PoB drops or marks one, so its entry can go.
+local UNOBTAINABLE = 'the game made it unobtainable at 1.0, which PoB v0.26.0 does not mark (PG-129)'
+local BREAK_ENDURANCE = 'the game made it unobtainable at 1.0, and existing copies grant the same benefit as Break Endurance, '
+  .. 'which PoB v0.26.0 does not mark (PG-129)'
 M.REMOVED_AT_1_0 = {
+  -- "The Volatility buff is no longer obtainable. All sources of it have been removed, and support gems relating to it
+  -- will be deleted upon logging in." and "Volatility: Can no longer be obtained, and existing items will be deleted upon
+  -- logging in."
   ['Metadata/Items/Gems/SkillGemVolatilitySupport'] =
     'the game deleted it at 1.0, which PoB v0.26.0 does not mark (PG-129)',
-  ['Metadata/Items/Gems/SkillGemFirePenetrationSupportTwo'] =
-    'the game made it unobtainable at 1.0, which PoB v0.26.0 does not mark (PG-129)',
+  -- "Fire Penetration II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemFirePenetrationSupportTwo'] = UNOBTAINABLE,
+  -- "[tag:Kalguuran Skill Changes]: Refutation: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemRefutation'] = UNOBTAINABLE, -- Refutation
+  -- "Admixture: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemAdmixtureSupport'] = UNOBTAINABLE, -- Admixture
+  -- "Alignment I, II, and III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemAlignmentSupport'] = UNOBTAINABLE, -- Alignment I
+  ['Metadata/Items/Gems/SkillGemAlignmentSupportTwo'] = UNOBTAINABLE, -- Alignment II
+  ['Metadata/Items/Gems/SkillGemAlignmentSupportThree'] = UNOBTAINABLE, -- Alignment III
+  -- "Armour Break I, II, III: Can no longer be obtained. Existing gems now grant the same benefit as Break Endurance,
+  -- and now have the same family as Break Endurance." (Armour Break I's key is a renamed gem in v0.26.0, U-3)
+  ['Metadata/Items/Gems/SkillGemArmourBreakSupportTwo'] = BREAK_ENDURANCE, -- Armour Break II
+  ['Metadata/Items/Gems/SkillGemArmourBreakSupportThree'] = BREAK_ENDURANCE, -- Armour Break III
+  -- "Barbs III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBarbsSupportThree'] = UNOBTAINABLE, -- Barbs III
+  -- "Bleed I, II, III, and IV: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBleedSupport'] = UNOBTAINABLE, -- Bleed I
+  ['Metadata/Items/Gems/SkillGemBleedSupportTwo'] = UNOBTAINABLE, -- Bleed II
+  ['Metadata/Items/Gems/SkillGemBleedSupportThree'] = UNOBTAINABLE, -- Bleed III
+  ['Metadata/Items/Gems/SkillGemBleedSupportFour'] = UNOBTAINABLE, -- Bleed IV
+  -- "Blindside: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBlindsideSupport'] = UNOBTAINABLE, -- Blindside
+  -- "Bounty II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBountySupportTwo'] = UNOBTAINABLE, -- Bounty II
+  -- "Brutus' Brain: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBrutusBrainSupport'] = UNOBTAINABLE, -- Brutus' Brain
+  -- "Catha's Brilliance: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemCathasBrillianceSupport'] = UNOBTAINABLE, -- Catha's Brilliance
+  -- "Commiserate: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemCommiserateSupport'] = UNOBTAINABLE, -- Commiserate
+  -- "Crackling Barrier: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemCracklingBarrierSupport'] = UNOBTAINABLE, -- Crackling Barrier
+  -- "Excise: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemExciseSupport'] = UNOBTAINABLE, -- Excise
+  -- "Execrate: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemExecrateSupport'] = UNOBTAINABLE, -- Execrate
+  -- "Incision: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemIncisionSupport'] = UNOBTAINABLE, -- Incision
+  -- "Overreach: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemOverreachSupport'] = UNOBTAINABLE, -- Overreach
+  -- "Persistent Ground III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPersistentGroundSupportThree'] = UNOBTAINABLE, -- Persistent Ground III
+  -- "Pin II: Can no longer be obtained." and "Pin III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPinSupportTwo'] = UNOBTAINABLE, -- Pin II
+  ['Metadata/Items/Gems/SkillGemPinSupportThree'] = UNOBTAINABLE, -- Pin III
+  -- "Pinpoint Critical: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPinpointCritical'] = UNOBTAINABLE, -- Pinpoint Critical
+  -- "Poison I, II, and III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPoisonSupport'] = UNOBTAINABLE, -- Poison I
+  ['Metadata/Items/Gems/SkillGemPoisonSupportTwo'] = UNOBTAINABLE, -- Poison II
+  ['Metadata/Items/Gems/SkillGemPoisonSupportThree'] = UNOBTAINABLE, -- Poison III
+  -- "Practical Magic II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPracticalMagicSupportTwo'] = UNOBTAINABLE, -- Practical Magic II
+  -- "Reinforced Totems I and II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemReinforcedTotemsSupport'] = UNOBTAINABLE, -- Reinforced Totems I
+  ['Metadata/Items/Gems/SkillGemReinforcedTotemsSupportTwo'] = UNOBTAINABLE, -- Reinforced Totems II
+  -- "Remnant Potency III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemRemnantPotencySupportThree'] = UNOBTAINABLE, -- Remnant Potency III
+  -- "Rending Apex: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemRendingApexSupport'] = UNOBTAINABLE, -- Rending Apex
+  -- "Syzygy: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemSyzygySupport'] = UNOBTAINABLE, -- Syzygy
+  -- "Upwelling I and II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemUpwellingSupport'] = UNOBTAINABLE, -- Upwelling I
+  ['Metadata/Items/Gems/SkillGemUpwellingSupportTwo'] = UNOBTAINABLE, -- Upwelling II
+  -- "Urgent Totems III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemUrgentTotemsSupportThree'] = UNOBTAINABLE, -- Urgent Totems III
 }
 
 function M.is_legacy_gem(gemData)
