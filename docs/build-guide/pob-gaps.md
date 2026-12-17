@@ -1229,6 +1229,29 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     the line by its text.
   - **Upstream:** not checked (agents send no requests).
 
+- **PG-131, PoB's unique data holds bare mod ids in place of lines: Dreadfist's and Redblade Banner's.** data,
+  confirmed in code and by probe; new in v0.26.0.
+  - **Where:** v0.26.0's unique text holds five lines that are a mod's id, not its text: Dreadfist's
+    `UniqueCriticalsCannotConsumeImpale1` (`pob:Data/Uniques/gloves.lua#"UniqueCriticalsCannotConsumeImpale1"`), where
+    v0.25.0 had "Critical Hits cannot Extract Impale"; Redblade Banner's `UniqueEnemiesInPresenceMonsterPower1`
+    (`pob:Data/Uniques/shield.lua#"UniqueEnemiesInPresenceMonsterPower1"`), where v0.25.0 had "Enemies in your Presence
+    count as having double Power"; The Fallen Formation's `UniqueMaximumValour1` and `UniqueValourAlwaysMaximum1`; and
+    the "Pre 0.4.0" variant of Taryn's Shiver, `UniqueColdDamageOnWeapon1`. PoB parses none of them (its mod cache
+    maps each to no mod), and its tooltip shows each as an unsupported line. The game's notes for Content Update 1.0.0
+    (https://pathofexile2.com/community/post/683) explain two: "The Dreadfist Unique Gloves no longer have the Critical
+    Hits cannot Extract Impale modifier, as that is now an automatic consequence of their Critical Hits inflict Impale
+    modifier", and Redblade Banner was reworked ("Now grants Redblade Ferocity when your Warcry counts at least 20
+    power. Redblade Ferocity is a buff that causes your Shield attacks to always Critically Hit, lasts 8 seconds, and
+    cannot be refreshed while active."), a line v0.26.0 does not hold.
+  - **Effect:** `lookup_game_data` and the rule-changer candidates list the ids as item lines, and
+    `check_model_coverage` rates each "unparsed". Redblade Banner's v0.26.0 data has no line for either its old rule
+    or its 1.0 rework, so PoB's Redblade Banner gives only its defences.
+  - **Seen in:** the v0.26.0 upgrade's U-17 (the rule-changer index, step 7), 2026-12-16.
+  - **Workaround:** none in the server; a line that is an id is ignored as PoB ignores it. The rule-changer index
+    (`data/rules/uniques.md`) quotes only Dreadfist's "Critical Hits Impale" and has no Redblade Banner block. For a
+    build around the 1.0 Redblade Banner, Redblade Ferocity is a hand calculation until PoB holds the line.
+  - **Upstream:** not checked (agents send no requests).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

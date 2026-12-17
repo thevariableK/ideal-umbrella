@@ -83,7 +83,8 @@ const BLOCK_FILES = ['uniques.md', 'gems.md'];
 /**
  * A line that states a penalty (D-401's explicit penalties): a negative Resistance, "cannot" or "can't" (an
  * immunity such as "Cannot be Frozen" isn't one), "no longer", "lose", or "% less" of something you want (less damage
- * taken, less of a penalty, cost or reservation isn't one). A line about what enemies suffer, or about what a support
+ * taken, less of a penalty, cost or reservation isn't one, nor is reserving less: "Skills reserve 50% less Spirit"). A
+ * line about what enemies suffer, or about what a support
  * can support, is none. A block whose Penalties is `none` beside such a line fails.
  */
 export function isPenaltyLine(line) {
@@ -93,7 +94,7 @@ export function isPenaltyLine(line) {
   if (/\b(cannot|can't)\b/i.test(line) && !/\b(cannot|can't) (be (shocked|frozen|chilled|ignited|poisoned|blinded|evaded|destroyed|inflicted|light stunned|heavy stunned|stunned)\b|die\b|bypass\b)/i.test(line) && !/\byou cannot be\b/i.test(line)) return true;
   if (/\bno longer\b/i.test(line) || /^(you )?lose\b/i.test(line)) return true;
   const less = /\d[\d.]*\)?% less (\w+( \w+)?)/i.exec(line);
-  if (less && !/^take /i.test(line) && !/^(penalty|reservation|cost|mana cost|charges used|recharge)\b/i.test(less[1]) && !/less [\w ]*(taken|penalty|reservation|cost)\b/i.test(line)) return true;
+  if (less && !/^take /i.test(line) && !/\breserves?\b/i.test(line) && !/^(penalty|reservation|cost|mana cost|charges used|recharge)\b/i.test(less[1]) && !/less [\w ]*(taken|penalty|reservation|cost)\b/i.test(line)) return true;
   return false;
 }
 
