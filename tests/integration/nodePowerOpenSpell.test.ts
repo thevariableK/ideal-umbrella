@@ -60,6 +60,15 @@ const RUN_FOLDER_SHA1 = {
   'r1-s-4': 'b299771029f529dc3a312e39bdabc34eb3077799',
 };
 
+/**
+ * The names a PoB pin upgrade renamed in the plans since the copy, each `[the plan's name now, the run folder's]`: put
+ * back, the plan is byte-equal to the run folder's again. The v0.26.0 upgrade: U-4's base (Armoured Cap), renamed by PoB
+ * for 1.0.
+ */
+const UPGRADE_RENAMES: Record<string, Array<[string, string]>> = {
+  'r1-s-4': [['Plumed Cap', 'Armoured Cap']],
+};
+
 /** r1-s-4's `n`: Mind Over Matter, which the build leaves out for mana (§16's example), and the core needs. */
 const MIND_OVER_MATTER = 45918;
 const CORE_NEEDS = [42245, 50485];
@@ -116,12 +125,17 @@ const lineOf = (text: string, head: RegExp): string => {
 const longFigures = (reason: string): string[] => (reason.match(/\d+\.\d+/g) ?? []).filter((x) => x.split('.')[1].length > 2);
 
 describe('AC-K82: the open-spell fixtures and the get_node_power samples (HG-33)', () => {
-  it("tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the run folder's (its sha1)", () => {
+  it("tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the run folder's (its sha1) once the pin upgrades' renames are put back", () => {
     expect(fs.readdirSync(OPEN_SPELL).sort()).toEqual(['r1-s-2', 'r1-s-4']);
     for (const [id, sha1] of Object.entries(RUN_FOLDER_SHA1)) {
       const file = path.join(OPEN_SPELL, id, 'plan.json');
       expect(fs.readdirSync(path.dirname(file))).toEqual(['plan.json']);
-      expect({ id, sha1: crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex') }).toEqual({ id, sha1 });
+      let text = fs.readFileSync(file, 'utf8');
+      for (const [now, before] of UPGRADE_RENAMES[id] ?? []) {
+        expect({ id, now, renamed: text.includes(now) }).toEqual({ id, now, renamed: true });
+        text = text.split(now).join(before);
+      }
+      expect({ id, sha1: crypto.createHash('sha1').update(text).digest('hex') }).toEqual({ id, sha1 });
     }
   });
 
