@@ -170,6 +170,13 @@
     },
     {
       "module": "pob-api/API/Patches.lua",
+      "count": "globals",
+      "from": 7,
+      "to": 8,
+      "why": "v0.26.0 D-5 (PG-126): the trap-limit patch reads PoB's data global, for its characterConstants and gameConstants tables"
+    },
+    {
+      "module": "pob-api/API/Patches.lua",
       "count": "_G",
       "from": 0,
       "to": 2,

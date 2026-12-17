@@ -1087,6 +1087,39 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     the plain copy before loading the file in v0.26.0.
   - **Upstream:** not checked (agents send no requests; reporting it is the user's).
 
+- **PG-126, PoB reads the trap limit from the wrong table, so every skill's active trap limit is 0.** bug, confirmed in
+  code and by probe; new in v0.26.0.
+  - **Where:** 1.0's `Data/Misc.lua` dropped the character constant `base_number_of_traps_allowed` (15 in v0.25.0), and
+    the calculation's setup falls back to `data.characterConstants["TrapBaseLimit"]`
+    (`pob:Modules/CalcSetup.lua#"modDB:NewMod("ActiveTrapLimit""`). But TrapBaseLimit, 5, is a game constant
+    (`pob:Data/Misc.lua#"["TrapBaseLimit"]"`), in `data.gameConstants`, so the read is nil and the fallback's `or 0`
+    gives the limit.
+  - **Effect:** every skill's ActiveTrapLimit is 0 (v0.25.0: 15), and with it any figure PoB counts per trap placed
+    ("you gain N% increased damage for each trap", `PerStat` ActiveTrapLimit), and the calculation tab's "Active Trap
+    Limit" row. The compile records' `ActiveTrapLimit` output read 0 unpatched.
+  - **Seen in:** every build; the v0.26.0 upgrade's export diff (T-08) and the Lich plan's compile record
+    (`compileGrantedQuality`), by probe on both pins, 2026-12-16.
+  - **Workaround:** corrected in the bridge (D-509, the upgrade's D-5, the user's answer: "Patch traps, mines a gap").
+    `pob-api/API/Patches.lua`'s PG-126 entry gives `data.characterConstants` a metatable whose `__index` answers
+    TrapBaseLimit, and only that key, with PoB's own `data.gameConstants.TrapBaseLimit`, so PoB's fallback reads 5. A
+    walk over the table (the constants `lookup_game_data` lists, the data export) doesn't see it. Its retirement test,
+    `tests/integration/pg126.test.ts`, fails once PoB reads the limit itself.
+  - **Upstream:** not checked (agents send no requests; reporting it is the user's).
+
+- **PG-127, PoB gives no mine limit, so every skill's active mine limit is 0.** gap, confirmed in code; new in v0.26.0.
+  - **Where:** 1.0's `Data/Misc.lua` dropped `base_number_of_remote_mines_allowed` (15 in v0.25.0) with no replacement:
+    no game or character constant names a mine limit, and the setup's read has no fallback
+    (`pob:Modules/CalcSetup.lua#"modDB:NewMod("ActiveMineLimit""`). No skill of the pin's data carries
+    `SkillType.RemoteMined` (v0.26.0's `Data/Skills/`, read 2026-12-16), though ModParser still parses mine lines.
+  - **Effect:** every skill's ActiveMineLimit is 0 (v0.25.0: 15), and with it "you gain N% increased area of effect for
+    each mine" (`PerStat` ActiveMineLimit). Whether mines exist in 1.0, and what their limit is, is not known (a game
+    fact, the upgrade's D-5).
+  - **Seen in:** every build; the v0.26.0 upgrade's export diff (T-08), 2026-12-16.
+  - **Workaround:** none in the bridge (the user's answer to D-5: the mine limit follows PoB). For a mine build, add
+    the limit as a custom modifier once the game's figure is known. `tests/integration/pg126.test.ts` holds a case
+    that fails when PoB gives mines a limit again, to re-read this entry.
+  - **Upstream:** not checked.
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

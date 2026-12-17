@@ -7,6 +7,8 @@
 -- every instance and caller; its `revert` restores PoB's method. A class not yet loaded is loaded once with
 -- LoadModule. A wrap refuses when the method it wraps is missing, so a renamed method fails loudly. Two kinds of target
 -- aren't classes: PoB's build mode (PG-119) and a global function of PoB's host (PG-123), each wrapped the same way.
+-- One patch wraps no function: PG-126 answers a key PoB reads from a data table that lacks it, through the table's
+-- metatable, with the same apply and revert.
 --
 -- bootstrap.lua applies the list at step 5d, after the parse fixes (5c), before the server starts: each entry's
 -- `apply` in its own pcall. A failure writes `[Patches] <pg> not applied: <error>` to stderr, the engine starts
@@ -542,7 +544,56 @@ local PG123 = {
   end,
 }
 
-M.PATCHES = { PG109, PG114, PG117, PG118, PG119, PG123 }
+-- PG-126 (the v0.26.0 upgrade's D-5; D-509): PoB v0.26.0 reads the trap limit from the wrong table, so every skill's
+-- ActiveTrapLimit is 0. 1.0's data dropped the character constant the limit read (`base_number_of_traps_allowed`, 15 in
+-- v0.25.0), and the calculation falls back to `data.characterConstants["TrapBaseLimit"]`
+-- (`pob:Modules/CalcSetup.lua#"modDB:NewMod("ActiveTrapLimit""`), but TrapBaseLimit (5) is a game constant
+-- (`pob:Data/Misc.lua#"["TrapBaseLimit"]"`), in `data.gameConstants`, so the read is nil and the limit 0. The patch
+-- wraps no function: it gives `data.characterConstants` a metatable whose `__index` answers TrapBaseLimit, and only
+-- that key, with PoB's own `data.gameConstants.TrapBaseLimit`, so PoB's own fallback reads the game constant on every
+-- calculation, at no cost to it. A key PoB holds itself is never asked of `__index`, and a walk over the table
+-- (`pairs`: the constants `lookup_game_data` lists, the data export) doesn't see the answer. The mine limit, also 0
+-- (no fallback: `pob:Modules/CalcSetup.lua#"modDB:NewMod("ActiveMineLimit""`), stays PoB's: 1.0's data has no mine
+-- constant to read and no mine skill (PG-127).
+local restorePG126
+local PG126 = {
+  pg = 'PG-126',
+  fingerprints = {
+    { file = 'Modules/CalcSetup.lua',
+      line = 'modDB:NewMod("ActiveTrapLimit", "BASE",',
+      sha1 = '2d10a0aef11a0abb543acc9af851505340f70b69' },
+    { file = 'Data/Misc.lua',
+      line = '["TrapBaseLimit"] =',
+      sha1 = '26fa546ae64b4e82bf8a103a2c82d6f444f3e1dc' },
+  },
+  test = { file = 'tests/integration/pg126.test.ts',
+    case = "with the patch reverted, PoB's own active trap limit of the golden build's main skill is 0 (if this fails, PoB reads the trap limit itself: remove PG-126's entry from pob-api/API/Patches.lua)" },
+  apply = function()
+    local d = data
+    local constants = type(d) == 'table' and d.characterConstants or nil
+    local gameConstants = type(d) == 'table' and d.gameConstants or nil
+    if type(constants) ~= 'table' or type(gameConstants) ~= 'table' then
+      error("PoB's data.characterConstants or data.gameConstants is missing", 0)
+    end
+    if type(gameConstants.TrapBaseLimit) ~= 'number' then error("PoB's data.gameConstants.TrapBaseLimit is missing", 0) end
+    if getmetatable(constants) ~= nil then error("PoB's data.characterConstants already has a metatable", 0) end
+    local mt = {
+      __index = function(_, key)
+        if key == 'TrapBaseLimit' then return gameConstants.TrapBaseLimit end
+      end,
+    }
+    setmetatable(constants, mt)
+    restorePG126 = function()
+      if getmetatable(constants) == mt then setmetatable(constants, nil) end
+    end
+  end,
+  revert = function()
+    if restorePG126 then restorePG126() end
+    restorePG126 = nil
+  end,
+}
+
+M.PATCHES = { PG109, PG114, PG117, PG118, PG119, PG123, PG126 }
 
 local applied = {}
 

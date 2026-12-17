@@ -24,7 +24,9 @@
  * `tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json`; `tests/fixtures/plans/schema11/` holds what each gave at the
  * integration head before WU-154 (`b475db9`): the Lich plan's compile record, less the fields that change on every
  * compile (`compiledAt`, `importCode`, `timing`, `pobFile`, each stage's `elapsedMs`), and the pipeline plan's 26
- * defects (a mock plan that never compiled).
+ * defects (a mock plan that never compiled). The Lich record's ActiveTrapLimit and ActiveMineLimit are the v0.26.0
+ * pin's (the upgrade's U-9): 5, PoB's game constant TrapBaseLimit read through PG-126's patch, and 0, PoB's own (PG-127);
+ * both were 15 before, from a character constant 1.0's data dropped.
  */
 import fs from 'fs';
 import path from 'path';
