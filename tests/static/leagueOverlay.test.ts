@@ -73,7 +73,10 @@ exportDescribe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the
     for (const [name, slots] of Object.entries(exportPobData().socketables().socketables)) {
       types.set(name, new Set(Object.values(slots).map((entry) => String(entry.type))));
     }
-    expect(types.size).toBe(305);
+    // PoB v0.26.0 (1.0) defines 318, v0.25.0 305: the Ancient Runes of Blades, Extraction and Mechanism and ten Conquerors
+    // Legacy runes are new; three are renamed at 1.0 (Rune of Acrobatics to Rune of Liberation, Legacy of A Worthy Foe to
+    // Legacy of Eyes of the Runefather, and Legacy of Horns of Bynden spelt Brynden).
+    expect(types.size).toBe(318);
     for (const [n, ts] of types) expect({ n, types: [...ts].length }).toEqual({ n, types: 1 });
     const names = [...types.keys()];
     const url = pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs')).href;

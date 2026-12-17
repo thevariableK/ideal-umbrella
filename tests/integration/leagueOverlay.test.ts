@@ -104,10 +104,11 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay, bootstrap step 5e (Lua-dir
 
   it('an item of each slot type parses with the overlay entry loaded, PoB\'s own item of that type too, and takes the overlay\'s line', () => {
     const rows = facts.slots as Json[];
-    // Every key but PoB's own "martial weapon wand or staff" (a key no item type has) has an item type.
+    // Every key has an item type. (Until PoB v0.26.0 the three idols labelled "Martial Weapon, Wand or Staff" had a key of
+    // their own, "martial weapon wand or staff", which no item type has; v0.26.0 keys them "weapon".)
     const withBase = rows.filter((r) => r.base);
-    expect(rows.filter((r) => !r.base).map((r) => r.key)).toEqual(['martial weapon wand or staff']);
-    expect(withBase.length).toBe(KEYS.length - 1);
+    expect(rows.filter((r) => !r.base).map((r) => r.key)).toEqual([]);
+    expect(withBase.length).toBe(KEYS.length);
     for (const r of withBase) {
       expect({ key: r.key, plain: r.plain, parsed: r.parsed }).toEqual({ key: r.key, plain: true, parsed: true });
       // The rebuilt rune line is the overlay's (+7, once per key the item's types match), never the text's +1.
