@@ -6,7 +6,7 @@ are point-in-time snapshots:
 
 - repo citations are at commit `968a104`;
 - PoB citations are on tag `v0.23.1` (`7d6f530`), written `tag:<path>:<line>`, except the `pob:` anchors,
-  which are maintained (D-532) and render on the pin (`v0.25.0` since that upgrade);
+  which are maintained (D-532) and render on the pin (`v0.26.0` since that upgrade);
 - external docs were read on 2026-10-03.
 
 Prefer the spec (`../spec/`) where the two differ. The spec restates every fact it relies on.

@@ -113,7 +113,7 @@ const TWO_STAGE = (() => {
   if (!v.ok) throw new Error(`the two-stage fixture is invalid: ${JSON.stringify(v.errors)}`);
   return v.plan;
 })();
-/** D-531: the two-stage fixture's tree (0_5), which its stages' nodes are on; the pin's latest is another (v0.25.0's 1_0). */
+/** D-531: the two-stage fixture's tree (0_5), which its stages' nodes are on; the pin's latest is another (v0.26.0's 1_0). */
 const TREE = TWO_STAGE.versions.treeVersion;
 
 /** `compile_stage`'s params for the fixture's stage 1, built as the compiler builds them. */

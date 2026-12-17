@@ -2,9 +2,9 @@
 
 Citations: repo files as `pob-api/<file>:<line>` (working tree at `968a104`); PoB by anchor,
 `` `pob:<path>#<anchor>`[:<line>] `` (D-532; read at the tag, HEAD `7d6f530cbdab20389ff8bc6ba97a37ac27f74e41`; the lines
-rendered by `scripts/pob-anchors.mjs` on the pin). The pin is `v0.25.0` (`9a094f80853e72e5ca4a71530363dd5ea478dcb0`)
-since the v0.25.0 upgrade: the sheet is still v0.23.1's reading, with what the v0.24.0 and v0.25.0 upgrades' units
-re-read marked "since v0.24.0" or "since v0.25.0", and its anchors re-rendered on v0.25.0's tree.
+rendered by `scripts/pob-anchors.mjs` on the pin). The pin is `v0.26.0` (`3d6df1a6600976d50131baa5698e606f31e51db5`)
+since the v0.26.0 upgrade: the sheet is still v0.23.1's reading, with what the v0.24.0 and v0.25.0 upgrades' units
+re-read marked "since v0.24.0" or "since v0.25.0", and its anchors re-rendered on v0.26.0's tree.
 **[V]** = read in source or observed in a probe run just now; **[I]** = inference.
 Probes (read-only, cwd = tag `src/`, luajit from the repo's `mise.toml`) are in
 `…/scratchpad/formalize/lua-probe/probe{,2,3,4,5}.lua`; the tag clone's `git status` was clean after every run.

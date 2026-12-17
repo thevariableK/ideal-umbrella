@@ -1,11 +1,12 @@
 # PoB gaps and bugs
 
 This is a running list of what our pinned Path of Building gets wrong or doesn't model. The pin is
-PathOfBuilding-PoE2 v0.25.0 (newest passive tree 1_0; our fixtures stay on 0_5), under `vendor/PathOfBuilding-PoE2/src/`.
+PathOfBuilding-PoE2 v0.26.0 (newest passive tree 1_0; our fixtures stay on 0_5), under `vendor/PathOfBuilding-PoE2/src/`.
 Entries before the v0.24.0 upgrade were found on v0.23.1, for game 0.5.4; the v0.24.0 upgrade re-checked the ones its
 changes reached, closed those v0.24.0 fixed (PG-54, PG-55, PG-74, PG-99, PG-106) and added PG-117 and PG-118. The
 v0.25.0 upgrade did the same: it closed PG-111 (fixed by v0.25.0) and PG-112 (ours, fixed with it) and added PG-119
-to PG-122.
+to PG-122. The v0.26.0 upgrade, for game 1.0, did the same: it closed PG-53 (retired by 1.0's Muster rework, which
+v0.26.0 models) and added PG-123 to PG-133.
 
 **Who reads it.** The verification phase uses it when it labels how far PoB follows each link of a candidate
 build. The coverage checker could also flag entries from it (idea I14). It is also a starting point for
