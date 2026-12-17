@@ -11,87 +11,87 @@
       "name": "Legacy of Ervig's Cane",
       "label": "Staves",
       "line": "Enemies you Heavy Stun are permanently Crushed",
-      "statOrder": 639212
+      "statOrder": 6839
     },
     {
       "name": "Legacy of Ervig's Cane",
       "label": "Staves",
       "line": "Bonded: Cannot be Light Stunned while Channeling",
-      "statOrder": 152106
+      "statOrder": 5609
     },
     {
       "name": "Legacy of Gatecrasher",
       "label": "Crossbows",
       "line": "Physical Damage from Hits also Contributes to Shock Chance",
-      "statOrder": 538667
+      "statOrder": 2923
     },
     {
       "name": "Legacy of Gatecrasher",
       "label": "Crossbows",
       "line": "Bonded: Loads an additional bolt",
-      "statOrder": 251997
+      "statOrder": 1154
     },
     {
       "name": "Soul Core of Vizoma",
       "label": "Martial Weapon",
       "line": "+150 to Accuracy Rating",
-      "statOrder": 835
+      "statOrder": 836
     },
     {
       "name": "Soul Core of Vizoma",
       "label": "Wand or Staff",
       "line": "20% increased Critical Hit Chance for Spells",
-      "statOrder": 978
+      "statOrder": 1144
     },
     {
       "name": "Legacy of Horns of Brynden",
       "label": "Helmets",
       "line": "Every Rage also grants 1% increased Armour",
-      "statOrder": 10654
+      "statOrder": 11255
     },
     {
       "name": "Legacy of Horns of Brynden",
       "label": "Helmets",
       "line": "Gain 1 Rage on Melee Hit",
-      "statOrder": 6871
+      "statOrder": 7367
     },
     {
       "name": "Legacy of Horns of Brynden",
       "label": "Helmets",
       "line": "Bonded: +3 to Maximum Rage",
-      "statOrder": 9611
+      "statOrder": 10141
     },
     {
       "name": "Legacy of Aegis Aurora",
       "label": "Shields",
       "line": "+5% Chance to Block",
-      "statOrder": 20298
+      "statOrder": 839
     },
     {
       "name": "Legacy of Aegis Aurora",
       "label": "Shields",
       "line": "Bonded: 20% increased Energy Shield Recharge Rate",
-      "statOrder": 1032
+      "statOrder": 1203
     },
     {
       "name": "Legacy of The Fallen Formation",
       "label": "Body Armours",
       "line": "Allies in your Presence Regenerate Life equal to 2% of your maximum Life per second",
-      "statOrder": 323096
+      "statOrder": 4601
     },
     {
       "name": "Legacy of The Fallen Formation",
       "label": "Body Armours",
       "line": "Allies in your Presence Regenerate Mana equal to 2% of your maximum Mana per second",
-      "statOrder": 743534
+      "statOrder": 4602
     },
     {
       "name": "Legacy of The Fallen Formation",
       "label": "Body Armours",
       "line": "Bonded: Banner Skills have 12% increased Aura Magnitudes",
-      "statOrder": 3066
+      "statOrder": 3343
     }
   ],
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

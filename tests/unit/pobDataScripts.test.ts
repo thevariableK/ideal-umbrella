@@ -2,9 +2,10 @@
  * AC-W170 (WU-172, amendment 17 §7, D-530): the plugin's scripts on the PoB data export.
  *
  * - On the export, `league-digest.mjs --reflag`, `overlay.mjs`'s rune lines and `check-run.mjs`'s item data give what
- *   the corpus recorded from PoB's source (`tests/fixtures/corpus/`). The 13 trap bases PoB never loads
- *   (`Data/Bases/traptool.lua` isn't in its list) stay in `check-run.mjs`'s bases: the export adds them, marked
- *   `loadedByPoB: false` (the user's choice at M-31's acceptance).
+ *   the corpus recorded from PoB's source (`tests/fixtures/corpus/`). The trap bases stay in `check-run.mjs`'s bases
+ *   (the user's choice at M-31's acceptance): until PoB v0.26.0 the export added the 13 PoB never loaded, marked
+ *   `loadedByPoB: false`; v0.26.0 loads `Data/Bases/traptool.lua` itself (`pob:Modules/Data.lua#"traptool"`), 22 bases
+ *   of item type `Trap` (U-17).
  *   `rules-index.mjs candidates` still boots the engine (the corpus project runs it).
  * - With no export (`POB_EXPORT_DIR` at an empty folder), `check-run.mjs` skips its base and unique rules with its
  *   stated line (a warning of the whole checker's run, which still passes), and `league-digest.mjs` and `overlay.mjs`
@@ -165,7 +166,7 @@ console.log(JSON.stringify({ runes: { max: r.max, orders: sorted, names: [...r.n
     for (const s of sidecars) expect(got.sidecars[path.join(REPO, s.call.fixture as string)]).toEqual(s.reply);
   });
 
-  it("check-run.mjs's item data: the corpus's, the 13 trap bases PoB doesn't load included", () => {
+  it("check-run.mjs's item data: the corpus's, the 22 trap bases included", () => {
     const [entry] = corpus('check-run');
     const got = evalModule(
       `${imp(CHECK_RUN, 'pobItemData, itemDataWarning')}
@@ -178,7 +179,7 @@ console.log(JSON.stringify({ bases: sorted(d.bases), uniqueSockets: sorted(d.uni
     expect(got.uniqueSockets).toEqual(entry.reply.uniqueSockets);
     expect(got.alwaysCorrupted).toEqual(entry.reply.alwaysCorrupted);
     expect(got.bases).toEqual(entry.reply.bases);
-    const traps = Object.entries(got.bases as Record<string, { type: string }>).filter(([, b]) => b.type === 'TrapTool');
-    expect(traps).toHaveLength(13);
+    const traps = Object.entries(got.bases as Record<string, { type: string }>).filter(([, b]) => b.type === 'Trap');
+    expect(traps).toHaveLength(22);
   });
 });
