@@ -663,7 +663,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   );
 
   it(
-    'AC-K4: mechanic "Crushing Blow" includes [passive] Crushing Impacts (Titan) with "Your Hits are Crushing Blows"; "Blood Loss" (30) has a Blood Hunt gem hit and an Atziri\'s Acuity unique hit; every hit is gem/unique/passive/mod and its line contains the query',
+    'AC-K4: mechanic "Crushing Blow" includes [passive] Crushing Impacts (Titan) with "Your Hits are Crushing Blows"; "Blood Loss" (30) has a Blood Hunt gem hit and an Atziri\'s Acuity unique hit; every hit is gem/unique/passive/mod (or, for Blood Loss, the Bladed Spear base) and its line contains the query',
     async () => {
       const crushing = hitLines(await okTool({ mode: 'mechanic', query: 'Crushing Blow' }));
       const impacts = crushing.filter((l) => l.startsWith('[passive] Crushing Impacts'));
@@ -682,7 +682,10 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         const hits = full.results as LookupHit[];
         expect(lines).toEqual(hits.slice(0, lines.length).map(renderHit));
         for (const hit of hits.slice(0, lines.length)) {
-          expect(['gem', 'unique', 'passive', 'mod']).toContain(hit.kind);
+          // U-4 (PoB v0.26.0): the Bladed Spear base (Sword Spear before 1.0) gains the implicit "(15-20)% of Blood Loss on
+          // enemies Leeched as Life on Killing Blow" (`pob:Data/Bases/spear.lua#"(15-20)% of Blood Loss on enemies Leeched"`), so
+          // the 30 Blood Loss hits reach a base hit (the order puts base hits after the others).
+          expect(query === 'Blood Loss' ? ['gem', 'unique', 'passive', 'mod', 'essence', 'base'] : ['gem', 'unique', 'passive', 'mod']).toContain(hit.kind);
           expect(hit.line.toLowerCase()).toContain(query.toLowerCase());
         }
       }
@@ -1031,7 +1034,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   }
 
   it(
-    'AC-K51: the mod hit for Arcane Surge on Crit (in Data/ModVeiled.lua) lists only gloves with energy shield, exactly the base types whose bases PoB gives it a non-zero spawn weight',
+    'AC-K51: the mod hit for Arcane Surge on Crit (in Data/ModVeiled.lua) lists only gloves with energy shield and the subtype-less Gloves list, exactly the base types whose bases PoB gives it a non-zero spawn weight',
     async () => {
       const id = 'AbyssModGlovesKurgalSuffixArcaneSurgeOnCriticalHit';
       const pob = await pobBaseLists('Desecrated', id);
@@ -1041,16 +1044,22 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(listed).toEqual(expectedBaseTypes(pob.lists));
 
       // Only gloves with energy shield: each listed base type is one of PoB's Gloves lists whose subtype has
-      // Energy Shield, every one of them is listed, and the armour, evasion and armour/evasion gloves are not.
+      // Energy Shield, every one of them is listed, and the armour, evasion and armour/evasion gloves are not. U-4 (PoB
+      // v0.26.0): also the Gloves list with no subtype, Golden Bracers (`pob:Data/Bases/gloves.lua#"FourGlovesDemigod"`):
+      // its tags carry no armour subtype, so the mod's first weighted tag on it is `gloves` (weight 1), as on the
+      // energy shield gloves, and PoB's spawn weights roll it there.
       const byName = new Map(pob.lists.map((l) => [l.name, l]));
       const gloves = pob.lists.filter((l) => l.type === 'Gloves');
       const withEnergyShield = gloves.filter((l) => (l.subType ?? '').includes('Energy Shield')).map((l) => l.name);
+      const noSubType = gloves.filter((l) => (l.subType ?? '') === '').map((l) => l.name);
       expect(withEnergyShield.length).toBeGreaterThan(0);
-      expect(gloves.length).toBeGreaterThan(withEnergyShield.length);
-      expect([...listed!].sort(byteCmp)).toEqual(withEnergyShield.sort(byteCmp));
+      expect(noSubType).toEqual(['Gloves']);
+      expect(gloves.length).toBeGreaterThan(withEnergyShield.length + noSubType.length);
+      expect([...listed!].sort(byteCmp)).toEqual([...withEnergyShield, ...noSubType].sort(byteCmp));
       for (const name of listed!) {
         const l = byName.get(name)!;
         expect({ name, type: l.type }).toEqual({ name, type: 'Gloves' });
+        if (noSubType.includes(name)) continue;
         // Each base has energy shield, except PoB's Runeforged bases of these lists, whose defence is Runic Ward.
         const es = new Set(arr(l.energyShield));
         const ward = new Set(arr(l.ward));
@@ -1073,8 +1082,10 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       const cases: Array<{ table: string; id: string; shows: RegExp }> = [
         // A life affix: whole item types, and single-list types by name.
         { table: 'Item', id: 'IncreasedLife3', shows: /^Body Armour \(all\)$/ },
-        // A staff affix only some staves can roll (their `no_<element>_spell_mods` tags).
-        { table: 'Item', id: 'GlobalLightningSpellGemsLevelTwoHandWeapon1', shows: /^Staff \(\d+ of \d+ bases: / },
+        // A staff affix only some staves can roll (their `no_<element>_spell_mods` tags). U-4 (PoB v0.26.0): the spell
+        // level moved from the suffix to the prefix; the suffix GlobalLightningSpellGemsLevelTwoHandWeapon1 weighs 0 on
+        // every tag now (`pob:Data/ModItem.lua#"GlobalLightningSpellGemsLevelTwoHandWeapon1"`), so its prefix is the case.
+        { table: 'Item', id: 'GlobalLightningSpellGemsLevelTwoHandWeaponPrefix1', shows: /^Staff \(\d+ of \d+ bases: / },
         // A jewel affix of two of the four jewel bases.
         { table: 'Jewel', id: 'JewelBleedingEffect', shows: /^Jewel \(2 of 4 bases: / },
         // A charm affix: only charms take their affixes from the Charm table.
@@ -1176,14 +1187,16 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(lineAfter(life, '[mod] IncreasedLife3 (Item mods): +(30-39) to maximum Life')).toBe(
         '  Base types: Amulet; Belt; Body Armour (all); Boots (all); Gloves (all); Helmet (all); Ring; Shield (all)',
       );
+      // U-4 (PoB v0.26.0): the jewel mod's range is (8-12)% (`pob:Data/ModJewel.lua#"JewelBleedingEffect"`); its weights are unchanged.
       const bleed = await okTool({ mode: 'mechanic', query: 'increased Magnitude of Bleeding you inflict', kind: 'mod', max_results: 30 });
-      expect(lineAfter(bleed, '[mod] JewelBleedingEffect (Jewel mods): (5-15)% increased Magnitude of Bleeding you inflict')).toBe(
+      expect(lineAfter(bleed, '[mod] JewelBleedingEffect (Jewel mods): (8-12)% increased Magnitude of Bleeding you inflict')).toBe(
         '  Base types: Jewel (2 of 4 bases: Diamond, Ruby)',
       );
 
-      // An essence's hits, written out.
+      // An essence's hits, written out. U-4 (PoB v0.26.0): PoB loads the trap tools (`pob:Modules/Data.lua#"traptool"`), so
+      // the bow and crossbow essence also names their item type, TrapTool.
       expect(hitLines(await okTool({ mode: 'mechanic', query: 'Greater Essence of Haste', kind: 'essence' }))).toEqual([
-        '[essence] Greater Essence of Haste (Bow, Crossbow; Suffix): (14-16)% increased Attack Speed',
+        '[essence] Greater Essence of Haste (Bow, Crossbow, TrapTool; Suffix): (14-16)% increased Attack Speed',
         '[essence] Greater Essence of Haste (Dagger, Flail, One Hand Axe, One Hand Mace, One Hand Sword, Spear, Talisman, Two Hand Axe, Two Hand Mace, Two Hand Sword, Warstaff; Suffix): (23-25)% increased Attack Speed',
       ]);
 
@@ -1378,8 +1391,14 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       const bases = await pobQuery<Array<{ name: string; type: string; lines: Array<{ line: string; variants?: string[] }> }>>('base_implicit_lines');
       // 502 at v0.24.0: Runeforged Warden Bow is new. 503 at v0.25.0 (U-14): Golden Blade and the Runeforged Long and
       // Wrapped Quarterstaffs are new, and the three Shrine Sceptres, keyed by base-type id since (T-01), share one name
-      // where v0.24.0 named them "Shrine Sceptre (Purity of Cold)" and so on.
-      expect(bases.length).toBe(503);
+      // where v0.24.0 named them "Shrine Sceptre (Purity of Cold)" and so on. 643 at v0.26.0 (U-4): PoB now loads the trap
+      // tools (`pob:Modules/Data.lua#"traptool"`), 22 names; 1.0's new weapon and body armour bases, and bases that gained
+      // an implicit, add 132 names (43 swords, 27 body armours, 15 crossbows, 15 daggers, 11 staves, 10 maces, 6 bows,
+      // 2 spears, a sceptre, a wand and Golden Bracers); 14 names leave: 9 renamed (Data/RenamedBases_1_0.lua: Armoured
+      // Vest, Devout Garb, Mail Coat and their Runeforged copies, Pious Sceptre, Sword Spear, Spriggan Staff, each counted
+      // under its new name among the 132) and 5 gone (Abyssal Cuirass and Assassin Garb with their Runeforged copies, Crone
+      // Knife). 503 + 22 + 132 - 14 = 643.
+      expect(bases.length).toBe(643);
       bases.sort((a, b) => byteCmp(a.name, b.name));
       for (const query of ['Spirit', 'Grants Skill', 'Resistance']) {
         const q = query.toLowerCase();

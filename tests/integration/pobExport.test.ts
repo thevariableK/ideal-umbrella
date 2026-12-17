@@ -251,8 +251,16 @@ exportDescribe('what the readers will read (D-530)', () => {
     const listed = Object.entries(bases.byName as Record<string, string[]>).flatMap(([name, ids]) => ids.map((id) => [name, id]));
     for (const [name, id] of listed) expect(bases.byKey[id].name).toBe(name);
     expect(listed.map(([, id]) => id).sort()).toEqual(Object.keys(bases.byKey).sort());
-    // The trap bases PoB ships but doesn't load are kept, by their own ids.
-    expect(bases.byKey[bases.byName['Clay Trap'][0]]).toMatchObject({ file: 'traptool', loadedByPoB: false, default: true });
+    // The trap bases, kept by their own ids; PoB v0.26.0 loads them itself (`pob:Modules/Data.lua#"traptool"`), so the
+    // export's own load of them is skipped (U-4).
+    expect(bases.byKey[bases.byName['Clay Trap'][0]]).toMatchObject({ file: 'traptool', loadedByPoB: true, default: true });
+    // U-4: PoB's base renames (`pob:Modules/Data.lua#"data.renamedBases = LoadModule"`): each old name maps to its new
+    // one, which byName lists; the old name, which PoB's index holds as an alias of the new name's list, is not in byName.
+    expect(bases.renamed['Armoured Cap']).toBe('Plumed Cap');
+    expect(Object.keys(bases.renamed)).toHaveLength(29);
+    for (const [old, renamed] of Object.entries(bases.renamed as Record<string, string>)) {
+      expect({ old, listed: old in bases.byName, renamed: renamed in bases.byName }).toEqual({ old, listed: false, renamed: true });
+    }
   });
 
   it("the call literals are the source scan's (D-336)", async () => {

@@ -437,7 +437,7 @@ for _, v in ipairs(treeVersionList) do section('tree-' .. v, tree_section(v)) en
 -- them: `traptool` (the 13 trap bases). The repository's readers took them from PoB's source before the export, and
 -- the user chose to keep them (M-31's acceptance, 2026-12-14): they are loaded here through the same watched loader,
 -- after PoB's own load, and each definition is marked `loadedByPoB = false`. A file PoB starts to load is skipped
--- (its definitions are already PoB's); a file a release removes is skipped too.
+-- (its definitions are already PoB's), as PoB v0.26.0 does `traptool`; a file a release removes is skipped too.
 local UNLOADED_BASE_FILES = { 'traptool' }
 
 -- PoB's order of the bases sharing a name (`pob:Modules/Data.lua#"data.itemBasesByName = { }"`): visible first, then by
@@ -453,7 +453,11 @@ end
 -- each with its display `name`, its `id`, `implicitLines` (PoB's split of `implicit`), its `file`, `loadedByPoB`, and
 -- `default` when it is its name's default; byName lists each display name's ids in PoB's order, its default first
 -- (`data.itemBasesByName`). Then the definitions of UNLOADED_BASE_FILES, `loadedByPoB = false`, each given an id and
--- implicitLines as PoB gives its own, and ordered within its name as PoB orders a name's bases.
+-- implicitLines as PoB gives its own, and ordered within its name as PoB orders a name's bases. PoB v0.26.0 also lists
+-- each old name of a base it renamed (data.renamedBases, `pob:Modules/Data.lua#"data.renamedBases = LoadModule"`) as
+-- an alias of the new name's list, kept out of its base lists (`pob:Modules/Data.lua#"-- Old names resolve to the renamed base"`):
+-- byName leaves those aliases out, and `renamed` maps each old name to its new one, so a reader resolves an old name
+-- as PoB's ParseRaw does, never takes it for a base of its own (the v0.26.0 upgrade's U-4).
 section('bases', function()
   if #baseDefs == 0 then error('no base definitions were seen loading (Data/Bases/ through LoadModule)') end
   local pobDefs = #baseDefs
@@ -489,14 +493,24 @@ section('bases', function()
     byKey[id] = entry
     count = count + 1
   end
+  local renamed = {}
+  for old, newName in pairs(type(data.renamedBases) == 'table' and data.renamedBases or {}) do
+    if type(old) ~= 'string' or type(newName) ~= 'string' then error('data.renamedBases maps a ' .. type(old) .. ' to a ' .. type(newName)) end
+    if data.itemBasesByName[old] ~= data.itemBasesByName[newName] or data.itemBasesByName[newName] == nil then
+      error('data.renamedBases["' .. old .. '"]: PoB does not list it as an alias of "' .. newName .. '"')
+    end
+    renamed[old] = newName
+  end
   local byName = {}
   for name, list in pairs(data.itemBasesByName) do
-    local ids = array()
-    for _, base in ipairs(list) do
-      if not (base.id and byKey[base.id]) then error('data.itemBasesByName["' .. tostring(name) .. '"] lists a base no watched load defined') end
-      ids[#ids + 1] = base.id
+    if not renamed[name] then
+      local ids = array()
+      for _, base in ipairs(list) do
+        if not (base.id and byKey[base.id]) then error('data.itemBasesByName["' .. tostring(name) .. '"] lists a base no watched load defined') end
+        ids[#ids + 1] = base.id
+      end
+      byName[name] = ids
     end
-    byName[name] = ids
   end
   for id in pairs(data.itemBases) do
     if not byKey[id] then error('data.itemBases has "' .. tostring(id) .. '", which no watched load defined') end
@@ -514,7 +528,7 @@ section('bases', function()
     byName[name] = ids
   end
   for _, ids in pairs(byName) do byKey[ids[1]].default = true end
-  return { byKey = byKey, byName = byName }, count
+  return { byKey = byKey, byName = byName, renamed = renamed }, count
 end)
 
 -- gems: Data/Gems.lua as PoB loads it, each entry's own fields.

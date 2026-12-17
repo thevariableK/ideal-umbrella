@@ -72,7 +72,7 @@
     "commit": "3d6df1a6600976d50131baa5698e606f31e51db5",
     "tag": "v0.26.0"
   },
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "sections": {
     "bases": {
       "count": 1910,
@@ -101,7 +101,7 @@
         "variantList",
         "weapon"
       ],
-      "schemaSha1": "20389406c399ee783981f8638ea1a3891ff4eecd"
+      "schemaSha1": "00f6581d23d2ac89cf533784ea97d9bdcfd6823f"
     },
     "config-options": {
       "count": 577,
@@ -916,7 +916,6 @@
       "Amethyst Ring",
       "Ancestral Tiara",
       "Antidote Charm",
-      "Armoured Cap",
       "Ascetic Garb",
       "Ashen Staff",
       "Barbed Spear",
@@ -1006,6 +1005,7 @@
       "Pearl Ring",
       "Plate Belt",
       "Plated Mace",
+      "Plumed Cap",
       "Portent Amulet",
       "Prismatic Ring",
       "Rattling Sceptre",

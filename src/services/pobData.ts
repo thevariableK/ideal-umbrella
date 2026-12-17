@@ -90,10 +90,15 @@ export interface ExportBase {
   [field: string]: unknown;
 }
 
-/** `bases.json`: every definition under its id, and each display name's ids in PoB's order, its default first (`data.itemBasesByName`). */
+/**
+ * `bases.json`: every definition under its id, and each display name's ids in PoB's order, its default first
+ * (`data.itemBasesByName`). U-4 (the v0.26.0 upgrade, schema 6): `renamed` maps each old name of a base PoB renamed to
+ * its new name (`data.renamedBases`); PoB resolves an old name to the new name's bases, and byName leaves it out.
+ */
 export interface ExportBases {
   byKey: Record<string, ExportBase>;
   byName: Record<string, string[]>;
+  renamed?: Record<string, string>;
 }
 
 /** A gem (`gems.json`'s entry, `Data/Gems.lua` as PoB loads it). */

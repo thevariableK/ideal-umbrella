@@ -61,7 +61,7 @@ const STARKONJA = [
 /** Hyrri's Ire, current variant, mid rolls (`Data/Uniques/body.lua`). */
 const HYRRI_DOUBLED = 'Evasion Rating is doubled if you have not been Hit Recently';
 const HYRRI = [
-  'Rarity: UNIQUE', "Hyrri's Ire", 'Armoured Vest', 'Implicits: 1', '35% increased Elemental Ailment Threshold',
+  'Rarity: UNIQUE', "Hyrri's Ire", 'Adorned Coat', 'Implicits: 1', '35% increased Elemental Ailment Threshold',
   '120% increased Evasion Rating', 'Gain 15% of Damage as Extra Cold Damage', '+35 to Dexterity',
   '25% increased Freeze Duration on Enemies', HYRRI_DOUBLED,
 ].join('\n');

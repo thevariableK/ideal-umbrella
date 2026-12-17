@@ -1,6 +1,6 @@
 {
   "about": "The PoB2 data export's key inputs (amendment 17 §6, D-529, C-67): its schemaVersion and the exporter's sources, whose sha1 (each file's path and text, line endings made LF, in this order) is the key's sourcesSha1. scripts/pob-export.mjs and src/engine/pobExport.ts both read this file.",
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "sources": [
     "scripts/pob-export.json",
     "scripts/pob-export.lua",

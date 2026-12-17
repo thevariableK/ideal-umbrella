@@ -244,18 +244,24 @@ function usage(inv) {
 // ------------------------------------------------------------------------------------------------------------
 // The shape checks
 
-/** The base name PoB would look up for a name as written (ParseRaw's "Superior ", and a " (…)" suffix an older PoB saved). */
-function resolveBase(name, match, byName) {
-  if (byName[name]) return name;
+/**
+ * The base name PoB would look up for a name as written (ParseRaw's "Superior ", and a " (…)" suffix an older PoB saved).
+ * U-4 (the v0.26.0 upgrade): an old name of a base PoB renamed (the export's `renamed`) resolves to its new name, as
+ * PoB's index lists it.
+ */
+function resolveBase(name, match, byName, renamed = {}) {
+  const has = (b) => Boolean(byName[b]) || Object.prototype.hasOwnProperty.call(renamed, b);
+  const named = (b) => (byName[b] ? b : renamed[b]);
+  if (has(name)) return named(name);
   if (match === 'within') {
     let best = null;
-    for (const base of Object.keys(byName)) if (name.includes(base) && (best === null || base.length > best.length)) best = base;
-    if (best !== null) return best;
+    for (const base of [...Object.keys(byName), ...Object.keys(renamed)]) if (name.includes(base) && (best === null || base.length > best.length)) best = base;
+    if (best !== null) return named(best);
   }
   const stripped = name.replace(/^Superior /, '');
-  if (byName[stripped]) return stripped;
+  if (has(stripped)) return named(stripped);
   const unsuffixed = stripped.replace(/ \(.+\)$/, '');
-  return byName[unsuffixed] ? unsuffixed : null;
+  return has(unsuffixed) ? named(unsuffixed) : null;
 }
 
 /**
@@ -295,7 +301,7 @@ export function shapeChecks(exp, inv, root = REPO) {
     else {
       for (const [name, e] of [...inv.baseNames].sort(([a], [b]) => (a < b ? -1 : 1))) {
         if (Object.prototype.hasOwnProperty.call(STAND_IN_BASES, name)) continue;
-        if (resolveBase(name, e.match, byName) === null) failures.push(`"${name}" (in ${where(e.files)}) resolves to no base`);
+        if (resolveBase(name, e.match, byName, s.bases.renamed) === null) failures.push(`"${name}" (in ${where(e.files)}) resolves to no base`);
       }
     }
     out.push({ check: 'base names resolve', section: 'bases', ok: failures.length === 0, failures });
@@ -415,7 +421,7 @@ export function buildProfile(exp, inv, root = REPO) {
   for (const g of Object.values(s.gems?.gems ?? {})) if (typeof g.name === 'string') gemNames.set(g.name.toLowerCase(), g.name);
   const baseNames = [];
   for (const [name, e] of inv.baseNames) {
-    const r = resolveBase(name, e.match, byName);
+    const r = resolveBase(name, e.match, byName, s.bases?.renamed);
     if (r !== null) baseNames.push(r);
   }
   const latest = s.meta?.latestTreeVersion;

@@ -80,8 +80,10 @@ function bestRoll(group: string, tags: Set<string>, level: number): number {
 const rare = (name: string, base: string, ...lines: string[]) => ['Rarity: Rare', name, base, ...lines].join('\n');
 const MORIOR = (sockets: number, corrupted: boolean) =>
   ['Rarity: Unique', 'Morior Invictus', 'Grand Regalia', `Sockets: ${Array(sockets).fill('S').join(' ')}`, '350% increased Armour, Evasion and Energy Shield', '+50 to maximum Life per Socket filled', ...(corrupted ? ['Corrupted'] : [])].join('\n');
+// U-4 (PoB v0.26.0): Alpha's Howl is on Plumed Cap (Armoured Cap before 1.0, Data/RenamedBases_1_0.lua) and gives +60 to
+// Spirit (`pob:Data/Uniques/helmet.lua#"Alpha's Howl"`), so the text is the pin's own.
 const ALPHA = (sockets: number, corrupted: boolean, evasion = 90) =>
-  ['Rarity: Unique', "Alpha's Howl", 'Armoured Cap', ...(sockets > 0 ? [`Sockets: ${Array(sockets).fill('S').join(' ')}`] : []), `${evasion}% increased Evasion Rating`, '+100 to Spirit', '+60% to Cold Resistance', 'Presence Radius is doubled', ...(corrupted ? ['Corrupted'] : [])].join('\n');
+  ['Rarity: Unique', "Alpha's Howl", 'Plumed Cap', ...(sockets > 0 ? [`Sockets: ${Array(sockets).fill('S').join(' ')}`] : []), `${evasion}% increased Evasion Rating`, '+60 to Spirit', '+60% to Cold Resistance', 'Presence Radius is doubled', ...(corrupted ? ['Corrupted'] : [])].join('\n');
 
 /** The fixture's stage as stage `id` of `kind`, holding `slots` (and `jewel` in 17788, the Ruby by default). */
 function stageOf(id: string, kind: 'budget' | 'entering-maps' | 'campaign', slots: Json[], jewel?: string): Json {
@@ -258,7 +260,7 @@ engineDescribe('WU-137: V1 affix-cap and sockets through compile_plan (amendment
 
     it("Alpha's Howl (no Sockets: line in PoB's data) with one isn't, with two is, with two and Corrupted isn't", () => {
       expect(findingsOf('fits', 'sockets')).toEqual([]);
-      expect(findingsOf('sock2', 'sockets').map((x) => [x.data!.item, x.data!.sockets, x.data!.allowed, x.data!.fact])).toEqual([["Alpha's Howl, Armoured Cap", 2, 1, 'sockets.helmet']]);
+      expect(findingsOf('sock2', 'sockets').map((x) => [x.data!.item, x.data!.sockets, x.data!.allowed, x.data!.fact])).toEqual([["Alpha's Howl, Plumed Cap", 2, 1, 'sockets.helmet']]);
       expect(findingsOf('sock3', 'sockets')).toEqual([]);
     });
 

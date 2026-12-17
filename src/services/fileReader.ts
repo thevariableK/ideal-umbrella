@@ -70,7 +70,10 @@ export interface SkillInfo {
 }
 
 export interface ReaderGameData {
-  /** Base name → its default definition (the first of PoB's `data.itemBasesByName` list, `data.getItemBase`). */
+  /**
+   * Base name → its default definition (the first of PoB's `data.itemBasesByName` list, `data.getItemBase`); U-4: an old
+   * name of a renamed base (the export's `renamed`) → the new name's.
+   */
   bases: Map<string, BaseInfo>;
   /** PG-111: the base names the data defines more than once with differing implicits (PoB resolves an item among them). */
   doubleDefined: Set<string>;
@@ -104,6 +107,12 @@ function readBases(data: PobData): { bases: Map<string, BaseInfo>; doubleDefined
     });
     const ids = exported.byName[name] ?? [];
     if (ids.length > 1 && new Set(ids.map((id) => (exported.byKey[id]?.implicitLines ?? []).join('\n'))).size > 1) doubleDefined.add(name);
+  }
+  // U-4 (the v0.26.0 upgrade): an old name of a base PoB renamed resolves to the new name's base, as PoB's own index
+  // lists it (`pob:Modules/Data.lua#"-- Old names resolve to the renamed base"`); the base read is the new name's.
+  for (const [old, renamed] of Object.entries(exported.renamed ?? {})) {
+    const base = bases.get(renamed);
+    if (base !== undefined && !bases.has(old)) bases.set(old, base);
   }
   return { bases, doubleDefined };
 }

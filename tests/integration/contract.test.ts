@@ -583,6 +583,10 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
         // A desecrated mod that only some gloves can roll, and broad mods whose item types collapse.
         { mode: 'mechanic', query: 'Arcane Surge', kind: 'mod', maxResults: 30 },
         { mode: 'mechanic', query: 'maximum Life', kind: 'mod', maxResults: 30 },
+        // U-4 (PoB v0.26.0): the new Prospero's Coin mods and more Desecrated mods now fill the 30 "maximum Life" hits ahead
+        // of the Item table's life rolls, so none of them collapses an item type; IncreasedLife3's roll does ("Body Armour
+        // (all)", AC-K51).
+        { mode: 'mechanic', query: '+(30-39) to maximum Life', kind: 'mod', maxResults: 30 },
         // Essence hits, by name and by mod text, and the per-kind totals with `essence`.
         { mode: 'mechanic', query: 'Essence of Haste', kind: 'essence', maxResults: 30 },
         { mode: 'mechanic', query: 'increased Movement Speed', maxResults: 30 },
