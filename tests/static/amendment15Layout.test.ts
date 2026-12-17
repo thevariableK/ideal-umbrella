@@ -233,12 +233,52 @@ const PIN_V0250_EDITS: Record<string, [string, string][]> = {
 /**
  * The PoB v0.26.0 upgrade (2026-12-15): the lines its game facts changed in the moved references, each `[its text now,
  * its text before]`. They are put back first, on the text as it is (before WU-174's anchors are, so no cite is
- * restated here), and give the text the v0.25.0 upgrade's edits find. U-3 (T-02): gems PoB renamed for 1.0, by game id
- * (`pob-api/API/Util.lua`'s RENAMED_GEMS); D-9 (confirmed by the user): the gems it removed or renamed and reworked.
+ * restated here, but for the two anchors U-16 moved, without their rendered lines), and give the text the v0.25.0
+ * upgrade's edits find. U-3 (T-02): gems PoB renamed for 1.0, by game id (`pob-api/API/Util.lua`'s RENAMED_GEMS); D-9
+ * (confirmed by the user): the gems it removed or renamed and reworked. U-16 (T-19, T-20): the game facts and anchors
+ * it corrected after U-3, listed first.
  */
 const PIN_V0260_EDITS: Record<string, [string, string][]> = {
-  'lookups.md': [['Snipe is usable by Projected Mirage', 'Snipe is usable by Mirage Archer']],
+  'lookups.md': [
+    // U-16 (T-20): 1.0's boots Life tiers.
+    [
+      '`    T1 (item level 60): 140–159` and\n    `    T3 (item level 46): 100–119`, so at item level 82 its best tier allowed is T1 and its floor T3, lowest roll 100.',
+      '`    T1 (item level 60): 120–149` and\n    `    T3 (item level 46): 85–99`, so at item level 82 its best tier allowed is T1 and its floor T3, lowest roll 85.',
+    ],
+    ['Snipe is usable by Projected Mirage', 'Snipe is usable by Mirage Archer'],
+  ],
   'patterns.md': [
+    // U-16 (T-19, T-20), after U-3, so put back first: legacy gems, Muster's undead count (PG-3), Pyromancer's and
+    // Flurry's reducers, 1.0's Nebuloch, and two cites re-anchored, restated without their rendered lines.
+    ['Pinpoint Critical (legacy) traded crit bonus', 'Pinpoint Critical trades crit bonus'],
+    [
+      "Swift Affliction, Brutality (before 1.0) and Herald of Blood on Corrupted Blood, said to\n  take its host cry's level",
+      "Swift Affliction, Brutality and Herald of Blood on Corrupted Blood, said to take its host\n  cry's level",
+    ],
+    [
+      'Urgent Totems\n  III (legacy) at every tier [mob-arc-totems] §3; [mob-ballista] §3; the totem gems grant their own resistances\n  (pin).',
+      'Urgent Totems III\n  at every tier [mob-arc-totems] §3; [mob-ballista] §3; the totem gems grant their own resistances (pin).',
+    ],
+    ['`pob:Modules/ModParser.lua#"reduced movement speed penalty from using skills"`', '`pob:Modules/ModParser.lua#"["(%d+)%% reduced movement speed penalty from"`'],
+    [
+      "a reducer helps only skills usable while moving, and Pyromancer's and Flurry's only fire or cold\n  skills (",
+      "a reducer helps only skills usable while moving; PoB doesn't read Pyromancer's and Flurry's fire- and\n  cold-skill lines as reducers (",
+    ],
+    ['modelled for Muster, counting undead types since 1.0, each spectre one (PG-3);', "modelled for Muster, by PoB's own count, which runs one or two types high (PG-3, PG-53);"],
+    [
+      "  [comparison]. Varashta: a new skeleton type with each Spirit gain [varashta]. Gemlings: Demolitionist's grenade\n  types [mob-grenades]; Spell Totem's",
+      "  [comparison]. Supporting Fire: a zoo of the cheapest types for Muster [supporting-fire]. Varashta: a new\n  skeleton type with each Spirit gain [varashta]. Gemlings: Demolitionist's grenade types [mob-grenades]; Spell\n  Totem's",
+    ],
+    ['count undead reviving types by hand (PG-3).', 'count the reviving types by hand (PG-53).'],
+    [
+      '(Nebuloch: "Damaging Attacks which do not already consume\n  Endurance Charges consume an Endurance Charges if able to Critically Hit"), `mechanic "always Critical"`; then the\n  crit clusters (`tree "Critical Damage Bonus"`) and Supercritical (more damage with crits, 20% less crit chance, pin).',
+      '(Nebuloch: "Attacks consume an Endurance Charge to Critically\n  Hit"), `mechanic "always Critical"`; then the crit clusters (`tree "Critical Damage Bonus"`) and Supercritical\n  (more damage with crits, 20% less crit chance, pin).',
+    ],
+    ['`pob:Data/ModCache.lua#"able to Critically Hit"]"`', '`pob:Data/ModCache.lua#"c["Attacks consume an Endurance Charge to Critically Hit""`'],
+    [
+      'A Nebuloch dropped since 1.0 gains chaos\n  instead; any wielder takes 100 chaos damage per second per Endurance Charge (pin).',
+      "Nebuloch's wielder takes 100 chaos damage per\n  second per Endurance Charge (pin).",
+    ],
     ['Projected Mirage re-firing Cluster', 'Mirage Archer re-firing Cluster'],
     ['Malignant Growth and Branching', 'Accelerated Growth II and Branching'],
     ['modelled: Ballistics;', 'modelled: Projectile Acceleration III;'],
