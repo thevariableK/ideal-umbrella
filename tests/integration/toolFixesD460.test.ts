@@ -200,14 +200,14 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
       expect(evade).toContain(`[constant] character: can_evade_spells = ${constants.evade}`);
 
       // Its default cut lists the first 20 hits, constants ranked last, so its counts name the constant; with every
-      // hit listed, the constant's line is there.
+      // hit listed, the constant's line is there. At PoB v0.26.0 (U-16) "Deflected" has more hits than max_results' cap of
+      // 30 (1.0's new lines on Deflection), so the constant, ranked last, is listed by its kind.
       const deflected = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected' });
       expect(deflected).toMatch(/^\d+ hits: .*, 1 constant\.$/m);
       const total = Number(/^(\d+) hits: /m.exec(deflected)![1]);
-      expect(total).toBeLessThanOrEqual(30);
-      const all = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected', max_results: 30 });
+      expect(total).toBeGreaterThan(30);
+      const all = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected', kind: 'constant' });
       expect(all).toContain(`[constant] game: BasePercentDamageDeflected = ${constants.deflected}`);
-      expect(all).toContain(`Found ${total} hits`);
     },
     ENGINE_TIMEOUT,
   );

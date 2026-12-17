@@ -10,7 +10,8 @@
  * The real server runs in process (`startSessionFixture`: real router, handlers, session, bridge and
  * luajit). Independent checks are TestOps queries (the `skills` op) against PoB's own state and data
  * (`grantedEffect.statSets`, `srcInstance.statSet`, `mainSocketGroup`, …) and the engine's own export.
- * G is the golden socket group whose active skill is Gas Grenade (Impact, Poison Cloud, Explosion),
+ * G is the golden socket group whose active skill is Gas Grenade (Primary Grenade, Gas Cloud, Explosion; Impact and
+ * Poison Cloud before PoB v0.26.0),
  * found by `skills.active_gem_group`; it isn't the main group (11, Explosive Grenade).
  */
 import fs from 'fs';
@@ -115,10 +116,11 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     await f?.close();
   });
 
-  it('G is the Gas Grenade group, it is not the main group, and PoB lists its stat sets as Impact, Poison Cloud, Explosion', () => {
+  it('G is the Gas Grenade group, it is not the main group, and PoB lists its stat sets as Primary Grenade, Gas Cloud, Explosion', () => {
     expect(gas.group).toBeGreaterThan(0);
     expect(gas.group).not.toBe(GOLDEN_MAIN_GROUP);
-    expect(gas.labels).toEqual(['Impact', 'Poison Cloud', 'Explosion']);
+    // PoB v0.26.0 (U-16) relabels the first two stat sets (Impact and Poison Cloud at v0.25.0).
+    expect(gas.labels).toEqual(['Primary Grenade', 'Gas Cloud', 'Explosion']);
   });
 
   describe('AC-K15 (C-44 stat set)', () => {
@@ -221,7 +223,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
 
   describe('AC-K17 (C-45 values)', () => {
     it(
-      'AC-K17: lua_get_stats {breakdown:true, group_index:G} shows the Impact, Poison Cloud and Explosion blocks in order; block i equals the non-zero offense lines after set_main_skill {group_index:G, skill_part:i} on a fresh load',
+      'AC-K17: lua_get_stats {breakdown:true, group_index:G} shows the Primary Grenade, Gas Cloud and Explosion blocks in order; block i equals the non-zero offense lines after set_main_skill {group_index:G, skill_part:i} on a fresh load',
       async () => {
         await freshGolden();
         const view = await ok('lua_get_stats', { breakdown: true, group_index: gas.group });

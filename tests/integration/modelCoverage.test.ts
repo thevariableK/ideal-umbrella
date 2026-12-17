@@ -837,7 +837,8 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     'AC-K50 (mapped but unread): Aftershock I flags its AftershockChance line; Projected Mirage\'s "cannot consume Charges" line is read through skill-data condition tags',
     async () => {
       const aftershock = await okTool({ gems: ['Aftershock I'] });
-      const line = 'Supported skills have 25% chance to cause an additional Aftershock';
+      // PoB v0.26.0 words the line as 1.0 does ("Surpassing chance"); the stat and its mod are unchanged.
+      const line = 'Supported skills have 25% Surpassing chance to cause an Aftershock';
       const flags = ofFlag(parseFlags(aftershock), 'mapped but unread');
       expect(flags.map((x) => ({ source: x.source, line: x.line }))).toEqual([{ source: 'Gem Aftershock I / Aftershock I', line }]);
       expect(flags[0].note).toContain('AftershockChance');
@@ -870,14 +871,19 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         { gem: 'Raise Zombie', stat: 'base_number_of_zombies_allowed', mod: 'ActiveZombieLimit' },
         // `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:920-923] builds "Multiplier:"..name:gsub("%s+", "").."MaxStages".
         { gem: 'Flameblast', stat: 'flameblast_maximum_stages', mod: 'Multiplier:FlameblastMaxStages' },
-        // `pob:Data/Skills/act_int.lua#strikesPerCharge`[:9191]: skillModList:Sum("BASE", cfg, "AdditionalFlickersPerPowerCharge").
-        { gem: 'Flicker Strike', stat: 'flicker_strike_additional_flickers_from_power_charges', mod: 'AdditionalFlickersPerPowerCharge' },
+        // `pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]: skillModList:Sum("BASE", cfg, "AdditionalFlickersPerPowerCharge").
+        // Since PoB v0.26.0 one line describes both Flicker Strike's stats, "Teleports and Strikes 2 additional times per Power
+        // Charge, with 185% more Attack Speed", and PoB's describer maps the line to its second stat,
+        // flicker_strike_repeat_attack_speed_+%_final (`pob:Modules/StatDescriber.lua#"lineMap[line] = stat"`), so the line is found by its text.
+        // AC-K13's rule rates it possibly unmodelled, as PoB's tooltip does (PG-130).
+        { gem: 'Flicker Strike', stat: 'flicker_strike_additional_flickers_from_power_charges', mod: 'AdditionalFlickersPerPowerCharge', lineHas: 'additional times per Power Charge' },
       ];
       const dataNames = await skillDataNames();
       for (const c of cases) {
         const text = await okTool({ gems: [c.gem] });
         const result = await scannedAction({ gems: [c.gem] });
-        const line = arr(result.entries).find((e) => e.stat === c.stat);
+        const lineHas = 'lineHas' in c ? c.lineHas : undefined;
+        const line = arr(result.entries).find((e) => (lineHas === undefined ? e.stat === c.stat : e.line.includes(lineHas)));
         expect({ gem: c.gem, found: line !== undefined }).toEqual({ gem: c.gem, found: true });
         const flagged = arr(result.flags).filter((x) => x.flag === 'mapped but unread' && x.line === line!.line);
         expect({ gem: c.gem, flagged }).toEqual({ gem: c.gem, flagged: [] });
@@ -958,8 +964,12 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       // No status moved: the gem entries are still AC-K13's two statuses.
       expect(arr(result.entries).every((e) => e.status === 'fully parsed' || e.status === UNMODELLED)).toBe(true);
       // The count at the pin (default levels, or the golden build's for its gems).
-      expect(expected).toHaveLength(24);
-      expect(expected).toContain(JSON.stringify(['Gem Aftershock I / Aftershock I', 'Supported skills have 25% chance to cause an additional Aftershock']));
+      // 24 -> 39 at PoB v0.26.0 (U-16): seven lines on gems new in 1.0 (Blade Plunge, Blade Vortex, Cyclone, Maligaro's
+      // Extraction, Perfect Squall, Skittering Stone, Stormhunt), most AttackSpeedScalesCost; the rest on older gems, among
+      // them lines new in 1.0's text (Herald of Plague's spread, Plague Bearer's store). The sweep above checks each line
+      // against PoB's data by the rule.
+      expect(expected).toHaveLength(39);
+      expect(expected).toContain(JSON.stringify(['Gem Aftershock I / Aftershock I', 'Supported skills have 25% Surpassing chance to cause an Aftershock']));
     },
     ENGINE_TIMEOUT,
   );
@@ -1027,8 +1037,11 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       // support Empowered Sparks II (11 stats); 318 -> 311 stats, as its rewritten CalcTriggers maps the meta gems' Energy
       // stat (generic_ongoing_trigger_maximum_energy_is_total_of_socketed_skills, 11 gems) and seven supports' trigger
       // stats (Bone Shrapnel, Eonyr's Thunder, Fan The Flames I and II, Frozen Spite, Mana Flare, Volcanic Eruption).
-      expect(flagged).toHaveLength(116);
-      expect(expected).toHaveLength(311);
+      // PoB v0.26.0 (U-16): 116 -> 160 gems and 311 -> 494 stats. 111 gems keep a v0.25.0 name (293 stats); 49 gems under
+      // names new at v0.26.0 (201 stats) are 1.0's new supports and metas (Impaling Blade I-III, Dismember I and II, Mana
+      // Burst, Overchannel, Demon Magus, Weaver's Trap and the rest) and renamed ones (Charged Sparks, Polar Sparks).
+      expect(flagged).toHaveLength(160);
+      expect(expected).toHaveLength(494);
     },
     ENGINE_TIMEOUT,
   );
@@ -1054,7 +1067,9 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(modelled.size).toBe(9);
       const catalogue = await gemCatalogue();
       const metas = catalogue.filter((g) => g.meta);
-      expect(metas).toHaveLength(29);
+      // 29 -> 36 at PoB v0.26.0 (U-16): seven meta gems new in 1.0 (Dead Ringer, Demon Magus, Enduring Legacy, Ezomyte
+      // Standard, Keeper of the Flame, Summon Squire, Weaver's Trap). None of them generates Energy: the 16 below are unchanged.
+      expect(metas).toHaveLength(36);
       const caltrops = catalogue.find((g) => g.name === 'Trail of Caltrops');
       expect(caltrops).toMatchObject({ meta: false });
       const result = await scannedAction({ gems: [...metas.map((g) => g.name), 'Trail of Caltrops'] });
@@ -1128,7 +1143,12 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(actual.filter((k) => k.startsWith('Charged Sparks|'))).toEqual(['Charged Sparks|Spark|TriggeredEmpoweredSparkPlayer|-']);
       // A granted skill with a global effect is computed only when its enableGlobal switch is on
       // (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]): Morrigan's Insight's Nature's Exchange, the one such skill at the pin.
-      expect(actual.filter((k) => k.endsWith('|global'))).toEqual(["Morrigan's Insight|Nature's Exchange|TriggeredMorrigansInsightPlayer|global"]);
+      // PoB v0.26.0 (U-16) adds Decaying Hex's Profane Decay: its stat set gains a GlobalEffect Debuff mod,
+      // `pob:Data/Skills/sup_int.lua#"effectName = "Decaying Hex""`.
+      expect(actual.filter((k) => k.endsWith('|global'))).toEqual([
+        'Decaying Hex|Profane Decay|TriggeredDecayingHexPlayer|global',
+        "Morrigan's Insight|Nature's Exchange|TriggeredMorrigansInsightPlayer|global",
+      ]);
       expect(actual.filter((k) => k.startsWith('Concussive Runes|'))).toEqual([]);
       expect(actual.filter((k) => k.startsWith('Pounce|') || k.startsWith('Projected Mirage|'))).toEqual([]);
     },
@@ -1151,7 +1171,10 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
 
       const withAdditional = (await gemCatalogue()).filter((g) => g.additional);
       // 157 at PoB v0.25.0 (U-14): the new support Empowered Sparks II.
-      expect(withAdditional.length).toBe(157);
+      // 249 at PoB v0.26.0 (U-16): Gems.lua's gems with an additional granted effect go 154 -> 247, 93 gem ids new in 1.0
+      // (the traps, the standards, new supports such as Impaling Blade I-III), Summon Infernal Hound and Toxic Domain gaining
+      // one, Galvanic Shards and Shockburst Rounds gone (Galvanic Rounds and Shockburst Shards replace them).
+      expect(withAdditional.length).toBe(249);
       const result = await scannedAction({ gems: withAdditional.map((g) => g.name) });
       const expected = arr(
         await query<string[]>('data', 'undefined_granted_skills', { names: withAdditional.map((g) => g.name) }),

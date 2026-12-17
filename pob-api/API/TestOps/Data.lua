@@ -840,7 +840,8 @@ end
 -- stat_set_lines_hold {checks} -> [boolean]: per check {id, gem, effect?, index, label, line}, whether the gem of that id
 -- is named `gem`, its granted effect (or its additional one named `effect`, by the tooltip's naming) has stat set
 -- `index` labelled `label` (else the effect's name, else "Stat set <index>"), and that stat set's described lines at
--- the gem's default level, quality 0, hold `line` (on one line).
+-- the gem's default level, quality 0, hold `line` (on one line). Since PoB v0.26.0 a support's attack and spell versions
+-- of a skill share a name (`pob:Modules/Data.lua#"support_context_(%a+)"`), so each effect of that name is tried.
 Q.stat_set_lines_hold = function(args)
   local function defaultLevel(gem)
     local ge, natural = gem.grantedEffect, tonumber(gem.naturalMaxLevel) or 1
@@ -854,21 +855,23 @@ Q.stat_set_lines_hold = function(args)
   local out = {}
   for i, c in ipairs(args.checks) do
     local gem = data.gems[c.id]
-    local effect
-    if c.effect == nil then effect = gem.grantedEffect else
+    local effects = {}
+    if c.effect == nil then effects = { gem.grantedEffect } else
       for j, e in ipairs(gem.additionalGrantedEffects or {}) do
         local name = GemRules.effectName(e, j + 1)
-        if name == c.effect then effect = e end
+        if name == c.effect then table.insert(effects, e) end
       end
     end
     local ok = false
-    local ss = effect and effect.statSets and effect.statSets[c.index]
-    if ss and gem.name == c.gem then
-      local label = (type(ss.label) == 'string' and ss.label ~= '') and ss.label or ((effect.name ~= '' and effect.name) or ('Stat set ' .. c.index))
-      if label == c.label then
-        local stats = calcLib.buildSkillInstanceStats({ level = defaultLevel(gem), quality = 0 }, effect, ss)
-        for _, line in ipairs(data.describeStats(stats, ss.statDescriptionScope) or {}) do
-          if C.one_line(line) == c.line then ok = true end
+    for _, effect in ipairs(effects) do
+      local ss = effect and effect.statSets and effect.statSets[c.index]
+      if ss and gem.name == c.gem then
+        local label = (type(ss.label) == 'string' and ss.label ~= '') and ss.label or ((effect.name ~= '' and effect.name) or ('Stat set ' .. c.index))
+        if label == c.label then
+          local stats = calcLib.buildSkillInstanceStats({ level = defaultLevel(gem), quality = 0 }, effect, ss)
+          for _, line in ipairs(data.describeStats(stats, ss.statDescriptionScope) or {}) do
+            if C.one_line(line) == c.line then ok = true end
+          end
         end
       end
     end

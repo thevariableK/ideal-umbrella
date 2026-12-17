@@ -300,7 +300,11 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     const GEMS: Array<{ name: string; holds: Array<keyof Level> }> = [
       { name: 'Leap Slam', holds: ['cost'] },
       { name: 'Herald of Ash', holds: ['spirit'] },
-      { name: 'Flameblast', holds: ['cost', 'cooldown', 'storedUses'] },
+      // PoB v0.26.0 (U-16) drops Flameblast's cooldown and stored use, as 1.0 did ("The following skills have had their
+      // Cooldown removed: Flameblast, Eye of Winter, Snap, and Lightning Conduit.", Content Update 1.0.0,
+      // https://pathofexile2.com/community/post/683), so Frost Wall stands in for a row with all three.
+      { name: 'Flameblast', holds: ['cost'] },
+      { name: 'Frost Wall', holds: ['cost', 'cooldown', 'storedUses'] },
       { name: 'Precision I', holds: ['spirit'] },
       { name: 'Heightened Curse', holds: ['manaMultiplier', 'reservationMultiplier'] },
     ];

@@ -28,7 +28,7 @@
  * - The coordinator's note (WU-101's verifier): each way a stage uses set 2 alone gives `outputsSet2` and
  *   `skillOutputsSet2`: a group on set 2 (`g2`), a Swap-slot item (`both`), set-2 passives (`p2`); `none` has neither.
  * - AC-W81: `list_gems` with `skill_type: "Travel"` returns the pin's Travel gems, ignoring case: D-427's 14 (the work-log,
- *   2026-10-19: "Black Powder Blitz to Vaulting Impact"), each a gem one of whose granted effects (its first, or an
+ *   2026-10-19: "Black Powder Blitz to Vaulting Impact"; 22 since PoB v0.26.0), each a gem one of whose granted effects (its first, or an
  *   `additionalGrantedEffectId<n>`: Blink's and Black Powder Blitz's Travel skill is their second) lists
  *   `SkillType.Travel` in the data files; an unknown type fails and lists PoB's types (the fix round's B2).
  * - AC-W81: a stage with a travel skill records `travel` with its uses per second (PoB's own `Speed` for it); a stage with
@@ -250,11 +250,13 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   );
 
   it(
-    "AC-W81: list_gems with skill_type Travel returns the pin's 14 Travel gems, each by any of its granted effects (Blink, Black Powder Blitz), ignoring case; an unknown type fails and lists PoB's types",
+    "AC-W81: list_gems with skill_type Travel returns the pin's 22 Travel gems, each by any of its granted effects (Blink, Black Powder Blitz), ignoring case; an unknown type fails and lists PoB's types",
     async () => {
       const expected = travelGems();
-      // D-427: the 14 Travel skills, Blink and Black Powder Blitz by their second effect.
-      expect(expected.length).toBe(14);
+      // D-427: the 14 Travel skills, Blink and Black Powder Blitz by their second effect. 22 at PoB v0.26.0 (U-16): eight
+      // gems new in 1.0 (Dreamer's Path, Liberator's Chariot, Perfect Draw, Rending Dash, Sand Blink, Shadowstep, Shroud,
+      // Skewer); none of the 14 is gone.
+      expect(expected.length).toBe(22);
       expect(expected).toEqual(expect.arrayContaining(['Black Powder Blitz', 'Blink', 'Leap Slam', 'Vaulting Impact']));
       const out = await f.call('list_gems', { skill_type: 'Travel', max_results: 200 });
       expect(out.isError).toBe(false);
