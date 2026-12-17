@@ -12,5 +12,5 @@
     "text": "Error: Failed to set main skill: Wolf Companion (Summon Wolf) has no skill named \"Fireball\": its skills are 1 Basic Attack, 2 Leap Slam"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

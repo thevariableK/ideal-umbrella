@@ -15,5 +15,5 @@
     "text": "Copied item set 1 to item set 2 \"Swap {2}\"; it is not active (select it with action select, id 2).\n\nItem sets (2; active: 1):\n1. \"Default\" [active] | second weapon set: no\n2. \"Swap {2}\" | second weapon set: yes"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

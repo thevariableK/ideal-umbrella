@@ -9,5 +9,5 @@
     "text": "=== Skill Setup ===\n\nMain Socket Group: 1\n\n(Showing main skill group only. Use main_only=false to see all 2 groups.)\n\n**Group 1 (MAIN)**\n  Weapon set: both\n  Enabled: Yes\n  Contributes to Full DPS: No\n  Main Active Skill Index: 1\n  Active Skills: Essence Drain\n  Gems (2):\n    1. Essence Drain (18/20)\n    2. Magnified Area II (1/0)\n\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

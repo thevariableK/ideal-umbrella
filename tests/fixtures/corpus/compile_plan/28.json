@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/weapon-set-slots/plan.json: 4 stages (measure-only) in <s>.\nStage on \"A group on set 1 beside a spear (L80) {on}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage off \"The same group on both sets (L80) {off}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fb \"A group on set 1 beside a spear and a shield (L80) {fb}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fbn \"The same group on both sets beside a spear and a shield (L80) {fbn}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"The same group on both sets beside a spear and a shield (L80) {fbn}\" active; the engine now holds this build.\nWrote corpus/weapon-set-slots/compiled-build.xml in the guides root.\nWrote corpus/weapon-set-slots/compile-record.json in the guides root.",
+    "text": "Compiled corpus/weapon-set-slots/plan.json: 4 stages (measure-only) in <s>.\nStage on \"A group on set 1 beside a spear (L80) {on}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage off \"The same group on both sets (L80) {off}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 909; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fb \"A group on set 1 beside a spear and a shield (L80) {fb}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nStage fbn \"The same group on both sets beside a spear and a shield (L80) {fbn}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 2, V2 1\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"The same group on both sets beside a spear and a shield (L80) {fbn}\" active; the engine now holds this build.\nWrote corpus/weapon-set-slots/compiled-build.xml in the guides root.\nWrote corpus/weapon-set-slots/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 6,
@@ -24,13 +24,13 @@
         "fbn"
       ],
       "engine": {
-        "pobTag": "v0.25.0",
-        "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+        "pobTag": "v0.26.0",
+        "pobCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
         "treeVersion": "1_0"
       },
       "versionNotes": [
-        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"",
-        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"",
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"",
         "versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\""
       ],
       "loadoutWarnings": [],
@@ -39,9 +39,9 @@
         "location": "run",
         "path": "corpus/weapon-set-slots/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 22609
+        "bytes": 23005
       },
-      "importCode": "eNrtXFlzIjkSfrZ_RQX7shvhtjmMjR24JzA-I-xuD7i7Z54mRFUCWqukakmFTU_Mf9_QURdQoKJ3ZmdmebEpVX6ZkjKlPCTo_vAWEm8GXGBGL2qNw3rNA-qzANPJRe3T8827Tu2H9_vdJySnH8eXMSbqTfP9_l5XP3hI-ECDPkFCfEAhXNSesUS05vlTxJEvgT_ADEgvluyRBXBRkzyGmudn9F8Q55jxmkcU4UWtU695IcJ0yPwXkLecxdFFrVHzJOITkJ-TntZ_adS8GYZXw_Z5cH1de7-_t9d9ImgOfCiR9IRE8qLWmwFHE7hCIZpAzZshEoMaabvRPD3tnLZrR2txlzEXsjJ4GAEEKX398OS4jPKJw_V4DL7EM-hzLPtTRP1MVKmEFbTHh4215I8xkTgiGHgKaZbR3y1x77TKaJ-ZROTqaZgb79lJp3HaOV6PYDJDlFF-wXJ6SQCCSvwV6n5CsYTKsCeGBaNbjaYAKlVETAimEyfaAQjgMyTxQodKebNwhGnFuXpEFPWZyHTRWkv6BNwHKguI-gbAEHxGgwKk2Tg8PXGQsxpdKvABj8GdstJYLKBqb7Ybx_XQla4y4-069AXxCpSVJtYCqvRmgCaOah6ymDhSyty2uGZJfs0Tlu63V_CWuYvmGm55wpNSdvdUOrC7ghlTm8XmwT5zPIolOBCqve367iknvdU67LQbZ_WT49NGqU94ms4F9hF5RG84jMM7LJ_RC2Q9a9TP2uXLZjKVFNNJGfi0WYq9wRy2gPUZCbaBTRET5UPsdMp3OEzvEA16vh9z5M8zgzou3RWvEH-hIISr34DAHTGMMMc5E6tvoPxEuZWxDcZuDy5QtYU6zegwAv9cUd9Tf_PyVIQrx1AuQEEG4DMVFo4IOGO2HvYAJkCtxLmbs3kA8Ke3CNMBclncKaQXsphKvdYroK5ijgrbTWOdQ8_ii7PWWiUq4rwS10YXK5S4hn8RUUEfCrhaH4324ek6VEWVpJBKKklR7iq5psAn8-EUAwkcwoYcdTIFfRS5bCzgn-fRTpotiqu0DPLQinO_BK2kgyW0uy5UBOQWJ1WcDBUnVZ2_GRL5Tp-u16yhdlPqDAWwkFSWWzQQgEqIJ87-rdJoUg02jICQ6ogtpV3BmCgYUyaJ6cQZ4Sqgx0MWZ_FpeY6l1WeonbSXBHSmFDKAIPYLxl0alKbVjUvC_JeFcTRPNsL0dFfD9qRE_ssVCybVlFoJUezgMI4iDkItBlcGKlQdgMC55ORd24H64wy4096rglp3ARm1s4A0UHeXsgBxH4uKtBfEuBA7C0jV-chmEAKVuoT3yPJVvLPmmiqeAOrDAAU4Fo8gOWRRd2k95SYm1epmGrC60GR5DV8wIZ5Qf58Qlxe1midYzH3Qn6xTiHDg9YRAMZHusp_YK_D-VJVhHRKKPPUjylLc0tDshgP9NnfmXyB3EnBNg5irleksYxGxSsxlPB4LbxSPxw9Y6On2WThCMn2KuQD7YBDPOAQCQlwhibzAZuyfEceIyoYudS80NnWjAMT9acI2e7pBhIyQ_2L5d490XV596iPiCy3ynkax9Kiut4dY-L-o_qrCuTIJrkv91zc31_3n-8_Xtpd5iLamX2gcjlTl2PzPopmh8WeezwhBkYDgojZGREDNw0Hmj0Q8EoYwbXOCS2kqFWKBRdbuwkZXkIscTJMLuK8z4zxWtbgJNt6yN2M4ME6h2AXmv3w_m8WX388wDVL-C7yUS63AxpZQlsdnXnw_I0wnd9W0t4oTkwLRQC-1KxVffye_1PncASLqDIKR72O4WJNyYgY-mi9agmpyArOFNaIdkemfyjzUrufE6JpADxPlgBeW_AdGEwWmBE4MC4luYdbzb5xYJblRgYttdGFwQ5B4WRiXbXOB5w7lCpthUkR05JGcZi6pK3vnwskcsBXZ2DYneBghsgg3bS7wNLcvckibGb3D0o2TLjEWmKgWF6ipaxUXHkVuUCz8KxiroHHBID7KKfD01ffxGsqYpnUIV1ZmN1rVq-SNCydzkFpkYttc4Emsn4ebNjfx2qCHoBxZkclnDK9mcwKJMKnA7XkegQoPxYqlI-cRiAh8PMa-oXFiGy3FJSZ37SMhddHKjQteClFsmwv8C-I-x4uWcx1GKoSHwH00poxVUFhMsa-bS_HmQoiOs5K4vBBq2cZt8WkMvzUHk2lsDdeJkAu6PDigEM43RRkOfFQNMI4QDZKo4ONGv5xxXeW51HhDsS1abbKbfN96Dmqv_T4OnyQmWM7dmWzYtW1gsnnzdue4OazPeA2W3PogcebdoyQd7PYZHeOJh8yVI_0wBKkSOi0hbdEs1c0rLAlc1HreRF3G8hj1BEiv4Y1A4AA85IkIEPf--dCp_8v7ldEDNh4fjEcH4xH9TbPc6_ZjIVn4yAI8xsB13uMBVcdoaf-tlCsY67KExu1p8NEKtGGbT1JBrRJd-EnCmyRRPbMl7FX0jAQVyFUNrgL5vbhk6vA1ybE_MAqlxGlhrIKAYk02gxzXmwnmiSAfpowEwC2yP1WOUTkZsZTMr6If-oz70yqAKfNfKtCrax9YmWufcR5Hqize5_OhRHovTRnUyzkEEDJ6w3i4JHUNSM9gUp5IZ65Tb22ArLSx5NS-HLXC0hqN402o3CW_BNV2wCxKatUdQMqSvgDSNwYqT6Q9FmCEDBDNiz7diMRCFkfY3ARJ87B0jdQ3zcqqpbt5_vXl1QzQ2dSx0kW8WVTZWt6MtEFkNuFrehkyKiRwE5Q4TXiYXhrtx5wDlcV8OjMQJx5XeDwGxaUXhkzpJHDaIlYwuOVAUQDb8FBJEQV1jg1UknlFtA6X55_E9gywcuw6sPZf-uqEeQhk7LbWBJ5g8nGs9be0Q9oQ4Sj14Mbv6yf18T6MGJcevKl_6nRgnobvsYBboMCRhOBeQvgMb9J6Zh09qDZhQwb1WQcMzZonpuxVJQiJWnwQiUN_BRQxmo8sFNAGFXp8A8SxnJ97Hz4OHnsP-3eIB6-MBd5QxRP7P8aI6NfN-r5ehwP4eu7V9-_DiGAfS3HuNfZvOaJSeDoFOzdA73nK2aueCCWwKLm5UvIgFhICrx9jjoTYN07h3Gsfu3SiXiKq9T8b5PEfN8j2SlHDiGAqlY17z8pSPbNbpDKbzW0GPkBYQMJqqTurAlYTmNqQ9LcVJrnXHcQUhoRJj8cUzDcSdJjmCcKkeb5kwdwzXfcUufePdJlvhW5WQjMptpB6S9gMtgHeAQlBLgI1CEsI7wN1XqY_Po0-DR7UWZTZmXphTEBWAfDQa1Skb1agvwRSpTt6pivQ6-S30gAMolkZ0aqA0JlspV4ZRJVeGduqADA2VQHwAJNKY1D0VUYwwLSaAA2oLKGK4r7orclreGof2w74iqLquOa2ApvbClwJaawd20pIs2QZp9ttEg5Z77DkKZpLngLRQJUztIfxfk1KGDu3sXMbO7excxs7t_H7uo1WdR9w7OYDFlBtB_-Udxvms66df2AS9J0q1Zo8dHUu7Q2n7LUXzFQt65kxItLkGkUR0OyoLAAhMUX2uI-Ymx5dneQkKbY9vDQ5dmBK4rcQPpivSFPGw_SbVfn3Nqm6qFFMTG7-ABPkz28hzHqjU_Y4UjWAWwjVmaa4qPUeHtRFQd0kLudXT8MkjS803ijPWPyeqTmVsP3d-shgPEqOCswFxoXDAc1Gl0pMqEB9EgdwT-2lx4SMoJGan4ULjurb5L1sWjWHhTZ9NmKv2alLeHbooO7eJdMGspU8mMOJ7i2Enm9q1olm1LzbJtV7-5z024zqlrARIqmUfGMmbnECjOU-gkQBksgY5JHSy5EewC2EetTpoO236Rt1Y97qtvfSxHxNzKVeMzdG7wNLY0nMjUh151FfRFx8bRfXn2YiUqO-5LHUQ8vmIT8N6WvvvmQSLKuUcMVEpO8sbbLTGH2sseVl47Ujtdb7exisjtRye2l6J9get3nm1kG5YdcL2rRMq-kz37hZnalZm6m3_dS1r0ypnbxWTV1sKNGoRKn6KyWaaoU6V4jZKfQPUqiuZa7VqqVYvVZTFk5qNaz-OrptZrpVc3nePi-prv4ZdW16Zu45r9yK8zXdMv1mPFYoOC9hSan2Y5L8F6KULPt_noInUAhZsDJicqpUItIIRd9ooH_aGCX9vAtRdiHKLkTZhSg7he5ClF2I8lcLUeyDrik9c4CkGqT7cWxLLRH4-V_ds6cnpgVRf36vJp4i3TH743oN-4t7qukk-ZwjO1H2oO4Fze0Ff10VY4GqDDWa9dOD1lnr5OCk0zo7aLRaZ6cHrWa7dXzQarXbJwetTqvZOmidtTuNg-OTVrN9cHzaOG0ftNvHpy1lNup-H-LzXrHP2t1WrRP9VvMkB8j9CqC9gND9NHgwxjWVMhLnR0evr6-HEZJTNoY3TODQZ-FRhITAM3inFfdOcTrq9Xq9y8nPl_0fh62rZg_Jb4PPk7fhZ9H-Gsinn34WP_Z6RmWJhK75ZULxvnuUfNLN6jY1x4EpD-7tddOvKCYvvADePphJ1XOmlq78kM2yviiaPKtpTq2lwLp7pEzgb2sLbtH4zhD-9oawaVMoHNZay1Bl5J1h_B_vEE42snMjeSPpHqlQIwk51Lfj7K8LDCXXPzVQfsXzG2PJmVTLPP2kAyP16Wf7wwrdo6XfDv4PvptxYw==",
+      "importCode": "eNrtXG1zIjcS_mz_iimu6uquymvzYmzsw7nC-LXK9hLw7iafUmKmAZ010qykwSap_PcrSfMKDEjsXS7J-YvNaPrpltSt7lZL0P3nW0i8OXCBGb2oNQ7rNQ-ozwJMpxe1T883Hzq1f3633x0gOfs4uYwxUW-a3-3vdfWDh4QPNOgTJMQTCuGi9owlojXPnyGOfAn8AeZAerFkjyyAi5rkMdQ8P6f_gjjHjNc8oggvap16zQsRpiPmv4C85SyOLmqNmicRn4L8nPa0_lOj5s0xvBq2z8Pr69p3-3t73QFBC-AjiaQnJJIXtd4cOJrCFQrRFGreHJEY1Ejbjebpaee0XTvaiLuMuZDO4FEEEGT09cOT4yrKAYfryQR8iefQ51j2Z4j6uahKCWtojw8bG8kfYyJxRDDwDNKsor9b4d5pVdE-M4nI1WBUGO_ZSadx2jnejGAyR1RRfsFydkkAAif-CnU_pViCM2zAsGB0p9GUQJWKiAnBdGpFOwQBfI4kXupQJW8WjjF1nKtHRFGfiVwXrY2kA-A-UFlC1LcARuAzGpQgzcbh6YmFnPXoSoEPeAL2lE5jSQCuvdltHNcjWzqnMWhyt37s1v8viDtQOo0hAbj0ZoimllYxYjGxpJQFL7phBX8tEla65yt4y6NLcwO3IuFJJbt7Ki3YXcGcKd-yfbDPHI9jCRaEyhVe3w0K0lutw067cVY_OT5tVIaQwWwhsI_II3rDYRzeYfmMXiDvWaN-1q5eZdOZpJhOq8CnzUrsDeawA6zPSLALbIaYqB5ip1PtEDG9QzTo-X7Mkb_IDeq40ok-qWmZxogHtoEGAhfMKMIcF8ysvoXyE-WJlF0wiYuwgSqvazWrowj8c0V9T_3tS1QRrh1DtQAFGYLPVCY5JmCN2XnYQ5gCTSQu7OLTA4A_u0WYDpHNAs8gvZDFVOr17oC6ijkquZzGphwgT0nOWhuVqIiLStyYkKxR4gb-ZYSDPhRwvT4a7cPTTShHlWQQJ5VkKHuVXFPg08VohoFY-IcidToFfRTZOBbwz4toK82WxTktgyLUce5XoE46WEHb6-KLlY9WVI6ToXIl1_mbI1Hs9OlmzRpqO6XOUQBL-9BqiwYC4IQYcPYvtfMmbrBRBIS4I3aUdgUTomBMmSSmU2uErYAeD1mc56jV2zKtPkNtpb00qTPVkyEEsV8y7srENCuIXBLmvyyNo3myFaan2w3bkxL5L1csmLop1QlR7uAojiIOQi0GWwYqXR2CwIUNyoe2BfXHOXAr36sSW3sBObW1gCxZt5eyBLEfi8q2l8TYEFsLyNT5yOYQApW66vfIioW_s-aGwp8A6sMQBTgWjyA5iLyUV6nTmLiV2jRgfW0q4TV6wYR4Qv0dIC4vajVPsJj7oD8lQSHCgdcTAsVE2ssesFfg_Zmq3AoLd1GgfkT5NrcyNbvhQH9eWPMvkVsJuKZBzNXKtJaxjFgn5jKeTIQ3jieTByz0dPssHCOZPcVcQPJgEM84BAJCXCGJvCDZtX9GHCMqG7o6vtTY1I0CEPdnKdv86QYRMkb-S8K_e6RL-epTHxFfaJH3NIqlR3WJPsTC_0n1V9XalUlwfTpwfXNz3X--_3yd9LII0db0E43DsSo2m_95NjMy8czzGSEoEhBc1CaICKh5OMjjkYjHwhBmbVZwKU21QiyxyNtt2Oiic5mDabIB9_XOuIhVLXaCTbTszRkOTFAod4H5L9_OZvnltzPMkpT_AC8VUh3YJGWU1fGZF9_OCNPpnZv21nFiUiAa6KV2pfLrb-SXBZ87QEQdWzDybQyX61JWzMBHi2VLUE3W4CtQjmUNi-SFFSO2tNh0RDMDVVsY5T6tGF0T6GGiIvmS73hiNLWEjMCKYWnHXFJf8Y0Vq3STVeKSNNowuCFIvCyNK2mzgRcOBEteNa1IWvJIT1JX1JW_s-FkDvfKbJI2K3gYIbIMN2028KxIUOaQNTN6h6UdJ12rLDFRLTZQUyArr2CK7KBY-FcwUdnnkkF8lDPg2atv4zWSMc0KGrasjFtb16v0jQ0nc4hbZpK02cDTTUMRbtrsxGuDHoGKiGUmnzG8GucEEmHiwO15EYHKM8WapSMXEYgIfDzBvqGxYhutJDhmE9xHQurqlx0XvJLrJG028C-I-xwvW851GKm9AAT2ozH1sJLCYop93VyJN5dRdMKWJvilnC1p3BWfbQZ25mC2LDvD9Y7KBl2dZVAIF9vSFQs-qpgYR4gGaXrxcWtczrmui1xqvKHYFa2c7LbYt5mD8rXfxuGTxATLhT2TLV47SUy2O297jtv3Bzmv4UpYH6bBvHuU7iu7fUYneOohc91JP4xAqp2hlpC1aJbq1heWBC5qPW-qLoJ5jHoCpNfwxiBwAB7yRASIe3976NT_7v3C6AGbTA4m44PJmP6qWe51-7GQLHxkAZ5g4HoD5QFV53FZ_xMpVzDR9Q2N29PgozVow7a42wW1SnQFKU1v0h3vWVILX0fPSOBArop5DuT34pIJkW_WnxiFSuKswuYgoFzczSHH9WaKGRDkw4yRAHiC7M9UYFRBRqxUBdbRj3zG_ZkLYMb8Fwd6dYcEK3PtM87jSNXX-3wxkkj70oxBvZpDACGjN4yHK1I3gPQMpnWObOY69dYWyFobS68AVKPWWFqjcbwNVbhgmKLaFphlSa26BUhZ0hdALxSEcJ7I5HyBETJEtCj6dCsSC1keYXMbJNuHZWukvm1W1i3d7fOvL87mgM62jlUu4u2iqtbydmSSROYTvqGXIaNCAjdJidWEh9mF1X7MOVBZ3k_nBmLF4wpPJqC49MKQKZ0EVi5iDYNbDhQFsAsPtSmioA7EgUqycETrdHnxSezOAKvArhNr_6WvjqpHQCZ2a03gKSYfJ1p_Kx4ySRGOsghu4r5-Uh_vw4hx6cGb-qeOGRZZ-h4LuAUKHEkI7iWEz_Amk8isswfVJpKUQX3WCUOz5okZe1UbhFQtPog0oL8CihgtZhYKmCQVenxDxLFcnHtPH4ePvYf9O8SDV8YCb6Tyif3vY0T062Z9X6_DIXw99-r792FEsI-lOPca-7ccUSk8vQU7N0DvecbZq54IJbAsublW8jAWEgKvH2OOhNg3QeHcax_bdKJeIar1Pxvk8W83yPZaUaOIYCqVjXvPylI94y0ymc3mLgMfIiwgZbXSnXUJq0lMk5T01zUmudcdxhRGhEmPxxTMtyF0muYJwqR5vmTBwjNd9xS595dsme-EbjqhmRQ7SL0lbA67AO-AhCCXgRqEJYT3gTp40x8H40_DB3WoZTxTL4wJSBcAD72GI33Tgf4SiEt39Ew70OvNr9MADKLpjGg5IPRO1qlXBuHSK2NbDgBjUw6AB5g6jUHRu4xgwJmIgLO_ooiJfwivzzB1EriWgUsPhpi6DVEDnCW4mM4X7Ry9hqc86W7AVxS545q7CmzuKnAtpLFxbGshzQpHkjn8NCFL4tNKrGquxCpEA1VQ0THO-yUtorwHrvfA9R643gPXe-D6sweulnsUOraLQkuotkWELAYu81mfHzwxCfqCmmpNH7q6nuCNZuy1F8xVPe-ZMSKyAgOKIqD5cWEAQmKKkiNPYq7NdPVGLy0zJAe4ps4QmGOBWwgfzFfUKeNh9lW14vtkY3lRo5iY-sQDTJG_uIUw740uW8SRqoPcQqjOdcVFrffwoG5d6iZxubgajNJSRqnxRsXm8vd8zclM0t-dj00m4_S4xNwGXTog0Wx0ucgkK9QncQD3NLlBmpIRNFbzs3RbVH2bv5dPq-aw1KbPh5I7i-pGYzJ0UBcZ02kD2UofzAFN9xZCzzd1-1Qzat6TJtX75DnttxnVLWFjRDIpxcZc3PIEGMt9BIkCJJExyCOllyM9gFsI9aizQSe_ZtCoG_NWV-dXJuZrai71mrl-ex8kNAmJuV6qLpDqW53Lr5PF9buZiMyoL3ks9dDyeShOQ_bau6-YhIRVRrhmIrJ3CW3qaYw-NtjyqvEmI02s979hsDpXLPjS7IJ1cuTomZsX1YZdL2kzYeqmz2LjdnVmZm2mPumnrv_p8l-u2U5RtYUCYZVqMxZrlFol7F23v5FuP04m6nvGG7U7kmhcoVz9FawiIysdp0L_OFpu_pG0bKrW5ub4er0Wq9tVyzZnskanRRErWkw-pkWIUq6SVyGeZ-AJFEKesoyZnCkdiCxP0Xc76O82U8k-vycq74nKe6Lynqi86_Y9UXlPVP6YiUryoOtLzxwgrQzpfhwnZZcI_OIvICZnOaYFUX9xr24iUKQ7lvzQYSP59UPVdJJ-LpCdKANQ96QWyRcedIWMBapK1GjWTw9aZ62Tg5NO6-yg0WqdnR60mu3W8UGr1W6fHLQ6rWbroHXW7jQOjk9azfbB8WnjtH3Qbh-ftpSdqPuOiC965T7roOtaM_q15kkOUPhFxuRCRvfT8MFY10zKSJwfHb2-vh5GSM7YBN4wgUOfhUcREgLP4YNW3AfF6ajX6_Uupz9e9r8fta6aPSR_Hn6evo0-i_bXQA5--FF83-sZlaUSuuZXIsV33aP0k25Wt8s5DkypcG-vm333M33hBfD2ZCZVz5laq_Ipn2V9cTZ9VtOcWUuJdfdImcCf1hbscvJ3Q_jTG8I2p1A6Ok4sQ5WU3w3j_9hDWNnIexgpGkn3SKUaacqhvi2Y_GzDSHL9Gw7VV15_Ziw9n2qZpx90YqQ-_Zj8YkX3aOV3nP8NAizuBQ==",
       "savedLevel": {
         "level": 80,
         "autoMode": true
@@ -140,8 +140,8 @@
             "AccuracyHitChance": 83,
             "AccuracyOnWeapon 1": 0,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -294,7 +294,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -307,6 +306,7 @@
             "EHPSurvivalTime": 0.80554045989845,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 0,
@@ -574,6 +574,7 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.95,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1507720855692,
             "NumberOfMitigatedDamagingHits": 1.1507720855692,
             "OffensiveWarcryEffect": 1,
@@ -647,7 +648,7 @@
             "ReqStrString": 5,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SecondMinimalMaximumHitTaken": 725,
             "SelfBleedDuration": 100,
             "SelfBleedEffect": 100,
@@ -737,7 +738,7 @@
             "TotemLightningResistOverCap": 0,
             "TotemLightningResistTotal": 40,
             "Tribute": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -825,8 +826,8 @@
               "fields": {
                 "AverageBurstDamage": 5.943059375,
                 "AverageDamage": 5.943059375,
-                "BleedDPS": 5.203197930061,
-                "CombinedDPS": 9.006755930061,
+                "BleedDPS": 11.448547999283,
+                "CombinedDPS": 15.252105999283,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -843,8 +844,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0,
-                "TotalDotDPS": 5.203197930061,
-                "WithBleedDPS": 9.006755930061,
+                "TotalDotDPS": 11.448547999283,
+                "WithBleedDPS": 15.252105999283,
                 "WithIgniteDPS": 3.803558,
                 "WithPoisonDPS": 3.803558
               }
@@ -856,8 +857,8 @@
                 "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 7.671949375,
                 "AverageDamage": 7.671949375,
-                "BleedDPS": 6.6813172554849,
-                "CombinedDPS": 11.591364855485,
+                "BleedDPS": 14.676776314753,
+                "CombinedDPS": 19.586823914753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -874,8 +875,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0,
-                "TotalDotDPS": 6.6813172554849,
-                "WithBleedDPS": 11.591364855485,
+                "TotalDotDPS": 14.676776314753,
+                "WithBleedDPS": 19.586823914753,
                 "WithIgniteDPS": 4.9100476,
                 "WithPoisonDPS": 4.9100476
               }
@@ -990,7 +991,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 5.203197930061,
+                "BleedDPS": 11.448547999283,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0
               }
@@ -1001,7 +1002,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 6.6813172554849,
+                "BleedDPS": 14.676776314753,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0
               }
@@ -1453,10 +1454,12 @@
               "Attack",
               "AttackInPlace",
               "Duration",
+              "Hit",
+              "Limit",
               "Melee",
-              "MeleeSingleTarget",
               "Physical",
-              "Spear"
+              "Spear",
+              "Strike"
             ]
           }
         },
@@ -1471,8 +1474,8 @@
             "AccuracyHitChance": 83,
             "AccuracyOnWeapon 1": 0,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -1625,7 +1628,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -1638,6 +1640,7 @@
             "EHPSurvivalTime": 0.80554045989845,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 0,
@@ -1905,6 +1908,7 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.95,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1507720855692,
             "NumberOfMitigatedDamagingHits": 1.1507720855692,
             "OffensiveWarcryEffect": 1,
@@ -1978,7 +1982,7 @@
             "ReqStrString": 5,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SecondMinimalMaximumHitTaken": 725,
             "SelfBleedDuration": 100,
             "SelfBleedEffect": 100,
@@ -2068,7 +2072,7 @@
             "TotemLightningResistOverCap": 0,
             "TotemLightningResistTotal": 40,
             "Tribute": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -2156,8 +2160,8 @@
               "fields": {
                 "AverageBurstDamage": 5.943059375,
                 "AverageDamage": 5.943059375,
-                "BleedDPS": 5.203197930061,
-                "CombinedDPS": 9.006755930061,
+                "BleedDPS": 11.448547999283,
+                "CombinedDPS": 15.252105999283,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -2174,8 +2178,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0,
-                "TotalDotDPS": 5.203197930061,
-                "WithBleedDPS": 9.006755930061,
+                "TotalDotDPS": 11.448547999283,
+                "WithBleedDPS": 15.252105999283,
                 "WithIgniteDPS": 3.803558,
                 "WithPoisonDPS": 3.803558
               }
@@ -2187,8 +2191,8 @@
                 "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 7.671949375,
                 "AverageDamage": 7.671949375,
-                "BleedDPS": 6.6813172554849,
-                "CombinedDPS": 11.591364855485,
+                "BleedDPS": 14.676776314753,
+                "CombinedDPS": 19.586823914753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -2205,8 +2209,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0,
-                "TotalDotDPS": 6.6813172554849,
-                "WithBleedDPS": 11.591364855485,
+                "TotalDotDPS": 14.676776314753,
+                "WithBleedDPS": 19.586823914753,
                 "WithIgniteDPS": 4.9100476,
                 "WithPoisonDPS": 4.9100476
               }
@@ -2321,7 +2325,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 5.203197930061,
+                "BleedDPS": 11.448547999283,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0
               }
@@ -2332,7 +2336,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 6.6813172554849,
+                "BleedDPS": 14.676776314753,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0
               }
@@ -2784,10 +2788,12 @@
               "Attack",
               "AttackInPlace",
               "Duration",
+              "Hit",
+              "Limit",
               "Melee",
-              "MeleeSingleTarget",
               "Physical",
-              "Spear"
+              "Spear",
+              "Strike"
             ]
           }
         },
@@ -2802,8 +2808,8 @@
             "AccuracyHitChance": 83,
             "AccuracyOnWeapon 1": 0,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -2957,7 +2963,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -2970,6 +2975,7 @@
             "EHPSurvivalTime": 1.093286499405,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 26,
@@ -3238,6 +3244,7 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.92,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1557600136567,
             "NumberOfMitigatedDamagingHits": 1.5618378562928,
             "OffensiveWarcryEffect": 1,
@@ -3311,7 +3318,7 @@
             "ReqStrString": 5,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SecondMinimalMaximumHitTaken": 725,
             "SelfBleedDuration": 100,
             "SelfBleedEffect": 100,
@@ -3401,7 +3408,7 @@
             "TotemLightningResistOverCap": 0,
             "TotemLightningResistTotal": 40,
             "Tribute": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -3489,8 +3496,8 @@
               "fields": {
                 "AverageBurstDamage": 5.943059375,
                 "AverageDamage": 5.943059375,
-                "BleedDPS": 5.203197930061,
-                "CombinedDPS": 9.006755930061,
+                "BleedDPS": 11.448547999283,
+                "CombinedDPS": 15.252105999283,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -3507,8 +3514,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0,
-                "TotalDotDPS": 5.203197930061,
-                "WithBleedDPS": 9.006755930061,
+                "TotalDotDPS": 11.448547999283,
+                "WithBleedDPS": 15.252105999283,
                 "WithIgniteDPS": 3.803558,
                 "WithPoisonDPS": 3.803558
               }
@@ -3520,8 +3527,8 @@
                 "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 7.671949375,
                 "AverageDamage": 7.671949375,
-                "BleedDPS": 6.6813172554849,
-                "CombinedDPS": 11.591364855485,
+                "BleedDPS": 14.676776314753,
+                "CombinedDPS": 19.586823914753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -3538,42 +3545,13 @@
                 "Speed": 0.64,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0,
-                "TotalDotDPS": 6.6813172554849,
-                "WithBleedDPS": 11.591364855485,
+                "TotalDotDPS": 14.676776314753,
+                "WithBleedDPS": 19.586823914753,
                 "WithIgniteDPS": 4.9100476,
                 "WithPoisonDPS": 4.9100476
               }
             },
             "g2s1p1": {
-              "skill": "Spear Stab",
-              "statSetLabel": "Spear Stab",
-              "fields": {
-                "AverageBurstDamage": 7.023615625,
-                "AverageDamage": 7.023615625,
-                "CombinedDPS": 11.237785,
-                "CritChance": 4.15,
-                "CritMultiplier": 2,
-                "CullMultiplier": 1,
-                "CullPercent": 0,
-                "ESCost": 0,
-                "ESPerSecondCost": 0,
-                "HitChance": 83,
-                "LifeCost": 0,
-                "LifePerSecondCost": 0,
-                "ManaCost": 0,
-                "ManaPerSecondCost": 0,
-                "PreEffectiveCritChance": 5,
-                "RageCost": 0,
-                "Speed": 1.6,
-                "TotalDPS": 11.237785,
-                "TotalDot": 0,
-                "TotalDotDPS": 0,
-                "WithBleedDPS": 11.237785,
-                "WithIgniteDPS": 11.237785,
-                "WithPoisonDPS": 11.237785
-              }
-            },
-            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
@@ -3604,7 +3582,7 @@
                 "WithPoisonDPS": 7.261338
               }
             },
-            "g3s1p2": {
+            "g2s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "fields": {
@@ -3636,13 +3614,42 @@
                 "WithPoisonDPS": 13.4334753
               }
             },
+            "g3s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
             "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
-                "AverageBurstDamage": 3.9375,
-                "AverageDamage": 3.9375,
-                "CombinedDPS": 3.9375,
+                "AverageBurstDamage": 9.84375,
+                "AverageDamage": 9.84375,
+                "CombinedDPS": 9.84375,
                 "CritChance": 5,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -3657,12 +3664,12 @@
                 "PreEffectiveCritChance": 5,
                 "RageCost": 0,
                 "Speed": 1.8181818181818,
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 3.9375,
-                "WithIgniteDPS": 3.9375,
-                "WithPoisonDPS": 3.9375
+                "WithBleedDPS": 9.84375,
+                "WithIgniteDPS": 9.84375,
+                "WithPoisonDPS": 9.84375
               }
             }
           },
@@ -3683,7 +3690,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 5.203197930061,
+                "BleedDPS": 11.448547999283,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0
               }
@@ -3694,22 +3701,12 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 6.6813172554849,
+                "BleedDPS": 14.676776314753,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0
               }
             },
             "g2s1p1": {
-              "skill": "Spear Stab",
-              "statSetLabel": "Spear Stab",
-              "count": 1,
-              "dotCanStack": false,
-              "fields": {
-                "TotalDPS": 11.237785,
-                "TotalDot": 0
-              }
-            },
-            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "count": 1,
@@ -3719,7 +3716,7 @@
                 "TotalDot": 0
               }
             },
-            "g3s1p2": {
+            "g2s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "count": 1,
@@ -3729,13 +3726,23 @@
                 "TotalDot": 0
               }
             },
+            "g3s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
             "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0
               }
             }
@@ -4156,10 +4163,12 @@
               "Attack",
               "AttackInPlace",
               "Duration",
+              "Hit",
+              "Limit",
               "Melee",
-              "MeleeSingleTarget",
               "Physical",
-              "Spear"
+              "Spear",
+              "Strike"
             ]
           }
         },
@@ -4174,8 +4183,8 @@
             "AccuracyHitChance": 83,
             "AccuracyOnWeapon 1": 0,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -4329,7 +4338,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -4342,6 +4350,7 @@
             "EHPSurvivalTime": 1.093286499405,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 26,
@@ -4610,6 +4619,7 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.92,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1557600136567,
             "NumberOfMitigatedDamagingHits": 1.5618378562928,
             "OffensiveWarcryEffect": 1,
@@ -4683,7 +4693,7 @@
             "ReqStrString": 5,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SecondMinimalMaximumHitTaken": 725,
             "SelfBleedDuration": 100,
             "SelfBleedEffect": 100,
@@ -4773,7 +4783,7 @@
             "TotemLightningResistOverCap": 0,
             "TotemLightningResistTotal": 40,
             "Tribute": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -4861,8 +4871,8 @@
               "fields": {
                 "AverageBurstDamage": 5.943059375,
                 "AverageDamage": 5.943059375,
-                "BleedDPS": 5.203197930061,
-                "CombinedDPS": 9.006755930061,
+                "BleedDPS": 11.448547999283,
+                "CombinedDPS": 15.252105999283,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -4879,8 +4889,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0,
-                "TotalDotDPS": 5.203197930061,
-                "WithBleedDPS": 9.006755930061,
+                "TotalDotDPS": 11.448547999283,
+                "WithBleedDPS": 15.252105999283,
                 "WithIgniteDPS": 3.803558,
                 "WithPoisonDPS": 3.803558
               }
@@ -4892,8 +4902,8 @@
                 "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 7.671949375,
                 "AverageDamage": 7.671949375,
-                "BleedDPS": 6.6813172554849,
-                "CombinedDPS": 11.591364855485,
+                "BleedDPS": 14.676776314753,
+                "CombinedDPS": 19.586823914753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -4910,42 +4920,13 @@
                 "Speed": 0.64,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0,
-                "TotalDotDPS": 6.6813172554849,
-                "WithBleedDPS": 11.591364855485,
+                "TotalDotDPS": 14.676776314753,
+                "WithBleedDPS": 19.586823914753,
                 "WithIgniteDPS": 4.9100476,
                 "WithPoisonDPS": 4.9100476
               }
             },
             "g2s1p1": {
-              "skill": "Spear Stab",
-              "statSetLabel": "Spear Stab",
-              "fields": {
-                "AverageBurstDamage": 7.023615625,
-                "AverageDamage": 7.023615625,
-                "CombinedDPS": 11.237785,
-                "CritChance": 4.15,
-                "CritMultiplier": 2,
-                "CullMultiplier": 1,
-                "CullPercent": 0,
-                "ESCost": 0,
-                "ESPerSecondCost": 0,
-                "HitChance": 83,
-                "LifeCost": 0,
-                "LifePerSecondCost": 0,
-                "ManaCost": 0,
-                "ManaPerSecondCost": 0,
-                "PreEffectiveCritChance": 5,
-                "RageCost": 0,
-                "Speed": 1.6,
-                "TotalDPS": 11.237785,
-                "TotalDot": 0,
-                "TotalDotDPS": 0,
-                "WithBleedDPS": 11.237785,
-                "WithIgniteDPS": 11.237785,
-                "WithPoisonDPS": 11.237785
-              }
-            },
-            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
@@ -4976,7 +4957,7 @@
                 "WithPoisonDPS": 7.261338
               }
             },
-            "g3s1p2": {
+            "g2s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "fields": {
@@ -5008,13 +4989,42 @@
                 "WithPoisonDPS": 13.4334753
               }
             },
+            "g3s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
             "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
-                "AverageBurstDamage": 3.9375,
-                "AverageDamage": 3.9375,
-                "CombinedDPS": 3.9375,
+                "AverageBurstDamage": 9.84375,
+                "AverageDamage": 9.84375,
+                "CombinedDPS": 9.84375,
                 "CritChance": 5,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -5029,12 +5039,12 @@
                 "PreEffectiveCritChance": 5,
                 "RageCost": 0,
                 "Speed": 1.8181818181818,
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 3.9375,
-                "WithIgniteDPS": 3.9375,
-                "WithPoisonDPS": 3.9375
+                "WithBleedDPS": 9.84375,
+                "WithIgniteDPS": 9.84375,
+                "WithPoisonDPS": 9.84375
               }
             }
           },
@@ -5055,7 +5065,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 5.203197930061,
+                "BleedDPS": 11.448547999283,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0
               }
@@ -5066,22 +5076,12 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 6.6813172554849,
+                "BleedDPS": 14.676776314753,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0
               }
             },
             "g2s1p1": {
-              "skill": "Spear Stab",
-              "statSetLabel": "Spear Stab",
-              "count": 1,
-              "dotCanStack": false,
-              "fields": {
-                "TotalDPS": 11.237785,
-                "TotalDot": 0
-              }
-            },
-            "g3s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "count": 1,
@@ -5091,7 +5091,7 @@
                 "TotalDot": 0
               }
             },
-            "g3s1p2": {
+            "g2s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "count": 1,
@@ -5101,13 +5101,23 @@
                 "TotalDot": 0
               }
             },
+            "g3s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
             "g4s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0
               }
             }
@@ -5528,10 +5538,12 @@
               "Attack",
               "AttackInPlace",
               "Duration",
+              "Hit",
+              "Limit",
               "Melee",
-              "MeleeSingleTarget",
               "Physical",
-              "Spear"
+              "Spear",
+              "Strike"
             ]
           }
         }
@@ -5551,5 +5563,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

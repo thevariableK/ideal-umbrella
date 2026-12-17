@@ -12,5 +12,5 @@
     "text": "Read the import code (Default) into compile/2026-12-01-1: no plan.json yet; the tree question comes first.\nQuestions:\n- tree: plan none, file \"0_5\"; the file's tree is version 0_5, older than the pin's newest 1_0: \"newest\" reads it onto 1_0, the nodes 1_0 lacks left out; \"keep\" keeps it on 0_5, which the compile honours; \"stop\" stops"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

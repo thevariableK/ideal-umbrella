@@ -12,5 +12,5 @@
     "text": "Skill sets (2; active: 1). The main socket group index, 11, is shared by every skill set:\n1. \"Endgame\" [active] | main group 11: label (none); active skills: Whirling Slash\n2. \"Leveling\" | main group 11: none"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

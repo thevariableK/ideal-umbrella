@@ -11,5 +11,5 @@
     "text": "✅ Build \"pricing-character\" loaded.\nBuild: pricing-character (pricing-character.xml)\n---\n**pricing-character** | Level 75 Witch (Lich)\nLife: 1,134 | DPS: 245 | EHP: 1,183.412\nResists: F-22% C-15% L55% Ch0%\n\n**Top Issues:**\n  ⚠ You do not meet the Strength requirement of Doom Visor, Soldier Greathelm\n  ⚠ You do not meet the Dexterity requirement of Gale Stride, Lizardscale Boots\n  ⚠ You do not meet the Intelligence requirement of Essence Drain\n  ⚠ Fire resistance is 97% below its maximum (PoB's MissingFireResist).\n  ⚠ Cold resistance is 90% below its maximum (PoB's MissingColdResist).\n  ⚠ Lightning resistance is 20% below its maximum (PoB's MissingLightningResist).\n  ⚠ Chaos resistance is 75% below its maximum (PoB's MissingChaosResist).\n  ⚠ Fire max hit taken (930) is below the configured enemy's Fire hit (979.2).\n  ℹ Weapon 1: empty.\n  ℹ Weapon 2: empty.\n  ℹ Body Armour: empty.\n  ℹ Gloves: empty.\n  ℹ Ring 1: empty.\n  ℹ Ring 2: empty.\n  ℹ Belt: empty.\n  ℹ Charm 1: empty.\n  ℹ Charm 2: empty.\n  ℹ Charm 3: empty.\n  ℹ Flask 1: empty.\n  ℹ Flask 2: empty.\n  ℹ Arm 1: empty.\n  ℹ Arm 2: empty.\n  ℹ Leg 1: empty.\n  ℹ Leg 2: empty."
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

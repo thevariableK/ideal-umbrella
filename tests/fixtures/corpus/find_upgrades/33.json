@@ -39,15 +39,15 @@
                 },
                 "filters": [
                   {
-                    "id": "explicit.stat_124131830",
+                    "id": "explicit.stat_4226189338",
                     "value": {
                       "weight": 226.66666666667
                     }
                   },
                   {
-                    "id": "explicit.stat_4226189338",
+                    "id": "explicit.stat_124131830",
                     "value": {
-                      "weight": 226.66666666667
+                      "weight": 210
                     }
                   },
                   {
@@ -57,21 +57,15 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_736967255",
-                    "value": {
-                      "weight": 5.8333333333333
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_2974417149",
-                    "value": {
-                      "weight": 5.9701492537313
-                    }
-                  },
-                  {
                     "id": "enchant.stat_4226189338",
                     "value": {
                       "weight": 200
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_586295982",
+                    "value": {
+                      "weight": 5.4545454545455
                     }
                   },
                   {
@@ -81,15 +75,15 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_2891184298",
-                    "value": {
-                      "weight": 5.8
-                    }
-                  },
-                  {
                     "id": "implicit.stat_3336230913",
                     "value": {
                       "weight": 0.4212299915754
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_2891184298",
+                    "value": {
+                      "weight": 5.8
                     }
                   },
                   {
@@ -101,7 +95,7 @@
                   {
                     "id": "explicit.stat_3015669065",
                     "value": {
-                      "weight": 2.7274833879387
+                      "weight": 2.7275360531052
                     }
                   },
                   {
@@ -170,5 +164,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

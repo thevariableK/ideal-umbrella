@@ -8,8 +8,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "✅ Set gem corruption to Corrupted on 11 active skill gems (all socket groups). Support gems are unchanged.\n- Group 1, gem 1: Grenade\n- Group 3, gem 1: Flash Grenade\n- Group 4, gem 1: Time of Need\n- Group 5, gem 1: Gas Grenade\n- Group 6, gem 1: Pounce\n- Group 7, gem 1: Oil Grenade\n- Group 8, gem 1: Herald of Ash\n- Group 9, gem 1: Cluster Grenade\n- Group 10, gem 1: Mirage Archer\n- Group 10, gem 2: Cluster Grenade\n- Group 11, gem 1: Explosive Grenade"
+    "text": "✅ Set gem corruption to Corrupted on 11 active skill gems (all socket groups). Support gems are unchanged.\n- Group 1, gem 1: Grenade\n- Group 3, gem 1: Flash Grenade\n- Group 4, gem 1: Time of Need\n- Group 5, gem 1: Gas Grenade\n- Group 6, gem 1: Pounce\n- Group 7, gem 1: Oil Grenade\n- Group 8, gem 1: Herald of Ash\n- Group 9, gem 1: Cluster Grenade\n- Group 10, gem 1: Projected Mirage\n- Group 10, gem 2: Cluster Grenade\n- Group 11, gem 1: Explosive Grenade"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

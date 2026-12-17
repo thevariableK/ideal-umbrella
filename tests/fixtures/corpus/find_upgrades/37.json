@@ -45,6 +45,12 @@
                     }
                   },
                   {
+                    "id": "implicit.stat_1379411836",
+                    "value": {
+                      "weight": 1.141924959217
+                    }
+                  },
+                  {
                     "id": "explicit.stat_4080418644",
                     "value": {
                       "weight": 1.11616725337
@@ -80,5 +86,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

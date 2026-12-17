@@ -9,5 +9,5 @@
     "text": "# runic-ward-gloves\n\n**Class:** Mercenary  \n**Level:** 60\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 851 |\n| DPS | 0 |\n| Total EHP | 730.038 |\n| Fire/Cold/Light Resist | -50% / -50% / -6% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Flash Grenade + Heft\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

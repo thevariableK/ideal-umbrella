@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/varashta-navira/plan.json: 1 stage (measure-only) in <s>.\nStage b \"Endgame budget (L80) {b}\" level 80: V1 fail, V2 fail\n  Key figures: damage 649 against map monsters, 389 against resisting rares, 324 against a Pinnacle boss (Navira's Fracturing, minion); life 1061; ES 0; EHP 883; lowest max hit 707 fire; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 1, V2 1; Arbiter one-shot (worst: lightning hit volatile-explode, 5.61 of max hit); clear medium (rough)\n  - gem-level-requirement: Navira, the Last Mirage (skill group 1 gem 1) at gem level 20 requires character level 90, above the stage's 80\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"Endgame budget (L80) {b}\" active; the engine now holds this build.\nWrote corpus/varashta-navira/compiled-build.xml in the guides root.\nWrote corpus/varashta-navira/compile-record.json in the guides root.",
+    "text": "Compiled corpus/varashta-navira/plan.json: 1 stage (measure-only) in <s>.\nStage b \"Endgame budget (L80) {b}\" level 80: V1 fail, V2 fail\n  Key figures: damage 649 against map monsters, 389 against resisting rares, 324 against a Pinnacle boss (Navira's Fracturing, minion); life 1061; ES 0; EHP 883; lowest max hit 707 fire; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 1, V2 1; Arbiter one-shot (worst: lightning hit volatile-explode, 5.61 of max hit); clear medium (rough)\n  - gem-level-requirement: Navira, the Last Mirage (skill group 1 gem 1) at gem level 20 requires character level 90, above the stage's 80\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"Endgame budget (L80) {b}\" active; the engine now holds this build.\nWrote corpus/varashta-navira/compiled-build.xml in the guides root.\nWrote corpus/varashta-navira/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 4,
@@ -21,13 +21,13 @@
         "b"
       ],
       "engine": {
-        "pobTag": "v0.25.0",
-        "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+        "pobTag": "v0.26.0",
+        "pobCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
         "treeVersion": "1_0"
       },
       "versionNotes": [
-        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"",
-        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"",
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"",
         "versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\""
       ],
       "loadoutWarnings": [],
@@ -36,9 +36,9 @@
         "location": "run",
         "path": "corpus/varashta-navira/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 16608
+        "bytes": 16862
       },
-      "importCode": "eNrNXFtvG7sRfs75FQsVKFogsW6-plIOZMk3wE5cyUnapwN6dyTxmEtuSa5snaL_vRiSu9LqSioB2pd4l5pvOOSQcyM3nV_fUhbNQCoqeLfWPGrUIuCxSCifdGtfn64_nNd-_fRL55Ho6ZfxZU4Z_tL69Mu7jnmJiIqBJ31GlPpMUujWBlTFNGMQiXH0jUiipprUonhKJIk1yHuYAevlWjyIBLo1LXOoRfECPhIyBglK1SKGpN3aeaMWpYTykYhfQN9IkWfdWrMWaSInoL8Vojd-a9aiGYVXy_hpeHVV-_TLu3edR0bmIEea6Ehporu13gwkmcAt1bVoRlgO3VqjVt9Je5lLpQckJRPYjxllAMl-sr6k-iFnmmaMgizpW9vob6nuTwmPFxI0G1uZPwlN2OBxtF8MSyk85uI71dNLBpB48UXquwmnGrzJHwVVggdJ7UXczxmjfOJFOwQFckY09RSkL9Jnyj3n5IFw0hdK-1E-goyB6yDACGLBk-A-ApH3dAz-lEHjcIBQaQ4bx9XIly6Y8WECfScygDJoYh0gRJohmXiqeSRy5kmpF6bubBvRAN72E93xRXfNk-2sZgI3s4dJkfQ51-Bpe65uH0vK8_PW0Vn74vS0fXHROjnehnuczhWNCXsgbzTN01uqn8gL8CVzftrcvsYnU80pn2wDnzW2TtQ1lXAArC9YcghsSoQ6ZIgDIl-4cfx-NhoSf8Qoo3LJ3e9wnJbyK5euj0Mwbl_6QNF2ec3OKIP4I1Lf8bgEnOxiu3EMu1bYGIYQCwx4nhl4Yw4e9hAmwF2Pcz8rfw8QT28I5UPis1FLSC8VOddm3wagBrkkFdPR3OVJS6r2xcVOJSLxshJ3-ucNStzBv4oI0AcCN-ujeboLE6iQEhKkkBLlr5ArDnIyH00pMI9IfJm6mIA-ybwi_fjjMtpLr9XugjbBMjRw7tegQTpYQ_vrAgMPv_AkcDIwPAmdvxlRy0Kf7daspfZT6owksJKfbV_RwACCEI9S_A6xpiwMNsqAsXDEgb0NYMwQJnBJUj7xRvh20JOpyKXnvrTEXsorIjOb4Q8hyWO_mPFqPMYBz-CSifjFdxglykx2ELSnNYlfBiKZhGk0CFGVb5RnGRZkqOC-DDDiHIKiSwnBhxMP6i8zkF6GF2NT_w4W1N4dlPG2fy8rEP-xYMC80o0PsXcHpTofxAxS4NoUqB5Est92P2IswWMYkoTm6gG0hEW0vTXRuc5ZpfZ0enx-dHF20To9bR-fnV7shG0u6TiOoxfKWKTw30cidbf2mcyoJO8jPYXonigdPVAs132M7A9_JplQf1PRNdYec2lMkhK5jKFbq7let7AIFf5RvILsT7Em6ZGPLFM_kEWy2946NxL4H3Nv_hVyrw6ueJJL3N3efawiNnXzQDkVfL2eulJKbbdOTo5a59tAKwXVo-bFRfu01ThuHp-etX8qaK1suln7W3AbiqhrlBuLqJ69bC6pBoDXC6yB49u0N9eId5Rb12j3lFvXeW8ot3qOoS8ES8TrwqufHDXK7GaNupKYt44vGrsId0ehGyG7o_c1yM6EZid1oGz-GcZlPh6r6Dkfj--p0mhQY5E-E12-5VKBe7GIJ5oCA6UGRJMocYW5b0RSwnXTnOmsNLZMowIi42nBdvF2TRh7JvGL49-pmxMpfOoTFivT5R3Pch1xc7SUUhX_hvLiCRGaf2kOua6ur6_6T3ffrpyUyxDjan7jefqMJzT278JdjmywG8WCMZIpSLq1MWEKahFNFsGqyp-VJSzbvOBa24KkWmGxaPdhY2xNlYNt8gH3TdFsGYstfh1bE9-bCZrYoLEqgohffpzN6o8_zrDMYH4CLwy5A9i4Sun6-OwPP86I8sltmPY2cRJaEZ6YrTZA0_KD_Mrg9BYIQw8l2I8xXC09ezGDmMxXVwI2eYHFyh4xUaqVD40uWj0vRlcMepRhgL6y5T8LXiiwJPBiWHEalVlf_sWLVVE4qXBxjT4MrhlRLyvjcm0-8KXD74oxjONcknjuy6OIO9fUtfjNh5MNwqpsXJsXPM0IW4XbNh946ZarHMpmwfFqgxcnE-RUmGCLD9SWvKsbjxM_KFXxAMaYV64siC96CrL86cd4jXTOyyKlLytrjTZJVfziw8mG2VUmrs0HXtQCluG2za97s6BHgI6syuQbhVdrnEATygK4Pc0zwCBRbdg6ep6ByiCmYxpbGi-22VpcYmtbfaK0iTf9uNC1EMW1-cC_ExlLurpyrtIM03NI_Edja9wVheWcxqZ5K97efTJxVpFzV0It13govszPD-ZgqwgHw02Rwwe9PTjgkM73RRkefDD9yTPCkyIq-LLXLy-4bvJcON5UHYpGI7vP9-3mgLb2xzh81ZRRPfdnssdqu8Bkv_H257g_rF_wGq659WHhzDv1Ih3s9AUf00lETMBpX0agMaEzPZQthiVeMaSagdlJE5JC9JwnE9DRX-7PG3-N_v38H4N61-nnSov0QSR0TEGa1CYCjofopYiO0QDGJGfa4t4ZcH0D2rJdzkMBN4Kp_RYRTJGLXrgjrE30giUB5FiGDyC_U5cCr14UafRnwWErcVkbD-igeiizgBw3WgXmkZEYpoIlIB2yP0Xfh35EreXrm-hHsZDxNAQwFfFLAD3etqK4IvtCyjzDY7G-nI80MeayZNDYziGBVPBrIdO1XneAzAwWFYhy5s4b7T2QjWvs-HQfasNKazaP96HkIqgvUCcemNWe2g0PEK6k70DMfaHgiXTngoKxIeHLXZ_tRVKlqyNs7YOUqVa5Rxr7ZmXT1t0__-Yq9gJwvk-wrZt4f1fb9vJ-pIsTFxO-Q8pUcKVB2rjDa8LT8v51P5cSuK6mzIsF4sVjQMdjQC69NBWok8TLRGxgcCOBkwQO4YF5Dwe8xwJcs3kg2kTE86_qcAYUfbeJneOXPt4wGQEb--01RSeUfRkb_a1ZSBcF1EsnbV27ecPHuzQTUkfwhn_wdHBeRui5ghvgIImG5E5D-gRv2nlmEyBgm3JRAT67mCBSU_GKOUChlhhU4dBfgWSCLwcPDugbOqxzeNcZ5hxGTOhI5hzs5xDGq0aKCW3fL0Uyj6xdj5A8-lOplYPQrSC00OqAXm-YmMEhwFtgKehVoAFRDeldgocR5vHx-evwHk8H7ELqpTkDHQKQadQMpG8F0F8CCxFnSU9BKFGkq170JokJGrZFtIIR7QCEyUiCpLKIEKnsigwA2JUYALiHSdAYkD5kBEPKwzowgOAeQhT33Ri0qBmhFTwM-EqyA3DhkNahMrYOlLH4qKvuvITxXcbt4NNnocEcV2Jr8dIxPiwaTcVrL5lhDPkkBFOlUyNZBnxRhUpAacqJq6Qxe4jSMQW6wrW5uqB2J60mFb2B9N5-ZseFTMtvE5Z__3tOsFLQrXHKrE-8hwmJ5zeQLqQxrjLP0PfeQIrlQtWt9e7v8b6NaVKX88HjqHCflcZrDLaqR_s24XfyhmXj9o7QSv49wa8GTTRiOFEeszyBO-7uFRVkjDzjVNgrQfarw95i6gx0pc2UFtwpNZ5hu-EBHl2Xz-1immze37mBNIptOlhMPk6ta0Kp3Xshrx3NDRPPhJWdLDe2SkWsDtwuzgfQJCGa2DVXv4G0bsS_gbRnPuAkPJ6P8jQV_DvRIAe_U87LLzBbDbuc8VrljgtT_yoWSqNm72hhz6tM7TUiR2BvH2D5dNHn0g9ucrf86nTSWm90uBZeWTD3CFCQHeO0aikvQxjReQJv90K85Fk0kYRrSOwJwNYROSbrXB5I5qYD36zAmugRaNdQGDC0D5tF2C2gGe7_gZTlrQskuYHU7ke70HbszfXN6Jay240_dR8W5sfeAXySAB_brbPGyfat2ahsTCda2NZcbvy5O7N5_r_ZmQs9bNl7Td-9V19dJe6xcJLWg-EjKqvwZGa4LvHCl-XP0LHDds21YJ93XIPkxA66-Ly87b46x8az4nmJ8AyXGFYT5u7kz_h0kaBfO283Tt43Gyenzfdm8bw_OT4-PsMlhtU-Iue9qjTGmu9NCLUEWPqa3S3JztfhvV2bU60z9bFef319PcqInooxvFEGR7FI6xlRis7gg9HGB-RU7_V6vctJPOhRdjk-v-r1et2uneqCY8d-Ua8-derFk2nGwxFJEyj2cnnjqPghSuDts50K3L66fFZaFs-FXivMOnVUltErarPQKp5LuntdIy0No-2Z9x9CFCFL2779w6xrfPqnu53Wqa_9fwX_BRxwEj8=",
+      "importCode": "eNrNXFtvG7sRfs75FQsVKFogsW6-pnIOZMk3wE5UyUnapwN6dyTxmEtuSa5snaL_vRiSu9LqSioB2pd4lzvfcMgh50YqnV_fUhbNQCoq-GWtedSoRcBjkVA-uax9fbr5cF779dMvnQHR0y_jq5wy_NL69Mu7jnmJiIqBJz1GlPpMUris9amKacYgEuPoG5FETTWpRfGUSBJrkA8wA9bNtXgUCVzWtMyhFsUL-EjIGCQoVYsYkl7Wzhu1KCWUj0T8AvpWijy7rDVrkSZyAvpbIXrjt2YtmlF4tYyfhtfXtU-_vHvXGTAyBznSREdKE31Z685AkgncUV2LZoTlcFlr1Oo7aa9yqXSfpGQC-zGjDCDZT9aTVD_mTNOMUZAlfWsb_R3VvSnh8UKCZmMr8yehCesPRvvFsJTCYy6-Uz29YgCJF1-kvp9wqsGbfCCoEjxIai_iXs4Y5RMv2iEokDOiqacgPZE-U-45J4-Ek55Q2o9yADIGroMAI4gFT4L7CEQ-0DH4UwaNwwFCpTlsHNcjX7qgMRjyMDkOk_87kQGUQWNwgBBphmTiuSpGImeelHphGc-2EfXhbT_RPV901zzZzmomcO97WCBJn3MNnqbq-m5QUp6ft47O2henp-2Li9bJ8TbcYDpXNCbskbzRNE_vqH4iL8CXrP9pc_uWmEw1p3yyDXzW2DpRN1TCAbCeYMkhsCkR6pAhfsYhTnIiE1-jDkkIZpRRuRQh7PC1lvIrl66XQzBub_pA0dx5zdAog_gjUt_zuASc7GK7cQy7VtkYhhALjJGeGXhjDh72ECbAXY9zP8fwABBPbwnlQ-KzWUtINxU512bvBqD6uSQV89Hc5XxLqvbFxU4lIvGyEne69A1K3MG_igjQBwI366N5ugsTqJASEqSQEuWvkGsOcjIfTSkwD-uwTF1MQI9kXslB_HEZ7aXXandBm2AZGjj3a9AgHayh_XXx3ctCI1XgZGCIEjp_M6KWhT7brVlL7afUGUlgJaXbvqKBAQQhBlL8DrGmLAw2yoCxcMSBvfVhzBAmcElSPvFG-HbQlanIpee-tMReyiuiM1sUGEKSx35x4_V4jAOewRUT8YvvMEqUmewgaFdrEr_0RTIJ02gQoirfKM8yrOFQwX0ZYNQ5BEWXkoIPJx7UX2YgvQwvxqf-HSyovTsoY27_XlYg_mPBoHmlGx9i7w5KdT6KGaTAtalpPYpkv-0eYCzBYxiShObqEbQEVaK2Jjs3OauUq06Pz48uzi5ap6ft47PTi52wzVUgx3H0QhmLFP47IBLzBjKjkryP9BSiB6J09Eixwvcxsh_-TDKh_qaiGyxX5tKYJCVyGcNlrVakHptZhAo_EK8ge1MsYyoPg7NE_UgWCW9769xI4H_MvflXyL06uOZJLnF3e_exitjUzSPlVPD1EuxK9bXdOjk5ap1vA63UYI-aFxft01bjuHl8etb-qaC1Sutm7W_Bbai7rlFurLt69rK5ChsAXq_JBo5v095cI95RoV2j3VOhXee9oULrOYaeECwRrwuvfnLUKLObNepKYt46vmjsItwdhW6E7I7e1yA7E5qd1IGy-WcYV_l4rKLnfDx-oEqjQY1F-kx0-ZZLBe7FIp5oCgyU6hNNosQV574RSQnXTXMMtNLYMo0KiIynBdvF2w1h7JnEL45_p24OsfCpR1isTJf3PMt1xM1pVEpV_BvKi4dKaP6lORe7vrm57j3df7t2Ui5DjKv5jefpMx7q2L8LdzmywW4UC8ZIpiC5rI0JU1CLaLIIVlX-rCxh2eYF19oWJdUKi0W7Dxtja6ocbJMPuGeKZstYbPHr2Jr47kzQxAaNVRFE_PLjbFY__jjDMoP5Cbww5A5g46ql6-OzH36cEeWTuzDtbeIktCI8MVutj6blB_mVwekdEIYeSrAfY7hafvZiBjGZr64EbPIG9wENywYW7oMXI7Gy2Uy4aweK1hvNpxejawZdyjDSX7EdnwUvVkJJ4MWw4n0q6lv-4sWqqMBUuLhGHwY3jKiXlXG5Nh_40sF7xarGcS5JPPflUQSwa-pafPPhZKO5KhvX5gVPM8JW4bbNB1769yqHsllwvFbhxclESxUm2OIDtbXz6g7mxA9KVdyHMSaoKwvii56CLD_9GK-RznlZ7fRlZc3aJqmKLz6cbLxeZeLafOBFUWEZbtv8ujcLegToEatMvlF4tcYJNKEsgNvTPAOMNtWGraPnGagMYjqmsaXxYputBTi2SNYjSpvA1Y8LXYt1XJsP_DuRsaSrK-c6zTDPh8R_NLZYXlFYzmlsmrfi7b0rE7AVyXslZnONh-LLRP9gDrYccTDcVEt80NujDA7pfF-44sEH86g8Izwpwosve_3ygusmz4XjTdWhaDSy-3zfbg5oa3-Mw1dNGdVzfyZ7rLYLTPYbb3-O-_ODBa_hmlsfFs68Uy_yyk5P8DGdRMRErvZlBBozQ9ND2WJY4vVGqhmYnTQhKUTPeTIBHf3l4bzx1-jfz_8xqHedXq60SB9FQscUpMmRIuB4Gl-K6Bj1YUxypi3unQHXN6At2-WEFnAjmCJyEcEUSe2FOwvbRC9YEkCO9fwA8nt1JfCGaJGPfxYcthKXRfaADqqnOwvIcaNVYAaMxDAVLAHpkL0p-j70I2ot8d9EP4qFjKchgKmIXwLo8eoWxRXZE1LmGZ6v9eR8pIkxlyWDxnYOCaSC3wiZrvW6A2RmsChllDN33mjvgWxcY8en-1AbVlqzebwPJRdBfYE68cCs9tRueIBwJX0H8sJBqeCJdAeMgrEh4ctdn-1FUqWrI2ztg5SpVrlHGvtmZdPW3T__5hr4AnC-T7Ctm3h_V9v28n6kixMXE75DylRwpUHauMNrwtPy7ncvlxK4rqbMiwXixaNPx2NALt00FaiTxMtEbGBwK4GTBA7hgXkPB7wQA1yzeSDaRMTzr-pwBhR9t4md45ceXlUZARv77TVFJ5R9GRv9rVlIFwXUSydtXbt5w8f7NBNSR_CGf_CYcV5G6LmCW-AgiYbkXkP6BG_aeWYTIGCbclEBPruYIFJT8Yo5QKGWGFTh0F-BZIIvBw8O6Bs6rHN41xnmHEZM6EjmHOxPMYxXjRQT2r5fiWQeWbseIXn0p1IrB6FbQWih1QG93jIxg0OAd8BS0KtAA6Ia0vsETzXM4-D56_ABjxnsQuqmOQMdApBp1AykbwXQXwELEWdJT0EoUaSrXvQmiQkatkW0ghHtAITJSIKksogQqeyKDADYlRgAeIBJ0BiQPmQEAylUBlIUVyV6gvKgDjcyCJFgSHnYEA0guIeQpfPdmNSoGaEdPgz4SrIDcOGQ1qEytg6UsfhJW935KeM9jePDp89Cgzl5xdbipWO8aDSaitduMsMo9kkIpkq3SrIM-KIOloDSlBNXy2P2PKhjSoSFc3WVSe0OjU0yfAvpg_2RIRcyLX9qsfz97znBWsVljVNmvfIDTEg8v4V0IY1x1nmG3v8WUixYqsta9-EBrw6ZJnU17w9GhQOvNN5guFe9pWBLDk7esHqAve60UgGY4G8mTTxkOFEeszyBe-6uSBVkjDzjVNjbTfY3l93F1BnoSpspbrgDdzyOd8MDPIUvn9vFNNnKQ-cW0ii2CWkx-Ti1rgmldu-FvHY0t0w8E1Z2stzYKhWxOnC7OB9Bk4RoYtdc_RbSuhH_FtKu-fkq4fF8lKep4N-JBtn_nXJe_v601bDLGW-I7rj79a9ioTRq9roZ9rzK1N6IcgT2IgUWcBd9Ln1wk7vlq9NJa73R4Vp4-8JciUBBdozTqqW812FE5wm8PQjxkmfRRBKuIbFnEFtH5Jisc3kkmZsOfLMCa6JHoF1DYcDQPmwWYbeAZrj_B1KWF0iQ5BZSux_tQtuxN9c3o1vKbjf-1H1YmB97nfFJAnxst84aJ9u3ZqOyMZ1oYVtzufHn7szm-f9mZy70sGXvNX33Xn11lbjHwklaD4aPqKzCk5nhutQPX5Z_hI8dtmuuBfu85xokJ3bQxY_r2-4399h4VjwvEZ7hEsN6xtydPRqfLhL0a-ftxsn7ZuPktPneLJ73J8fHx2e4xLDeSOS8W5XGWPO9KamWAEu_5XdLsvN1-GDX5lTrTH2s119fX48yoqdiDG-UwVEs0npGlKIz-GC08QE51bvdbvdqEve7lF2Nz6-73e7lpZ3qgmPH_n8C6lOnXjyZZjyekTSBYi-Xl6eKD1ECb5_tVOD21eWz0rJ4LvRaYdapo7KMXlGbhVbxZNRdURtpaRhtz_3_EKIIWdr27R9mXePTP91Fu0597X9r-C825WMM",
       "savedLevel": {
         "level": 80,
         "autoMode": true
@@ -90,8 +90,8 @@
             "Accuracy": 516,
             "AccuracyHitChance": 100,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -273,7 +273,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -289,6 +288,7 @@
             "EHPSurvivalTime": 0.78217438581618,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 0,
@@ -831,7 +831,6 @@
             "MinionCurseEffectOnSelf": 100,
             "MinionDamageReductionMax": 90,
             "MinionDamageTakenOnBlock": 0,
-            "MinionDarkness": 0,
             "MinionDebuffExpirationModifier": 100,
             "MinionDebuffExpirationRate": 0,
             "MinionDeflectChance": 0,
@@ -847,6 +846,7 @@
             "MinionEHPSurvivalTime": 2.3743747095237,
             "MinionESCost": 0,
             "MinionESPerSecondCost": 0,
+            "MinionESPercentCost": 0,
             "MinionESPercentPerSecondCost": 0,
             "MinionEffectiveAttackDodgeChance": 0,
             "MinionEffectiveAverageBlockChance": 0,
@@ -1200,6 +1200,7 @@
             "MinionMissingTotemFireResist": 75,
             "MinionMissingTotemLightningResist": 75,
             "MinionMovementSpeedMod": 1,
+            "MinionNightguard": 0,
             "MinionNumberOfDamagingHits": 3.2562853159182,
             "MinionNumberOfMitigatedDamagingHits": 3.2562853159182,
             "MinionOffensiveWarcryEffect": 1,
@@ -1285,7 +1286,7 @@
             "MinionRepeats": 1,
             "MinionReservationDPS": 0,
             "MinionReservationDpsMultiplier": 1,
-            "MinionReservedDarkness": 0,
+            "MinionReservedNightguard": 0,
             "MinionRevivalSpeed": 7.5,
             "MinionSappedChance": 0,
             "MinionScaledDamageEffect": 1,
@@ -1384,7 +1385,7 @@
             "MinionTripleDamageChance": 0,
             "MinionTripleDamageChanceOnCrit": 0,
             "MinionTripleDamageEffect": 0,
-            "MinionUnreservedDarkness": 0,
+            "MinionUnreservedNightguard": 0,
             "MinionUntypedNotHitChance": 0,
             "MinionVaalArcticArmourLife": 0,
             "MinionVaalArcticArmourMitigation": 0,
@@ -1433,6 +1434,7 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 1,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1173919797374,
             "NumberOfMitigatedDamagingHits": 1.1173919797374,
             "OffensiveWarcryEffect": 1,
@@ -1516,7 +1518,7 @@
             "ReqStrString": 0,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SappedChance": 0,
             "ScaledDamageEffect": 1,
             "ScorchChance": 0,
@@ -1619,7 +1621,7 @@
             "TripleDamageChance": 0,
             "TripleDamageChanceOnCrit": 0,
             "TripleDamageEffect": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -2422,5 +2424,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

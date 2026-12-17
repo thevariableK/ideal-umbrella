@@ -12,5 +12,5 @@
     "text": "=== Passive Tree Node Search ===\n\nSearching for: \"Movement Speed\"\nAscendancy: Ritualist\n\nFound 2 matching nodes:\n\n**Movement Speed** [ASCENDANCY]\n  Node ID: 22661\n  Ascendancy: Ritualist\n  Stats:\n    - 3% increased Movement Speed\n\n**Movement Speed** [ASCENDANCY]\n  Node ID: 30100\n  Ascendancy: Ritualist\n  Stats:\n    - 3% increased Movement Speed\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

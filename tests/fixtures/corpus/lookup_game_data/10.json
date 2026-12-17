@@ -10,8 +10,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Game Data Lookup (mechanic: \"Spirit\", kind base) ===\n\n240 hits: 30 gem, 60 unique, 18 passive, 126 mod, 0 essence, 6 base, 0 constant.\nFound 6 base hits (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\n\n[base] Conjurer Mantle (Body Armour): +(20-30) to Spirit\n[base] Corvus Mantle (Body Armour): +(20-30) to Spirit\n[base] Lament Amulet (Amulet; variant Raging Spirits): Grants Skill: Level (1-20) Raging Spirits\n[base] Runeforged Conjurer Mantle (Body Armour): +(20-30) to Spirit\n[base] Runeforged Corvus Mantle (Body Armour): +(20-30) to Spirit\n[base] Solar Amulet (Amulet): +(10-15) to Spirit"
+    "text": "=== Game Data Lookup (mechanic: \"Spirit\", kind base) ===\n\n277 hits: 38 gem, 61 unique, 18 passive, 151 mod, 0 essence, 9 base, 0 constant.\nFound 9 base hits (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\n\n[base] Anima Quarterstaff (Staff): (10-12)% increased Spirit\n[base] Conjurer Mantle (Body Armour): +(20-30) to Spirit\n[base] Lament Amulet (Amulet; variant Raging Spirits): Grants Skill: Level (1-20) Raging Spirits\n[base] Lament Amulet (Amulet; variant Spirits of Solerai): Grants Skill: Level (1-20) Spirits of Solerai\n[base] Pious Quarterstaff (Staff): (10-12)% increased Spirit\n[base] Runeforged Conjurer Mantle (Body Armour): +(20-30) to Spirit\n[base] Solar Amulet (Amulet): +(10-15) to Spirit\n[base] Striking Spear (Spear): +20 to Spirit\n[base] Temple Spear (Spear): +20 to Spirit"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

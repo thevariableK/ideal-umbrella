@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "# grenadator\n\n**Class:** Mercenary (Gemling Legionnaire)  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 2,977 |\n| DPS | 109,605 |\n| Total EHP | 11,798.299 |\n| Fire/Cold/Light Resist | 75% / 75% / 75% |\n| Chaos Resist | 57% |\n| Armour | 10,008 |\n\n## Main Skill\n\n**Main:** Explosive Grenade + Multishot II + Elemental Armament II + Short Fuse I + Deliberation + Defy II\n\n---\n_Generated with pob-mcp-server_\n"
+    "text": "# grenadator\n\n**Class:** Mercenary (Gemling Legionnaire)  \n**Level:** 90\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 2,977 |\n| DPS | 105,982 |\n| Total EHP | 11,798.299 |\n| Fire/Cold/Light Resist | 75% / 75% / 75% |\n| Chaos Resist | 57% |\n| Armour | 10,008 |\n\n## Main Skill\n\n**Main:** Explosive Grenade + Multishot II + Elemental Armament II + Short Fuse I + Deliberation + Defy II\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

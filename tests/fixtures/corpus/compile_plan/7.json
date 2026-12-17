@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/clear-group-granted/plan.json: 1 stage (measure-only) in <s>.\nStage cg \"A spear and a shield, a clear group after them (L80) {cg}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 1\n  - gem-below-tier: Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher\n  - attributes: Strength 20 is below the 65 required by Seismic Cry\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Strength requirement of Seismic Cry\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"A spear and a shield, a clear group after them (L80) {cg}\" active; the engine now holds this build.\nWrote corpus/clear-group-granted/compiled-build.xml in the guides root.\nWrote corpus/clear-group-granted/compile-record.json in the guides root.",
+    "text": "Compiled corpus/clear-group-granted/plan.json: 1 stage (measure-only) in <s>.\nStage cg \"A spear and a shield, a clear group after them (L80) {cg}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 1\n  - gem-below-tier: Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher\n  - attributes: Strength 20 is below the 65 required by Seismic Cry\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Strength requirement of Seismic Cry\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"A spear and a shield, a clear group after them (L80) {cg}\" active; the engine now holds this build.\nWrote corpus/clear-group-granted/compiled-build.xml in the guides root.\nWrote corpus/clear-group-granted/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 6,
@@ -21,13 +21,13 @@
         "cg"
       ],
       "engine": {
-        "pobTag": "v0.25.0",
-        "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+        "pobTag": "v0.26.0",
+        "pobCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
         "treeVersion": "1_0"
       },
       "versionNotes": [
-        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"",
-        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"",
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"",
         "versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\""
       ],
       "loadoutWarnings": [],
@@ -36,9 +36,9 @@
         "location": "run",
         "path": "corpus/clear-group-granted/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 17460
+        "bytes": 17720
       },
-      "importCode": "eNrtXOtv47gR_5z8FYL7pQWyiR9x7ATOFY7zBJJdn53dvft0YKSxzYYitSTlxFf0fy_40MuWbMo5FFe0X3Ylan4z5MyQMxwyHvz9PSTeErjAjF42WsfNhgfUZwGm88vG1-fbT_3G3386HIyRXHyZXcWYqC_tnw4PBvrFQ8IHGowIEuIzCuGy8Ywlog3PXyCOfAn8EZZAhrFkTyyAy4bkMTQ8P6P_jjjHjDc8oggvG_1mwwsRplPmv4K84yyOLhuthicRn4P8lvS0-Vur4S0xvBm2z5Obm8ZPhwcHgzFBK-BTiaQnJJKXjeESOJrDNQrRHBreEpEY1Ei7rXav1-91GydbcVcxF7I2eBoBBCl98_jstIpyzOFmNgNf4iWMOJajBaJ-JqpSQgnt6XFrK_lTTCSOCAaeQtpV9Pcb3PudKtpnJhG5Hk9z4z0_67d6_dPtCCYzRBXldywXVwQgqMVfoR7mFEuoDRszLBjdazQFUKUhYkIwnTvRTkAAXyKJ1zpUyZuFL5jW1NUTomjERGaLzlbSMXAfqCwgmjsAU_AZDQqQduu4d-YgpxxdKfARz8CdstZYLKBub_Ybx83Ula424_069B3xGpS1FGsBdXozQXNHM09ZTBwpZW5Z3DIlf-QJzyoX3Gt4z-JFewu7PGE1uwcqHdhdw5Kp1WL3aJ85foklOBCqxe3mfpyT3ukc97ut8-bZaa9VGRTGi5XAPiJP6B2HcXiP5TN6haxnreZ5t3rezBeSYjqvAvfaldhbzGEP2IiRYB_YAjFRPcR-v3qJw_Qe0WDo-zFH_ioL-KeVy-I14q8UhHANHBC4I6YR5jjnYs0dlF8ptzL2wdj1wQWq1lAnjU4j8C8U9QP1d6dPirB0DNUCFGQCPlN54QsBZ8zew57AHKiVuHKLNo8A_uIOYTpBLpM7hQxDFlOp53oN1HXMUWG5aW2L6FmCcd7ZakRFnDfi1vSixIhb-BcRNeyhgOX2aHWPe9tQNU2SQmqZJEW5m-SGAp-vpgsMJHDIG3LUiQpGKHJZWMC_yKOdLFsUV2sa5KE1db8BrWWDDbS7LVQK5JYo1VSGSpTq6m-JRL7Tve2WNdRuRl2iANZ2ldUeDQSgFmLM2T_UPprUg00jIKQ-Yk9p1zAjCsaUS2I6d0a4ChjykMVZglq9ydLmM9RO1ksSOlMLmUAQ-wXnrkxK0_LGFWH-69o42mc7YVrd9bBDKZH_es2CeT2j1kIUOziNo4iDUJPBlYFKVScgcG538qnrQP1lCdxp7VVJrbuAjNpZQJqou0tZg7iPRWXaa2JciJ0FpOZ8YksIgUpdw3ti-TLeeXtLGU8A9WGCAhyLJ5Acsqy7sqByG5N6hTMNKK80WV7TV0yIJ9S_Y8TlZaPhCRZzH_STDQoRDryhECgm0l32mL0BHy1UHdZhQ5GnfkLZFrcyNbvlQH9fOfMvkDsJuKFBzNXMdJaxjigTcxXPZsJ7iWezRyy0un0WviCZvsVcgH0xiGccAgEhrpFEXmB37N8Qx4jKlq51rzW2daMAxP1FwjZ7u0WEvCD_1fIfnOjCvHoaIeILLfKBRrH0qC64h1j4v6n-qsq5cgmua_03t7c3o-eHbze2l3mI9qbfaBy-qNKx-T_LZqYmnnk-IwRFAoLLxgwRAQ0PB1k8EvGLMIRpmxNcSlOpEGsssnYXNrqEXORgmlzAI70zzmNVi5tgEy2HS4YDExSKXWD-68fZrH_8OMM0SfkDeKmQWoONLaFsjs98-DgjTOf39axXxolJgWigp9q1yq8_yC8NPveAiDqEYORjDNdrUk7MwEerdU9QTU5gtjZHdCAy_VM7D7XqOTG6ITDERAXgtSn_mdHEgCmBE8PCRreg9fwXJ1bJ3qjAxTa6MLglSLyujcu2ucBzp3KFxTApIjrySI4zN8yVfXPhZE7YimxsmxM8jBBZh5s2F3i6ty9ySJsZvcfSjZMuMRaYqBYXqKlrFSceRW5QLPxrmKmkcc0hvsgF8PTTx3hNZUzTOoQrK7MalfUq-eLCyZykFpnYNhd4kuvn4abNTbx26CmoQFZk8g3Dm1mcQCJManB7XkWg0kNRMnXkKgIRgY9n2Dc0TmyjjbzE7F1HSEhdtHLjgjdSFNvmAv-OuM_xuufchJFK4SFwH40pYxUMFlPs6-ZKvLkRovOsJC8vpFq2cV98msPvzcHsNPaG642QC7o6OaAQrnZlGQ58VA0wjhANkqzgy864nHEti1xqvKHYF60W2V2xbzsHtdZ-jMNXiQmWK3cmO1Ztm5jsXrzdOe5O6zNek42wPkmC-eAk2Q4ORozO8NxD5s6RfpmCVBs6LSFt0SzV1SssCVw2hp6IAHEP0cBDntBZ05GHPJ-o1rm6qeWhmQTuyQWE3l8f-82_ef_05__SbA8Go1hIFj6xAM8wcL338YCqo7R0DFbSNcx0aULjDjT4pARt2OY3qqBmii7-JClOslk9t2XsMnpGghrkqg5Xg_xBXDF1AJvssz8zCpXEaXGshoBiXTaDnDbbCWZMkA8LRgLgFjlaqOCoAo3Y2NCX0U99xv1FHcCC-a816NXdD6xcdsQ4jyNVGh_x1VQivZ6mDJrVHAIIGb1lPNyQugWkNZiUKFLN9ZudHZBSH0tO7qtRJZ7Wap3uQuVu-iWorgNmXVKn6QBSnvQdkL41UFuR9miAETJBNC-6txOJhSyOsL0Lku7F0jnS3KWVsqm7W__6BmsG6O_qWOUk3i2qai7vRtpEMlP4ll6GjAoJ3CQmTgoP05ujo5hzoLK4p84cxInHNZ7NQHEZhiFTNgmclogSBnccKApgHx5qY0RBnWUDlWRVE61T5tVXsT8DrIK7Tq7915E6ZZ4CmbnNNYHnmHyZafttrJA2TThJo7iJ_fpNPT6EEePSg3f1nzohWKUpfCzgDihwJCF4kBA-w7u0kVlnEKpN2LRBPdukwRML9qY2CYlZfBBJQH8DFDGazy4U0CYWenwTxLFcXXifv0yeho-H94gHb4wF3lTlGoc_x4joz-3moZ6HE_hx4TUPH8KIYB9LceG1Du84olJ4eht2YYDe84KzN60IJbAouV0qeRILCYE3ijFHQhyaoHDhdU9dOtGsENUpFTWNCKZSmd97Vkb0zERKZbbb-wx8grCAhNVGd9zyOZOvbZrtYDCJKUwJkx6PKZir-zqV8QRh0rxfsWDlmTF4itz7SzoV9kK3a6GZFHtIvSNsCfsA74GEINeBGoQlhA-BOlfSj-OXr5NHdWZjZu8wjAnIOgAeeq2a9O0a9FdA6nRHa7oGvd4k1hqAQbRrIzo1EHrHV6tXBlGnV8a3agCMT9UAPMK81hgUfZ0RTDCtJ0ADakuoY7jvemnyWp5a0PYDvqGoPq69r8B2tcDW1o6WQtoVczJdO0tRna0dTFIGGyZ0wqBjvXr6zCToQ2TVmrwMdOLgTRfsbRgsVeL-zBgRaSaBoghoVhsMQEhMka1vEnO0NdBhK8knbLVW2vNvvf-_g_DR_FEYZTxMr5Lnv9swedmgmJhE5BHmyF_dQZj1RucncaQSnjsIVRFXXDaGj4_qZoRuEler6_E0yVkKjbcqKhb_ssaUYWx__-Aaibm9sVYV0TCdIxqXoT6JA3ig9sZHQkbQi9LV2u0O9bd0w0zFmsNamy4M2TsG6gaCVQOoiwfpcydRpynKDO4g9HyzV0-MpExgm1Tn7XvSbTOoO8JeEEmF5BvbqcHWx2-c-AkkCpBExjdPlIlOdP_vINSDTsds_5Sw1TSerm66bejlR-I5zYa5LfMQWBpLYm6DqPse-hLG-mc7z_40ikj9-4rHUg8t00NeDeln76FCCZZVSliiiPSbpU0WHWOPLa686bt2pNZ5p4BFiH1vpG6q_m-4rh2yHnGp4xZ0Um6xlEWJrXL8_ygrfdg0ycKcs41OrXPBL721ZovBnjkXq7Zhs2BBy7SeDfONu02YWtAo3fZTbz8zS_YLltSxYSrRS4Uh9aVnTVViyBIx_zfof8igupyw1aqWonx-piyczGpY_ffYtp3ZVunyonNRUeD4M9ra9MzcxCsNmPmySpV9Mx5lC3BOwoZR7WOSdpucWD0-c4AkN9b9sPUz9ZL_1QW7jzAtiPqrB6V4inTH7I8rtOwvLqims-Q5R3am_EGVhFf2fofeI7BA5cmtdrN31DnvnB2d9TvnR61O57x31Gl3O6dHnU63e3bU6XfanaPOebffOjo967S7R6e9Vq971O2e9jrKbdTRDuKrYbHPOsR-OGv2JAfI_ShE1-bRXyePxtcWUkbi4uTk7e3tOEJywWbwjgkc-yw8iZAQeAmftB0_KU4nw-FweDX_9Wr087Rz3R4i-fvk2_x9-k10fwRy_Muv4ufh0FgwkTAwP1QhfhqcJE-6WZ2tcxyYvdPBwSC9sJp88AJ4_2x0rFWoZrL8nCldHxkm70rrqfMUWA9OlEdo51Euk7iOuuRiLwlPJdc3hqurtL8zluy0OubtF-3g6ulXez96cLLxGyD_BqHkKhY=",
+      "importCode": "eNrtXFtv47gVfk5-heACRQtkEl_ixEmdKRznCiQZr52Z2X1aMNKxzYYiNSTlxFv0vxe86GZLNuUsii7alxmJOt93SJ5D8vCQTv_v7yHxFsAFZvSi0TpsNjygPgswnV00vj7ffOo1_v55vz9Ccv5lehljor60P-_v9fWLh4QPNBgSJMQTCuGi8Ywlog3PnyOOfAn8ARZABrFkjyyAi4bkMTQ8P5P_jjjHjDc8ogQvGr1mwwsRphPmv4K85SyOLhqthicRn4H8ltS0-Wur4S0wvBna5_H1dePz_t5ef0TQEvhEIukJieRFY7AAjmZwhUI0g4a3QCQG1dJuq3162jvtNo424i5jLmRt8CQCCFL55uHJcZXkiMP1dAq-xAsYciyHc0T9TFWlhhLZ48PWRvHHmEgcEQw8hbSr5O_W2HudKtlnJhG5Gk1y7T076bVOe8ebEUxmiCrJ71jOLwlAUItfoe5nFEuoDRsxLBjdqTUFUKUhYkIwnTnJjkEAXyCJVypUyc3CF0xr9tUjomjIRGaLzkbREXAfqCwgmlsAE_AZDQqQduvw9MRBTzm6UuEDnoK7ZK22WEDd2uzWjuuJq1ytNmjxevXYrf7fEa8hWasNFlCnNmM0c_SKCYuJo6TMzaIbRvCPvOBJ5fx8Be_Z8tLeQJcXrKa7p9KB7goWTE0u21v7zPFLLMFBUM2F13ejnPZO57DXbZ01T45PW5VryGi-FNhH5BG94zAO77B8Rq-Q1azVPOtWD7PZXFJMZ1Xg03Yl9gZz2AE2ZCTYBTZHTFQ3sdernhExvUM0GPh-zJG_zOKD48pZ9El1yyxGPHBdaSCog5lEmOOcmzW3SH6l3GrZBWPnCBeomnadenUSgX-upO-pvz3iUoKlbahWoCBj8JkKJV8IOGN2bvYYZkCtxqXbAvUA4M9vEaZj5DLAU8ggZDGVerzXQF3FHBWmnNamICCLSc46G42ohPNG3BiRlBhxA38RUcMeClhuj1b38HQTqqZJUkgtk6Qod5NcU-Cz5WSOgTjMD3nppAuGKHKZWMA_z6OdLFtUV2sY5KE1-34NWssGa2h3W3x3mqOVVM3OUMFS3f5bIJGv9OlmyxppN6MuUAArG9FqjwYCUAsx4uwfautN6sEmERBSH7GjtiuYEgVjyiUxnTkjXBUMeMjiLEit3pdp8xlpJ-slQZ1Jn4whiP2Cc1cGpmlG5JIw_3WlHe2TrTDd3fWwAymR_3rFglk9o9ZCFCs4iaOIg1CDwZVAhatjEDi3Q_nUdZD-sgDuNPeqwNZdQSbtrCAN1t21rEDc26Ki7RU1LsLOClJzPrIFhEClTvs9snzm76y9IfMngPowRgGOxSNIDiLL5VXaNCb1cm0aUJ6cslyTV0yIJ9S_I8TlRaPhCRZzH_STXRQiHHgDIVBMpLvuEXsDPpyr1K1wmC5y0o8o2-ZWhmY3HOhvS2f-griTgmsaxFyNTGcdq4gyNZfxdCq8l3g6fcBCd7fPwhck07eYC7AvBvGMQyAgxBWSyAvsrv0b4hhR2dLp8ZXCti4UgLg_T2iztxtEyAvyXy1__0jn8tXTEBFfaJX3NIqlR3WOPsTC_1XVVyXblUtwfTxwfXNzPXy-_3Zta5mHaG_6lcbhi8o2m_-zaGZi1jPPZ4SgSEBw0ZgiIqDh4SBbj0T8IoxgWuYEl9JkK8QKRVbuQqOzzkUGU-QCHuqdcR6rStwUm9VysGA4MItCsQrMf_04zerHjxOmQcrvwKWW1Bo0No2y3j7z4eNEmM7u6lmvjIlJgWigh9qViq8_yJcuPneAiDq3YORjhKt5KScy8NFy1RNUkTP4CtTEUkJhPzgRsZXBplc001C1hVHTpxPRNYEBJmolX5k7nhhNPCEVcCIs7JgL5st_caJKNlkFFlvoQnBDkHhdaZctc4HnTgQLs2qSkXTkSI5S18yVfXNhMqd7RRpb5gQPI0RW4abMBZ4mCYoMaTGjd1i6MelcZYFElbhATYKsOIIpcoNi4V_BVEWfKw7xRc6Bp58-xjWRMU0TGq5UZlorq1XyxYXJnOIWSWyZCzzZNOThpsxNvXboCagVsUjyDcObmZxAIkxqsD0vI1BxpigZOnIZgYjAx1PsGxkn2mgtwDGb4CESUme_3FjwWqxjy1zg3xH3OV71nOswUnsBCNxbY_JhBYPFFPu6uBJvbqPogC0J8Asxmy3cFZ9uBnZmMFuWneF6R-WCro4yKITLbeGKA49KJsYRokESXnzZui5nrGUrl2pvKHZFq0l229q3mUHNtR9j-CoxwXLpTrJl1raByfbJ251x-_4g4xqvLevjZDHvHyX7yv6Q0Smeecjcd9IvE5BqZ6g1pCWaUl37wpLARWPgiQgQ9xANPOQJHTUdeMjziSqdqVtiHppK4J6cQ-j95aHX_Kv3T3_2L0271x_GQrLwkQV4ioHrTZQHVJ3JpW2wmq5gqnMcGrenwUclaEOb3_GCGik6i5SEOMmu98zmw8vkGQlqiKuEXg3xe3HJhMg27E-MQqVwmmWroaCY4M0gx812ghkR5MOckQC4RQ7nanFUC41YywyUyU98xv15HcCc-a815NVFEqxcdsg4jyOVYx_y5UQiPZ-mBM1qhgBCRm8YD9e0bgDpHkxyHWnP9ZqdLZBSH0uuAVSjSjyt1TrehsrdMkxQXQfMqqZO0wGkPOk7oFcKQtTuSHvGwAgZI5pXfboViYUstrC9DZLuxdIx0tzWK2VDd3v_69uzGaC3rWKVg3i7qqqxvB1pA8mswzfUMmRUSOAmMHHq8DC9tTqMOQcqi3vqzEGcOK7wdAqKZRCGTNkkcJoiSghuOVAUwC4camNEQR2KA5VkWROtQ-blV7E7AVaLuw6u_dehOq6eAJm6jTWBZ5h8mWr7rc2QNkw4Sldxs_brN_V4H0aMSw_e1X_qqGGZhvCxgFugwJGE4F5C-Azv0q7MOoJQZcKGDerZBg2emLM3tUlIzOKDSBb0N0ARo_noQgFtYKHbN0Ycy-W59_Rl_Dh42L9DPHhjLPAmKtbY_ylGRH9uN_f1OBzDj3OvuX8fRgT7WIpzr7V_yxGVwtPbsHMD9J7nnL3pjlAKi5rbpZrHsZAQeMMYcyTEvlkUzr3usUslmhWqOqWqJhHBVCrze8_KiJ4ZSKnOdnuXho8RFpBQrVXHLZ4z8dq62fb645jChDDp8ZiC-dmADmU8QZg075csWHqmDZ4S9_6UDoWd0O1aaCbFDlpvCVvALsA7ICHIVaAGYQnhfaAOqPTj6OXr-EEd_pjROwhjArIOgIdeq6Z8u4b8JZA61dE9XUNebxJrNcAg2rURnRoIveOrVSuDqFMr41s1AManagAeYFarDUq-TgtGnIkIOPszipj4m_CGDNNaCksJ6tRgjGm9JmpAbQ11XOe7nhy9lqem1N2Abyiqj2vvqrBdrbC1saKlkHbFrJDO3qWozsYKJkGLXah0yKKjDfX0xCTo83BVmrz0dejiTebsbRAs1NbhmTEi0lgGRRHQLDsZgJCYIpthJeaUrq8XziSisfliaY_ydQbiFsIH85M4yniY3ozPf7cL9UWDYmJCoQeYIX95C2FWGx0hxZEKuW4hVGlkcdEYPDyoSx66SFwur0aTJGoqFN6odbn4uyKTCLL1_Z2zNOYiykpeRsN0lGpchvokDuCe2ssriRhBL6qvVi6qqF8SDrIu1gwrZTo1Za9LqMsUthtA3aFInztJd5q0UP8WQs832YLESMoEtkhV3r4n1TaNuiXsBZFUSb6wnRpstf3GiR9BogBJZHzzSJnoSNf_FkLd6LTN9oeUrabxdHVpb61ffiSe02yYiz_3gZWxIuZii7q6ou-TrH624-y_piNS_77ksdRNy_oh3w3pZ---ohMsVSpY0hHpNyubTDrGHhtced13bUut804AixD73lBduv3fcF3bZN3iUsct9Em5xVKKElvl-H8vK33YNMnEnLONDu5zi196Ac-moz1zMldtw2bBgpa0ng3zhdtNmFrQdLqtp94A6_1vZs5ewZzZDrnKnClFiTmrlP3ftv8h236ZTtXv0DZadyLRS4Vx9RX9PJGTjROlfxwrt_9IVjZpG3OzsNyu-fRO1bDNSMqm4ZyKNSvaxyT4NpGxenzmAEmErOth83jqJf-XJ-xuwpQg6i_vVYaLIl0x-wcmWvavTqiik-Q5J3aiHEClppf2noneKbBARcutdvP0oHPWOTk46XXODlqdztnpQafd7RwfdDrd7slBp9dpdw46Z91e6-D4pNPuHhyftk67B93u8WlH-Yk6YkJ8OSjWWS-0H46dPckBcn8Yo2uj6a_jB-NscykjcX509Pb2dhghOWdTeMcEDn0WHkVICLyAT9qOnxTT0WAwGFzOfrkc_jTpXLUHSP42_jZ7n3wT3R-BHP38i_hpMDAWTDT0zR_rEJ_7R8mTLlZn_BwHZge1t9dPb-AmH7wA3p9MH-suVENXPmWdro8uk3fV66nzFKj7R8ojtPMol0lcR122sbeeJ5LrK9DV2eLfGEv2Wx3z9rN2cPX0i73w3T9a-zso_wbToX0g",
       "savedLevel": {
         "level": 80,
         "autoMode": true
@@ -90,8 +90,8 @@
             "AccuracyHitChance": 83,
             "AccuracyOnWeapon 1": 0,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -245,7 +245,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -258,6 +257,7 @@
             "EHPSurvivalTime": 1.093286499405,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 26,
@@ -526,6 +526,7 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.92,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1557600136567,
             "NumberOfMitigatedDamagingHits": 1.5618378562928,
             "OffensiveWarcryEffect": 1,
@@ -598,7 +599,7 @@
             "ReqStr": 65,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SecondMinimalMaximumHitTaken": 725,
             "SelfBleedDuration": 100,
             "SelfBleedEffect": 100,
@@ -688,7 +689,7 @@
             "TotemLightningResistOverCap": 0,
             "TotemLightningResistTotal": 40,
             "Tribute": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -776,8 +777,8 @@
               "fields": {
                 "AverageBurstDamage": 5.943059375,
                 "AverageDamage": 5.943059375,
-                "BleedDPS": 5.203197930061,
-                "CombinedDPS": 9.006755930061,
+                "BleedDPS": 11.448547999283,
+                "CombinedDPS": 15.252105999283,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -794,8 +795,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0,
-                "TotalDotDPS": 5.203197930061,
-                "WithBleedDPS": 9.006755930061,
+                "TotalDotDPS": 11.448547999283,
+                "WithBleedDPS": 15.252105999283,
                 "WithIgniteDPS": 3.803558,
                 "WithPoisonDPS": 3.803558
               }
@@ -807,8 +808,8 @@
                 "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 7.671949375,
                 "AverageDamage": 7.671949375,
-                "BleedDPS": 6.6813172554849,
-                "CombinedDPS": 11.591364855485,
+                "BleedDPS": 14.676776314753,
+                "CombinedDPS": 19.586823914753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -825,8 +826,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0,
-                "TotalDotDPS": 6.6813172554849,
-                "WithBleedDPS": 11.591364855485,
+                "TotalDotDPS": 14.676776314753,
+                "WithBleedDPS": 19.586823914753,
                 "WithIgniteDPS": 4.9100476,
                 "WithPoisonDPS": 4.9100476
               }
@@ -864,35 +865,6 @@
               }
             },
             "g3s1p1": {
-              "skill": "Spear Stab",
-              "statSetLabel": "Spear Stab",
-              "fields": {
-                "AverageBurstDamage": 7.023615625,
-                "AverageDamage": 7.023615625,
-                "CombinedDPS": 11.237785,
-                "CritChance": 4.15,
-                "CritMultiplier": 2,
-                "CullMultiplier": 1,
-                "CullPercent": 0,
-                "ESCost": 0,
-                "ESPerSecondCost": 0,
-                "HitChance": 83,
-                "LifeCost": 0,
-                "LifePerSecondCost": 0,
-                "ManaCost": 0,
-                "ManaPerSecondCost": 0,
-                "PreEffectiveCritChance": 5,
-                "RageCost": 0,
-                "Speed": 1.6,
-                "TotalDPS": 11.237785,
-                "TotalDot": 0,
-                "TotalDotDPS": 0,
-                "WithBleedDPS": 11.237785,
-                "WithIgniteDPS": 11.237785,
-                "WithPoisonDPS": 11.237785
-              }
-            },
-            "g4s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
@@ -923,7 +895,7 @@
                 "WithPoisonDPS": 7.261338
               }
             },
-            "g4s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "fields": {
@@ -955,13 +927,42 @@
                 "WithPoisonDPS": 13.4334753
               }
             },
+            "g4s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
             "g5s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
-                "AverageBurstDamage": 3.9375,
-                "AverageDamage": 3.9375,
-                "CombinedDPS": 3.9375,
+                "AverageBurstDamage": 9.84375,
+                "AverageDamage": 9.84375,
+                "CombinedDPS": 9.84375,
                 "CritChance": 5,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -976,12 +977,12 @@
                 "PreEffectiveCritChance": 5,
                 "RageCost": 0,
                 "Speed": 1.8181818181818,
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 3.9375,
-                "WithIgniteDPS": 3.9375,
-                "WithPoisonDPS": 3.9375
+                "WithBleedDPS": 9.84375,
+                "WithIgniteDPS": 9.84375,
+                "WithPoisonDPS": 9.84375
               }
             }
           },
@@ -1002,7 +1003,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 5.203197930061,
+                "BleedDPS": 11.448547999283,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0
               }
@@ -1013,7 +1014,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 6.6813172554849,
+                "BleedDPS": 14.676776314753,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0
               }
@@ -1029,16 +1030,6 @@
               }
             },
             "g3s1p1": {
-              "skill": "Spear Stab",
-              "statSetLabel": "Spear Stab",
-              "count": 1,
-              "dotCanStack": false,
-              "fields": {
-                "TotalDPS": 11.237785,
-                "TotalDot": 0
-              }
-            },
-            "g4s1p1": {
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "count": 1,
@@ -1048,7 +1039,7 @@
                 "TotalDot": 0
               }
             },
-            "g4s1p2": {
+            "g3s1p2": {
               "skill": "Spear Throw",
               "statSetLabel": "Explosion",
               "count": 1,
@@ -1058,13 +1049,23 @@
                 "TotalDot": 0
               }
             },
+            "g4s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
             "g5s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0
               }
             }
@@ -1527,10 +1528,12 @@
               "Attack",
               "AttackInPlace",
               "Duration",
+              "Hit",
+              "Limit",
               "Melee",
-              "MeleeSingleTarget",
               "Physical",
-              "Spear"
+              "Spear",
+              "Strike"
             ]
           }
         }
@@ -1550,5 +1553,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

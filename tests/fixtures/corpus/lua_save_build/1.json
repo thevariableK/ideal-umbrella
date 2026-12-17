@@ -8,8 +8,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "✅ Saved hygiene-saved.xml (41583 bytes).\nFile-based tools can now use this build.\nBuild: hygiene-saved (hygiene-saved.xml)"
+    "text": "✅ Saved hygiene-saved.xml (41811 bytes).\nFile-based tools can now use this build.\nBuild: hygiene-saved (hygiene-saved.xml)"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

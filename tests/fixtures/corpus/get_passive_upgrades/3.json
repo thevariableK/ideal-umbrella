@@ -11,5 +11,5 @@
     "text": "Error: include_ascendancy must be true or false"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

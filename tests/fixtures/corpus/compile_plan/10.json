@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/minion-wolf/plan.json: 1 stage (measure-only) in <s>.\nStage b \"Endgame budget (L80) {b}\" level 80: V1 fail, V2 fail\n  Key figures: damage 11 against map monsters, 11 against resisting rares, 11 against a Pinnacle boss (Leap Slam, minion); life 1121; ES 0; EHP 945; lowest max hit 747 fire; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 2; Arbiter one-shot (worst: lightning hit volatile-explode, 5.31 of max hit); clear slow (rough)\n  - gem-level-requirement: Wolf Pack (skill group 1 gem 1) at gem level 20 requires character level 90, above the stage's 80\n  - attributes: Strength 30 is below the 86 required by Wolf Pack\n  - attributes: Intelligence 7 is below the 86 required by Wolf Pack\n  - pob-warning: You do not meet the Strength requirement of Wolf Pack\n  - pob-warning: You do not meet the Intelligence requirement of Wolf Pack\n  - default-unlisted: companionInPresence is on by default (true), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nwolf_dps = 5.5698523906586\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"Endgame budget (L80) {b}\" active; the engine now holds this build.\nWrote corpus/minion-wolf/compiled-build.xml in the guides root.\nWrote corpus/minion-wolf/compile-record.json in the guides root.",
+    "text": "Compiled corpus/minion-wolf/plan.json: 1 stage (measure-only) in <s>.\nStage b \"Endgame budget (L80) {b}\" level 80: V1 fail, V2 fail\n  Key figures: damage 11 against map monsters, 11 against resisting rares, 11 against a Pinnacle boss (Leap Slam, minion); life 1121; ES 0; EHP 945; lowest max hit 747 fire; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 2; Arbiter one-shot (worst: lightning hit volatile-explode, 5.31 of max hit); clear slow (rough)\n  - gem-level-requirement: Wolf Pack (skill group 1 gem 1) at gem level 20 requires character level 90, above the stage's 80\n  - attributes: Strength 30 is below the 86 required by Wolf Pack\n  - attributes: Intelligence 7 is below the 86 required by Wolf Pack\n  - pob-warning: You do not meet the Strength requirement of Wolf Pack\n  - pob-warning: You do not meet the Intelligence requirement of Wolf Pack\n  - default-unlisted: companionInPresence is on by default (true), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nwolf_dps = 5.5698523906586\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"Endgame budget (L80) {b}\" active; the engine now holds this build.\nWrote corpus/minion-wolf/compiled-build.xml in the guides root.\nWrote corpus/minion-wolf/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 4,
@@ -21,13 +21,13 @@
         "b"
       ],
       "engine": {
-        "pobTag": "v0.25.0",
-        "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+        "pobTag": "v0.26.0",
+        "pobCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
         "treeVersion": "1_0"
       },
       "versionNotes": [
-        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"",
-        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"",
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"",
         "versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\""
       ],
       "loadoutWarnings": [],
@@ -36,9 +36,9 @@
         "location": "run",
         "path": "corpus/minion-wolf/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 17116
+        "bytes": 17370
       },
-      "importCode": "eNrFXFlz2zqyfo5_BUv3ZabGsUVSsqyUfKZkea2SEo_kJPfMyymYbEkYgwADgLJ1pua_38JCitQKylN1XxIS7K-7sfSCBuTe398T4i2AC8zoVcM_azY8oBGLMZ1dNb4_332-bPz9t5PeE5Lzb9PrDBP1Jfjt5FNPv3hIREDjAUFCfEUJXDWesUS04UVzxFEkgQ9hAaSfSTZiMVw1JM-g4UUr-p-Ic8x4wyOK8Kpx2Wx4CcJ0wqJXkPecZelVw294EvEZyB-5ps0__Ia3wPBm2D6Pb28bv518-tR7ImgJfCKR9IRE8qrRjyRewAhTzOgQJ1g2vAUiGVw1mo3zHZAFcDSDhxq01xkX8gYlaAaHMZMUIC7I_F1kA47lKCMSpwQDL-iDXfQPWA7miEYrDfzmTh2emUTk5mlyWFtDyRzG4ieW82sCEDvxVdSPM4olOJM_MSwYraW1E_EgIwTTmRPtGATwBZLYUZEBS14wdRyTEaJowIR0o3wCHgGVtQATiBiNa8uoiRziKbhT1uqHBdTV5rh-3E5c6WozPk6hn4jXoKw1sBZQR5sxmjlO84RlxJFSrlxduMcKf5UJLy92Ed7Ae0HV2UX0SOVhojH8KtPtE7lgyj04OCmOXzIJjt7s9uGpoOy2WmeXYTe8aF0G7Z0R4Wm-FDhCZITecZIlD1g-o1dYKeb7YWu30czmkmI62wXutHYO1R3mcARswEh8DGyOmNjdxWBngL1B_JWCEK5OH2J3xCTFvJQ_7InEhvI75VZGgWk5Q6ydOyCVK3Qam0kK0RdF_UijAtDex3ZLD_YJUJAxREzlTy8EnDG7e71njI2wGVArcekWNIYA0fweYTpGLlZaQPoJy6jURlsDdZNxVPEb_r7AvHKSl8HeSVTE5UncG-63TOIe_lVEjflQwO3z4bfPwn2omlNSQGpNSYFyn5JbCny2nMwxkNgh_Jeo8yEYoNRp6xB9KaOdZrYqrpYZlKE1x34DWmsONtDuc6EyGbd8p-ZgqHyn7vgtkCgr3dk_s4babVIXKIa1Dd_uFQ0EoBbiibN_QSQxqQebpEBIfcSR0m5gShSMqSWJ6cwZ4SqgzxOWrfJMP2zvnT9DXp4-v30oOTNVgzHEWVRZ3jvd4O10CrqocU1Y9OrakwKlx7sWtC8lil5vWDyrN6m1EFX9JlmachDKGFwZqKRzDAKXNhmf2w7U3xbAnXyvSk_dBayonQUUKbe7lDWIe19UzrwmxoXYWUAxnSO2gASo1EWvESs55rPubttQOQWNYIxinIkRSA6rnHvnluUuI5WSlu-f-WG302x1Lv3Q7-yFba8UWY6TV0yIJ9S_T4ir2MHI1BuwJEWqrPjFGwJKvQlBScMTLOMRXDUalnvw7mnqJxS91tXsib0BH8xV6dNhy1GmHqH3w47kjgP9c-nMv0LuJOCWxhlX1ussYx3hJOZwidd82yzbrlVsw-6Z3262ukGrHXZbu7DV8m3zzG8FwUWn0-p0m367_d9FbZRp22fti-5lOwi7zYt2UYPYgWMOI7G1aOsoZXsJtwZ4s6Bbs3_bjHaDeE95d4P2QHl3k_eW8q5jHwaMkZi9lXLDs2bQ3UVd2bkHnXAv4f4kdStkf3K_Adm739lLXVM39w3IdTadCu8lm06HWEjlgSOWvCBZvGVcgH0xiGecAAEhbpBEXmzLdj8Qx4hKXx87rTUGulEA4tE8Z7t6u0OEvKDo1fLvneszMvU0QCQSWuQjTTPpUX32lWAR_aH0VYdYKl5wfex2e3d3O3h-_HFrtSxDdAz6g2bJizoRMv-vdkITkwt7ESMEpQLiq8YUEQEND8erXFZkL8IQFm1OcClNuVKssVi1u7DRvqbKwTS5gAe6plbGqhY3wcbX9xcMxyahrKrAotePs1n_-HGGxQbnv8BLpeM12NhC6mb_zIePM8J09lBv9rZxYlIgGmtTu1Gu5YP8isT1ARBREYqRjzFcr0w7MYMILddXgmpyArM1G9Hpq9FPOV3l9ZwY3RLoY6KS9zWT_8poPoEFgRPDStCojHr5ixOrvK5S4WIbXRjcESRe1_pl21zgpcP2ijOMooyjaOnKI09AN6Zr9c2Fk0nCqmxsmxM8SRFZh5s2F3gRlqscimZG1VUKJ046yakwUS0uUFMTrxoeRW5QLKIbmKoN59qC-CbnwItPH-M1kRktapiurIw32qZV_sWFk0mzq0xsmws8rxOU4abNTbxe0BNQgazK5AeGN-OcQCJManB7XqagkkSxxXTkMgWRQoSnODI0TmzTjbzE1L0GSEidb7pxwRspim1zgf9EPOJ4feXcJqna2kPs3htTAq9MWEZxpJt34s3lLJ1n5fv1SqplG4_FF3v7ozmYCsTRcF0gcUHvTg4oJMtDWYYDH7X9yVJE4zwr-HYwLq-4botcqr-JOBatnOyh2Lefg_K1H-PwXWKC5dKdyQGvbROTw87bnePhtH7Fa7wR1sd5MO-d59vB3oDRKZ55SCec5mUCUm3otISiRbNUtyCxJKAtaYYS8F6yeAbS-8vwsvlX798v_9GoT71BJiRLRizGUwxcb208oOqUvVDRMrqBKcqINLhPGny-BW3YlvehoAxB14XzDCbfi3ZtNXMbPSNxDXJVoq9B_iiumbqZkW-jvzIKO4mLunkNAdUDmxWk1QxyzBNBEcwZiYFb5GCuYp-KI2Jjv76NfhIxHs3rAOYseq1Br253YbUiB4zzLFWnZgO-nEik3WXBoLmbQwwJo3eMJxtS94D0COYViGLkLpvhAcjWNda6OITastJ8v3UIxVdJfY5qO2DWJYVNB5BaST8B6etEtQfSnhkyQsaIlkV3DiKxkNUeBocgxVarsJHmoVHZZrqHx1_fFV8BLg8pttOID4vaZcuHkTZPXA34Hi0TRoUEbvIOpwFPivveg4xzoLK6ZV4tECceN3g6BcWlnyRMzUns5CK2MLjnQFEMx_BQ-x4K6poLUEmWNdE6I15-F8czwCp269w5eh2oCygTIFM3WxN4hsm3qZ6_DQ9ps4DzIkib0K7f1ONjkjIuPXhX_6ljw2WRoWcC7oECRxLiRwnJM7xLG5l1gqDahM0K1LPNCTwxZ29qD5BPSwQiD-hvgFJGy8mDAtq8QfdvjDiWyy_e12_jUX948pOxGKg3INnLyT8yRPS3oHmijXAMv754zZPHJCU4wlKoF9VXxbPKPNjKfJwJCbE3yDBHQpwYv__Fa7c-Iiqsihr17x8HJw-IgDdm2Wzu3XNAC1hJCy7cpP3NDzzJvMTU6TyVDO_QoLW1s0MQArjGeTp9PbKTm3leP5Ke780AcZ3dbU7yp944ozAhTHo8o2B-UqMTH08QJs37NYuXnhkUT5F7_1MYzlHooBaaSXGE1HvCFnAM8AFIAnIdqEFYQvIYq_Mi_fj08n08VAc4xtb7SUZA1gHwxPNr0gc16K-B1FFH7wBrKWQQQW1EWAOh7aGWDDPzNQBmxmsAhjCrNU6Kvk4PxpjWE6ABtSXUmYaf2nF4vqd8zHHAN5TWxwXHCgyOFbgV4u_t21ZIsN0mV85wKyrcgWJy-4pu7TGaIsGwsUGnFzozUE9fmQR9oqxa85eeTjO8yZy99eOFSvOfGSOiyDtQmgJdFQpjEBJTZIudxJxz9XQNNc8-bOlW2sNwXS24h2RofqxJGU-KX5eUv9sAeNWgmJi0ZQgzFC3vIVlpo7OZLFXp0T0kqqIrrhr94VDdodJN4np58zTJM5xK453Kh6u3L0xNxupbr2Bi7netlUhm6renOmE0q4FGJIvhkdo7YTkZQS9qKEp3vNTPV_ur0dN6rLXpApC9S6BuGtgegrpgUDyH-UiZ6kzvHhIvMpv2fPzV6Nompbh91yr7Dduhe8JeECmElBuDYi7W-26W5wgkipFEZtmdq9E_1_rfQ6I6bPprf7kbNM36VRdhK-PxK18MzYa5Q6dY53Bzmct-MJc_zEfzXPlgR23HVzvYwWajxQXqxoi-xlFWwI5ucfNEK0hjeB8y9pql3owjKiE2xy0belvwJnqEUttZ9WbUkkhOQNqG3O0oC98uer9iulP_j9oVV1oUyb1JYz_1zPLYY1WbZmRXoLWjD5tP7lxK9qPTw5K_L-5o2vKnZw56dttZs2Jllmk9Oys3HjazwsrMRFo9_YcRUpUba3D-Zdng1CdvIjl-hR0mp38DYHjkVleyh22Sztcn1T7m0ciECvX4zAHykKHVsZtQ9VL-IwE2GpsWRKPlI5XAKTI-wfwtAN_-gQDVdJE_l8gu1HpQdZWlPQPVkZPFKnyon0Setjt-8_SiHXRPLy7D7qkfht3OaRi0_IvTMGiHrdMwbLcvTsNu-9I_bYX-Reu0dREG7dNWx--0T9thqxWettutTnja7nYuOmo1qbIp4st-tSva4R6KMZ7kAKW_XNC2Uef7eGhW3FzKVHw5P397eztLkZyzKbxjAmcRS85TJARewGc9i58Vp_N-v9-_nv1-ffOP7uzutfXP2fhX-PXux2f2OPqepAGjw2e_OXr6XQAJ-_3-lZnDXFrP_GUF8VvvPH_SzeoEiuMYcpsurnXlH7wY3r-aUVZmLItnIbl91iNdrJoKx965Wgp61ai1kq8ZdQJsb9BNJNfcdtc4_mQszzxC8_a_eoWrp9_tPcDe-cbfqvg_wiqRFg==",
+      "importCode": "eNrFXFtv4zqSfu78CsEDDGax6cSS7Djudc7Aca6A3Z2x09179uWAkco2JxSpJiknnsH89wEvkiVfKWeAfemWqPqqipe6sEin99f3hHgL4AIzetXwz5oND2jEYkxnV43vz3efLxt__e2k94Tk_Nv0OsNEfQl-O_nU0y8eEhHQeECQEF9RAleNZywRbXjRHHEUSeBDWADpZ5KNWAxXDckzaHjRiv4n4hwz3vCIIrxqXDYbXoIwnbDoFeQ9Z1l61fAbnkR8BvJHrmnzD7_hLTC8GbbP49vbxm8nnz71nghaAp9IJD0hkbxq9COJFzDCFDM6xAmWDW-BSAZXjWbjfAdkARzN4KEG7XXGhbxBCZrBYcwkBYgLMn8X2YBjOcqIxCnBwAv6YBf9A5aDOaLRSgO_uVOHZyYRuXmaHNbWUDKHsfiJ5fyaAMROfBX144xiCc7kTwwLRmtp7UQ8yAjBdOZEOwYBfIEkdlRkwJIXTB3HZIQoGjAh3SifgEdAZS3ABCJG49oyaiKHeArulLX6YQF1tTmuH7cTV7pafdDk9fQ4Tv-fiNegrNUHC6ijzRjNHFfFhGXEkVKuPGO4x2h_lQkvL3YR3sB7QdXZRfRI5WGiMfwq0-0TuWDKmzj4NI5fMgmOzu_24amg7LZaZ5dhN7xoXQbtnQHkab4UOEJkhN5xkiUPWD6jV1gp5vtha7eNzeaSYjrbBe60dg7VHeZwBGzASHwMbI6Y2N3FYGc8_qq6OMsQj12jBMR1MJMU81LKsSd4G8rvlFspBablDLG27oBU3tNpfCYpRF8U9SONCkB7H9stPdgnQEHGEDGVcr0QcMbs7vWeMTbCZkCtxKVbnBkCRPN7hOkYuVhqAeknLKNSG24N1E3GUcV3-Pti-cpRXgZ7J1ERlydxb4awZRL38K8iasyHAm6fD799Fu5D1ZySAlJrSgqU-5TcUuCz5WSOgTh4hzJ1PgQDlDrtNqIvZbTTzFbF1TKDMrTm2G9Aa83BBtp9Ln46eWhFVXMwVM5Td_wWSJSV7uyfWUPtNqkLFMPaHnH3igYCUAvxxNnfIZKY1INNUiCkPuJIaTcwJQrG1JLEdOaMcBXQ5wnLVrmmH7b3zp8hL0-f3z6UoJlCwxjiLKos751u8HY6BV0HuSYsenXtSYHS410L2pcSRa83LJ7Vm9RaiKp-kyxNOQhlDK4MVOI5BoFLG43PbQfqbwvgTr5XpajuAlbUzgKKtNtdyhrEvS8qb14T40LsLKCYzhFbQAJU6jrZiJUc81l3t22onIJGMEYxzsQIJAexym53zmlGKlUw3z_zw26n2epc-qHf2QvbXlyyHCevmBBPqH-fEFexg5GpN2BJilQl8os3BJR6E4KShidYxiO4ajQs9-Dd09RPKHqtq9kTewM-mKtqqXDw2CXqEXo_7EjuONB_LJ35V8idBNzSOOPKep1lrCOcxByuCptvm5XetSJv2D3z281WN2i1w25rF7Za8W2e-a0guOh0Wp1u02-3_7Oojcpu-6x90b1sB2G3edEu6hA7cMxhJLbWeR2lbK_61gBv1oBr9m-b0W4Q76kIb9AeqAhv8t5SEXbsw4AxErO3Um541gy6u6grO_egE-4l3J-kboXsT-43IHv3O3upa-rmvgG5zqZT4b1k0-kQC6k8cMSSFySLt4wLsC8G8YwTICDEDZLIi23p7gfiGFHp65OqtcZANwpAPJrnbFdvd4iQFxS9Wv69c32spp4GiERCi3ykaSY9qo_LEiyiP5S-6txLxQuuT-pu7-5uB8-PP26tlmWIjkF_0Cx5UYdI5v_VTmhicmEvYoSgVEB81ZgiIqDh4XiVy4rsRRjCos0JLqUpWYo1Fqt2Fzba11Q5mCYX8EDX1MpY1eIm2Pj6_oLh2CSUVRVY9PpxNusfP86w2OD8B3ipdLwGG1tM3eyf-fBxRpjOHurN3jZOTApEY21qN8q1fJBfkbg-ACIqQjHyMYbr1WknZhCh5fpKUE3O4BtQjmULC_vBiRFbMzadB5uOKu-t3KcTo1sCfUzULmDNd3xlNF8JBYETw0r0qUxf-YsTq7xAU-FiG10Y3BEkXtf6Zdtc4KWD_opXjaKMo2jpyiPPZDema_XNhZPJ5qpsbJsTPEkRWYebNhd4Ed-rHIpmRtU1DidOOluqMFEtLlBTXK9aMEVuUCyiG5iqnevagvgm58CLTx_jNZEZLYqhrqyMW9umVf7FhZPJ16tMbJsLPC84lOGmzU28XtATUBGxyuQHhjfjnEAiTGpwe16moLJNscV05DIFkUKEpzgyNE5s040ExxTQBkhInbi6ccEbuY5tc4H_RDzieH3l3CapqhFA7N4bU0uvTFhGcaSbd-LNxTCdsOUb_0rOZhuPxRdFgqM5mFLG0XBdaXFB784yKCTLQ-mKAx-1j8pSROM8vfh2MC6vuG6LXKq_iTgWrZzsodi3n4PytR_j8F1iguXSnckBr20Tk8PO253j4f3Bitd4I6yP82DeO8_3lb0Bo1M885DOXM3LBKTaGWoJRYtmqW5gYklAW9IMJeC9ZPEMpPeX4WXzv7x_vvxLoz71BpmQLBmxGE8xcL1H8oCq4_pCRcvoBqYoI9LgPmnw-Ra0YVve0IIyBF1gzjOYfFPbtWXRbfSMxDXIVa2_BvmjuGZCrPbjXxmFncRFAb6GgOrJzwrSagY55omgCOaMxMAtcjBXsU_FEbGx8d9GP4kYj-Z1AHMWvdagV1fFsFqRA8Z5lqrjtwFfTiTS7rJg0NzNIYaE0TvGkw2pe0B6BPNSRjFyl83wAGTrGmtdHEJtWWm-3zqE4qukPke1HTDrksKmA0itpJ-AXikIUXsg7eEjI2SMaFl05yASC1ntYXAIUmy1ChtpHhqVbaZ7ePz1PfUV4PKQYjuN-LCoXbZ8GGnzxNWA79EyYVRI4CbvcBrwpLhrPsg4ByqrW-bVAnHicYOnU1Bc-knC1JzETi5iC4N7DhTFcAwPte-hoO7LAJVkWROtM-Lld3E8A6xit86do9eBuskyATJ1szWBZ5h8m-r52_CQNgs4L4K0Ce36TT0-Jinj0oN39Z86f1wWGXom4B4ocCQhfpSQPMO7tJFZJwiqTdisQD3bnMATc_am9gD5tEQg8oD-BihltJw8KKDNG3T_xohjufziff02HvWHJz8Zi4F6A5K9nPwtQ0R_C5on2gjH8OuL1zx5TFKCIyyFelF9VTyrzIOtzMeZkBB7gwxzJMSJ8ftfvHbrI6LCqqhR__5xcPKACHhjls3m3j0HtICVtODCTdp_-4EnmZeYgp-nkuEdGrS2dnYIQgDXOE-nr0d2cjPP60fS870ZIK6zu81J_tQbZxQmhEmPZxTMz3l04uMJwqR5v2bx0jOD4ily70-F4RyFDmqhmRRHSL0nbAHHAB-AJCDXgRqEJSSPsTp40o9PL9_HQ3USZGy9n2QEZB0ATzy_Jn1Qg_4aSB119A6wlkIGEdRGhDUQ2h5qyTAzXwNgZrwGYAizWuOk6Ov04IkzkQJnf0YpE_8jvAHDtJbArQzqaDDGtF4XNaC2hDoL4ad2XZ7vKS93HPANpfVxwbECg2MFboX4e_u2FRJs9word7wVFe5AMbndplp7zLZIcWx00gmOzk3U01cmQR-Oq9b8pacTHW8yZ2_9eKE2Gs-MEVFkPihNga5KlTEIiSmy5VZijux6uoqb5z-2eCztub6uV9xDMjQ_VaWMJ8WPZcrfbQi-alBMTOI0hBmKlveQrLTR-VSWqgTtHhJVUxZXjf5wqK6D6SZxvbx5muQ5VqXxTmXk1Yskpipk9a1XsjFX1daKNDP1y1udsprVQCOSxfBI7fW2nIygFzUUpetq6se7_dXoaT3W2nQJyl6LUJcmbA9B3ZUonsN8pEx9qHcPiReZskE-_mp0bZNS3L5rlf2G7dA9YS-IFELKjUExF-t9N8tzBBLFSCKz7M7V6J9r_e8hUR02_bW_Ww6aZv2qO72V8fiVL4Zmw1wHVKxzuLmXZj-Yeyzmo3mufLCjtuOrHexgs9HiAnX5Rd9IKStgR7e4RKMVpDG8Dxl7zVJvxhGVEJsDnw29LXgTPUKp7ax6M2pJJCcgbUPudpSFbxe9XzHdqf9H7YrbOYrk3iTSn3pmeeyxqk0zsivQ2tGHzSd3LiX70Qlqyd8X101tAdYzR0277axZsTLLtJ6dlRsPm1lhZWYirZ7-wwip2pE1OP-ybHDqkzeRHL_CDpPTP2cwPHKrK9nDNknn65NqH_NoZEKFenzmAHnI0OrYbbB6Kf-JBBuNTQui0fKRSuAUGZ9g_hKCb_88gmq6yJ9LZBdqPajKztKewurIyWIVPtQvPE_bHb95etEOuqcXl2H31A_Dbuc0DFr-xWkYtMPWaRi22xenYbd96Z-2Qv-iddq6CIP2aavjd9qn7bDVCk_b7VYnPG13OxcdtZpU4RbxZb_aFe1wD8UYT3KA0t9taNuo8308NCtuLmUqvpyfv729naVIztkU3jGBs4gl5ykSAi_gs57Fz4rTeb_f71_Pfr---Vt3dvfa-r_Z-Ff49e7HZ_Y4-p6kAaPDZ785evpdAAn7_f6VmcNcWs_8XQnxW-88f9LN6gyM4xhymy5uqOUfvBjev5pRVmYsi2chuX3WI12smgrH3rlaCnrVqLWSrxl1Bm0vA04k19x2V1n-wVieeYTm7X_1CldPv9srjb3zjb_U8W-BLOHj",
       "savedLevel": {
         "level": 80,
         "autoMode": true
@@ -91,9 +91,9 @@
             "AccuracyHitChance": 100,
             "AccuracyOnWeapon 1": 0,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
+            "ActiveMineLimit": 0,
             "ActiveMinionLimit": 0,
-            "ActiveTrapLimit": 15,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -279,7 +279,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -295,6 +294,7 @@
             "EHPSurvivalTime": 0.83719943718689,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 0,
@@ -791,7 +791,6 @@
             "MinionCurseEffectOnSelf": 100,
             "MinionDamageReductionMax": 90,
             "MinionDamageTakenOnBlock": 0,
-            "MinionDarkness": 0,
             "MinionDebuffExpirationModifier": 100,
             "MinionDebuffExpirationRate": 0,
             "MinionDeflectChance": 0,
@@ -804,6 +803,7 @@
             "MinionEHPSurvivalTime": 2.5315433338558,
             "MinionESCost": 0,
             "MinionESPerSecondCost": 0,
+            "MinionESPercentCost": 0,
             "MinionESPercentPerSecondCost": 0,
             "MinionEffectiveAttackDodgeChance": 0,
             "MinionEffectiveAverageBlockChance": 0,
@@ -1053,6 +1053,7 @@
             "MinionMissingTotemFireResist": 75,
             "MinionMissingTotemLightningResist": 75,
             "MinionMovementSpeedMod": 1,
+            "MinionNightguard": 0,
             "MinionNumberOfDamagingHits": 3.5803255721674,
             "MinionNumberOfMitigatedDamagingHits": 3.5803255721674,
             "MinionOffensiveWarcryEffect": 1,
@@ -1119,8 +1120,8 @@
             "MinionRepeats": 1,
             "MinionReservationDPS": 0,
             "MinionReservationDpsMultiplier": 1,
-            "MinionReservedDarkness": 0,
-            "MinionRevivalSpeed": 7.5,
+            "MinionReservedNightguard": 0,
+            "MinionRevivalSpeed": 15,
             "MinionSecondMinimalMaximumHitTaken": 2739,
             "MinionSelfBleedDuration": 100,
             "MinionSelfBleedEffect": 100,
@@ -1206,7 +1207,7 @@
             "MinionTotemLightningResistOverCap": 0,
             "MinionTotemLightningResistTotal": 0,
             "MinionTribute": 0,
-            "MinionUnreservedDarkness": 0,
+            "MinionUnreservedNightguard": 0,
             "MinionUntypedNotHitChance": 0,
             "MinionVaalArcticArmourLife": 0,
             "MinionVaalArcticArmourMitigation": 0,
@@ -1252,6 +1253,7 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.95,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1959991959813,
             "NumberOfMitigatedDamagingHits": 1.1959991959813,
             "OffensiveWarcryEffect": 1,
@@ -1337,7 +1339,7 @@
             "ReqStr": 86,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SappedChance": 0,
             "ScaledDamageEffect": 1,
             "ScorchChance": 0,
@@ -1440,7 +1442,7 @@
             "TripleDamageChance": 0,
             "TripleDamageChanceOnCrit": 0,
             "TripleDamageEffect": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -2114,6 +2116,7 @@
               "Companion",
               "CreatesCompanion",
               "CreatesMinion",
+              "CreatesPackCompanion",
               "HasReservation",
               "Minion",
               "Persistent",
@@ -2176,5 +2179,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

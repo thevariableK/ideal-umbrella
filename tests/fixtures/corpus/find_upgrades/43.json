@@ -39,27 +39,21 @@
                 },
                 "filters": [
                   {
-                    "id": "explicit.stat_736967255",
-                    "value": {
-                      "weight": 8.2391713747646
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_124131830",
-                    "value": {
-                      "weight": 189.26553672316
-                    }
-                  },
-                  {
                     "id": "explicit.stat_4226189338",
                     "value": {
                       "weight": 189.26553672316
                     }
                   },
                   {
-                    "id": "explicit.stat_2974417149",
+                    "id": "explicit.stat_124131830",
                     "value": {
-                      "weight": 8.3480900581837
+                      "weight": 177.96610169492
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_586295982",
+                    "value": {
+                      "weight": 9.758602978942
                     }
                   },
                   {
@@ -69,15 +63,15 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_2891184298",
-                    "value": {
-                      "weight": 10
-                    }
-                  },
-                  {
                     "id": "enchant.stat_2974417149",
                     "value": {
                       "weight": 8.135593220339
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_2891184298",
+                    "value": {
+                      "weight": 10
                     }
                   },
                   {
@@ -95,7 +89,7 @@
                   {
                     "id": "explicit.stat_3015669065",
                     "value": {
-                      "weight": 5.0092761163551
+                      "weight": 5.0096691053823
                     }
                   },
                   {
@@ -164,5 +158,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

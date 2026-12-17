@@ -39,12 +39,6 @@
                 },
                 "filters": [
                   {
-                    "id": "implicit.stat_774059442",
-                    "value": {
-                      "weight": 0.54377379010332
-                    }
-                  },
-                  {
                     "id": "explicit.stat_458438597",
                     "value": {
                       "weight": 5.4441352397403
@@ -53,7 +47,7 @@
                   {
                     "id": "explicit.stat_3299347043",
                     "value": {
-                      "weight": 0.56826810497284
+                      "weight": 0.56906559429417
                     }
                   },
                   {
@@ -75,15 +69,51 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_4220027924",
+                    "id": "explicit.stat_983749596",
                     "value": {
-                      "weight": 0.96153846153845
+                      "weight": 4.3501903208265
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_2901986750",
+                    "value": {
+                      "weight": 2.6011560693641
                     }
                   },
                   {
                     "id": "explicit.stat_3372524247",
                     "value": {
                       "weight": 0.96153846153845
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_4220027924",
+                    "value": {
+                      "weight": 0.96153846153845
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3393628375",
+                    "value": {
+                      "weight": 1.3404825737265
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_378817135",
+                    "value": {
+                      "weight": 1.3404825737265
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_3372524247",
+                    "value": {
+                      "weight": 0.95602294455067
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_4220027924",
+                    "value": {
+                      "weight": 0.95602294455067
                     }
                   },
                   {
@@ -99,15 +129,15 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_378817135",
+                    "id": "enchant.stat_2901986750",
                     "value": {
-                      "weight": 1.3333333333333
+                      "weight": 2.6240458015267
                     }
                   },
                   {
-                    "id": "explicit.stat_3393628375",
+                    "id": "explicit.stat_3465022881",
                     "value": {
-                      "weight": 1.3333333333333
+                      "weight": 1.1648223645894
                     }
                   },
                   {
@@ -123,9 +153,9 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_3465022881",
+                    "id": "enchant.stat_4080418644",
                     "value": {
-                      "weight": 1.1363636363636
+                      "weight": 1.1293763332915
                     }
                   },
                   {
@@ -153,6 +183,12 @@
                     }
                   },
                   {
+                    "id": "explicit.stat_1379411836",
+                    "value": {
+                      "weight": 1.0875475802066
+                    }
+                  },
+                  {
                     "id": "enchant.stat_2923486259",
                     "value": {
                       "weight": 0.37064492216456
@@ -177,6 +213,12 @@
                     }
                   },
                   {
+                    "id": "explicit.stat_3855016469",
+                    "value": {
+                      "weight": 0.074497144276134
+                    }
+                  },
+                  {
                     "id": "enchant.stat_3771516363",
                     "value": {
                       "weight": 0.92250922509221
@@ -192,24 +234,6 @@
                     "id": "enchant.stat_4015621042",
                     "value": {
                       "weight": 0.095160413268076
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_3484657501",
-                    "value": {
-                      "weight": 0.011708505058073
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_4270096386",
-                    "value": {
-                      "weight": -0.07412165834855
-                    }
-                  },
-                  {
-                    "id": "implicit.stat_3855016469",
-                    "value": {
-                      "weight": 0.074110671936756
                     }
                   }
                 ]
@@ -242,5 +266,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

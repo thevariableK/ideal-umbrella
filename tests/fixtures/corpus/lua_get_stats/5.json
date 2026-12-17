@@ -9,5 +9,5 @@
     "text": "=== PoB Calculated Stats ===\n\nTree Version: 0_5\n\n**Defense:**\nTotalEHP: 652.45053018285\nLife: 879\nEnergyShield: 18\nMana: 298\nChaosEnemyDamage: 391.79\nChaosMaximumHitTaken: 888\nColdEnemyDamage: 979.475\nColdMaximumHitTaken: 598\nColdResist: -50\nDeflectChance: 0\nEnergyShieldRecharge: 2.3\nEvadeChance: 0\nEvasion: 8\nFireEnemyDamage: 979.475\nFireMaximumHitTaken: 598\nFireResist: -50\nLifeUnreserved: 879\nLightningEnemyDamage: 979.475\nLightningMaximumHitTaken: 598\nLightningResist: -50\nManaRegen: 23.2\nManaUnreserved: 298\nMissingChaosResist: 75\nMissingColdResist: 125\nMissingFireResist: 125\nMissingLightningResist: 125\nPhysicalEnemyDamage: 979.475\nPhysicalMaximumHitTaken: 897\ntotalEnemyDamage: 4309.69\n\n**Other:**\nDex: 11\nInt: 7\nSpirit: 200\nSpiritUnreserved: 140\nStr: 11\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

@@ -16,12 +16,12 @@
       },
       {
         "isError": false,
-        "text": "=== Configuration Updated ===\n\nconditionLowLife:\n  Previous value: false (default)\n  New value: true\n\n=== Current Stats ===\nTotal DPS: 91,347\nLife: 2,977\nEnergy Shield: 0\n"
+        "text": "=== Configuration Updated ===\n\nconditionLowLife:\n  Previous value: false (default)\n  New value: true\n\n=== Current Stats ===\nTotal DPS: 86,858\nLife: 2,977\nEnergy Shield: 0\n"
       }
     ]
   },
   "normalized": [
     "temporary-paths"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

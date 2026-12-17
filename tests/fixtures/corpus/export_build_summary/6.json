@@ -9,5 +9,5 @@
     "text": "# imported-ninja\n\n**Class:** Witch (Lich)  \n**Level:** 75\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 998 |\n| DPS | 534 |\n| Total EHP | 733.272 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 7 |\n\n## Main Skill\n\n**Main:** Essence Drain + Magnified Area II\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

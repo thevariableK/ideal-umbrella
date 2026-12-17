@@ -9,12 +9,12 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/open-spell/r1-s-2/plan.json: 3 stages (measure-only) in <s>.\nStage m \"Entering maps (L74) {m}\" level 74: V1 fail, V2 fail\n  Key figures: damage 90542 against map monsters, 65610 against resisting rares, 92751 against a Pinnacle boss; life 1164; ES 3514; EHP 7036; lowest max hit 4678 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 9, V2 1; clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Hedgewitch Assandra's Rune of Wisdom\n  - affix-cap: Helmet (Relay Crown, Sorcerous Tiara): \"+40% to Cold Resistance\" is over what a Sorcerous Tiara can roll at item level 69 (the entering-maps rung): the best is \"+35% to Cold Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Helmet (Relay Crown, Sorcerous Tiara): \"+38% to Lightning Resistance\" is over what a Sorcerous Tiara can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Body Armour (Relay Shroud, Enlightened Robe): \"+36% to Fire Resistance\" is over what a Enlightened Robe can roll at item level 69 (the entering-maps rung): the best is \"+35% to Fire Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Body Armour (Relay Shroud, Enlightened Robe): \"+38% to Lightning Resistance\" is over what a Enlightened Robe can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Gloves (Relay Grasp, Opulent Gloves): \"+36% to Cold Resistance\" is over what a Opulent Gloves can roll at item level 69 (the entering-maps rung): the best is \"+35% to Cold Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Amulet (Relay Clasp, Lapis Amulet): \"+26% to Chaos Resistance\" is over what a Lapis Amulet can roll at item level 69 (the entering-maps rung): the best is \"+23% to Chaos Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Belt (Relay Cord, Utility Belt): \"+25% to Chaos Resistance\" is over what a Utility Belt can roll at item level 69 (the entering-maps rung): the best is \"+23% to Chaos Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - default-unlisted: monsterPower is driven by PoB's placeholder (20), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\nStage b \"Endgame budget (L88) {b}\" level 88: V1 fail, V2 fail\n  Key figures: damage 749342 against map monsters, 555963 against resisting rares, 640944 against a Pinnacle boss; life 1879; ES 4131; EHP 10408; lowest max hit 6066 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 3, V2 1; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.57 of max hit); hits survived 100%; clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Hedgewitch Assandra's Rune of Wisdom\n  - sockets: Gloves (Relay Grasp, Opulent Gloves) has 2 sockets; a gloves has 1 (data:items/sockets.json#sockets.gloves), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - default-unlisted: monsterPower is driven by PoB's placeholder (20), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\nStage n \"Endgame non-budget (L93) {n}\" level 93: V1 fail, V2 fail\n  Key figures: damage 1173344 against map monsters, 893977 against resisting rares, 911686 against a Pinnacle boss; life 1608; ES 5431; EHP 12074; lowest max hit 7122 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 3, V2 1; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.49 of max hit); clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Hedgewitch Assandra's Rune of Wisdom\n  - sockets: Body Armour (Relay Shroud, Flowing Raiment) has 3 sockets; a body armour has 2 (data:items/sockets.json#sockets.body-armour), so at most 2 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - default-unlisted: monsterPower is driven by PoB's placeholder (20), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\nboss_m = 39604.873143157936\nboss_b = 280722.8927878574\nboss_n = 400434.3614193994\nmana_pace_m = 0.8600367143844891\nmana_pace_b = 0.9708379816362717\nmana_pace_n = 0.7750795968828172\nmana_sustained_n = 0.7027536064439678\nsustained_boss_n = 281406.69163157017\nmana_seconds_n = 11.988401845499538\nmana_seconds_b = 108.02577633722656\nsacrifice_share_b = 0.9823560006275025\nsacrifice_share_n = 1.103127693458704\nsacrifice_dry_n = 7.2518398851193195\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 93, with loadout \"Endgame non-budget (L93) {n}\" active; the engine now holds this build.\nWrote corpus/open-spell/r1-s-2/compiled-build.xml in the guides root.\nWrote corpus/open-spell/r1-s-2/compile-record.json in the guides root.",
+    "text": "Compiled corpus/open-spell/r1-s-2/plan.json: 3 stages (measure-only) in <s>.\nStage m \"Entering maps (L74) {m}\" level 74: V1 fail, V2 fail\n  Key figures: damage 91367 against map monsters, 66208 against resisting rares, 118085 against a Pinnacle boss; life 1164; ES 3514; EHP 7036; lowest max hit 4678 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 10, V2 1; clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Hedgewitch Assandra's Rune of Wisdom\n  - affix-cap: Weapon 1 (Relay Rod, Voltaic Staff): \"+5 to Level of all Lightning Spell Skills\" is over what a Voltaic Staff can roll at item level 69 (the entering-maps rung): the best is \"+4 to Level of all Lightning Spell Skills\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Helmet (Relay Crown, Sorcerous Tiara): \"+40% to Cold Resistance\" is over what a Sorcerous Tiara can roll at item level 69 (the entering-maps rung): the best is \"+35% to Cold Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Helmet (Relay Crown, Sorcerous Tiara): \"+38% to Lightning Resistance\" is over what a Sorcerous Tiara can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Body Armour (Relay Shroud, Enlightened Robe): \"+36% to Fire Resistance\" is over what a Enlightened Robe can roll at item level 69 (the entering-maps rung): the best is \"+35% to Fire Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Body Armour (Relay Shroud, Enlightened Robe): \"+38% to Lightning Resistance\" is over what a Enlightened Robe can roll at item level 69 (the entering-maps rung): the best is \"+35% to Lightning Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Gloves (Relay Grasp, Opulent Gloves): \"+36% to Cold Resistance\" is over what a Opulent Gloves can roll at item level 69 (the entering-maps rung): the best is \"+35% to Cold Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Amulet (Relay Clasp, Lapis Amulet): \"+26% to Chaos Resistance\" is over what a Lapis Amulet can roll at item level 69 (the entering-maps rung): the best is \"+23% to Chaos Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Belt (Relay Cord, Utility Belt): \"+25% to Chaos Resistance\" is over what a Utility Belt can roll at item level 69 (the entering-maps rung): the best is \"+23% to Chaos Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - default-unlisted: monsterPower is driven by PoB's placeholder (20), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\nStage b \"Endgame budget (L88) {b}\" level 88: V1 fail, V2 fail\n  Key figures: damage 756773 against map monsters, 561477 against resisting rares, 837409 against a Pinnacle boss; life 1879; ES 4131; EHP 10408; lowest max hit 6066 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 5, V2 1; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.57 of max hit); hits survived 100%; clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Hedgewitch Assandra's Rune of Wisdom\n  - affix-cap: Weapon 1 (Relay Rod, Paralysing Staff): \"+7 to Level of all Lightning Spell Skills\" is over what a Paralysing Staff can roll at item level 82 (the budget rung): the best is \"+5 to Level of all Lightning Spell Skills\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Ring 2 (Relay Loop, Iron Ring): \"22% increased Cast Speed\" is over what a Iron Ring can roll at item level 82 (the budget rung): the best is \"20% increased Cast Speed\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - sockets: Gloves (Relay Grasp, Opulent Gloves) has 2 sockets; a gloves has 1 (data:items/sockets.json#sockets.gloves), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - default-unlisted: monsterPower is driven by PoB's placeholder (20), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\nStage n \"Endgame non-budget (L93) {n}\" level 93: V1 fail, V2 fail\n  Key figures: damage 1184527 against map monsters, 902497 against resisting rares, 1219805 against a Pinnacle boss; life 1608; ES 5431; EHP 12074; lowest max hit 7122 physical; resists 75/75/75/75 (fire/cold/lightning/chaos); findings V1 8, V2 1; Arbiter survives (worst: physical hit extendo-spear-combo-slam-1, 0.49 of max hit); clear slow (rough)\n  - pob-warning: You are exceeding augment limit with: Hedgewitch Assandra's Rune of Wisdom\n  - affix-cap: Weapon 1 (Relay Rod, Paralysing Staff): \"+7 to Level of all Lightning Spell Skills\" is over what a Paralysing Staff can roll at item level 82 (the non-budget rung): the best is \"+5 to Level of all Lightning Spell Skills\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Gloves (Relay Grasp, Sirenscale Gloves): \"31% increased Critical Damage Bonus\" is over what a Sirenscale Gloves can roll at item level 82 (the non-budget rung): the best is \"29% increased Critical Damage Bonus\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Ring 2 (Relay Loop, Pearl Ring): \"21% increased Cast Speed\" is over what a Pearl Ring can roll at item level 82 (the non-budget rung): the best is \"20% increased Cast Speed\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)\n  - affix-cap: Jewel 21984 (Relay Glow, Sapphire): \"13% increased Spell Damage\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"12% increased Spell Damage\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)\n  - affix-cap: Jewel 21984 (Relay Glow, Sapphire): \"19% increased Critical Damage Bonus\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"18% increased Critical Damage Bonus\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)\n  - sockets: Body Armour (Relay Shroud, Flowing Raiment) has 3 sockets; a body armour has 2 (data:items/sockets.json#sockets.body-armour), so at most 2 (an Exceptional socket isn't counted on a designed item, D-485)\n  - sockets: Boots (Windscream, Feathered Sandals) has 2 sockets; a boots has 1 (data:items/sockets.json#sockets.boots), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)\n  - default-unlisted: monsterPower is driven by PoB's placeholder (20), but PoB shows it for this stage, so the baseline list no longer covers it (D-250): list it as earned state\nboss_m = 39214.88139414348\nboss_b = 279676.4534443022\nboss_n = 399781.8184235564\nmana_pace_m = 0.7555108652421916\nmana_pace_b = 0.9887252433114385\nmana_pace_n = 0.7869167985161828\nmana_sustained_n = 0.7184321081278556\nsustained_boss_n = 287216.0946012232\nmana_seconds_n = 12.93830567072647\nmana_seconds_b = 286.42657946518506\nsacrifice_share_b = 0.9555119738561955\nsacrifice_share_n = 1.0762722467838992\nsacrifice_dry_n = 7.432789825908925\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 93, with loadout \"Endgame non-budget (L93) {n}\" active; the engine now holds this build.\nWrote corpus/open-spell/r1-s-2/compiled-build.xml in the guides root.\nWrote corpus/open-spell/r1-s-2/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 9,
-      "planSha1": "36c626c3b893738a69c7f59549ce59232b476a79",
-      "buildSha1": "fc72cf2f8d0ffb61ebcb9de09410c352d8d61451",
+      "planSha1": "da88283bf66d62cde782e81d209d16a615feb732",
+      "buildSha1": "8eafc5c4fd2bfc87f0a55481573cbbbae41939c3",
       "compiledAt": "<date>",
       "mode": "measure-only",
       "stagesCompiled": [
@@ -23,13 +23,13 @@
         "n"
       ],
       "engine": {
-        "pobTag": "v0.25.0",
-        "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+        "pobTag": "v0.26.0",
+        "pobCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
         "treeVersion": "1_0"
       },
       "versionNotes": [
-        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"",
-        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\"",
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"",
         "versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\""
       ],
       "loadoutWarnings": [],
@@ -38,9 +38,9 @@
         "location": "run",
         "path": "corpus/open-spell/r1-s-2/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 63848
+        "bytes": 64457
       },
-      "importCode": "eNrtfWlz27iy9ufoV6D81rk1U6YdAuCa68wteXfiLZaXJF9SMAlJTEBC4WJHmcp_fwsgKZESKZFyMieTqKYqI5PdDaDR6OUhCO783xefgQcaRh4PXm7AbXUD0MDhrhcMXm7cXB9uWRv_91dn55LEw4v-buIxcQf91Xm2I_8AJHJo4O4xEkXnxKcvN049Z7gBnCEJiRPT8JQ-UNZNYn7GXfpyIw4TugGcKfmdFwt6Jshebth4A_jEC3rc-UTjo5Ano5cbcAPEJBzQ-DbvpvoBboAHjz6mQq-vDg42_uo8e7ZzyciYhr2YxCCKSfxyo_tAQzKgx168AR4IS-jLDV1TTQi3dds2LFU3Np4v5NxNwijeJz4Z0IkEC0LVMLexbetItbQ6Cb0Rpe6ECW7bJpr8h-uYLkN60O9TJ_Ye6F7oxXtDEjjTppGxrcI63lXozxIWeyPm0XDCo23btWM6nmsBqmod8TWPCdu_7E1poYmxpm1DE2LVsBbz8emU1bZw58XDXUapu0IrgvdkEHgxXZH5knsRD54wviJr7RD3Esa8YNCI9opGNHwgsVfuVr1s7t97wUra61HC9jhnLn8Mpta2jRbRn5EvU9Ja5Xg-PSNfBH1UMMlaizwjAdnj0dRYsK4vor2koUODuMSiLmHoUYcHbonFVNVtDK38vwYtVsupbfrU69PmlK1GlTG07c1q4zjoNaVrLXi1Dt2RsAVlK8VmDG16c0UGDae5xxPWkDKeOnNYu9D2aWE1mvUu5XOJsHZtnQTTniGMF8grUkLdrO_fAxeebPl4r0PvPolpA0LheA-OLwvaUU28bWHLRoap1o7tcjiOPEc6MM9P_GMvviaf6LRnJkSofuUMhnHgBYM6ZmTB-izk0AvpSox7nLmrMQ4Jj-o4oYnqc4N9En4KaBQ1jVPUbc7RG3lhIYeD9QaWUt4EYdZGgacpS7bmJ5z2tmlqGjZUW0WoXnPCR05bM1RrQWLovBDUJ4EzTSoXia0azoIGBMsVdbhIYe8ZbcxTr4IFWV7a2IAGWYvjqZ3BbX0R1ymlzvCIeMEVabJ6JyxdnydBLBdzC679JCQlfwIXBe2C2djmwokU1MWJ3IIL04lKy6xvoszSYloEY820mPr2whSp5bxMWFrNy4Sr-bwcBDQcjHtDjzK3UM7hRgy5GvbIqBGvnNuigOIcI8to1maV_tUmrC3nYI611VzMcTefE5HyNEuMWipDJEZt9fdAolKn0eLJTcmL87pItEtnKt9606aM0lYclyH_KGp-1o6tN6KMtedYsbV92meCjQub9IJBY46mDXRDnyfT1NXSFjvelLzR9OUJXArkXFE3ccrmXb-cczBml3HnU9ORTLikvluxduOYOJ_2uTtoN6mtOMr96yWjUUgjsRiaChB56RWNvGJFrC8nvnigYdEBW4vS18byp8Sz8o2lWXnjRmY4Zluqzy5lQt18LFPqxsqazOYZf6A-DWKJPJ7xIvgI9XoEpch1N_QYvYm8YND75LFC7NiGKq6PepciQwkcekVcL4nOaBzSAnpTaxgJWwUflGzV8FkmUfYdROLfSxLGLzc2QMST0KHyV-ZsnLbtXvJHGu4NBRYdLY-MReoi8lVrKIchDb6OZ-WrjcgbNXAQuEko1nfjNmY5qprZTfr9CNwn_f6pFwkeJq2JMLDHgz5LvmwAh_v3JE5vQyAVAyZ9cJIworOsd5SklWHahgAFGY2ifRIT4GbAwC0JPRLEUD4hmLmI5MWIktAZprKLfx0Sxu6J8-nlhpS_81w-yxC_9ghzItnkSTBKYhDIhxS-FzkfxAjF8wZhQKF8PHJweHiwd31ye5D1ssgibe9DkPj3AllP_z81ll4aR4HDGSOjiLovN_qERXQDeO40DkbJfZQSTq41Yo_jFBCJZkRMrzcRI3H1soT0UhPmPVmtF3nFlWYNp0G6-8A9Nw1G5S5w59PTxczefLrASXL0HWSJUN5CTIbRzI8vvfF0QV4wOG43e1WSeByRwJVLbV8k9k-UN4l6x5Qw8TSGs6cJnAW9GgmjDhnPWoK41IiZz6wRGbbS_omSR3i9RoIOGO16TLjOmSV_zoN8AicEjQSWKu2S1ot3GonKi7KSlOxiEwGHjESfZsaVXWvCXnhiWXKGjpOExBk3lZE_Ap6brum9JpLSB45lMdm1Ruz-iLBZ9vRaE_YJqFCWMLnMA_GgvJEkiXWWhIgrTVhTdK288ALSjNWLnH3aF4nmjEFcxEMaTm49TVYvToIJANJUVOqNqnqV32kiKX2kXBaSXWvCnlcZRfb0WrPmpUH3qAhkZSG3Hn1MnRONicdaSLsej6hIKKOKpROPRzQaUcfre05K00jsaC4vSWvmPRLFEi1rJsWbS1Gya03Y70johN6s5Rz4I5HbUrf5aFL8rDRhSeA58nItf7qLRuZZeRZdSrWyi6vyT7L-lSWktcnK7LJCaMJdnxwE1B8vyzIayBHgYzIigZtnBRdL4_JUalXkEuP1o1W5hZNdFvsWSxC-9mkSbmKPefG4uZAlXjtLTJY77-YSl6f1U1lXc2H9Kg_mO8_zcnBHlLLeAJB0X5b8o0djUQTLFiZXpEixYc2LGRVmGFNRKwKfjCLwx6mp_Qn-9r9Jpmc7e0kUc_-Mu17fo6GsbAANxBO7SQ8zOfu0TxIWp3zPJPPzCu5UbFqG3nPOKAlyQWlVSkJngmOdBP0kysu5hVxiN4MXS6i8n0iUkAdR4lPxTIUGMRs3kEGZG4qtfpmLlHgTcULh-mkD9iSiJfSlxJG3kIEHGeyQgQlzxfcMl3AUEnTLM7yc3ET19Jy5LcgF_tmC_CTa5eKZeA4znPOA1hJPprNFA2U0fMqCbLuKR5QioeeWJ2CxVj8nNIq7TgzQLWGMjgHvg3hIwbUXkyA6oy5hLC0KsjFi9T_AC5yQkoi6Ehvyc4QIiMyUup1nmzC70WM8XtgqvqUB98FeOB7FUfp7PyTJYBhPW0R6sUXhFoF83ETTxA9MM4maRrTuPQlcHlAXXIYiRTvirkujSIz1VRLFnkPrxpe1lj7XAv2Q-6DoTusaPBhTIfzYC-gnHhKx7YUwcEZdz_GC2saOGBdkKYCkgKz0AiRwQVrMgWI1V9f2MWEsAhd9cD2kYJ8S93xAfDJM_oeMePS_EbimUUG5m_p_QMyBMHyQJqBTd9y4hWsSEebxhS2IlfiUFh6HnCxsYLK-mrRyItw9S1wK0BvPJ8MefaABuPQYI2FhQUP9e81POOnTJQ0Ii8fTdbllqDnHJSMOHXLm0jDj2xuKRF8kzVUreZ6-5_DQGbZhGHLnUwv6SYjZ42GYjMTjxb1w3ItJ2dcsGJJLfR4c8tCfa3UBk3SHOdyaM2AtfxxYy1IZMLC1jKsibNj6MqbCpu6cqQnPXO_UBkwiKuTQe2s9Zg9XOWNXJCiFoqWc-cKahqJlLBNYKeewVLyEpSoML1W_fH-hMBRtGX1dPF7aUl1UXsqYFcRTbS_Qnc-DKKZhWmA10rY_eUFgLwlDGsRlbHBqHY1k7Hv9PhVSur7PxYS4jdxDhYCjkAbEpavIEABPUMhe23HL0n98E60uwBNFigQJnE97YptOj7J-s4UWeQOPXfTl_M15x6zceT6pRipqE1SoTdwB8Sm4T9wBjcEfp5b1J_j7fl2c_BuKk3zDYMPiZAF5pVc0f3BxsqCBOjeoqWhdnKyLk3Vxsi5OfufixJi83tauONHRCsUJxHBdnXyX6sS2jRWqk-X6nylPLGvV8mR5U3WBeTnnukBZFyiNCxQ8V6AEPNiaFCk2_hP8HayLlH9DkQJVo1WVsoi-0j0uoP8-dcqiFmoLFbx-irIuVNaFyrpQWRcq60JlXahUFio2Xhcq60LlX1Wo5H-Jnyf-iIcxoF_E_8QbZuPJps4kokdp_kPdk5j61_RLnGXick-ZuBZlG8nE72wbGYiG_FFsG82nxaFRnsA_UjLigSSE6X4zwZhtNZPjuyKhF49fgKvu1UHnijIyBlfc7dxyFhPPAb2Y9PudNwlhkgqpnfSAtegF6IFe5yoJ6AtwTN0BfRQVBuhG4k2NcBLTBYHIme68yOV-a3q59q_o5xdAVzsn_oh5jifaxp2_aeAMSRB_-ztMAvptE8lkQZALdsIYkC-oArldOJol3-WBS90XoBs6Qx6AME8FRzT0uCtmxwtpBAz1P6BPxGLt_B0Kl_oCfjsKSRBHqdwXWYt_wC2k_lnIVXY5izub-lyfphSl3kFYyhjTe6kT6kCrlJmTKAbS2UgrE7NZnlZUO617IX8MOj0eOjTkSQSuPRKSTinFeQGQiUuzPZ0AszQBamdTk8Pz01dfyqlSxyiNp3xvU1OrUsfOJrZqM76aweLawfaGIU_czkHAhDQqioQrfk9nh4ttu2a4hlUcLuz8HZNB9CKk6cugik8C8i2zCXVb__aHpm7p6p_LS5rOJlbFKNMd451NU11Ri9ioSvE7m1j_XtrVarV7FJJo1LkYJYwGsUigH2g0q1qoqU0tCS_Qgb5QB6hGB0alDqqHqYv3UuWrn3Or5-b85M3NQefOC9xIdMHvHFKSBg7QI4FL2NywLaOTvUj6AlyGFKjbcBtOL2Xxu5O-KkFdMLmDlnnZo5CSmIZgX5zoEktPmd0R53uBPR5Kz3lNHBJ7BXVjXFS3VucKN1FpFsR-8YakwtDn_DG0KqdmjgynMyXy-RJdNiUvYGmVQXUL6uVVlr2CnjnFCR-a5UPqQr4Csa5uQbVMXba7AvFmJloMQlSfjHkDWhpAqSN74o3lzOuDIXmgoKJrBR8v6TPKgIOuiP2pL9kXC7HGoo36GMDEwj0lIy8CXT9hNC4YSqXHI_mrv99mRw31-VFvGvNGtKkvWN7L4vYmMqoNpHrkZuX6vaUeG3niAKSw0_VpPBxHMbjygkHnlJJBQl_IxSSBoy5zk7CgE6RWKcURvfk2SQk2_zC3IP6zxpIlx2y82PzDSK1sfiEtVLu-hSrUnpnJmCfAC_rMc2LgkAAQ-f4YOKZfRiHnfaF636NRPgiZ2Hyr4I1GISWuaIWmHODRi4deADDw5fkM4HFIAyA5XUkzBq4QLJBCAIE4nA3cDb1oRENAZWIVyYMNgfSdwIsAybnl6zbAC0QHQpAfBlFaj0jd0sorJE2NZK-AeL0YkAHxgijOTvuN5uVVm4tVu1BOOR91BKzok9hzcmOZuFS90io4cz9MESFlAooXL_a9kBb_Znk8ruSU5IoQPCVUpoRl4zC3oJoaoVhG0xMRpsYYdTahOu-785yhMjfYRJVYYo1G7XrXw0O3k70BBHYpiztTMDkS4a-Q65fUi6aLLvSLIz4mkci88Z8FWLqD1P-IdSzh3CnES0ai6nPBSSB6H7PxbOKVeiqrQjfZ8Bs6IKiWFXB-cXXWPe3csNjzSUxlO2nn6vLOmeSophm4uBmZe36HZuqrid6IhJ86PTIaDb2QFiTPCF5U2ZRg2Bz9yhf3Lg-SqI6mKCejrBkBLmR3cPK7y8Q5H7j4d13yd0xJGOfPT-4oY519j_g8cKfBw4toTtC9H0cRYaUcsO99ybuaPkoB3Wi61uZI5dyJ41rBQb_vOR4NnPGUqJf0BZHQBJiewA0OeQhe0UfKKjJL2BErpcvi6SWBDkwpS7fQLDW4fuQLONLbuGQBp57vCbKYi9ZL9lBM7FwaUUfCHcVlLYPIH3aa6PF-rjoSgYMvcUgKXiqzo4lIXCfyD2MLoj-XW1sxaauRZG1BY77Mm52uGmOsr6gOBHz0L1hO-kLU6JKEhI0jiW_8NMAR-vmBI5ETP8iT8cA5fyBpHqXjZuaPEKq1iU1k6fMhzWyKS2mopi5B1hPtyFgCU70mPolI0AykmlrWTKl8EkQjLwdfRL1cACH0hWbxY6riMpZXAxBBBBdAHtBEcx1CZuVsHHsxSB9cTdCfeVTIbIsKQXMZ6HbI-KMURTyRgc5hbobaFOroxTz0i0hHk4kteUy9dra05hOrNYY7KvW4ihFosAGRbSw0FL2iFEdF7BHbNfCZWWMsqLWxWE_CEO3GoNicQaS3xd6dWtv4mRa9btdPZdd1IwBFM9AsKN9N3WzMQXqISdSBy_0AslpNeVni9PTXPL7UzLq9hlR_bUjV_O0wVaR-B1AVTSeryxh3SEwjsBuKbE-GutUwV9NegK9CqM2HAbw458VwW0-RipKjEmheiuN1NpFZbWQIr7K1qk7ncA3nruHc5nAuQovx3JNQhNsylFtpEKNsH9CHNMYq2f_yywqRAffbNDBrIN86lA-mEJaRVhzsXP22iaDM1PLVkR6RLlauOWdNqK4gq38UarfN2RBejOEeegFdAuAaaHUAN92IC4QFiEhvyg8Cim3Iwvp6mfvBWOomdSxCVRW5LpKOrxeHNBjEw_oSqO4J0yZUtbkJqFGZ9o-gvkj_R1BfVF-cHzIS0iYwFa6HqUqVTXXUglYDKMt-GgSB6uvYI8YfnzhIe_kAzrzA40EEXEoYKON61Vt_2g_Ragp-Y7Hb4xcEw2cpU9X9fOD5HNcwpHQhX0qgfS_Y3fr-sLu5Au6urSKqYj0sA_KtpwH5yF7D4GsY_OkwOFaXwOBd8dA-DgmrBsIxtp4MhFs_LSa2qWn1ha2lLcI-8XzRi4x_ECTH8IkguY71Wq8xN7tHjDie2OgxD5Q_HUE3aqfZaG4RRmN0a1b5PxxoN5pYIjLqLRFq9vLNzpX9RctxlqysmzdJXADya2wQLcHee15Ig8ghjNZt4YXmL-xeLLgEckcyJmI9Larn4fZNlO5szD8IkFfuGC7PeOqfveAWW5cx_q5Au43XQPtPBrTbbXB26xfA2bG2BGffZZy7UcwDOg-2w1XQ9sk7Hczrz-CzWEKV89CSseDVl2XgOmoADWxCuwZe12tz3O-KvGN9jbz_Usg7_JG4OzaW7KOmJGRze6hR2SDKCFixyMKL4XOI0NzclxOAtF_CKtNXKPs8kbnV4hBck7K1ehsPm4ux9EsmcNvFYDrSqsB0N_uIgULkEp-xbk3dgla6JjKMvA0Ev4nTymsCr2sVzxAhNCo2S5vVKq3bRC0ejYTim6rUzbZs54eOiONx6pRq_SNoO7Z_NNre_KsP8y_yPtsRrlZMFxDZyLl8M1keVQMixuP0713ujrNZTJGh_zd5OXolbtSKm8fRCq2mpcgKjMeU-TSeZZRMXkz9E1d8rVL-vLy_uToV33VM3-fuhj5oS49a0KcrC7bmaN8GbsFxSget-iTo2_RIuPtWHbqTJg4gEMtiNcZHMmrPh1ZtEK3aYCULXDi2apbqZlJHWsMCF7BUdwxVcqSrrZIBVzIUvEkll1bJlXqDSga9phkeV9Mb1YtZ1hCVDGa9XVcr16pnqFatXT0EyqYdkrX0iXtzdVpFKp9aAQRtS9sAAXepnDD5ZxsBBtTEnr1cQPpnGwGmbahTfvlXdg5GFufmYl6D08TXQW8d9NZB79cOevoKUc9oG5CguVJEglbbkATtljEJqW2DEoJtoxJCbcMSwsvjUolea52HIL1RHvKrRr-GR9WuI-A6Aq4j4C8dAZHdPgJitXVJBleKgBi1jYAYt4yAWGsbAbHeNgJio20ExGa7CIit1hEQ279ZBEx_y2_invOYih_PxNX8jx15GiLoDflj130Q8PA15yyaHI9IRiMaTD-B7dIo9gKSfcabsfSMxOzxZHpIYvZR8vSURDc9xv2I-hKhfbkR8NAn7CzFr4v3MzT35UbgsfR0xVM6IM74iPrT3shDF5OROMXxiPriW-XRy43u6ekGiNJL0e54_7KXH8RYungonry93Njj_r3YAbt_2UvPZsz72-pTwJJp9uj6QciTkTzWMgWWAkecinwSHCaMFXrFyL3QRDd0NoBPvKA7VZvkm7kmv2ksb0Q0hpOhUbGdePIb5ypKz8vfOaI-cNJDhXPFC7Vml0SXs7_zzqZDSR9gThopXkSTSZgddbqyzmhMXBKT1N6eC7U_l_0_or4cKkv7IcoCYcS9EXUyJXzOp14k5pHgEQK7oXPJyFic1po9Gc-uZmN8tiOO3-zR-CRw6RcwEDscqXsgHxqWuD1xf3pC6bMd0bmfS08Tky5_q0Ce9Jvrrai26VOybhwnQXbs_0SPRTVmsruuS92ZQ3qr1FtBlkmYqO9n0FlBZeLTDJ4rdtiIB4NeMKhW2ZQMTOgWKWxObIW25mh-clXtU-bdZ9uxqrVUpliknyJlhWqKt39GrVQuujO5p2C8bM1NyBbpZ1ZohY5mSX52Pd0EjJJoWK2eyc1FSsmIKnSR3SmrYCeNIAtC7nyMzcaXBdnppN2RcPS7xNvJqNNBZ9NlV1tzSlM5ayU5iwxYyvhJnd5JMPTuvZiH1XZbuL0wHMgdEhlxtcubJfnetrxbelnid7FlMerCoPMpLM3hrGYqJ7IkqGL6yg2tjfkHG7PYVjqk_vi3sePpgCsrocL9avPN71eZ7oT35zLbbOiTQ1Hzb6zUqGB6eOqUsFIXcwIrdDLf6Pcy3Wk3s--u_domPD-Nk2EvmcUJ3eJJzMgWzWEu6XtNYS8go99k1sQ7LelwK2crvVUdLAJSlfRJjnV4_LHh8cnGmQOmBeuUj-8KDzlA-gbGyw2hyRfwxeRVagWUPkRTb9ZqaaazVtrNdfHiSiWO-OhLjW2XvwxThzOWJC0qcqSQuQnOfubPm0tocoPtVv9WOBmWpj5l_G-gyfYaTV6jyWs0eY0mr9HkNZq8RpPXaPK6wlijyWs0eY0m_3Zosr1Gk-01mvwLoMl2UzQZreHknwBOttdw8hpOnoeT9SKePHs2508JKU8PwhTnYNb5o_JpmbXeqCSryheVG_teE30RgNeC7YwHAgQAB19GjKfI33d0T_nu6nS-ZRvuiu5K_p6Z1blrqHRtooyqNVkX48U5PXlHW2H4DV8aW-P4T8LxxeJZ4_hrHH-N469x_DWOv8bx1zj-Gsdfl3ZrHH-N469x_N8Lxy9XQr8ljl9WwUIcH62B_J8WyK-bxjWQ_1MC-eXpWgP5ayBfAvnI_lWA_Bl_tAbyf3EgP_tDnnJzHVKan08jxePs8JcRdQCJHBq44kMXUXaSbnqFBM5YfKggDIhs-058_A1vACenhPnvApGcDAncpKBzJE_t4a44qQZCQ4EaxgpCuqYgHRoKMjFSkG3rClaR-EeDClZtqGAEdUVDKlZ01bIUHUNN0W1sKIYJdUUc9qNYumErlgENxTItpFgWggpUka0rEBomUiA0saFArJviXxNbCtQ11VKgYdqqAk0VaQo0dVVXoCnpLUOHCrQh0hVoI01VENQNVUFIw7aCMLaQgrAJVQVpqriu67qpIN2yVQUZloEVZNiqriDTtHQFWaapKciyTV1BtqraCrKxDRVk66oYsmGL65aqKljFmiFGbdoKhghbCsZQ6AELNWGsm6qCNVU1FKxbtqFgA9lYwQZWkYJNbCIFW0KN2FaxqWAbaVDRhCIUDYq7GhJ60LD8V9NUXdE0E2NF0ywTKpqhYk3RDKxbimZY0FY0E6umopm6riuapWJV0SxdR4pmq5qhaLYOxW8dm4oOoaWJf23xr2UjRcfIMBQdG7ap6FiMXdc0zVR0HaqaouuGYSm6bqqWoptCk7qlQkPRLWhbim7ZGCm6rdpYTrX4jS1TMVTD0hV5PpRiIE3YADJMUzGw0LmhachUDB3beCP7UAUJx92yTctVt-y4-zik9JaGkTzcSf2QfY1k5-bqNPUIwzgeRS-eP398fNwekXjI-_SLx-i2w_3nIxJF3gPdkgt1S0h63u12u7uDg_33j7vq7vtPJ18Hwc3e58fT6PHham_r4OzgcXx5cBRda7vXe4dfu-Tii_Xu5O2n4ee9VxcnwQ0_H6N3p-4A7u3ffb7c391ln153r44OD_cOPt73wtvT14dvtFvDvb9l2Hpn37IT_-MDuWKR93bXd3r2l5u3p5fOV_3rB3zFXT7Su5gfDd7e7er8zBuek7OLE3z40TGuPrxyz_xj9L5Hdg_5-7FvvQ7fhW_vkgdiH0f2a3gY3n9MzhL90UzoA_E-sOiQP747PrbO-sY4vH5zEB_vqnH_7ZtzpqL3X4f3yeuBBu_984v7W33rNNjaUs_NrYev-uX17dbbvvn5g_2l2-2-TH1Xrt3syK_or53n-S95-eKBhqHnpid3PXu2080_rZLfAC79cp76F-kkpENIl2a2CDIDt-RBqUGcEUtHNHU60tVIj5I5j9QlpG4gXfpyEZeWabocC4svW2rp8kqXVLaMpgsoWxzpUkgXQcHkM2MXBr4BojjMeitX3cThl5Sy81x48X-FO1d1W9FUA845dl2F1Y7dwLDg3W1DQ7mLV8Wc1Dp6zTAMBeoGFO5et41WTt-2NDHnOqpy-ppm4QWuXxMufkkA0KSSGoQBZBhqVTCoCwOmLVRt6VivCgkq1vSZwIBsdSY8rBQY5OQ0Cg_SVP7RIIFM-wmhou6U-B8UK9wFsWLfji7x1W54sNW9eRze2kcfo_7R3qF-QgbDeCxjBvvsDfDrEy329_C78zcD-Pkje3355lUXHhzdveG7B-9ubk565_Hr-Cbit3T3_uIwvnvb_9Ln6PL2fe8VN9Gn9wSdl2PIw_DrZXD5wT0aIi_4tE8H7z-wk0M4oGT_hD9qH52786-jY4sd0buhnsWS9-g9P7gbBq9vxqOHvc_otWGHKv2qhjd3cXKhjc1gP9EN-_OpAR_0-11ydrT75cP-8Vb0Wf26a7aKKfYN1t0PSfgBH4iwUhdX0vCR_jU9OxtVHSBZQYerD6qcJ6w7EvO_FNWkx52GtqLTXAe47xXgRGzDmnCo5QCnWcKpzUQ5ZGsLQp2MctDSK0Kdim1rWcDTbKxNwt7igJeGOtO0FwS8-VBniLu1Aa95qBM6qgh40Fan1U-TUFcT5FTTUBsGuTS8SfosyEHTbBrqCkFOx9MgB1UjD3VIQ3Y54GWhTkNqOdQZhqYquolECKwMe-p_J_hVHxL_gwJgv1sdAD8-ojeTAJhYadH0Vn3Hhtw8_jIY0t4RP7l3PLd3OXxFOD8fexevX5UD4QV7Z3c_lQLh6evDm-tJIDTOP8K7G4_sjwqB8ODBuT0cf8Wn2qSYuoN5ILRGIhCOXxeKqauAqeN3_ffsVfDe71-8PnJG16_ToipED1fmzV382UOaOXxVKKq24vutu7SoYhfj8PrUix7p1zMsAyE6_vrePfcdfLPfdy8OE-3z_sfb5N1Y_3jtQ9r39A8P8T79EFpb1yrs3543KLIqYxcymgVDZFbHuHlCq-Z45-8YDH-dACj8zpIAuPNcAHk5oHfr0UcQURI6w14cirglz4eOSbzv9fs0lJ9qzDHGr5znZ1Dj9K-3ElkUv96JX8__6uw8vyTx8KK_m3jM9YIB-qvz_wElTIDP",
+      "importCode": "eNrtfWlz27iy9ufoV6D81rk1KdMOAXDNdeaWvDvxFstLki8pmIQkxiChcLGjTM1_fwsgKZESKZFyZk4mo5qqjEx2N4BGo5eHILjzf998Bh5pGHk8eLMBt9UNQAOHu14weLNxc324ZW383--dnUsSDy_6u4nHxB30e-fFjvwDkMihgbvHSBSdE5--2Tj1nOEGcIYkJE5Mw1P6SFk3ifkZd-mbjThM6AZwpuR3XizomSB7s2HjDeATL-hx54HGRyFPRm824AaISTig8W3eTfUz3ACPHn1KhV5fHRxs_N558WLnkpExDXsxiUEUk_jNRveRhmRAj714AzwSltA3G7qmW4a-DVUdGzY2Nl4t5NxNwijeJz4Z0IkEC1qmbW4buqXqmqrVSeiNKHUnTHDbNtHkP1zHdBnSg36fOrH3SPdCL94bksCZNo2MbRXW8a5Cf5aw2Bsxj4YTHm3brh3T8VwLUFXriK95TNj-ZW9KCy1NR-Y2Mi1Dh_piPj6dstoW7rx4uMsodVdoRfCeDAIvpisyX3Iv4sEzxldkrR3iXsKYFwwa0V7RiIaPJPbK3aqXzf17L1hJez1K2B7nzOVPwdTattEi-jPybUpaqxzPp2fkm6CPCiZZa5FnJCB7PJoaC9b1RbSXNHRoEJdY1CUMPerwwC2xmKq6jaGV_9egxWo5tU2fen3anLLVqDKGtr1ZbRwHvaZ0rcYgydv1Y7X-35GwBWWrMWQMbXpzRQYNraLHE9aQMp76fli7LvdpYfGa9R7oa4mwdimeBNOeIYwXyCtSQt2s798jF45v-XivQ-8-iWkDQuGnD44vC9pRTbxtYctGhqnWju1yOI48R_o7z0_8Yy--Jg902jMTIlS_0AbDOPCCQR0zsqBem7QceiFdiXGPM3c1xiHhUR0nNFF9KnEuRjpISOg2DWzUbcPTG3lhIe2D9UaWUt4EYdZKgacpS7buJ5z2tmlqGjZUW0WoXnvCrU5bM1RrQS7pvBbUJ4EzzUMXia0azoIGBMsVdbjIeu8ZbcxTr4IFiWHa2IAGWYvjqa3BbX0R1ymlzvCIeMEVabKCJyxdnydBLBd0C679JCQlnwIXxfmC2djmwokU1MWJ3IILM5BKy6xvoszSYloEY820mPr2wqyq5bxMWFrNy4Sr-bwcBDQcjHtDjzK3UAHiRgy5GvbIqBGvnNuigOIcI8to1maV_tUmrC3nYI611VzMcTefk7tG7ltQtVSGSI7a6u-RRKVOo8WTm5IX53WRaJfOFMv1pk0Zpa04LkP-RcAErB1bb0QZa8-xYmv7tM8EGxc26QWDxhxNG-iGPk-m6aulLXa8KXmj6cuTuBT7uaJu4pTNu3455_jNLuPOQ9ORTLikvluxduOYOA_73B20m9RWHOX-9ZLRKKSRWAxNBYjc9IpGXrGI1pcTXzzSsOiArUUpbGP5U-JZ-cbSzLxxIzMcsy3VZ5cyqW4-lil1Y2VNZvOMP1KfBrEEK894Ea-Eej3oUuS6G3qM3kReMOg9eKwQO7ahiuuj3qXIUAKHXhHXS6IzGoe0APjUGkbCVoEUJVs14pZJlH0Hkfj3koTxm40NEPEkdKj8lTkbp227l_yJhntDAV9HyyNjkboIltUaymFIg-_jWflqI_JGDRwEbhKK9d24jVmOqmZ2k34_AvdJv3_qRYKHSWsiDOzxoM-SbxvA4f49idPbEEjFgEkfnCSM6CzrHSUPAY2irA2BIzIaRfskJsDNwIFbEnokiKF8qDBzEcmLESWhM0xlF_86JIzdE-fhzYaUv_NKPv4Qv_YIcyLZ5EkwSmIQyOcavhc5n8UIxSMKYUChfKJycHh4sHd9cnuQ9bLIIm3vc5D49wKMT_8_NZZeGkeBwxkjo4i6bzb6hEV0A3juNA5GyX2UEk6uNWKP4xQUiWZETK83ESOh-LKE9FIT5j1ZrRd5xZVmDadBuvvIPTcNRuUucOfh-WJmbz5f4CQ5-gGyRChvISbDaebHl954viAvGBy3m70qSTyOSODKpbYvEvtnyptEvWNKmHiAw9nzBM4CX42EUYeMZy1BXGrMvE-FY6kQkd1oJIjPLDYZ_9KBitpJuM9Ggg4Y7XpM-OAZ33HOg9wSJgSNBJZK9tL0Fe80EpVXdyUp2cUmAg4ZiR5mxpVda8JeeFpa8qqOk4TEGTeVkT9-npuu6b0mktKHnWUx2bVG7P6IsFn29FoT9gk6UZYwucwD8ZC-kSQJmpaEiCtNWFOYrryCA9KM1YucfdoXGeuMQVzEQxpObj1PVi9OggmS0lRU6taqepXfaSIpfZxdFpJda8KelytF9vRas-alQfeoiIhlIbcefUqdE42Jx1pIux6PqMhMo4qlE49HNBpRx-t7TkrTSOxoLsFJi-89EsUSdmsmxZvLdbJrTdjvSOiE3qzlHPgjkSRTt_loUiCuNGFJ4Dnyci1_uoNHJmx5Ol7K2bKLq_JPyoeVJaRFzsrsstRowl2fZQTUHy9LVxrIEShmMiKBm6cXF0vj8lRqVeQS4_WjVbmFk10W-xZLEL72eRJuYo958bi5kCVeO0tMljvv5hKX1wdTWVdzYf0qD-Y7r_K6ckfUxN4AkHRPmPyjR2NRTcsWJlekSLFZzosZFWYYU1F0Ap-MIvDbqam9BH_4f0qmFzt7SRRz_4y7Xt-joSyRAA3Eo79JDzM5-7RPEhanfC8k86sK7lRsWs_ec84oCXJBaXlLQmcCiJ0E_STK68KFXGJrhBdLzL2fSLiRB1HiU_FwhgYxGzeQQZkbim2GmYuUwBVxQuH6aQP2JKIlGKfEkbeQoRAZfpGhEnNV_AyXcBQSvcszvJzcRPX0nLktyAWQ2oL8JNrlUTTFK855QGuJJ9PZooEyrD5lQbZdxSNKkdBzyxOwWKtfExrFXScG6JYwRseA90E8pODai0kQnVGXMJYWBdkYsfof4AVOSElEXQky-TnUBERmSt3Oi02Y3egxHi9sFd_SgPtgLxyP4ij9vR-SZDCMpy0ivdiicItAPreiaeIHpplETSNa954ELg-oCy5DkaIdcdelUSTG-jaJYs-hdePLWksfkIF-yH1QdKd1DR6MqRB-7AX0gYdE7KEhDJxR13O8oLaxI8YFWYpEKSArvQAJXJAWc6BYzdW1fUwYi8BFH1wPKdinxD0fEJ8Mk_8hIx79bwSuaVRQ7qb-HxBzIAwfpAno1B03buGaRIR5fGELYiU-p4WnIScLG5isryatnAh3zxKXAvTe88mwRx9pAC49xkhYWNBQ_1HzE076dEkDwuLxdF1uGWrOccmIQ4ecuTTM-PaGItEXSXPVSp6n7zk8dIZtGIbceWhBPwkxezwMk5F4TrkXjnsxKfuaBUNyqc-DQx76c60uYJLuMMdtcwas5c8Va1kqAwa2lnFVhA1bX8ZU2FCeMzXhmeud2oBJRIUcw2-tx-wpLWfsigSlULSUM19Y01C0jGUCK-UcloqXsFSF4aXql-9OFIaiLaOvi8dLW6qLyksZs4J4qu0FuvN5EMU0TAusRtr2Jy8n7CVhSIO4jA1OraORjH2v36dCStf3uZgQt5F7qBBwFNKAuHQVGQLgCQrZaztuWfqPb6LVBXiiSJEggfOwJ_b79CjrN1tokTfw2EVfzt-cd8zKnVeTaqSiNkGF2sQdEJ-C-8Qd0Bj8dmpZL8Ef9-vi5J9QnOQ7DxsWJwvIK72i-RcXJwsaqHODmorWxcm6OFkXJ-vi5N9cnBiTV-vaFSc6WqE4gRiuq5MfUp3YtrFCdbJc_zPliWWtWp4sb6ouMC_nXBco6wKlcYGC5wqUgAdbkyLFxi_BH8G6SPknFClQNVpVKYvoK93jAvofU6csaqG2UMHrpyjrQmVdqKwLlXWhsi5U1oVKZaFi43Whsi5U_lGFSv6X-Hnij3gYA_pN_E-8qjaebOpMInqU5j_UPYmpf02_xVkmLveUiWtRtpFM_M62kYFoyJ_EttF8Whwa5Qn8EyUjHkhCmO43E4zZVjM5visSevH4NbjqXh10rigjY3DF3c4tZzHxHNCLSb_feZ8QJqmQ2kkPd4tegx7oda6SgL4Gx9Qd0CdRYYBuJF75CCcxXRCInOnOi1zut6aXa_-Kfn0NdLVz4o-Y53iibdz5gwbOkATxn3-ESUD_3EQyWRDkgp0wBuSbrkBuF45myXd54FL3NeiGzpAHIMxTwRENPe6K2fFCGgFD_Q_oE7FYO3-EwqW-hn8ehSSIo1Tu66zF3-AWUl8WcpVdzuLOpj7XpylFqXcQljLG9F7qhDrQKmXmJIqBdDbSysRslqcV1U7rXsifgk6Phw4NeRKBa4-EpFNKcV4DZOLSbE8nwCxNgNrZ1OTw_PQdmnKq1DFK4ynf29TUqtSxs4mt2oyvZrC4drC9YcgTt3MQMCGNiiLhit_T2eFi264bLi4OF3b-iMkgeh3S9K1SxScBURxpGn9mpqFu63_-hvQtrL8sDp7KTfzCALqhQwIKekk4oIAHYMyTziZWxZjT_eOdTVNdUafYqEr4O5tY_1G61mp1fRSSaNS5GCWMBrFIpx9pNKtoqKlN7Qov0IG-UAeoRgdGpQ6qh6mL113lG6Vza-nm_OT9zUHnzgvcSHTB7xxSkoYR0COBS9jcsC2jk72f-hpchhSo23AbTi9l0byTvjhBXTC5g5b53KOQkpiGYF8cFBNLv5ndEUeHgT0eSj96TRwSewV145Jda3WOcROVZkHsHm9IKmrrOe8MrcqpmSPD6UyJ7L5El03Ja1habFDdguXFlr_ZnrnICR-a5UPqQr4Csa5uQbVMXba7AvFmJloMQtSijHkDWhpAqSN74kXoLAaAIXmkoKJrBY8v6TPKgIOuyARSsGRfLMQaizbqIwITC_eUjLwIdP2E0bhgKFaV_yP5G8V_zo4a6vOj3jTmjWhTX7C8l0XxTWRUG0j1yM3K9XtLPTbyxLlKYafr03g4jmJw5QWDziklg4S-lotJwkhd5iZhQSdIrVKKI3rz5yRB2PzN3IL4ZY0lSw4RPcoaNFIrm19IC9Wub6EKtWdmMuYJ8II-85wYOCQAJA1Ex_TbKOS8L1TvezTKB5HGsgreaBRS4opWaMoBnrx46AUAA18e-wCehjQAktOVNGPgCsECNwQQ7JPwAdwNvWhEQ0BlmhXJMxOB9J3AiwDJueXLN8CTsTEE-RkTpfWI1C2tvELSREn2Coi3lgEZEC-I4uzc4WheXrW5WLUL5ZTzUUeAjD6JPSc3lolL1SutgjP38xQfUiYQefFi3wtp8W-Wx-NKTkmuCMFTQmVKWDYOcwuqqRGKZTQ9aGFqjFFnE6rzvjvPGSpzg01UiSzWaNSudz08dDvZ-0Bgl7K4M4WWIxH-Cpl_Sb1ouuhCvzjiYxKJPBy_LIDUHaT-R6xjCe5OAV8yEjWgC04C0fuYjWcTr9RTWRW6yYbf0AFBtayA84urs-5p54bFnk9iKttJO1eTHBkzyVFNM3BxMxLu_gHN1NcWvREJHzo9MhoNvZAWJM8IXlTnlEDZHAvLF_cuD5KojqYoJ6OsGQEuZHdw8rvLxPEhuPh3XfJ3TEkY509T7ihjnX2P-Dxwp8HDi2hO0L0fRxFhpRyw733Lu5o-WAHdaLrW5kjl3ImTYMFBv-85Hg2c8ZSol_QFkdAEmJ4FDg55CN7SJ8oqMkvYESuly-LpJYEVTClLt9AsNbh-4gs40tu4ZAGnnu8JspiL1kv2UEzsXBpRR4IfxWUtg8hvdpro8X6uOhKBg29xSApeKrOjiUhcJ_I3Ywuil8utrZi01UiytqDxcu7J0ux01RhjfUV1IMCkf8By0hdiSJckJGwcSbTjp4GRtJ8fRhI58aM8cA-c80eS5lE6bmb-CKFam9hElj4f0symKJWGauoSZD3TjowloNU74pOIBM0gq6llzZTKJ0E08vKny6JeLoAQ-kKz-Guq4jKyV_0EvAMRXAB5QBPNdQiZlbNx7MUgfYw1QX_mUSGzLSoEzWUQ3CHjT1IU8UQGOofAGWpTqKMX89AvIh1NJrbkMfXa2dKaT6zWGO6o1OMqRqDBBkS2sdBQ9IpSHBWxR2zXwGdmjbGg1sZiPQtDtBuDYnMGkd4WO3lqbeNnWvS6XT-VXdeNABTNQLOgfDd1szEH6ZEmUQcu9wPIajXlZYnTQ2Xz-FIz6_YaUv21IVXzX4epIvUHgKpoOlldxrhDYhqB3VBkezLUrYa5mvYCfBVCbT4M4MU5L4bbeopUlByVQPNSHK-zicxqI0N4lY1WdTqHazh3Dec2h3MRWoznnoQi3Jah3EqDGGW7gj6nMVbJ_pdfVogMuH9OA7MG8o1E-WAKYRlpxcHO1W-bCMpMLV8d6cnrYuWac9aE6gqy-kehdtucDeHFGO6hF9AlAK6BVgdwC_fTHbpgIAEhdRvpW-o2xi_lxwrFNmVhj73MIWEstZW6GqG8iuwXSVfYi0MaDOJhfVFU98xpE6ra3JTUKFH7W3BgpP8tODCqL9cPGQlpE-AK1wNXpVqnOo5BqwG4ZT8PlED1le0R40_PHKS9fABnXuDxIAIuJQyUkb7qrUHth2g1hcOx2P_xC8Ljs5Sp6n4-OH2OaxhSupAvJdB-FBBv_Xgg3lwBiddWEVWxHpZB-9bzoH1kr4HxNTD-fGAcq0uA8a54jB-HhFVD4xhbz4bGrZ8WJdvUtPpS19IWoaF4vgxGxt8Im2P4TNhcx3qt15ib3SNGHE9s_ZiHzp-PqRu102w0twijMd41q_y_HHo3mlgiMuotEWr28s3Qlf1Fy5GXrNCbN0lcgPZrbBAtQeN7XkiDyCGM1m3qheYv7F4suASERzImYj0ts-cB-E2U7nXMPxiQ1_IYLs946p_G4BabmTH-odC7jdfQ-08GvdttkHfrF0DesbYEed9lnLtRzAM6D7_DVfD3yTsfzOvPILZYgpfz0JKx4NWYZXA7agANbEK7BnDXa3PcH4rFY32Nxf9SWDz8K5F4bCzZWU1JyOZ2VaOyQZQRsGKRhRcD6hChubkvJwBpv4RVpq9Y9nkic6vFIbgmZWv1th42F6Prl0zgtovhdaRVwetu9pEDhcglPmPdmroFrXRNZBh5G1B-E6eV1wRe1yqeKkJoVGyfNqtVWretWjwsCcXHW6mbbeLODyURx-fUKdX6W9B2bP_VaHvzr0LMv-j7Yke4WjFdQGQj5_LNZXmUDYgYj9O_d7k7zmYxRYb-3-Tl6ZW4UStuHkcrtJqWIiswHlPm03iWUTJ5MfVPXPFZTPnz8v7m6lR8QDJ937sb-qAtPWpBn64s2JqjfRu4BccpHbTqk6Bv06PLkIuwNTleZo-LkPZcAW16IAJOK5XcyUUGIBALczXGJzJqz4dWbRCt2mAlC1w4tmqW6mZSV17DAhewVHcMVXKk672SAVcyFPxZJZdWyZX6o0oGvaYZHlfTG9XuRFYxlQxmvV1XK9eqZ6hWrV09BMqmHZLV_Il7c3VaRSqfmwEEbUvbAAF3qZww-WcbAQbUxD7CXED6ZxsBpm2oU375V3ZSRxZp56Jug_PO12F3HXbXYXcddv_asKuvEHeNtiERmivFRGi1DYrQbhkVkdo2LCLYNi4i1DYwIrw8MpbotdaZENIbZUK_avxteJzvOgavY_A6Bq9j8F8ag5HdPgZjtXVZCleKwRi1jcEYt4zBWGsbg7HeNgZjo20Mxma7GIyt1jEY2_-yGJz-ll8uPucxFT9eiKv5HzvyzErQG_KnrvsoQPprzlk0OcSSjEY0mH6o3KVR7AUk-9g6Y-lJltlD4vQoy-zT8elZlm562P4R9SVO_mYj4KFP2Fn6FKF4P8PU32wEHkvPwDylA-KMj6g_7Y08GjMZibM2j6gvvigfvdnonp5ugCi9FO2O9y97-XGZpYuH4vnnm4097t-Lfcj7l730BM28v60-2CyZZj8wMAh5MpKHj6bgWuCIs6tPgsOEsUKvGLkXmuiGzgbwiRd0p2qTfDPX5Jen5Y2IxnAyNCo2dU9-41xF6VcNdo6oD5z06Odc8UKt2SXR5ezvvLPpUNLHyJNGihfRZBJmR52urDMaE5fEJLW3V0Ltr2T_j6gvh8rSfojCRBhxb0SdTAlf86kXpUEkeITAbuhcMjIWZ-pm-xOyq9kYX-yIQ1J7ND4JXPoNDMQ-U-oeyEe3JW5P3J-eI_tiR3Tu59LTxKTLX5SQ5zHneiuqbfqsshvHSZB9nGGix6IaM9ld16XuzFHKVeqtIMskTNT3M-isoDLxAQ3PFfucxONZLxhUq2xKBiZ0ixQ2J7ZCW3M0P7mq9inz7rNNcdVaKlMs0k-RskI1xds_o1YqF92Z3NkxXrbmJmSL9DMrtEJHsyQ_u55uAkZJNKxWz-TmIqVkRBW6yO6UVbCTRpAFIXc-xmbjy4LsdNLuSDj6t8TbyajTQWfTZVdbc0pTOWslOYsMWMr4SZ3eSTD07r2YhzVxQW5AAQWqhVFBUmfE1Z5vluRHm_Ru6c2Vf4tJi1EXBp3PZGkqZzVTOZElQRXTV25obdN_j02Lrb5D6o__NeY8HXBlXVS4X23F-f0qC57w_lzWmw19cnRt_l2cGhVMj7idElbqYk5ghU7mG_1RpjvtZvatvF_bhOencTLsJbM4oVs8iRnZojnMJf2oKewFZPQvmTXxnlE63MrZSm9VB4uAVKWAkmMdJf-WKPlsG81R1IKRyqeKhScfIH055s2GUOhr-HrylrsCSt8QqrdutTThWSvtprx4caW6R3yvp8bEyx_1qQMfS5IWVT5SyNwEZz_zx-AliLnBPrR_KsYMS1OfMv43IGZ7DTGvIeY1xLyGmNcQ8xpiXkPMa4h5XWisIeY1xLyGmP_lELO9hpjtNcT8C0DMdlOIGa0x5p8AY7bXGPMaY67FmPUiyDx7lupPiTNPDy4V55bWuaXy6aa1Tqkkq8ollRv7URN9EYB3gu2MBwIZAAffRoyncOAP9FL5Pux0vmUb7opeS_6emdW5a6h0baKMqqVZF-rFuUp5R1sB-w1fcFuD-88C98XiWYP7a3B_De6vwf01uL8G99fg_hrcX1d4a3B_De6vwf1_M7hfrov-leB-WQULwX20Rvd_WnS_bhrX6P5Pie6Xp2uN7q_R_SK6j-xfBd2fcUtrdP8XR_ezP-QhOdchpfnxNlI8zs6OGVEHkMihgSu-VhJlhxGnV0jgjMXXJsKAyLbvxBf88AZwckqY_y4QycmQaE6KREfy0B_uioNuIDQUqGGsIKRrCtKhoSATIwXZtq5gFYl_NKhg1YYKRlBXNKRiRVctS9Ex1BTdxoZimFBXxFlBiqUbtmIZ0FAs00KKZSGoQBXZugKhYSIFQhMbCsS6Kf41saVAXVMtBRqmrSrQVJGmQFNXdQWakt4ydKhAGyJdgTbSVAVB3VAVhDRsKwhjCykIm1BVkKaK67qumwrSLVtVkGEZWEGGreoKMk1LV5BlmpqCLNvUFWSrqq0gG9tQQbauiiEbtrhuqaqCVawZYtSmrWCIsKVgDIUesFATxrqpKlhTVUPBumUbCjaQjRVsYBUp2MQmUrAl1IhtFZsKtpEGFU0oQtGguKshoQcNy381TdUVTTMxVjTNMqGiGSrWFM3AuqVohgVtRTOxaiqaqeu6olkqVhXN0nWkaLaqGYpm61D81rGp6BBamvjXFv9aNlJ0jAxD0bFhm4qOxdh1TdNMRdehqim6bhiWouumaim6KTSpWyo0FN2CtqXolo2RotuqjeVUi9_YMhVDNSxdkcdLKQbShA0gwzQVAwudG5qGTMXQsY03sq-NkHDcLdu0XHXLvlkQh5Te0jCSZ0Opn7NPyuzcXJ2mHmEYx6Po9atXT09P2yMSD3mffvMY3Xa4_2pEosh7pFtyoW4JSa-63W53d3Cw_-lpV9399HDyfRDc7H19Oo2eHq_2tg7ODp7GlwdH0bW2e713-L1LLr5ZH08-PAy_7r29OAlu-PkYfTx1B3Bv_-7r5f7uLnt41706OjzcO_hy3wtvT98dvtduDff-lmHro33LTvwvj-SKRd6HXd_p2d9uPpxeOt_175_xFXf5SO9ifjT4cLer8zNveE7OLk7w4RfHuPr81j3zj9GnHtk95J_GvvUu_Bh-uEseiX0c2e_gYXj_JTlL9CczoY_E-8yiQ_708fjYOusb4_D6_UF8vKvG_Q_vz5mKPn0f3ifvBhq8988v7m_1rdNga0s9N7cev-uX17dbH_rm18_2t263-yb1Xbl2sxPDot93XuW_5OWLRxqGnpse_PXixU43_z5OfgO49Nt56l-kk5AOIV2a2SLIDNySJ70GcUYsHdHU6UhXIz1K5jxSl5C6gXTpy0VcWqbpciwsvmyppcsrXVLZMpouoGxxpEshXQQFk8-MXRj4BojiMOutXHUTh19Sys4r4cX_Ee5c1W1FUw0459h1FVY7dgPDgne3DQ3lLl4Vc1Lr6DXDMBSoG1C4e902Wjl929LEnOuoyulrmoUXuH5NuPglAUCTSmoQBpBhqFXBoC4MmLZQtaVjvSokqFjTZwIDstWZ8LBSYJCT0yg8SFP5W4MEMu1nhIq6g_b_oljhLogV-3Z0ia92w4Ot7s3T8NY--hL1j_YO9RMyGMZjGTPYV2-A351osb-HP56_H8CvX9i7y_dvu_Dg6O493z34eHNz0juP38U3Eb-lu_cXh_Hdh_63PkeXt596b7mJHj4RdF6OIY_D75fB5Wf3aIi84GGfDj59ZieHcEDJ_gl_0r44d-ffR8cWO6J3Qz2LJZ_QJ35wNwze3YxHj3tf0TvDDlX6XQ1v7uLkQhubwX6iG_bXUwM-6ve75Oxo99vn_eOt6Kv6fddsFVPsG6y7n5PwMz4QYaUurqThI_1revg3qjp_soIOV59zOU9Yd6LmfymqSY87DW1Fp7kOcD8qwInYhjXhUMsBTrOEU5uJcsjWFoQ6GeWgpVeEOhXb1rKAp9lYm4S9xQEvDXWmaS8IePOhzhB3awNe81AndFQR8KCtTqufJqGuJsippqE2DHJpeJP0WZCDptk01BWCnI6nQQ6qRh7qkIbscsDLQp2G1HKoMwxNVXQTiRBYGfbU_07wqz7l_i8KgP1udQD88oTeTwJgYqVF0wf1Ixty8_jbYEh7R_zk3vHc3uXwLeH8fOxdvHtbDoQX7KPdfSgFwtN3hzfXk0BonH-Bdzce2R8VAuHBo3N7OP6OT7VJMXUH80BojUQgHL8rFFNXAVPHH_uf2Nvgk9-_eHfkjK7fpUVViB6vzJu7-KuHNHP4tlBUbcX3W3dpUcUuxuH1qRc90e9nWAZCdPz9k3vuO_hmv-9eHCba1_0vt8nHsf7l2oe07-mfH-N9-jm0tq5V2L89b1BkVcYuZDQLhsisjnHzhFbN6dA_MBj-OgFQ-J0lAXDnlQDyckDv1qNPIKIkdIa9OBRxSx4vHZN43-v3aSi_t5ljjN85z4-wxulfHySyKH59FL9e_d7ZeXVJ4uFFfzfxmOsFA_R75_8DM5pAjg==",
       "savedLevel": {
         "level": 93,
         "autoMode": true
@@ -156,8 +156,8 @@
             "Accuracy": 660,
             "AccuracyHitChance": 100,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -173,11 +173,11 @@
             "AttackDodgeChance": 0,
             "AttackDodgeChanceOverCap": 0,
             "AttackTakenHitMult": 1,
-            "AverageBurstDamage": 88373.16036,
+            "AverageBurstDamage": 89178.19992,
             "AverageBurstHits": 2,
-            "AverageDamage": 58915.44024,
+            "AverageDamage": 59452.13328,
             "AverageEvadeChance": 0,
-            "AverageHit": 58915.44024,
+            "AverageHit": 59452.13328,
             "AverageNotHitChance": 0,
             "AvoidAllDamageFromHitsChance": 0,
             "AvoidChaosDamageChance": 0,
@@ -335,8 +335,8 @@
             "ColdTotalHitPool": 4678,
             "ColdTotalPool": 4678,
             "ColdtakenFlat": 0,
-            "CombinedAvg": 90542.319750655,
-            "CombinedDPS": 90542.319750655,
+            "CombinedAvg": 91367.119372582,
+            "CombinedDPS": 91367.119372582,
             "CompanionAllyDamageMitigation": 0,
             "ConfiguredDamageChance": 100,
             "ConfiguredEvadeChance": 0,
@@ -356,7 +356,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -372,6 +371,7 @@
             "EHPSurvivalTime": 8.3903150850451,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 0,
@@ -525,7 +525,7 @@
             "FrenzyChargesMin": 0,
             "FrostShieldDamageMitigation": 0,
             "FrostShieldLife": 0,
-            "FullDPS": 90542.319750655,
+            "FullDPS": 91367.119372582,
             "FullDotDPS": 0,
             "FullLifePercentage": 100,
             "Gear:Armour": 0,
@@ -539,12 +539,12 @@
             "GlobalItemAttributeRequirements": 1,
             "GlobalWarcryUptimeRatio": 0,
             "GlobalWeaponAttributeRequirements": 1,
-            "HeavyStunBuildupAvg": 48.44401567858,
+            "HeavyStunBuildupAvg": 48.885318772276,
             "HeavyStunChaosMax": 0,
             "HeavyStunChaosMin": 0,
             "HeavyStunFireMax": 0,
             "HeavyStunFireMin": 0,
-            "HeavyStunLightningMax": 53172.78,
+            "HeavyStunLightningMax": 53657.16,
             "HeavyStunLightningMin": 3544,
             "HeavyStunPhysicalMax": 0,
             "HeavyStunPhysicalMin": 0,
@@ -630,8 +630,8 @@
             "LightningAfterReductionTakenHitMulti": 1,
             "LightningAttackTakenHitMult": 1,
             "LightningBaseTakenHitMult": 0.25,
-            "LightningCritAverage": 116980.116,
-            "LightningCritMax": 223200.648,
+            "LightningCritAverage": 118045.752,
+            "LightningCritMax": 225331.92,
             "LightningCritMin": 10759.584,
             "LightningDamageReduction": 0,
             "LightningDamageReductionMax": 90,
@@ -645,15 +645,15 @@
             "LightningEnergyShieldBypass": 10,
             "LightningEnergyShieldRecoup": 0,
             "LightningGuardAbsorbRate": 0,
-            "LightningHitAverage": 53172.78,
+            "LightningHitAverage": 53657.16,
             "LightningLifeRecoup": 0,
             "LightningManaEffectiveLife": 1164,
             "LightningManaRecoup": 0,
-            "LightningMax": 101454.84,
-            "LightningMaxBase": 943,
+            "LightningMax": 102423.6,
+            "LightningMaxBase": 1428,
             "LightningMaximumHitTaken": 18712,
             "LightningMin": 4890.72,
-            "LightningMinBase": 50,
+            "LightningMinBase": 75,
             "LightningMindOverMatter": 0,
             "LightningMoMHitPool": 1164,
             "LightningResist": 75,
@@ -663,15 +663,15 @@
             "LightningResistTakenHitMulti": 0.25,
             "LightningResistTotal": 80,
             "LightningSpellTakenHitMult": 1,
-            "LightningStoredCombinedAvg": 42692.348,
-            "LightningStoredCritAvg": 84768.2,
-            "LightningStoredCritMax": 161739.6,
+            "LightningStoredCombinedAvg": 43081.256,
+            "LightningStoredCritAvg": 85540.4,
+            "LightningStoredCritMax": 163284,
             "LightningStoredCritMin": 7796.8,
-            "LightningStoredHitAvg": 38531,
-            "LightningStoredHitMax": 73518,
+            "LightningStoredHitAvg": 38882,
+            "LightningStoredHitMax": 74220,
             "LightningStoredHitMin": 3544,
-            "LightningSummedMaxBase": 1235.33,
-            "LightningSummedMinBase": 65.5,
+            "LightningSummedMaxBase": 1870.68,
+            "LightningSummedMinBase": 98.25,
             "LightningTakenDamage": 73.08,
             "LightningTakenDotMult": 0.25,
             "LightningTakenHit": 18.27,
@@ -735,10 +735,10 @@
             "ManaRecoup": 0,
             "ManaRecovery": 0,
             "ManaRecoveryRateMod": 1,
-            "ManaRegen": 160.3,
-            "ManaRegenInc": 129,
-            "ManaRegenPercent": 16,
-            "ManaRegenRecovery": 160.3,
+            "ManaRegen": 128.8,
+            "ManaRegenInc": 84,
+            "ManaRegenPercent": 12.8,
+            "ManaRegenRecovery": 128.8,
             "ManaReserved": 0,
             "ManaReservedPercent": 0,
             "ManaUncancellableReservation": 0,
@@ -763,6 +763,7 @@
             "MovementSpeedMod": 1.116,
             "MovementSpeedWhileUsingSkill": 0.10044,
             "MovementSpeedWhileUsingSkillPercent": 9,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 11.986164407207,
             "NumberOfMitigatedDamagingHits": 11.986164407207,
             "OffensiveWarcryEffect": 1,
@@ -859,7 +860,7 @@
             "ReqStrString": 0,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SappedChance": 0,
             "ScaledDamageEffect": 1,
             "ScorchChance": 0,
@@ -882,12 +883,12 @@
             "SelfStunChance": 38.869093642612,
             "ShieldBlockChance": 0,
             "ShockAvoidChance": 0,
-            "ShockChance": 61.439775663256,
+            "ShockChance": 61.917478324952,
             "ShockChanceOnCrit": 100,
-            "ShockChanceOnHit": 57.62612710248,
+            "ShockChanceOnHit": 58.151075082365,
             "ShockDuration": 8,
             "ShockEffectMod": 1.5,
-            "ShockLightningMax": 101454.84,
+            "ShockLightningMax": 102423.6,
             "ShockLightningMin": 4890.72,
             "SilenceAvoidChance": 0,
             "SiphoningCharges": 0,
@@ -941,13 +942,13 @@
             "TimeMaxSeals": 4.4,
             "TotalAttr": 285,
             "TotalCharges": 1,
-            "TotalDPS": 90542.319750655,
+            "TotalDPS": 91367.119372582,
             "TotalDot": 0,
             "TotalDotCalcSection": 0,
             "TotalDotDPS": 0,
             "TotalDotInstance": 0,
             "TotalEHP": 7035.8785070307,
-            "TotalMax": 101454.84,
+            "TotalMax": 102423.6,
             "TotalMin": 4890.72,
             "TotalNumberOfHits": 11.986164407207,
             "TotemAllyDamageMitigation": 0,
@@ -970,7 +971,7 @@
             "TripleDamageChanceOnCrit": 0,
             "TripleDamageEffect": 0,
             "TwoAdditionalProjectiles": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -991,9 +992,9 @@
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
-            "WithBleedDPS": 90542.319750655,
-            "WithIgniteDPS": 90542.319750655,
-            "WithPoisonDPS": 90542.319750655,
+            "WithBleedDPS": 91367.119372582,
+            "WithIgniteDPS": 91367.119372582,
+            "WithPoisonDPS": 91367.119372582,
             "WitherEffectOnSelf": 100,
             "allMult": 1,
             "anyRecoup": 0,
@@ -1019,7 +1020,7 @@
             "count": 1,
             "dotCanStack": false,
             "fields": {
-              "TotalDPS": 90542.319750655,
+              "TotalDPS": 91367.119372582,
               "TotalDot": 0
             }
           },
@@ -1028,11 +1029,11 @@
               "skill": "Arc",
               "statSetLabel": "Arc",
               "fields": {
-                "AverageBurstDamage": 88373.16036,
-                "AverageDamage": 58915.44024,
+                "AverageBurstDamage": 89178.19992,
+                "AverageDamage": 59452.13328,
                 "CastRate": 1.3363636363636,
                 "ChainMax": 18,
-                "CombinedDPS": 90542.319750655,
+                "CombinedDPS": 91367.119372582,
                 "CritChance": 9,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1048,12 +1049,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.3363636363636,
-                "TotalDPS": 90542.319750655,
+                "TotalDPS": 91367.119372582,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 90542.319750655,
-                "WithIgniteDPS": 90542.319750655,
-                "WithPoisonDPS": 90542.319750655
+                "WithBleedDPS": 91367.119372582,
+                "WithIgniteDPS": 91367.119372582,
+                "WithPoisonDPS": 91367.119372582
               }
             },
             "g2s1p1": {
@@ -1061,10 +1062,10 @@
               "statSetLabel": "Lightning Warp",
               "fields": {
                 "AreaOfEffectRadiusMetres": 3,
-                "AverageBurstDamage": 8617.65564,
-                "AverageDamage": 8617.65564,
+                "AverageBurstDamage": 9528.39492,
+                "AverageDamage": 9528.39492,
                 "CastRate": 3.46,
-                "CombinedDPS": 8617.65564,
+                "CombinedDPS": 9528.39492,
                 "CritChance": 11,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1079,12 +1080,12 @@
                 "PreEffectiveCritChance": 11,
                 "RageCost": 0,
                 "Speed": 3.46,
-                "TotalDPS": 29817.0885144,
+                "TotalDPS": 32968.2464232,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 8617.65564,
-                "WithIgniteDPS": 8617.65564,
-                "WithPoisonDPS": 8617.65564
+                "WithBleedDPS": 9528.39492,
+                "WithIgniteDPS": 9528.39492,
+                "WithPoisonDPS": 9528.39492
               }
             },
             "g3s1p1": {
@@ -1092,11 +1093,11 @@
               "statSetLabel": "Ball Lightning",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.8,
-                "AverageBurstDamage": 1139.89932,
-                "AverageDamage": 1139.89932,
+                "AverageBurstDamage": 1419.71364,
+                "AverageDamage": 1419.71364,
                 "CastRate": 1.73,
                 "ChainMax": 0,
-                "CombinedDPS": 5699.4966,
+                "CombinedDPS": 7098.5682,
                 "CritChance": 9,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1112,23 +1113,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.73,
-                "TotalDPS": 5699.4966,
+                "TotalDPS": 7098.5682,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 5699.4966,
-                "WithIgniteDPS": 5699.4966,
-                "WithPoisonDPS": 5699.4966
+                "WithBleedDPS": 7098.5682,
+                "WithIgniteDPS": 7098.5682,
+                "WithPoisonDPS": 7098.5682
               }
             },
             "g3s1p2": {
               "skill": "Ball Lightning",
               "statSetLabel": "Fire-Infused",
               "fields": {
-                "AverageBurstDamage": 10779.59952,
-                "AverageDamage": 10779.59952,
+                "AverageBurstDamage": 11919.49056,
+                "AverageDamage": 11919.49056,
                 "CastRate": 1.73,
                 "ChainMax": 0,
-                "CombinedDPS": 21696.99630114,
+                "CombinedDPS": 24292.961950667,
                 "CritChance": 7,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1136,7 +1137,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 3048.2891315399,
+                "IgniteDPS": 3672.2432818668,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 81,
@@ -1145,12 +1146,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.73,
-                "TotalDPS": 18648.7071696,
+                "TotalDPS": 20620.7186688,
                 "TotalDot": 0,
-                "TotalDotDPS": 3048.2891315399,
-                "WithBleedDPS": 18648.7071696,
-                "WithIgniteDPS": 21696.99630114,
-                "WithPoisonDPS": 18648.7071696
+                "TotalDotDPS": 3672.2432818668,
+                "WithBleedDPS": 20620.7186688,
+                "WithIgniteDPS": 24292.961950667,
+                "WithPoisonDPS": 20620.7186688
               }
             },
             "g3s1p3": {
@@ -1161,7 +1162,7 @@
                 "AverageDamage": 0,
                 "CastRate": 1.73,
                 "ChainMax": 0,
-                "CombinedDPS": 4074.4165912065,
+                "CombinedDPS": 4804.8883737923,
                 "CritChance": 7,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1169,7 +1170,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 4074.4165912065,
+                "IgniteDPS": 4804.8883737923,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 81,
@@ -1180,9 +1181,9 @@
                 "Speed": 1.73,
                 "TotalDPS": 0,
                 "TotalDot": 0,
-                "TotalDotDPS": 4074.4165912065,
+                "TotalDotDPS": 4804.8883737923,
                 "WithBleedDPS": 0,
-                "WithIgniteDPS": 4074.4165912065,
+                "WithIgniteDPS": 4804.8883737923,
                 "WithPoisonDPS": 0
               }
             },
@@ -1281,11 +1282,10 @@
               "statSetLabel": "Cold",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 21894.42036,
-                "AverageDamage": 21894.42036,
-                "CastRate": 3.46,
-                "CombinedDPS": 5438.2564232489,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 24209.96928,
+                "AverageDamage": 24209.96928,
+                "CastRate": 2.3066666666667,
+                "CombinedDPS": 24209.96928,
                 "CritChance": 13,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1296,16 +1296,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 133,
-                "ManaPerSecondCost": 33.035270740189,
+                "ManaPerSecondCost": 306.78666666667,
                 "PreEffectiveCritChance": 13,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 5438.2564232489,
+                "Speed": 2.3066666666667,
+                "TotalDPS": 55844.3291392,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 5438.2564232489,
-                "WithIgniteDPS": 5438.2564232489,
-                "WithPoisonDPS": 5438.2564232489
+                "WithBleedDPS": 24209.96928,
+                "WithIgniteDPS": 24209.96928,
+                "WithPoisonDPS": 24209.96928
               }
             },
             "g6s1p2": {
@@ -1313,11 +1313,10 @@
               "statSetLabel": "Lightning",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 13004.982,
-                "AverageDamage": 13004.982,
-                "CastRate": 3.46,
-                "CombinedDPS": 3230.2488822653,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 14379.6828,
+                "AverageDamage": 14379.6828,
+                "CastRate": 2.3066666666667,
+                "CombinedDPS": 14379.6828,
                 "CritChance": 11,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1328,16 +1327,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 133,
-                "ManaPerSecondCost": 33.035270740189,
+                "ManaPerSecondCost": 306.78666666667,
                 "PreEffectiveCritChance": 11,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 3230.2488822653,
+                "Speed": 2.3066666666667,
+                "TotalDPS": 33169.134992,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 3230.2488822653,
-                "WithIgniteDPS": 3230.2488822653,
-                "WithPoisonDPS": 3230.2488822653
+                "WithBleedDPS": 14379.6828,
+                "WithIgniteDPS": 14379.6828,
+                "WithPoisonDPS": 14379.6828
               }
             },
             "g6s1p3": {
@@ -1345,11 +1344,10 @@
               "statSetLabel": "Fire",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 8445.68832,
-                "AverageDamage": 8445.68832,
-                "CastRate": 3.46,
-                "CombinedDPS": 2097.7864679583,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 9338.80776,
+                "AverageDamage": 9338.80776,
+                "CastRate": 2.3066666666667,
+                "CombinedDPS": 9338.80776,
                 "CritChance": 8,
                 "CritMultiplier": 2.2,
                 "CullMultiplier": 1,
@@ -1360,16 +1358,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 133,
-                "ManaPerSecondCost": 33.035270740189,
+                "ManaPerSecondCost": 306.78666666667,
                 "PreEffectiveCritChance": 8,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 2097.7864679583,
+                "Speed": 2.3066666666667,
+                "TotalDPS": 21541.5165664,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 2097.7864679583,
-                "WithIgniteDPS": 2097.7864679583,
-                "WithPoisonDPS": 2097.7864679583
+                "WithBleedDPS": 9338.80776,
+                "WithIgniteDPS": 9338.80776,
+                "WithPoisonDPS": 9338.80776
               }
             },
             "g7s1p1": {
@@ -1411,7 +1409,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 90542.319750655,
+                "TotalDPS": 91367.119372582,
                 "TotalDot": 0
               }
             },
@@ -1421,7 +1419,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 29817.0885144,
+                "TotalDPS": 32968.2464232,
                 "TotalDot": 0
               }
             },
@@ -1431,7 +1429,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 5699.4966,
+                "TotalDPS": 7098.5682,
                 "TotalDot": 0
               }
             },
@@ -1441,8 +1439,8 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 3048.2891315399,
-                "TotalDPS": 18648.7071696,
+                "IgniteDPS": 3672.2432818668,
+                "TotalDPS": 20620.7186688,
                 "TotalDot": 0
               }
             },
@@ -1452,7 +1450,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 4074.4165912065,
+                "IgniteDPS": 4804.8883737923,
                 "TotalDPS": 0,
                 "TotalDot": 0
               }
@@ -1493,7 +1491,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 5438.2564232489,
+                "TotalDPS": 55844.3291392,
                 "TotalDot": 0
               }
             },
@@ -1503,7 +1501,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 3230.2488822653,
+                "TotalDPS": 33169.134992,
                 "TotalDot": 0
               }
             },
@@ -1513,7 +1511,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 2097.7864679583,
+                "TotalDPS": 21541.5165664,
                 "TotalDot": 0
               }
             },
@@ -1948,6 +1946,23 @@
               },
               {
                 "code": "affix-cap",
+                "message": "Weapon 1 (Relay Rod, Voltaic Staff): \"+5 to Level of all Lightning Spell Skills\" is over what a Voltaic Staff can roll at item level 69 (the entering-maps rung): the best is \"+4 to Level of all Lightning Spell Skills\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
+                "data": {
+                  "slot": "Weapon 1",
+                  "item": "Relay Rod, Voltaic Staff",
+                  "path": "items.slots[0].text",
+                  "line": "+5 to Level of all Lightning Spell Skills",
+                  "values": [
+                    5
+                  ],
+                  "cap": [
+                    4
+                  ],
+                  "itemLevel": 69
+                }
+              },
+              {
+                "code": "affix-cap",
                 "message": "Helmet (Relay Crown, Sorcerous Tiara): \"+40% to Cold Resistance\" is over what a Sorcerous Tiara can roll at item level 69 (the entering-maps rung): the best is \"+35% to Cold Resistance\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
                 "data": {
                   "slot": "Helmet",
@@ -2226,6 +2241,16 @@
                   "exception": "unique",
                   "path": "items.slots[4].text"
                 }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Weapon 1 (Relay Rod, Voltaic Staff): no mod a Voltaic Staff can roll writes \"110% increased Spell Damage\" (a note, D-485)",
+                "data": {
+                  "slot": "Weapon 1",
+                  "item": "Relay Rod, Voltaic Staff",
+                  "path": "items.slots[0].text",
+                  "line": "110% increased Spell Damage"
+                }
               }
             ]
           },
@@ -2246,42 +2271,17 @@
           },
           "minionSkills": [],
           "requirements": {
-            "level": 72,
+            "level": 73,
             "by": [
               {
-                "kind": "gem",
-                "name": "Arc",
-                "group": 1,
-                "gemLevel": 17
-              },
-              {
-                "kind": "gem",
-                "name": "Blasphemy",
-                "group": 4,
-                "gemLevel": 17
-              },
-              {
-                "kind": "gem",
-                "name": "Elemental Weakness",
-                "group": 4,
-                "gemLevel": 17
-              },
-              {
-                "kind": "gem",
-                "name": "Elemental Conflux",
-                "group": 5,
-                "gemLevel": 17
-              },
-              {
-                "kind": "gem",
-                "name": "Snap",
-                "group": 6,
-                "gemLevel": 17
+                "kind": "item",
+                "name": "Relay Shroud, Enlightened Robe",
+                "slot": "Body Armour"
               }
             ]
           },
           "measures": {
-            "dps": 90542.319750655,
+            "dps": 91367.119372582,
             "ehp": 7035.8785070307,
             "clearSpeed": {
               "speed": "slow",
@@ -2302,32 +2302,31 @@
             "movementSpeed": 1.116,
             "sourceTypes": [
               "Chains",
-              "Damage",
+              "ConsumesInfusion",
               "HasSeals",
+              "Hit",
               "Invokable",
               "Lightning",
-              "Mineable",
               "Multicastable",
               "Projectile",
               "Spell",
               "SupportedByUnleash",
               "Totemable",
-              "Trappable",
               "Triggerable",
               "Unleashable",
               "UsableWhileMoving"
             ],
             "damage": {
-              "map": 90542.319750655,
-              "boss": 92750.91464481641,
-              "resisting": 65610.376630909
+              "map": 91367.119372582,
+              "boss": 118084.8103608,
+              "resisting": 66208.057516364
             },
             "bossGroups": [
               {
                 "group": 3,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 4088.7693,
+                "figure": 5092.4511,
                 "usesPerSecond": 1.73,
                 "triggered": false,
                 "triggeredBy": null,
@@ -2340,7 +2339,7 @@
                 "group": 2,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 21390.5200212,
+                "figure": 23651.1333036,
                 "usesPerSecond": 3.46,
                 "triggered": false,
                 "triggeredBy": null,
@@ -2353,7 +2352,7 @@
                 "group": 1,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 64954.2728646,
+                "figure": 65545.9769412,
                 "usesPerSecond": 1.3363636363636,
                 "triggered": false,
                 "triggeredBy": null,
@@ -2366,8 +2365,8 @@
                 "group": 6,
                 "activeSkill": 1,
                 "statSet": 2,
-                "figure": 2317.3524590164,
-                "usesPerSecond": 0.24838549428713,
+                "figure": 23795.249016,
+                "usesPerSecond": 2.3066666666667,
                 "triggered": false,
                 "triggeredBy": null,
                 "turns": true,
@@ -2402,8 +2401,8 @@
             "Accuracy": 744,
             "AccuracyHitChance": 100,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -2419,11 +2418,11 @@
             "AttackDodgeChance": 0,
             "AttackDodgeChanceOverCap": 0,
             "AttackTakenHitMult": 1,
-            "AverageBurstDamage": 571989.9611328,
+            "AverageBurstDamage": 577662.9616443,
             "AverageBurstHits": 2,
-            "AverageDamage": 381326.6407552,
+            "AverageDamage": 385108.6410962,
             "AverageEvadeChance": 4,
-            "AverageHit": 381326.6407552,
+            "AverageHit": 385108.6410962,
             "AverageNotHitChance": 4,
             "AvoidAllDamageFromHitsChance": 0,
             "AvoidChaosDamageChance": 0,
@@ -2581,8 +2580,8 @@
             "ColdTotalHitPool": 6010,
             "ColdTotalPool": 6010,
             "ColdtakenFlat": 0,
-            "CombinedAvg": 749341.51514222,
-            "CombinedDPS": 749341.51514222,
+            "CombinedAvg": 756773.4896305,
+            "CombinedDPS": 756773.4896305,
             "CompanionAllyDamageMitigation": 0,
             "ConfiguredDamageChance": 100,
             "ConfiguredEvadeChance": 4,
@@ -2602,7 +2601,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -2618,6 +2616,7 @@
             "EHPSurvivalTime": 9.2224361688068,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 0,
@@ -2756,7 +2755,7 @@
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
             "FistOfWarDamageEffect": 1,
-            "FlaskChargeGen": 0.17,
+            "FlaskChargeGen": 0.28,
             "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
@@ -2771,7 +2770,7 @@
             "FrenzyChargesMin": 0,
             "FrostShieldDamageMitigation": 0,
             "FrostShieldLife": 0,
-            "FullDPS": 749341.51514222,
+            "FullDPS": 756773.4896305,
             "FullDotDPS": 0,
             "FullLifePercentage": 100,
             "Gear:Armour": 0,
@@ -2785,13 +2784,13 @@
             "GlobalItemAttributeRequirements": 1,
             "GlobalWarcryUptimeRatio": 0,
             "GlobalWeaponAttributeRequirements": 1,
-            "HeavyStunBuildupAvg": 81.369137131826,
+            "HeavyStunBuildupAvg": 82.176156813876,
             "HeavyStunChaosMax": 0,
             "HeavyStunChaosMin": 0,
             "HeavyStunFireMax": 0,
             "HeavyStunFireMin": 0,
-            "HeavyStunLightningMax": 257473.6,
-            "HeavyStunLightningMin": 15127,
+            "HeavyStunLightningMax": 260027.225,
+            "HeavyStunLightningMin": 15363,
             "HeavyStunPhysicalMax": 0,
             "HeavyStunPhysicalMin": 0,
             "HitChance": 100,
@@ -2810,7 +2809,7 @@
             "IntRequirementsOnBoots": 45,
             "IntRequirementsOnGloves": 87,
             "IntRequirementsOnHelmet": 107,
-            "IntRequirementsOnWeapon 1": 92,
+            "IntRequirementsOnWeapon 1": 96,
             "InterruptStunAvoidChance": 0,
             "KnockbackChance": 0,
             "KnockbackChanceOnCrit": 0,
@@ -2820,7 +2819,7 @@
             "LifeCost": 0,
             "LifeDegen": 0,
             "LifeFlask1MaxCharges": 75,
-            "LifeFlaskChargeGen": 0.17,
+            "LifeFlaskChargeGen": 0.28,
             "LifeFlaskRecovery": 1104,
             "LifeHitPool": 1879,
             "LifeLeechActiveInstances": 0,
@@ -2877,9 +2876,9 @@
             "LightningAfterReductionTakenHitMulti": 1,
             "LightningAttackTakenHitMult": 1,
             "LightningBaseTakenHitMult": 0.25,
-            "LightningCritAverage": 932054.432,
-            "LightningCritMax": 1779231.267,
-            "LightningCritMin": 84877.597,
+            "LightningCritAverage": 941298.5545,
+            "LightningCritMax": 1796395.316,
+            "LightningCritMin": 86201.793,
             "LightningDamageReduction": 0,
             "LightningDamageReductionMax": 90,
             "LightningDotEHP": 24040,
@@ -2892,15 +2891,15 @@
             "LightningEnergyShieldBypass": 15,
             "LightningEnergyShieldRecoup": 0,
             "LightningGuardAbsorbRate": 0,
-            "LightningHitAverage": 257473.6,
+            "LightningHitAverage": 260027.225,
             "LightningLifeRecoup": 0,
             "LightningManaEffectiveLife": 1879,
             "LightningManaRecoup": 0,
-            "LightningMax": 491500.35,
-            "LightningMaxBase": 2039,
+            "LightningMax": 496241.8,
+            "LightningMaxBase": 3088,
             "LightningMaximumHitTaken": 24040,
-            "LightningMin": 23446.85,
-            "LightningMinBase": 107,
+            "LightningMin": 23812.65,
+            "LightningMinBase": 163,
             "LightningMindOverMatter": 0,
             "LightningMoMHitPool": 1879,
             "LightningResist": 75,
@@ -2910,15 +2909,15 @@
             "LightningResistTakenHitMulti": 0.25,
             "LightningResistTotal": 86,
             "LightningSpellTakenHitMult": 1,
-            "LightningStoredCombinedAvg": 246017.187584,
-            "LightningStoredCritAvg": 601325.44,
-            "LightningStoredCritMax": 1147891.14,
-            "LightningStoredCritMin": 54759.74,
-            "LightningStoredHitAvg": 166112,
-            "LightningStoredHitMax": 317097,
-            "LightningStoredHitMin": 15127,
-            "LightningSummedMaxBase": 3996.44,
-            "LightningSummedMinBase": 209.72,
+            "LightningStoredCombinedAvg": 248457.187804,
+            "LightningStoredCritAvg": 607289.39,
+            "LightningStoredCritMax": 1158964.72,
+            "LightningStoredCritMin": 55614.06,
+            "LightningStoredHitAvg": 167759.5,
+            "LightningStoredHitMax": 320156,
+            "LightningStoredHitMin": 15363,
+            "LightningSummedMaxBase": 6052.48,
+            "LightningSummedMinBase": 319.48,
             "LightningTakenDamage": 98.3968,
             "LightningTakenDotMult": 0.25,
             "LightningTakenHit": 24.5992,
@@ -2944,7 +2943,7 @@
             "ManaCostRaw": 329.81365030675,
             "ManaDegen": 0,
             "ManaFlask2MaxCharges": 75,
-            "ManaFlaskChargeGen": 0.17,
+            "ManaFlaskChargeGen": 0.28,
             "ManaLeechActiveInstances": 0,
             "ManaLeechAmountAvg": 0,
             "ManaLeechAmountCritAvg": 0,
@@ -3010,6 +3009,7 @@
             "MovementSpeedMod": 1.145,
             "MovementSpeedWhileUsingSkill": 0.10305,
             "MovementSpeedWhileUsingSkillPercent": 9,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 12.647912460078,
             "NumberOfMitigatedDamagingHits": 12.647912460078,
             "OffensiveWarcryEffect": 1,
@@ -3106,7 +3106,7 @@
             "ReqStrString": 0,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SappedChance": 0,
             "ScaledDamageEffect": 1,
             "ScorchChance": 0,
@@ -3129,13 +3129,13 @@
             "SelfStunChance": 20.21302586844,
             "ShieldBlockChance": 0,
             "ShockAvoidChance": 0,
-            "ShockChance": 84.075059662111,
+            "ShockChance": 84.726822092238,
             "ShockChanceOnCrit": 100,
-            "ShockChanceOnHit": 80.493703652757,
+            "ShockChanceOnHit": 81.292040779321,
             "ShockDuration": 8,
             "ShockEffectMod": 1.5,
-            "ShockLightningMax": 491500.35,
-            "ShockLightningMin": 23446.85,
+            "ShockLightningMax": 496241.8,
+            "ShockLightningMin": 23812.65,
             "SilenceAvoidChance": 0,
             "SiphoningCharges": 0,
             "SiphoningChargesMax": 0,
@@ -3188,14 +3188,14 @@
             "TimeMaxSeals": 4.4,
             "TotalAttr": 320,
             "TotalCharges": 1,
-            "TotalDPS": 749341.51514222,
+            "TotalDPS": 756773.4896305,
             "TotalDot": 0,
             "TotalDotCalcSection": 0,
             "TotalDotDPS": 0,
             "TotalDotInstance": 0,
             "TotalEHP": 10408.177961939,
-            "TotalMax": 491500.35,
-            "TotalMin": 23446.85,
+            "TotalMax": 496241.8,
+            "TotalMin": 23812.65,
             "TotalNumberOfHits": 13.174908812581,
             "TotemAllyDamageMitigation": 0,
             "TotemChaosResist": 20,
@@ -3217,9 +3217,9 @@
             "TripleDamageChanceOnCrit": 0,
             "TripleDamageEffect": 0,
             "TwoAdditionalProjectiles": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
-            "UtilityFlaskChargeGen": 0.17,
+            "UtilityFlaskChargeGen": 0.28,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
@@ -3238,9 +3238,9 @@
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
-            "WithBleedDPS": 749341.51514222,
-            "WithIgniteDPS": 749341.51514222,
-            "WithPoisonDPS": 749341.51514222,
+            "WithBleedDPS": 756773.4896305,
+            "WithIgniteDPS": 756773.4896305,
+            "WithPoisonDPS": 756773.4896305,
             "WitherEffectOnSelf": 100,
             "allMult": 1,
             "anyRecoup": 0,
@@ -3266,7 +3266,7 @@
             "count": 1,
             "dotCanStack": false,
             "fields": {
-              "TotalDPS": 749341.51514222,
+              "TotalDPS": 756773.4896305,
               "TotalDot": 0
             }
           },
@@ -3275,11 +3275,11 @@
               "skill": "Arc",
               "statSetLabel": "Arc",
               "fields": {
-                "AverageBurstDamage": 571989.9611328,
-                "AverageDamage": 381326.6407552,
+                "AverageBurstDamage": 577662.9616443,
+                "AverageDamage": 385108.6410962,
                 "CastRate": 1.7545454545455,
                 "ChainMax": 19,
-                "CombinedDPS": 749341.51514222,
+                "CombinedDPS": 756773.4896305,
                 "CritChance": 18.36,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3295,12 +3295,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.7545454545455,
-                "TotalDPS": 749341.51514222,
+                "TotalDPS": 756773.4896305,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 749341.51514222,
-                "WithIgniteDPS": 749341.51514222,
-                "WithPoisonDPS": 749341.51514222
+                "WithBleedDPS": 756773.4896305,
+                "WithIgniteDPS": 756773.4896305,
+                "WithPoisonDPS": 756773.4896305
               }
             },
             "g2s1p1": {
@@ -3308,10 +3308,10 @@
               "statSetLabel": "Lightning Warp",
               "fields": {
                 "AreaOfEffectRadiusMetres": 3,
-                "AverageBurstDamage": 43253.4516974,
-                "AverageDamage": 43253.4516974,
+                "AverageBurstDamage": 47827.7561888,
+                "AverageDamage": 47827.7561888,
                 "CastRate": 4.54,
-                "CombinedDPS": 43253.4516974,
+                "CombinedDPS": 47827.7561888,
                 "CritChance": 22.44,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3326,12 +3326,12 @@
                 "PreEffectiveCritChance": 22.44,
                 "RageCost": 0,
                 "Speed": 4.54,
-                "TotalDPS": 196370.6707062,
+                "TotalDPS": 217138.01309715,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 43253.4516974,
-                "WithIgniteDPS": 43253.4516974,
-                "WithPoisonDPS": 43253.4516974
+                "WithBleedDPS": 47827.7561888,
+                "WithIgniteDPS": 47827.7561888,
+                "WithPoisonDPS": 47827.7561888
               }
             },
             "g3s1p1": {
@@ -3339,11 +3339,11 @@
               "statSetLabel": "Ball Lightning",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.8,
-                "AverageBurstDamage": 5240.8538868,
-                "AverageDamage": 5240.8538868,
+                "AverageBurstDamage": 6750.2106238,
+                "AverageDamage": 6750.2106238,
                 "CastRate": 2.27,
                 "ChainMax": 0,
-                "CombinedDPS": 26204.269434,
+                "CombinedDPS": 33751.053119,
                 "CritChance": 18.36,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3359,23 +3359,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 2.27,
-                "TotalDPS": 26204.269434,
+                "TotalDPS": 33751.053119,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 26204.269434,
-                "WithIgniteDPS": 26204.269434,
-                "WithPoisonDPS": 26204.269434
+                "WithBleedDPS": 33751.053119,
+                "WithIgniteDPS": 33751.053119,
+                "WithPoisonDPS": 33751.053119
               }
             },
             "g3s1p2": {
               "skill": "Ball Lightning",
               "statSetLabel": "Fire-Infused",
               "fields": {
-                "AverageBurstDamage": 54226.4640126,
-                "AverageDamage": 54226.4640126,
+                "AverageBurstDamage": 59961.2488416,
+                "AverageDamage": 59961.2488416,
                 "CastRate": 2.27,
                 "ChainMax": 0,
-                "CombinedDPS": 136658.80067474,
+                "CombinedDPS": 152748.40762807,
                 "CritChance": 14.28,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3383,7 +3383,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 13564.727366138,
+                "IgniteDPS": 16636.372757633,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 90,
@@ -3392,12 +3392,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 2.27,
-                "TotalDPS": 123094.0733086,
+                "TotalDPS": 136112.03487043,
                 "TotalDot": 0,
-                "TotalDotDPS": 13564.727366138,
-                "WithBleedDPS": 123094.0733086,
-                "WithIgniteDPS": 136658.80067474,
-                "WithPoisonDPS": 123094.0733086
+                "TotalDotDPS": 16636.372757633,
+                "WithBleedDPS": 136112.03487043,
+                "WithIgniteDPS": 152748.40762807,
+                "WithPoisonDPS": 136112.03487043
               }
             },
             "g3s1p3": {
@@ -3408,7 +3408,7 @@
                 "AverageDamage": 0,
                 "CastRate": 2.27,
                 "ChainMax": 0,
-                "CombinedDPS": 19122.287285094,
+                "CombinedDPS": 22643.336391826,
                 "CritChance": 14.28,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3416,7 +3416,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 19122.287285094,
+                "IgniteDPS": 22643.336391826,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 90,
@@ -3427,9 +3427,9 @@
                 "Speed": 2.27,
                 "TotalDPS": 0,
                 "TotalDot": 0,
-                "TotalDotDPS": 19122.287285094,
+                "TotalDotDPS": 22643.336391826,
                 "WithBleedDPS": 0,
-                "WithIgniteDPS": 19122.287285094,
+                "WithIgniteDPS": 22643.336391826,
                 "WithPoisonDPS": 0
               }
             },
@@ -3528,11 +3528,10 @@
               "statSetLabel": "Cold",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 170170.3290616,
-                "AverageDamage": 170170.3290616,
-                "CastRate": 4.54,
-                "CombinedDPS": 42267.84129697,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 188169.0633474,
+                "AverageDamage": 188169.0633474,
+                "CastRate": 3.0266666666667,
+                "CombinedDPS": 188169.0633474,
                 "CritChance": 26.52,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3543,16 +3542,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 175,
-                "ManaPerSecondCost": 43.467461500248,
+                "ManaPerSecondCost": 529.66666666667,
                 "PreEffectiveCritChance": 26.52,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 42267.84129697,
+                "Speed": 3.0266666666667,
+                "TotalDPS": 569525.03173146,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 42267.84129697,
-                "WithIgniteDPS": 42267.84129697,
-                "WithPoisonDPS": 42267.84129697
+                "WithBleedDPS": 188169.0633474,
+                "WithIgniteDPS": 188169.0633474,
+                "WithPoisonDPS": 188169.0633474
               }
             },
             "g6s1p2": {
@@ -3560,11 +3559,10 @@
               "statSetLabel": "Lightning",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 86745.6483696,
-                "AverageDamage": 86745.6483696,
-                "CastRate": 4.54,
-                "CombinedDPS": 21546.360747541,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 95921.3315248,
+                "AverageDamage": 95921.3315248,
+                "CastRate": 3.0266666666667,
+                "CombinedDPS": 95921.3315248,
                 "CritChance": 22.44,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3575,16 +3573,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 175,
-                "ManaPerSecondCost": 43.467461500248,
+                "ManaPerSecondCost": 529.66666666667,
                 "PreEffectiveCritChance": 22.44,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 21546.360747541,
+                "Speed": 3.0266666666667,
+                "TotalDPS": 290321.89674839,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 21546.360747541,
-                "WithIgniteDPS": 21546.360747541,
-                "WithPoisonDPS": 21546.360747541
+                "WithBleedDPS": 95921.3315248,
+                "WithIgniteDPS": 95921.3315248,
+                "WithPoisonDPS": 95921.3315248
               }
             },
             "g6s1p3": {
@@ -3592,11 +3590,10 @@
               "statSetLabel": "Fire",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 58307.2058976,
-                "AverageDamage": 58307.2058976,
-                "CastRate": 4.54,
-                "CombinedDPS": 14482.664157377,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 64474.15464,
+                "AverageDamage": 64474.15464,
+                "CastRate": 3.0266666666667,
+                "CombinedDPS": 64474.15464,
                 "CritChance": 16.32,
                 "CritMultiplier": 3.62,
                 "CullMultiplier": 1,
@@ -3607,16 +3604,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 175,
-                "ManaPerSecondCost": 43.467461500248,
+                "ManaPerSecondCost": 529.66666666667,
                 "PreEffectiveCritChance": 16.32,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 14482.664157377,
+                "Speed": 3.0266666666667,
+                "TotalDPS": 195141.7747104,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 14482.664157377,
-                "WithIgniteDPS": 14482.664157377,
-                "WithPoisonDPS": 14482.664157377
+                "WithBleedDPS": 64474.15464,
+                "WithIgniteDPS": 64474.15464,
+                "WithPoisonDPS": 64474.15464
               }
             },
             "g7s1p1": {
@@ -3748,7 +3745,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 749341.51514222,
+                "TotalDPS": 756773.4896305,
                 "TotalDot": 0
               }
             },
@@ -3758,7 +3755,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 196370.6707062,
+                "TotalDPS": 217138.01309715,
                 "TotalDot": 0
               }
             },
@@ -3768,7 +3765,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 26204.269434,
+                "TotalDPS": 33751.053119,
                 "TotalDot": 0
               }
             },
@@ -3778,8 +3775,8 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 13564.727366138,
-                "TotalDPS": 123094.0733086,
+                "IgniteDPS": 16636.372757633,
+                "TotalDPS": 136112.03487043,
                 "TotalDot": 0
               }
             },
@@ -3789,7 +3786,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 19122.287285094,
+                "IgniteDPS": 22643.336391826,
                 "TotalDPS": 0,
                 "TotalDot": 0
               }
@@ -3830,7 +3827,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 42267.84129697,
+                "TotalDPS": 569525.03173146,
                 "TotalDot": 0
               }
             },
@@ -3840,7 +3837,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 21546.360747541,
+                "TotalDPS": 290321.89674839,
                 "TotalDot": 0
               }
             },
@@ -3850,7 +3847,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 14482.664157377,
+                "TotalDPS": 195141.7747104,
                 "TotalDot": 0
               }
             },
@@ -4314,6 +4311,40 @@
                 }
               },
               {
+                "code": "affix-cap",
+                "message": "Weapon 1 (Relay Rod, Paralysing Staff): \"+7 to Level of all Lightning Spell Skills\" is over what a Paralysing Staff can roll at item level 82 (the budget rung): the best is \"+5 to Level of all Lightning Spell Skills\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
+                "data": {
+                  "slot": "Weapon 1",
+                  "item": "Relay Rod, Paralysing Staff",
+                  "path": "items.slots[0].text",
+                  "line": "+7 to Level of all Lightning Spell Skills",
+                  "values": [
+                    7
+                  ],
+                  "cap": [
+                    5
+                  ],
+                  "itemLevel": 82
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Ring 2 (Relay Loop, Iron Ring): \"22% increased Cast Speed\" is over what a Iron Ring can roll at item level 82 (the budget rung): the best is \"20% increased Cast Speed\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
+                "data": {
+                  "slot": "Ring 2",
+                  "item": "Relay Loop, Iron Ring",
+                  "path": "items.slots[8].text",
+                  "line": "22% increased Cast Speed",
+                  "values": [
+                    22
+                  ],
+                  "cap": [
+                    20
+                  ],
+                  "itemLevel": 82
+                }
+              },
+              {
                 "code": "sockets",
                 "message": "Gloves (Relay Grasp, Opulent Gloves) has 2 sockets; a gloves has 1 (data:items/sockets.json#sockets.gloves), so at most 1 (an Exceptional socket isn't counted on a designed item, D-485)",
                 "data": {
@@ -4508,12 +4539,12 @@
               },
               {
                 "code": "affix-cap",
-                "message": "Gloves (Relay Grasp, Opulent Gloves): no mod a Opulent Gloves can roll writes \"17% increased Critical Hit Chance\" (a note, D-485)",
+                "message": "Weapon 1 (Relay Rod, Paralysing Staff): no mod a Paralysing Staff can roll writes \"222% increased Spell Damage\" (a note, D-485)",
                 "data": {
-                  "slot": "Gloves",
-                  "item": "Relay Grasp, Opulent Gloves",
-                  "path": "items.slots[3].text",
-                  "line": "17% increased Critical Hit Chance"
+                  "slot": "Weapon 1",
+                  "item": "Relay Rod, Paralysing Staff",
+                  "path": "items.slots[0].text",
+                  "line": "222% increased Spell Damage"
                 }
               },
               {
@@ -4524,6 +4555,26 @@
                   "item": "Relay Grasp, Opulent Gloves",
                   "path": "items.slots[3].text",
                   "line": "17% increased Projectile Damage"
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Jewel 7960 (Relay Spark, Sapphire): no mod a Sapphire can roll writes \"15% increased Critical Spell Damage Bonus\" (a note, D-485)",
+                "data": {
+                  "slot": "Jewel 7960",
+                  "item": "Relay Spark, Sapphire",
+                  "path": "items.treeJewels[0].text",
+                  "line": "15% increased Critical Spell Damage Bonus"
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Jewel 21984 (Relay Ember, Sapphire): no mod a Sapphire can roll writes \"15% increased Critical Spell Damage Bonus\" (a note, D-485)",
+                "data": {
+                  "slot": "Jewel 21984",
+                  "item": "Relay Ember, Sapphire",
+                  "path": "items.treeJewels[2].text",
+                  "line": "15% increased Critical Spell Damage Bonus"
                 }
               }
             ]
@@ -4585,7 +4636,7 @@
             "added": 22
           },
           "measures": {
-            "dps": 749341.51514222,
+            "dps": 756773.4896305,
             "ehp": 10408.177961939,
             "arbiter": {
               "verdict": "survives",
@@ -4673,32 +4724,31 @@
             "movementSpeed": 1.145,
             "sourceTypes": [
               "Chains",
-              "Damage",
+              "ConsumesInfusion",
               "HasSeals",
+              "Hit",
               "Invokable",
               "Lightning",
-              "Mineable",
               "Multicastable",
               "Projectile",
               "Spell",
               "SupportedByUnleash",
               "Totemable",
-              "Trappable",
               "Triggerable",
               "Unleashable",
               "UsableWhileMoving"
             ],
             "damage": {
-              "map": 749341.51514222,
-              "boss": 640943.7522773889,
-              "resisting": 555963.05962165
+              "map": 756773.4896305,
+              "boss": 837409.3242548599,
+              "resisting": 561477.10520972
             },
             "bossGroups": [
               {
                 "group": 3,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 16905.98028,
+                "figure": 21774.87298,
                 "usesPerSecond": 2.27,
                 "triggered": false,
                 "triggeredBy": null,
@@ -4711,7 +4761,7 @@
                 "group": 2,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 126690.75529432,
+                "figure": 140089.04070784,
                 "usesPerSecond": 4.54,
                 "triggered": false,
                 "triggeredBy": null,
@@ -4724,7 +4774,7 @@
                 "group": 1,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 483446.13880143,
+                "figure": 488240.96105193,
                 "usesPerSecond": 1.7545454545455,
                 "triggered": false,
                 "triggeredBy": null,
@@ -4737,8 +4787,8 @@
                 "group": 6,
                 "activeSkill": 1,
                 "statSet": 2,
-                "figure": 13900.877901639,
-                "usesPerSecond": 0.24838549428713,
+                "figure": 187304.44951509,
+                "usesPerSecond": 3.0266666666667,
                 "triggered": false,
                 "triggeredBy": null,
                 "turns": true,
@@ -4787,8 +4837,8 @@
             "Accuracy": 964,
             "AccuracyHitChance": 100,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -4804,11 +4854,11 @@
             "AttackDodgeChance": 0,
             "AttackDodgeChanceOverCap": 0,
             "AttackTakenHitMult": 1,
-            "AverageBurstDamage": 811067.39952084,
+            "AverageBurstDamage": 818797.65805404,
             "AverageBurstHits": 2,
-            "AverageDamage": 540711.59968056,
+            "AverageDamage": 545865.10536936,
             "AverageEvadeChance": 0,
-            "AverageHit": 540711.59968056,
+            "AverageHit": 545865.10536936,
             "AverageNotHitChance": 0,
             "AvoidAllDamageFromHitsChance": 0,
             "AvoidChaosDamageChance": 0,
@@ -4966,8 +5016,8 @@
             "ColdTotalHitPool": 7039,
             "ColdTotalPool": 7039,
             "ColdtakenFlat": 0,
-            "CombinedAvg": 1173344.1713068,
-            "CombinedDPS": 1173344.1713068,
+            "CombinedAvg": 1184527.2786515,
+            "CombinedDPS": 1184527.2786515,
             "CompanionAllyDamageMitigation": 0,
             "ConfiguredDamageChance": 100,
             "ConfiguredEvadeChance": 0,
@@ -4987,7 +5037,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -5003,6 +5052,7 @@
             "EHPSurvivalTime": 9.793380357698,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
             "EffectiveAverageBlockChance": 0,
@@ -5156,7 +5206,7 @@
             "FrenzyChargesMin": 0,
             "FrostShieldDamageMitigation": 0,
             "FrostShieldLife": 0,
-            "FullDPS": 1173344.1713068,
+            "FullDPS": 1184527.2786515,
             "FullDotDPS": 0,
             "FullLifePercentage": 100,
             "Gear:Armour": 0,
@@ -5170,13 +5220,13 @@
             "GlobalItemAttributeRequirements": 1,
             "GlobalWarcryUptimeRatio": 0,
             "GlobalWeaponAttributeRequirements": 1,
-            "HeavyStunBuildupAvg": 115.37939289015,
+            "HeavyStunBuildupAvg": 116.47907034849,
             "HeavyStunChaosMax": 0,
             "HeavyStunChaosMin": 0,
             "HeavyStunFireMax": 0,
             "HeavyStunFireMin": 0,
-            "HeavyStunLightningMax": 267045.24,
-            "HeavyStunLightningMin": 14481,
+            "HeavyStunLightningMax": 269590.44,
+            "HeavyStunLightningMin": 14639,
             "HeavyStunPhysicalMax": 0,
             "HeavyStunPhysicalMin": 0,
             "HitChance": 100,
@@ -5195,7 +5245,7 @@
             "IntRequirementsOnBoots": 45,
             "IntRequirementsOnGloves": 101,
             "IntRequirementsOnHelmet": 115,
-            "IntRequirementsOnWeapon 1": 92,
+            "IntRequirementsOnWeapon 1": 96,
             "InterruptStunAvoidChance": 0,
             "KnockbackChance": 0,
             "KnockbackChanceOnCrit": 0,
@@ -5262,9 +5312,9 @@
             "LightningAfterReductionTakenHitMulti": 1,
             "LightningAttackTakenHitMult": 1,
             "LightningBaseTakenHitMult": 0.25,
-            "LightningCritAverage": 1319203.4856,
-            "LightningCritMax": 2518226.256,
-            "LightningCritMin": 120180.7152,
+            "LightningCritAverage": 1331776.7736,
+            "LightningCritMax": 2542061.5584,
+            "LightningCritMin": 121491.9888,
             "LightningDamageReduction": 0,
             "LightningDamageReductionMax": 90,
             "LightningDotEHP": 28156,
@@ -5277,15 +5327,15 @@
             "LightningEnergyShieldBypass": 15,
             "LightningEnergyShieldRecoup": 0,
             "LightningGuardAbsorbRate": 0,
-            "LightningHitAverage": 267045.24,
+            "LightningHitAverage": 269590.44,
             "LightningLifeRecoup": 0,
             "LightningManaEffectiveLife": 1608,
             "LightningManaRecoup": 0,
-            "LightningMax": 509762.4,
-            "LightningMaxBase": 2324,
+            "LightningMax": 514587.36,
+            "LightningMaxBase": 3519,
             "LightningMaximumHitTaken": 28156,
-            "LightningMin": 24328.08,
-            "LightningMinBase": 122,
+            "LightningMin": 24593.52,
+            "LightningMinBase": 185,
             "LightningMindOverMatter": 0,
             "LightningMoMHitPool": 1608,
             "LightningResist": 75,
@@ -5295,15 +5345,15 @@
             "LightningResistTakenHitMulti": 0.25,
             "LightningResistTotal": 88,
             "LightningSpellTakenHitMult": 1,
-            "LightningStoredCombinedAvg": 321852.142667,
-            "LightningStoredCritAvg": 785240.17,
-            "LightningStoredCritMax": 1498944.2,
-            "LightningStoredCritMin": 71536.14,
-            "LightningStoredHitAvg": 158955.5,
-            "LightningStoredHitMax": 303430,
-            "LightningStoredHitMin": 14481,
-            "LightningSummedMaxBase": 4601.52,
-            "LightningSummedMinBase": 241.56,
+            "LightningStoredCombinedAvg": 324919.705577,
+            "LightningStoredCritAvg": 792724.27,
+            "LightningStoredCritMax": 1513131.88,
+            "LightningStoredCritMin": 72316.66,
+            "LightningStoredHitAvg": 160470.5,
+            "LightningStoredHitMax": 306302,
+            "LightningStoredHitMin": 14639,
+            "LightningSummedMaxBase": 6967.62,
+            "LightningSummedMinBase": 366.3,
             "LightningTakenDamage": 107.59,
             "LightningTakenDotMult": 0.25,
             "LightningTakenHit": 26.8975,
@@ -5395,6 +5445,7 @@
             "MovementSpeedMod": 1.154,
             "MovementSpeedWhileUsingSkill": 0.10386,
             "MovementSpeedWhileUsingSkillPercent": 9,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 13.99054336814,
             "NumberOfMitigatedDamagingHits": 13.99054336814,
             "OffensiveWarcryEffect": 1,
@@ -5491,7 +5542,7 @@
             "ReqStrString": 0,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SappedChance": 0,
             "ScaledDamageEffect": 1,
             "ScorchChance": 0,
@@ -5514,13 +5565,13 @@
             "SelfStunChance": 21.352662337662,
             "ShieldBlockChance": 0,
             "ShockAvoidChance": 0,
-            "ShockChance": 87.781347266998,
+            "ShockChance": 88.370088085085,
             "ShockChanceOnCrit": 100,
-            "ShockChanceOnHit": 83.486075506146,
+            "ShockChanceOnHit": 84.281778733728,
             "ShockDuration": 8,
             "ShockEffectMod": 1.5,
-            "ShockLightningMax": 509762.4,
-            "ShockLightningMin": 24328.08,
+            "ShockLightningMax": 514587.36,
+            "ShockLightningMin": 24593.52,
             "SilenceAvoidChance": 0,
             "SiphoningCharges": 0,
             "SiphoningChargesMax": 0,
@@ -5573,14 +5624,14 @@
             "TimeMaxSeals": 4.4,
             "TotalAttr": 272,
             "TotalCharges": 1,
-            "TotalDPS": 1173344.1713068,
+            "TotalDPS": 1184527.2786515,
             "TotalDot": 0,
             "TotalDotCalcSection": 0,
             "TotalDotDPS": 0,
             "TotalDotInstance": 0,
             "TotalEHP": 12073.838926705,
-            "TotalMax": 509762.4,
-            "TotalMin": 24328.08,
+            "TotalMax": 514587.36,
+            "TotalMin": 24593.52,
             "TotalNumberOfHits": 13.99054336814,
             "TotemAllyDamageMitigation": 0,
             "TotemChaosResist": 20,
@@ -5602,7 +5653,7 @@
             "TripleDamageChanceOnCrit": 0,
             "TripleDamageEffect": 0,
             "TwoAdditionalProjectiles": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
             "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
@@ -5623,9 +5674,9 @@
             "WeaponSetPassivePoints": 0,
             "WeaponSwapSpeed": 0,
             "WeaponSwapSpeedMod": 1,
-            "WithBleedDPS": 1173344.1713068,
-            "WithIgniteDPS": 1173344.1713068,
-            "WithPoisonDPS": 1173344.1713068,
+            "WithBleedDPS": 1184527.2786515,
+            "WithIgniteDPS": 1184527.2786515,
+            "WithPoisonDPS": 1184527.2786515,
             "WitherEffectOnSelf": 100,
             "allMult": 1,
             "anyRecoup": 0,
@@ -5651,7 +5702,7 @@
             "count": 1,
             "dotCanStack": false,
             "fields": {
-              "TotalDPS": 1173344.1713068,
+              "TotalDPS": 1184527.2786515,
               "TotalDot": 0
             }
           },
@@ -5660,11 +5711,11 @@
               "skill": "Arc",
               "statSetLabel": "Arc",
               "fields": {
-                "AverageBurstDamage": 811067.39952084,
-                "AverageDamage": 540711.59968056,
+                "AverageBurstDamage": 818797.65805404,
+                "AverageDamage": 545865.10536936,
                 "CastRate": 1.9727272727273,
                 "ChainMax": 19,
-                "CombinedDPS": 1173344.1713068,
+                "CombinedDPS": 1184527.2786515,
                 "CritChance": 26.01,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5680,12 +5731,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.9727272727273,
-                "TotalDPS": 1173344.1713068,
+                "TotalDPS": 1184527.2786515,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 1173344.1713068,
-                "WithIgniteDPS": 1173344.1713068,
-                "WithPoisonDPS": 1173344.1713068
+                "WithBleedDPS": 1184527.2786515,
+                "WithIgniteDPS": 1184527.2786515,
+                "WithPoisonDPS": 1184527.2786515
               }
             },
             "g2s1p1": {
@@ -5693,10 +5744,10 @@
               "statSetLabel": "Lightning Warp",
               "fields": {
                 "AreaOfEffectRadiusMetres": 3,
-                "AverageBurstDamage": 57384.27116352,
-                "AverageDamage": 57384.27116352,
+                "AverageBurstDamage": 63454.19802624,
+                "AverageDamage": 63454.19802624,
                 "CastRate": 5.1,
-                "CombinedDPS": 57384.27116352,
+                "CombinedDPS": 63454.19802624,
                 "CritChance": 31.79,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5711,12 +5762,12 @@
                 "PreEffectiveCritChance": 31.79,
                 "RageCost": 0,
                 "Speed": 5.1,
-                "TotalDPS": 292659.78293395,
+                "TotalDPS": 323616.40993382,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 57384.27116352,
-                "WithIgniteDPS": 57384.27116352,
-                "WithPoisonDPS": 57384.27116352
+                "WithBleedDPS": 63454.19802624,
+                "WithIgniteDPS": 63454.19802624,
+                "WithPoisonDPS": 63454.19802624
               }
             },
             "g3s1p1": {
@@ -5724,11 +5775,11 @@
               "statSetLabel": "Ball Lightning",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.8,
-                "AverageBurstDamage": 6531.1755264,
-                "AverageDamage": 6531.1755264,
+                "AverageBurstDamage": 8410.5893172,
+                "AverageDamage": 8410.5893172,
                 "CastRate": 2.55,
                 "ChainMax": 0,
-                "CombinedDPS": 32655.877632,
+                "CombinedDPS": 42052.946586,
                 "CritChance": 26.01,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5744,23 +5795,23 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 2.55,
-                "TotalDPS": 32655.877632,
+                "TotalDPS": 42052.946586,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 32655.877632,
-                "WithIgniteDPS": 32655.877632,
-                "WithPoisonDPS": 32655.877632
+                "WithBleedDPS": 42052.946586,
+                "WithIgniteDPS": 42052.946586,
+                "WithPoisonDPS": 42052.946586
               }
             },
             "g3s1p2": {
               "skill": "Ball Lightning",
               "statSetLabel": "Fire-Infused",
               "fields": {
-                "AverageBurstDamage": 63344.49467304,
-                "AverageDamage": 63344.49467304,
+                "AverageBurstDamage": 70045.30757616,
+                "AverageDamage": 70045.30757616,
                 "CastRate": 2.55,
                 "ChainMax": 0,
-                "CombinedDPS": 180256.04520029,
+                "CombinedDPS": 200344.7189154,
                 "CritChance": 20.23,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5768,7 +5819,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 18727.583784037,
+                "IgniteDPS": 21729.184596188,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 89,
@@ -5777,12 +5828,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 2.55,
-                "TotalDPS": 161528.46141625,
+                "TotalDPS": 178615.53431921,
                 "TotalDot": 0,
-                "TotalDotDPS": 18727.583784037,
-                "WithBleedDPS": 161528.46141625,
-                "WithIgniteDPS": 180256.04520029,
-                "WithPoisonDPS": 161528.46141625
+                "TotalDotDPS": 21729.184596188,
+                "WithBleedDPS": 178615.53431921,
+                "WithIgniteDPS": 200344.7189154,
+                "WithPoisonDPS": 178615.53431921
               }
             },
             "g3s1p3": {
@@ -5793,7 +5844,7 @@
                 "AverageDamage": 0,
                 "CastRate": 2.55,
                 "ChainMax": 0,
-                "CombinedDPS": 25327.121209583,
+                "CombinedDPS": 29231.22755475,
                 "CritChance": 20.23,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5801,7 +5852,7 @@
                 "ESCost": 0,
                 "ESPerSecondCost": 0,
                 "HitChance": 100,
-                "IgniteDPS": 25327.121209583,
+                "IgniteDPS": 29231.22755475,
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 89,
@@ -5812,9 +5863,9 @@
                 "Speed": 2.55,
                 "TotalDPS": 0,
                 "TotalDot": 0,
-                "TotalDotDPS": 25327.121209583,
+                "TotalDotDPS": 29231.22755475,
                 "WithBleedDPS": 0,
-                "WithIgniteDPS": 25327.121209583,
+                "WithIgniteDPS": 29231.22755475,
                 "WithPoisonDPS": 0
               }
             },
@@ -5913,11 +5964,10 @@
               "statSetLabel": "Cold",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 264164.73959568,
-                "AverageDamage": 264164.73959568,
-                "CastRate": 5.1,
-                "CombinedDPS": 65614.689417705,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 292103.35781088,
+                "AverageDamage": 292103.35781088,
+                "CastRate": 3.4,
+                "CombinedDPS": 292103.35781088,
                 "CritChance": 37.57,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5928,16 +5978,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 188,
-                "ManaPerSecondCost": 46.696472925981,
+                "ManaPerSecondCost": 639.2,
                 "PreEffectiveCritChance": 37.57,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 65614.689417705,
+                "Speed": 3.4,
+                "TotalDPS": 993151.41655699,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 65614.689417705,
-                "WithIgniteDPS": 65614.689417705,
-                "WithPoisonDPS": 65614.689417705
+                "WithBleedDPS": 292103.35781088,
+                "WithIgniteDPS": 292103.35781088,
+                "WithPoisonDPS": 292103.35781088
               }
             },
             "g6s1p2": {
@@ -5945,11 +5995,10 @@
               "statSetLabel": "Lightning",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 132747.48405072,
-                "AverageDamage": 132747.48405072,
-                "CastRate": 5.1,
-                "CombinedDPS": 32972.549441311,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 146787.02810352,
+                "AverageDamage": 146787.02810352,
+                "CastRate": 3.4,
+                "CombinedDPS": 146787.02810352,
                 "CritChance": 31.79,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5960,16 +6009,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 188,
-                "ManaPerSecondCost": 46.696472925981,
+                "ManaPerSecondCost": 639.2,
                 "PreEffectiveCritChance": 31.79,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 32972.549441311,
+                "Speed": 3.4,
+                "TotalDPS": 499075.89555197,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 32972.549441311,
-                "WithIgniteDPS": 32972.549441311,
-                "WithPoisonDPS": 32972.549441311
+                "WithBleedDPS": 146787.02810352,
+                "WithIgniteDPS": 146787.02810352,
+                "WithPoisonDPS": 146787.02810352
               }
             },
             "g6s1p3": {
@@ -5977,11 +6026,10 @@
               "statSetLabel": "Fire",
               "fields": {
                 "AreaOfEffectRadiusMetres": 1.6,
-                "AverageBurstDamage": 82791.94928256,
-                "AverageDamage": 82791.94928256,
-                "CastRate": 5.1,
-                "CombinedDPS": 20564.319245544,
-                "Cooldown": 4.026,
+                "AverageBurstDamage": 91549.80874368,
+                "AverageDamage": 91549.80874368,
+                "CastRate": 3.4,
+                "CombinedDPS": 91549.80874368,
                 "CritChance": 23.12,
                 "CritMultiplier": 4.94,
                 "CullMultiplier": 1,
@@ -5992,16 +6040,16 @@
                 "LifeCost": 0,
                 "LifePerSecondCost": 0,
                 "ManaCost": 188,
-                "ManaPerSecondCost": 46.696472925981,
+                "ManaPerSecondCost": 639.2,
                 "PreEffectiveCritChance": 23.12,
                 "RageCost": 0,
-                "Speed": 0.24838549428713,
-                "TotalDPS": 20564.319245544,
+                "Speed": 3.4,
+                "TotalDPS": 311269.34972851,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 20564.319245544,
-                "WithIgniteDPS": 20564.319245544,
-                "WithPoisonDPS": 20564.319245544
+                "WithBleedDPS": 91549.80874368,
+                "WithIgniteDPS": 91549.80874368,
+                "WithPoisonDPS": 91549.80874368
               }
             },
             "g7s1p1": {
@@ -6133,7 +6181,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 1173344.1713068,
+                "TotalDPS": 1184527.2786515,
                 "TotalDot": 0
               }
             },
@@ -6143,7 +6191,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 292659.78293395,
+                "TotalDPS": 323616.40993382,
                 "TotalDot": 0
               }
             },
@@ -6153,7 +6201,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 32655.877632,
+                "TotalDPS": 42052.946586,
                 "TotalDot": 0
               }
             },
@@ -6163,8 +6211,8 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 18727.583784037,
-                "TotalDPS": 161528.46141625,
+                "IgniteDPS": 21729.184596188,
+                "TotalDPS": 178615.53431921,
                 "TotalDot": 0
               }
             },
@@ -6174,7 +6222,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "IgniteDPS": 25327.121209583,
+                "IgniteDPS": 29231.22755475,
                 "TotalDPS": 0,
                 "TotalDot": 0
               }
@@ -6215,7 +6263,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 65614.689417705,
+                "TotalDPS": 993151.41655699,
                 "TotalDot": 0
               }
             },
@@ -6225,7 +6273,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 32972.549441311,
+                "TotalDPS": 499075.89555197,
                 "TotalDot": 0
               }
             },
@@ -6235,7 +6283,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 20564.319245544,
+                "TotalDPS": 311269.34972851,
                 "TotalDot": 0
               }
             },
@@ -6699,6 +6747,91 @@
                 }
               },
               {
+                "code": "affix-cap",
+                "message": "Weapon 1 (Relay Rod, Paralysing Staff): \"+7 to Level of all Lightning Spell Skills\" is over what a Paralysing Staff can roll at item level 82 (the non-budget rung): the best is \"+5 to Level of all Lightning Spell Skills\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
+                "data": {
+                  "slot": "Weapon 1",
+                  "item": "Relay Rod, Paralysing Staff",
+                  "path": "items.slots[0].text",
+                  "line": "+7 to Level of all Lightning Spell Skills",
+                  "values": [
+                    7
+                  ],
+                  "cap": [
+                    5
+                  ],
+                  "itemLevel": 82
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Gloves (Relay Grasp, Sirenscale Gloves): \"31% increased Critical Damage Bonus\" is over what a Sirenscale Gloves can roll at item level 82 (the non-budget rung): the best is \"29% increased Critical Damage Bonus\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
+                "data": {
+                  "slot": "Gloves",
+                  "item": "Relay Grasp, Sirenscale Gloves",
+                  "path": "items.slots[3].text",
+                  "line": "31% increased Critical Damage Bonus",
+                  "values": [
+                    31
+                  ],
+                  "cap": [
+                    29
+                  ],
+                  "itemLevel": 82
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Ring 2 (Relay Loop, Pearl Ring): \"21% increased Cast Speed\" is over what a Pearl Ring can roll at item level 82 (the non-budget rung): the best is \"20% increased Cast Speed\", summed over the mod groups that write it within the 3 prefixes and 3 suffixes of a rare (D-485)",
+                "data": {
+                  "slot": "Ring 2",
+                  "item": "Relay Loop, Pearl Ring",
+                  "path": "items.slots[8].text",
+                  "line": "21% increased Cast Speed",
+                  "values": [
+                    21
+                  ],
+                  "cap": [
+                    20
+                  ],
+                  "itemLevel": 82
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Jewel 21984 (Relay Glow, Sapphire): \"13% increased Spell Damage\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"12% increased Spell Damage\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)",
+                "data": {
+                  "slot": "Jewel 21984",
+                  "item": "Relay Glow, Sapphire",
+                  "path": "items.treeJewels[1].text",
+                  "line": "13% increased Spell Damage",
+                  "values": [
+                    13
+                  ],
+                  "cap": [
+                    12
+                  ],
+                  "itemLevel": 82
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Jewel 21984 (Relay Glow, Sapphire): \"19% increased Critical Damage Bonus\" is over what a Sapphire can roll at item level 82 (the non-budget rung): the best is \"18% increased Critical Damage Bonus\", summed over the mod groups that write it within the 2 prefixes and 2 suffixes of a rare jewel (D-485)",
+                "data": {
+                  "slot": "Jewel 21984",
+                  "item": "Relay Glow, Sapphire",
+                  "path": "items.treeJewels[1].text",
+                  "line": "19% increased Critical Damage Bonus",
+                  "values": [
+                    19
+                  ],
+                  "cap": [
+                    18
+                  ],
+                  "itemLevel": 82
+                }
+              },
+              {
                 "code": "sockets",
                 "message": "Body Armour (Relay Shroud, Flowing Raiment) has 3 sockets; a body armour has 2 (data:items/sockets.json#sockets.body-armour), so at most 2 (an Exceptional socket isn't counted on a designed item, D-485)",
                 "data": {
@@ -6890,6 +7023,36 @@
                   "exception": "unique",
                   "path": "items.slots[4].text"
                 }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Weapon 1 (Relay Rod, Paralysing Staff): no mod a Paralysing Staff can roll writes \"222% increased Spell Damage\" (a note, D-485)",
+                "data": {
+                  "slot": "Weapon 1",
+                  "item": "Relay Rod, Paralysing Staff",
+                  "path": "items.slots[0].text",
+                  "line": "222% increased Spell Damage"
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Jewel 7960 (Relay Flare, Sapphire): no mod a Sapphire can roll writes \"19% increased Critical Spell Damage Bonus\" (a note, D-485)",
+                "data": {
+                  "slot": "Jewel 7960",
+                  "item": "Relay Flare, Sapphire",
+                  "path": "items.treeJewels[0].text",
+                  "line": "19% increased Critical Spell Damage Bonus"
+                }
+              },
+              {
+                "code": "affix-cap",
+                "message": "Jewel 21984 (Relay Glow, Sapphire): no mod a Sapphire can roll writes \"18% increased Critical Spell Damage Bonus\" (a note, D-485)",
+                "data": {
+                  "slot": "Jewel 21984",
+                  "item": "Relay Glow, Sapphire",
+                  "path": "items.treeJewels[1].text",
+                  "line": "18% increased Critical Spell Damage Bonus"
+                }
               }
             ]
           },
@@ -6950,7 +7113,7 @@
             "added": 20
           },
           "measures": {
-            "dps": 1173344.1713068,
+            "dps": 1184527.2786515,
             "ehp": 12073.838926705,
             "arbiter": {
               "verdict": "survives",
@@ -7031,32 +7194,31 @@
             "movementSpeed": 1.154,
             "sourceTypes": [
               "Chains",
-              "Damage",
+              "ConsumesInfusion",
               "HasSeals",
+              "Hit",
               "Invokable",
               "Lightning",
-              "Mineable",
               "Multicastable",
               "Projectile",
               "Spell",
               "SupportedByUnleash",
               "Totemable",
-              "Trappable",
               "Triggerable",
               "Unleashable",
               "UsableWhileMoving"
             ],
             "damage": {
-              "map": 1173344.1713068,
-              "boss": 911685.94125838,
-              "resisting": 893976.51147186
+              "map": 1184527.2786515,
+              "boss": 1219805.07781149,
+              "resisting": 902496.97421068
             },
             "bossGroups": [
               {
                 "group": 3,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 19438.0224,
+                "figure": 25031.515825,
                 "usesPerSecond": 2.55,
                 "triggered": false,
                 "triggeredBy": null,
@@ -7069,7 +7231,7 @@
                 "group": 2,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 174202.2517464,
+                "figure": 192628.8154368,
                 "usesPerSecond": 5.1,
                 "triggered": false,
                 "triggeredBy": null,
@@ -7082,7 +7244,7 @@
                 "group": 1,
                 "activeSkill": 1,
                 "statSet": 1,
-                "figure": 698419.14958739,
+                "figure": 705075.76110209,
                 "usesPerSecond": 1.9727272727273,
                 "triggered": false,
                 "triggeredBy": null,
@@ -7095,8 +7257,8 @@
                 "group": 6,
                 "activeSkill": 1,
                 "statSet": 2,
-                "figure": 19626.51752459,
-                "usesPerSecond": 0.24838549428713,
+                "figure": 297068.9854476,
+                "usesPerSecond": 3.4,
                 "triggered": false,
                 "triggeredBy": null,
                 "turns": true,
@@ -7144,67 +7306,67 @@
       },
       "ledger": {
         "boss_m": {
-          "value": 39604.873143157936,
+          "value": 39214.88139414348,
           "error": null,
           "computedWithCustomMods": false
         },
         "boss_b": {
-          "value": 280722.8927878574,
+          "value": 279676.4534443022,
           "error": null,
           "computedWithCustomMods": false
         },
         "boss_n": {
-          "value": 400434.3614193994,
+          "value": 399781.8184235564,
           "error": null,
           "computedWithCustomMods": false
         },
         "mana_pace_m": {
-          "value": 0.8600367143844891,
+          "value": 0.7555108652421916,
           "error": null,
           "computedWithCustomMods": false
         },
         "mana_pace_b": {
-          "value": 0.9708379816362717,
+          "value": 0.9887252433114385,
           "error": null,
           "computedWithCustomMods": false
         },
         "mana_pace_n": {
-          "value": 0.7750795968828172,
+          "value": 0.7869167985161828,
           "error": null,
           "computedWithCustomMods": false
         },
         "mana_sustained_n": {
-          "value": 0.7027536064439678,
+          "value": 0.7184321081278556,
           "error": null,
           "computedWithCustomMods": false
         },
         "sustained_boss_n": {
-          "value": 281406.69163157017,
+          "value": 287216.0946012232,
           "error": null,
           "computedWithCustomMods": false
         },
         "mana_seconds_n": {
-          "value": 11.988401845499538,
+          "value": 12.93830567072647,
           "error": null,
           "computedWithCustomMods": false
         },
         "mana_seconds_b": {
-          "value": 108.02577633722656,
+          "value": 286.42657946518506,
           "error": null,
           "computedWithCustomMods": false
         },
         "sacrifice_share_b": {
-          "value": 0.9823560006275025,
+          "value": 0.9555119738561955,
           "error": null,
           "computedWithCustomMods": false
         },
         "sacrifice_share_n": {
-          "value": 1.103127693458704,
+          "value": 1.0762722467838992,
           "error": null,
           "computedWithCustomMods": false
         },
         "sacrifice_dry_n": {
-          "value": 7.2518398851193195,
+          "value": 7.432789825908925,
           "error": null,
           "computedWithCustomMods": false
         }
@@ -7223,5 +7385,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

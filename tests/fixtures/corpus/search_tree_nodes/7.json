@@ -11,5 +11,5 @@
     "text": "=== Passive Tree Node Search ===\n\nSearching for: \"As the Whispers Demand\"\n\nFound 1 matching node:\n\n**As the Whispers Demand** [NOTABLE]\n  Node ID: 30233\n  Ascendancy: Ritualist\n  Stats:\n    - Grants Skill: Ritual Sacrifice\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Build grenadator.xml restored from snapshot: hygiene (<stamp>)\nSaved grenadator.xml (43889 bytes). If this build is open in PoB2, re-open it there to see the changes.\nThe replaced file is backed up at: <tmp>\\state\\backups\\grenadator.xml\\<stamp>_before-restore.xml",
+    "text": "Build grenadator.xml restored from snapshot: hygiene (<stamp>)\nSaved grenadator.xml (43919 bytes). If this build is open in PoB2, re-open it there to see the changes.\nThe replaced file is backed up at: <tmp>\\state\\backups\\grenadator.xml\\<stamp>_before-restore.xml",
     "setup": [
       {
         "isError": false,
@@ -21,5 +21,5 @@
     "snapshot-and-backup-names",
     "temporary-paths"
   ],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }

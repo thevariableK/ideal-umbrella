@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== PoB Calculated Stats ===\n\nTree Version: 0_5\n\n**Offense:**\nCombinedDPS: 11.47629\nTotalDPS: 11.47629\n\n**Defense:**\nTotalEHP: 4301.738264612\nLife: 1645\nMana: 445\nBlockChance: 20\nChaosEnemyDamage: 206.2032\nChaosMaximumHitTaken: 2193\nChaosResist: 25\nColdEnemyDamage: 516.5188\nColdMaximumHitTaken: 2006\nColdResist: 18\nDeflectChance: 0\nEffectiveBlockChance: 20\nEvadeChance: 28\nEvasion: 3764\nFireEnemyDamage: 516.5188\nFireMaximumHitTaken: 4113\nFireResist: 60\nLifeUnreserved: 1645\nLightningEnemyDamage: 516.5188\nLightningMaximumHitTaken: 4446\nLightningResist: 63\nManaRegen: 36.5\nManaUnreserved: 445\nMissingChaosResist: 50\nMissingColdResist: 57\nMissingFireResist: 15\nMissingLightningResist: 12\nPhysicalEnemyDamage: 516.5188\nPhysicalMaximumHitTaken: 1645\nSpellBlockChance: 20\ntotalEnemyDamage: 2272.2784\n\n**Other:**\nDex: 38\nInt: 17\nSpirit: 100\nSpiritUnreserved: -166\nStr: 26\n"
+    "text": "=== PoB Calculated Stats ===\n\nTree Version: 0_5\n\n**Offense:**\nCombinedDPS: 17.98986\nTotalDPS: 17.98986\n\n**Defense:**\nTotalEHP: 4301.738264612\nLife: 1645\nMana: 445\nBlockChance: 20\nChaosEnemyDamage: 206.2032\nChaosMaximumHitTaken: 2193\nChaosResist: 25\nColdEnemyDamage: 516.5188\nColdMaximumHitTaken: 2006\nColdResist: 18\nDeflectChance: 0\nEffectiveBlockChance: 20\nEvadeChance: 28\nEvasion: 3764\nFireEnemyDamage: 516.5188\nFireMaximumHitTaken: 4113\nFireResist: 60\nLifeUnreserved: 1645\nLightningEnemyDamage: 516.5188\nLightningMaximumHitTaken: 4446\nLightningResist: 63\nManaRegen: 36.5\nManaUnreserved: 445\nMissingChaosResist: 50\nMissingColdResist: 57\nMissingFireResist: 15\nMissingLightningResist: 12\nPhysicalEnemyDamage: 516.5188\nPhysicalMaximumHitTaken: 1645\nSpellBlockChance: 20\ntotalEnemyDamage: 2272.2784\n\n**Other:**\nDex: 38\nInt: 17\nSpirit: 100\nSpiritUnreserved: -166\nStr: 26\n"
   },
   "normalized": [],
-  "pin": "v0.25.0"
+  "pin": "v0.26.0"
 }
