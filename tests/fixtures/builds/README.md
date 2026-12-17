@@ -10,10 +10,10 @@ It is the golden build for the engine invariants (spec AC IDs tagged I-1).
 | Source | `/mnt/c/Users/parke/Documents/Path of Building (PoE2)/Builds/Grenadator.xml` (last saved by the user's PoB2 app on 2026-09-28) |
 | Source sha1 | `fa69cdc8674e60c0c94216c4a81983e544a01125`, the same file spike S-2 verified |
 | Committed | 2026-10-03 |
-| Change from source | `<Import lastCharacterHash>` blanked, because it is derived from the character name. It plays no part in calculations. On the PoB2 `v0.24.0` pin (U-14), and again on `v0.25.0` (U-10), its saved figures, the `<PlayerStat>` and `<FullDPSSkill>` elements, were re-recorded from that PoB's own save of the file; nothing else changed. |
-| Fixture sha1 | `53c373aeeaeacc308dc34e3b1320d40b4be6881e` (`413b1c4282ec63219f8ecba8fd9c821e2b7d908f` on PoB2 `v0.24.0`, `e0c16f36270d98cb8fc288c1b935e1e8787f99ab` on `v0.23.1`) |
-| Recorded values | its 120 `<PlayerStat>` elements, as PoB2 `v0.25.0` saves them (109 as saved by the user's app on `v0.23.1`; `v0.24.0` adds Ward, WardRegenRecovery and the three Ward costs; `v0.25.0`'s leech rewrite adds LeechAmountTotal and LeechDuration for life, mana and energy shield) |
-| Verified | On PoB2 `v0.23.1`, loading then saving reproduced all 109 `(stat, value)` pairs exactly, before (S-2) and after the blanking (re-checked 2026-10-03). On `v0.24.0`, loading then saving reproduces all 114 (2026-12-14); on `v0.25.0`, all 120 (2026-12-15). |
+| Change from source | `<Import lastCharacterHash>` blanked, because it is derived from the character name. It plays no part in calculations. On the PoB2 `v0.24.0` pin (U-14), again on `v0.25.0` (U-10) and on `v0.26.0` (U-18), its saved figures, the `<PlayerStat>` and `<FullDPSSkill>` elements, were re-recorded from that PoB's own save of the file; nothing else changed. |
+| Fixture sha1 | `d791b9205cb825e5dc6158547646abc7729faafa` (`53c373aeeaeacc308dc34e3b1320d40b4be6881e` on PoB2 `v0.25.0`, `413b1c4282ec63219f8ecba8fd9c821e2b7d908f` on `v0.24.0`, `e0c16f36270d98cb8fc288c1b935e1e8787f99ab` on `v0.23.1`) |
+| Recorded values | its 121 `<PlayerStat>` elements, as PoB2 `v0.26.0` saves them (109 as saved by the user's app on `v0.23.1`; `v0.24.0` adds Ward, WardRegenRecovery and the three Ward costs; `v0.25.0`'s leech rewrite adds LeechAmountTotal and LeechDuration for life, mana and energy shield; `v0.26.0` renames Darkness and ReservedDarkness to Nightguard and ReservedNightguard and adds ESPercentCost) |
+| Verified | On PoB2 `v0.23.1`, loading then saving reproduced all 109 `(stat, value)` pairs exactly, before (S-2) and after the blanking (re-checked 2026-10-03). On `v0.24.0`, loading then saving reproduces all 114 (2026-12-14); on `v0.25.0`, all 120 (2026-12-15); on `v0.26.0`, all 121 (2026-12-16). |
 
 The source file is the user's live build and may change. Never re-copy it without re-running that check
 and updating this table. On a PoB pin bump, the recorded values are re-recorded from the new pin (see

@@ -1252,6 +1252,24 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     build around the 1.0 Redblade Banner, Redblade Ferocity is a hand calculation until PoB holds the line.
   - **Upstream:** not checked (agents send no requests).
 
+- **PG-132, PoB doesn't parse the 1.0 Fox Idol's line, so other Idols in its Body Armour lose their Bonded modifiers.**
+  half-modelled, confirmed in code and by probe; new in v0.26.0.
+  - **Where:** v0.26.0's Fox Idol (`pob:Data/ModRunes.lua#"["Fox Idol"] = {"`) reads "Other Idols socketed in this item
+    gain the benefits of their Bonded modifiers", where v0.25.0 read "Idols socketed in this item gain …". PoB's parser
+    still holds only the old text (`pob:Modules/ModParser.lua#"["idols socketed in this item gain the benefits of their bonded modifiers"]"`),
+    so the new line parses to nothing, and the item's flag `SocketedIdolsUseBondedModifiers`, which turns on every
+    socketed Idol's Bonded modifier (`pob:Classes/Item.lua#ItemClass:GetActiveModListForSlotNum`), is never set. The game's notes
+    for Content Update 1.0.0 (https://pathofexile2.com/community/post/683): "Fox Idol no longer grants the benefits of its
+    own Bonded Modifier when socketed into Body Armour."
+  - **Effect:** the Fox Idol's own Bonded modifier is off, as in the game, but so is every other Idol's in the same Body
+    Armour, which the game grants. Restoring the old flag would not do: it turns on the Fox Idol's own Bonded modifier
+    too. The golden build is not affected: its Body Armour holds the Fox Idol and a Soul Core, so its moved figures (Gem
+    Quality 36 to 31, through Explosive Grenade's cooldown recovery and the regeneration skills) are the game's.
+  - **Seen in:** the v0.26.0 upgrade's U-18 (the golden figures, HG-40), 2026-12-16.
+  - **Workaround:** none in the server. A Body Armour with a Fox Idol and another Idol: add the other Idol's Bonded line
+    to the item by hand.
+  - **Upstream:** not checked (agents send no requests).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

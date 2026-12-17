@@ -44,10 +44,14 @@ const ENGINE_TIMEOUT = 600_000;
  * the two pins' saves of this plan diffed line by line): +342 its third weapon set's two empty slots in each item set
  * (`Weapon 1 Set 3`, `Weapon 2 Set 3`), +331 the six new leech stats (`LifeLeechAmountTotal`, `…LeechDuration` and the
  * mana and energy shield pairs), +250 each config set's `monsterPower` placeholder, +130 a group's `set3`, and −52
- * an item set's `weaponSet="1"` in place of `useSecondWeaponSet="false"`: 37,676 bytes on v0.25.0, so the bound is
+ * an item set's `weaponSet="1"` in place of `useSecondWeaponSet="false"`: 37,676 bytes on v0.25.0. PoB v0.26.0's save
+ * writes 564 more (the v0.26.0 upgrade's U-18, the file re-saved by both pins and diffed line by line): +390 the two
+ * Prospero's Coin slots in each of its three item sets (`pob:Classes/ItemsTab.lua#"local baseSlots"`), +73 the Calcs tab's new
+ * Decay Debuff section's collapsed state (`pob:Modules/CalcSections.lua#"DecayDebuff"`), +47 the new `ESPercentCost` stat, +4
+ * Darkness and ReservedDarkness renamed Nightguard, and +50 the figures' digits: 38,240 bytes on v0.26.0, so the bound is
  * that plus the same 170.
  */
-const SAVED_BYTES_BOUND = 37_676 + 170;
+const SAVED_BYTES_BOUND = 38_240 + 170;
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });

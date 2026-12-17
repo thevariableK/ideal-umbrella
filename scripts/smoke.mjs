@@ -11,7 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXPECTED = { Life: 2977, CombinedDPS: 109605.11, ChaosResist: 57 };
+const EXPECTED = { Life: 2977, CombinedDPS: 105981.77, ChaosResist: 57 };
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ideal-umbrella-smoke-'));
 const dir = (name) => {

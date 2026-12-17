@@ -12,8 +12,9 @@
  *   failed its contract there (`result.poolSwaps.1.swaps.<k>.clear: Expected object, received array`).
  *   U-11 (PoB v0.24.0): PoB calculates on the main group's weapon set and, after a calculation, moves a group on both
  *   sets to the one set its skill can be used on (`SkillsTab:ReconcileSocketGroupWeaponSets`). So PoB's own swap to set 2
- *   moves Boneshatter's group to set 1 and measures set 1 again: its speed with "set 2 active" is set 1's (0.93 at the
- *   pin), PoB's answer that Boneshatter can't be used unarmed, not a set-2 figure. Set 2 made the calculation's
+ *   moves Boneshatter's group to set 1 and measures set 1 again: its speed with "set 2 active" is set 1's (about
+ *   0.8775 at the pin: since PoB v0.26.0 the Slim Mace attacks 1.45 times a second and Boneshatter adds 0.45 s to its
+ *   attack time, 1 / (1 / 1.45 + 0.45), where v0.25.0 gave 60% of 1.55, 0.93), PoB's answer that Boneshatter can't be used unarmed, not a set-2 figure. Set 2 made the calculation's
  *   (`BuildOps.with_weapon_set`, as node power's set-2 pool and the compile's set-2 measure make it) gives Boneshatter
  *   neither a speed nor a radius, as before.
  * - B2: `lookup_game_data {mode: "mechanic"}` with no `kind` returns its hits, Data/Misc.lua's constant among them,
@@ -129,7 +130,7 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
         // PoB's own swap: the main group (on both sets) is moved to set 1, so "set 2 active" measures set 1's Boneshatter.
         expect(swapped.sets.two).toBe(1);
         expect(figures(swapped.two)).toEqual(pob.one);
-        expect(pob.one.speed).toBe(0.93);
+        expect(pob.one.speed).toBeCloseTo(1 / (1 / 1.45 + 0.45), 10);
       },
       ENGINE_TIMEOUT,
     );
