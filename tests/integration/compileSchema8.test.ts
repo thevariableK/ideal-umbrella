@@ -25,8 +25,13 @@
  *   Level of all Spell Skills" (`Data/ModItem.lua`'s GlobalSpellGemsLevel lines), and on a card skeleton.
  * - **Radius jewels** (B3): From Nothing (`Data/Uniques/Special/Generated.lua`, Radius: Small, "Passives in radius of
  *   Resolute Technique can be Allocated without being connected to your tree") and Controlled Metamorphosis
- *   (`Data/Uniques/jewel.lua`, Medium Ring) in the socket 26725 above, and the node 17138 (Melee Damage), which lies in
- *   both radii and isn't linked to the stage's tree.
+ *   (`Data/Uniques/jewel.lua`, Medium Ring) in the socket 26725 above, and the node 53308 (Melee Damage), which lies in
+ *   both radii and isn't linked to the stage's tree. PoB scales every radius by the game constant
+ *   PassiveTreeJewelDistanceMultiplier (`pob:Data/Misc.lua#"["PassiveTreeJewelDistanceMultiplier"]"`, 0.84 since v0.26.0, 1.2
+ *   before; `pob:Modules/Data.lua#"radiusInfo.outerSquared = "`), on the 0_5 tree too. On tree 0_5, 53308 is 430.1 from
+ *   Resolute Technique (44017), inside From Nothing's Small radius (1000 x 0.84 = 840), and 1106.0 from 26725, inside
+ *   Controlled Metamorphosis's Medium Ring (1100 to 1400 x 0.84 = 924 to 1176). The node before, 17138 (Melee Damage,
+ *   595.9 and 1344.2), lay in the ring at 1.2 (1320 to 1680) and left it at 0.84 (the v0.26.0 upgrade's U-10).
  * - **Granted sockets** (B3, the fix round): Voices (`Data/Uniques/jewel.lua`, "Allocates 2 Sinister Jewel sockets") in
  *   26725 grants the Sinister Jewel sockets aliased voices_jewel_slot1 and 2 (`TreeData/0_5/tree.lua`: 62152 and 26178,
  *   no links), which PoB allocates itself (`pob:Classes/PassiveSpec.lua#"function PassiveSpecClass:ResolveGrantedPassiveNodes("`[:1269-1419]); the magic Ruby above sits in 62152.
@@ -70,7 +75,7 @@ const read = (file: string): Json => JSON.parse(fs.readFileSync(file, 'utf8')) a
 const SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 57703];
 const SOCKET = 26725;
 /** Melee Damage: in Resolute Technique's small radius and in 26725's Medium Ring, linked to neither tree. */
-const RADIUS_NODE = 17138;
+const RADIUS_NODE = 53308;
 const FROM_NOTHING =
   'Rarity: Unique\nFrom Nothing\nDiamond\nRadius: Small\nPassives in radius of Resolute Technique can be Allocated without being connected to your tree\nCorrupted';
 const METAMORPHOSIS =
