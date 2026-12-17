@@ -12,8 +12,8 @@
 // check: scripts/pin-compat.lua's `dump` on two PoB trees, the old and the new (each a checkout holding src/ and
 //   runtime/, or its src/; both default to the pin's, vendor/PathOfBuilding-PoE2), and their difference by fixture and
 //   loadout (Appendix A.8): the weapon set the calculation uses, each group's enabled and included-in-calc flags and
-//   (U-11) its weapon set, the
-//   config inputs present and consumed, the custom lines applied, each spec's tree version and node count, each slot's
+//   (U-11) its weapon set, the groups PoB sets aside (U-6: `<Skill removed="true">`, each with the source, slot and skill
+//   it waits for), the config inputs present and consumed, the custom lines applied, each spec's tree version and node count, each slot's
 //   item. Each difference is a judgment item. The report: { "old": {tree, pob}, "new": {tree, pob}, "fixtures": [...],
 //   "items": [ { fixture, loadout?, field, old?, new?, removed?, added?, group?, spec?, slot? } ] }, and with --with-states
 //   "states": { old, new }, both dumps whole (what was compared). --out <file.json> also writes <file>.txt, the lines a
@@ -233,7 +233,8 @@ function diffState(fixture, loadout, a, b) {
     items.push({ ...at, field: 'groups', removed: removed.map(flags), added: bLeft.map(flags) });
   }
 
-  for (const field of ['configPresent', 'configConsumed', 'customLines']) {
+  // U-6: a dump from before removedGroups was read has none, which compares as none set aside.
+  for (const field of ['removedGroups', 'configPresent', 'configConsumed', 'customLines']) {
     const x = a[field] ?? [];
     const y = b[field] ?? [];
     const removedL = minus(x, y);

@@ -38,7 +38,7 @@ import type { PassiveTreeData } from '../types.js';
 import { assertPoe2BuildXml } from '../utils/buildCode.js';
 import { UNSUPPORTED_CHOICE } from '../engine/schemas.js';
 import { defaultBases, ExportMissingError, type PobData } from './pobData.js';
-import { groupWeaponSet, loadoutsOf, parsePobXml, weaponSetCount, type GroupSet, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
+import { groupWeaponSet, loadoutsOf, parsePobXml, removedGroupLabel, weaponSetCount, type GroupSet, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
 
 // ---------------------------------------------------------------------------------------------------
 // The pin's game data, from the PoB data export (D-530)
@@ -763,6 +763,11 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
 
   // The skill groups (§13): PoB's granted groups not written, the copies by PG-108's rules.
   const groupsRead = (loadout.skillSet?.groups ?? []).map((g, i) => groupReadOf(g, i + 1, data));
+  // U-6 (the v0.26.0 upgrade, T-05, D-4): a group PoB sets aside (`removed="true"`) is no group of the build's (the
+  // file's group numbers skip it, as PoB's list does); it is named in `left`.
+  for (const g of loadout.skillSet?.removed ?? []) {
+    left.push({ setAside: removedGroupLabel(g), reason: 'a group PoB sets aside (removed="true"), no group of the build\'s: PoB keeps its supports for when the build holds its grant again' });
+  }
   const grants = new Map<string, Grant>();
   const grant = (name: string): Grant => {
     const key = name.toLowerCase();
@@ -1095,7 +1100,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     answers,
   });
   const leftLines = left.map((l) => {
-    const what = l.slot ?? (l.node !== undefined ? `node ${l.node} (${l.name})` : l.gem !== undefined ? `${l.gem} in the file's group ${l.fileGroup}` : `the file's group ${l.fileGroup}`);
+    const what = l.slot ?? (l.setAside !== undefined ? `the set-aside group ${l.setAside}` : l.node !== undefined ? `node ${l.node} (${l.name})` : l.gem !== undefined ? `${l.gem} in the file's group ${l.fileGroup}` : `the file's group ${l.fileGroup}`);
     return `- ${what}: ${l.reason}`;
   });
   const owned = slots.filter((s) => s.owned === true).length + treeJewels.length;

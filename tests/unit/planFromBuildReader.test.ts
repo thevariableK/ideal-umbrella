@@ -325,6 +325,27 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     ]);
   });
 
+  // U-6 (the v0.26.0 upgrade, T-05, D-4): a group written removed="true" is one PoB sets aside, out of its group list
+  // (`pob:Classes/SkillsTab.lua#"self.skillSets[skillSetId].removedSocketGroupList[key] = socketGroup"`): the reader
+  // skips it, the file's other groups keep their numbers, and `left` names it.
+  it('a group PoB sets aside (removed="true") is no group of the plan\'s, named in left', async () => {
+    const rel = L.run();
+    const removed =
+      '<Skill removed="true" removedSource="Item:99:Leather Buckler" removedSlot="Weapon 2" removedSkillId="ParryPlayer" enabled="true" label="">' +
+      '<Gem level="1" count="1" gemId="Metadata/Items/Gem/SupportGemHeft" variantId="HeftSupport" skillId="SupportHeftPlayer" nameSpec="Heft" corrupted="false" corruptLevel="0" enabled="true" quality="0"/></Skill>';
+    const withRemoved = xml.replace('<SkillSet id="1" title="Endgame">', `<SkillSet id="1" title="Endgame">${removed}`);
+    expect(withRemoved).not.toBe(xml);
+    const r = await L.read({ run_folder: rel, import_code: encodePobCode(withRemoved) });
+    expect(r.isError).toBeFalsy();
+    expect(L.json(rel, 'plan.json').stages[0].skills).toEqual(stage.skills);
+    const entry = L.json(rel, 'read.json').left.find((l: Json) => l.setAside !== undefined);
+    expect(entry).toEqual({
+      setAside: 'ParryPlayer (from Item:99:Leather Buckler in Weapon 2), supports kept: Heft',
+      reason: 'a group PoB sets aside (removed="true"), no group of the build\'s: PoB keeps its supports for when the build holds its grant again',
+    });
+    expect(textOf(r)).toContain('- the set-aside group ParryPlayer (from Item:99:Leather Buckler in Weapon 2), supports kept: Heft: a group PoB sets aside');
+  });
+
   it("an older tree's jewel socket the newest tree lacks: the jewel named in left, with its text, never dropped silently", async () => {
     const rel = L.run();
     const older = xml

@@ -20,6 +20,10 @@
 --                     (SkillsTab:GetSocketGroupWeaponSetLabel; from PoB v0.25.0 also its set3, a label naming the third
 --                     set kept as PoB writes it, "Sets 1, 2" read as "both"); before, the set of the weapon slot it is
 --                     socketed in, else "both";
+--     removedGroups   (U-6, the v0.26.0 upgrade) the groups PoB sets aside, not in the build: the active skill set's
+--                     removedSocketGroupList, a granted skill's customized group whose grant went (since PoB v0.25.0;
+--                     v0.26.0's migration of a legacy item-granted Parry is one), saved as `<Skill removed="true">`:
+--                     each its label (its label, else its gems' names) and the source, slot and skill it waits for;
 --     configPresent   the config set's inputs as loaded; configConsumed, those PoB read while building the config's
 --                     modifiers and calculating (an input no option reads any more is present and not consumed);
 --     customLines     the custom modifier lines PoB parsed and applied;
@@ -80,6 +84,10 @@ local READS = {
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:LoadSkill(node, skillSetId)',
       sha1 = 'ae2efeca27a17be4b136ddb40d8cd4077a1e09b8' },
+    -- U-6 (the v0.26.0 upgrade): the groups PoB sets aside, keyed by the source, slot and skill id they wait for.
+    { file = 'Modules/CalcSetup.lua',
+      func = 'local function getGrantedSkillGroupKey(source, slot, skillId)',
+      sha1 = '462e36f8a580f53e143e2601a60b828791e7c5f4' },
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:GetSocketGroupWeaponSetLabel(socketGroup)',
       sha1 = 'cc4fb5c606c07df07a0d6cf066ef28f83f24ec23' },
@@ -422,6 +430,15 @@ local function measure()
       weaponSet = group_weapon_set(group) }
     if type(group.source) == 'string' then g.source = group.source end
     state.groups[#state.groups + 1] = g
+  end
+  -- U-6: the groups PoB sets aside (removedSocketGroupList), in key order, as PoB saves them.
+  state.removedGroups = array()
+  local skillSet = build.skillsTab.skillSets and build.skillsTab.skillSets[build.skillsTab.activeSkillSetId]
+  local removed = skillSet and skillSet.removedSocketGroupList or {}
+  for _, key in ipairs(sorted_keys(removed)) do
+    local source, slot, skillId = key:match('^(.-)%z(.-)%z(.*)$')
+    state.removedGroups[#state.removedGroups + 1] = ('%s [%s, %s, %s]'):format(group_label(removed[key]), source or '',
+      slot or '', skillId or '')
   end
 
   -- The config.

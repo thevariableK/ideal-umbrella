@@ -151,8 +151,37 @@ export function weaponSetCount(itemSet: Pick<PobItemSet, 'weaponSet'> | null | u
   return itemSet?.weaponSet === 3 ? 3 : 2;
 }
 
+/**
+ * U-6 (the v0.26.0 upgrade, T-05, D-4): a group PoB sets aside, written `<Skill removed="true">` with its supports only:
+ * a granted group whose item or passive the build no longer holds, or one the user deleted, kept so its supports come
+ * back with the grant. PoB's load puts it in the skill set's `removedSocketGroupList`, keyed by its `removedSource`,
+ * `removedSlot` and `removedSkillId`, never in the group list
+ * (`pob:Classes/SkillsTab.lua#"self.skillSets[skillSetId].removedSocketGroupList[key] = socketGroup"`), so it is no group
+ * of the build's, and the readers name it apart.
+ */
+export interface PobRemovedGroup {
+  /** PoB's `removedSource`, `removedSlot` and `removedSkillId` as written (`""` when absent). */
+  source: string;
+  slot: string;
+  skillId: string;
+  /** The group's label and gems (the supports PoB keeps), as a group's. */
+  label: string;
+  gems: PobGem[];
+}
+
 export interface PobSkillSet extends PobSet {
+  /** The set's groups, PoB's group list: every `<Skill>` but those written `removed="true"`. */
   groups: PobGroup[];
+  /** U-6: the groups PoB sets aside (`removed="true"`), in the file's order. */
+  removed: PobRemovedGroup[];
+}
+
+/** U-6: how a reply names a group PoB sets aside: its skill (`removedSkillId`), source and slot. */
+export function removedGroupLabel(g: PobRemovedGroup): string {
+  const skill = g.skillId || g.label || 'a granted skill';
+  const from = [g.source && `from ${g.source}`, g.slot && `in ${g.slot}`].filter(Boolean).join(' ');
+  const supports = g.gems.map((x) => x.name).join(', ');
+  return `${skill}${from ? ` (${from})` : ''}${supports ? `, supports kept: ${supports}` : ''}`;
 }
 
 export interface PobConfigSet extends PobSet {
@@ -387,13 +416,20 @@ export function parsePobXml(xml: string): PobFile {
     set2Attr: str(skill.set2),
     set3Attr: str(skill.set3),
   });
+  // U-6: a `removed="true"` group is set aside, as PoB's load sets it aside, out of the group list.
+  const isRemoved = (skill: Node): boolean => str(skill.removed) === 'true';
+  const removedOf = (skill: Node): PobRemovedGroup => {
+    const g = groupOf(skill);
+    return { source: str(skill.removedSource), slot: str(skill.removedSlot), skillId: str(skill.removedSkillId), label: g.label, gems: g.gems };
+  };
+  const setOf = (skills: Node[]) => ({ groups: skills.filter((k) => !isRemoved(k)).map(groupOf), removed: skills.filter(isRemoved).map(removedOf) });
   let skillSets: PobSkillSet[] = asNodes(skillsNode?.SkillSet).map((set) => ({
     id: str(set.id),
     title: str(set.title) || 'Default',
-    groups: asNodes(set.Skill).map(groupOf),
+    ...setOf(asNodes(set.Skill)),
   }));
   // A file with no skill sets keeps its groups directly under <Skills>: one set.
-  if (skillSets.length === 0 && skillsNode !== undefined) skillSets = [{ id: '1', title: 'Default', groups: asNodes(skillsNode.Skill).map(groupOf) }];
+  if (skillSets.length === 0 && skillsNode !== undefined) skillSets = [{ id: '1', title: 'Default', ...setOf(asNodes(skillsNode.Skill)) }];
 
   const configNode = child(root, 'Config');
   const inputsOf = (n: Node): Map<string, string> => {
@@ -517,6 +553,7 @@ export interface ReadBackItemChange {
   added: string[];
 }
 export interface ReadBackGemChange {
+  /** The group's number in its skill set, from 1; 0 for a group PoB sets aside (U-6), which it numbers nowhere. */
   group: number;
   skill: string;
   changes: string[];
@@ -644,6 +681,17 @@ function compareGroups(a: PobSkillSet, b: PobSkillSet, setCounts: [2 | 3, 2 | 3]
     if (used.has(k)) return;
     out.push({ group: k + 1, skill: groupSkill(h), changes: [`group added: ${h.gems.map((g) => `${g.name} (level ${g.level})`).join(', ') || 'no gems'}`] });
   });
+  // U-6: a group PoB sets aside (`removed="true"`) is no group of the build's; one only the edited file sets aside, or
+  // only the base, is named as group 0 (PoB numbers it nowhere), by PoB's key of it: its source, slot and skill.
+  const removedKey = (g: PobRemovedGroup): string => `${g.source}\u0000${g.slot}\u0000${g.skillId}`;
+  const before = new Set((a.removed ?? []).map(removedKey));
+  const after = new Set((b.removed ?? []).map(removedKey));
+  for (const g of b.removed ?? []) {
+    if (!before.has(removedKey(g))) out.push({ group: 0, skill: g.skillId || groupSkill({ label: g.label, gems: g.gems } as PobGroup), changes: [`set aside by PoB: ${removedGroupLabel(g)}`] });
+  }
+  for (const g of a.removed ?? []) {
+    if (!after.has(removedKey(g))) out.push({ group: 0, skill: g.skillId || groupSkill({ label: g.label, gems: g.gems } as PobGroup), changes: [`no longer set aside by PoB: ${removedGroupLabel(g)}`] });
+  }
   return out;
 }
 

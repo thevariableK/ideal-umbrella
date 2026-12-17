@@ -1060,6 +1060,33 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     build, Fire Penetration II ignores the target's Fire resistance instead.
   - **Upstream:** not checked (no network in the unit that found it).
 
+- **PG-125, PoB's migration of an old file's shield Parry sets the group's supports aside.** likely bug, confirmed in code
+  and by the compatibility check; new in v0.26.0.
+  - **Where:** before v0.26.0 a buckler's Parry was the item's granted skill, its group `source="Item:<id>:<name>"` in
+    `Weapon 2`; v0.26.0 makes it the shield's default attack (`Default Attack`, from
+    `pob:Modules/ItemTools.lua#"function itemLib.getDefaultSkills"`), and the calculation looks for the old group to
+    carry over by the shield's `legacySource` (`pob:Modules/CalcSetup.lua#"legacySource = legacyItem and legacyItem.modSource,"`).
+    But a plain group whose first gem is the same Parry, earlier in the list, is taken first: the loop over the groups
+    keeps the first match (`legacyGroup = legacyGroup or socketGroup`), and a plain copy matches as a default attack's
+    group on its weapon set. The old item group is then no item's grant, so PoB removes it and keeps its state, its
+    supports without Parry, in the skill set's `removedSocketGroupList`
+    (`pob:Modules/CalcSetup.lua#"-- Remove any socket groups that no longer have a matching item"`,
+    `pob:Modules/CalcSetup.lua#isGrantedSkillGroupCustomized`), keyed by the old source, slot and skill. Nothing grants
+    Parry from that source again, so the group is never restored. PoB saves it as
+    `<Skill removed="true" removedSource= removedSlot= removedSkillId=>`, holding the supports alone.
+  - **Effect:** a file saved before v0.26.0 with a plain Parry copy and the buckler's own Parry group with supports
+    loads with the plain copy as the shield's Parry and the supports gone from the build: the imported-character
+    fixture's Heft leaves its Parry, and PoB's figures for Parry lose it, with no message. Without the plain copy the
+    old group itself is carried over, supports and all.
+  - **Seen in:** `tests/fixtures/builds/imported-character.xml` (Parry + Heft on the Leather Buckler, and a plain Parry
+    copy), by `node scripts/pin-compat.mjs check` from v0.25.0 to v0.26.0 and in its v0.26.0 re-save, 2026-12-16.
+  - **Workaround:** none in the bridge (the upgrade's D-4: PoB's behaviour followed). Our readers read a removed group
+    as set aside, not live (U-6): the compile read-back names it as group 0, the plan-from-build reader in `left`,
+    `analyze_build`'s summary and the `pob://build/` resource count it after the skill list, and the compatibility
+    check lists it (`removedGroups`). In PoB, add the supports back to the shield's Parry group, or remove
+    the plain copy before loading the file in v0.26.0.
+  - **Upstream:** not checked (agents send no requests; reporting it is the user's).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:

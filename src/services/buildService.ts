@@ -177,7 +177,12 @@ export class BuildService {
       if (activeSkillSet?.Skill) {
         const setLabel = skillSets.length > 1 ? ` (Set ${activeSkillSetId} of ${skillSets.length})` : '';
         summary += `=== Skills${setLabel} ===\n`;
-        const skills = Array.isArray(activeSkillSet.Skill) ? activeSkillSet.Skill : [activeSkillSet.Skill];
+        const all = Array.isArray(activeSkillSet.Skill) ? activeSkillSet.Skill : [activeSkillSet.Skill];
+        // U-6 (the v0.26.0 upgrade, T-05, D-4): a group written removed="true" is one PoB sets aside, no group of the
+        // build's (`pob:Classes/SkillsTab.lua#"self.skillSets[skillSetId].removedSocketGroupList[key] = socketGroup"`):
+        // left out of the list and counted after it.
+        const skills = all.filter((skill: any) => String(skill.removed) !== 'true');
+        const setAside = all.length - skills.length;
         for (const skill of skills) {
           if (skill.Gem) {
             const gems = Array.isArray(skill.Gem) ? skill.Gem : [skill.Gem];
@@ -185,6 +190,7 @@ export class BuildService {
             summary += "\n";
           }
         }
+        if (setAside > 0) summary += `(${setAside} group${setAside === 1 ? '' : 's'} set aside by PoB, removed="true": not part of the build)\n`;
         summary += "\n";
       }
     }

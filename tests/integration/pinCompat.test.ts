@@ -280,7 +280,9 @@ exportDescribe('the compatibility state (Appendix A.8)', () => {
 
   it("the config consumed against present, the custom lines, the specs and the slots; no figures", () => {
     const s = state.loadouts['Swap {2}'];
-    expect(Object.keys(s).sort()).toEqual(['configConsumed', 'configPresent', 'customLines', 'groups', 'slots', 'specs', 'weaponSet']);
+    expect(Object.keys(s).sort()).toEqual(['configConsumed', 'configPresent', 'customLines', 'groups', 'removedGroups', 'slots', 'specs', 'weaponSet']);
+    // U-6 (the v0.26.0 upgrade, T-05): the groups PoB sets aside (`<Skill removed="true">`); this fixture has none.
+    expect(s.removedGroups).toEqual([]);
     expect(s.configPresent).toEqual(expect.arrayContaining(['conditionEnemyPoisoned']));
     expect(s.configConsumed).toEqual(expect.arrayContaining(['conditionEnemyPoisoned']));
     expect(s.configConsumed.every((k: string) => s.configPresent.includes(k))).toBe(true);
@@ -290,6 +292,27 @@ exportDescribe('the compatibility state (Appendix A.8)', () => {
     expect(s.customLines).toEqual(['+10 to Dexterity', '+5% to Fire Resistance']);
     expect(s.specs).toEqual([{ title: 'Main {1}', treeVersion: '0_5', nodeCount: 4 }, { title: 'Swap {2}', treeVersion: '0_5', nodeCount: 4 }]);
     expect(s.slots).toEqual({ 'Weapon 1': 'Withered Wand', 'Weapon 1 Swap': 'Crude Bow' });
+  });
+});
+
+exportDescribe('U-6 (the v0.26.0 upgrade, T-05): the compatibility state names the groups PoB sets aside', () => {
+  // PG-125: PoB v0.26.0's load of the importer fixture carries a plain Parry copy over as the buckler's default attack
+  // and sets the buckler's old item group aside, its Heft with it (`<Skill removed="true">`), keyed by the old source,
+  // slot and skill (`pob:Modules/CalcSetup.lua#"local function getGrantedSkillGroupKey(source, slot, skillId)"`).
+  let state: Json;
+  beforeAll(() => {
+    const code = `import { dump } from ${JSON.stringify(new URL(`file:///${MJS.replace(/\\/g, '/')}`).href)};
+      process.stdout.write(JSON.stringify(dump([{ name: 'imported-character.xml', file: ${JSON.stringify(path.join(BUILDS, 'imported-character.xml'))} }])));`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: TMP, env: process.env, encoding: 'utf8', timeout: 600000 });
+    if (r.status !== 0) throw new Error(r.stderr);
+    state = JSON.parse(r.stdout).fixtures['imported-character.xml'];
+  }, 600000);
+
+  it("lists the importer fixture's set-aside Heft by its source, slot and skill, and keeps it out of the groups", () => {
+    expect(state.load).toBe('ok');
+    const loadout = state.loadouts['(as loaded)'];
+    expect(loadout.removedGroups).toEqual(['Heft [Item:2:Bastion Guard, Leather Buckler, Weapon 2, ParryPlayer]']);
+    expect(loadout.groups.filter((g: Json) => String(g.label).includes('Heft'))).toEqual([]);
   });
 });
 
