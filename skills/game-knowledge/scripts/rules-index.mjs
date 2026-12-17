@@ -56,8 +56,13 @@ const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 const POB_API = path.join(REPO, 'pob-api');
 const DEFAULT_DIR = path.join(REPO, 'data', 'rules');
 
-/** The phrases a gem's text must hold to be a candidate (case-insensitive), as the server's mechanic lookup matches. */
-export const RULE_PHRASES = ['in place of', 'count as', 'counts as', 'instead', 'treated as', 'rather than', 'as though', 'as if', 'always', 'never', 'only', 'does not', 'do not', 'regardless', 'no longer', 'apply to', 'fight on'];
+/**
+ * The phrases a gem's text must hold to be a candidate (case-insensitive), as the server's mechanic lookup matches.
+ * The game's wording drifts while a rule stays, so a phrase follows it, the old one kept for 0.5's text: 1.0 (PoB
+ * v0.26.0) writes "Does not support" as "Cannot Support", states Uhtred's supports' condition with "as long as" where
+ * the cut "Does not support skills which do not have levels" found them, and leaves Extraction its "in exchange" only.
+ */
+export const RULE_PHRASES = ['in place of', 'count as', 'counts as', 'instead', 'treated as', 'rather than', 'as though', 'as if', 'always', 'never', 'only', 'does not', 'do not', 'regardless', 'no longer', 'apply to', 'fight on', 'cannot support', 'as long as', 'in exchange'];
 
 /** The one-line penalty rule at the head of uniques.md (D-401). */
 export const PENALTY_RULE = 'Most uniques give up the resistances, life and defences a rare provides; a block lists only the penalties its own lines state.';

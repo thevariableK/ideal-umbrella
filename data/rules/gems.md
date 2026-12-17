@@ -60,6 +60,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: yes
 
+### Atalui's Bloodletting (support gem, tier 0)
+- Id: ataluis-bloodletting
+- Rule: Supported skills pay part of their Mana cost in Life and gain part of that Life cost as extra Physical damage.
+- Lines: "Supports any Skill, turning a portion of its Mana cost into a Life cost. Supported Skills also Gain a portion of their Life cost as extra Physical damage. Cannot Support Skills which reserve Spirit."
+- Creates: damage-conversion | Pays off on: life
+- Penalties: none
+- PoB models it: yes
+
 ### Atziri's Communion (support gem, tier 0)
 - Id: atziris-communion
 - Rule: Supported Persistent skills reserve Life instead of Spirit.
@@ -107,6 +115,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Creates: projectile | Pays off on: none
 - Penalties: "Supported Skills deal 50% less Damage"
 - PoB models it: partly
+
+### Chaotic Freeze (support gem, tier 3)
+- Id: chaotic-freeze
+- Rule: Targets taking damage over time from the supported Spells' Debuffs build Freeze from Chaos damage Hits of any source.
+- Lines: "Supports Spells that deal non-Ailment Chaos damage over time. targets taking damage over time from Debuffs caused by Supported Skills will suffer Freeze build up from Chaos damage Hits from any source. Cannot Support Skills used by Minions."
+- Creates: freeze | Pays off on: none
+- Penalties: none
+- PoB models it: yes
 
 ### Cirel's Cultivation (support gem, tier 0)
 - Id: cirels-cultivation
@@ -196,6 +212,22 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Penalties: none
 - PoB models it: partly
 
+### Extraction (support gem, tier 3)
+- Id: extraction
+- Rule: Supported Spells you cast yourself sacrifice part of your Life when used, for extra Chaos damage.
+- Lines: "Supports Spells you cast yourself which cause Damaging Hits. Using Supported Spells will cause you to Sacrifice a portion of your Life on use, gaining extra Chaos damage in exchange."
+- Creates: damage-conversion | Pays off on: life
+- Penalties: none
+- PoB models it: partly
+
+### Flame Pillar (support gem, tier 0)
+- Id: flame-pillar
+- Rule: Supported skills consume Ignite on Hit to raise pillars of flame, but can't Ignite themselves.
+- Lines: "Supports any Skill you use yourself which Hits. Supported Skills Consume Ignite on Hit to create pillars of flame, but cannot themselves inflict Ignite. Cannot Support Skills which already Consume Ignite, or Skills used by Minions."
+- Creates: none | Pays off on: ignite
+- Penalties: "Supported Skills cannot Ignite"
+- PoB models it: partly
+
 ### Fortress I (support gem, tier 1)
 - Id: fortress-i
 - Rule: Supported wall skills create their walls in a circle instead of a line, for less Hit damage.
@@ -251,6 +283,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Creates: projectile | Pays off on: ignite
 - Penalties: "Supported Skills cannot Ignite"
 - PoB models it: partly
+
+### Lifetap (support gem, tier 2)
+- Id: lifetap
+- Rule: Supported skills cost Life instead of Mana.
+- Lines: "Supports any Skill, turning its Mana cost into a Life cost. Cannot Support Skills which reserve Spirit."
+- Creates: none | Pays off on: life
+- Penalties: none
+- PoB models it: yes
 
 ### Malady (support gem, tier 0)
 - Id: malady
@@ -451,6 +491,30 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Creates: companion | Pays off on: none
 - Penalties: none
 - PoB models it: partly
+
+### Uhtred's Augury (support gem, tier 0)
+- Id: uhtreds-augury
+- Rule: The supported skill gains levels only while exactly two other Support Gems support it.
+- Lines: "Supports Skills which have levels, granting them many additional levels as long as exactly two other Support Gems are Supporting the Skill."
+- Creates: none | Pays off on: support-gem
+- Penalties: none
+- PoB models it: yes
+
+### Uhtred's Exodus (support gem, tier 0)
+- Id: uhtreds-exodus
+- Rule: The supported skill gains many levels only while no other Support Gem supports it.
+- Lines: "Supports Skills which have levels, granting them many additional levels as long as no other Support Gems are Supporting the Skill."
+- Creates: none | Pays off on: support-gem
+- Penalties: none
+- PoB models it: yes
+
+### Uhtred's Omen (support gem, tier 0)
+- Id: uhtreds-omen
+- Rule: The supported skill gains levels only while exactly one other Support Gem supports it.
+- Lines: "Supports Skills which have levels, granting them many additional levels as long as exactly one other Support Gem is Supporting the Skill."
+- Creates: none | Pays off on: support-gem
+- Penalties: none
+- PoB models it: yes
 
 ### Wild Protector (spirit gem, tier 0)
 - Id: wild-protector

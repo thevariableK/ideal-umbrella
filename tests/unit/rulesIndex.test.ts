@@ -22,6 +22,7 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const SCRIPT = path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'rules-index.mjs');
@@ -243,5 +244,34 @@ describe('rules-index.mjs join (AC-W71)', () => {
     expect(r.code).toBe(1);
     expect(r.stderr).toContain('nothing joined');
     expect(fs.existsSync(path.join(dir, 'pairs.md'))).toBe(false);
+  });
+});
+
+describe("rules-index.mjs's phrases and penalty test follow the game's wording (U-17, PoB v0.26.0)", () => {
+  function exported(code: string) {
+    const r = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', `import * as m from ${JSON.stringify(pathToFileURL(SCRIPT).href)};\n${code}`],
+      { cwd: TMP, env: { PATH: '/usr/bin:/bin', LANG: 'C' }, encoding: 'utf8', timeout: 30000 },
+    );
+    if (r.status !== 0) throw new Error(r.stderr);
+    return JSON.parse(r.stdout);
+  }
+
+  it('finds 1.0\'s "Cannot Support" beside 0.5\'s "Does not support", and the conditions 1.0 words with "as long as" and "in exchange"', () => {
+    const phrases: string[] = exported('console.log(JSON.stringify(m.RULE_PHRASES));');
+    for (const p of ['does not', 'cannot support', 'as long as', 'in exchange']) expect(phrases).toContain(p);
+    // The mechanic lookup matches a phrase case-insensitively inside the text: each of these descriptions, PoB v0.26.0's
+    // (Lifetap's at `pob:Data/Skills/sup_str.lua#"turning its Mana cost into a Life cost. Cannot Support"`), holds one.
+    const lines = [
+      'Supports any Skill, turning its Mana cost into a Life cost. Cannot Support Skills which reserve Spirit.',
+      'Supports Skills which have levels, granting them many additional levels as long as exactly two other Support Gems are Supporting the Skill.',
+      'Using Supported Spells will cause you to Sacrifice a portion of your Life on use, gaining extra Chaos damage in exchange.',
+    ];
+    for (const line of lines) expect({ line, found: phrases.some((p) => line.toLowerCase().includes(p)) }).toEqual({ line, found: true });
+  });
+
+  it('reads reserving less as no penalty', () => {
+    expect(exported('console.log(JSON.stringify([m.isPenaltyLine("Skills reserve 50% less Spirit"), m.isPenaltyLine("50% less Damage")]));')).toEqual([false, true]);
   });
 });

@@ -18829,6 +18829,28 @@
       ],
       "gems": [
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAbidingHexSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Curse Skills you cast yourself. Supported Skills will consume a Power Charge on use, gaining significant Curse duration if they do. Cannot Support Skills which already consume Power Charges.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills consume a Power Charge on use Supported Skills have 80% more duration when consuming a Power Charge",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Abiding Hex",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Curse",
+          "tier": 2
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemTriggeredAbyssalApparition",
           "level": 0,
@@ -18923,6 +18945,32 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAcrimonySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which deal damage. Non-Ailment damage over time from Supported Skills deals more damage and cause targets to have reduced Life regeneration rate. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Enemies affected by non-Ailment Damage over time from Supported Skills have 100% reduced Life regeneration rate",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 20% more non-Ailment Damage over Time",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Acrimony",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 2
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemAdhesiveGrenadesSupport",
           "level": 0,
           "lines": [
@@ -18994,6 +19042,32 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAncestralCallSupportThree",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Strikes you use yourself, providing a powerful Ancestral Boost, at the cost of a damage penalty. Cannot Support Skills used by Minions or Skills with a Usage Condition.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Strikes are Ancestrally Boosted",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 50% less Damage",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Ahuana's Aid",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike",
+          "tier": 0
+        },
+        {
           "gemType": "Buff",
           "id": "Metadata/Items/Gems/SkillGemAlchemistsBoon",
           "level": 0,
@@ -19053,6 +19127,76 @@
           "support": false,
           "tags": "Persistent",
           "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAncestralAidSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Strikes you use yourself. Supported Skills cannot be used until you have Blocked a certain number of Hits, but will be Ancestrally Boosted when used. After use, this Blocked Hit counter will reset. Cannot Support Skills which already have a Usage Condition.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Strikes are Ancestrally Boosted",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills cannot be used until you have Blocked 3 Hits",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Ancestral Aid",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike, Conditional",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAncestralCallSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Strikes you use yourself, providing a powerful Ancestral Boost every few seconds. Cannot Support Skills used by Minions or Skills with a Usage Condition.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills are Ancestrally Boosted once every 5 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Ancestral Call I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike",
+          "tier": 4
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAncestralCallSupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Strikes you use yourself, providing a powerful Ancestral Boost every few seconds. Cannot Support Skills used by Minions or Skills with a Usage Condition.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills are Ancestrally Boosted once every 3 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Ancestral Call II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike",
+          "tier": 5
         },
         {
           "gemType": "Buff",
@@ -19211,6 +19355,44 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemArmourImplosionSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks and Warcries that Hit, causing them to Trigger an Implosion when they Hit an enemy with Fully Broken Armour but preventing it from Breaking Armour itself. Cannot Support Skills that Consume Broken Armour.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot Break Armour",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Consume Fully Broken Armour on Hit to Trigger Implosion",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "50% more damage against Unique enemies",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Cannot Break Armour",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Implosion radius is 1.2 metres",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Armour Implosion",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Warcry, Trigger, AoE, Payoff",
+          "tier": 3
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemArohonguiBloodMoon",
           "level": 0,
@@ -19362,6 +19544,32 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAtaluiBloodlettingSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill, turning a portion of its Mana cost into a Life cost. Supported Skills also Gain a portion of their Life cost as extra Physical damage. Cannot Support Skills which reserve Spirit.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have Mana Costs Converted to Life Costs",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Gain 2% of Damage as extra Physical Damage per 20 Life cost, up to 40%",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Atalui's Bloodletting",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Physical",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemAtzirisCommunionSupport",
           "level": 0,
           "lines": [
@@ -19376,10 +19584,37 @@
           ],
           "name": "Atziri's Communion",
           "phrases": [
+            "cannot support",
             "instead"
           ],
           "support": true,
           "tags": "Lineage, Persistent",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemAtzirisImpatienceSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills you use yourself that have Cooldowns, dramatically increasing the rate at which those Cooldowns Recover, but causing you to lose Life, Mana, and Energy Shield when they are used. Cannot Support Meta Skills or Persistent Skills, or Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Lose 25% of maximum Life, Mana, and Energy Shield when you use Supported Skills",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have 100% increased cooldown recovery rate",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Atziri's Impatience",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage",
           "tier": 0
         },
         {
@@ -19580,6 +19815,62 @@
           "support": false,
           "tags": "Persistent, Command, Duration",
           "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemBitingFrostSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing it to deal more damage to Frozen targets but consume their Freeze. Cannot Support Skills that already Consume Freeze.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot cause Freeze buildup",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Consume Freeze on enemies to deal 40% more Damage",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Biting Frost I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Cold, Payoff",
+          "tier": 3
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemBitingFrostSupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing it to deal more damage to Frozen targets but consume their Freeze, leaving them Chilled. Cannot Support Skills that already Consume Freeze.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot cause Freeze buildup",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Consume Freeze on enemies to deal 40% more Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Freezes Consumed by Supported Skills Chill the target",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Biting Frost II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Cold, Payoff",
+          "tier": 5
         },
         {
           "gemType": "Spell",
@@ -19884,6 +20175,7 @@
           ],
           "name": "Blade Plunge",
           "phrases": [
+            "as long as",
             "do not"
           ],
           "support": false,
@@ -20263,7 +20555,8 @@
           ],
           "name": "Brambleslam",
           "phrases": [
-            "apply to"
+            "apply to",
+            "cannot support"
           ],
           "support": true,
           "tags": "Attack, Trigger, Melee, Slam, AoE, Physical, Duration, Hazard, Plant",
@@ -20365,11 +20658,54 @@
           ],
           "name": "Burst Nova",
           "phrases": [
+            "cannot support",
             "does not"
           ],
           "support": true,
           "tags": "Projectile",
           "tier": 4
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSupportBurstingPlague",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing enemies it Poisons to gain Plague over time and explode in a Plague Burst on death. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Poison from Supported Skills also adds 100% of Damage per Second to Enemy as Plague, up to a maximum of 20% of Enemy's maximum Life",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "+5% to Critical Hit Chance",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Deals Physical Damage equal to 100% of Plague on Triggering Enemy",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Has up to 100% more Area of Effect at maximum Plague",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "This Skill is Triggered when an Enemy Dies with Plague on it",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Burst radius is 1.8 metres",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Bursting Plague",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Trigger, AoE, Physical, Chaos, Payoff",
+          "tier": 2
         },
         {
           "gemType": "Support",
@@ -20543,11 +20879,60 @@
           ],
           "name": "Chaos Mastery",
           "phrases": [
+            "cannot support",
             "do not"
           ],
           "support": true,
           "tags": "Chaos",
           "tier": 5
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemChaoticFreezeSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Spells that deal non-Ailment Chaos damage over time. targets taking damage over time from Debuffs caused by Supported Skills will suffer Freeze build up from Chaos damage Hits from any source. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Chaos damage Contributes to Freeze buildup for Hits against targets taking damage over time from Supported Skills",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Chaotic Freeze",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell, Chaos",
+          "tier": 3
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemChargeInhibitionSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill you use or Trigger yourself, causing it to deal more Damage if you have a Charge but prevents it from consuming Charges. Cannot Support Skills which require Charges to be used.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot consume Charges",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 15% more damage if you have a Charge",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Charge Inhibitor",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell",
+          "tier": 2
         },
         {
           "gemType": "Attack",
@@ -20799,6 +21184,7 @@
           ],
           "name": "Cold Mastery",
           "phrases": [
+            "cannot support",
             "do not"
           ],
           "support": true,
@@ -20826,6 +21212,58 @@
           "support": false,
           "tags": "Persistent",
           "tier": 8
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemComboFinisherSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Melee Attacks you use yourself. Supported Skills cannot be used until enough Combo has been built up, but deal more damage. Cannot Support Skills which already Combo.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills deal 40% more Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills require 6 Combo to use",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Combo Finisher I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike, Conditional",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemComboFinisherSupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Melee Attacks you use yourself. Supported Skills cannot be used until enough Combo has been built up, but deal massively more damage. Cannot Support Skills which already Combo.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills deal 50% more Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills require 8 Combo to use",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Combo Finisher II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike, Conditional",
+          "tier": 3
         },
         {
           "gemType": "Support",
@@ -20965,6 +21403,72 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemCooldownRecoverySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills with Cooldowns, increasing the rate at which those Cooldowns Recover. Cannot Support the Skills of Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 30% increased cooldown recovery rate",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Cooldown Recovery I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 3
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemCooldownRecoverySupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills with Cooldowns, increasing the rate at which those Cooldowns Recover. Cannot Support the Skills of Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 40% increased cooldown recovery rate",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Cooldown Recovery II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 4
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemCorrosion",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing Poison it applies to also Break target Armour. Cannot Support Skills that Consume Fully Broken Armour.",
+              "source": "description"
+            },
+            {
+              "line": "Poison applied by supported Skills also Breaks Armour equal to 30% of Poison damage",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Corrosion",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Physical, Chaos",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemDeadlyCurrentSupport",
           "level": 0,
           "lines": [
@@ -21091,7 +21595,8 @@
           ],
           "name": "Creeping Chill",
           "phrases": [
-            "as though"
+            "as though",
+            "cannot support"
           ],
           "support": true,
           "tags": "Trigger, AoE, Cold, Duration",
@@ -21185,6 +21690,58 @@
           "support": true,
           "tags": "",
           "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemCulminationSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Melee Attack Skills you use yourself that Hit. Supported Skills gain Combo when you successfully Strike targets with other Melee Attacks. Supported Skills reset their Combo on use, dealing more damage the higher Combo you had on use. Cannot Support Skills which already gain Combo.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills can gain up to 10 Combo Supported Skills expend all Combo on use",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 3% more Damage per Combo expended",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Culmination I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Conditional",
+          "tier": 3
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemCulminationSupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Melee Attack Skills you use yourself that Hit. Supported Skills gain Combo when you successfully Strike targets with other Melee Attacks. Supported Skills reset their Combo on use, dealing more damage the higher Combo you had on use. Cannot Support Skills which already gain Combo.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills can gain up to 10 Combo Supported Skills expend all Combo on use",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 4% more Damage per Combo expended",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Culmination II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Conditional",
+          "tier": 5
         },
         {
           "gemType": "Attack",
@@ -21321,6 +21878,32 @@
           "tier": 5
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemDauntlessSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits. Supported Skills cannot be used unless you have been stationary for a certain duration, but deal increasingly more damage the longer you are stationary. Cannot Support Skills which have a Cooldown or an existing Usage Condition.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot be used unless you have been stationary for 1.5 seconds This timer resets when you move",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 3% more Damage with Hits for each quarter second you have been stationary, up to 45% This Damage bonus resets when you move",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Dauntless",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Conditional",
+          "tier": 0
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemCorpseCloud",
           "level": 0,
@@ -21425,6 +22008,32 @@
           "support": true,
           "tags": "Trap, Hazard",
           "tier": 4
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemDeliberationSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills that can be used while moving, causing you to move slower while using them, but granting more damage in exchange.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills deal 20% more Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "30% more Movement Speed penalty while using Supported Skills",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Deliberation",
+          "phrases": [
+            "in exchange"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 3
         },
         {
           "gemType": "Trap",
@@ -21537,6 +22146,50 @@
           "tier": 9
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemDurabilitySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which create objects that are destroyed after a set number of Hits, allowing for them to last for additional Hits. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Objects created by Supported Skills can be Hit +2 times",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Durability I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 2
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemDurabilityTwoSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which create objects that are destroyed after a set number of Hits, allowing for them to last for additional Hits. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Objects created by Supported Skills can be Hit +3 times",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Durability II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 4
+        },
+        {
           "gemType": "Attack",
           "id": "Metadata/Items/Gems/SkillGemEarthrend",
           "level": 0,
@@ -21627,6 +22280,50 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemEfficiencySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill with a cost, making it cost less to use. Cannot Support Skills which reserve Spirit.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 30% less Cost",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Efficiency I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemEfficiencySupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill with a cost, making it cost less to use. Cannot Support Skills which reserve Spirit.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 40% less Cost",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Efficiency II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 4
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemEinharsBeastriteSupport",
           "level": 0,
           "lines": [
@@ -21645,6 +22342,7 @@
           ],
           "name": "Einhar's Beastrite",
           "phrases": [
+            "cannot support",
             "only"
           ],
           "support": true,
@@ -21691,6 +22389,7 @@
           ],
           "name": "Elemental Discharge",
           "phrases": [
+            "cannot support",
             "only"
           ],
           "support": true,
@@ -22195,6 +22894,88 @@
           "tier": 11
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemExpandSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Spells you cast yourself, Sealing them over time. The Seals are broken when cast, increasing area of effect. Cannot Support Channelling Skills or Skills with a Cooldown or which already gain Seals.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Spells gain a Seal every 200% of cast time",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have a maximum of 3 Seals",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills get 30% increased area of effect per Seal broken",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Expand",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell, AoE",
+          "tier": 5
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemExpanseSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that you use yourself, granting it significantly larger area of effect but causing it to gain a long Cooldown. Cannot Support Skills which already have a Cooldown.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 100% increased Area of Effect",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have a Cooldown of 8 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Expanse",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "AoE",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemExploitWeaknessSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing it to deal more damage against targets with Broken Armour but preventing it from Breaking Armour itself. Cannot Support Skills that Consume Broken Armour.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot Break Armour",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Consume Enemy Fully Broken Armour to deal 40% more Damage",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Exploit Weakness",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Payoff",
+          "tier": 2
+        },
+        {
           "gemType": "Attack",
           "id": "Metadata/Items/Gems/SkillGemExplosiveSpear",
           "level": 0,
@@ -22323,6 +23104,32 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemExtractionSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Spells you cast yourself which cause Damaging Hits. Using Supported Spells will cause you to Sacrifice a portion of your Life on use, gaining extra Chaos damage in exchange.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills Gain 35% of Damage as extra Chaos Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Sacrifice 10% of Life on use",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Extraction",
+          "phrases": [
+            "in exchange"
+          ],
+          "support": true,
+          "tags": "Spell, Chaos",
+          "tier": 3
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemEyeOfWinter",
           "level": 0,
@@ -22438,6 +23245,32 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemFerocitySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills that you use yourself. Supported Skills will consume a Frenzy Charge on use if possible, and will gain significant Skill Speed if they do, but cannot generate Frenzy Charges. Cannot Support Skills which already consume Frenzy Charges.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot generate Frenzy Charges",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills will consume a Frenzy Charge on use if possible Supported Skills have 40% more Skill Speed when consuming Frenzy Charges",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Ferocity",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemFireMasterySupport",
           "level": 0,
           "lines": [
@@ -22452,6 +23285,7 @@
           ],
           "name": "Fire Mastery",
           "phrases": [
+            "cannot support",
             "do not"
           ],
           "support": true,
@@ -22590,6 +23424,86 @@
           "support": false,
           "tags": "AoE, Sustained, Fire, Duration, Repeatable, Storm",
           "tier": 11
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemFistOfKalguurSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Slams you use yourself, allowing them to spend large amounts of Runic Ward to become Runically Boosted. Runically Boosted Slams are Empowered with extra Physical damage and create a rune the first time they hit a target. The rune erupts in an Aftershock after a duration. Cannot Support Channelling Skills.",
+              "source": "description"
+            },
+            {
+              "line": "Limit 1 active rune",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Runically Boosted Skills Gain 20% of Damage as Extra Physical Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills spend Runic Ward equal to 150% of Life and Mana Cost if possible to become Runically Boosted",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Rune radius is 2.4 metres",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Rune duration is 4 seconds",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Fist Of Kalguur",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Trigger, Melee, Slam, AoE, Physical, Duration",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemFlamePillarSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill you use yourself which Hits. Supported Skills Consume Ignite on Hit to create pillars of flame, but cannot themselves inflict Ignite. Cannot Support Skills which already Consume Ignite, or Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills Consume Ignite on Enemies they Hit, creating a Flame Pillar",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills cannot Ignite",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Maximum 10 Flame Pillars",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Pillar radius is 1.5 metres",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Cannot Ignite",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Flame Pillars deal unscalable Fire damage equal to 25% of the highest expected remaining damage of the Consumed Ignites",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Flame Pillar",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Trigger, AoE, Fire",
+          "tier": 0
         },
         {
           "gemType": "Spell",
@@ -22887,6 +23801,32 @@
           "tier": 3
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemFrenziedRiposteSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks you use or Trigger yourself that Hit, causing them to Consume the Parried Debuff on Hit to grant you a Frenzy Charge. Cannot Support Skills which already Consume the Parried Debuff.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot apply Parried",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Consume Parried Debuff on Hit to grant a Frenzy Charge",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Frenzied Riposte",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack",
+          "tier": 2
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemFrostBomb",
           "level": 0,
@@ -22935,6 +23875,82 @@
           "support": false,
           "tags": "AoE, Cold, Duration, Orb, Remnant",
           "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemFrostfireSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing it to Consume Freeze completely on Igniting a Frozen target to boost the effect of the Ignite. Cannot Support Skills that Consume Freeze or Ignite.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills Consume all remaining consumptions of Freeze from enemies they Ignite",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "25% more Magnitude of Ignite inflicted on Frozen targets with Supported Skills",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills cannot cause Freeze buildup",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "25% more Magnitude of Ignite inflicted on enemies with Supported Skills per Freeze consumption",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Frostfire",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Cold, Fire, Payoff",
+          "tier": 3
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemFrozenSpiteSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills that Hit, causing Killing Blows on Frozen targets to Trigger Ice Fragments. Cannot Support Skills used by Minions or Totems.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills trigger Ice Fragments on Killing Blow against Frozen Enemies",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Detonation Time is 1.5 seconds",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Fires 3 Projectiles",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Cannot Freeze",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Explosion radius is 1.5 metres",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Deals 10% of slain target's Maximum Life as Cold Damage",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Frozen Spite",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Trigger, Projectile, AoE, Cold, Fragment",
+          "tier": 2
         },
         {
           "gemType": "Spell",
@@ -23290,6 +24306,36 @@
           "tier": 3
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemGuatelitzisAblationSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Offering Skills, causing them to Sacrifice a portion of your life. While Offering spikes from Supported Skills persist, you are periodically granted a Power Charge. When spikes from Supported Skills die, you Regenerate a percentage of your maximum Life and Mana per second based on the duration the Offering persisted.",
+              "source": "description"
+            },
+            {
+              "line": "When an Offering from Supported Skills dies, Regenerate 5% of your Life and Mana per second, for as long as that Offering was alive",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Sacrifice 25% of Life on use",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Offerings from Supported Skills grant you a Power Charge every 4 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Guatelitzi's Ablation",
+          "phrases": [
+            "as long as"
+          ],
+          "support": true,
+          "tags": "Lineage",
+          "tier": 0
+        },
+        {
           "gemType": "Attack",
           "id": "Metadata/Items/Gems/SkillGemHailstormRounds",
           "level": 0,
@@ -23506,6 +24552,7 @@
           ],
           "name": "Hit and Run",
           "phrases": [
+            "cannot support",
             "only"
           ],
           "support": true,
@@ -23658,6 +24705,32 @@
           "support": false,
           "tags": "Trigger, Melee, AoE",
           "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemHourglassSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any damaging Skill that you use yourself, causing it to deal significantly more damage but gain a long Cooldown. Cannot Support Skills which already have a Cooldown.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills deal 30% more Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have a Cooldown of 10 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Hourglass",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 1
         },
         {
           "gemType": "Spell",
@@ -24128,6 +25201,32 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemJaggedGroundSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Slam Skills, causing them to consume Endurance Charges on use to create Jagged Ground. Cannot Support Skills which already consume Endurance Charges.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills consume an Endurance Charge on Use",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills create Jagged Ground lasting 8 seconds when consuming an Endurance Charge",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Jagged Ground",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Slam, AoE, Duration",
+          "tier": 2
+        },
+        {
           "gemType": "Attack",
           "id": "Metadata/Items/Gems/SkillGemCulturalBannerKalguur",
           "level": 0,
@@ -24469,6 +25568,28 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemBloodMagicSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill, turning its Mana cost into a Life cost. Cannot Support Skills which reserve Spirit.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have Mana Costs Converted to Life Costs",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Lifetap",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 2
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemLightningMasterySupport",
           "level": 0,
           "lines": [
@@ -24483,6 +25604,7 @@
           ],
           "name": "Lightning Mastery",
           "phrases": [
+            "cannot support",
             "do not"
           ],
           "support": true,
@@ -24580,6 +25702,130 @@
           "support": false,
           "tags": "Persistent, Duration, Remnant",
           "tier": 8
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemLivingLightningSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which Hit. When those skills deal Lightning damage with Hits they will Trigger Living Lightning to summon bolts of living electricity that use the Matching Living Bolt skill several times. Targets will not directly engage these bolts of lightning, and can pass through them. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skill Triggers Living Lightning on dealing Lightning Damage Hits",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Living Lightning duration is 30 seconds",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Limit 5 Living Lightnings",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Living Lightnings disperse after 3 Bolts",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Converts 100% of Physical damage to Lightning damage",
+              "source": "effect 3, stat set 1"
+            },
+            {
+              "line": "Chains 3 times",
+              "source": "effect 3, stat set 1"
+            },
+            {
+              "line": "Living Lightning duration is 30 seconds",
+              "source": "effect 4, stat set 1"
+            },
+            {
+              "line": "Limit 5 Living Lightnings",
+              "source": "effect 4, stat set 1"
+            },
+            {
+              "line": "Living Lightnings disperse after 3 Bolts",
+              "source": "effect 4, stat set 1"
+            },
+            {
+              "line": "Deals 1 to 2 Lightning Damage",
+              "source": "effect 5, stat set 1"
+            },
+            {
+              "line": "Chains 3 times",
+              "source": "effect 5, stat set 1"
+            }
+          ],
+          "name": "Living Lightning I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell, Attack, Trigger, Melee, Lightning, Duration, Chaining",
+          "tier": 2
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemLivingLightningSupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which Hit. When those skills deal Lightning damage with Hits they will Trigger Living Lightning to summon bolts of living electricity that use the Matching Living Bolt skill several times. Targets will not directly engage these bolts of lightning, and can pass through them. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skill Triggers Living Lightning on dealing Lightning Damage Hits",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Living Lightning duration is 30 seconds",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Limit 8 Living Lightnings",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Living Lightnings disperse after 3 Bolts",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Converts 100% of Physical damage to Lightning damage",
+              "source": "effect 3, stat set 1"
+            },
+            {
+              "line": "Chains 3 times",
+              "source": "effect 3, stat set 1"
+            },
+            {
+              "line": "Living Lightning duration is 30 seconds",
+              "source": "effect 4, stat set 1"
+            },
+            {
+              "line": "Limit 8 Living Lightnings",
+              "source": "effect 4, stat set 1"
+            },
+            {
+              "line": "Living Lightnings disperse after 3 Bolts",
+              "source": "effect 4, stat set 1"
+            },
+            {
+              "line": "Deals 1 to 2 Lightning Damage",
+              "source": "effect 5, stat set 1"
+            },
+            {
+              "line": "Chains 3 times",
+              "source": "effect 5, stat set 1"
+            }
+          ],
+          "name": "Living Lightning II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell, Attack, Trigger, Melee, Lightning, Duration, Chaining",
+          "tier": 4
         },
         {
           "gemType": "Support",
@@ -24832,6 +26078,44 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemManaFlareTwoSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing it to trigger a Mana Flare when cast at full mana. The Mana Flare consumes your Mana to deal Fire damage. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "DNT-UNUSED Supported Skills Trigger the Matching Mana Flare skill when used if they have a Mana Cost and you are at Full Mana",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Flare radius is 2 metres",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Consumes 25% of current Mana to deal that much Fire damage",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Flare radius is 2 metres",
+              "source": "effect 3, stat set 1"
+            },
+            {
+              "line": "Consumes 25% of current Mana to deal that much Fire damage",
+              "source": "effect 3, stat set 1"
+            }
+          ],
+          "name": "Mana Burst",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell, Attack, Trigger, AoE, Fire",
+          "tier": 0
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemManaTempest",
           "level": 0,
@@ -24949,6 +26233,40 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemMeginordsPrideSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Melee Attacks you use yourself, causing them to gain a Glory requirement and build Glory when Hitting enemies. Supported Skills deal more Damage and inflict Sundered Armour on targets with Fully Broken Armour. Cannot support skills which already require Glory.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills require 30 Glory to use",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported skills generate 50% of Monster Power as Glory when you Hit with an Attack",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 20% more Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills inflict Sundered Armour on targets with Fully Broken Armour they Hit",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Meginord's Pride",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Attack, Melee",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemMinionMasterySupport",
           "level": 0,
           "lines": [
@@ -24963,6 +26281,7 @@
           ],
           "name": "Minion Mastery",
           "phrases": [
+            "cannot support",
             "do not"
           ],
           "support": true,
@@ -25056,6 +26375,40 @@
           "tier": 0
         },
         {
+          "gemType": "Spell",
+          "id": "Metadata/Items/Gems/SkillGemAscendancyMomentOfVulnerability",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Send out a temporal Nova to take advantage of enemies' moment of vulnerability. Hitting enemies that are Primed for Stun, Electrocution, or Freeze causes a visage of them to appear, lasting as long as the original target would have been affected by the form of Immobilisation used to create the visage. A portion of the damage dealt to visages is also dealt to the original.",
+              "source": "description"
+            },
+            {
+              "line": "Deals 30 to 46 Physical Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Nova radius is 4 metres",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "10 second delay before enemy can be affected again",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "98% of damage dealt to temporal visages is also dealt to the original targets",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Moment of Vulnerability",
+          "phrases": [
+            "as long as"
+          ],
+          "support": false,
+          "tags": "AoE, Nova",
+          "tier": 0
+        },
+        {
           "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemMomentumSupport",
           "level": 0,
@@ -25076,6 +26429,82 @@
           "support": true,
           "tags": "",
           "tier": 2
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemMorganasTempestSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Storm Skills, increasing their Limit and causing them to move quickly from the user to the target location. Cannot Support Triggered Skills.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 25% less area of effect",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have 60% more Storm travel speed",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Storm Skills have +1 to Limit",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills originate from the player and move towards the target location",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Morgana's Tempest",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Storm",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemMorrigansInsightSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that Hits, causing it to deal more damage and trigger Nature's Exchange when consuming Freeze on targets. Cannot Support Skills that already Consume Freeze.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills trigger Nature's Exchange when Consuming Freeze",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills cannot cause Freeze buildup",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Consume Freeze on enemies to deal 50% more Damage",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Buff duration is 8 seconds",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Grants 16 Guard",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Grants 3 to 5 Cold Thorns damage",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Morrigan's Insight",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Trigger, Cold, Duration, Payoff",
+          "tier": 0
         },
         {
           "gemType": "Minion",
@@ -25309,6 +26738,104 @@
           "support": true,
           "tags": "Lineage",
           "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemOlrothsHubrisSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks you use or Trigger yourself that Hit, causing them to cost Runic Ward to use but deal additional Physical and Cold damage based on their Runic Ward cost, in addition to causing Physical damage to Contribute to Freeze buildup. Cannot Support Channelling Skills, Sustained Skills, or Skills without a cost.",
+              "source": "description"
+            },
+            {
+              "line": "Physical Damage from Hits also Contributes to Freeze Buildup",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills cost an additional 20% of maximum Runic Ward",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal added Cold damage equal to 15% of Runic Ward cost",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal added Physical damage equal to 15% of Runic Ward cost",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Olroth's Hubris",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemOpenWoundSupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks that Hit, increasing the duration of Bleeding they inflict and making targets take increased Physical damage from all sources for as long as that Bleeding lasts.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Attacks have 15% increased Bleeding Duration",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Targets take 15% increased Physical Damage while they are Bleeding from Supported Skills",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Open Wound II",
+          "phrases": [
+            "as long as"
+          ],
+          "support": true,
+          "tags": "Physical",
+          "tier": 5
+        },
+        {
+          "gemType": "Minion",
+          "id": "Metadata/Items/Gems/SkillGemPainOffering",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Skewer a Skeleton on a bone spike to send nearby Minions into a frenzy as long as the spike remains, making their skills faster and harder hitting. The bone spike is itself a Minion. If it dies, the effect ends immediately.",
+              "source": "description"
+            },
+            {
+              "line": "Limit 1 Pain Offering Spike",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Minion Aura radius is 6 metres",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Spike duration is 6 seconds",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Aura grants Minions 29% increased Attack and Cast Speed",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Aura grants Minions 58% increased damage",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Pain Offering",
+          "phrases": [
+            "as long as"
+          ],
+          "support": false,
+          "tags": "Buff, AoE, Duration",
+          "tier": 5
         },
         {
           "gemType": "Blocking",
@@ -25639,6 +27166,7 @@
           ],
           "name": "Physical Mastery",
           "phrases": [
+            "cannot support",
             "do not"
           ],
           "support": true,
@@ -25924,6 +27452,28 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemPracticedComboSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Strike Skills. Supported Skills have a chance to build additional Combo on Hit. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Strike Skills have a 50% chance to build an additional Combo on Hit",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Practiced Combo",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike",
+          "tier": 3
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemProfaneRitual",
           "level": 0,
@@ -25967,6 +27517,40 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemQuenchSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports both Buried Blade and skills which Trigger it, causing the Triggering Skill to consume a Frenzy Charge if possible to Gain Cold damage, and causing Buried Blade to Gain Cold damage and create Chilled Ground if a Frenzy Charge was consumed by the Triggering skill this way. Cannot Support Skills that already consume Frenzy Charges.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills Consume a Frenzy Charge if able to cause Buried Blades they Trigger to create Chilled Ground",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Gain 20% of Damage as Extra Cold Damage if a Frenzy Charge was Consumed",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Chilled Ground gains 50% More Radius per second, up to a maximum of 200%",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Chilled Ground radius is 1.4 metres",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Quench",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "AoE, Cold, Duration",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemQuillburstSupport",
           "level": 0,
           "lines": [
@@ -25989,6 +27573,7 @@
           ],
           "name": "Quill Burst",
           "phrases": [
+            "cannot support",
             "only"
           ],
           "support": true,
@@ -26541,6 +28126,62 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemRigwaldsFerocitySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks, granting them Attack speed at the cost of damage or damage at the cost of Attack speed depending on the Weapon Set they are used in. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 30% increased Attack Speed if used in Weapon Set I",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 15% less Damage if used in Weapon Set I",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have 10% reduced Attack Speed if used in Weapon Set II",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 30% more Damage if used in Weapon Set II",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Rigwald's Ferocity",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Attack",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemTempestuousTempoSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which deal damage, raising Elemental damage dealt for each Elemental Type of Skills used in the past 8 seconds. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills deal 12% more Elemental Damage for each Elemental Type of Skills used in the past 8 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Rising Tempest",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "",
+          "tier": 2
+        },
+        {
           "gemType": "Attack",
           "id": "Metadata/Items/Gems/SkillGemRollingMagma",
           "level": 0,
@@ -26577,6 +28218,66 @@
           "support": false,
           "tags": "Shapeshift, Wyvern, Projectile, AoE, Fire, Detonator",
           "tier": 3
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemRuneforgedBladesSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks you use yourself that Hit, causing them to Consume Fully Broken Armour on targets to fire a nova of runic Projectiles at the cost of Runic Ward. The Projectiles cannot Hit the target from which they originated. Cannot Support Skills that Consume Broken Armour.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot Break Armour",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Fires 7 Projectiles",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Cannot Break Armour",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Fires Projectiles in a circle",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Runeforged Blades",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Trigger, Projectile, Payoff",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemRunicInfusionSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks you use or Trigger yourself, causing them to cost Runic Ward to use but deal additional Physical damage based on their Runic Ward cost. Cannot Support Channelling Skills, Sustained Skills, or Skills without a cost.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cost an additional 20% of maximum Runic Ward",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal added Physical damage equal to 25% of Runic Ward cost",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Runic Infusion",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Physical",
+          "tier": 0
         },
         {
           "gemType": "Minion",
@@ -26654,6 +28355,40 @@
           ],
           "support": true,
           "tags": "Minion",
+          "tier": 3
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSalvoSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attack Skills you use yourself which fire Projectiles, Sealing them over time. The Seals are broken when used, causing additional Projectiles to be fired. Projectiles from Supported Skills are fired in random directions. Cannot Support Skills which require Combo, have a Cooldown, or already gain Seals.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills gain a Seal every 1 second",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have a maximum of 6 Seals",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills fire 1 additional Projectile per Seal broken",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Projectiles from Supported Skills are fired in random directions",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Salvo",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Projectile",
           "tier": 3
         },
         {
@@ -26817,6 +28552,7 @@
           ],
           "name": "Sevira's Malice",
           "phrases": [
+            "cannot support",
             "does not"
           ],
           "support": true,
@@ -27217,6 +28953,32 @@
         },
         {
           "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSevirasHungerSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Strikes you use yourself, providing them a powerful Vampiric Boost at the cost of inflicting Corrupted Blood on you. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills are Vampirically Boosted",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Gain Corrupted Blood equal to 10% of your maximum Life on Hit with Supported Skills",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Silas' Hunger",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Attack, Melee, Strike",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
           "id": "Metadata/Items/Gems/SkillGemFreezeForkSupport",
           "level": 0,
           "lines": [
@@ -27406,6 +29168,36 @@
           "tier": 0
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSoleraisSpiteSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Spells you cast yourself which Hit. Supported Skills cannot Ignite and Consumes Ignite on Hit to create Solerai's Sun, which spreads the Consumed Ignite and follows enemies. Cannot Support Skills which already Consume Ignite, or Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills cannot Ignite",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Ignite radius is 3 metres",
+              "source": "effect 2, stat set 1"
+            },
+            {
+              "line": "Orb duration is 5 seconds",
+              "source": "effect 2, stat set 1"
+            }
+          ],
+          "name": "Solerai's Spite",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Spell, Trigger, AoE, Fire, Duration",
+          "tier": 0
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemSoulExtraction",
           "level": 0,
@@ -27467,6 +29259,7 @@
           ],
           "name": "Soul Offering",
           "phrases": [
+            "as long as",
             "does not"
           ],
           "support": false,
@@ -27607,6 +29400,116 @@
           "support": false,
           "tags": "Projectile, AoE, Sustained, Fire, Conditional",
           "tier": 13
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSpectralStaggershotSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Bow or Spear Projectile Attacks you use yourself. Supported Skills generate Spectral Projectiles, which will linger and fire a short duration after no new Spectral Projectiles have been created. Spectral Projectiles have a delay between each shot fired. Cannot Support Channelling Skills, Leaping Skills, or Skills which rain Projectiles from above.",
+              "source": "description"
+            },
+            {
+              "line": "Attacks with Supported Skills create a Spectral Projectile",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Spectral Projectiles will fire if no Spectral Projectiles have been created in the last 2 seconds",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "One Spectral Projectile fires every 0.75 seconds",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 30% less Damage when fired from Spectral Projectiles",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Maximum 10 Spectral Projectiles",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Spectral Staggershot",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Projectile",
+          "tier": 5
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSpectralTwinshotSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Bow or Spear Projectile Attacks you use yourself. Supported Skills deal lower damage initially, but generate a Spectral Projectile which will linger and fire a short duration after no new Spectral Projectiles have been created. Cannot Support Channelling Skills, Leaping Skills, or Skills which rain Projectiles from above.",
+              "source": "description"
+            },
+            {
+              "line": "Attacks with Supported Skills create a Spectral Projectile",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Spectral Projectiles will fire if no Spectral Projectiles have been created in the last 0.35 seconds",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 30% less Damage when not fired from Spectral Projectiles",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 30% less Damage when fired from Spectral Projectiles",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Maximum 1 Spectral Projectiles",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Spectral Twinshot",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Projectile",
+          "tier": 5
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSpectralVolleySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Bow or Spear Projectile Attacks you use yourself. Supported Skills generate Spectral Projectiles, which will linger and fire a short duration after no new Spectral Projectiles have been created. Cannot Support Channelling Skills, Leaping Skills, or Skills which rain Projectiles from above.",
+              "source": "description"
+            },
+            {
+              "line": "Attacks with Supported Skills create a Spectral Projectile",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Spectral Projectiles will fire if no Spectral Projectiles have been created in the last 3 seconds",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 20% less Damage when fired from Spectral Projectiles",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Maximum 5 Spectral Projectiles",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Spectral Volley",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Projectile",
+          "tier": 4
         },
         {
           "gemType": "Attack",
@@ -28177,6 +30080,40 @@
           "support": true,
           "tags": "Lineage, Minion, Persistent, Duration",
           "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemSlamAftershocksSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Slams you use yourself, causing them to create simultaneous Aftershocks behind the Slam, but lowering Aftershock damage and area of effect with Supported Skills. Cannot Support Skills which create Fissures.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 30% less Aftershock area of effect",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 35% less damage with Aftershocks",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills cause 1 additional Aftershock ahead and to each side of the initial area",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have 15% less Attack Speed",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Tectonic Slams",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Slam",
+          "tier": 2
         },
         {
           "gemType": "Attack",
@@ -28811,6 +30748,102 @@
           "tier": 8
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemTulsAvalancheSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Cascadable Spells you cast yourself, Sealing them when you Block, The Seals are broken when used, each making the Spell Echo. Cannot Support Skills with a Cooldown or which already gain Seals.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills gain a Seal every 2 times you Block",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have a maximum of 4 Seals",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Spells Echo 1 time per Seal broken",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Tul's Avalanche",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Spell, AoE",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemUhtredAugurySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which have levels, granting them many additional levels as long as exactly two other Support Gems are Supporting the Skill.",
+              "source": "description"
+            },
+            {
+              "line": "+2 to level of Supported Skills if exactly two other Supports are modifying them",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Uhtred's Augury",
+          "phrases": [
+            "as long as"
+          ],
+          "support": true,
+          "tags": "Lineage",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemUhtredExodusSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which have levels, granting them many additional levels as long as no other Support Gems are Supporting the Skill.",
+              "source": "description"
+            },
+            {
+              "line": "+3 to level of Supported Skills if no other Supports are modifying them",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Uhtred's Exodus",
+          "phrases": [
+            "as long as"
+          ],
+          "support": true,
+          "tags": "Lineage",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemUhtredOmenSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Skills which have levels, granting them many additional levels as long as exactly one other Support Gem is Supporting the Skill.",
+              "source": "description"
+            },
+            {
+              "line": "+2 to level of Supported Skills if exactly one other Support is modifying them",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Uhtred's Omen",
+          "phrases": [
+            "as long as"
+          ],
+          "support": true,
+          "tags": "Lineage",
+          "tier": 0
+        },
+        {
           "gemType": "Spell",
           "id": "Metadata/Items/Gems/SkillGemUnearth",
           "level": 0,
@@ -28847,6 +30880,62 @@
           "support": false,
           "tags": "Minion, AoE, Physical, Duration, Repeatable, Undead, Bone",
           "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemUnleashSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Repeatable Spells you cast yourself, Sealing them over time. The Seals are broken when cast, each causing the Spell to Repeat. Cannot Support Skills with a Cooldown or which already gain Seals.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Spells gain a Seal every 200% of cast time",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have a maximum of 2 Seals",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Repeat 1 time per Seal broken",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 50% less Damage when Repeating",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Unleash",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemUntouchableSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Attacks you use yourself. While using Supported Skills, you gain increased Evasion Rating, with the increase scaling higher the longer the Attack time of the Supported Skill. Cannot Support Channelling Skills.",
+              "source": "description"
+            },
+            {
+              "line": "25% increased Evasion Rating while using Supported Skills per quarter second of Attack time of Supported Skill",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Untouchable",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack",
+          "tier": 0
         },
         {
           "gemType": "Spell",
@@ -28896,6 +30985,50 @@
           ],
           "support": false,
           "tags": "Buff, Persistent, Trigger, AoE, Physical, Duration",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemVampirismSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Strikes you use yourself, providing a powerful Vampiric Boost every few seconds. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills are Vampirically Boosted once every 6 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Vampirism",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Attack, Melee, Strike",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemVarashtasBlessingSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports any Skill that can deal damage, causing it to deal more damage for each different Command Skill you have used in the past few seconds. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills deal 10% more Damage for each different Command Skill you have used in the last 15 seconds",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Varashta's Blessing",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage",
           "tier": 0
         },
         {
@@ -29094,6 +31227,32 @@
           "tier": 1
         },
         {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemVruunsInevitabilitySupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Melee Attacks, causing them to gain Combo when you successfully Strike targets with other Melee Attacks. Supported Skills expend their Combo when used, gaining more area of effect the higher Combo they had. Cannot Support Skills which already gain Combo, or Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills can gain up to 10 Combo Supported Skills expend all Combo on use",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have 6% increased area of effect per Combo expended",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Vruun's Inevitability",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Attack, Melee, Conditional",
+          "tier": 0
+        },
+        {
           "gemType": "Attack",
           "id": "Metadata/Items/Gems/SkillGemWalkingCalamity",
           "level": 0,
@@ -29230,6 +31389,114 @@
           "support": false,
           "tags": "Companion, Persistent, Physical",
           "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemZarokhsRefrainSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Cascadable Spells you cast yourself. Supported Spells Echo thrice, but gain a Cooldown. Cannot Support Skills which already have a Cooldown.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Spells Echo 3 times",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Echoes from Supported Spells have 40% increased Area of Effect",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Zarokh's Refrain",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Lineage, Spell, AoE",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemZarokhsRevoltSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Repeatable Spells you cast yourself, Sealing them over time and giving them a moderate Cooldown. The Seals are broken when cast, each causing the Spell to Repeat. Cannot Support Skills which already have a Cooldown or gain seals.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Spells gain a Seal every 50% of cast time",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills have a maximum of 5 Seals",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills Repeat 1 time per Seal broken",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Skills deal 20% less Damage when Repeating",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Zarokh's Revolt",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell",
+          "tier": 0
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemZenithSupport",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Spell Skills. Supported Skills deal more damage while you are above 90% of your maximum Mana. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Spells deal 30% more Damage while you are above 90% of your Maximum Mana",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Zenith I",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell",
+          "tier": 1
+        },
+        {
+          "gemType": "Support",
+          "id": "Metadata/Items/Gems/SkillGemZenithSupportTwo",
+          "level": 0,
+          "lines": [
+            {
+              "line": "Supports Spell Skills. Supported Skills have increased Mana cost Efficiency and deal more damage while you are above 90% of your maximum Mana. Cannot Support Skills used by Minions.",
+              "source": "description"
+            },
+            {
+              "line": "Supported Skills have 25% increased Mana Cost Efficiency",
+              "source": "effect 1, stat set 1"
+            },
+            {
+              "line": "Supported Spells deal 30% more Damage while you are above 90% of your Maximum Mana",
+              "source": "effect 1, stat set 1"
+            }
+          ],
+          "name": "Zenith II",
+          "phrases": [
+            "cannot support"
+          ],
+          "support": true,
+          "tags": "Spell",
+          "tier": 3
         }
       ],
       "legacyGems": [
