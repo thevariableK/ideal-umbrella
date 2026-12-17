@@ -777,8 +777,9 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     loads as before. `import_build {save_as}` writes a code's items by the load's rule. Its retirement test,
     `tests/integration/pg109.test.ts`, fails once a release keeps the rolls on their lines itself: since v0.26.0 its
     case is PoB's own load of the wand an earlier release saved (the v0.26.0 upgrade's U-11). What it can't
-    cover: a file the user saves again in desktop PoB holds the misnumbered copies again, and the next open there
-    moves the rolls; only an upstream fix prevents that, though our engine still reads the file right.
+    cover: a file the user saves again in desktop PoB holds the copies again; since v0.26.0 the next open on the same
+    release reads them right, but the first open on a release whose stat order reorders its lines moves the rolls. Only
+    an upstream fix (the load preferring the text's `{range:}`) prevents that, though our engine still reads the file right.
   - **Upstream:** issue #2275 (open), no pull request. Its thread blames hybrid mods and doesn't name this cause.
     Unchanged on `dev` (checked 2026-11-06).
 - **PG-110, an item on a base the pin lacks is dropped without a word.** data, confirmed by probe.
