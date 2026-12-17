@@ -1270,6 +1270,30 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     to the item by hand.
   - **Upstream:** not checked (agents send no requests).
 
+- **PG-133, PoB writes a heavy stun buildup for Boneshatter, though its data says it cannot cause one.** bug, confirmed
+  in code and by U-18's records; new in v0.26.0.
+  - **Where:** v0.26.0's Boneshatter (`pob:Data/Skills/act_str.lua#"skills["BoneshatterPlayer"] = {"`) carries the
+    skill stat `cannot_heavy_stun` ("Cannot cause Stun Buildup" in PoB's stat descriptions) in both its stat sets,
+    Initial Strike and Shockwave. v0.25.0's Initial Strike had `active_skill_hit_damage_stun_multiplier_+%_final` -100
+    instead, which the stat map turns into 100% less heavy stun buildup, so a buildup of 0. `Data/SkillStatMap.lua` has
+    no entry for `cannot_heavy_stun`, so the stat makes no mod. The map sets the flag `CannotHeavyStun` only for other
+    stats (`pob:Data/SkillStatMap.lua#"["cannot_stun"] = {"` and `support_pin_buildup_pin_instead_of_stun`), and the
+    calculation does read it: the buildup is written only for a skill without the flag `"Cannot" .. ailment`
+    (`pob:Modules/CalcOffence.lua#"globalOutput[ailment .. "BuildupAvg"] = totalAvgPoiseBuildup"`). So a map entry
+    `cannot_heavy_stun = { flag("CannotHeavyStun") }` would give 0.
+  - **Other skills with the stat** (v0.26.0's `Data/Skills/`, read 2026-12-16): Wing Blast (`WingBlastPlayer`, both
+    stat sets, Wing Blast and Shockwave) and Hollow Focus's Shockwave set (`HollowFocusPlayer`). In v0.25.0 Wing Blast's
+    first set and Hollow Focus's Shockwave had the -100 stat; Boneshatter's and Wing Blast's Shockwave sets had
+    neither, so v0.25.0 gave them a buildup too. No support or item line carries the stat.
+  - **Effect:** HeavyStunBuildupAvg is above 0 for each of these stat sets (0 in v0.25.0 for the three that had the
+    -100 stat). It is a displayed figure: no other figure reads it, the golden build has none of these skills, and no
+    golden figure moves. The compile's records show it: the schema 6 and 7 ladders and two-stage-count, Boneshatter on
+    a Wooden Club.
+  - **Seen in:** the v0.26.0 upgrade's U-18 (the golden figures' table, the ladders' records), 2026-12-16.
+  - **Workaround:** read a heavy stun buildup of these skills as 0. No patch: the coordinator's call, for a displayed
+    figure with no golden effect. A stat-map entry, as above, would correct it.
+  - **Upstream:** not checked (agents send no requests).
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:
