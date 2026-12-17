@@ -635,8 +635,10 @@ local function check_tree(tree, roll, st, defect, jewels)
   end
   -- U-8 (the v0.25.0 upgrade, G-14): a multiple-choice variant node (the 1_0 tree's) is allocated with its option
   -- chosen, which a plan can't name: each is a defect by name (BuildOps.variant_refusal).
+  -- So is a node an option of one reveals (U-13 of the v0.26.0 upgrade, BuildOps.variant_requirement_refusal): PoB
+  -- allocates it only while that node holds the option.
   for _, id in ipairs(listed) do
-    local why = BuildOps.variant_refusal(nodes[id])
+    local why = BuildOps.variant_refusal(nodes[id]) or BuildOps.variant_requirement_refusal(nodes[id], tree, nil)
     if why then defect(why) end
   end
   local tagged = {}

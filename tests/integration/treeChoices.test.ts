@@ -7,6 +7,10 @@
  *   add's path, is refused by name and changes nothing: `lua_set_tree`, `update_tree_delta`; a plan's stage that lists one
  *   is a compile defect (`compile_check`). A loaded 1_0 file that holds one on its option is read without error:
  *   `lua_get_tree` reports the choice, and `lua_set_tree` with the nodes it holds keeps it.
+ * - U-13 (the PoB2 pin v0.26.0 upgrade, T-15): on PoB v0.26.0's 1_0 tree a node an option reveals carries
+ *   `variantRequirement`, and PoB paths to it only while the variant node holds that option
+ *   (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:IsNodeVariantVisible`). Such a node is refused by name, with the option
+ *   and the variant node, unless the file holds that option; a placeholder whose requirement names no option is refused.
  * - PoB v0.25.0's 0_5 attribute nodes gain Damage, Defences and Cost Efficiency, each unlocked by Pathfinder's
  *   Traveller's Wisdom (46454). `set_tree_state` refuses them by name, and so does the bridge's `set_tree`, naming the
  *   unlocking node; a loaded file whose attribute node holds one keeps it, and `lua_get_tree` and `set_tree_state` report it.
@@ -28,6 +32,15 @@ const IMPLANTED_REFUSAL =
   'node 60287 (Implanted Gems) is a multiple-choice node whose option is chosen as it is allocated (Bolstering Implants (effect 32952), ' +
   `Motoric Implants (effect 63259), Neurological Implants (effect 37397)): ${UNSUPPORTED}`;
 const LESSONS_IN_WAR = 635;
+/** Lessons in War's options (PoB v0.26.0's 1_0 tree), and a node each of two of them reveals. */
+const REDBLADE = 19007;
+const BRINEROT = 20051;
+const LESSONS_REFUSAL =
+  'node 635 (Lessons in War) is a multiple-choice node whose option is chosen as it is allocated (Redblade (effect 19007), ' +
+  `Mutewind (effect 19993), Brinerot (effect 20051)): ${UNSUPPORTED}`;
+const DEADLY_CURRENT = 2349; // Brinerot's
+const MOLTEN_OFFERING = 15234; // Redblade's
+const WARBAND_TRAINING = 2714; // a placeholder: its requirement names Lessons in War and no option
 const TRAVELLERS_WISDOM = 46454;
 
 engineDescribe('U-8 (G-14): the choices PoB v0.25.0 adds are refused by name, and a file that holds one keeps it', () => {
@@ -110,19 +123,72 @@ engineDescribe('U-8 (G-14): the choices PoB v0.25.0 adds are refused by name, an
   );
 
   it(
-    "on a new 1_0 Duelist / Master at Arms, update_tree_delta refuses an add whose path runs through Lessons in War, naming it, and changes nothing",
+    "on a new 1_0 Duelist / Master at Arms, a node an option of Lessons in War reveals is refused until the file holds that option (PoB v0.26.0's variantRequirement), naming the node, the option and Lessons in War, and compile_check names it as a defect; a placeholder is refused; nothing changes",
     async () => {
       await tool('lua_new_build', { class_name: 'Duelist', ascendancy: 'Master at Arms' });
       const before = await run('read', (c) => c.getTree());
+      expect(before.treeVersion).toBe('1_0');
+
+      // PoB v0.26.0 paths to such a node only while Lessons in War holds its option, so none is reachable on a new build.
       const paths = await ascendancyPaths('Master at Arms');
-      const beyond = [...paths].find(([id, p]) => id !== LESSONS_IN_WAR && p.includes(LESSONS_IN_WAR));
-      expect(beyond).toBeDefined();
-      const [id] = beyond!;
-      const delta = await f.call('update_tree_delta', { add_nodes: [String(id)] });
-      expect(delta.isError).toBe(true);
-      expect(delta.text).toMatch(new RegExp(`node ${id} \\([^)]*\\): its path runs through node 635 \\(Lessons in War\\) is a multiple-choice node`));
-      expect(delta.text).toContain(`${UNSUPPORTED}. Nothing was changed.`);
+      for (const id of [DEADLY_CURRENT, MOLTEN_OFFERING, WARBAND_TRAINING]) expect(paths.has(id)).toBe(false);
+      const toLessons = paths.get(LESSONS_IN_WAR);
+      expect(toLessons).toBeDefined();
+
+      const deadly = await f.call('update_tree_delta', { add_nodes: [String(DEADLY_CURRENT)] });
+      expect(deadly.isError).toBe(true);
+      expect(deadly.text).toContain(
+        `node ${DEADLY_CURRENT} (Deadly Current) is reached only through node 635 (Lessons in War) on its Brinerot option (effect ${BRINEROT}), and ${LESSONS_REFUSAL}. Nothing was changed.`,
+      );
+      const placeholder = await f.call('update_tree_delta', { add_nodes: [String(WARBAND_TRAINING)] });
+      expect(placeholder.isError).toBe(true);
+      expect(placeholder.text).toContain(
+        `node ${WARBAND_TRAINING} (Warband: Training) is a placeholder PoB never allocates: it stands for the passives an option of node 635 (Lessons in War) reveals. Nothing was changed.`,
+      );
+      // lua_set_tree too: PoB's import would infer Lessons in War's option from Deadly Current (RestoreVariantsFromAllocations).
+      const set = await f.call('lua_set_tree', { nodes: [...before.nodes, ...toLessons!, DEADLY_CURRENT].map(String) });
+      expect(set.isError).toBe(true);
+      expect(set.text).toContain(LESSONS_REFUSAL);
+      expect(set.text).toContain(`node ${DEADLY_CURRENT} (Deadly Current) is reached only through node 635 (Lessons in War) on its Brinerot option`);
       expect((await run('read', (c) => c.getTree())).nodes).toEqual(before.nodes);
+      // And compile_check, since a plan can't name an option.
+      const checked = await run('read', (c) =>
+        c.compileCheck({
+          className: 'Duelist',
+          ascendancy: 'Master at Arms',
+          treeVersion: '1_0',
+          stages: [{
+            id: '1', nodes: [], ascendancyNodes: [...toLessons!, DEADLY_CURRENT],
+            weaponSets: { set1: [], set2: [] }, attributeChoices: [], jewels: [], items: [], groups: [],
+            main: { group: 1, activeSkill: 1 }, config: [], customMods: [],
+          }],
+        }, { timeoutMs: 120_000 }),
+      );
+      expect(checked.defects).toContain(`stage 1: ${LESSONS_REFUSAL}`);
+      expect(checked.defects).toContain(
+        `stage 1: node ${DEADLY_CURRENT} (Deadly Current) is reached only through node 635 (Lessons in War) on its Brinerot option (effect ${BRINEROT}), and ${LESSONS_REFUSAL}`,
+      );
+
+      // A file holding Lessons in War on Brinerot: Brinerot's node is added along PoB's own path; Redblade's is refused.
+      await reload('u13-lessons.xml', (spec) =>
+        spec
+          .replace(/ nodes="([^"]*)"/, (_m, list: string) => ` nodes="${[...list.split(',').filter(Boolean), ...toLessons!].join(',')}"`)
+          .replace(/<Overrides\s*\/>|<Overrides>/, (m) => `<Overrides><VariantOverride nodeId="${LESSONS_IN_WAR}" effectId="${BRINEROT}"/>${m.endsWith('/>') ? '</Overrides>' : ''}`),
+      );
+      const held = await run('read', (c) => c.getTree());
+      expect(held.variantChoices).toEqual([{ node: LESSONS_IN_WAR, name: 'Lessons in War', effectId: BRINEROT, option: 'Brinerot' }]);
+      const added = await f.call('update_tree_delta', { add_nodes: [String(DEADLY_CURRENT)] });
+      expect({ isError: added.isError, text: added.isError ? added.text : '' }).toEqual({ isError: false, text: '' });
+      const after = await run('read', (c) => c.getTree());
+      expect(after.nodes).toContain(DEADLY_CURRENT);
+      expect(after.variantChoices).toEqual(held.variantChoices);
+
+      const molten = await f.call('update_tree_delta', { add_nodes: [String(MOLTEN_OFFERING)] });
+      expect(molten.isError).toBe(true);
+      expect(molten.text).toContain(
+        `node ${MOLTEN_OFFERING} (Molten Offering) is reached only through node 635 (Lessons in War) on its Redblade option (effect ${REDBLADE}), and node 635 (Lessons in War) holds its Brinerot option (effect ${BRINEROT}); changing it: ${UNSUPPORTED}. Nothing was changed.`,
+      );
+      expect((await run('read', (c) => c.getTree())).nodes).toEqual(after.nodes);
     },
     ENGINE_TIMEOUT,
   );

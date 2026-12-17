@@ -277,6 +277,50 @@ function M.variant_refusal(treeNode)
     treeNode.id, tostring(treeNode.name or treeNode.dn), variant_option_names(treeNode), UNSUPPORTED_CHOICE)
 end
 
+-- The v0.26.0 upgrade (U-13, T-15): on PoB v0.26.0's 1_0 tree, a node an option of a multiple-choice variant node
+-- reveals carries `variantRequirement` ({nodeId, effectId}). PoB paths to it and keeps it allocated only while that node
+-- holds that option (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:IsNodeVariantVisible`; the path rule in
+-- `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"and (not other.variantRequirement"`, the
+-- deallocation in `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildAllDependsAndPaths`), and never one whose
+-- requirement names no option: the placeholders the game shows before a choice (Master at Arms' "Warband: …" nodes).
+-- An import infers the variant node's option from such a node when the node has no choice saved
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:RestoreVariantsFromAllocations`), which would be the server choosing it.
+-- The refusal for allocating `treeNode` (a passive tree's own node) when its requirement isn't met by `heldEffect`,
+-- the option the spec's variant node holds (nil when it holds none, or for a plan, which can't choose one), else nil.
+function M.variant_requirement_refusal(treeNode, tree, heldEffect)
+  local requirement = treeNode and treeNode.variantRequirement
+  if type(requirement) ~= 'table' then return nil end
+  local parent = tree and tree.nodes[requirement.nodeId]
+  local parentLabel = string.format('node %s (%s)', tostring(requirement.nodeId), tostring(parent and (parent.name or parent.dn) or '?'))
+  local label = string.format('node %d (%s)', treeNode.id, tostring(treeNode.name or treeNode.dn))
+  if not requirement.effectId then
+    return string.format('%s is a placeholder PoB never allocates: it stands for the passives an option of %s reveals',
+      label, parentLabel)
+  end
+  if heldEffect ~= nil and heldEffect == requirement.effectId then return nil end
+  local function option_name(effectId)
+    for _, option in ipairs(parent and parent.options or {}) do
+      if option.effectId == effectId then return tostring(option.name or option.dn) end
+    end
+    return '?'
+  end
+  local why
+  if heldEffect ~= nil then
+    why = string.format('%s holds its %s option (effect %s); changing it: %s', parentLabel, option_name(heldEffect),
+      tostring(heldEffect), UNSUPPORTED_CHOICE)
+  else
+    why = M.variant_refusal(parent) or (parentLabel .. ': ' .. UNSUPPORTED_CHOICE)
+  end
+  return string.format('%s is reached only through %s on its %s option (effect %s), and %s', label, parentLabel,
+    option_name(requirement.effectId), tostring(requirement.effectId), why)
+end
+
+-- The option (`variantEffectId`) the spec's allocated variant node `nodeId` holds, or nil.
+local function held_variant_effect(spec, nodeId)
+  local override = spec.allocNodes[nodeId] and spec.hashOverrides and spec.hashOverrides[nodeId]
+  return override and override.variantEffectId or nil
+end
+
 -- Why attribute node `treeNode`'s option `option` can't be chosen when it is one beyond the three attributes, else
 -- nil. The nodes that unlock it are named from `tree`.
 function M.attribute_option_refusal(treeNode, option, tree)
@@ -451,7 +495,8 @@ end
 
 -- U-8 (G-14): the refusal for the multiple-choice variant nodes among `ids` that the active spec doesn't already hold
 -- on tree `treeVersion` (default: the spec's), or nil. A node the spec holds keeps its choice (the re-import keeps the
--- overrides); any other would be allocated with no choice, or by AllocNode with PoB's first option.
+-- overrides); any other would be allocated with no choice, or by AllocNode with PoB's first option. So does a node an
+-- option reveals (U-13, `M.variant_requirement_refusal`) unless the spec's variant node holds that option.
 local function variant_refusals(ids, treeVersion)
   local spec = build.spec
   local version = treeVersion or spec.treeVersion
@@ -460,7 +505,11 @@ local function variant_refusals(ids, treeVersion)
   if not tree then return nil end
   local problems, seen = {}, {}
   for _, id in ipairs(ids) do
-    local why = not seen[id] and not (same and spec.allocNodes[id]) and M.variant_refusal(tree.nodes[id])
+    local treeNode = tree.nodes[id]
+    local requirement = treeNode and treeNode.variantRequirement
+    local why = not seen[id] and not (same and spec.allocNodes[id]) and (M.variant_refusal(treeNode)
+      or M.variant_requirement_refusal(treeNode, tree,
+        same and type(requirement) == 'table' and held_variant_effect(spec, requirement.nodeId) or nil))
     seen[id] = true
     if why then problems[#problems + 1] = why end
   end

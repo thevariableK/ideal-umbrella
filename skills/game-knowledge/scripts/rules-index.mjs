@@ -470,7 +470,10 @@ for id, node in pairs(tree.nodes) do
   local notable = node.type == 'Notable' or node.isNotable == true
   if (node.ascendancyName and notable and not node.isAscendancyStart) or (keystone and not node.ascendancyName) then
     local lines = {}
-    for _, l in ipairs(node.sd or {}) do table.insert(lines, oneLine(l)) end
+    -- A variant node's own lines are its stats: since PoB v0.26.0 its sd also caches every option's name and lines,
+    -- for PoB's display and search (PassiveTreeClass:ProcessNode, "Cache all choices for display and search"), and
+    -- the options are listed below, one a line.
+    for _, l in ipairs((node.isMultipleChoiceVariant and node.stats) or node.sd or {}) do table.insert(lines, oneLine(l)) end
     -- A multiple-choice notable has no lines of its own: its options' lines, one option a line.
     if node.isMultipleChoice then
       local options = {}
