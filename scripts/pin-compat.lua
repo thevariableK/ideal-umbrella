@@ -70,10 +70,14 @@ local READS = {
     { file = 'Modules/CalcSetup.lua',
       line = 'modDB:NewMod("Condition:WeaponSet"',
       sha1 = '5502e0d3484f7f8559a2d828c447f814a84cfd19' },
-    -- The groups: each active skill keeps the group it came from; the calculation's environment.
+    -- The groups: each active skill keeps the group it came from; the calculation's environment. PoB v0.26.0 adds an
+    -- attack-flag fallback for 1.0 stat sets with empty baseFlags here, picks a stat set per mode (statSet or
+    -- statSetCalcs, its index through calcs.resolveStatSetIndex), and CalcSetup drops a support-granted skill's attack or
+    -- spell version (supportContext) that its group's skills don't use, keeping one: the active skill's socketGroup is
+    -- set as before, and every group still has an active skill in the list, so includedInCalc reads the same (U-14).
     { file = 'Modules/CalcActiveSkill.lua',
       func = 'function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGroup, summonSkill)',
-      sha1 = 'bad3073d14926f7c58ab2d71ae1921d757fbc7c3' },
+      sha1 = '80ab5209b584fd27771429b9c6e5cc0d4f9de357' },
     -- The calculation's environment, `mainEnv`: since PoB 0.24 the tab calculates MAIN again after reconciling the
     -- groups' weapon sets, so the whole method is fingerprinted (its `self.mainEnv = …` line occurs twice).
     { file = 'Classes/CalcsTab.lua',
