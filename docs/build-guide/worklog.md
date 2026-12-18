@@ -8568,3 +8568,30 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   `outside` entries (JSON can't carry the stamp); then `E:\Code\ideal-umbrella-iso` removed.
 - **Next:** WU-185, the replay of v0.15 → v0.16 and the costed case for HG-41.
 
+
+## 2026-12-17: the replay and HG-41 (WU-185)
+
+- **The replay** (a fresh scorer agent, kept from S-6's operation list and the design review; 881 s, 253,556 tokens) wrote
+  `docs/upgrades/replay-v0.15-v0.16.md` (AC-W188). It read PoB2 v0.15.0 → v0.16.0, 177 commits and 197 function changes,
+  on a read-only scratch clone it deleted afterwards. 55 of those changes touch today's bridge (plus 2 reached
+  indirectly), plus the data changes: tree 0_5, the anoints, gems, runes' `tradeHashes`. It sorted them into 19 groups:
+  - none avoided by the adapter;
+  - 6 confined, 11.5 h, which gives 5.75 h saved at half cost;
+  - 13 unchanged, 59 h;
+  - 5 more, 20.5 h, are already avoided by M-31's checks.
+
+  The saving is 8.2% of the touched work, beside S-7's 9% on v0.24/v0.25. The deciding group is the weapon-set pathing
+  rule (L, 16 h). It is copied in `Compile.lua`, `NodePower.lua` and `treeService.ts`, crosses two `Engine/` modules, and
+  so is unchanged by the adapter. I checked that claim in the code.
+- **The costed case** (the report's §7, the coordinator's). It reads in tokens and in agent hours, at v0.26.0's ≈ 0.39M
+  tokens an hour:
+  - the replay's saving is ≈ 0.2M tokens (≈ 0.5 h) an upgrade;
+  - the coupling ceiling, if all coupling were removed, is ≈ 0.43M;
+  - M-33 costs 4M to 6M tokens (≈ 10 h to 16 h);
+  - it repays in ≈ 20 to 30 upgrades, ≈ 9 to 14 at the ceiling, against the rule's three.
+- **HG-41:** the user, "Decline M-33". The spine's M-33 rows now read "declined": D-542, C-76, M-33, WU-187…WU-191.
+  HG-41 is recorded as answered, and HG-42 is a UX question alone. The status line reads "(approved; as built through
+  16 and amendment 17's M-31 and M-33 declined)". WU-185 is built.
+- **Left for a later registry unit:** the four mirrors the scorer found outside D-533's registry. They are the pathing
+  rule, `modLines.ts`'s `escapeGGGString`, `tradeQueryBuilder.ts`'s `CATEGORY_MAP` and Coverage's zero-value rule.
+- **Next:** WU-186, M-32's documents and the spine's folds.
