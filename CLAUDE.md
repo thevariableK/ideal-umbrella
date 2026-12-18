@@ -152,9 +152,11 @@ outside it are judgment.
 
 **The kinds of work, and their gates:**
 - **Mechanical, by the script:** the PoB data export on both trees and its diff, the game data's and the vocabulary's
-  (each name we consume that is gone, with where we use it); the symbol and shape probes; the fingerprints; the
-  compatibility check, the re-saves and the ignored-attribute list; the anchors re-rendered; the digests re-flagged; the
-  gate; a patch's retirement when its "bug still present" case fails. Each is reported; its judgment items are the rest.
+  (each name we consume that is gone, with where we use it; each gem renamed, matched by game id, and each base renamed,
+  from PoB's own rename map, listed as a rename); the symbol and shape probes, with PoB's stderr lines per phase on both
+  trees (a jump is judgment: v0.26.0's debug print flooded the gate); the fingerprints; the compatibility check, the
+  re-saves and the ignored-attribute list; the anchors re-rendered; the digests re-flagged; the gate, last; a patch's
+  retirement when its "bug still present" case fails. Each is reported; its judgment items are the rest.
 - **By agents, reviewed by the coordinator:** the triage of the gate's failures by cluster; the rule-changer candidates
   and their rewrite (step 7), so the gate passes on the new tree; the anchors that no longer resolve; the fixtures
   refreshed onto a new tree; each changed fingerprint re-checked against its PoB diff (step 8); the vocabulary migrated
@@ -209,7 +211,8 @@ left:
    entries that changed (amendment 8 §3), then run `node skills/game-knowledge/scripts/rules-index.mjs check` and
    `join --write`. Run `node skills/game-knowledge/scripts/league-digest.mjs --reflag <slug>` on each digest in
    `data/league/`. The script writes the candidates, lists the entries that differ from the old pin's, and re-flags
-   each digest (written only when a flag or the pin's label changes); the rewrite and the join are left.
+   each digest (written only when a flag or the pin's label changes), before the gate runs; the rewrite and the join are
+   left.
 8. Re-check the bridge patches' fingerprints (D-509): each entry of both patch modules records the sha1 of the PoB
    code it relies on, checked by `tests/static/patchFingerprints.test.ts` through `scripts/patch-fingerprints.mjs`.
    The script lists each one that changed on the new tree. A changed fingerprint means re-check the patch against the
@@ -222,7 +225,8 @@ left:
    PoB's diff, with a reading in the upgrade record, then update its `sha1`, never only update it. The ratchet,
    `scripts/pob-reads.mjs` over `tests/fixtures/pob-reads.json` (`tests/static/pobReads.test.ts`), counts each bridge
    module's PoB global and `_G` reads: a fall is lowered with `--write`, a rise needs a reason entry in the same commit,
-   and the upgrade record lists its port's rises.
+   and the upgrade record lists its port's rises. `--write` keeps the file's `pin` label: set it to the new pin by
+   hand.
 
 **League launch.** Commit the new league's digest before or at its launch: the readers take only running leagues, so
 an early digest waits for its start (D-507). Re-run the digest script when poe2db's dates move; it rewrites the other
