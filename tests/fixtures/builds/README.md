@@ -28,8 +28,8 @@ requirement of …" fires (spec AC-A1, "Str case").
 |---|---|
 | Edit | Ring 1, the rare "Gale Eye" Prismatic Ring (`<Item id="8">`): its mod line `+17 to Strength` becomes `+7 to Strength`. Nothing else changes. |
 | Effect | Strength drops from 119 to 109. |
-| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119). On PoB2 `v0.25.0`, as on `v0.24.0` and `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash` and nothing else (re-checked 2026-12-15). |
-| Fixture sha1 | `2585fbb65dcbdef50735082eb44db97f26661b36` (regenerated from the golden build on the `v0.25.0` pin) |
+| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119). On PoB2 `v0.26.0`, as on `v0.25.0`, `v0.24.0` and `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash` and nothing else (re-checked 2026-12-17; the golden build itself returns none). |
+| Fixture sha1 | `661c6d578062a490266e559fac2d06d156496b2c` (regenerated from the golden build on the `v0.26.0` pin, U-18; `2585fbb6…` on `v0.25.0`) |
 
 Regenerate it from the golden build if that ever changes (the same one-line edit), and re-check the
 requirement on a PoB pin bump.
