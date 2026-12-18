@@ -8541,3 +8541,26 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   each port's script report, gate logs and the 1.0.0 patch notes, none committed.
 - **Left for WU-186:** the decisions and rows the three records list under "Spine rows updated" (D-537, D-384, D-533,
   D-509, D-531, D-426, C-39, D-511, the gaps, the pin rows D-107, D-140, HG-15 and R-25, the constraints' pin lines).
+
+## 2026-12-17: M-32's score (WU-184)
+
+- **The scorer** (a fresh agent that took no part in the ports; 667 s, 304,926 tokens; it read the records, the tables
+  beside them, the key and the script's reports, and ran nothing) wrote `docs/upgrades/shakedown-score.md` (AC-W187).
+- **The targets** (§3, D-526), per port: code causes first named by a check, 76% at v0.24.0 (met), 59% at v0.25.0 and
+  45% at v0.26.0, the held-out release (missed: its two costliest cascade roots, PoB's stderr flood and the base renames
+  the export's aliasing hid, were named only by the gate; U-20 added both checks); coupling at most 25% of code hours,
+  met at each (19.7%, 21.3%, 10.9%, on apportioned hours); the engine part under 2M tokens, missed at v0.24.0 (about
+  2.95M, the refactor release) and v0.26.0 (about 2.55M), at the line at v0.25.0. v0.26.0's tag to `main`: 90.8 h,
+  beside the port draft's 148.5 h of work.
+- **The key against the ports:** v0.24.0 missed K-27 (the symbol probe listed it, the triage dismissed it; still latent on
+  `main`: `bootstrap.lua`'s safety net reads `mainObject`, which PoB v0.24.0 on names `__mainObject__`, and
+  `pob-pin.json`'s one sha1 doesn't cover `_SimpleGraphic.def.lua`, where the stubs moved; nothing fails, a question for
+  the user); K-13 met by neither port; the ports found 7 (v0.24.0) and 9 (v0.25.0) causes the key lacks.
+- **What the checks miss, as a class** (the score's section): engine behaviour outside the reply, renames compared by
+  name, changed constant and data values (the export diff reports fields, not values), re-save idempotence and sizes,
+  latent defects in our own code, and a named cause the triage misread.
+- **The records corrected** from the score's findings: v0.26.0's placeholder heading removed, v0.25.0's two stray PowerShell
+  line-break escapes, v0.24.0's triage tokens (353,863, the harness's figure). Its other notes (K-13 at v0.24.0, the "about 11"
+  count, K-30's finder, the vocabulary check's base names) are the score's readings, left in it.
+- **Next:** WU-185, the replay of v0.15 → v0.16 and the costed case for HG-41.
+
