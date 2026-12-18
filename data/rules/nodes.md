@@ -31,7 +31,7 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 - Dominion of Blood (65518, Blood Mage) — grants the skill Dominate.
 - Grasping Wounds (56162, Blood Mage) [rule] — a quarter of the Life a Hit would take is lost over 4 seconds instead of at once. creates: none | pays off on: life | PoB models it: yes
 - Sanguimancy (8415, Blood Mage) [rule] — skills cost Life equal to their base Mana cost on top of it, and grants the skill Life Remnants. creates: remnant | pays off on: life | PoB models it: yes
-- Sanguine Tides (52703, Blood Mage) [rule] — your Life Leech keeps running when your unreserved Life is full, and grants the skill Blood Reservoir. creates: none | pays off on: leech | PoB models it: partly
+- Sanguine Tides (52703, Blood Mage) [rule] — your Life Leech keeps running when your unreserved Life is full, and grants the skill Blood Reservoir. creates: none | pays off on: leech | PoB models it: yes
 - Sunder the Flesh (26383, Blood Mage) [rule] — Spells' base Critical Hit chance is 15%, whatever the skill's own. creates: crit | pays off on: none | PoB models it: yes
 - Vitality Siphon (23416, Blood Mage) — 20% of Spell damage Leeched as Life.
 - Whispers of the Flesh (27667, Blood Mage) [rule] — targets you Curse have at least 15% of their Life Reserved and no Life Regeneration. creates: none | pays off on: curse | PoB models it: yes
@@ -87,13 +87,13 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 - Myriad Flurry (40578, Master at Arms) — create 3 Tempests with 40% less Durability, and Tempests no longer copy Projectiles.
 - One with Winter (54987, Master at Arms) [rule] — a Freeze you inflict can be Consumed one more time before it is removed. creates: none | pays off on: freeze | PoB models it: no
 - The Storm Lord (9029, Master at Arms) [rule] — Lightning damage from Hits builds Electrocution instead of Shock chance, and targets you Electrocute are Shocked. creates: electrocute, shock | pays off on: none | PoB models it: no
-- Traditions of Combat (34566, Master at Arms) [rule] — choose a culture: Maraketh (Cold damage from Hits also builds Flammability and Ignite magnitude, Sand Disk Hits inflict a Wind Blade, 15% increased Strength), Vaal (Life Leech also recovers from Fire damage, Attack Hits may Aggravate Bleeding, Martial Weapons have 30% reduced Attribute requirements) or Karui (+200 to maximum Life, Attacks gain Physical damage equal to 15% of their Life Cost, Mana Flasks grant Guard). creates: ignite, leech | pays off on: none | PoB models it: partly
+- Traditions of Combat (34566, Master at Arms) [rule] — choose a culture: Maraketh (Cold damage from Hits also builds Flammability and Ignite magnitude, Sand Disk Hits inflict a Wind Blade, 15% increased Strength), Vaal (Life Leech also recovers from Fire damage, Attack Hits may Aggravate Bleeding, Martial Weapons have 30% reduced Attribute requirements) or Karui (+200 to maximum Life, Attacks gain Physical damage equal to 15% of their Life Cost, Mana Flasks grant Guard). creates: ignite, leech, guard | pays off on: none | PoB models it: partly
 - Tsoatha's Blessing (62321, Master at Arms) — gain added Lightning Attack damage equal to 30% of your thrown weapon's Lightning damage.
 - Warband: Fighting (56149, Master at Arms) — select a Warband to reveal new passives.
 - Warband: Introduction (65349, Master at Arms) — select a Warband to reveal new passives.
 - Warband: Mastery (36093, Master at Arms) — select a Warband to reveal new passives.
 - Warband: Training (2714, Master at Arms) — select a Warband to reveal new passives.
-- Weapon Mastery: Bombardment (18378, Master at Arms) — Repeatable Attacks have a 20% chance to Repeat one more time, Projectiles have 50% more chance to Chain, and targets can have one more of your Poisons.
+- Weapon Mastery: Bombardment (18378, Master at Arms) [rule] — targets can be affected by one more of your Poisons at a time, Repeatable Attacks have a 20% chance to Repeat one more time, and Projectiles have a 50% additional chance to Chain. creates: none | pays off on: poison, projectile | PoB models it: partly
 - Weapon Mastery: Consideration (18262, Master at Arms) — +15% to Block chance, 10% increased Spirit, and Fissures Branch one more time.
 - Weapon Mastery: Conviction (13437, Master at Arms) [rule] — Physical damage with Hits is Lucky, a Killing Blow Leeches 20% of the enemy's Blood Loss as Life, and Final Strikes can be performed twice in succession. creates: luck | pays off on: none | PoB models it: partly
 - Weapon Mastery: Determination (46444, Master at Arms) — kills Intimidate enemies in your Presence, Parried lasts 1 second longer, and your Strikes are Vampirically Boosted once every 6 seconds.
@@ -115,7 +115,7 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 
 - Dark Fortune (63282, Assassin) — regenerate 3 Darkness per second, and Darkness Remnants you create also grant 5 Shadowcloak.
 - First Blood (19530, Assassin) — grants the skill Bloodstalker.
-- Into the Shadows (11312, Assassin) [rule] — grants the skill Into The Shadows; choose Veil of Night (Deflected Hits don't break Stealth) or Elusive Shade (you Deflect all Hits while in Stealth). creates: deflection | pays off on: none | PoB models it: no
+- Into the Shadows (11312, Assassin) [rule] — grants the skill Into The Shadows; choose Veil of Night (Deflected Hits don't break Stealth) or Elusive Shade (you Deflect all Hits while in Stealth). creates: deflection, darkness | pays off on: none | PoB models it: partly
 - Lethal Venom (22050, Assassin) [rule] — your Poisons deal damage 30% faster, but you can't inflict a non-Necrotic Poison on a target that has one; when one expires it may return as a Necrotic Poison lasting 16 seconds. creates: none | pays off on: poison | PoB models it: partly
 - Marked for Death (20159, Assassin) — grants the skill Assassin's Mark.
 - Prospero's Blade (1053, Assassin) — unlocks Soul Contracts: Unique Bosses drop Prospero's Coins, and you can equip up to 2 of them.
@@ -297,7 +297,7 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 - Hollow Resonance Technique (17356, Martial Artist) — grants the skill Hollow Resonance.
 - Martial Adept (41751, Martial Artist) — gaining Combo grants an extra Combo, and expending Combo shortens your Energy Shield recharge delay.
 - Martial Master (61586, Martial Artist) [rule] — every Attack Hit builds Combo, and skills build and keep Combo whichever Weapon Set is in use. creates: combo | pays off on: none | PoB models it: no
-- Runic Meridians (39552, Martial Artist) [rule] — tattooed Runes add Rune-only sockets: one each in Helmet, Gloves and Boots, and two in Body Armour. creates: socket | pays off on: none | PoB models it: no
+- Runic Meridians (39552, Martial Artist) [rule] — tattooed Runes add Rune-only sockets: one each in Helmet, Gloves and Boots, and two in Body Armour. creates: socket | pays off on: none | PoB models it: partly
 - Way of the Mountain (51546, Martial Artist) — Immobilising an enemy grants Mountain's Teachings, up to 30, lost when you are Hit or use an Attack they empower.
 - Way of the Stonefist (39595, Martial Artist) [rule] — equipped gloves become Fists of Stone, with stronger related explicit modifiers, and gloves ignore Attribute requirements. creates: item-modifiers | pays off on: glove-slot | PoB models it: no
 
@@ -346,7 +346,7 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 - Reactive Growth (58646, Shaman) — 10% less Elemental damage taken, and you Adapt to each Hit's strongest Element for less damage of that Element.
 - Sacred Flow (16204, Shaman) [rule] — each empty Charm slot grants 40 Spirit. creates: spirit | pays off on: charm | PoB models it: yes
 - Turning of the Seasons (62523, Shaman) — enemies in your Presence have Exposure, and you gain 10% of damage as extra damage of a random Element.
-- Wisdom of the Maji (42253, Shaman) [rule] — you gain the benefits of Bonded modifiers on your Runes and Idols. creates: none | pays off on: socket | PoB models it: no
+- Wisdom of the Maji (42253, Shaman) [rule] — you gain the benefits of Bonded modifiers on your Runes and Idols. creates: none | pays off on: socket | PoB models it: yes
 
 ## Keystones
 
@@ -376,7 +376,7 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 - Oasis (25100, keystone) [rule] — you can't use Charms, for 30% more recovery from Flasks. creates: none | pays off on: flask | PoB models it: yes
 - Pain Attunement (55048, keystone) — being Hit by an enemy on Low Life grants 20% more damage for 8 seconds, and Hits against you have 50% more Critical Damage Bonus.
 - Primal Hunger (37484, keystone) [rule] — Rage has no effect of its own, but its maximum doubles and it regenerates from Rage spent. creates: rage | pays off on: none | PoB models it: partly
-- Resolute Technique (44017, keystone) [rule] — you never deal Critical Hits, and your Accuracy Rating is doubled. creates: accuracy | pays off on: none | PoB models it: partly
+- Resolute Technique (44017, keystone) [rule] — you never deal Critical Hits, and your Accuracy Rating is doubled. creates: accuracy | pays off on: none | PoB models it: yes
 - Resonance (25520, keystone) [rule] — you gain the next Charge type instead: Power in place of Frenzy, Frenzy in place of Endurance, Endurance in place of Power. creates: endurance-charge, frenzy-charge, power-charge | pays off on: none | PoB models it: no
 - Ritual Cadence (11230, keystone) [rule] — Invocation skills trigger their Spells every 2 seconds instead, gaining no Energy meanwhile, and the Spells cost 50% less Energy. creates: none | pays off on: energy | PoB models it: no
 - Scarred Faith (49547, keystone) [rule] — Energy Shield neither recharges nor regenerates and can't exceed your Armour; instead it recoups part of the Physical damage you prevent, more per enemy Power. creates: energy-shield | pays off on: armour | PoB models it: partly
@@ -386,5 +386,5 @@ node's lines (`yes` every line fully parsed, `no` none, `partly` some). A multip
 - Vaal Pact (33369, keystone) [rule] — you recover Life only from Leech, which leeches 50% more but 67% more slowly and continues at full Life. creates: none | pays off on: leech | PoB models it: yes
 - Whispers of Doom (47759, keystone) [rule] — you can apply one more Curse, and Curses take twice as long to activate. creates: curse | pays off on: none | PoB models it: yes
 - Wildsurge Incantation (49363, keystone) — Storm and Plant Spells deal 50% more damage and cost 50% less, with 75% less duration.
-- Withering Disintegration (59451, keystone) [rule] — your Withered also increases the Chaos Hit damage enemies take, and you deal no damage over time. creates: none | pays off on: none | PoB models it: no
+- Withering Disintegration (59451, keystone) [rule] — your Withered also increases the Chaos Hit damage enemies take, and you deal no damage over time. creates: none | pays off on: none | PoB models it: yes
 - Zealot's Oath (52, keystone) [rule] — Energy Shield doesn't recharge; instead excess Life Regeneration goes to Energy Shield. creates: energy-shield | pays off on: recovery | PoB models it: yes

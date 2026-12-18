@@ -576,7 +576,7 @@ not evidence that players build around it.
 - Id: decree-of-flight
 - Rule: Dodge Rolling grants Guard from missing Energy Shield, and your maximum Guard comes from your maximum Energy Shield.
 - Lines: "Gain Guard equal to (10-20)% of missing Energy Shield for 4 seconds when you Dodge Roll", "Maximum amount of Guard is based on maximum Energy Shield instead", "Divine Flight"
-- Creates: none | Pays off on: energy-shield, on-dodge
+- Creates: guard | Pays off on: energy-shield, on-dodge
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
 
@@ -809,6 +809,14 @@ not evidence that players build around it.
 - Rule: Enemies are Immobilised at half the usual buildup.
 - Lines: "Immobilise enemies at 50% buildup instead of 100%"
 - Creates: freeze, pin, stun, electrocute | Pays off on: none
+- Penalties: none
+- PoB models it: yes
+
+### Snakebite (Gloves, level 33)
+- Id: snakebite
+- Rule: Targets can be affected by one more of your Poisons at a time.
+- Lines: "Targets can be affected by +1 of your Poisons at the same time"
+- Creates: none | Pays off on: poison
 - Penalties: none
 - PoB models it: yes
 
@@ -1144,7 +1152,7 @@ not evidence that players build around it.
 - Id: cracklecreep
 - Rule: Your Ignites spread to enemies that stay near the Ignited one.
 - Lines: "Ignites you inflict spread to other Enemies that", "stay within 1.5 metres for 0.5 seconds"
-- Creates: ignite | Pays off on: none
+- Creates: none | Pays off on: ignite
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
@@ -1168,7 +1176,7 @@ not evidence that players build around it.
 - Id: glowswarm
 - Rule: Using a Mana Flask grants Guard equal to what it recovers.
 - Lines: "Using a Mana Flask grants Guard equal to 100% of Flask's recovery amount for 4 seconds"
-- Creates: none | Pays off on: flask
+- Creates: guard | Pays off on: flask
 - Penalties: none
 - PoB models it: yes
 
@@ -1288,7 +1296,7 @@ not evidence that players build around it.
 - Id: calgyras-arc
 - Rule: Your Parry has infinite range.
 - Lines: "Infinite Parry Range"
-- Creates: none | Pays off on: none
+- Creates: none | Pays off on: parry
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
@@ -1320,7 +1328,7 @@ not evidence that players build around it.
 - Id: kaltenhalt
 - Rule: Parry's Physical damage becomes Cold, and Stun buildup modifiers raise its Freeze buildup instead.
 - Lines: "Modifiers to Stun Buildup apply to Freeze Buildup instead for Parry", "100% of Parry Physical Damage Converted to Cold Damage"
-- Creates: freeze, damage-conversion | Pays off on: stun
+- Creates: freeze, damage-conversion | Pays off on: stun, parry
 - Penalties: none
 - PoB models it: yes
 
@@ -1336,7 +1344,7 @@ not evidence that players build around it.
 - Id: nocturne
 - Rule: Parried enemies take more Spell damage instead of more Attack damage.
 - Lines: "Parried enemies take more Spell Damage instead of more Attack Damage"
-- Creates: none | Pays off on: none
+- Creates: none | Pays off on: parry
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
@@ -1592,7 +1600,7 @@ not evidence that players build around it.
 - Id: olroths-resolve
 - Rule: The flask regenerates Runic Ward during its effect, and when the effect ends your current Runic Ward is gained as Guard for 10 seconds.
 - Lines: "Regenerate (2.5-5)% of maximum Runic Ward per second during Effect", "Gain Guard equal to Current Runic Ward for 10 seconds when Effect ends"
-- Creates: none | Pays off on: ward
+- Creates: guard | Pays off on: ward
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
 
@@ -1912,7 +1920,7 @@ not evidence that players build around it.
 - Id: duality
 - Rule: Expending Combo grants Finality and Guard briefly per Combo expended.
 - Lines: "Gain Finality for 0.5 seconds per Combo expended when using Skills", "Gain (500-1000) Guard for 0.5 seconds per Combo expended when using Skills"
-- Creates: none | Pays off on: combo
+- Creates: guard | Pays off on: combo
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
@@ -1936,7 +1944,7 @@ not evidence that players build around it.
 - Id: the-searing-touch
 - Rule: Your Ignites spread to enemies that stay near the Ignited one.
 - Lines: "Ignites you inflict spread to other Enemies that", "stay within 1.5 metres for 0.5 seconds"
-- Creates: ignite | Pays off on: none
+- Creates: none | Pays off on: ignite
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
@@ -1944,7 +1952,7 @@ not evidence that players build around it.
 - Id: matsya
 - Rule: Your Freeze can be consumed one more time before it is removed.
 - Lines: "Freeze you inflict can be Consumed +1 times before being removed"
-- Creates: freeze | Pays off on: none
+- Creates: none | Pays off on: freeze
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 

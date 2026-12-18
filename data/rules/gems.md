@@ -166,8 +166,8 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 
 ### Einhar's Beastrite (support gem, tier 0)
 - Id: einhars-beastrite
-- Rule: Supported Strikes steal a modifier from each Rare monster they kill, but can damage only enemies on Low Life.
-- Lines: "Supports Melee Strike Skills, causing them to steal a Modifier from Rare monsters they kill for a lengthy duration, but preventing them from damaging targets that are not on Low Life. Cannot Support Skills used by Minions."
+- Rule: Supported Strikes' Killing Blows on Rare monsters grant you two of their Modifiers for 300 seconds, but the Strikes can damage only enemies on Low Life.
+- Lines: "Supports Melee Strike Skills, causing them to steal a Modifier from Rare monsters they kill for a lengthy duration, but preventing them from damaging targets that are not on Low Life. Cannot Support Skills used by Minions.", "Killing Blows from Supported Strike Skills against Rare monsters grant two of their Modifiers for 300 seconds"
 - Creates: none | Pays off on: on-kill
 - Penalties: "Supported Skills can only Damage Low Life Enemies"
 - PoB models it: no
@@ -243,6 +243,14 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Creates: none | Pays off on: none
 - Penalties: "Supported Skills deal 30% less damage with Hits"
 - PoB models it: partly
+
+### Guatelitzi's Ablation (support gem, tier 0)
+- Id: guatelitzis-ablation
+- Rule: Supported Offerings Sacrifice a quarter of your Life on use, grant you a Power Charge every 4 seconds while their spikes persist, and when one dies you Regenerate Life and Mana for as long as it was alive.
+- Lines: "Supported Skills Sacrifice 25% of Life on use", "Offerings from Supported Skills grant you a Power Charge every 4 seconds", "When an Offering from Supported Skills dies, Regenerate 5% of your Life and Mana per second, for as long as that Offering was alive"
+- Creates: power-charge, recovery | Pays off on: life, duration
+- Penalties: "Supported Skills Sacrifice 25% of Life on use"
+- PoB models it: no
 
 ### Heightened Accuracy II (support gem, tier 3)
 - Id: heightened-accuracy-ii
@@ -358,8 +366,8 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 
 ### Pin (support gem, tier 1)
 - Id: pin
-- Rule: Supported skills' Stun buildup modifiers apply to Pin buildup instead, and the skills can't Stun.
-- Lines: "Modifiers to Stun Buildup for Supported Skills instead apply to Pin Buildup Supported Skills cannot cause Stun Buildup"
+- Rule: Supported skills' Physical damage Pins, their Stun buildup modifiers apply to Pin buildup instead, and they can't Stun.
+- Lines: "Modifiers to Stun Buildup for Supported Skills instead apply to Pin Buildup Supported Skills cannot cause Stun Buildup", "Physical Damage from Supported Skill is Pinning"
 - Creates: pin | Pays off on: stun
 - Penalties: "Modifiers to Stun Buildup for Supported Skills instead apply to Pin Buildup Supported Skills cannot cause Stun Buildup"
 - PoB models it: partly
@@ -608,7 +616,7 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Id: dark-torture
 - Rule: Supported Melee Attacks spend Darkness to count as Attacking from Stealth.
 - Lines: "Supported Skills spend 30 Darkness if possible to count as Attacking from Stealth"
-- Creates: none | Pays off on: none
+- Creates: none | Pays off on: darkness
 - Penalties: "Supported Skills have 30% less effect of Darkness"
 - PoB models it: no
 
@@ -640,7 +648,7 @@ gem as a whole (`yes` every line it checks fully parsed and no flag, `no` none f
 - Id: eclipse
 - Rule: At maximum Glory, every Attack counts as used from Stealth and your Shades don't expire, while your Darkness drains ever faster.
 - Lines: "Attacks count as being used from Stealth and expending maximum Darkness Shades' durations are paused After the first 3 seconds, drains 7.3 Darkness per second, increasing by 100% each second"
-- Creates: none | Pays off on: glory
+- Creates: none | Pays off on: glory, darkness
 - Penalties: "80% less Darkness gained while active"
 - PoB models it: no
 

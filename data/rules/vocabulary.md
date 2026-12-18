@@ -25,6 +25,8 @@ the coordinator adds it here. Never invent a family in an entry.
 - `energy`: meta skills' Energy, gained to trigger socketed skills.
 - `ammunition`: crossbow bolts and other loaded ammunition.
 - `stacking-buff`: a buff that builds stacks over time and pays out, or costs, per stack.
+- `guard`: Guard, a temporary buffer that takes damage before Life, and what grants it or sets its maximum.
+- `darkness`: Darkness and Stealth: Darkness gained, spent or drained, and Attacking from Stealth.
 
 ## Conditions and grounds
 
@@ -45,6 +47,7 @@ the coordinator adds it here. Never invent a family in an entry.
 - `curse`: curses and hexes.
 - `exposure`: elemental exposure.
 - `armour-break`: broken armour and Crushing Blows.
+- `parry`: Parry and the Parried debuff: its range, duration, magnitude and what consumes it.
 
 ## Minions and companions
 
