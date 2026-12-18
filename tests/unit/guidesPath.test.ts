@@ -381,7 +381,8 @@ describe('checkGuidesRoot (D-220) and runFolderOf (D-211)', () => {
         return p;
       },
       readlink: (p) => fsPromises.readlink(real(p)),
-      stat: (p) => fsPromises.stat(real(p)),
+      // bigint, as nodeGuidesFs: an NTFS file id rounded to a double can make two fresh folders look like one.
+      stat: (p) => fsPromises.stat(real(p), { bigint: true }),
     };
   }
 
