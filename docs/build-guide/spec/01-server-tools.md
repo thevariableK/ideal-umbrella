@@ -402,7 +402,7 @@ applies or drops), ranged as PoB ranges them; a node's `sd` lines.
 
 | Status | Rule |
 |---|---|
-| `fully parsed` | a non-empty mod list, no remainder |
+| `fully parsed` | a non-empty mod list, no remainder. **M-34's follow-up F1:** also an item line PoB records as a modifier-magnitude line (its `item.modMagnitudeMods`, found by `pob:Classes/Item.lua#"local modMagnitudePattern = {"`), such as "50% increased Effect of Prefixes": its own mod list is empty because PoB applies it to the item's own lines (`pob:Classes/Item.lua#"-- apply mod magnitude boost to matching mods"`), so the entry carries a `note` saying which lines PoB scales and by how much, and that PoB does so when it knows the item's affixes (the game's Ctrl+Alt+C copy, or PoB's crafting) |
 | `partly parsed` | a non-empty mod list plus a remainder, which is shown. PoB applies none of such a line (`pob:Classes/Item.lua#"if not modLine.extra then"`[:2969], `pob:Classes/PassiveTree.lua#"local mod = node.mods[i"`[:534]) |
 | `unparsed` | no mod list; also an empty mod list with a remainder, from which PoB applies nothing (`Coverage.lua`'s `M.classify`) |
 | `parsed to nothing` | an empty mod list, no remainder |
@@ -452,7 +452,8 @@ config.
 
 **Output.** First, counts per status. Then the entries, grouped by source: `Item`, `Node <id> <name>`
 or `Gem <name> / <stat set>`; a jewel in a tree socket is `Jewel socket <nodeId>: <name>` (D-242).
-**[slice]** Build mode lists only entries that aren't `fully parsed`, but its counts cover every line.
+**[slice]** Build mode lists only entries that aren't `fully parsed`, but its counts cover every line. An entry with
+a `note` (M-34's follow-up F1: a modifier-magnitude line) shows it indented, `  note: <note>`.
 
 **Flags (WU-54, D-300, D-336; built, merge `2629841`).** Flags name what PoB doesn't model
 (`amendment-3-open-builds.md:443-451`; PG ids in [`../pob-gaps.md`](../pob-gaps.md)). They sit in a
@@ -462,16 +463,17 @@ line's flag carries the line and its entry's source (`Gem <name> / <stat set>`, 
 item's). The text lists every flag in every mode, build mode included, after the counts and the status
 legend and before the entries: `Flags (<n>): what PoB doesn't model. A flag changes no status or count.`,
 then per flag `- [<flag>] <source>`, `  line: <line>` when it has one, and the note indented
-(`coverageHandlers.ts:126-162`). The six flags, each pinned by its criterion in §4:
+(`coverageHandlers.ts:126-162`). The six flags, each pinned by its criterion in §4; two are retired, so four are
+raised:
 
 | Flag | Per | When | Criterion |
 |---|---|---|---|
 | `mapped but unread` | gem line | the line's stat has a stat map (the skill's own `statMap`, else `data.skillStatMap`) that yields a mod name PoB reads nowhere, by the strict reading below (PG-24) | AC-K50 |
 | `stat not mapped` | gem, one flag | a support or meta gem has non-zero stats with no stat map, global or its own, in no described line, and not display-only (PG-4, PG-49); the note lists the ids sorted and says PoB may derive some from the gem's skill types | AC-K50 |
 | `energy not modelled` | gem | a granted effect has skill types `Meta` and `GeneratesEnergy`, and none of its granted effects is a support PoB rates Energy for (`pob:Modules/CalcTriggers.lua#"local metaGemConfigs = {"`[:391-420]; PoB v0.25.0, U-9): PoB calculates the skills socketed in it as self-cast (PG-9) | AC-K53 |
-| `level from support` | support gem's granted skill | PoB computes a skill a support grants at the support gem's level (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2350-2376]); a global-effect skill's note adds that PoB computes it only when it is enabled (PG-2) | AC-K54 |
+| `level from support` | support gem's granted skill | **Retired at M-34's follow-up F1** (HG-12, granted by the user on 2026-12-17; C-38). It warned that PoB computed a skill a support grants at the support gem's level (PG-2). PoB fixed that in v0.24.0, as read on v0.26.0: the granted skill takes the supported skill's level (`pob:Modules/CalcActiveSkill.lua#"local supportGrantedInheritedLevel"`) | AC-K54 |
 | `granted skill undefined` | gem | an `additionalGrantedEffectId<n>` has no `data.skills` entry, so PoB never computes it (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:1060-1071]; PG-10) | AC-K55 |
-| `support colour tie` | item or node line | its parse has a `Condition` on `MostNumerous<Red\|Green\|Blue>SocketedSupports`, which PoB sets through an if/elseif, so on a tie only one colour applies (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2746-2753]; PG-1); static, whatever the build's colours | AC-K56 |
+| `support colour tie` | item or node line | **Retired at M-34's follow-up F1** (HG-12, granted by the user on 2026-12-17; C-38). It warned that PoB set Gem Studded's `MostNumerous<Red\|Green\|Blue>SocketedSupports` conditions through an if/elseif, so on a tie only one colour applied (PG-1). PoB v0.26.0 fixed that: each colour whose count equals the largest gets its condition (`pob:Modules/CalcSetup.lua#"local mostNumerousSupportCount = m_max("`) | AC-K56 |
 
 **`mapped but unread`'s strict reading (D-336).** For this flag only, a mod name is read when it is exactly
 a scanned name; a string a mod tag in the loaded skill data names (any tag field but `type`, in every
@@ -484,7 +486,7 @@ replaces AC-K50's first reading: Mirage Archer's "cannot consume Charges" is rea
 (`pob:Data/Skills/act_dex.lua#skills.BarragePlayer>"CannotConsumeCharges"`[:220]), and its real gap is the unmapped stat `triggered_by_lingering_mirage`,
 which `stat not mapped` reports. At the pin: 24 `mapped but unread` lines; 115 `stat not mapped` flags
 over 318 stats; 16 energy gems; 52 `level from support` flags; 8 undefined granted skills; 3 Gem Studded
-lines. Scanning everything takes about 0.19 s.
+lines (the two retired flags' counts as they were before M-34's follow-up F1). Scanning everything takes about 0.19 s.
 
 Rolls above PoB's data range (PG-41) stay deferred (HG-20, D-304).
 
@@ -1119,6 +1121,16 @@ Cross-checks compare against PoB's own data and functions, never against the too
   | `Charms use no Charges` | `possibly unread` |
   | `10% of Physical damage dealt by your Hits causes Blood Loss` | `partly parsed`, remainder ` dealt by your Hits causes Blood Loss` |
   | `Your Hits are Crushing Blows` | `unparsed` |
+  - **Amended at M-34's follow-up F1 (modifier-magnitude lines).** `{item_text}` with
+    `tests/fixtures/items/prefix-effect-jewel.txt`, an Emerald in the game's advanced copy with the prefix "8% increased
+    Accuracy Rating" and PoB's jewel suffix "50% increased Effect of Prefixes" (`pob:Data/ModJewel.lua#CraftedJewelPrefixEffect`):
+    - PoB parses "50% increased Effect of Prefixes" to an empty mod list with no remainder, which alone would be
+      `parsed to nothing`; the call reports it `fully parsed` with a note naming the item's own prefix modifiers and
+      "raises their values by 50%". The prefix line is shown at 12%, fully parsed, with no note.
+    - PoB applies it: the jewel's Accuracy mod is 12 (INC) with the line and 8 without it (`item.facts`).
+    - The suffix form, "50% increased Effect of Suffixes" (`pob:Data/ModJewel.lua#CraftedJewelSuffixEffect`), is fully
+      parsed with a note naming the suffix modifiers. `contract.test.ts`'s AC-B4 case checks the reply's `note` against
+      the schema.
 - **AC-K11 (C-38 item join).** With Waveshaper's `BuildRaw()` (Lua query) as `item_text`, "…Mana
   Regeneration Rate also" and "apply to Energy Shield Recharge Rate" form one joined entry that isn't
   `unparsed`. Neither line appears alone.
@@ -1446,23 +1458,18 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
     Energy but isn't a meta gem.
   - The flag rests on PoB never reading the type: `pobSourceNames(<the PoB src dir>)` lacks
     `GeneratesEnergy`, so no file in `Modules/` or `Classes/` names it.
-- **AC-K54 (C-38 skills granted by a support; PG-2).** PoB computes a skill that a support gem grants at
-  the support gem's level (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2350-2376], `level = gemInstance.level`).
-  - `{gems:["Paquate's Pact"]}` reports one flag `level from support`, source `Gem Paquate's Pact`, with
-    no `line`. Its note names Twisted Pact and the gem level the call checked Paquate's Pact at (1, its
-    `gems[]` level). Twisted Pact's lines (`Gem Paquate's Pact / Twisted Pact`) keep their statuses.
-  - One call covers every support gem with an `additionalGrantedEffectId1` (Lua query). It gives one
-    `level from support` flag per granted effect that PoB makes an active skill (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]):
-    one with a `data.skills` entry, not itself a support, and not `hideFromSideBar`. Each note names the
-    skill and its id. The flagged (gem, skill name, id) triples equal the Lua query's, 52 at the pin.
-  - A granted skill with a global effect is computed only when its switch is on (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]), so
-    its note adds "PoB computes it only when it is enabled in the skill's options." At the pin that is
-    Morrigan's Insight's Nature's Exchange alone.
-  - Edge cases: Empowered Sparks I gets exactly one flag, naming its visible skill
-    (`TriggeredEmpoweredSparkPlayer`) and not its hidden one (`TriggeredSparkEmpowerPlayer`). Concussive
-    Runes gets none, because its granted skill is undefined (AC-K55).
-  - A gem that isn't a support gets no flag for its own granted skills: Pounce (Predator's Mark, Summon
-    Wolf) and Mirage Archer.
+- **AC-K54 (C-38 skills granted by a support; PG-2). Retired at M-34's follow-up F1** (HG-12, granted by the user on
+  2026-12-17): PoB v0.24.0 fixed what the `level from support` flag warned of, so the flag is gone. Until then
+  `{gems:["Paquate's Pact"]}` reported one such flag, naming Twisted Pact and the support gem's level, and one call over
+  every support gem with an `additionalGrantedEffectId1` gave one flag per granted effect PoB makes an active skill (96
+  at PoB v0.26.0). The criterion now checks the flag's absence and PoB's behaviour:
+  - `{gems:["Paquate's Pact"]}` reports no `level from support` flag, and Twisted Pact's lines
+    (`Gem Paquate's Pact / Twisted Pact`) keep their statuses (AC-K13's rule).
+  - One call over every support gem with an `additionalGrantedEffectId1` (Lua query) raises only the four remaining
+    flags.
+  - On the golden build, a socket group of Infernal Cry at gem level 12 and Paquate's Pact at gem level 1 gives Twisted
+    Pact level 12 in PoB's main calculation (`skills.active_skill_levels`): the supported skill's level
+    (`pob:Modules/CalcActiveSkill.lua#"local supportGrantedInheritedLevel"`).
 - **AC-K55 (C-38 granted skills with no definition; PG-10).** PoB drops a granted effect id that has no
   `skills[...]` entry (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:1060-1071]), so it never computes that skill.
   - `{gems:["Concussive Runes"]}` reports one flag `granted skill undefined`, source
@@ -1474,30 +1481,24 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
     Mage, Reaver, Sniper and Storm Mage. Their `Command…Player` skills are undefined.
   - The flag shows where no line would: Supporting Fire's two described lines are both `fully parsed`, and
     `{gems:["Skeletal Brute"]}` has no entries at all. Both still report the flag.
-- **AC-K56 (C-38 Gem Studded ties; PG-1).** PoB sets one `MostNumerous<colour>SocketedSupports` condition
-  through an if/elseif (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2746-2753]). On a tie, only one colour applies: red, then
-  green, then blue. The node's text gives each colour that is most numerous.
-  - `{nodes:["Gem Studded"]}` flags three of its lines `support colour tie`, each with its `line` and
-    source `Node <id> Gem Studded`:
-    - "Red: Hits against you have no Critical Damage Bonus";
-    - "Blue: Skills have 30% less cost";
-    - "Green: 40% less Movement Speed Penalty from using Skills while Moving".
-
-    The test finds the node's id by Lua query (30996 in tree 0_5). Its first line, "For each colour of
-    Socketed Support Gem that is most numerous, gain:", gets no flag, and every line keeps its status.
-  - The rule applies to any item or node line. One call covers every passive node (Lua query). It flags
-    exactly the lines whose parse has a mod with a `Condition` tag on `MostNumerousRedSocketedSupports`,
-    `MostNumerousGreenSocketedSupports` or `MostNumerousBlueSocketedSupports`. At the pin those are Gem
-    Studded's three.
-  - Crystallised Immunities' lines get no flag: they use the strict-majority conditions
-    `Majority…SocketedSupports` (`pob:Modules/CalcSetup.lua#"-- Crystallised Immunity"`[:2737-2744]).
-  - The flag is static: it is reported whatever the loaded build's support colours are.
+- **AC-K56 (C-38 Gem Studded ties; PG-1). Retired at M-34's follow-up F1** (HG-12, granted by the user on
+  2026-12-17): PoB v0.26.0 fixed what the `support colour tie` flag warned of, so the flag is gone. Until then
+  `{nodes:["Gem Studded"]}` flagged its three colour lines, and one call over every passive node flagged exactly the
+  lines on a `MostNumerous…SocketedSupports` condition (Gem Studded's three; Crystallised Immunities' strict-majority
+  lines not). The criterion now checks the flag's absence and PoB's behaviour:
+  - `{nodes:["Gem Studded"]}` reports no flag. Its four lines, "For each colour of Socketed Support Gem that is most
+    numerous, gain:" and the Red, Blue and Green lines, keep the statuses PoB's parse gives them.
+  - In a new build, a socket group of one red, one green and one blue support (Aftershock I, Alignment I, Acrimony)
+    sets all three `MostNumerous<colour>SocketedSupports` conditions in PoB's main environment; a second green support
+    (Admixture) leaves only green's (`build.support_gem_multipliers`,
+    `pob:Modules/CalcSetup.lua#"local mostNumerousSupportCount = m_max("`).
 - **AC-K57 (C-38 flags beside statuses; build mode).**
   - A flag changes no line's status and no count. AC-K10…AC-K14, AC-K46 and the C-47 criteria
     (AC-K20…AC-K22, AC-K44) pass unchanged.
-  - Load the golden build and add a socket group holding Cast on Melee Kill (gem level 20; U-9), Paquate's Pact
-    and Concussive Runes (gem level 1). `{build:true}` then reports every flag that single-source calls
-    report for the same items, nodes and gems (AC-K14's set). That includes the three gems' flags, although
+  - Load the golden build and add a socket group holding Cast on Melee Kill (gem level 20; U-9) and Concussive Runes
+    (gem level 1; Paquate's Pact left out since M-34's follow-up F1 retired its flag). `{build:true}` then reports
+    every flag that single-source calls report for the same items, nodes and gems (AC-K14's set). That includes the two
+    gems' flags, although
     build mode lists no fully parsed line.
 
 **K1 base types and essences (WU-60)**: `tests/integration/lookupGameData.test.ts`, in-process,

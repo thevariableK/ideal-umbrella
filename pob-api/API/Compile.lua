@@ -202,7 +202,9 @@
 --     level above which its curse, Frost Bomb's exposure or Thunderstorm's Wet doesn't apply, read at the level PoB
 --     calculates the gem at (gear's +levels included), absent for a gem without such a stat; and `customMods` (D-451),
 --     each custom modifier line the stage writes with the names of the modifiers PoB's parser makes of it,
---     {text, modNames[]}, for V1's `custom-defence`.
+--     {text, modNames[]}, for V1's `custom-defence`. M-34's follow-up F2: a group's first gem that copies a granted skill
+--     carries `grant {by, level, from?, pobLevel, separate?}` (gem_grant): the grant, and the level PoB gives the skill after
+--     the calculation, for V1's `granted-level` note.
 --     A base's implicits (D-435): every item text the stage equips, and compile_check's granted_by reads, that has
 --     no `Implicits:` line and isn't a unique gets its base's implicit lines first, as PoB's rare list and its
 --     crafting window fill a base's (base_implicits, below).
@@ -697,6 +699,7 @@ local function check_tree(tree, roll, st, defect, jewels)
   if not roll then return end
   -- PoB's rule (PassiveSpec:CanPathThroughAllocMode): an untagged node paths only through untagged nodes,
   -- a node tagged weapon set n also through nodes tagged n. The start nodes are allocated by PoB itself.
+  -- Registered as the mirror `weapon-set-pathing` in scripts/pob-mirrors.json.
   local starts = { roll.classStart, roll.ascendStart }
   mode[roll.classStart] = 0
   if roll.ascendStart then mode[roll.ascendStart] = 0 end
@@ -2573,20 +2576,74 @@ local function level_cap(gemData, level)
   return nil
 end
 
+-- M-34's follow-up F2 (`docs/upgrades/m34-questions.md`, item 8; D-539): the level PoB gives the granted skill a plan
+-- group's first gem copies, read from PoB's groups after the stage's calculation, never re-derived. PoB gives a granted
+-- skill's gem the grant's level, capped by the character's level, and an item's grant by its attributes too
+-- (`pob:Modules/CalcSetup.lua#getGrantedSkillLevel`[:675-700], `pob:Modules/CalcSetup.lua#"local level = getGrantedSkillLevel(sourceGem.gemData"`[:2257-2265]).
+-- Two cases (U-9):
+-- - PoB made the plan's group the skill's granted group, its gem marked `fromItem` or `fromTree`
+--   (`pob:Modules/CalcSetup.lua#"activeGemInstance.fromItem = grantedSkill.sourceItem"`[:2032-2037]): an item's grant
+--   matches the copy at the item's own level, a passive's at its capped level, a default attack at any level
+--   (`pob:Modules/CalcSetup.lua#"local matchingLevel = grantedSkill.source"`[:1966-1969]). The gem's level is then PoB's.
+-- - The copy's level matched no grant, so it stays a group of its own, which PoB measures at the plan's level, beside
+--   PoB's own granted group for the skill (`separate`).
+-- Returns {by, level, from?, pobLevel, separate?}: `by` 'item' for an item's grant (its gem keeps the item's level as
+-- `sourceLevel`), 'tree' for a passive's, 'default' for a weapon's default attack; `level` the grant's own level (the
+-- item's, else the gem's natural maximum); `from` the granting item's or passive's name; `pobLevel` PoB's level for the
+-- granted skill. nil for a gem that copies no granted skill, or one whose granted group PoB doesn't hold.
+local function grant_of(gem, group)
+  local by = gem.fromTree and 'tree' or (tonumber(gem.sourceLevel) and 'item' or 'default')
+  local level = tonumber(gem.sourceLevel) or (gem.gemData and tonumber(gem.gemData.naturalMaxLevel)) or nil
+  local from
+  if type(group.sourceItem) == 'table' then
+    from = group.sourceItem.title or group.sourceItem.name
+  elseif type(group.sourceNode) == 'table' then
+    from = group.sourceNode.dn
+  end
+  return { by = by, level = level, from = from and tostring(from) or nil, pobLevel = tonumber(gem.level) or 1 }
+end
+
+local function skill_of(gem)
+  return gem.skillId or (gem.grantedEffect and gem.grantedEffect.id) or (gem.gemData and gem.gemData.grantedEffectId)
+end
+
+local function gem_grant(gem, group, own)
+  if gem.fromItem or gem.fromTree then return grant_of(gem, group) end
+  local effect = gem.grantedEffect or (gem.gemData and gem.gemData.grantedEffect)
+  if type(effect) ~= 'table' or effect.support or not (effect.fromItem or effect.fromTree) then return nil end
+  local skill = skill_of(gem)
+  for _, g in ipairs(own) do
+    local first = g.gemList and g.gemList[1]
+    if first and (first.fromItem or first.fromTree) and skill ~= nil and skill_of(first) == skill then
+      local grant = grant_of(first, g)
+      grant.separate = true
+      return grant
+    end
+  end
+  return nil
+end
+
 -- Every gem of the active skill set's plan groups (PoB's own groups, which have a `source`, left out): its group
 -- (the plan's number, D-382) and index, name, level, tier, kind and level requirement at its level. D-402: a captured
 -- Tame Beast, PoB's companion gem (its own Tier 0), has the Tame Beast gem's tier: the gem the player cuts and levels
 -- is Tame Beast, so V1's tier floor still applies to it. D-455 (amendment 12 §10): `curseCap`, the gem's debuff level
 -- cap (level_cap) at the level the calculation uses (calculated_levels; the socketed level for a gem it doesn't
--- calculate), absent when the gem has no such stat.
+-- calculate), absent when the gem has no such stat. F2 (M-34's follow-up): `grant` on a group's first gem that copies a
+-- granted skill, with PoB's level for that skill (gem_grant), for V1's `granted-level` note.
 local function stage_gems()
   local out = {}
-  local pob = group_indices()
+  local pob, number = group_indices()
+  local groups = build.skillsTab.socketGroupList or {}
+  local own = {}
+  for i, group in ipairs(groups) do
+    if number[i] > #pob then own[#own + 1] = group end
+  end
   local d = (build and build.data) or data
   local tameBeast = d.gems and d.gems[TAME_BEAST_GEM]
   local calculated = calculated_levels()
   for gi, index in ipairs(pob) do
-    for k, gem in ipairs(build.skillsTab.socketGroupList[index].gemList or {}) do
+    local group = groups[index]
+    for k, gem in ipairs(group.gemList or {}) do
       local gemData = gem.gemData
       local ge = gem.grantedEffect or (gemData and gemData.grantedEffect)
       local level = tonumber(gem.level) or 1
@@ -2600,6 +2657,7 @@ local function stage_gems()
         kind = gem_kind(gem, ge, level),
         levelRequirement = tonumber(gem.reqLevel) or (lv and tonumber(lv.levelRequirement)) or 0,
         curseCap = level_cap(gemData, calculated[gem] or level),
+        grant = k == 1 and gem_grant(gem, group, own) or nil,
       }
     end
   end

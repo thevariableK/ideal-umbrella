@@ -91,6 +91,7 @@ const GOLDEN = fs.readFileSync(path.join(FIXTURES, 'builds', 'grenadator.xml'), 
 const GRANTED_SUPPORTS = fs.readFileSync(path.join(FIXTURES, 'builds', 'granted-supports.xml'), 'utf8');
 const RUBY_RING = fs.readFileSync(path.join(FIXTURES, 'items', 'ruby-ring.txt'), 'utf8');
 const COVERAGE_AMULET = fs.readFileSync(path.join(FIXTURES, 'items', 'coverage-amulet.txt'), 'utf8');
+const PREFIX_EFFECT_JEWEL = fs.readFileSync(path.join(FIXTURES, 'items', 'prefix-effect-jewel.txt'), 'utf8');
 /** Two committed trade2 `/fetch` entries, verbatim (no network). */
 const FETCHED = (
   JSON.parse(fs.readFileSync(path.join(FIXTURES, 'trade2', 'fetch-weighted-session.response.json'), 'utf8')) as {
@@ -264,20 +265,19 @@ const CASES: Record<ActionName, Case> = {
   lookup_game_data: { params: { mode: 'gem', query: 'Blood Hunt', level: 20, quality: 0 } },
   // C-38 (WU-32): an item with every line status, a joined node line and a gem with unmodelled lines, so
   // `remainder`, `unread`, `joinedWith`, `nodeId` and `stat` are all in the reply; the real scan (D-243).
-  // WU-54: plus a node and gems that raise every flag, so `flags` holds each kind, with and without `line`.
+  // WU-54: plus gems that raise every flag, so `flags` holds each kind, with and without `line` (M-34's follow-up F1
+  // retired `level from support` and `support colour tie`, and with them Paquate's Pact and Gem Studded here).
   check_coverage: { setup: async () => coverageParams() },
   // C-55 (WU-92): node power for two stats, within 2 points, three rows per list, with the best swap searched.
   node_power: { params: { stats: ['Life', 'TotalEHP'], maxDistance: 2, limit: 3 } },
 };
 
-/** The flag kinds of WU-54 (D-300, D-336). */
+/** The flag kinds of WU-54 (D-300, D-336), less the two M-34's follow-up F1 retired (HG-12, 2026-12-17). */
 const COVERAGE_FLAG_NAMES = [
   'mapped but unread',
   'stat not mapped',
   'energy not modelled',
-  'level from support',
   'granted skill undefined',
-  'support colour tie',
 ];
 
 /** `check_coverage`'s contract params: every status, a join, and every flag kind, with the real scan. */
@@ -285,9 +285,9 @@ async function coverageParams(): Promise<Json> {
   const scan = await pobSourceScan(resolvePobSrc(process.env));
   return {
     itemText: COVERAGE_AMULET,
-    nodes: ['38570', 'Gem Studded'],
+    nodes: ['38570'],
     // U-14: Cast on Melee Kill carries the energy flag since PoB v0.25.0 models Cast on Critical's Energy (U-9, G-9).
-    gems: ['Blood Hunt', 'Aftershock I', 'Projected Mirage', 'Cast on Critical', 'Cast on Melee Kill', "Paquate's Pact", 'Concussive Runes'],
+    gems: ['Blood Hunt', 'Aftershock I', 'Projected Mirage', 'Cast on Critical', 'Cast on Melee Kill', 'Concussive Runes'],
     sourceNames: [...scan.names],
     sourceTemplates: scan.templates,
     sourceCallNames: scan.skillCallNames,
@@ -483,7 +483,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
       const flags = reply.result.flags as Array<{ flag: string; source: string; note: string; line?: string }>;
       expect([...new Set(flags.map((x) => x.flag))].sort()).toEqual([...COVERAGE_FLAG_NAMES].sort());
-      const lineFlags = new Set(['mapped but unread', 'support colour tie']);
+      const lineFlags = new Set(['mapped but unread']);
       for (const x of flags) expect({ flag: x.flag, hasLine: typeof x.line === 'string' }).toEqual({ flag: x.flag, hasLine: lineFlags.has(x.flag) });
 
       // An item with no flagged line: an empty Lua table, which dkjson sends as [], still matches.
@@ -496,6 +496,18 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(plain.result.flags).toEqual([]);
       const plainParsed = replySchemas.check_coverage!.safeParse(plain);
       expect(plainParsed.success ? [] : plainParsed.error.issues).toEqual([]);
+
+      // M-34's follow-up F1: a modifier-magnitude line is fully parsed with a `note`, which the schema carries.
+      const jewel = await engine.request(
+        'check_coverage',
+        { itemText: PREFIX_EFFECT_JEWEL, sourceNames: [...scan.names], sourceTemplates: scan.templates },
+        { timeoutMs: 120_000 },
+      );
+      const jewelParsed = replySchemas.check_coverage!.safeParse(jewel);
+      expect(jewelParsed.success ? [] : jewelParsed.error.issues).toEqual([]);
+      const noted = (jewel.result.entries as Array<{ line: string; status: string; note?: string }>).filter((e) => e.note !== undefined);
+      expect(noted.map((e) => `${e.status} | ${e.line}`)).toEqual(['fully parsed | 50% increased Effect of Prefixes']);
+      expect(typeof noted[0].note).toBe('string');
     },
     ENGINE_TIMEOUT,
   );

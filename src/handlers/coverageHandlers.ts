@@ -9,8 +9,9 @@
  * nothing, possibly unread (a mod PoB's calculation code names nowhere, even as a concatenated name, by
  * the server's scan, D-226 and D-243; advisory), or, for a gem line, possibly unmodelled; check config
  * (PoB's red-tooltip rule, D-123). A partly parsed line applies nothing: PoB drops a line with a
- * remainder. Build mode also checks the jewels in allocated tree sockets (D-242) and lists only lines
- * that aren't fully parsed; its counts cover every line.
+ * remainder. An item's modifier-magnitude line ("50% increased Effect of Prefixes"), which PoB applies to the item's
+ * own lines, is fully parsed with a `note:` saying how (M-34's follow-up F1). Build mode also checks the jewels in
+ * allocated tree sockets (D-242) and lists only lines that aren't fully parsed; its counts cover every line.
  *
  * Flags (WU-54; D-300, D-336) name what PoB doesn't model, beside the statuses and never as one: they
  * change no status or count. Every mode lists every flag, build mode included, as `- [<flag>] <source>`,
@@ -120,6 +121,7 @@ export function renderEntry(entry: CoverageEntry): string[] {
   if (entry.remainder !== undefined) lines.push(`  remainder: ${remainderText(entry.remainder)}`);
   if (entry.unread && entry.unread.length > 0) lines.push(`  unread mods: ${entry.unread.join(", ")}`);
   if (entry.status === "possibly unmodelled; check config" && entry.stat) lines.push(`  stat: ${entry.stat}`);
+  if (entry.note) lines.push(`  note: ${entry.note}`);
   return lines;
 }
 

@@ -1,0 +1,11 @@
+Item Class: Jewels
+Rarity: Rare
+Grim Glimmer
+Emerald
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Accurate" (Tier: 1) }
+8% increased Accuracy Rating
+{ Suffix Modifier "of Delirium" }
+50% increased Effect of Prefixes

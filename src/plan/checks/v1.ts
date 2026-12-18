@@ -24,6 +24,7 @@
  * | `tree-shape` | the stage's trees, as `check_tree` computes them, break D-360's rule: each start (the class start, an alternate start whose node is allocated, or (D-463) the start a socketed Split Personality opens) holds at most one tree, a loop through two of its exits being one tree (D-364); an alternate start holds one only while its node is allocated; and the ascendancy nodes form one tree with their start (`checkTreeShape`). A group that leaves by no start, the nodes a radius jewel frees (B3, amendment 12 §15), breaks no rule. Rule `alternate-class-start` (D-463): a Split Personality whose variant names the class's own start, or a start an allocated ascendancy node already opens, adds nothing |
  * | `support-sockets` | a tree-granted skill's group holds more supports than C1's estimated ceiling at the stage's level (`support-sockets.tree-granted`, a `judgment` fact at L, D-359); never an item-granted group, whose supports follow its item's level (Jeweller's Orbs on the item add more, D-512), or a gem's own group (`checkSupportSockets`) |
  * | `not-granted` | a group whose skill gem a passive grants ("Navira, the Last Mirage", node 32705), or whose `minionSkill` one grants (Navira's Fracturing, node 10561), by a `Grants Skill: <name>` line, on a stage that allocates none of those passives (D-380). PoB checks neither (spike A4). Only an enabled group or the main group, and never a gem an item of the stage grants (`checkNotGranted`) |
+ * | `granted-level` | (M-34's follow-up F2; D-539) a note, never a finding: a plan's copy of a granted skill written at a level other than the one PoB gives the skill, the grant's level capped by the character's level and, for an item's grant, its attributes. PoB's granted group takes the copy and its level (U-9), or, at a level that matches no grant, the copy stays a group of its own measured at the plan's level (`separate`). Read from PoB after the calculation (`checks.gems[].grant`), naming the skill, both levels and why (`checkGrantedLevel`) |
  * | `empty-weapon-set` | (WU-102, D-426) a group with `weaponSet` 1 or 2 on a stage whose items fill neither of that set's weapon slots (`Weapon 1` and `Weapon 2`; `Weapon 1 Swap` and `Weapon 2 Swap`): PoB calculates the group with that set's weapons only (U-11), so its skill is used empty-handed; a group on both sets (`both` or no `weaponSet`) is never reported (`checkWeaponSetGroups`) |
  * | `implicit-variant` | (D-435) an item written without an `Implicits:` line whose base's implicit has variants (`variantList`, three amulet bases at the pin): the compile fills every other bare base's implicits, but can't pick a variant, so PoB measures the item with none; the finding names the base and its variants and asks for the variant's implicit line. A note (PG-111): an item written as a bare base PoB holds more than once with differing implicits, which the compile fills with the one PoB resolves it to (the fewest implicit lines, the first on a tie), naming PoB's pick (`picked`) beside the others (`checkImplicitVariants`, from `compile_stage`'s `implicitVariants`) |
  * | `movement-tier` | (WU-111, D-440; schema 7 and later) the stage's boots carry less movement speed than its tier: 30% on `entering-maps`, 35% on `budget` and `non-budget`, on a campaign stage the highest tier its area level allows; unless `items.bootsException` holds (`travel` with a travel skill in the stage, `unique` with unique boots), which makes it a `boots-exception` note, information only (`checkMovementTier`) |
@@ -853,6 +854,52 @@ export function checkNotGranted(
   }
 }
 
+/**
+ * `granted-level` (M-34's follow-up F2, `docs/upgrades/m34-questions.md` item 8; D-539: PoB's cap is the game's): a note,
+ * never a finding. PoB gives a granted skill the grant's level, capped by the character's level, and an item's grant by
+ * its attributes too, at each calculation. A plan's copy of the skill (U-9) is PoB's granted group when its level matches
+ * the grant's, and PoB then replaces the plan's level with its own; otherwise it stays a group of its own, which PoB
+ * measures at the plan's level beside its granted group (`separate`). `compile_stage` reads the level PoB gives the
+ * skill after the stage's calculation (`checks.gems[].grant.pobLevel`). One note per copy whose plan level differs,
+ * naming the skill, both levels and why.
+ */
+export function checkGrantedLevel(stage: Pick<Stage, 'skills'>, checks: Pick<StageChecks, 'gems'>, notes: Finding[]): void {
+  for (const gem of checks.gems) {
+    const grant = gem.grant;
+    if (grant === undefined) continue;
+    const planned = stage.skills.groups[gem.group - 1]?.gems[gem.index - 1];
+    if (planned === undefined || planned.level === grant.pobLevel) continue;
+    const at = grant.level !== undefined ? ` at level ${grant.level}` : '';
+    const why =
+      grant.by === 'item'
+        ? `${grant.from !== undefined ? `the ${grant.from}` : 'an item'} grants it${at}, and PoB caps an item's granted skill by the character's level and attributes`
+        : grant.by === 'tree'
+          ? `${grant.from !== undefined ? `the passive ${grant.from}` : 'a passive'} grants it${at}, and PoB caps a passive's granted skill by the character's level`
+          : `it is the weapon's default attack${at}, and PoB caps it by the character's level`;
+    const where = `${gem.name} (skill group ${gem.group} gem ${gem.index}) is written at level ${planned.level}`;
+    notes.push({
+      code: 'granted-level',
+      message:
+        grant.separate === true
+          ? `${where}, but PoB gives the granted skill level ${grant.pobLevel}: ${why}. At another level the copy isn't PoB's ` +
+            `granted group but a group of its own, which PoB measures at level ${planned.level} (a note, not a finding; D-539)`
+          : `${where}, but PoB uses level ${grant.pobLevel}: ${why} (a note, not a finding; D-539)`,
+      data: {
+        gem: gem.name,
+        group: gem.group,
+        index: gem.index,
+        planLevel: planned.level,
+        level: grant.pobLevel,
+        by: grant.by,
+        ...(grant.level !== undefined ? { grantLevel: grant.level } : {}),
+        ...(grant.from !== undefined ? { from: grant.from } : {}),
+        ...(grant.separate === true ? { separate: true } : {}),
+        path: `skills.groups[${gem.group - 1}].gems[${gem.index - 1}].level`,
+      },
+    });
+  }
+}
+
 /** D-426 (§24.2): each weapon set's weapon slots, main hand first: set 1's, then set 2's (PoB's Swap slots). */
 export const WEAPON_SET_SLOTS: Readonly<Record<1 | 2, readonly string[]>> = {
   1: ['Weapon 1', 'Weapon 2'],
@@ -1627,6 +1674,7 @@ export function checkV1(input: V1Input): V1Result {
   checkTreeShape(input.trees, findings);
   checkSupportSockets(stage, checks, facts, findings);
   checkNotGranted(stage, checks, findings);
+  checkGrantedLevel(stage, checks, notes);
   checkWeaponSetGroups(stage, findings);
   checkImplicitVariants(stage, checks, findings, notes);
   checkMovementTier(stage, checks, input, facts, findings, notes);

@@ -268,13 +268,6 @@
       "why": "U-3 (T-02, v0.25.0): the notable and regular_nodes_from queries read the tree a test names, else the loaded build's spec's (build.spec.treeVersion), no longer the pin's latest"
     },
     {
-      "module": "pob-api/API/TestOps/Tree.lua",
-      "count": "globals",
-      "from": 81,
-      "to": 83,
-      "why": "U-8 (T-05, v0.25.0): multiple_choice_notables lists the 1_0 tree's variant nodes and their inline options (build.spec.tree, build.spec.allocNodes)"
-    },
-    {
       "module": "pob-api/API/Trade.lua",
       "count": "globals",
       "from": 22,

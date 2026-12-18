@@ -241,6 +241,12 @@ const PIN_V0250_EDITS: Record<string, [string, string][]> = {
  */
 const PIN_V0260_EDITS: Record<string, [string, string][]> = {
   'lookups.md': [
+    // M-34's follow-up F1 (HG-12, 2026-12-17): `check_model_coverage`'s `level from support` and `support colour tie`
+    // flags retired (PG-2, PG-1 closed), put back first.
+    [
+      "- `granted skill undefined`: the gem grants a skill PoB has no data for, so PoB never computes it.\n\nTwo flags are retired (M-34's follow-up, HG-12, 2026-12-17), PoB having fixed what they warned of: `level from\nsupport` (a support's granted skill now takes the supported skill's level, PG-2) and `support colour tie` (Gem Studded\nnow applies every tied colour, PG-1). A guide or record that names either reads it as gone.\n",
+      "- `level from support`: PoB computes the skill a support grants at the support gem's level (a skill with a global effect\n  only when it is enabled in the skill's options).\n- `granted skill undefined`: the gem grants a skill PoB has no data for, so PoB never computes it.\n- `support colour tie`: a Gem Studded colour line. On a tie, PoB applies only one colour.\n",
+    ],
     // M-34 (WU-193): Flameblast lost its cooldown at 1.0, so Frost Wall shows the cooldown row.
       ["second`;\n      Frost Wall's `1: Cost 7 Mana; Cooldown 3", "second; Cooldown 10"],
     // U-16 (T-20): 1.0's boots Life tiers.

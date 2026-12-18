@@ -8685,3 +8685,42 @@ parallel, each on its own files; a fourth wrote the spine.
   - the uniques' model flags re-measured;
   - the meta gems' Energy texts reworded.
 - **Next:** the gate on `m34`, the merge onto `main` (HG-8), then the follow-ups and M-35.
+
+## 2026-12-18: M-34's follow-ups (F1 to F5)
+
+These are the code and text changes the user granted at M-34 and kept out of it, since M-34 changes no tool
+(`docs/upgrades/m34-questions.md`'s "Follow-ups after M-34"). They were built on `m34-followups`, in the worktree
+`E:\Code\ideal-umbrella-wt\fu`, off `main` at `d1931f85`. Five agents worked in parallel, each on its own files, and
+the coordinator reviewed each change, wrote the shared ratchet file and folded the rows.
+
+- **F1** (1,080 s, 0.25M tokens): `check_model_coverage`'s two flags are retired, under HG-12's grant.
+  - `support colour tie` (AC-K56, PG-1) and `level from support` (AC-K54, PG-2) are gone. In their place are cases
+    showing PoB's behaviour now: every tied colour set, and a granted skill at the supported skill's level.
+  - A line PoB parses to nothing but records in `item.modMagnitudeMods` (effect of prefixes or suffixes, a
+    modifier-magnitude line) now reads "fully parsed", with a note. The coverage entry gains an optional `note`.
+  - A new fixture: `tests/fixtures/items/prefix-effect-jewel.txt`.
+  - `TestOps/Tree.lua`'s census query was removed, so its globals fell from 83 to 81. The fall was lowered with
+    `--write`.
+- **F2** (803 s, 0.21M tokens): the compile notes, never refuses, a granted skill's copy written at a level PoB won't
+  use.
+  - It uses the V1 note `granted-level` in `v1.notes`, with two forms: PoB took over the copy (an item's grant,
+    capped), or the copy stays a separate group (a passive's grant at another level).
+  - `compile_stage`'s internal `checks.gems[]` gains an optional `grant`.
+- **F3** (770 s, 0.23M tokens): the rule index's uniques pass labelled a line as the item's own whenever PoB's default
+  variant selection held it.
+  - That mislabelled 25 generated or variant-chosen uniques, Grip of Kulemak among them. A line is now the item's own
+    only when every current variant has it (`uniqueLines`).
+  - Grip of Kulemak is indexed.
+  - All 252 uniques' "PoB models it" flags were re-measured on a snapshot server, and 10 were corrected
+    (`docs/upgrades/m34-followups-rules.md`).
+- **F4** (331 s, 0.16M tokens): four mirrors are registered in `scripts/pob-mirrors.json`, which goes from 19 mirrors
+  to 23 and from 52 fingerprints to 64.
+  - The four: the weapon-set pathing rule (eight copies), `escapeGGGString`, `getTradeCategory`, and Coverage's
+    ranged zero-value rule.
+  - Our copies match PoB, but for one difference: `CATEGORY_MAP` has no `trap` key, which PoB maps to `weapon.trap`.
+    It is reported to the user and not changed.
+- **F5** (599 s, 0.14M tokens): the build-guide texts now say PoB rates 9 meta gems' triggers by Energy, and that the
+  boss measure doesn't use it yet. The coordinator also changed `ideal-umbrella-run-log`'s design display, its
+  checkpoints example and the three tests that pin them, to the compiler's own wording. The run checker's `(rated at
+  its hand-cast speed)` label is kept.
+- **The spine:** notes on C-38 (F1), C-41 (F2), D-533 (F4) and D-437 (F5), and §1.5's follow-ups marked built.

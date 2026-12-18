@@ -97,11 +97,13 @@ needed (D-400, D-497: no approval needed).
 
 ## Follow-ups after M-34 (granted here, built outside M-34, which changes no tool)
 
-- **PG-1 and PG-2:** the two coverage flags retired (HG-12, above).
+All built 2026-12-18 on the branch `m34-followups` (F1 to F5; the work-log's entry of that date):
+
+- **PG-1 and PG-2:** the two coverage flags retired (HG-12, above). F1.
 - **The coverage tool's "parsed to nothing" on the effect-of-prefixes line:** reported as modelled, with a note
-  (`m34-gaps-review.md`).
-- **`compile_check`'s note** on a granted-skill copy's level (item 8).
-- **Grip of Kulemak missing from the rule index:** a bug in `rules-index.mjs`'s uniques pass (`m34-gaps-review.md`).
-- **The four mirrors outside D-533's registry,** found by WU-185's replay.
-- **The uniques' model flags re-measured** (item 2).
-- **The build-guide texts on meta gems' Energy reworded** (above).
+  (`m34-gaps-review.md`). F1: PoB's own record of such lines, `item.modMagnitudeMods`, decides it.
+- **`compile_check`'s note** on a granted-skill copy's level (item 8). F2: the V1 note `granted-level`.
+- **Grip of Kulemak missing from the rule index:** a bug in `rules-index.mjs`'s uniques pass (`m34-gaps-review.md`). F3: 25 generated or variant-chosen uniques' own lines were mislabelled; fixed generally, Grip of Kulemak indexed (`m34-followups-rules.md`).
+- **The four mirrors outside D-533's registry,** found by WU-185's replay. F4: 23 mirrors registered.
+- **The uniques' model flags re-measured** (item 2). F3: all 252, 10 corrected.
+- **The build-guide texts on meta gems' Energy reworded** (above). F5, with the run log's design display.

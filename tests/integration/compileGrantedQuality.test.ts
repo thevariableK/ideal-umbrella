@@ -16,7 +16,8 @@
  *   grants Spear Throw (`pob:Data/Bases/spear.lua#"name = "Hardwood Spear""`[:6-14]; from PoB v0.24.0 a default attack of
  *   the spear, `pob:Data/CharacterMeleeSkills.lua#Spear`, which the compile counts among the stage's granted skills, U-10),
  *   with a plain Spear Throw copy. From PoB v0.24.0 a granted skill's level is capped by the character's level and
- *   attributes (U-12, T-08): the wand's level 20 Chaos Bolt is the Lich's level 3;
+ *   attributes (U-12, T-08): the wand's level 20 Chaos Bolt is the Lich's level 3, which V1's `granted-level` notes (M-34's
+ *   follow-up F2, `docs/upgrades/m34-questions.md` item 8: a note, never a refusal);
  * - `tests/fixtures/plans/varashta-navira/plan.json` (schema 4, a Disciple of Varashta): its ascendancy node Barya of
  *   Navira (32705, `TreeData/0_5/tree.json`: "Grants Skill: Navira, the Last Mirage") grants the group's skill.
  *
@@ -144,11 +145,12 @@ function lichPlan(version: number, stages: Json[]): Json {
   return { ...read(LICH), schemaVersion: version, stages };
 }
 
-/** The Varashta plan at `version`, its Navira gem at `quality`. */
-function varashtaPlan(version: number, quality: number): Json {
+/** The Varashta plan at `version`, its Navira gem at `quality` (and at `level` when given; the plan's is 20). */
+function varashtaPlan(version: number, quality: number, level?: number): Json {
   const p = read(VARASHTA);
   p.schemaVersion = version;
   p.stages[0].skills.groups[0].gems[0].quality = quality;
+  if (level !== undefined) p.stages[0].skills.groups[0].gems[0].level = level;
   return p;
 }
 
@@ -192,6 +194,8 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
     await compile('refused10', lichPlan(10, refused));
     await compile('passive11', varashtaPlan(11, 5));
     await compile('passive10', varashtaPlan(10, 5));
+    // F2: Navira at level 18, the level PoB gives the passive's grant on the level-80 character.
+    await compile('navira18', varashtaPlan(11, 0, 18));
     await compile(
       'measured',
       lichPlan(11, [
@@ -280,6 +284,53 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
 
     it("U-12 (T-08): the copy's Chaos Bolt, written at level 20, is at PoB's granted level 3, capped by the Lich's attributes, in both stages", () => {
       expect(Object.values(copyLevels(files.copy11))).toEqual([['3'], ['3']]);
+    });
+
+    it("F2 (M-34's follow-up; D-539): the copy written at level 20 and used at PoB's level 3 gets V1's granted-level note in each stage, naming the skill, both levels and why; never a finding", () => {
+      for (const id of ['w20', 'w0']) {
+        const v1 = records.copy11.stages[id].v1!;
+        expect({ id, notes: v1.notes.filter((n) => n.code === 'granted-level') }).toEqual({
+          id,
+          notes: [
+            {
+              code: 'granted-level',
+              message:
+                'Chaos Bolt (skill group 2 gem 1) is written at level 20, but PoB uses level 3: the Withered Wand grants it at ' +
+                "level 20, and PoB caps an item's granted skill by the character's level and attributes (a note, not a finding; D-539)",
+              data: { gem: 'Chaos Bolt', group: 2, index: 1, planLevel: 20, level: 3, by: 'item', grantLevel: 20, from: 'Withered Wand', path: 'skills.groups[1].gems[0].level' },
+            },
+          ],
+        });
+        expect(v1.findings.filter((x) => x.code === 'granted-level')).toEqual([]);
+      }
+    });
+
+    it("F2: a passive's skill written at level 20 on the level-80 Varashta, where PoB gives it 18, gets the note too: the copy stays a group of its own, beside PoB's granted group", () => {
+      expect(files.passive10).toMatch(
+        /<Skill (?=[^>]*source="Tree:32705")[^>]*>\s*<Gem (?=[^>]*nameSpec="Navira, the Last Mirage")(?=[^>]*\blevel="18")[^>]*>/,
+      );
+      expect(records.passive10.stages.b.v1!.notes.filter((n) => n.code === 'granted-level')).toEqual([
+        {
+          code: 'granted-level',
+          message:
+            'Navira, the Last Mirage (skill group 1 gem 1) is written at level 20, but PoB gives the granted skill level 18: the ' +
+            "passive Barya of Navira grants it at level 20, and PoB caps a passive's granted skill by the character's level. At " +
+            "another level the copy isn't PoB's granted group but a group of its own, which PoB measures at level 20 (a note, " +
+            'not a finding; D-539)',
+          data: {
+            gem: 'Navira, the Last Mirage', group: 1, index: 1, planLevel: 20, level: 18, by: 'tree', grantLevel: 20,
+            from: 'Barya of Navira', separate: true, path: 'skills.groups[0].gems[0].level',
+          },
+        },
+      ]);
+    });
+
+    it("F2: a copy whose plan level is PoB's gets no note: Navira written at level 18 is PoB's granted group for the passive, at 18", () => {
+      expect(defectsOf('navira18')).toEqual([expect.stringMatching(/^compiled: Compiled .*: 1 stage \(measure-only\)/)]);
+      expect(files.navira18).toMatch(
+        /<Skill (?=[^>]*source="Tree:32705")(?=[^>]*label="Navira")[^>]*>\s*<Gem (?=[^>]*nameSpec="Navira, the Last Mirage")(?=[^>]*\blevel="18")[^>]*>/,
+      );
+      expect(records.navira18.stages.b.v1!.notes.filter((n) => n.code === 'granted-level')).toEqual([]);
     });
 
     it("U-9: the copy is the wand's granted group, whose group source names the wand, so the two stages don't share a skill set", () => {

@@ -49,33 +49,6 @@ Q.node_lines_applied = function()
   return out
 end
 
--- support_condition_census {} -> {ids[], tie[], majority[]}: the spec's nodes with stat lines (ids, sorted), and each
--- stat line ("Node <id> <name> | <line>", sorted) whose parse has a Condition tag on a MostNumerous<colour>
--- SocketedSupports var (tie) or a Majority...SocketedSupports var (majority).
-Q.support_condition_census = function()
-  local ids, tie, majority = {}, {}, {}
-  local TIE = { MostNumerousRedSocketedSupports = true, MostNumerousGreenSocketedSupports = true, MostNumerousBlueSocketedSupports = true }
-  for id, node in pairs(build.spec.nodes) do
-    if node.sd and #node.sd > 0 then table.insert(ids, id) end
-    for _, sd in ipairs(node.sd or {}) do
-      for line in tostring(sd):gmatch('[^\n]+') do
-        for _, mod in ipairs((modLib.parseMod(line)) or {}) do
-          for _, tag in ipairs(mod) do
-            if type(tag) == 'table' and tag.type == 'Condition' and type(tag.var) == 'string' then
-              if TIE[tag.var] then table.insert(tie, 'Node ' .. id .. ' ' .. node.name .. ' | ' .. line) end
-              if tag.var:match('^Majority.*SocketedSupports$') then table.insert(majority, 'Node ' .. id .. ' ' .. node.name .. ' | ' .. line) end
-            end
-          end
-        end
-      end
-    end
-  end
-  table.sort(ids)
-  table.sort(tie)
-  table.sort(majority)
-  return { ids = ids, tie = tie, majority = majority }
-end
-
 local Specs = {}
 
 -- The spec a query reads: `args.loadout`'s (build.treeTab.specList at its specId, the loadout left as it is), else

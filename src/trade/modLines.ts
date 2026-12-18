@@ -50,6 +50,7 @@ export interface ParsedModLine {
 /**
  * Strip trade2 display markup, exactly as PoB2's `escapeGGGString` does:
  * `<tag>{text}` → `text`, then `[Text]` → `Text`, then `[Tag|Text]` → `Text`.
+ * Registered as the mirror `trade-mod-markup` in scripts/pob-mirrors.json.
  */
 export function stripMarkup(text: string): string {
   return text

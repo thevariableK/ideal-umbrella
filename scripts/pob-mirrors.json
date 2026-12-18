@@ -570,6 +570,148 @@
       ]
     },
     {
+      "id": "weapon-set-pathing",
+      "kind": "mirror",
+      "copies": "PoB's weapon-set pathing rule (since PoB v0.16.0 a graph per allocation mode; D-460, D-463, C-48, C-55a): CanPathThroughAllocMode (an untagged node paths only through untagged nodes, a node tagged weapon set n also through nodes tagged n), which FindStartFromNode's connectivity and the shortest paths (GetAllocationPath, BuildNodePathsToRootNodes' path and pathRoot) keep; GetEffectiveAllocationPath, by which a normal add through an allocated weapon-set branch re-tags it and a weapon-set add cannot path through an unallocated keystone or jewel socket (isUnallocGlobalNode); and AllocNode's tags (an ascendancy node, a keystone, a jewel socket or a node containing one allocated untagged). The bridge walks the rule itself for the jewel starts, the compile's tree checks and node power's connectivity, refuses the add the tree delta would re-tag, and keeps node power's candidates and pool moves to paths PoB would not re-tag; the path tool's shortest path steps through untagged allocated nodes only",
+      "ours": [
+        {
+          "file": "pob-api/API/BuildOps.lua",
+          "anchor": "local function jewel_starts(spec)"
+        },
+        {
+          "file": "pob-api/API/BuildOps.lua",
+          "anchor": "local function untaggable_reason(node)"
+        },
+        {
+          "file": "pob-api/API/BuildOps.lua",
+          "anchor": "altPath = spec:GetAllocationPath(node, 0)"
+        },
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function connected(id) return mode[id] ~= nil and reached[mode[id]][id] == true end"
+        },
+        {
+          "file": "pob-api/API/NodePower.lua",
+          "anchor": "local function reach_from(spec, alloc, removed, extra)"
+        },
+        {
+          "file": "pob-api/API/NodePower.lua",
+          "anchor": "local function taggable(node)"
+        },
+        {
+          "file": "pob-api/API/NodePower.lua",
+          "anchor": "local rootMode = n.pathRoot and (n.pathRoot.allocMode or 0)"
+        },
+        {
+          "file": "src/services/treeService.ts",
+          "anchor": "if (weaponSetNodes.has(nodeId)) continue;"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/PassiveSpec.lua",
+          "func": "function PassiveSpecClass:CanPathThroughAllocMode(allocMode, node)",
+          "sha1": "373ef30019fb83526d4e711d1380abae3609e518"
+        },
+        {
+          "file": "Classes/PassiveSpec.lua",
+          "func": "local function isUnallocGlobalNode(node)",
+          "sha1": "d85284790bf23f478d9239cfb78164be29f65b9b"
+        },
+        {
+          "file": "Classes/PassiveSpec.lua",
+          "func": "function PassiveSpecClass:GetAllocationPath(target, allocMode, allocatedOnly, skipRoot)",
+          "sha1": "e09d0ad91e17ac5aa2ef7d382372d67ad009d64a"
+        },
+        {
+          "file": "Classes/PassiveSpec.lua",
+          "func": "function PassiveSpecClass:GetEffectiveAllocationPath(node, altPath)",
+          "sha1": "f73c708c843ca2219ba6b82f6d92a671a6c8061a"
+        },
+        {
+          "file": "Classes/PassiveSpec.lua",
+          "from": "node.allocMode = (node.ascendancyName",
+          "to": "pathNode.allocMode = (node.ascendancyName",
+          "sha1": "4e5a2b231d76375a26ce0516d300ebe3f683d0e9"
+        },
+        {
+          "file": "Classes/PassiveSpec.lua",
+          "func": "function PassiveSpecClass:FindStartFromNode(node, visited, noAscend, allocMode, alternateClassStartNodes)",
+          "sha1": "ed9024a0d026fe8b2a91752cb6d4106a3f2d6db7"
+        },
+        {
+          "file": "Classes/PassiveSpec.lua",
+          "func": "function PassiveSpecClass:BuildNodePathsToRootNodes(roots)",
+          "sha1": "f448f2151d8fe4bbc776e04edea4f39cb93c4335"
+        }
+      ]
+    },
+    {
+      "id": "trade-mod-markup",
+      "kind": "mirror",
+      "copies": "PoB's escapeGGGString, which strips the trade site's display markup from a mod line, gsub for gsub: <tag>{text} to text (since PoB v0.16.0), then [Text] to Text, then [Tag|Text] to Text; the trade mod-line parser's stripMarkup ports it to TypeScript",
+      "ours": [
+        {
+          "file": "src/trade/modLines.ts",
+          "anchor": "export function stripMarkup(text: string): string {"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/Common.lua",
+          "func": "function escapeGGGString(text)",
+          "sha1": "50b3aa23d45d460abe54d74d200ccd83465de5d5"
+        }
+      ]
+    },
+    {
+      "id": "trade-categories",
+      "kind": "mirror",
+      "copies": "the trade site's item category ids PoB's TradeHelpers.getTradeCategory gives a slot and item type (armour.*, accessory.*, weapon.*, jewel, flask.life, flask.mana, and flask for a charm), which the trade query builder's CATEGORY_MAP maps a free-text item type to",
+      "ours": [
+        {
+          "file": "src/services/tradeQueryBuilder.ts",
+          "anchor": "export const CATEGORY_MAP: Readonly<Record<string, string>> = {"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/TradeHelpers.lua",
+          "func": "function M.getTradeCategory(slotName, item)",
+          "sha1": "21e6165441586e5ed24789be190427bf111df896"
+        }
+      ]
+    },
+    {
+      "id": "ranged-zero-value",
+      "kind": "mirror",
+      "copies": "how BuildModList applies a ranged item line (getRangedModList; its zero-value rule since PoB v0.16.0): a line with a (min-max) range is re-parsed at its range, a line itemLib.isZeroValueLine finds zero there applies nothing, and a ranged parse that keeps a remainder leaves the range-1 parse; coverage's item line status rates a line the same way",
+      "ours": [
+        {
+          "file": "pob-api/API/Coverage.lua",
+          "anchor": "if itemLib.isZeroValueLine(ranged) then return { status = NOTHING }, nil end"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/Item.lua",
+          "func": "function getRangedModList(item, modLine)",
+          "sha1": "8e441873ea0256403af04796dd5073302796282a"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "from": "local rangedModList = getRangedModList(self, modLine)",
+          "to": "end",
+          "sha1": "35841dc8904d288cac664413072c38b45d3e3f35"
+        },
+        {
+          "file": "Modules/ItemTools.lua",
+          "func": "function itemLib.isZeroValueLine(line)",
+          "sha1": "f2322795c4745dbdc67bbf00204b6d14d64725bf"
+        }
+      ]
+    },
+    {
       "id": "upvalue-innerShown",
       "kind": "upvalue",
       "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519); since PoB 0.24 reached through the wrapper ConfigTab adds for collapsible sections, which keeps that shown as 'eligibleShown' (U-6)",

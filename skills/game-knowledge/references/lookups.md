@@ -154,10 +154,11 @@ names something PoB doesn't model, so treat it as a hand calculation, or as Coun
 - `stat not mapped`: a support or meta gem's stats with no stat map and no tooltip line (one flag per gem).
 - `energy not modelled`: an Energy meta gem whose Energy PoB doesn't model (since v0.25.0 it rates nine meta gems'
   triggers by Energy, PG-9): PoB calculates the skills socketed in it as self-cast.
-- `level from support`: PoB computes the skill a support grants at the support gem's level (a skill with a global effect
-  only when it is enabled in the skill's options).
 - `granted skill undefined`: the gem grants a skill PoB has no data for, so PoB never computes it.
-- `support colour tie`: a Gem Studded colour line. On a tie, PoB applies only one colour.
+
+Two flags are retired (M-34's follow-up, HG-12, 2026-12-17), PoB having fixed what they warned of: `level from
+support` (a support's granted skill now takes the supported skill's level, PG-2) and `support colour tie` (Gem Studded
+now applies every tied colour, PG-1). A guide or record that names either reads it as gone.
 
 **Confirm a `possibly unread` line by measurement** (D-243). Add a temporary stage to `plan.json` (or to
 the concept's skeleton) that copies the stage under test without that line, compile measure-only with

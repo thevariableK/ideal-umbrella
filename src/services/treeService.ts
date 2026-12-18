@@ -488,6 +488,7 @@ export class TreeService {
    * starts nor steps, so the path to an untagged node runs through untagged allocated nodes only, as PoB connects one
    * (PassiveSpec:CanPathThroughAllocMode). D-463: a path may also leave a start a socketed jewel opens (`jewelStarts`),
    * as it leaves any open start; the start itself is left out of the path, as an allocated start is.
+   * Registered as the mirror `weapon-set-pathing` in scripts/pob-mirrors.json.
    */
   findShortestPaths(
     allocatedNodes: Set<string>,

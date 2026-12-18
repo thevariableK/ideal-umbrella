@@ -733,7 +733,8 @@ end
 -- Connectivity under PoB's weapon-set rule (PassiveSpec:CanPathThroughAllocMode): an untagged node connects through
 -- untagged nodes only, a node tagged with weapon set n through untagged nodes and nodes tagged n. PoB's node.depends
 -- explores from an untagged node through untagged nodes only, so it leaves out a weapon-set node that hangs off an
--- untagged branch; removing such a branch disconnects that node. This walks the tree itself.
+-- untagged branch; removing such a branch disconnects that node. This walks the tree itself. Registered as the mirror
+-- `weapon-set-pathing` in scripts/pob-mirrors.json, with taggable and the refill's candidates.
 
 -- D-463: the starts the socketed jewels of `alloc` (an id set over `spec`'s nodes) outside `removed` name: Split
 -- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2860-2862]), the class start PoB paths through
@@ -984,6 +985,7 @@ M.num2 = num2
 
 -- C-55a: whether PoB can tag a node to a weapon set (PassiveSpec:AllocNode gives a keystone, a jewel socket or an
 -- ascendancy node allocMode 0, `pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1113-1118]).
+-- Registered as the mirror `weapon-set-pathing` in scripts/pob-mirrors.json.
 local function taggable(node)
   return is_main(node) and node.type ~= 'Keystone' and node.type ~= 'Socket' and not node.containJewelSocket
 end
@@ -1039,6 +1041,7 @@ local function try_swap(ctx, scratch, orig, origCounts, pick)
 
   -- The candidates: every unallocated main-tree node PoB paths to from an untagged node within `limit` points; for a
   -- pool move, also from a node of the pool, and only a node that it and its path can be tagged to the pool.
+  -- Registered as the mirror `weapon-set-pathing` in scripts/pob-mirrors.json (GetEffectiveAllocationPath's re-tag).
   local function path_taggable(n)
     for _, p in ipairs(n.path or {}) do
       if not taggable(p) then return false end

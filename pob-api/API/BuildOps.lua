@@ -132,6 +132,7 @@ end
 -- weapon-set rule (PassiveSpec:CanPathThroughAllocMode), never through the jewel's own start. PoB is looser: it reads
 -- any allocated socket (PassiveSpec:BuildAllDependsAndPaths). A start the class has already adds nothing. Read only.
 -- Returns { {socket, start, className}, ... } by socket id.
+-- Registered as the mirror `weapon-set-pathing` in scripts/pob-mirrors.json.
 local function jewel_starts(spec)
   local out = {}
   local classStart = spec.curClass and spec.curClass.startNodeId
@@ -238,6 +239,7 @@ end
 -- Why PoB never gives a node a weapon-set tag, or nil when it can. PassiveSpec:AllocNode allocates an
 -- ascendancy node, a keystone, a jewel socket and a node containing one untagged
 -- (`pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1113]); class and ascendancy start nodes PoB allocates itself.
+-- Registered as the mirror `weapon-set-pathing` in scripts/pob-mirrors.json.
 local function untaggable_reason(node)
   if node.type == 'ClassStart' or node.type == 'AscendClassStart' then return 'a class start node' end
   if node.ascendancyName then return 'an ascendancy node' end
@@ -969,7 +971,7 @@ end
 --     nodes to PoB's default, `pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:1121]).
 -- An add whose path runs through an unallocated multiple-choice variant node is listed in `variants` (U-8), not
 -- allocated. Returns the result ({autoPathedNodes, autoPathedNames, skippedAscendancyNodes, retagged, variants}) and
--- whether `spec` changed.
+-- whether `spec` changed. Registered as the mirror `weapon-set-pathing` in scripts/pob-mirrors.json.
 local function apply_delta(spec, params, current, removeNodes, addNodes)
   local result = { autoPathedNodes = {}, autoPathedNames = {}, skippedAscendancyNodes = {}, retagged = {}, variants = {} }
   local changed = false

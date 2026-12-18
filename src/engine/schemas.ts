@@ -1221,7 +1221,9 @@ export type CoverageStatus = (typeof COVERAGE_STATUSES)[number];
 /**
  * One checked line (or clean join of lines) of an item, a passive node or a gem's stat set. `remainder`
  * (partly parsed) is the parser's text verbatim; `unread` (possibly unread) names the mods the name scan
- * didn't find; `stat` is a gem line's stat id; `nodeId` a node line's node.
+ * didn't find; `stat` is a gem line's stat id; `nodeId` a node line's node. `note` (M-34's follow-up F1) says how PoB
+ * applies a fully parsed item line whose own mod list is empty: a modifier-magnitude line, such as "50% increased Effect
+ * of Prefixes", which PoB applies to the item's own lines.
  */
 export const coverageEntrySchema = z
   .object({
@@ -1234,21 +1236,21 @@ export const coverageEntrySchema = z
     unread: luaArray(z.string()).optional(),
     stat: optString,
     nodeId: z.number().int().optional(),
+    note: optString,
   })
   .passthrough();
 export type CoverageEntry = z.infer<typeof coverageEntrySchema>;
 
 /**
  * C-38's flags (WU-54; D-300, D-336): what PoB doesn't model, reported beside the statuses and never as
- * one, so no status or count changes.
+ * one, so no status or count changes. `level from support` and `support colour tie` were retired at M-34's follow-up
+ * F1 (HG-12, granted 2026-12-17): PoB fixed what they warned of (PG-2, PG-1).
  */
 export const COVERAGE_FLAGS = [
   'mapped but unread',
   'stat not mapped',
   'energy not modelled',
-  'level from support',
   'granted skill undefined',
-  'support colour tie',
 ] as const;
 export type CoverageFlagName = (typeof COVERAGE_FLAGS)[number];
 
@@ -1625,6 +1627,25 @@ export const stageChecksSchema = z
             .object({ cap: z.number(), of: z.enum(['curse', 'exposure', 'wet']), level: z.number().int() })
             .passthrough()
             .nullable()
+            .optional(),
+          /**
+           * M-34's follow-up F2 (`docs/upgrades/m34-questions.md` item 8): on a group's first gem that copies a granted
+           * skill, the grant: `by` an item's, a passive's (`tree`) or a weapon's default attack (`default`), `level` the
+           * grant's own level, `from` the granting item's or passive's name, and `pobLevel` the level PoB gives the
+           * granted skill after the calculation: the grant's, capped by the character's level (and an item's by its
+           * attributes). PoB makes the copy the skill's granted group (U-9), so the gem's `level` is `pobLevel`; or, with
+           * `separate`, the copy's level matched no grant and it stays a group of its own at its level, beside PoB's
+           * granted group. V1's `granted-level` reads it.
+           */
+          grant: z
+            .object({
+              by: z.enum(['item', 'tree', 'default']),
+              level: z.number().int().optional(),
+              from: z.string().optional(),
+              pobLevel: z.number().int(),
+              separate: z.boolean().optional(),
+            })
+            .passthrough()
             .optional(),
         })
         .passthrough(),

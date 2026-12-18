@@ -36,11 +36,20 @@ Q.coverage_sources = function()
   return { items = items, nodes = nodes, gems = gems }
 end
 
--- support_gem_multipliers {} -> {R, G, B}: the main environment's RedSupportGems, GreenSupportGems and BlueSupportGems
--- multipliers (0 when absent).
+-- support_gem_multipliers {} -> {R, G, B, most = {R, G, B}}: the main environment's RedSupportGems, GreenSupportGems and
+-- BlueSupportGems multipliers (0 when absent), and whether it holds each MostNumerous<colour>SocketedSupports condition
+-- (Gem Studded's, `pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`).
 Q.support_gem_multipliers = function()
-  local m = build.calcsTab.mainEnv.modDB.multipliers
-  return { R = m.RedSupportGems or 0, G = m.GreenSupportGems or 0, B = m.BlueSupportGems or 0 }
+  local env = build.calcsTab.mainEnv
+  local m, c = env.modDB.multipliers, env.modDB.conditions
+  return {
+    R = m.RedSupportGems or 0, G = m.GreenSupportGems or 0, B = m.BlueSupportGems or 0,
+    most = {
+      R = c.MostNumerousRedSocketedSupports == true,
+      G = c.MostNumerousGreenSocketedSupports == true,
+      B = c.MostNumerousBlueSocketedSupports == true,
+    },
+  }
 end
 
 local Hooks = {}

@@ -6,6 +6,7 @@ import type { TradeQuery, TradeFilters, TradeStatus, StatFilterGroup } from '../
  * The PoE2 ids follow PoB2's `TradeHelpers.getTradeCategory` (pinned tag). PoB maps charms to
  * `flask`: trade2 has no charm-only category it knows of, so a charm search is a flask search.
  * Anything not in the map is sent as a base type (`query.type`).
+ * Registered as the mirror `trade-categories` in scripts/pob-mirrors.json.
  */
 export const CATEGORY_MAP: Readonly<Record<string, string>> = {
   // Armour

@@ -19,10 +19,16 @@
  * generic engine-kind check over the `check_model_coverage` samples in `engineKinds.test.ts`; the static
  * part below checks those samples exist.
  *
- * WU-54 (D-300, D-336): the flags beside the statuses. AC-K50 (`mapped but unread`, `stat not mapped`) and
- * AC-K53…AC-K56 each check a named example through the tool's text, then the whole set through the action
- * against a Lua query of PoB's own data (every gem, every support or meta gem, every passive node). AC-K57
- * checks that no status or count moves and that build mode reports the flags single-source calls give.
+ * WU-54 (D-300, D-336): the flags beside the statuses. AC-K50 (`mapped but unread`, `stat not mapped`), AC-K53 and
+ * AC-K55 each check a named example through the tool's text, then the whole set through the action against a Lua
+ * query of PoB's own data (every gem, every support or meta gem). AC-K57 checks that no status or count moves and that
+ * build mode reports the flags single-source calls give.
+ *
+ * M-34's follow-up F1 (HG-12, granted 2026-12-17): AC-K54's `level from support` and AC-K56's `support colour tie`
+ * flags are retired, PoB having fixed what they warned of (PG-2, PG-1). Their cases now check that the flags are gone
+ * and that PoB behaves as the game does: a support's granted skill at the supported skill's level, and every tied
+ * colour's condition set. An item's modifier-magnitude line ("50% increased Effect of Prefixes"), which PoB applies to
+ * the item's own lines, is fully parsed with a note.
  */
 import fs from 'fs';
 import path from 'path';
@@ -38,6 +44,9 @@ import { remainderText } from '../../src/handlers/coverageHandlers';
 const ENGINE_TIMEOUT = 240_000;
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const AMULET = fs.readFileSync(path.join(FIXTURES, 'items', 'coverage-amulet.txt'), 'utf8');
+/** A jewel in the game's advanced copy (Ctrl+Alt+C): a prefix, and PoB's jewel suffix "of Delirium"
+ * (`pob:Data/ModJewel.lua#CraftedJewelPrefixEffect`, "(40-60)% increased Effect of Prefixes"). */
+const PREFIX_EFFECT_JEWEL = fs.readFileSync(path.join(FIXTURES, 'items', 'prefix-effect-jewel.txt'), 'utf8');
 const POB_SRC = resolvePobSrc(process.env);
 
 const UNMODELLED = 'possibly unmodelled; check config';
@@ -51,6 +60,7 @@ interface Entry {
   remainder?: string;
   unread?: string[];
   stat?: string;
+  note?: string;
 }
 
 interface Coverage {
@@ -94,6 +104,8 @@ function parseCoverage(text: string): Coverage {
       current.unread = e[1].split(', ');
     } else if (current && (e = /^ {2}stat: (.*)$/.exec(line))) {
       current.stat = e[1];
+    } else if (current && (e = /^ {2}note: (.*)$/.exec(line))) {
+      current.note = e[1];
     } else if (line.trim() === '') {
       current = undefined;
     }
@@ -197,7 +209,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   let scan: PobSourceScan;
 
   /** A TestOps query of PoB's own data and state. */
-  async function query<T>(op: 'data' | 'tree' | 'build' | 'item', name: string, args: Record<string, unknown> = {}): Promise<T> {
+  async function query<T>(op: 'data' | 'tree' | 'build' | 'item' | 'skills', name: string, args: Record<string, unknown> = {}): Promise<T> {
     const { value } = await f.session.run({ tool: 'test:coverage-query', kind: 'read' }, async (ctx) => testOp<T>(ctx.client, op, name, args));
     return value;
   }
@@ -576,16 +588,23 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const tooLong = uniques.filter((u) => Buffer.byteLength(u.raw, 'utf8') > 10240);
       expect(tooLong.length).toBeLessThan(10);
       const mismatches: string[] = [];
+      const noted: string[] = [];
       let lines = 0;
       for (const u of uniques.filter((x) => !tooLong.includes(x))) {
         const result = await coverageAction({ itemText: u.raw });
-        const tool = result.entries.map((e) => STATUS_APPLIED[e.status]);
+        // M-34's follow-up F1: a modifier-magnitude line is fully parsed with a note, but its own mod list, the one
+        // BuildModList applies, is empty: PoB applies it to the item's other lines.
+        const tool = result.entries.map((e) => (e.note !== undefined ? 'nothing' : STATUS_APPLIED[e.status]));
+        for (const e of result.entries) if (e.note !== undefined) noted.push(`${u.name} | ${e.status} | ${e.line}`);
         const pob = arr(u.applied);
         lines += pob.length;
         if (JSON.stringify(tool) !== JSON.stringify(pob)) mismatches.push(`${u.name}: tool ${tool.join(',')} / PoB ${pob.join(',')}`);
       }
       expect(lines).toBeGreaterThan(2000);
       expect(mismatches).toEqual([]);
+      // The one such unique line at PoB v0.26.0: The Unborn Lich's "(60-80)% increased Desecrated Modifier magnitudes".
+      expect(noted).toHaveLength(1);
+      expect(noted[0]).toMatch(/^The Unborn Lich \| fully parsed \| \d+% increased Desecrated Modifier magnitudes$/);
     },
     ENGINE_TIMEOUT,
   );
@@ -1096,61 +1115,39 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   );
 
   it(
-    'AC-K54: Paquate\'s Pact reports level from support naming Twisted Pact and its checked level; over every support gem with a granted effect, one flag per defined, non-support, visible granted skill',
+    'AC-K54 (retired at M-34\'s follow-up F1; PG-2 closed): no gem reports level from support, Twisted Pact keeps its statuses, and PoB computes it at the level of the skill Paquate\'s Pact supports',
     async () => {
       const text = await okTool({ gems: ["Paquate's Pact"] });
-      const level = Number(/Paquate's Pact at gem level (\d+)/.exec(text)![1]);
-      expect(level).toBe(1);
-      const flags = ofFlag(parseFlags(text), 'level from support');
-      expect(flags).toHaveLength(1);
-      expect(flags[0]).toMatchObject({ source: "Gem Paquate's Pact" });
-      expect(flags[0].line).toBeUndefined();
-      expect(flags[0].note).toContain('Twisted Pact');
-      expect(flags[0].note).toContain(`level, ${level} `);
+      expect(parseFlags(text).map((x) => x.flag)).not.toContain('level from support');
       // Twisted Pact's lines keep their statuses: the marked ones are PoB's red-tooltip lines (AC-K13's rule).
       const cov = parseCoverage(text);
       expect(cov.entries.some((e) => e.source === "Gem Paquate's Pact / Twisted Pact")).toBe(true);
       const pob = await redLines("Paquate's Pact");
       expect(cov.entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
+      // Over every support gem with a granted effect: only the four flags left, none of them a retired one.
       const supports = (await gemCatalogue()).filter((g) => g.support && g.additional);
-      const result = await scannedAction({ gems: [...supports.map((g) => g.name), 'Pounce', 'Projected Mirage'] });
-      const levels = new Map(arr(result.gems).map((g) => [g.name, g.level]));
-      const expected = arr(
-        await query<string[]>('data', 'additional_active_effects', { names: supports.map((g) => g.name) }),
-      );
-      const actual = arr(result.flags)
-        .filter((x) => x.flag === 'level from support')
-        .map((x) => {
-          const gem = x.source.replace(/^Gem /, '');
-          const m = /^PoB computes (.+) \((\S+)\), the skill this support grants, at the support gem's level, (\d+) \(Modules\/CalcSetup\.lua:1851-1876\)\. The game may use another level\.( PoB computes it only when it is enabled in the skill's options\.)?$/.exec(x.note);
-          expect({ note: x.note, matches: m !== null }).toEqual({ note: x.note, matches: true });
-          expect({ gem, level: Number(m![3]) }).toEqual({ gem, level: levels.get(gem) });
-          return `${gem}|${m![1]}|${m![2]}|${m![4] ? 'global' : '-'}`;
-        })
-        .sort();
-      expect(actual).toEqual(expected);
-      // 53 at PoB v0.25.0 (U-14): the new support Empowered Sparks II grants Empowered Sparks (TriggeredEmpoweredSparkPlayerTwo).
-      // 96 at PoB v0.26.0 (the upgrade's U-3): 28 from 25 supports new in 1.0 (Impaling Blade I-III, Dismember I and II,
-      // Mana Burst, Overchannel, Splintering Ice and the rest); 22 effect ids new on older supports, most an attack twin of
-      // a spell's (Living Lightning I and II, whose bolts are now listed too, Fan The Flames I and II, Mana Flare, Static
-      // Shocks, Coursing Current, Electromagnetism, Catalysing Elements, Accelerated Growth and Malignant Growth), Barbs I-III
-      // newly granting, Poison Spores' and Armour Explosion's re-named ids; 7 v0.25.0 ids gone, those among them.
-      expect(expected).toHaveLength(96);
-      // Charged Sparks (v0.25.0's Empowered Sparks I, renamed by PoB v0.26.0) grants one skill, which v0.26.0 names Spark
-      // (Empowered Sparks before). At v0.25.0 the gem also granted TriggeredSparkEmpowerPlayer, hideFromSideBar, which
-      // `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356] skips.
-      expect(actual.filter((k) => k.startsWith('Charged Sparks|'))).toEqual(['Charged Sparks|Spark|TriggeredEmpoweredSparkPlayer|-']);
-      // A granted skill with a global effect is computed only when its enableGlobal switch is on
-      // (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]): Morrigan's Insight's Nature's Exchange, the one such skill at the pin.
-      // PoB v0.26.0 (U-16) adds Decaying Hex's Profane Decay: its stat set gains a GlobalEffect Debuff mod,
-      // `pob:Data/Skills/sup_int.lua#"effectName = "Decaying Hex""`.
-      expect(actual.filter((k) => k.endsWith('|global'))).toEqual([
-        'Decaying Hex|Profane Decay|TriggeredDecayingHexPlayer|global',
-        "Morrigan's Insight|Nature's Exchange|TriggeredMorrigansInsightPlayer|global",
-      ]);
-      expect(actual.filter((k) => k.startsWith('Concussive Runes|'))).toEqual([]);
-      expect(actual.filter((k) => k.startsWith('Pounce|') || k.startsWith('Projected Mirage|'))).toEqual([]);
+      const result = await scannedAction({ gems: supports.map((g) => g.name) });
+      const kinds = [...new Set(arr(result.flags).map((x) => x.flag))];
+      expect(kinds.filter((k) => !['mapped but unread', 'stat not mapped', 'energy not modelled', 'granted skill undefined'].includes(k))).toEqual([]);
+
+      // PoB's behaviour now (`pob:Modules/CalcActiveSkill.lua#"local supportGrantedInheritedLevel"`): the skill a
+      // support grants takes the supported skill's level, not the support gem's. Infernal Cry at 12 with Paquate's Pact
+      // at 1: Twisted Pact computes at 12.
+      try {
+        const created = await f.call('create_socket_group', { label: 'F1 granted level' });
+        expect(created.isError).toBe(false);
+        const group = Number(/Socket group (\d+) created/.exec(created.text)![1]);
+        for (const [gem_name, level] of [['Infernal Cry', 12], ["Paquate's Pact", 1]] as const) {
+          const added = await f.call('add_gem', { group_index: group, gem_name, level });
+          expect({ gem_name, isError: added.isError, text: added.isError ? added.text : '' }).toEqual({ gem_name, isError: false, text: '' });
+        }
+        const levels = await query<Record<string, number>>('skills', 'active_skill_levels');
+        expect({ cry: levels[`${group}:1`], pact: levels[`${group}:2`] }).toEqual({ cry: 12, pact: 12 });
+      } finally {
+        const reload = await f.call('lua_load_build', { build_name: 'grenadator.xml' });
+        expect(reload.isError).toBe(false);
+      }
     },
     ENGINE_TIMEOUT,
   );
@@ -1207,55 +1204,88 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   );
 
   it(
-    'AC-K56: Gem Studded flags its three colour lines support colour tie and keeps every status; over every passive node, exactly the lines on a MostNumerous…SocketedSupports condition are flagged; the flag is static',
+    'AC-K56 (retired at M-34\'s follow-up F1; PG-1 closed): Gem Studded\'s lines carry no flag and keep PoB\'s statuses; PoB sets every tied colour\'s condition',
     async () => {
-      const ids = arr(
-        await query<number[]>('tree', 'node_ids_named', { name: 'Gem Studded' }),
-      );
-      expect(ids).toHaveLength(1);
-      const source = `Node ${ids[0]} Gem Studded`;
       const text = await okTool({ nodes: ['Gem Studded'] });
+      expect(parseFlags(text)).toEqual([]);
       const colours = [
         'Red: Hits against you have no Critical Damage Bonus',
         'Blue: Skills have 30% less cost',
         'Green: 40% less Movement Speed Penalty from using Skills while Moving',
       ];
-      const flags = ofFlag(parseFlags(text), 'support colour tie');
-      expect(flags.map((x) => ({ source: x.source, line: x.line }))).toEqual(colours.map((line) => ({ source, line })));
-      for (const x of flags) expect(x.note).toMatch(/red, then green, then blue/);
-      // Every line keeps the status PoB's parse gives it; the first line has no flag.
       const cov = parseCoverage(text);
       const first = 'For each colour of Socketed Support Gem that is most numerous, gain:';
       expect(cov.entries.map((e) => e.line)).toEqual([first, ...colours]);
       const pob = await parses([first, ...colours]);
       cov.entries.forEach((e, i) => expect({ line: e.line, status: e.status }).toEqual({ line: e.line, status: deriveStatus(pob[i], scan) }));
 
-      // Over every node: the flagged lines are those whose parse has a Condition tag on a MostNumerous one.
-      const census = await query<{ ids: number[]; tie: string[] | Record<string, never>; majority: string[] | Record<string, never> }>('tree', 'support_condition_census');
-      expect(arr(census.ids).length).toBeGreaterThan(1000);
-      const all = await coverageAction({ nodes: arr(census.ids) });
-      const flagged = arr(all.flags)
-        .filter((x) => x.flag === 'support colour tie')
-        .map((x) => `${x.source} | ${x.line}`)
-        .sort();
-      expect(flagged).toEqual(arr(census.tie));
-      expect(flagged).toEqual(colours.map((line) => `${source} | ${line}`).sort());
-      // Crystallised Immunities' strict-majority lines aren't flagged.
-      const majority = arr(census.majority);
-      expect(majority.length).toBe(3);
-      expect(majority.every((m) => m.includes('Crystallised Immunities'))).toBe(true);
-      for (const m of majority) expect(flagged).not.toContain(m);
-
-      // Static: the golden build's socketed supports don't tie, and the flags are reported all the same.
-      const counts = await query<{ R: number; G: number; B: number }>('build', 'support_gem_multipliers');
-      const top = Math.max(counts.R, counts.G, counts.B);
-      expect([counts.R, counts.G, counts.B].filter((n) => n === top)).toHaveLength(1);
+      // PoB's behaviour now (`pob:Modules/CalcSetup.lua#"local mostNumerousSupportCount = m_max("`): each colour whose
+      // count equals the largest gets its MostNumerous condition, so a tie sets every tied colour. In a new build, one
+      // support of each colour ties all three; a second green leaves green alone.
+      type Colours = { R: number; G: number; B: number; most: { R: boolean; G: boolean; B: boolean } };
+      try {
+        expect((await f.call('lua_new_build')).isError).toBe(false);
+        const created = await f.call('create_socket_group', { label: 'F1 colour tie' });
+        expect(created.isError).toBe(false);
+        const group = Number(/Socket group (\d+) created/.exec(created.text)![1]);
+        const add = async (gem_name: string) => {
+          const added = await f.call('add_gem', { group_index: group, gem_name, level: 1 });
+          expect({ gem_name, isError: added.isError, text: added.isError ? added.text : '' }).toEqual({ gem_name, isError: false, text: '' });
+        };
+        for (const gem of ['Aftershock I', 'Alignment I', 'Acrimony']) await add(gem);
+        expect(await query<Colours>('build', 'support_gem_multipliers')).toEqual({ R: 1, G: 1, B: 1, most: { R: true, G: true, B: true } });
+        await add('Admixture');
+        expect(await query<Colours>('build', 'support_gem_multipliers')).toEqual({ R: 1, G: 2, B: 1, most: { R: false, G: true, B: false } });
+      } finally {
+        const reload = await f.call('lua_load_build', { build_name: 'grenadator.xml' });
+        expect(reload.isError).toBe(false);
+      }
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    'AC-K57: a flag changes no status or count; build mode reports the flags single-source calls give, after a group with Cast on Melee Kill, Paquate\'s Pact and Concussive Runes is added',
+    'AC-K10 (amended at M-34\'s follow-up F1): an item\'s Effect of Prefixes line, empty in PoB\'s parse, is fully parsed with a note, and PoB raises the item\'s prefix by it',
+    async () => {
+      const line = '50% increased Effect of Prefixes';
+      const [parse] = await parses([line]);
+      expect(deriveStatus(parse, scan)).toBe('parsed to nothing');
+
+      const text = await okTool({ item_text: PREFIX_EFFECT_JEWEL });
+      const cov = parseCoverage(text);
+      // The prefix, 8% increased Accuracy Rating, is shown at 12% (raised by 50%); the effect line is fully parsed. PoB
+      // sorts an advanced copy's lines (sortCraftedModLines), so they are compared in line order.
+      expect(cov.entries.map((e) => `${e.source} | ${e.status} | ${e.line}`).sort()).toEqual([
+        'Item | fully parsed | 12% increased Accuracy Rating',
+        `Item | fully parsed | ${line}`,
+      ]);
+      const effect = cov.entries.find((e) => e.line === line)!;
+      expect(effect.note).toBe(
+        "PoB applies this line to the item's own prefix modifiers: it raises their values by 50%, adding no stat of its own "
+          + "(Classes/Item.lua's modifier-magnitude pass). It does so when it knows the item's affixes: an item copied "
+          + 'from the game with Ctrl+Alt+C, or crafted in PoB.',
+      );
+      expect(cov.entries.find((e) => e.line !== line)!.note).toBeUndefined();
+
+      // PoB applies it: the jewel's Accuracy is 12% with the line and 8% without it.
+      type Facts = { mods: Array<{ name: string; type: string; value: number }> | Record<string, never> };
+      const accuracy = (facts: Facts) => arr(facts.mods).filter((m) => m.name === 'Accuracy' && m.type === 'INC').map((m) => m.value);
+      expect(accuracy(await query<Facts>('item', 'facts', { text: PREFIX_EFFECT_JEWEL }))).toEqual([12]);
+      const without = PREFIX_EFFECT_JEWEL.replace(/\{ Suffix Modifier "of Delirium" \}\r?\n50% increased Effect of Prefixes\r?\n?/, '');
+      expect(without).not.toContain(line);
+      expect(accuracy(await query<Facts>('item', 'facts', { text: without }))).toEqual([8]);
+
+      // The suffix form, PoB's "Delirious" prefix (`pob:Data/ModJewel.lua#CraftedJewelSuffixEffect`), names suffixes.
+      const suffixes = parseCoverage(await okTool({ item_text: PREFIX_EFFECT_JEWEL.replace('Effect of Prefixes', 'Effect of Suffixes') }));
+      const suffixLine = suffixes.entries.find((e) => e.line === '50% increased Effect of Suffixes');
+      expect(suffixLine?.status).toBe('fully parsed');
+      expect(suffixLine?.note).toContain("the item's own suffix modifiers: it raises their values by 50%");
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    'AC-K57: a flag changes no status or count; build mode reports the flags single-source calls give, after a group with Cast on Melee Kill and Concussive Runes is added',
     async () => {
       // No status moves: the gem lines keep PoB's red-tooltip rule, the node lines PoB's parse, and the
       // counts cover the entries.
@@ -1281,7 +1311,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         const created = await f.call('create_socket_group', { label: 'WU-54 flags' });
         expect(created.isError).toBe(false);
         const group = Number(/Socket group (\d+) created/.exec(created.text)![1]);
-        for (const [gem_name, level] of [['Cast on Melee Kill', 20], ["Paquate's Pact", 1], ['Concussive Runes', 1]] as const) {
+        for (const [gem_name, level] of [['Cast on Melee Kill', 20], ['Concussive Runes', 1]] as const) {
           const added = await f.call('add_gem', { group_index: group, gem_name, level });
           expect({ gem_name, isError: added.isError }).toEqual({ gem_name, isError: false });
         }
@@ -1307,7 +1337,6 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         // The added gems' flags are among them.
         // U-9: Cast on Melee Kill, since PoB v0.25.0 models Cast on Critical's Energy (AC-K53).
         expect(buildFlags.some((x) => x.flag === 'energy not modelled' && x.source === 'Gem Cast on Melee Kill')).toBe(true);
-        expect(buildFlags.some((x) => x.flag === 'level from support' && x.source === "Gem Paquate's Pact")).toBe(true);
         expect(buildFlags.some((x) => x.flag === 'granted skill undefined' && x.source === 'Gem Concussive Runes')).toBe(true);
       } finally {
         const reload = await f.call('lua_load_build', { build_name: 'grenadator.xml' });

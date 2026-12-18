@@ -22,10 +22,15 @@
 --     sourceSkillTemplates  the templates of mod-list reads in Modules/ and Classes/ that build a name from
 --                activeGrantedEffect.name, such as "Multiplier:*MaxStages" (D-336); the same flag only
 --   -> {counts, entries[], gems[], checked, flags[]}, each entry {kind, source, line, status, remainder?,
---      joinedWith?, unread?, stat?, nodeId?}, each flag {flag, source, note, line?}
+--      joinedWith?, unread?, stat?, nodeId?, note?}, each flag {flag, source, note, line?}
 --
 -- Statuses (exactly one per line or joined line):
---   fully parsed       a non-empty mod list, no remainder (for a gem line: its stat has a stat map)
+--   fully parsed       a non-empty mod list, no remainder (for a gem line: its stat has a stat map); also an item
+--                      line PoB records as a modifier-magnitude line (its item.modMagnitudeMods, such as "50%
+--                      increased Effect of Prefixes"), whose mod list is empty because PoB applies it to the item's
+--                      own lines (`pob:Classes/Item.lua#"local modMagnitudePattern = {"`, applied at
+--                      `pob:Classes/Item.lua#"-- apply mod magnitude boost to matching mods"`): its `note` says how
+--                      (M-34's follow-up F1)
 --   partly parsed      a non-empty mod list plus a remainder (`remainder`, verbatim from the parser); PoB
 --                      applies none of such a line (`pob:Classes/Item.lua#"if not modLine.extra then"`[:2969], `pob:Classes/PassiveTree.lua#"if mod.list and not mod.extra"`[:535])
 --   unparsed           no mod list; also an empty mod list with a remainder, which PoB applies nothing from
@@ -63,12 +68,10 @@
 --   energy not modelled   a gem with a granted effect of skill types Meta and GeneratesEnergy whose Energy PoB
 --                         doesn't model: none of its granted effects is a support PoB rates Energy for (U-9, PoB
 --                         v0.25.0's metaGemConfigs, ENERGY_MODELLED); PoB calculates its socketed skills as self-cast
---   level from support    a support gem's granted skill, which PoB computes at the support gem's level
---                         (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2350-2376]): defined, not a support, not hideFromSideBar; a
---                         global-effect skill's note adds that PoB computes it only when it is enabled
 --   granted skill undefined  an additionalGrantedEffectId<n> with no data.skills entry (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:1060-1071])
---   support colour tie    an item or node line whose parse has a Condition tag on
---                         MostNumerous<Red|Green|Blue>SocketedSupports (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2746-2753]'s if/elseif)
+-- Retired at M-34's follow-up F1 (HG-12, granted 2026-12-17), PoB having fixed what they warned of: `level from
+-- support` (PG-2: a support's granted skill takes the supported skill's level since PoB v0.24.0) and `support colour
+-- tie` (PG-1: Gem Studded sets every tied colour since v0.26.0).
 --
 -- Registered by one line in Handlers.lua. Rules: a read; nothing here changes the build, writes a file or
 -- makes a request (an item text is constructed, never added).
@@ -93,12 +96,10 @@ M.STATUSES = { FULL, PARTLY, UNPARSED, NOTHING, UNREAD, UNMODELLED }
 local MAPPED_UNREAD = 'mapped but unread'
 local NOT_MAPPED = 'stat not mapped'
 local ENERGY = 'energy not modelled'
-local SUPPORT_LEVEL = 'level from support'
 local UNDEFINED = 'granted skill undefined'
-local COLOUR_TIE = 'support colour tie'
 
--- Every flag (WU-54).
-M.FLAGS = { MAPPED_UNREAD, NOT_MAPPED, ENERGY, SUPPORT_LEVEL, UNDEFINED, COLOUR_TIE }
+-- Every flag (WU-54; `level from support` and `support colour tie` retired at M-34's follow-up F1).
+M.FLAGS = { MAPPED_UNREAD, NOT_MAPPED, ENERGY, UNDEFINED }
 
 local MAX_ITEM_TEXT_LENGTH = 10240 -- as add_item_text
 
@@ -410,39 +411,6 @@ local function strictlyNamed(reader, strict, name)
 end
 
 -- ---------------------------------------------------------------------------------------------------
--- Line flags
-
--- The conditions Gem Studded's lines depend on; `pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2746-2753] sets only one of them on a tie.
-local TIE_CONDITIONS = {
-  MostNumerousRedSocketedSupports = true,
-  MostNumerousGreenSocketedSupports = true,
-  MostNumerousBlueSocketedSupports = true,
-}
-
-local function hasTieCondition(list)
-  for _, mod in ipairs(type(list) == 'table' and list or {}) do
-    if type(mod) == 'table' then
-      for _, tag in ipairs(mod) do
-        if type(tag) == 'table' and tag.type == 'Condition' and TIE_CONDITIONS[tag.var] then return true end
-      end
-    end
-  end
-  return false
-end
-
--- A `support colour tie` flag for an item or node entry whose parse is `list`.
-local function tieFlag(entry, list, flag)
-  if flag and hasTieCondition(list) then
-    flag({
-      flag = COLOUR_TIE, source = entry.source, line = entry.line,
-      note = 'PoB applies this line only when its colour is the most numerous of your socketed support gems, '
-        .. 'and on a tie it applies only one colour: red, then green, then blue (Modules/CalcSetup.lua:2155-2162). '
-        .. 'The text gives every colour that ties.',
-    })
-  end
-end
-
--- ---------------------------------------------------------------------------------------------------
 -- Items
 
 -- The mod line lists BuildModList applies or drops (Item.lua's processModLine), in its order.
@@ -457,7 +425,7 @@ local RANGE_PATTERN = '%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)'
 -- Returns the entry and the parse it rates (nil for a zero-value line). A Bonded rune line's "Bonded: " is
 -- display text: PoB parses the line without it (`pob:Classes/Item.lua#ItemClass:UpdateRunes`'s addModLine) and
 -- BuildModList puts its mods in the line's bondedModList (`pob:Classes/Item.lua#"modLine.bondedModList = new("`),
--- so the line is rated as PoB parses it.
+-- so the line is rated as PoB parses it. Registered as the mirror `ranged-zero-value` in scripts/pob-mirrors.json.
 local function itemLineStatus(modLine, text, reader)
   if modLine.bonded then text = text:gsub('^Bonded:%s*', '') end
   local scalar = modLine.valueScalar or 1
@@ -472,10 +440,47 @@ local function itemLineStatus(modLine, text, reader)
   return M.classify(list, extra, reader), list
 end
 
+-- M-34's follow-up F1: the item's modifier-magnitude lines, by mod line, as PoB itself records them while parsing
+-- (item.modMagnitudeMods, each {tags, anyTags?, quality, multiplier?, modType?, sourceLine}: "50% increased Effect of
+-- Prefixes", "70% increased Desecrated Modifier magnitudes", "Implicit Modifier magnitudes are doubled";
+-- `pob:Classes/Item.lua#"local modMagnitudePattern = {"`). PoB's own record, so no pattern of PoB's is copied here.
+local function magnitudeLines(item)
+  local out = {}
+  for _, m in ipairs(type(item.modMagnitudeMods) == 'table' and item.modMagnitudeMods or {}) do
+    if type(m) == 'table' and type(m.sourceLine) == 'table' then out[m.sourceLine] = m end
+  end
+  return out
+end
+
+-- The note of a modifier-magnitude line: which of the item's lines PoB scales, and by how much. PoB applies it
+-- when it knows the item's affixes, an item copied from the game with Ctrl+Alt+C (whose headers mark each prefix and
+-- suffix) or crafted in PoB (`pob:Classes/Item.lua#"-- apply mod magnitude boost to matching mods"`).
+local function magnitudeNote(m)
+  local words = {}
+  if type(m.modType) == 'string' then table.insert(words, m.modType) end
+  for _, tag in ipairs(type(m.tags) == 'table' and m.tags or {}) do table.insert(words, tostring(tag)) end
+  if type(m.anyTags) == 'table' and #m.anyTags > 0 then
+    table.insert(words, table.concat(m.anyTags, ' or '))
+  end
+  local what = (#words > 0 and table.concat(words, ' ') .. ' ' or '') .. 'modifiers'
+  local how
+  if type(m.multiplier) == 'number' then
+    how = string.format('multiplies their values by %s', tostring(m.multiplier))
+  else
+    local q = tonumber(m.quality) or 0
+    how = string.format('%s their values by %s%%', q < 0 and 'lowers' or 'raises', tostring(math.abs(q)))
+  end
+  return string.format('PoB applies this line to the item\'s own %s: it %s, adding no stat of its own '
+    .. '(Classes/Item.lua\'s modifier-magnitude pass). It does so when it knows the item\'s affixes: an item copied '
+    .. 'from the game with Ctrl+Alt+C, or crafted in PoB.', what, how)
+end
+
 -- An item's lines of the selected variant, shown at their range. A mod line holding "\n" is PoB's clean
--- join of a failed line with the next one (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange(line, 1, catalystScalar"`[:1282-1295]), checked as one entry. `flag` (optional)
--- receives the lines' flags.
-function M.checkItem(item, source, reader, add, flag)
+-- join of a failed line with the next one (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange(line, 1, catalystScalar"`[:1282-1295]), checked as one entry. A
+-- line PoB records as a modifier-magnitude line whose own parse is empty is fully parsed, with a note
+-- (M-34's follow-up F1).
+function M.checkItem(item, source, reader, add)
+  local magnitudes = magnitudeLines(item)
   for _, key in ipairs(ITEM_LINE_LISTS) do
     for _, modLine in ipairs(item[key] or {}) do
       if type(modLine.line) == 'string' and Lookup.lineIsSelected(item, modLine) then
@@ -486,6 +491,9 @@ function M.checkItem(item, source, reader, add, flag)
           end
           local first = shown(parts[1])
           local entry, list = itemLineStatus(modLine, table.concat(parts, ' '), reader)
+          if entry.status == NOTHING and list and magnitudes[modLine] then
+            entry = { status = FULL, note = magnitudeNote(magnitudes[modLine]) }
+          end
           if #parts > 1 then
             local joined = {}
             for i = 2, #parts do table.insert(joined, shown(parts[i])) end
@@ -495,7 +503,6 @@ function M.checkItem(item, source, reader, add, flag)
           entry.source = source
           entry.line = first
           add(entry)
-          tieFlag(entry, list, flag)
         end
       end
     end
@@ -526,9 +533,8 @@ local function nodeSource(id, node)
 end
 
 -- A node's `sd` lines (each "\n" in one splits it, as ProcessStats does). A failed line is joined with one
--- or more following lines until a join parses cleanly (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:493-511]). `flag` (optional) receives
--- the lines' flags.
-function M.checkNode(id, node, reader, add, flag)
+-- or more following lines until a join parses cleanly (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:493-511]).
+function M.checkNode(id, node, reader, add)
   local sd = {}
   for _, stat in ipairs(node.sd or {}) do
     if type(stat) == 'string' then
@@ -541,7 +547,6 @@ function M.checkNode(id, node, reader, add, flag)
     local line = sd[i]
     local list, extra = modLib.parseMod(line)
     local entry = M.classify(list, extra, reader)
-    local rated = list
     local nextI = i + 1
     if failed(list, extra) then
       local endI = i + 1
@@ -552,7 +557,6 @@ function M.checkNode(id, node, reader, add, flag)
         if not failed(jList, jExtra) then
           entry = M.classify(jList, jExtra, reader)
           entry.joinedWith = { unpack(parts, 2) }
-          rated = jList
           nextI = endI + 1
           break
         end
@@ -564,7 +568,6 @@ function M.checkNode(id, node, reader, add, flag)
     entry.line = line
     entry.nodeId = tonumber(id)
     add(entry)
-    tieFlag(entry, rated, flag)
     i = nextI
   end
 end
@@ -698,8 +701,8 @@ local function unmappedStats(d, effect, statSet, level, quality)
   return out
 end
 
--- The gem-level flags (no line): energy, a support's granted skills, undefined granted skills.
-local function gemFlags(gem, level, flag)
+-- The gem-level flags (no line): energy, undefined granted skills.
+local function gemFlags(gem, flag)
   local d = gameData()
   local source = 'Gem ' .. gem.name
   local energy, modelled = false, false
@@ -714,21 +717,6 @@ local function gemFlags(gem, level, flag)
       flag = ENERGY, source = source,
       note = 'PoB doesn\'t model this meta gem\'s Energy: it calculates the skills socketed in it as self-cast.',
     })
-  end
-  if gem.grantedEffect and gem.grantedEffect.support then
-    for _, effect in ipairs(gem.additionalGrantedEffects or {}) do
-      if type(effect) == 'table' and not effect.support and not effect.hideFromSideBar then
-        local skill = (type(effect.name) == 'string' and effect.name ~= '') and effect.name or tostring(effect.id)
-        -- `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356] also needs a global-effect skill's enableGlobal<n> switch to be on.
-        local switch = effect.hasGlobalEffect and ' PoB computes it only when it is enabled in the skill\'s options.' or ''
-        flag({
-          flag = SUPPORT_LEVEL, source = source,
-          note = string.format('PoB computes %s (%s), the skill this support grants, at the support gem\'s level, '
-            .. '%d (Modules/CalcSetup.lua:1851-1876). The game may use another level.%s', skill, tostring(effect.id),
-            level, switch),
-        })
-      end
-    end
   end
   local i = 1
   while gem['additionalGrantedEffectId' .. i] do
@@ -750,7 +738,7 @@ function M.checkGem(gem, level, quality, add, flag, reader)
   local d = gameData()
   local strict = flag and reader and strictNames(reader, d) or nil
   local supportOrMeta = flag and isSupportOrMeta(gem)
-  if flag then gemFlags(gem, level, flag) end
+  if flag then gemFlags(gem, flag) end
   local unmapped, unmappedSeen = {}, {}
   for _, effect in ipairs(Lookup.gemEffects(gem)) do
     for i, statSet in ipairs(effect.statSets or {}) do
@@ -880,12 +868,12 @@ function M.check_coverage(params)
       local equipped = id > 0 and itemsTab.items[id] or nil
       if equipped and not slot.nodeId then
         checked.items = checked.items + 1
-        M.checkItem(equipped, 'Item ' .. slot.slotName .. ': ' .. tostring(equipped.name), reader, add, flag)
+        M.checkItem(equipped, 'Item ' .. slot.slotName .. ': ' .. tostring(equipped.name), reader, add)
       elseif equipped and alloc[slot.nodeId] and (type(itemsTab.IsItemValidForSlot) ~= 'function'
           or itemsTab:IsItemValidForSlot(equipped, slot.slotName)) then
         -- D-242: a jewel in an allocated tree socket applies, as `pob:Modules/CalcSetup.lua#"-- Slot is a jewel socket"`[:1301-1305] applies it.
         checked.items = checked.items + 1
-        M.checkItem(equipped, 'Jewel socket ' .. tostring(slot.nodeId) .. ': ' .. tostring(equipped.name), reader, add, flag)
+        M.checkItem(equipped, 'Jewel socket ' .. tostring(slot.nodeId) .. ': ' .. tostring(equipped.name), reader, add)
       end
     end
     nodeIds = {}
@@ -902,7 +890,7 @@ function M.check_coverage(params)
     end
   elseif item then
     checked.items = 1
-    M.checkItem(item, 'Item', reader, add, flag)
+    M.checkItem(item, 'Item', reader, add)
   end
 
   if nodeIds and #nodeIds > 0 then
@@ -911,7 +899,7 @@ function M.check_coverage(params)
       local node = nodes[id]
       if node then
         checked.nodes = checked.nodes + 1
-        M.checkNode(id, node, reader, add, flag)
+        M.checkNode(id, node, reader, add)
       end
     end
   end
