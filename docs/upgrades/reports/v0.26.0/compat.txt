@@ -1,0 +1,6 @@
+old: vendor/PathOfBuilding-PoE2 (the pin) (PoB 0.25.0)
+new: a staged tree, .../pob (PoB 0.26.0)
+fixtures: 21; judgment items: 3
+grenadator-low-str.xml | [0_5] Default | groups: removed Mirage Archer, Cluster Grenade, Multishot II, Payload, Elemental Armament II, Long Fuse I (enabled, included) / added Projected Mirage, Cluster Grenade, Multishot II, Payload, Elemental Armament II, Long Fuse I (enabled, included)
+grenadator.xml | [0_5] Default | groups: removed Mirage Archer, Cluster Grenade, Multishot II, Payload, Elemental Armament II, Long Fuse I (enabled, included) / added Projected Mirage, Cluster Grenade, Multishot II, Payload, Elemental Armament II, Long Fuse I (enabled, included)
+imported-character.xml | (as loaded) | groups: removed Parry (enabled, included); Twister, Salvo, Projectile Acceleration III (enabled, included); Whirling Slash, Bloodlust, Rage III, Rapid Attacks III, Blazing Critical, Rigwald's Ferocity, Magnified Area II (enabled, included); Parry, Heft [Item:2:Bastion Guard, Leather Buckler] (enabled, included) / added Parry [Default Attack] (enabled, included); Twister, Salvo, Ballistics (enabled, included); Whirling Slash, Bloodlust, Rage III, Frantic Rapid Attacks, Blazing Critical, Rigwald's Ferocity, Magnified Area II (enabled, included)

@@ -8562,5 +8562,9 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
 - **The records corrected** from the score's findings: v0.26.0's placeholder heading removed, v0.25.0's two stray PowerShell
   line-break escapes, v0.24.0's triage tokens (353,863, the harness's figure). Its other notes (K-13 at v0.24.0, the "about 11"
   count, K-30's finder, the vocabulary check's base names) are the score's readings, left in it.
+- **The isolated folders deleted** (the user's "copy the reports, delete the folders"): each port's
+  `pin-upgrade-report.json`, `export-diff.txt` and `compat.txt` copied first into `docs/upgrades/reports/<tag>/`, machine
+  paths replaced by placeholders (its README), the score's citation pointed there, the folder on the anchors list's
+  `outside` entries (JSON can't carry the stamp); then `E:\Code\ideal-umbrella-iso` removed.
 - **Next:** WU-185, the replay of v0.15 → v0.16 and the costed case for HG-41.
 

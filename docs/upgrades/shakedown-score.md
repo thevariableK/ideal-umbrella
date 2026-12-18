@@ -4,9 +4,9 @@
 
 The score of amendment 17's three ports (§15, D-538; §17, D-540), by a scorer who took no part in them, from their
 written evidence: the records (`v0.2x.0.md`), the triages, golden tables, corpus readings and files tables beside them,
-the scoring key (`scoring-key.md`), and the upgrade script's raw reports in the isolated folders
-(`E:\Code\ideal-umbrella-iso\v0.2x.0\vendor\.pin-upgrade\v0.2x.0\pin-upgrade-report.json`, with the `export-diff.txt` and
-`compat.txt` beside each). No gate, test, engine or script was run for it.
+the scoring key (`scoring-key.md`), and the upgrade script's raw reports, read in the isolated folders and kept since
+in `reports/v0.2x.0/` (`pin-upgrade-report.json`, `export-diff.txt` and `compat.txt`, their machine paths replaced by
+placeholders such as `<isolated>` and `<temp>`). No gate, test, engine or script was run for it.
 
 **How a cause is scored.** A root cause is first named by a check when an item of that check's report points at it, a
 tie with the gate going to the check (§15). "Check" here means any step of the upgrade script that is not the gate (the

@@ -1,0 +1,42 @@
+old: vendor/PathOfBuilding-PoE2 (the pin) (PoB 0.24.0)
+new: a staged tree, .../pob (PoB 0.25.0)
+fixtures: 21; judgment items: 39
+granted-supports.xml | Granted | loadout: present -> absent
+granted-supports.xml | [0_5] Granted | loadout: absent -> present
+grenadator-low-str.xml | Default | loadout: present -> absent
+grenadator-low-str.xml | [0_5] Default | loadout: absent -> present
+grenadator.xml | Default | loadout: present -> absent
+grenadator.xml | [0_5] Default | loadout: absent -> present
+imported-character.xml | Endgame | loadout: present -> absent
+imported-character.xml | Leveling | loadout: present -> absent
+imported-character.xml | (as loaded) | loadout: absent -> present
+imported-ninja.xml | Default | loadout: present -> absent
+imported-ninja.xml | [0_5] Default | loadout: absent -> present
+no-tree-version.xml | [0_1] Default | configPresent: removed doomBlastSource
+pg106-purity-copy.xml | Default | loadout: present -> absent
+pg106-purity-copy.xml | [0_5] Default | loadout: absent -> present
+pg106-switched.xml | Default | loadout: present -> absent
+pg106-switched.xml | [0_5] Default | loadout: absent -> present
+pg109-pob-copies.xml | Default | loadout: present -> absent
+pg109-pob-copies.xml | [0_5] Default | loadout: absent -> present
+pg109-rune-wand.xml | Default | loadout: present -> absent
+pg109-rune-wand.xml | [0_5] Default | loadout: absent -> present
+pg114-quarterstaff.xml | Default | loadout: present -> absent
+pg114-quarterstaff.xml | [0_5] Default | loadout: absent -> present
+pg114-sceptre-saved.xml | Default | loadout: present -> absent
+pg114-sceptre-saved.xml | [0_5] Default | loadout: absent -> present
+pg114-sceptre.xml | Default | loadout: present -> absent
+pg114-sceptre.xml | [0_5] Default | loadout: absent -> present
+pg114-spear.xml | Default | loadout: present -> absent
+pg114-spear.xml | [0_5] Default | loadout: absent -> present
+pg114-staff.xml | Default | loadout: present -> absent
+pg114-staff.xml | [0_5] Default | loadout: absent -> present
+pg114-wand.xml | Default | loadout: present -> absent
+pg114-wand.xml | [0_5] Default | loadout: absent -> present
+pricing-character.xml | Endgame | loadout: present -> absent
+pricing-character.xml | [0_5] Endgame | loadout: absent -> present
+runic-ward-gloves.xml | Default | loadout: present -> absent
+runic-ward-gloves.xml | [0_5] Default | loadout: absent -> present
+tree-0_4.xml | [0_4] Default | configPresent: removed doomBlastSource
+weapon-set-2.xml | Main {1} | configPresent: removed doomBlastSource
+weapon-set-2.xml | Swap {2} | configPresent: removed doomBlastSource

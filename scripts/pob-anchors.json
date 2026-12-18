@@ -66,6 +66,7 @@
     { "path": "skills/game-knowledge/references/lookups.md", "text": "Modules/CalcOffence.lua:1234", "why": "the same example, in game knowledge's lookups" }
   ],
   "outside": [
-    { "path": "tests/fixtures/", "why": "copies of run outputs, plans and corpus captures, kept as captured; JSON can't carry a stamp line, and the fixtures for this script's own failures live here" }
+    { "path": "tests/fixtures/", "why": "copies of run outputs, plans and corpus captures, kept as captured; JSON can't carry a stamp line, and the fixtures for this script's own failures live here" },
+    { "path": "docs/upgrades/reports/", "why": "the upgrade script's reports of the shake-down's three ports, kept as the script wrote them (their machine paths aside) after the isolated folders were deleted; JSON can't carry a stamp line, and their PoB cites are history" }
   ]
 }

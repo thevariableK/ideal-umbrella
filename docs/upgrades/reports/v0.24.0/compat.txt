@@ -1,0 +1,23 @@
+old: vendor/PathOfBuilding-PoE2 (the pin) (PoB 0.23.1)
+new: a staged tree, .../pob (PoB 0.24.0)
+fixtures: 21; judgment items: 15
+granted-supports.xml | Granted | groups: removed Virtuous Barrier [Tree:11641] (enabled, included); Discipline [Item:1:Stoic Sceptre] (enabled, included) / added Virtuous Barrier, Precision I, Clarity I [Tree:11641] (enabled, included); Discipline, Precision II, Clarity II [Item:1:Stoic Sceptre] (enabled, included)
+grenadator-low-str.xml | Default | groups: removed Virtuous Barrier (enabled, included) / added Crossbow Shot [Default Attack] (enabled, included)
+grenadator.xml | Default | groups: removed Virtuous Barrier (enabled, included) / added Crossbow Shot [Default Attack] (enabled, included)
+imported-character.xml | Endgame | groups: removed Spear Throw, Frost Nexus (enabled, included); Spear Throw (enabled, included); Virtuous Barrier (enabled, included); Purity of Ice, Clarity II (enabled, included); Spear Throw [Item:1:Doom Impaler, Hunting Spear] (enabled, included); Parry [Item:2:Bastion Guard, Leather Buckler] (enabled, included); Spear Throw [Item:3:Winged Spear] (enabled, not included); Purity of Ice [Item:4:Shrine Sceptre] (enabled, not included) / added Spear Throw, Frost Nexus [Default Attack] (enabled, included); Spear Throw [Default Attack] (enabled, included); Purity of Ice, Clarity II [Item:4:Shrine Sceptre] (enabled, included); Parry, Heft [Item:2:Bastion Guard, Leather Buckler] (enabled, included); Spear Stab [Default Attack] (enabled, included); Spear Stab [Default Attack] (enabled, included)
+imported-character.xml | Endgame | configPresent: removed customMods
+imported-character.xml | Endgame | configConsumed: removed customMods
+imported-character.xml | Leveling | groups: removed Spear Throw [Item:16:Hunting Spear] (enabled, included) / added Spear Stab [Default Attack] (enabled, included); Spear Throw [Default Attack] (enabled, included)
+imported-ninja.xml | Default | groups "Mana Drain [Item:1:Attuned Wand]": {"enabled":true,"includedInCalc":false} -> {"enabled":true,"includedInCalc":true}
+pg106-purity-copy.xml | Default | groups: removed Purity of Ice copy (enabled, included); Purity of Ice [Item:1:Shrine Sceptre] (enabled, included) / added Purity of Ice copy [Item:1:Shrine Sceptre] (enabled, included)
+pg106-switched.xml | Default | groups: removed Purity of Ice copy (enabled, included); Purity of Ice [Item:1:Shrine Sceptre] (enabled, included) / added Purity of Ice copy [Item:1:Shrine Sceptre] (enabled, included)
+pg114-quarterstaff.xml | Default | groups: added Quarterstaff Strike [Default Attack] (enabled, included)
+pg114-spear.xml | Default | groups: removed Spear Throw [Item:1:Hardwood Spear] (enabled, included) / added Spear Stab [Default Attack] (enabled, included); Spear Throw [Default Attack] (enabled, included)
+weapon-set-2.xml | load: ok -> refused: PoB raised while loading: Error:
+
+In 'OnFrame': Classes/ImportTab.lua:376: attempt to index local 'value' (a nil value)
+v0.24.0
+Press Enter/Escape to dismiss, F4 to return to build selection, or F5 to restart the application.
+Press CTRL + C to copy error text.
+weapon-set-2.xml | Main {1} | loadout: present -> absent
+weapon-set-2.xml | Swap {2} | loadout: present -> absent

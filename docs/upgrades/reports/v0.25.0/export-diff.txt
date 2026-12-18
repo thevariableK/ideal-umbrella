@@ -1,0 +1,222 @@
+section bases: count 1834 -> 1832; fields added: id, implicitLines; schema changed
+section config-options: count 564 -> 572
+section gems: count 966 -> 970
+section misc: count 22 -> 24; schema changed
+section skills: count 1436 -> 1441
+section tree-1_0: added
+removed output key BleedDPS: used in src/handlers/luaHandlers.ts
+removed output key IgniteDPS: used in src/handlers/luaHandlers.ts
+removed config var doomBlastSource: used in data/config-baseline.json
+removed base name Absent Amulet: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Abyssal Signet: used in tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Amethyst Ring: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Ancestral Tiara: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Antidote Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Armoured Cap: used in tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Ascetic Garb: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Ashen Staff: used in tests/fixtures/plans/off-hand-fresh/plan.json, tests/fixtures/plans/off-hand-shared/plan.json
+removed base name Barbed Spear: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json
+removed base name Barrier Quarterstaff: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Biostatic Ring: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Bloodletting Dagger: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Bloodstone Amulet: used in data/league/conquerors-of-wraeclast.overlay.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Bold Sabatons: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Bound Bracers: used in (nowhere now)
+removed base name Brigand Mace: used in tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Bulwark Greaves: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Chieftain Cuirass: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Clasped Sceptre: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Cleansing Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Colossal Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Colossal Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Commander Sword: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Conqueror Plate: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Corona Amulet: used in src/plan/checks/v1.ts
+removed base name Cowled Helm: used in tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Crimson Amulet: used in tests/fixtures/plans/schema6-ladder/plan.json, tests/fixtures/plans/schema7-ladder/plan.json
+removed base name Crone Knife: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Crown Mace: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Diamond: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json, tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Double Belt: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Double Limb Bow: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Embossed Boots: used in (nowhere now)
+removed base name Emerald Ring: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Enlightened Robe: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Execratus Hammer: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Feathered Sandals: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Felled Greatclub: used in tests/fixtures/plans/off-hand-item/plan.json
+removed base name Fine Belt: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Flanged Mace: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Flowing Raiment: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Fortified Hammer: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Frayed Shoes: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Frigid Wand: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Galvanic Wand: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Gargantuan Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Gargantuan Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Giant Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Giant Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Gladiator Armour: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Gold Amulet: used in data/league/conquerors-of-wraeclast.overlay.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Golden Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Goliath Greathelm: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Grand Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/run-a-trees/plan.json
+removed base name Grand Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/run-a-trees/plan.json
+removed base name Grand Regalia: used in tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Grasping Ring: used in src/plan/checks/v1.ts
+removed base name Greater Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Greater Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Grounding Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Guardian Greathelm: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json
+removed base name Hardened Bracers: used in tests/fixtures/plans/run-a-trees/plan.json
+removed base name Hardwood Spear: used in tests/fixtures/plans/base-implicits/plan.json, tests/fixtures/plans/clear-group-granted/plan.json, tests/fixtures/plans/weapon-set-slots/plan.json
+removed base name Heavy Belt: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Hunting Spear: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/rounds/1/plan.json, tests/fixtures/pipeline/run-ok-online/plan.json, tests/fixtures/pipeline/run-ok-v2/plan.json, tests/fixtures/pipeline/run-ok-v2/rounds/1/plan.json, tests/fixtures/pipeline/run-ok/plan.json, tests/fixtures/pipeline/run-ok/rounds/1/plan.json
+removed base name Imperial Greathelm: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json
+removed base name Iron Ring: used in tests/fixtures/pieces/compile-better-run/plan.json, tests/fixtures/pipeline/run-a11/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a12/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/rounds/1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-composite/concepts/r1-s-1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/2/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/3/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/4/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/5/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/6/plan.json, tests/fixtures/pipeline/run-escalated/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-escalated/plan.json, tests/fixtures/pipeline/run-escalated/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-g-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-c-2/plan.json, tests/fixtures/pipeline/run-ok-online/plan.json, tests/fixtures/pipeline/run-ok-online/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c2/plan.json, tests/fixtures/pipeline/run-ok-v2/plan.json, tests/fixtures/pipeline/run-ok-v2/rounds/1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-ok/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-ok/rounds/1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-x-1/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Jade Amulet: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json, tests/fixtures/plans/run-a-trees/plan.json
+removed base name Jade Club: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Jagged Spear: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Kamasan Tiara: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Kinetic Ring: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Lace Hood: used in tests/fixtures/plans/run-a-trees/plan.json
+removed base name Laminate Buckler: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Lapis Amulet: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Leather Buckler: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json
+removed base name Leather Vest: used in data/league/conquerors-of-wraeclast.overlay.json, tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/pieces/compile-better-run/plan.json
+removed base name Leatherplate Boots: used in tests/fixtures/plans/run-a-trees/plan.json
+removed base name Lesser Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/minion-wolf/plan.json, tests/fixtures/plans/schema6-ladder/plan.json, tests/fixtures/plans/schema7-ladder/plan.json, tests/fixtures/plans/tree-0_4/plan.json, tests/fixtures/plans/tree-unserved/plan.json, tests/fixtures/plans/two-stage-count/plan.json, tests/fixtures/plans/two-stage/plan.json, tests/fixtures/plans/weapon-set-2-unarmed/plan.json, tests/fixtures/plans/weapon-sets/plan.json
+removed base name Lesser Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Lizardscale Boots: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json
+removed base name Long Belt: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Lunar Amulet: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Medium Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Medium Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Mercenary Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Monument Greaves: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Moulded Mitts: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Oneiric Ring: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Opulent Gloves: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Ornate Belt: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Paralysing Staff: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Pearl Ring: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Plate Belt: used in data/league/conquerors-of-wraeclast.overlay.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Plated Mace: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Portent Amulet: used in tests/fixtures/plans/base-implicits/plan.json, tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Prismatic Ring: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Rattling Sceptre: used in data/league/conquerors-of-wraeclast.overlay.json, tests/fixtures/plans/weapon-sets/plan.json
+removed base name Rawhide Belt: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Recurve Bow: used in tests/fixtures/plans/run-a-trees/plan.json
+removed base name Reefsteel Greaves: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Riveted Mitts: used in tests/fixtures/plans/off-hand-item/plan.json
+removed base name Roaring Staff: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Rough Greaves: used in tests/fixtures/pipeline/run-a11/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a12/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/rounds/1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-composite/concepts/r1-s-1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/2/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/3/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/4/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/5/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/6/plan.json, tests/fixtures/pipeline/run-escalated/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-escalated/plan.json, tests/fixtures/pipeline/run-escalated/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-g-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-c-2/plan.json, tests/fixtures/pipeline/run-ok-online/plan.json, tests/fixtures/pipeline/run-ok-online/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c2/plan.json, tests/fixtures/pipeline/run-ok-v2/plan.json, tests/fixtures/pipeline/run-ok-v2/rounds/1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-ok/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-ok/rounds/1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-x-1/plan.json
+removed base name Royal Tower Shield: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Ruby: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json, tests/fixtures/pipeline/run-a11/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a12/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/rounds/1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-composite/concepts/r1-s-1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/2/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/3/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/4/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/5/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/6/plan.json, tests/fixtures/pipeline/run-escalated/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-escalated/plan.json, tests/fixtures/pipeline/run-escalated/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-g-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-c-2/plan.json, tests/fixtures/pipeline/run-ok-online/plan.json, tests/fixtures/pipeline/run-ok-online/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c2/plan.json, tests/fixtures/pipeline/run-ok-v2/plan.json, tests/fixtures/pipeline/run-ok-v2/rounds/1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-ok/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-ok/rounds/1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-x-1/plan.json, tests/fixtures/plans/m27-wu137/lich/plan.json, tests/fixtures/plans/titan-rake/r2-s-1/plan.json
+removed base name Ruby Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Ruby Ring: used in tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-composite/concepts/r1-s-1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/2/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/3/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/4/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/5/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/6/plan.json, tests/fixtures/plans/base-implicits/plan.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/run-a-trees/plan.json
+removed base name Runeforged Abyssal Cuirass: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Ancestor Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Ancient Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Barricade Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Bolstered Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Braced Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Bronze Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Bulwark Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Carved Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Chieftain Cuirass: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Conqueror Plate: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Detailed Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Effigial Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Elegant Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Elegant Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Elegant Plate: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Feathered Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Fortress Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Goldworked Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Imperial Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Iron Cuirass: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Iron Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Knightly Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Maraketh Cuirass: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Masked Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Massive Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Moulded Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Noble Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Ornate Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Ornate Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Painted Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Rampart Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Reefsteel Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Riveted Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Rough Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Royal Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Spiked Club: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Runeforged Wooden Club: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Rusted Cuirass: used in tests/fixtures/pipeline/run-a11/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a12/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/rounds/1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-composite/concepts/r1-s-1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/1/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/2/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/3/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/4/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/5/plan.json, tests/fixtures/pipeline/run-composite/probes/r1-s-1/6/plan.json, tests/fixtures/pipeline/run-escalated/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-escalated/plan.json, tests/fixtures/pipeline/run-escalated/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-g-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-c-2/plan.json, tests/fixtures/pipeline/run-ok-online/plan.json, tests/fixtures/pipeline/run-ok-online/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c2/plan.json, tests/fixtures/pipeline/run-ok-v2/plan.json, tests/fixtures/pipeline/run-ok-v2/rounds/1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-ok/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-ok/rounds/1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-x-1/plan.json, tests/fixtures/plans/base-implicits/plan.json, tests/fixtures/plans/clear-group-granted/plan.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/minion-wolf/plan.json, tests/fixtures/plans/schema6-ladder/plan.json, tests/fixtures/plans/schema7-ladder/plan.json, tests/fixtures/plans/tree-0_4/plan.json, tests/fixtures/plans/tree-unserved/plan.json, tests/fixtures/plans/two-stage-count/plan.json, tests/fixtures/plans/two-stage/plan.json, tests/fixtures/plans/weapon-set-2-unarmed/plan.json, tests/fixtures/plans/weapon-set-groups/plan.json, tests/fixtures/plans/weapon-set-slots/plan.json, tests/fixtures/plans/weapon-sets/plan.json
+removed base name Rusted Greathelm: used in data/league/conquerors-of-wraeclast.overlay.json, tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Sapphire: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Sapphire Ring: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/run-a-trees/plan.json
+removed base name Seaglass Spear: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Shaded Mask: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Shrine Sceptre: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json
+removed base name Shrouded Vest: used in tests/fixtures/plans/run-a-trees/plan.json
+removed base name Sickle Sword: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Sinew Belt: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Sirenscale Gloves: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Slim Mace: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/weapon-set-2-unarmed/plan.json, tests/fixtures/plans/weapon-set-groups/plan.json, tests/fixtures/plans/weapon-sets/plan.json
+removed base name Slipstrike Vest: used in tests/fixtures/file-run/plan.json
+removed base name Solar Amulet: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Soldier Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Sorcerous Tiara: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name Spiked Club: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Spiked Spear: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Spiral Wraps: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Spired Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Splintered Tower Shield: used in tests/fixtures/plans/clear-group-granted/plan.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/weapon-set-2-unarmed/plan.json, tests/fixtures/plans/weapon-set-slots/plan.json, tests/fixtures/plans/weapon-sets/plan.json
+removed base name Stalking Belt: used in src/plan/checks/v1.ts
+removed base name Staunching Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Steel Plate: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Stellar Amulet: used in data/league/conquerors-of-wraeclast.overlay.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/titan-rake/r2-s-1/plan.json
+removed base name Stocky Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Stone Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Stone Cuirass: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Stone Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Stone Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Strider Vest: used in tests/fixtures/plans/run-a-trees/plan.json
+removed base name Structured Hammer: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Tasalian Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Tawhoan Tower Shield: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Tempered Mitts: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Thawing Charm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Time-Lost Diamond: used in tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Titan Mitts: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Totemic Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Transcendent Life Flask: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/run-a-trees/plan.json
+removed base name Transcendent Mana Flask: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Tribal Bow: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Trimmed Greaves: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Twig Focus: used in tests/fixtures/plans/off-hand-fresh/plan.json, tests/fixtures/plans/off-hand-shared/plan.json
+removed base name Twisted Amulet: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Twisted Wand: used in tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Two-Stone Ring: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json, tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Ultimate Life Flask: used in tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Ultimate Mana Flask: used in tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Unset Ring: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Utility Belt: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/open-spell/r1-s-2/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Vaal Cuirass: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Vaal Tower Shield: used in tests/fixtures/plans/titan-rake/r2-s-1/plan.json, tests/fixtures/plans/titan-rake/r2-s-2/plan.json
+removed base name Velvet Cap: used in tests/fixtures/plans/run-a-trees/plan.json
+removed base name Vile Robe: used in tests/fixtures/plans/m27-wu137/lich/plan.json, tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Voltaic Staff: used in tests/fixtures/plans/open-spell/r1-s-2/plan.json
+removed base name War Spear: used in tests/fixtures/pipeline/run-a11/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a11/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a11/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a12/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a12/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a12/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a13/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a13/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a13/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-a14/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-a14/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-1/rounds/1/plan.json, tests/fixtures/pipeline/run-builds/builds/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-builds/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-builds/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-escalated/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-escalated/plan.json, tests/fixtures/pipeline/run-escalated/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-interview/concepts/r1-g-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-ok-online/concepts/r1-c-2/plan.json, tests/fixtures/pipeline/run-ok-online/plan.json, tests/fixtures/pipeline/run-ok-online/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c1/plan.json, tests/fixtures/pipeline/run-ok-v2/concepts/c2/plan.json, tests/fixtures/pipeline/run-ok-v2/plan.json, tests/fixtures/pipeline/run-ok-v2/rounds/1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-ok/concepts/r1-a-2/plan.json, tests/fixtures/pipeline/run-ok/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/1/plan.json, tests/fixtures/pipeline/run-ok/probes/r1-a-1/2/plan.json, tests/fixtures/pipeline/run-ok/rounds/1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-a-1/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-b-3/plan.json, tests/fixtures/pipeline/run-rival/concepts/r1-x-1/plan.json
+removed base name Warlord Cuirass: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Warmonger Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Warrior Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+removed base name Wayfarer Jacket: used in data/league/conquerors-of-wraeclast.overlay.json
+removed base name Wide Belt: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/run-a-trees/plan.json
+removed base name Winged Spear: used in tests/fixtures/file-run/builds/file/plan.json, tests/fixtures/file-run/plan.json, tests/fixtures/pieces/compile-better-run/plan.json
+removed base name Wooden Club: used in tests/fixtures/plans/fifteen-stage/plan.json, tests/fixtures/plans/minion-wolf/plan.json, tests/fixtures/plans/schema6-ladder/plan.json, tests/fixtures/plans/schema7-ladder/plan.json, tests/fixtures/plans/tree-0_4/plan.json, tests/fixtures/plans/tree-unserved/plan.json, tests/fixtures/plans/two-stage-count/plan.json, tests/fixtures/plans/two-stage/plan.json, tests/fixtures/plans/weapon-set-groups/plan.json
+removed base name Woven Focus: used in tests/fixtures/plans/open-spell/r1-s-4/plan.json
+removed base name Wrapped Greathelm: used in tests/fixtures/plans/fifteen-stage/plan.json
+jewel sockets added: 344, 6230, 11753, 13511, 15438, 15484, 16878, 17820, 19598, 20785, 22613, 23788, 24912, 25809, 25970, 27860, 28475, 28544, 29123, 31683, 32671, 33631, 33989, 34483, 36044, 36130, 36578, 36634, 38296, 38615, 39047, 40415, 41263, 42747, 42961, 45196, 47055, 48768, 50864, 51396, 53779, 54258, 57242, 58953, 59740, 60028, 60234, 63132
