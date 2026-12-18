@@ -45,6 +45,7 @@ export const CATEGORY_MAP: Readonly<Record<string, string>> = {
   spear: 'weapon.spear',
   flail: 'weapon.flail',
   talisman: 'weapon.talisman',
+  trap: 'weapon.trap',
   'one hand sword': 'weapon.onesword',
   'two hand sword': 'weapon.twosword',
   'one hand axe': 'weapon.oneaxe',

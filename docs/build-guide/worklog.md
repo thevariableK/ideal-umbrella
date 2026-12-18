@@ -8788,3 +8788,12 @@ Built on `m35-canary`, in the worktree `E:\Code\ideal-umbrella-wt\m35`, off `mai
     removed is logged, never a failed check.
 - **Next:** WU-196 (the user's task, then its first report read and recorded in `docs/upgrades/canary.md`), then
   WU-197.
+
+## 2026-12-18: the trade categories' `trap` key
+
+- F4 found that `CATEGORY_MAP` (`src/services/tradeQueryBuilder.ts`, the mirror `trade-categories`) had no key for
+  PoB's `weapon.trap` (`pob:Classes/TradeHelpers.lua#M.getTradeCategory`), so `search_trade_items` sent "trap" as a
+  base type. At the user's word it now maps `trap` to `weapon.trap`. PoB's code is unchanged, so the mirror's
+  fingerprint stands.
+- AC-T18 gains the case, and a test that reads every category id `getTradeCategory` returns in the pin and asks that
+  an item type maps to each. That test failed before the fix, naming `weapon.trap`.

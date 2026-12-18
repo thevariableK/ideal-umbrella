@@ -5,7 +5,7 @@
  * - The handler reads the schema's argument names (`item_rarity`, `mods:[{stat_id,min,max}]`,
  *   `price_currency`, …) and writes them to the trade2 filters.
  * - Links are trade2 links: `https://www.pathofexile.com/trade2/search/poe2/<encoded league>/<id>`.
- * - `categoryMap` covers the PoE2 categories; `min_rune_sockets` writes
+ * - `categoryMap` covers the PoE2 categories, every id PoB's `getTradeCategory` gives among them; `min_rune_sockets` writes
  *   `equipment_filters.filters.rune_sockets.min`; no body has a `socket_filters` group.
  * - A static check: the schema's property names equal the names the handler reads.
  *
@@ -26,6 +26,8 @@ import { getTradeToolSchemas } from '../../src/server/toolSchemas';
 import { TRADE_429_LOG } from '../../src/server/createServer';
 import { TRADE_SEARCH_PACE, type SearchPace } from '../../src/trade/rateLimiter';
 import { entryTradePace } from '../../src/index';
+import { CATEGORY_MAP } from '../../src/services/tradeQueryBuilder';
+import { pobAnchor, pobLines } from '../helpers/pobAnchor';
 
 type ToolResult = { content: Array<{ type: string; text: string }>; isError?: boolean };
 
@@ -107,7 +109,7 @@ describe('AC-T18 (WU-15): search_trade_items request body and links', () => {
     expect(text).not.toMatch(/pathofexile\.com\/trade\/search\//);
   });
 
-  it('AC-T18: categoryMap maps crossbow, spear, flail, focus, buckler, talisman and charm', async () => {
+  it('AC-T18: categoryMap maps crossbow, spear, flail, focus, buckler, talisman, trap and charm', async () => {
     const expected: Record<string, string> = {
       crossbow: 'weapon.crossbow',
       spear: 'weapon.spear',
@@ -115,6 +117,7 @@ describe('AC-T18 (WU-15): search_trade_items request body and links', () => {
       focus: 'armour.focus',
       buckler: 'armour.buckler',
       talisman: 'weapon.talisman',
+      trap: 'weapon.trap',
       charm: 'flask', // PoB2's getTradeCategory: charms search the flask category
     };
     for (const [type, category] of Object.entries(expected)) {
@@ -122,6 +125,15 @@ describe('AC-T18 (WU-15): search_trade_items request body and links', () => {
       expect(body.query.filters.type_filters.filters.category.option).toBe(category);
       expect(body.query.type).toBeUndefined();
     }
+  });
+
+  it("AC-T18: every category id PoB's getTradeCategory gives is one an item type maps to", () => {
+    const fn = pobAnchor('Classes/TradeHelpers.lua', 'M.getTradeCategory');
+    const body = pobLines('Classes/TradeHelpers.lua').slice(fn.line - 1, fn.end).join('\n');
+    const ids = [...new Set([...body.matchAll(/return "([a-z0-9.]+)"/g)].map((m) => m[1]))];
+    expect(ids.length).toBeGreaterThan(20);
+    const ours = new Set(Object.values(CATEGORY_MAP));
+    expect(ids.filter((id) => !ours.has(id))).toEqual([]);
   });
 
   it('AC-T18: min_rune_sockets writes equipment_filters.rune_sockets.min and no body has socket_filters', async () => {
