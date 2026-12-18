@@ -8724,3 +8724,51 @@ the coordinator reviewed each change, wrote the shared ratchet file and folded t
   checkpoints example and the three tests that pin them, to the compiler's own wording. The run checker's `(rated at
   its hand-cast speed)` label is kept.
 - **The spine:** notes on C-38 (F1), C-41 (F2), D-533 (F4) and D-437 (F5), and §1.5's follow-ups marked built.
+
+## 2026-12-18: WU-195, the canary (M-35)
+
+Built on `m35-canary`, in the worktree `E:\Code\ideal-umbrella-wt\m35`, off `main` at `a5166d6f`, by the coordinator.
+
+- **`scripts/pob-canary.mjs [<ref>] [--repo <url>] [--tests <file>]...`** (D-544, C-75) runs six checks on PoB's
+  `beta`, or another branch or tag, from `<stateDir>/canary/`:
+  - `clone`: `vendor/` must be the pin; the ref's sparse clone; its version, and the two files K-27 pins;
+  - `export`: both exports, their diff, the vocabulary and the renames;
+  - `probe`: the symbol and shape probes on both trees;
+  - `fingerprints`: the patches, the mirrors and pin-compat's reads;
+  - `compat`: the compatibility check;
+  - `contract`: the contract tests, Jest on the clone with its own export.
+- **Each finding carries `firstSeen`,** carried from the last `report.json`, and `report.md` lists the findings newest
+  first. Exit 0 when every check ran, 1 when one failed, 2 when refused. A folder inside the checkout is refused, and
+  so is a held gate lock. Every child gets spawnServer's safe environment and a temporary cwd (the probe excepted:
+  PoB needs its `src/`). It fetches only from a GitHub https URL, or a file:// fixture in the tests.
+- **What it shares:**
+  - `fetch-pob.mjs` exports its sparse clone (`cloneRef`) and runs nothing on import.
+  - `pin-upgrade.mjs`'s fingerprint step is `fingerprintFindings`, shared by both entry points; `luaEnv`,
+    `exportDirOf` and `treeList` are exported.
+- **`POB_EXPORT_DIR`,** a new development variable, names another export folder. The entry (C-7), the test setup, the
+  export helpers and `startTestServer` honour it, so the canary's Jest run never reads or writes
+  `vendor/.pob-export`.
+- **Jest resolves `tsconfig.test.json` from its config's folder,** as the corpus's config does. ts-jest had resolved
+  it from the cwd, which failed the canary's run from a temporary folder.
+- **The re-saves aren't made,** since pin-compat writes them beside the pin's export, in `vendor/`.
+- **What was found while building it:** a file:// clone of `vendor/` itself fails. `vendor/` is a blob-less partial
+  clone, and git tried to fetch the missing blobs from GitHub. The test's fixture ref is a fresh repository of
+  `vendor/`'s files instead.
+- **The task (HG-43):** `scripts/pob-canary-task.cmd` is the action, with `*.cmd` checked out CRLF
+  (`.gitattributes`). `docs/upgrades/canary.md` gives the `schtasks` command (Wednesdays 06:00) and the settings.
+- **Tests:**
+  - `tests/unit/pobCanary.test.ts` (11 cases): the checks, the command line, the folder and its refusal, the safe env
+    against spawnServer's own values, the pin's sha1 scheme, `firstSeen` and the report's order, the lock's refusal
+    and `CLAUDE.md`'s note.
+  - `tests/integration/pobCanary.test.ts`: the whole run on a fixture `beta` carrying one change (a comment in
+    `HeadlessWrapper.lua`). That change is the only finding, every other check is ok, and the checkout, `vendor/` and
+    its export are unchanged. About 50 s.
+  - `tests/unit/pobExport.test.ts`: `POB_EXPORT_DIR`'s entry.
+- **The fixture run by hand** (v0.26.0's files as `beta`): every check ok in 45 s (clone 4 s, export 6 s, probe 11 s,
+  compat 15 s, one contract file 9 s). The default contract run takes about 2 minutes.
+- **A real run on `beta`,** through `pob-canary-task.cmd`: `beta` was at `de13c028ede2`, version 0.26.0, and its `src/`
+  is the same as the pin's, since `beta` hasn't moved since the release. Every check was ok, with no finding, in 126 s
+  (the contract tests 84 s, 137 passed). The report is in the user's state folder; WU-196's first scheduled run follows
+  once the user creates the task (HG-43).
+- **Next:** WU-196 (the user's task, then its first report read and recorded in `docs/upgrades/canary.md`), then
+  WU-197.

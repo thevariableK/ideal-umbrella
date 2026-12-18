@@ -19,6 +19,8 @@ never edit the spine (a17 §15).
 
 `scoring-key.md` is the shake-down's scoring key (a17 §15), committed by the coordinator before the first port starts.
 `rehearsals/` holds the upgrade script's proof runs (WU-178, AC-W181), which are no upgrade and have no row.
+`canary.md` is the canary's page (D-544, C-75): what `scripts/pob-canary.mjs` runs on PoB's `beta`, its report, the
+weekly task (HG-43) and its runs. A coordinator reads the canary's report before an upgrade starts.
 
 ## The record's form (a17 Appendix A.7)
 
