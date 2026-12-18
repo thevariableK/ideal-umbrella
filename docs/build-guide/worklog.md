@@ -8517,5 +8517,6 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   the golden causes for the landing, the measures (8.0 h and 3.09M tokens of agents' time against 2 h to 5 h and 0.8M
   to 1.8M predicted; 448 items against 150 to 400), the questions and the rows the landing must fold. Its status: open,
   ready to merge. D-540's check: v0.26.0 is still PoB2's newest release.
-- **Next:** the branch's gate and the tag `shakedown/v0.26.0`; then WU-183's landing of v0.24.0, v0.25.0 and v0.26.0
-  together, with HG-12, HG-40 and HG-8 for the user.
+- **The branch's gate** passed (2026-12-17 19:08, "gate-compare: pass: 52 failure(s), each in the baseline"); the branch
+  is tagged `shakedown/v0.26.0`.
+- **Next:** WU-183's landing of v0.24.0, v0.25.0 and v0.26.0 together, with HG-12, HG-40 and HG-8 for the user.
