@@ -80,6 +80,12 @@ engineDescribe('rules-index.mjs candidates on the pinned PoB (D-401, D-384)', ()
     expect(linesOf("Olroth's Resolve")).toContain('Gain Guard equal to Current Runic Ward for 10 seconds when Effect ends');
     expect(linesOf("Olroth's Resolve")).not.toContain('Excess Life Recovery added as Guard for 20 seconds');
     expect(linesOf('Headhunter')).not.toContain('Flasks gain (0.5-1) charges per Second');
+    // A generated unique's default-selected variants are variants' lines (M-34 F3): Grip of Kulemak's own line is its
+    // implicit alone, and its first variant's line is labelled with that variant.
+    const grip = dump.uniques.find((u) => u.name === 'Grip of Kulemak')!;
+    expect(grip.lines.filter((l) => !l.variants).map((l) => l.line)).toEqual(['Inflict Abyssal Wasting on Hit']);
+    expect(grip.lines.find((l) => l.line === 'Targets affected by Abyssal Wasting in your Presence have double Power')!.variants)
+      .toEqual(['Amanamu Abyssal Wasting Doubled Power']);
     const verisium = dump.gems.find((g) => g.name === 'Powered by Verisium')!;
     expect(verisium.phrases).toContain('in place of');
     expect(verisium.lines.map((l) => l.line)).toContain('Spends Ward to generate Verisium Infusions, which can be used in place of any Elemental Infusions.');

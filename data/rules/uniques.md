@@ -26,7 +26,7 @@ not evidence that players build around it.
 - Lines: "Critical Hits Ignore Enemy Monster Lightning Resistance", "Trigger Lightning Bolt Skill on Critical Hit"
 - Creates: none | Pays off on: crit
 - Penalties: none
-- PoB models it: partly — a compile measures only part of what it adds
+- PoB models it: yes
 
 ### Defiance of Destiny (Amulet, level 56)
 - Id: defiance-of-destiny
@@ -274,7 +274,7 @@ not evidence that players build around it.
 - Lines: "Curses you inflict have infinite Duration Curses you inflict can affect Hexproof Enemies", "Withered you inflict has infinite Duration"
 - Creates: none | Pays off on: curse
 - Penalties: none
-- PoB models it: partly — a compile measures only part of what it adds
+- PoB models it: yes
 
 ### Couture of Crimson (Body Armour, level 54)
 - Id: couture-of-crimson
@@ -290,7 +290,7 @@ not evidence that players build around it.
 - Lines: "Convert 1% of maximum Life to twice as much Armour per 1% Chaos Resistance above 0%", "Defend with (150-200)% of Armour while you have Energy Shield", "Damage over Time cannot bypass your Energy Shield"
 - Creates: armour | Pays off on: resistance, energy-shield
 - Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: partly — a compile measures only part of what it adds
 
 ### Doryani's Prototype (Body Armour, level 37)
 - Id: doryanis-prototype
@@ -314,7 +314,7 @@ not evidence that players build around it.
 - Lines: "Your maximum Energy Shield is equal to (200-300)% of your Strength", "Maximum Energy Shield cannot be Converted", "Zealot's Oath"
 - Creates: energy-shield | Pays off on: recovery
 - Penalties: "Maximum Energy Shield cannot be Converted"
-- PoB models it: partly — a compile measures only part of what it adds
+- PoB models it: yes
 
 ### Ghostwrithe (Body Armour, level 1)
 - Id: ghostwrithe
@@ -442,7 +442,7 @@ not evidence that players build around it.
 - Lines: "Life Recharges"
 - Creates: none | Pays off on: energy-shield, life
 - Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: yes
 
 ### The Auspex (Body Armour, level 61)
 - Id: the-auspex
@@ -498,7 +498,7 @@ not evidence that players build around it.
 - Lines: "Physical Damage of Enemies Hitting you is Unlucky", "Convert All Armour to Evasion Rating"
 - Creates: evasion | Pays off on: armour
 - Penalties: "30% reduced Life Recovery rate"
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: partly — a compile measures only part of what it adds
 
 ### Wandering Reliquary (Body Armour, level 27)
 - Id: wandering-reliquary
@@ -1180,6 +1180,14 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
+### Grip of Kulemak (Ring, level 1)
+- Id: grip-of-kulemak
+- Rule: Your Hits inflict Abyssal Wasting, and the ring's four variants, each one of its passage modifiers, can make Abyssal Wasting last indefinitely, double its targets' Power, Hinder or Blind them or stop their Critical Hits, or let Armour apply to Elemental damage, grant Deflection from Evasion, or take damage from Mana before Life.
+- Lines: "Inflict Abyssal Wasting on Hit", "Targets affected by Abyssal Wasting in your Presence have double Power", "Targets affected by Abyssal Wasting you inflict are Hindered", "Abyssal Wasting you inflict has Infinite Duration", "Abyssal Wasting you inflict also prevents targets from dealing Critical Hits", "+(20-30)% of Armour also applies to Elemental Damage", "(10-14)% of Damage is taken from Mana before Life", "Targets affected by Abyssal Wasting you inflict are Blinded", "Gain Deflection Rating equal to (10-20)% of Evasion Rating"
+- Creates: hinder, blind, deflection | Pays off on: armour, evasion, mana
+- Penalties: none
+- PoB models it: partly — a compile measures only part of what it adds
+
 ### Icefang Orbit (Ring, level 36)
 - Id: icefang-orbit
 - Rule: All damage from your Hits against Poisoned enemies builds Chill, and all Hit damage you take while Poisoned builds Chill on you.
@@ -1298,7 +1306,7 @@ not evidence that players build around it.
 - Lines: "Infinite Parry Range"
 - Creates: none | Pays off on: parry
 - Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: yes
 
 ### Chernobog's Pillar (Shield, level 61)
 - Id: chernobogs-pillar
@@ -1466,7 +1474,7 @@ not evidence that players build around it.
 - Lines: "Attack Projectiles Return if they Pierced at least (2-4) times", "Projectiles deal (42-64)% increased Damage with Hits for each time they have Pierced", "Projectiles have (42-64)% increased Critical Hit chance for each time they have Pierced"
 - Creates: projectile | Pays off on: projectile
 - Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: partly — a compile measures only part of what it adds
 
 ### Murkshaft (Quiver, level 39)
 - Id: murkshaft
@@ -1578,7 +1586,7 @@ not evidence that players build around it.
 - Lines: "Effect is not removed when Unreserved Life is Filled", "Gain (3-5) Rage when Hit by an Enemy during effect", "No Inherent loss of Rage during effect"
 - Creates: rage | Pays off on: flask
 - Penalties: "90% less Life Recovered"
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: partly — a compile measures only part of what it adds
 
 ### Lavianga's Spirits (Flask, level 49)
 - Id: laviangas-spirits
@@ -1914,7 +1922,7 @@ not evidence that players build around it.
 - Lines: "Trigger skills refund half of Energy spent"
 - Creates: none | Pays off on: energy
 - Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: yes
 
 ### Duality (Staff, level 65)
 - Id: duality

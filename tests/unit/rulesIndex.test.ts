@@ -11,7 +11,9 @@
  * - `check <dir> --text <dump>` (a small fixture of `candidates --json`'s shape) passes verbatim lines and fails a line
  *   the item doesn't have, or a `none` beside a penalty line among the item's own lines;
  * - `join <dir>` pairs a fixture's "creates infusion" with its "pays off on infusion", across files, never pairs an
- *   entry with itself, notables of two ascendancies, or two uniques for one slot (two rings do pair).
+ *   entry with itself, notables of two ascendancies, or two uniques for one slot (two rings do pair);
+ * - `candidates`' unique lines (`uniqueLines`, through `shapeCandidates`): a line of a variant PoB selects by default,
+ *   alt variants included, is labelled with its variant, not listed as the item's own (Grip of Kulemak, M-34 F3).
  *
  * `candidates` runs against the pinned PoB in tests/integration/rulesIndexCandidates.test.ts.
  *
@@ -273,5 +275,52 @@ describe("rules-index.mjs's phrases and penalty test follow the game's wording (
 
   it('reads reserving less as no penalty', () => {
     expect(exported('console.log(JSON.stringify([m.isPenaltyLine("Skills reserve 50% less Spirit"), m.isPenaltyLine("50% less Damage")]));')).toEqual([false, true]);
+  });
+
+  it("labels a default-selected variant's line as a variant's: a generated unique's alt variants (Grip of Kulemak, M-34 F3)", () => {
+    // Grip of Kulemak's shape (PoB's `Data/Uniques/Special/Generated.lua`): an implicit, then one passage mod per
+    // variant, a hybrid variant holding two lines; PoB selects variant 1 and alt variants 2 and 3 by default.
+    const dump = {
+      uniques: [{
+        name: 'Grip of Kulemak', type: 'Ring', base: 'Abyssal Signet', level: 0, raw: '',
+        variantNames: ['Doubled Power', 'Hinders', 'Hybrid Armour And Armour Elemental', 'Infinite Duration'],
+        lines: [
+          { line: 'Inflict Abyssal Wasting on Hit', selected: true },
+          { line: 'Targets affected by Abyssal Wasting in your Presence have double Power', selected: true, variantList: [1] },
+          { line: 'Targets affected by Abyssal Wasting you inflict are Hindered', selected: true, variantList: [2] },
+          { line: '(30-40)% increased Armour', selected: true, variantList: [3] },
+          { line: '+(20-30)% of Armour also applies to Elemental Damage', selected: true, variantList: [3] },
+          { line: 'Abyssal Wasting you inflict has Infinite Duration', selected: false, variantList: [4] },
+        ],
+      }],
+    };
+    const shaped = exported(`console.log(JSON.stringify(m.shapeCandidates(${JSON.stringify(dump)}).uniques[0]));`);
+    expect(shaped.variantNames).toBeUndefined();
+    expect(shaped.lines).toEqual([
+      { line: 'Inflict Abyssal Wasting on Hit' },
+      { line: 'Targets affected by Abyssal Wasting in your Presence have double Power', variants: ['Doubled Power'] },
+      { line: 'Targets affected by Abyssal Wasting you inflict are Hindered', variants: ['Hinders'] },
+      { line: '(30-40)% increased Armour', variants: ['Hybrid Armour And Armour Elemental'] },
+      { line: '+(20-30)% of Armour also applies to Elemental Damage', variants: ['Hybrid Armour And Armour Elemental'] },
+      { line: 'Abyssal Wasting you inflict has Infinite Duration', variants: ['Infinite Duration'] },
+    ]);
+  });
+
+  it("keeps a line every current variant has as the item's own, and leaves out legacy variants' and another version's lines", () => {
+    const u = {
+      variantNames: ['Pre 0.1.1', 'Current', 'Current (Pre 0.3.0)'],
+      lines: [
+        { line: 'Fixed line', selected: true },
+        { line: 'Current line', selected: true, variantList: [2] },
+        { line: 'Legacy line', selected: false, variantList: [1, 3] },
+        { line: 'Another version line', selected: false },
+        { line: 'Every variant line', selected: true, variantList: [1, 2, 3] },
+      ],
+    };
+    expect(exported(`console.log(JSON.stringify(m.uniqueLines(${JSON.stringify(u)})));`)).toEqual([
+      { line: 'Fixed line' },
+      { line: 'Current line' },
+      { line: 'Every variant line' },
+    ]);
   });
 });
