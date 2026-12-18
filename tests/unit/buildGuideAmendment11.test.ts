@@ -385,7 +385,7 @@ describe('AC-W89 (D-437, D-439…D-441, D-447): the design and final displays', 
     const out = display(full(), 'design', ID).stdout;
     expect(out).toContain('- Damage: 50,000 per second against map monsters.\n- Boss damage: 60,000 per second against a Pinnacle boss.\n- Culls normal monsters at 91%, bosses at 13%.\n');
     expect(out.match(/^- Culls /gm)).toHaveLength(1);
-    expect(out).toContain("- Blood Hunt is triggered by Cast on Critical: PoB rates it at its hand-cast speed (1.46 a second) and doesn't model Energy.\n");
+    expect(out).toContain("- Blood Hunt is triggered by Cast on Critical: PoB rates it at 1.46 a second (by Cast on Critical's Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy).\n");
     expect(out).toContain("- Kept for Cast on Critical's Energy, which PoB can't measure: the same 6 points elsewhere would add 17% damage.\n");
     expect(out).toContain('- Boots: Trampletoe, 25% movement speed, 5% under the tier, for overkill damage hitting nearby enemies.\n');
     expect(out).toContain('- Defence: a rare body with life and resistances and Crimson Assault: +17% EHP, −9% damage.\n');
@@ -420,7 +420,7 @@ describe('AC-W89 (D-437, D-439…D-441, D-447): the design and final displays', 
 
   it("the boss line prints \"about <estimate>\" with its corrections when the design estimates it, else the measured figure", () => {
     const out = display(full(), 'design', ID).stdout;
-    expect(out).toContain("- Boss damage: about 320,000 per second against a Pinnacle boss (PoB alone: 210,000 at Blood Hunt's hand-cast 1.46 a second; estimated: Cast on Critical's rate of 2.1 a second from the crit rate).\n");
+    expect(out).toContain("- Boss damage: about 320,000 per second against a Pinnacle boss (PoB alone: 210,000 at Blood Hunt's 1.46 a second as PoB rates it; estimated: Cast on Critical's rate of 2.1 a second from the crit rate).\n");
     expect(out).toContain('- Boss damage: 10,500 per second against a Pinnacle boss.\n');
     expect(out).not.toMatch(/about 10,500/);
   });

@@ -2857,7 +2857,7 @@ function damageLines(r, skill) {
   const out = [`- Damage: ${whole(r.damage.map)} per second against map monsters.`];
   const b = isObj(r.boss) ? r.boss : { measured: r.damage.boss, estimate: null, corrections: [] };
   const t = isObj(r.trigger) ? r.trigger : null;
-  const handCast = t ? ` at ${skill}'s hand-cast ${rate(t.usesPerSecond)} a second` : '';
+  const handCast = t ? ` at ${skill}'s ${rate(t.usesPerSecond)} a second as PoB rates it` : '';
   const estimated = isNum(b.estimate);
   if (estimated) {
     const corrections = Array.isArray(b.corrections) && b.corrections.some(text) ? b.corrections.filter(text).map((c) => c.trim()).join('; ') : 'by hand';
@@ -2870,7 +2870,7 @@ function damageLines(r, skill) {
   // D-454 (amendment 12, Appendix A): the resisting figure, after the boss lines, on every variant rung that carries it.
   if (isNum(r.damage.resisting)) out.push(`- Resisting rares: ${whole(r.damage.resisting)} per second (40% fire, cold and lightning resistance).`);
   if (isObj(r.cull)) out.push(`- Culls normal monsters at ${pct(r.cull.map)}%, bosses at ${pct(r.cull.boss)}%.`);
-  if (t) out.push(`- ${skill} is triggered by ${t.by}: PoB rates it at its hand-cast speed (${rate(t.usesPerSecond)} a second) and doesn't model Energy.`);
+  if (t) out.push(`- ${skill} is triggered by ${t.by}: PoB rates it at ${rate(t.usesPerSecond)} a second (by ${t.by}'s Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy).`);
   return out;
 }
 

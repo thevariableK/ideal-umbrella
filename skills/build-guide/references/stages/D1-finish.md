@@ -238,7 +238,8 @@ scaling pass (`scaling`), each below ("The `swap` scope", "The `scaling` scope")
      charges, an ailment chance) is derived from game data as a `pob-data` input, or is a `judgment`. A correction
      lowers the figure as readily as it raises it. The corrections, by name:
      - **trigger rate:** a triggered spell's rate from its meta gem's energy rules and the build's crit, ailment
-       or hit rate, in place of PoB's hand-cast speed; where two meta gems feed each other, the loop's rate; a
+       or hit rate, in place of PoB's rate (by Energy for the 9 meta gems PoB models, else the hand-cast speed),
+       which the boss measure doesn't use yet; where two meta gems feed each other, the loop's rate; a
        gem never refills itself unless its text says so;
      - **procs:** per step, per hit or per metre; an on-hit proc counts per strike;
      - **landing:** projectiles, pillars, grenades or fragments that land on one boss beyond what PoB rates,

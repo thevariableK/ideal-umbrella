@@ -516,8 +516,10 @@ own weapon set: a group with `weaponSet: 2` from set 2's measure. The record's `
 - **`damage {map, boss}`** (variant stages): `map` the named source's damage figure against map monsters, times its
   `CullMultiplier` when the stage states `skills.cull`; `boss` PoB alone against a Pinnacle boss: the boss rotation's
   untriggered entries summed, with an ailment that doesn't stack counted once, at its largest entry (as PoB's Full DPS
-  keeps the largest). A triggered entry is listed but not summed, since PoB rates it at its hand-cast speed; when no
-  entry can be summed, `boss` is the named source's figure at its hand-cast speed. `measures.dps` stays as before.
+  keeps the largest). A triggered entry is listed but not summed: PoB rated it at its hand-cast speed when this was
+  built, and since v0.25.0 it rates 9 meta gems' triggers by their Energy, which the boss measure doesn't use yet (a
+  later amendment's design); when no entry can be summed, `boss` is the named source's figure at the rate PoB gives it.
+  `measures.dps` stays as before.
 - **`bossGroups[]`** (variant stages): each rotation entry against a Pinnacle boss, `{group, activeSkill, statSet,
   figure, usesPerSecond, triggered, triggeredBy, turns, ignite, bleed, poison}`: `figure` its damage figure,
   `usesPerSecond` its `Speed` (a minion's `MinionSpeed`), `triggered` PoB's own trigger test (`isTriggered`,
@@ -529,7 +531,8 @@ own weapon set: a group with `weaponSet: 2` from set 2's measure. The record's `
 - **`cull {map, boss}`** (with `skills.cull`): the named source's `CullPercent`, 0 to 100, under each.
 - **`trigger {by, usesPerSecond}`** (every measured stage, card skeletons included): when the named source's group holds
   a gem of PoB's skill types `Meta` and `Triggers` (Cast on Critical and its kind), its name and the named source's
-  `Speed` as PoB rates it, its hand-cast speed: PoB doesn't model Energy.
+  `Speed` as PoB rates it: by the meta gem's Energy for the 9 meta gems PoB models (since v0.25.0), else its hand-cast
+  speed.
 - **`sourceTypes`** (every measured stage): the named source's PoB skill types, by name, its supports' added types
   included (`Spell`, `Melee`, `Totem`), from which the design's default engagement is read.
 
@@ -906,7 +909,8 @@ Amendment 12 (D-449) adds `lowest max hit <n> <type>` after `EHP <n>` on a varia
 rung's deciding row (its one-shot row with the lowest hits survived, else its row with the largest ratio), and on a
 rung with `avoid` it is followed by `hits survived <x>%`, that row's, rounded down to a whole percent so no figure
 rounds up across the 80% floor. A named source a meta gem triggers adds `<skill> is triggered by <gem>: PoB rates it at
-its hand-cast speed (<n> a second) and doesn't model Energy`, on a card skeleton too.
+<n> a second (by <gem>'s Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy)`, on a card
+skeleton too.
 
 ```
 Stage b "Budget (L80) {b}" level 80: V1 fail, V2 pass

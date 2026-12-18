@@ -294,7 +294,7 @@ a user's request. Each one runs the same way:
       [<the need's nodes>]` (`free` overrides `keep`), compact: its `Free:` line's gain is what the same points
       would add elsewhere. Each becomes an `unmodelled` trade (Writes):
       "Kept for <the mechanic>, which PoB can't measure: the same <n> points elsewhere would add <x>% damage."
-      The mechanic is what the nodes' lines serve ("Cast on Critical's Energy"). Change nothing for it.
+      The mechanic is what the nodes' lines serve ("Cast on Minion Death's Energy"). Change nothing for it.
       **A piece left out unmeasured** (D-489) reaches the user the same way: for each `out` row of `pieces.md`
       whose Why starts `unmeasured (estimate: …)` (an ascendancy notable D1-build didn't measure, a piece PoB can't
       measure), write one `unmodelled` trade on `n` (on the rung the row names, when it names one): `what` the piece
@@ -396,7 +396,7 @@ unmodelled need, one per piece left out unmeasured, and one `boss` entry on a ru
 ```json
 {"trades": [
   {"stage": "n", "kind": "unmodelled", "what": "the same 6 points elsewhere", "ehpChange": 0.4,
-   "damageChange": 17, "bossAfter": null, "reason": "Cast on Critical's Energy", "maxHit": null,
+   "damageChange": 17, "bossAfter": null, "reason": "Cast on Minion Death's Energy", "maxHit": null,
    "hitsSurvived": null, "bossEntries": null, "nodes": null, "price": null, "from": null, "to": null},
   {"stage": "n", "kind": "unmodelled", "what": "Jade Heritage, left out unmeasured", "ehpChange": 6,
    "damageChange": null, "bossAfter": null, "reason": "Encase in Jade's stacks, a button the rotation can't spare",

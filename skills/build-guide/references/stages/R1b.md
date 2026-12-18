@@ -345,8 +345,9 @@ skeleton's record, by Grep, never the record whole: the key `g<group>s<skill>p<s
   "fail"`, and the attempt fails. A retry fixes what makes the kind show nothing (a support, a conversion, the
   config condition the ailment reads), never the card's named damage source or its chain.
 - **A source a meta gem triggers** (the record's `measures.trigger {by, usesPerSecond}`: Cast on Critical and its
-  kind) is rated by PoB at its hand-cast speed and PoB doesn't model Energy: the Damage line says `(rated at its
-  hand-cast speed)` after its kinds, and so does the dossier.
+  kind) is rated by PoB from its meta gem's Energy for 9 meta gems (Cast on Critical among them), else at its
+  hand-cast speed, and the boss measure doesn't use the Energy rate yet (a later amendment's design): the Damage line
+  says `(rated at its hand-cast speed)` after its kinds, the run checker's words until then, and so does the dossier.
 
 ## Verification checklist (advisory, D-292)
 

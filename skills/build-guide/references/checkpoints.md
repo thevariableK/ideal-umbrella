@@ -410,12 +410,12 @@ written. Recorded as checkpoint `design`, with `concept` the build's card id. It
   - The Arbiter of Divinity: one-shot by its physical hit (1.01 of your max hit); survives 79% of them by evading or deflecting (evades 32%, deflects 70% at its accuracy of 3,786; a deflected hit is 0.61 of your max hit), under the 80% floor.
   - Lowest max hit: 3,451 physical.
   - Damage: 2,717,385 per second against map monsters.
-  - Boss damage: about 320,000 per second against a Pinnacle boss (PoB alone: 222,149 at Detonate Dead's hand-cast 1.46 a second; estimated: trigger rate: Cast on Critical's 2.1 a second from the crit rate).
+  - Boss damage: about 320,000 per second against a Pinnacle boss (PoB alone: 222,149 at Detonate Dead's 1.46 a second as PoB rates it; estimated: trigger rate: Cast on Critical's 2.1 a second from the crit rate).
   - Boss floor: about 320,000 against the 250,000 floor.
   - Resisting rares: 1,700,000 per second (40% fire, cold and lightning resistance).
   - Boss rotation on n: 330,000 → 320,000 on the tree, about 320,000 at the gate (floor 250,000). Detonate Dead 262,000 → 254,000 (−3%) → 254,000, Reap 68,000 → 66,000 (−3%) → 66,000: the tree gives up 3% on the boss for 12% more Detonate Dead on the clear (the designer).
   - Culls normal monsters at 91%, bosses at 13%.
-  - Detonate Dead is triggered by Cast on Critical: PoB rates it at its hand-cast speed (1.46 a second) and doesn't model Energy.
+  - Detonate Dead is triggered by Cast on Critical: PoB rates it at 1.46 a second (by Cast on Critical's Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy).
   - Effective HP: 18,900 (against T16 map hits, area 82: 439 physical); 51% of it from chance layers (evade, block, deflection).
   - Toughness: 18,900 against the 20,000 target for a close build (Reap and the corpse blasts need the pack next to you), within its band (18,000–30,000).
   - With every condition against it (unlucky rolls, hit recently, not blinded, Wind Dancer at 0): 11,400, under its band (18,000).

@@ -227,7 +227,7 @@ The headline figures assume <the plan's config they rest on: charges, stacks, co
 
 [only when the plan estimates a rung's boss figure, boss_<stage> (D-447)] The boss figure is my estimate from the rotation: <what it corrects, from the entry's claim, in plain words>; PoB alone shows about <measures.damage.boss>.
 
-[only when the record's measures.trigger is set (D-437)] PoB rates <Skill> at its hand-cast speed and doesn't model <the meta gem>'s Energy, so <how I read the damage figures>.
+[only when the record's measures.trigger is set (D-437)] PoB rates <Skill> <by <the meta gem>'s Energy | at its hand-cast speed, as it doesn't model <the meta gem>'s Energy>, and the boss figure doesn't use that rate yet, so <how I read the damage figures>.
 
 [only when the D1 gate's design field gives n a toughness warning (D-449, D-459, D-494); one line, in plain words, by its kind] <one-shot: The EHP reads fine, but the Arbiter's <type> hit one-shots this build | conditioned: With every condition against it (unlucky rolls, hit recently, not blinded) the EHP falls under its band, its weakest hit <type> | under: The EHP is under its band whatever the conditions (about <EHP> against the <target> target), its weakest hit <type>>: <the fix family the warning names, as what I'd change first>.
 

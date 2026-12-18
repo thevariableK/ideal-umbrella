@@ -54,7 +54,8 @@ inputs; it never contradicts the header. A root-relative path in a reference you
   Edit, Grep or Read `plan.json` at that place. `mcp__ideal-umbrella__compile_plan`'s reply gives a key-figure line per
   stage (the named source's damage, on an endgame rung against map monsters and against a Pinnacle boss, D-437;
   life, energy shield, EHP, resistances, V1 and V2 finding counts; on an endgame stage the Arbiter verdict and the
-  rough clear speed; a trigger PoB rates at its hand-cast speed): read those there, not by Grepping the record.
+  rough clear speed; a trigger's rate as PoB gives it, by its meta gem's Energy or at its hand-cast speed): read those
+  there, not by Grepping the record.
 - **Build reads** (`mcp__ideal-umbrella__lua_get_stats`, `mcp__ideal-umbrella__analyze_defenses`, `mcp__ideal-umbrella__suggest_supports`,
   …) read the build the last compile left loaded. Lookups follow `${CLAUDE_PLUGIN_ROOT}/skills/game-knowledge/references/lookups.md`; a `possibly
   unread` line is confirmed by measurement before it is hand-calculated.

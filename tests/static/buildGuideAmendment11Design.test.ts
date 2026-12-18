@@ -108,10 +108,10 @@ const A11_GATE = `reports/gates/D1-gate-${A11_BUILD}-a1.json`;
 /** Appendix A's design gate lines (the display's forms, `ideal-umbrella-run-log`), each a pattern a printed line must match. */
 const DESIGN_LINES: Record<string, RegExp> = {
   damage: /^- Damage: [\d,]+ per second against map monsters\.$/,
-  boss: /^- Boss damage: (about [\d,]+ per second against a Pinnacle boss \(PoB alone: [\d,]+( at .+'s hand-cast [\d.]+ a second)?; estimated: .+\)|[\d,]+ per second against a Pinnacle boss( \(PoB alone at .+\))?)\.$/,
+  boss: /^- Boss damage: (about [\d,]+ per second against a Pinnacle boss \(PoB alone: [\d,]+( at .+'s [\d.]+ a second as PoB rates it)?; estimated: .+\)|[\d,]+ per second against a Pinnacle boss( \(PoB alone at .+\))?)\.$/,
   floor: /^- Boss floor: (about )?[\d,]+(, under the [\d,]+ floor| against the [\d,]+ floor)\.$/,
   cull: /^- Culls normal monsters at [\d.]+%, bosses at [\d.]+%\.$/,
-  trigger: /^- .+ is triggered by .+: PoB rates it at its hand-cast speed \([\d.]+ a second\) and doesn't model Energy\.$/,
+  trigger: /^- .+ is triggered by .+: PoB rates it at [\d.]+ a second \(by .+'s Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy\)\.$/,
   toughness: /^- Toughness: [\d,]+ against the [\d,]+ target for a (close|distance) build( \(.+\))?, (under its band \([\d,]+\)|over its band \([\d,]+\)|within its band \([\d,]+–[\d,]+\))\.$/,
   unmodelled: /^- Kept for .+, which PoB can't measure: .+ would (add|cost) [\d.]+% damage\.$/,
   // Amendment 12 (D-450, ideal-umbrella-run-log's tradeLines): a defence trade on a one-shot rung reads `Defence (one-shot)`, with
@@ -289,7 +289,7 @@ describe('D-437 (§5): one damage figure, against map monsters and a boss, ranke
     expect(read(RENDER)).toContain("twoFigures ? 'Damage, map / boss' : 'Named source DPS'");
     expect(template('audit-template.md')).toContain('| Loadout | Level | Life | Damage, map / boss |');
     for (const name of ['guide-template.md', 'guide-endgame-template.md']) {
-      expect({ name, trigger: template(name).includes("[only when the record's measures.trigger is set (D-437)] PoB rates <Skill> at its hand-cast speed and doesn't model <the meta gem>'s Energy") }).toEqual({ name, trigger: true });
+      expect({ name, trigger: template(name).includes("[only when the record's measures.trigger is set (D-437)] PoB rates <Skill> <by <the meta gem>'s Energy | at its hand-cast speed, as it doesn't model <the meta gem>'s Energy>, and the boss figure doesn't use that rate yet") }).toEqual({ name, trigger: true });
     }
   });
 });
