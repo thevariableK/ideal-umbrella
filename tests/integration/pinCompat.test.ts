@@ -55,8 +55,10 @@ const CONTENT_CHANGES: Record<string, Array<{ path: string; why: string }>> = {
   'imported-character.xml': [
     { path: 'loadouts.Endgame.itemSet.slots.Gloves', why: "PG-110: PoB's load drops an item on a base the pin lacks (Runemastered Plated Mitts); the file reader puts it in `left`" },
     { path: 'loadouts.Endgame.itemSet.active.Gloves', why: 'the same dropped item' },
-    { path: 'loadouts.Endgame.itemSet.slots.Boots.rolls', why: "PG-109: PoB's load misnumbers the <ModRange> copies of an item with a rune line (the soul core), so the saved rolls move" },
-    { path: 'loadouts.Endgame.skillSet.groups.4.gems.0.level', why: "PoB clamps a gem's level to the levels its data holds: the plain Parry copy's 20 is saved as 1, Parry's one level" },
+    // PG-109's Boots entry went in the v0.26.0 upgrade: v0.26.0's load counts the rune line, so the soul-core boots'
+    // <ModRange> copies (numbered with it) land on their own lines and the rolls stay put.
+    // The Parry clamp's entry went too: 1.0's Parry has 40 levels (`pob:Data/Skills/other.lua#"skills["ParryPlayer"] = {"`),
+    // not one, so the plain copy's 20 is saved as 20.
     { path: 'loadouts.Endgame.skillSet.groups.3.gems.0.level', why: "since PoB v0.24.0 a granted skill's level is the highest its item's grant allows the character (T-08): the Purity of Ice copy PoB adopts as the Shrine Sceptre's granted group (the `adopted` rule) is saved at 4, not 20" },
     { path: 'loadouts.Endgame.skillSet.groups.3.gems.0.quality', why: "PG-114: PoB gives a granted skill quality 0 on every calculation, so the adopted Purity of Ice copy's 5 is saved as 0 (the bridge's patch gives it the sceptre's quality; the re-save is vanilla PoB's)" },
   ],
