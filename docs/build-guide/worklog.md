@@ -8484,3 +8484,38 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   gate passed (15:46, "gate-compare: pass: 52 failure(s), each in the baseline"); the record's status is not merged
   (shake-down) and the branch is tagged `shakedown/v0.25.0`.
 - **Next:** WU-182, v0.26.0 off `upgrade/v0.25.0`, with its own predictions and isolated repository; then WU-183's landing.
+
+## 2026-12-15 to 2026-12-17: M-32's third port, v0.26.0, to ready to merge (WU-182)
+
+- **HG-11** was D-540's answer of 2026-12-15: "Port v0.26.0 first (Recommended)", off `upgrade/v0.25.0`
+  (`shakedown/v0.25.0`). The record with its predictions, open, first (`5ab3035c`), with the §1.7 row.
+- **The script**: its first run stopped at the gate, PoB v0.26.0's debug print in `calcs.perform` flooding 3.2 GB of
+  Jest output past Node's string cap; the coordinator fixed the script (the gate's output to log files, `bd655dfe`), and
+  the second run (5,115.9 s, its gate 5,030.3 s) gave 448 judgment items. Its changes are `32e38991`.
+- **The isolated repository** `E:\Code\ideal-umbrella-iso\v0.26.0` (the import `850f5a5`). A blind triage agent cut
+  the items into 22 causes and 20 units, T-01 (the debug print) the cascade root. The user's answers of 2026-12-15
+  (D-1: PoB's stderr kept, echoed only under `POB_DEBUG`; D-5: patch the trap limit, the mine limit a gap; D-6: the trade
+  stat catalogue re-recorded, by the coordinator, one anonymous request; D-9: the agent proposes the removed gems'
+  replacements) went into the briefs as requirements. Nine porting agents, one at a time, and their follow-ups made 41 of the 42 commits after the import (the other the coordinator's trade stats, `48b3e0f`).
+- **The 1.0.0 patch notes** (2026-12-16, the user's approval for the reads; the official page is script-built, so the
+  mirror's data): they confirmed the six D-9 proposals and showed 38 more gems the game removed that PoB still lists.
+  The user's answers: "Confirm, as renames" and "Mark all 38 legacy" (PG-129, 40 keys).
+- **The coordinator's reviews** sent work back: the rule phrases blind to 1.0's "Cannot Support" (8 entries restored);
+  the titan-rake plans' legacy groups marked `owned`; PG-133 (Boneshatter's stun buildup) given to the last agent; the
+  low-Strength fixture regenerated from the new golden build; the folder gate's three real failures (`4a94bfd`,
+  `81fc676`, `da603ce`). U-17's agent wrote one file a folder above the repository and deleted it; `check-log` now
+  lists such a path (`0687a695`).
+- **The golden figures** (U-18, for HG-40, `v0.26.0-golden.md`): every moved figure traced to eleven data changes whose
+  reverts give back v0.25.0's figures; CombinedDPS 109,605.11 → 105,981.77; no figure traced to a PoB bug.
+- **The port's gate** in the folder (2026-12-17 18:51, at `da603ce`): only the folder's 7 design failures outside the
+  Windows baseline; AC-P37 54.3 s.
+- **The replay**: the 42 commits onto `upgrade/v0.26.0`, the branch's tree then the folder's in every file but the
+  left-out and held-back ones. The coordinator updated `CLAUDE.md` for U-20's script changes, re-anchored the spine's
+  Nebuloch cite, and put the triage, the golden table and the corpus reading beside the record, stamped
+  (`v0.26.0-triage.md`, `v0.26.0-golden.md`, `v0.26.0-corpus.md`), with the files table (`v0.26.0-files.md`).
+- **The record** (`docs/upgrades/v0.26.0.md`) holds the units with their times, tokens and commits, the HG-12 list and
+  the golden causes for the landing, the measures (8.0 h and 3.09M tokens of agents' time against 2 h to 5 h and 0.8M
+  to 1.8M predicted; 448 items against 150 to 400), the questions and the rows the landing must fold. Its status: open,
+  ready to merge. D-540's check: v0.26.0 is still PoB2's newest release.
+- **Next:** the branch's gate and the tag `shakedown/v0.26.0`; then WU-183's landing of v0.24.0, v0.25.0 and v0.26.0
+  together, with HG-12, HG-40 and HG-8 for the user.
