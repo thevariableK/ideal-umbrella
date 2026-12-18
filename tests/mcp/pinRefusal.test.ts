@@ -28,9 +28,11 @@ function makeCaseBTree(root: string): string {
   const src = path.join(root, 'src');
   fs.mkdirSync(path.join(src, 'Modules'), { recursive: true });
 
-  // The pinned wrapper, so only CalcDefence.lua differs from the pin.
+  // The pinned wrapper and its stubs, so only CalcDefence.lua differs from the pin.
   fs.copyFileSync(path.join(VENDOR_SRC, 'HeadlessWrapper.lua'), path.join(src, 'HeadlessWrapper.lua'));
   expect(manifestSha1(fs.readFileSync(path.join(src, 'HeadlessWrapper.lua')))).toBe(pin.headlessWrapperSha1);
+  fs.copyFileSync(path.join(VENDOR_SRC, '_SimpleGraphic.def.lua'), path.join(src, '_SimpleGraphic.def.lua'));
+  expect(manifestSha1(fs.readFileSync(path.join(src, '_SimpleGraphic.def.lua')))).toBe(pin.simpleGraphicDefSha1);
 
   const original = fs.readFileSync(path.join(VENDOR_SRC, CALC_DEFENCE));
   const changed = Buffer.from(original);

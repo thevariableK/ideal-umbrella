@@ -84,6 +84,7 @@ function tree(o: TreeOptions): Record<string, string> {
   return {
     'manifest.xml': `<PoBVersion><Version number="${o.version}"/></PoBVersion>\n`,
     'src/HeadlessWrapper.lua': `-- headless ${o.version}\n`,
+    'src/_SimpleGraphic.def.lua': `-- stubs ${o.version}\n`,
     'src/Classes/SkillsTab.lua': [`-- SkillsTab`, `function SkillsTabClass:${o.method}()`, ...o.countBody, 'end', '', ...PROCESS, ''].join('\n'),
     'src/Modules/CalcSetup.lua': ['local M = {}', 'function M.setup()', ...CALC_RANGE, 'end', 'return M', ''].join('\n'),
     'src/Modules/Build.lua': o.warning
@@ -243,11 +244,21 @@ const DIGEST = (label: string, frostboltInPin: boolean) =>
     '',
   ].join('\n');
 
+/** An invented pin's values (pob-pin.json's, but the repo). */
+interface Pin {
+  tag: string;
+  commit: string;
+  version: string;
+  headlessWrapperSha1: string;
+  simpleGraphicDefSha1: string;
+}
+
 /** A test file of the lane with the real pin's literal values replaced by an invented pin's. */
-function withPin(file: string, pin: { tag: string; commit: string; version: string; headlessWrapperSha1: string }): string {
+function withPin(file: string, pin: Pin): string {
   return read(path.join(LANE, file))
     .split(REAL_PIN.commit).join(pin.commit)
     .split(REAL_PIN.headlessWrapperSha1).join(pin.headlessWrapperSha1)
+    .split(REAL_PIN.simpleGraphicDefSha1).join(pin.simpleGraphicDefSha1)
     .split(`${REAL_PIN.headlessWrapperSha1.slice(0, 7)}…`).join(`${pin.headlessWrapperSha1.slice(0, 7)}…`)
     .split(REAL_PIN.version).join(pin.version);
 }
@@ -530,7 +541,7 @@ const reportOf = (tag: string) => JSON.parse(read(path.join(VENDOR, '..', '.pin-
 const judgment = (r: Json) => r.judgment as Json[];
 const ofKind = (r: Json, kind: string) => judgment(r).filter((j) => j.kind === kind);
 
-const PINS: Record<string, { tag: string; commit: string; version: string; headlessWrapperSha1: string }> = {};
+const PINS: Record<string, Pin> = {};
 let built = false;
 
 beforeAll(() => {
@@ -541,7 +552,7 @@ beforeAll(() => {
   for (const [v, opts] of [['v0.0.1', V1], ['v0.0.2', V2], ['v0.0.3', V3]] as const) {
     const commit = commitTree(tree(opts), v);
     git(ORIGIN, '-c', 'tag.gpgsign=false', 'tag', v);
-    PINS[v] = { tag: v, commit, version: opts.version, headlessWrapperSha1: crlfSha1(`-- headless ${opts.version}\n`) };
+    PINS[v] = { tag: v, commit, version: opts.version, headlessWrapperSha1: crlfSha1(`-- headless ${opts.version}\n`), simpleGraphicDefSha1: crlfSha1(`-- stubs ${opts.version}\n`) };
   }
   git(ORIGIN, 'checkout', '--quiet', '-b', 'dev');
   commitTree({ ...tree(V3), 'src/HeadlessWrapper.lua': '-- dev\n' }, 'dev');

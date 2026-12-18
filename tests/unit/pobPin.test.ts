@@ -20,6 +20,7 @@ describe('PoB pin (C-6)', () => {
       commit: '3d6df1a6600976d50131baa5698e606f31e51db5',
       version: '0.26.0',
       headlessWrapperSha1: '68c13a90112808610640f6d56c35229d127e6da8',
+      simpleGraphicDefSha1: '39415077d4c99791384ed1e7c003207b18f4ecbc',
     });
   });
 
@@ -29,5 +30,13 @@ describe('PoB pin (C-6)', () => {
       throw new Error(`${wrapper} is missing: run \`mise run pob:fetch\``);
     }
     expect(crlfSha1(fs.readFileSync(wrapper))).toBe('68c13a90112808610640f6d56c35229d127e6da8');
+  });
+
+  it('AC-F1 (K-27): the CRLF-normalized sha1 of vendor _SimpleGraphic.def.lua, the stubs HeadlessWrapper.lua loads, is the pinned one', () => {
+    const stubs = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', '_SimpleGraphic.def.lua');
+    if (!fs.existsSync(stubs)) {
+      throw new Error(`${stubs} is missing: run \`mise run pob:fetch\``);
+    }
+    expect(crlfSha1(fs.readFileSync(stubs))).toBe('39415077d4c99791384ed1e7c003207b18f4ecbc');
   });
 });

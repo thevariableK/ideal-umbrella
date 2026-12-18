@@ -77,10 +77,11 @@ function M.wrap(className, method, make)
 end
 
 -- PoB's build mode, `buildMode` (`pob:Modules/Build.lua#"local buildMode = new("ControlHost")"`): one table, made once
--- when PoB starts (main.modes.BUILD), whose methods every build load keeps, so a wrap on it reaches every build.
+-- when PoB starts (main.modes.BUILD), whose methods every build load keeps, so a wrap on it reaches every build. PoB's
+-- launch object is `__mainObject__` since v0.24.0 (K-27), `mainObject` before.
 local function build_mode()
-  local mainObject = rawget(_G, 'mainObject')
-  local modes = type(mainObject) == 'table' and type(mainObject.main) == 'table' and mainObject.main.modes or nil
+  local launch = rawget(_G, '__mainObject__') or rawget(_G, 'mainObject')
+  local modes = type(launch) == 'table' and type(launch.main) == 'table' and launch.main.modes or nil
   local b = type(modes) == 'table' and modes.BUILD or rawget(_G, 'build')
   if type(b) ~= 'table' then error('PoB build mode is not loaded', 0) end
   return b

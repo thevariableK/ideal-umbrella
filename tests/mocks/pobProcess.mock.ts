@@ -248,7 +248,7 @@ export interface FakeCheckout {
 
 /**
  * A temp PoB checkout that passes `checkPin` for the returned pin: a manifest with the pin's version
- * and no files, no `.git`, and a `src/HeadlessWrapper.lua` whose sha1 is the pin's.
+ * and no files, no `.git`, and a `src/HeadlessWrapper.lua` and `src/_SimpleGraphic.def.lua` whose sha1s are the pin's.
  */
 export function makeFakeCheckout(version = MOCK_POB_VERSION): FakeCheckout {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pob2-mock-checkout-'));
@@ -256,6 +256,8 @@ export function makeFakeCheckout(version = MOCK_POB_VERSION): FakeCheckout {
   fs.mkdirSync(pobSrc);
   const wrapper = Buffer.from('-- mock HeadlessWrapper.lua\n');
   fs.writeFileSync(path.join(pobSrc, 'HeadlessWrapper.lua'), wrapper);
+  const stubs = Buffer.from('-- mock _SimpleGraphic.def.lua\n');
+  fs.writeFileSync(path.join(pobSrc, '_SimpleGraphic.def.lua'), stubs);
   fs.writeFileSync(
     path.join(root, 'manifest.xml'),
     `<?xml version='1.0' encoding='UTF-8'?>\n<PoBVersion>\n\t<Version number="${version}" />\n</PoBVersion>\n`,
@@ -270,6 +272,7 @@ export function makeFakeCheckout(version = MOCK_POB_VERSION): FakeCheckout {
       commit: '0'.repeat(40),
       version,
       headlessWrapperSha1: manifestSha1(wrapper),
+      simpleGraphicDefSha1: manifestSha1(stubs),
     },
   };
 }

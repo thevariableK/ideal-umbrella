@@ -135,7 +135,7 @@ each run); a figure that moves is a finding, never a new rule.
 
 ## Upgrading the PoB2 pin
 
-The pin is `pob-pin.json` (`repo`, `tag`, `commit`, `version`, `headlessWrapperSha1`). Upgrading it is
+The pin is `pob-pin.json` (`repo`, `tag`, `commit`, `version`, `headlessWrapperSha1`, `simpleGraphicDefSha1`). Upgrading it is
 a user decision each time (HG-11), because the golden values move. An upgrade needs an amendment only for a new design
 question; otherwise it runs by this standing procedure (D-536) on a branch, `upgrade/<tag>`, and is recorded as an
 upgrade record: a `U-<tag>` row in the spine's §1.7 and `docs/upgrades/<tag>.md` (its form: `docs/upgrades/README.md`),
@@ -172,7 +172,8 @@ The steps (spike S-2, `docs/stabilization/spikes/S-2-pin-v0.23.1.md`), each with
 left:
 
 1. Update `pob-pin.json` to the new tag and commit, its `manifest.xml` version, and the CRLF-normalized
-   sha1 of `src/HeadlessWrapper.lua`. The script writes them, and the pin's values in `tests/unit/pobPin.test.ts`
+   sha1s of `src/HeadlessWrapper.lua` and of `src/_SimpleGraphic.def.lua`, the stubs it loads (K-27; neither is in the
+   manifest). The script writes them, and the pin's values in `tests/unit/pobPin.test.ts`
    and `tests/integration/protocol.lua.test.ts`.
 2. Run `mise run pob:fetch`. The script does, after staging the new tree with `scripts/fetch-pob.sh <tag> <commit>
    <dest>`.

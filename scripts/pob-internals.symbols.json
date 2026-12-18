@@ -10,6 +10,8 @@
       "loadBuildFromXML",
       "newBuild",
       "runCallback",
+      "__mainObject__",
+      "__mainObject__.main.modes.BUILD",
       "ConPrintf",
       "GetTime",
       "latestTreeVersion",

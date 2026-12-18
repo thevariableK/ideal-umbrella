@@ -82,7 +82,7 @@
       "_G": 0
     },
     "pob-api/bootstrap.lua": {
-      "globals": 12,
+      "globals": 6,
       "_G": 11
     },
     "pob-api/utf8.lua": {
@@ -190,6 +190,13 @@
       "why": "v0.26.0 D-1 (PG-123): M.wrap_global wraps a global function of PoB's host, ConPrintf, on _G, to drop PoB's minionTypes: debug print"
     },
     {
+      "module": "pob-api/API/Patches.lua",
+      "count": "_G",
+      "from": 3,
+      "to": 4,
+      "why": "K-27: build_mode reads PoB's launch object as rawget(_G, '__mainObject__'), its name since PoB v0.24.0, before the old rawget(_G, 'mainObject')"
+    },
+    {
       "module": "pob-api/API/TestOps/Build.lua",
       "count": "globals",
       "from": 0,
@@ -280,6 +287,13 @@
       "from": 3,
       "to": 4,
       "why": "U-14 (v0.25.0's leech rewrite): note_load runs only when a build is loaded (_G.build)"
+    },
+    {
+      "module": "pob-api/bootstrap.lua",
+      "count": "_G",
+      "from": 11,
+      "to": 13,
+      "why": "K-27: the safety net reads PoB's launch object through rawget(_G, '__mainObject__') or rawget(_G, 'mainObject'), in place of six bare mainObject reads (its globals fell 12 to 6)"
     }
   ]
 }

@@ -35,6 +35,14 @@ interface Ratchet {
   reasons: { module: string; count: 'globals' | '_G'; from: number; to: number; why: string; commit?: string }[];
 }
 
+/** Reasons in the file's order, as `--write` sorts them: by module, then count (globals first), then from. */
+function inOrder(reasons: Ratchet['reasons']): Ratchet['reasons'] {
+  const COUNT_ORDER = ['globals', '_G'];
+  return [...reasons].sort(
+    (a, b) => (a.module < b.module ? -1 : a.module > b.module ? 1 : 0) || COUNT_ORDER.indexOf(a.count) - COUNT_ORDER.indexOf(b.count) || a.from - b.from,
+  );
+}
+
 interface Report {
   pin: string;
   modules: Record<string, Counts>;
@@ -155,7 +163,7 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     expect(reads(['--repo', repo]).stdout).toContain(`${UTIL}: its globals reads rose from ${was} to ${was + 1}`);
 
     const reason = { module: UTIL, count: 'globals' as const, from: was, to: was + 1, why: 'the tree version policy reads the latest tree' };
-    writeRatchet(repo, { ...committed(), reasons: [...committed().reasons, reason] });
+    writeRatchet(repo, { ...committed(), reasons: inOrder([...committed().reasons, reason]) });
     expect(reads(['--json', '--repo', repo])).toEqual(expect.objectContaining({ status: 0, report: expect.objectContaining({ ok: true, messages: [] }) }));
     // --write leaves a passing file as it is, and never writes a reason.
     const before = fs.readFileSync(ratchetPath(repo), 'utf8');
@@ -219,11 +227,11 @@ engineDescribe('AC-W175 (WU-175): the ratchet on the bridge\'s PoB reads (D-533,
     ]);
     writeRatchet(repo, withReasons);
     expect(reads(['--write', '--repo', repo]).status).toBe(0);
-    expect((JSON.parse(fs.readFileSync(ratchetPath(repo), 'utf8')) as Ratchet).reasons).toEqual([
+    expect((JSON.parse(fs.readFileSync(ratchetPath(repo), 'utf8')) as Ratchet).reasons).toEqual(inOrder([
       ...committed().reasons,
       { module: UTIL, count: 'globals', from: was - 2, to: was - 1, why: 'first' },
       { module: UTIL, count: 'globals', from: was - 1, to: was, why: 'second' },
-    ]);
+    ]));
     const dropped = shifted(UTIL, 'globals', -1, [{ module: UTIL, count: 'globals', from: was - 1, to: was + 1, why: 'only' }]);
     const repo2 = bridgeWith(dropped, { [UTIL]: (t) => t!.replace("if type(new) ~= 'function' then", "if type(rawequal) ~= 'function' then") });
     expect(reads(['--write', '--repo', repo2]).status).toBe(0);

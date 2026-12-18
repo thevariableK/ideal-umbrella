@@ -8621,3 +8621,25 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   - AC-W186 and D-538 say "signed", but the landing is unsigned at the user's HG-8. The rows note it.
 - **M-32 is built** (AC-W183…AC-W189).
 - **Next:** M-34 (WU-192, WU-193) and M-35.
+
+## 2026-12-17: K-27 fixed (the user's "fix K-27 now")
+
+- **K-27** (the scoring key's; the score found it latent on `main`): PoB v0.24.0 moved its headless stubs into
+  `src/_SimpleGraphic.def.lua`, outside `manifest.xml`, and renamed its launch object `mainObject` to
+  `__mainObject__`.
+- **The old name.** `pob-api/bootstrap.lua`'s safety net reads `rawget(_G, '__mainObject__') or rawget(_G,
+  'mainObject')` through one helper, and so does `pob-api/API/Patches.lua`'s `build_mode`, which had the same dead read
+  and which K-27 didn't name.
+- **The ratchet.** `bootstrap.lua`'s globals fell from 12 to 6 and its `_G` reads rose from 11 to 13; `Patches.lua`'s
+  `_G` rose from 3 to 4. Each rise has a reason entry, and the fall was lowered with `--write`.
+  `tests/static/pobReads.test.ts`'s two cases that appended a reason at the end now sort it as `--write` does (a reason
+  past `API/Util.lua` broke them).
+- **The pin.** `pob-pin.json` gains `simpleGraphicDefSha1` (`39415077…`, CRLF-normalized as the wrapper's).
+  - `readPin` requires it, and `checkPin` refuses a changed or missing stubs file.
+  - `scripts/pin-upgrade.mjs` writes the field from the new tree, stops when the tree has no stubs file, and rewrites
+    its literal in the pin's test files.
+  - The tests that write a pin or a fake checkout carry it. `pinCheck.test.ts` gains the refusal case, and
+    `pobPin.test.ts` the vendor sha1.
+- **The probe.** `scripts/pob-internals.symbols.json`'s globals gain `__mainObject__` and
+  `__mainObject__.main.modes.BUILD`.
+- **The docs.** `CLAUDE.md`'s pin fields and step 1, the spine's C-6 row, and §1.5's leftovers.

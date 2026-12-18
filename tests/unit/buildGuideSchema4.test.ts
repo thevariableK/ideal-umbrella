@@ -208,7 +208,7 @@ describe('AC-W76: run-log.mjs writes schema 4 (D-412)', () => {
     for (const f of fs.readdirSync(SCRIPTS).filter((x) => x.endsWith('.mjs'))) fs.copyFileSync(path.join(SCRIPTS, f), path.join(scripts, f));
     fs.mkdirSync(path.join(root, 'skills', 'game-knowledge', 'scripts'), { recursive: true });
     fs.copyFileSync(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'leagues.mjs'), path.join(root, 'skills', 'game-knowledge', 'scripts', 'leagues.mjs'));
-    writeJson(root, 'pob-pin.json', { repo: 'x', tag: 'v0.0.1', commit: '0123456789abcdef0123456789abcdef01234567', version: '0.0.1', headlessWrapperSha1: 'x' });
+    writeJson(root, 'pob-pin.json', { repo: 'x', tag: 'v0.0.1', commit: '0123456789abcdef0123456789abcdef01234567', version: '0.0.1', headlessWrapperSha1: 'x', simpleGraphicDefSha1: 'x' });
     fs.mkdirSync(path.join(root, 'data', 'league'), { recursive: true });
     fs.writeFileSync(path.join(root, 'data', 'league', 'a-fetched-last.md'), '# League digest: A\n\nA (0.6) on poe2db.tw, fetched 2026-11-02. League: from 2026-04-01 20:00 UTC until 2026-12-11 20:00 UTC. In-pin flags: checked.\n');
     fs.writeFileSync(path.join(root, 'data', 'league', 'z-started-last.md'), '# League digest: Z\n\nZ (0.5) on poe2db.tw, fetched 2026-10-18. League: from 2026-09-04 20:00 UTC until no end announced. In-pin flags: checked.\n');

@@ -40,7 +40,7 @@ function setUp(): void {
     fs.mkdirSync(path.join(REPO, 'scripts'), { recursive: true });
     fs.copyFileSync(path.join(LANE, 'scripts', rel), path.join(REPO, 'scripts', rel));
   }
-  const pin = { repo: `file://${path.join(TMP, 'no-such-origin').split(path.sep).join('/')}`, tag: 'v0.0.1', commit: '0'.repeat(40), version: '0.0.1', headlessWrapperSha1: '0'.repeat(40) };
+  const pin = { repo: `file://${path.join(TMP, 'no-such-origin').split(path.sep).join('/')}`, tag: 'v0.0.1', commit: '0'.repeat(40), version: '0.0.1', headlessWrapperSha1: '0'.repeat(40), simpleGraphicDefSha1: '0'.repeat(40) };
   fs.writeFileSync(path.join(REPO, 'pob-pin.json'), `${JSON.stringify(pin, null, 2)}\n`);
   fs.writeFileSync(path.join(REPO, '.gitignore'), '/vendor/\n');
   fs.mkdirSync(HOME, { recursive: true });

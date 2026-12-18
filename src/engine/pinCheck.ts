@@ -11,6 +11,11 @@ export interface PobPin {
   commit: string;
   version: string;
   headlessWrapperSha1: string;
+  /**
+   * K-27: `src/_SimpleGraphic.def.lua`, the headless stubs `HeadlessWrapper.lua` loads first since PoB v0.24.0 (outside
+   * `manifest.xml`, as the wrapper is).
+   */
+  simpleGraphicDefSha1: string;
 }
 
 export type PinCheckResult =
@@ -46,7 +51,7 @@ const READ_CONCURRENCY = 16;
 export function readPin(root: string = packageRoot()): PobPin {
   const file = path.join(root, "pob-pin.json");
   const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
-  for (const key of ["repo", "tag", "commit", "version", "headlessWrapperSha1"]) {
+  for (const key of ["repo", "tag", "commit", "version", "headlessWrapperSha1", "simpleGraphicDefSha1"]) {
     if (typeof raw[key] !== "string" || (raw[key] as string).length === 0) {
       throw new Error(`${file}: missing or invalid "${key}"`);
     }
@@ -195,25 +200,34 @@ async function runChecks(opts: PinCheckOptions, fail: (reason: string) => boolea
     }
   }
 
-  // 4. HeadlessWrapper.lua (not in the manifest; pinned in pob-pin.json)
-  const wrapperPath = path.join(pobSrc, "HeadlessWrapper.lua");
-  const wrapper = await readIfPresent(wrapperPath);
-  if (wrapper === null) {
-    fail(`HeadlessWrapper.lua not found at ${wrapperPath}`);
-  } else {
-    const sha1 = manifestSha1(wrapper);
-    if (sha1 !== pin.headlessWrapperSha1.toLowerCase()) {
-      fail(`HeadlessWrapper.lua sha1 ${sha1} does not match the pinned ${pin.headlessWrapperSha1}`);
+  // 4. The headless files outside the manifest, pinned in pob-pin.json: HeadlessWrapper.lua and the stubs it loads,
+  //    _SimpleGraphic.def.lua (K-27: PoB v0.24.0 moved the stubs there).
+  for (const [name, pinned] of HEADLESS_FILES.map(([n, key]) => [n, pin[key]] as const)) {
+    const file = path.join(pobSrc, name);
+    const buf = await readIfPresent(file);
+    if (buf === null) {
+      if (fail(`${name} not found at ${file}`)) return;
+      continue;
+    }
+    const sha1 = manifestSha1(buf);
+    if (sha1 !== pinned.toLowerCase()) {
+      if (fail(`${name} sha1 ${sha1} does not match the pinned ${pinned}`)) return;
     }
   }
 }
+
+/** The headless files `manifest.xml` doesn't list, each with its pin field. */
+const HEADLESS_FILES: readonly (readonly [string, "headlessWrapperSha1" | "simpleGraphicDefSha1"])[] = [
+  ["HeadlessWrapper.lua", "headlessWrapperSha1"],
+  ["_SimpleGraphic.def.lua", "simpleGraphicDefSha1"],
+];
 
 /** Successful results only, so a fixed checkout passes without a server restart. */
 const okMemo = new Map<string, PinCheckResult>();
 
 /**
  * Refuse an unpinned PoB checkout (C-6). Checks, in order: manifest version, `.git/HEAD`,
- * every present manifest file's sha1, and `HeadlessWrapper.lua`'s sha1. With `allowUnpinned`
+ * every present manifest file's sha1, and the sha1s of `HeadlessWrapper.lua` and `_SimpleGraphic.def.lua`. With `allowUnpinned`
  * every failure becomes a warning and the result is `ok`. Only `ok` results are memoized. With `exportRoot`, an `ok`
  * result also reports a stale or missing PoB data export in `notes` (C-67), checked afresh each call.
  */
@@ -226,7 +240,7 @@ export async function checkPin(opts: PinCheckOptions): Promise<PinCheckResult> {
 }
 
 async function checkPinOnly(opts: PinCheckOptions): Promise<PinCheckResult> {
-  const key = [path.resolve(opts.pobSrc), opts.pin.commit, opts.pin.version, opts.pin.headlessWrapperSha1, String(opts.allowUnpinned)].join("\n");
+  const key = [path.resolve(opts.pobSrc), opts.pin.commit, opts.pin.version, opts.pin.headlessWrapperSha1, opts.pin.simpleGraphicDefSha1, String(opts.allowUnpinned)].join("\n");
   const memo = okMemo.get(key);
   if (memo) return memo;
 

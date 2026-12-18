@@ -21,7 +21,8 @@
 // added export, compat, dialect and anchors, and the Windows baseline in the gate):
 //   stage            pob:fetch makes sure vendor/ is the current pin; `pnpm build`; the tag's commit from
 //                    `git ls-remote --tags`; scripts/fetch-pob.sh's tag-and-destination mode clones it into
-//                    <stage>/pob; its manifest version (pinCheck's parseManifest) and HeadlessWrapper sha1
+//                    <stage>/pob; its manifest version (pinCheck's parseManifest) and the sha1s of HeadlessWrapper.lua and
+//                    _SimpleGraphic.def.lua (K-27)
 //                    (manifestSha1), from the compiled build/; the newest tree of each tree, from its PoB data export
 //                    (scripts/pob-export.mjs, D-530): the pin's at vendor/.pob-export, the new tree's into
 //                    <stage>/export (POB_FORK_PATH), each the last of its meta's treeVersionList. A newest tree that
@@ -1157,15 +1158,19 @@ export async function pinUpgrade(tag) {
       const manifest = parseManifest(fs.readFileSync(path.join(ctx.pob, 'manifest.xml'), 'utf8'));
       if (!manifest.version) throw new Error(`${tag}'s manifest.xml has no <Version number>`);
       const wrapperSha1 = manifestSha1(fs.readFileSync(path.join(ctx.pob, 'src', 'HeadlessWrapper.lua')));
+      // K-27: the stubs HeadlessWrapper.lua loads first, outside manifest.xml as the wrapper is.
+      const stubsFile = path.join(ctx.pob, 'src', '_SimpleGraphic.def.lua');
+      if (!fs.existsSync(stubsFile)) throw new Error(`${tag} has no src/_SimpleGraphic.def.lua: re-check how HeadlessWrapper.lua loads its stubs, and pob-pin.json's fields`);
+      const stubsSha1 = manifestSha1(fs.readFileSync(stubsFile));
       Object.assign(report.to, { commit, version: manifest.version });
-      ctx.newPin = { ...pin, tag, commit, version: manifest.version, headlessWrapperSha1: wrapperSha1 };
+      ctx.newPin = { ...pin, tag, commit, version: manifest.version, headlessWrapperSha1: wrapperSha1, simpleGraphicDefSha1: stubsSha1 };
       // D-530: each tree's newest passive tree from its data export, the current pin's and the new tree's.
       const oldExport = exportOf();
       const newExport = exportOf({ src: path.join(ctx.pob, 'src'), out: path.join(stage, 'export') });
       ctx.exports = { old: oldExport, new: newExport };
       const trees = { old: newestTree(oldExport.root), new: newestTree(newExport.root), literal: constructTreeLiteral() };
       if (trees.new !== trees.literal || trees.new !== trees.old) report.judgment.push({ kind: 'treeVersion', old: trees.old, new: trees.new, literal: 'scripts/check-construct.lua' });
-      return { tree: rel(ctx.pob), commit, version: manifest.version, headlessWrapperSha1: wrapperSha1, treeVersion: trees, exportProblems: { old: oldExport.problems, new: newExport.problems } };
+      return { tree: rel(ctx.pob), commit, version: manifest.version, headlessWrapperSha1: wrapperSha1, simpleGraphicDefSha1: stubsSha1, treeVersion: trees, exportProblems: { old: oldExport.problems, new: newExport.problems } };
     },
 
     // D-537: the two exports' shape checks, their profiles' diff (the game-data part) and the vocabulary diff.
@@ -1613,7 +1618,7 @@ export async function pinUpgrade(tag) {
 export function rewriteLiterals(text, from, to) {
   let count = 0;
   let out = text;
-  for (const key of ['tag', 'commit', 'headlessWrapperSha1', 'version']) {
+  for (const key of ['tag', 'commit', 'headlessWrapperSha1', 'simpleGraphicDefSha1', 'version']) {
     const a = from[key];
     const b = to[key];
     if (!a || !b || a === b) continue;

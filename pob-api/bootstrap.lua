@@ -62,7 +62,7 @@ end
 -- 5. Boot the vanilla headless environment. HeadlessWrapper.lua defines all the
 --    headless stubs, runs Launch/OnInit/OnFrame, and on success leaves `build`,
 --    `newBuild`, and `loadBuildFromXML` as globals before returning. It only
---    blocks (io.read) on an init error (mainObject.promptMsg), which the
+--    blocks (io.read) on an init error (__mainObject__.promptMsg), which the
 --    launcher surfaces as a ready-banner timeout.
 dofile('HeadlessWrapper.lua')
 
@@ -101,20 +101,27 @@ do
 end
 
 -- 6. Safety net: ensure the globals the API relies on exist even if a future
---    wrapper stops setting them directly.
-if not _G.build and mainObject and mainObject.main and mainObject.main.modes then
-  _G.build = mainObject.main.modes['BUILD']
+--    wrapper stops setting them directly. PoB's launch object is `__mainObject__` since v0.24.0 (K-27; it was
+--    `mainObject` before), read through rawget so a missing one is nil, never an error.
+local function main_object()
+  return rawget(_G, '__mainObject__') or rawget(_G, 'mainObject')
+end
+do
+  local launch = main_object()
+  if not _G.build and type(launch) == 'table' and type(launch.main) == 'table' and type(launch.main.modes) == 'table' then
+    _G.build = launch.main.modes['BUILD']
+  end
 end
 if not _G.newBuild then
   function _G.newBuild()
     if GlobalCache and GlobalCache.cachedData then wipeGlobalCache() end
-    mainObject.main:SetMode('BUILD', false, 'Headless build')
+    main_object().main:SetMode('BUILD', false, 'Headless build')
     runCallback('OnFrame')
   end
 end
 if not _G.loadBuildFromXML then
   function _G.loadBuildFromXML(xmlText, name)
-    mainObject.main:SetMode('BUILD', false, name or '', xmlText)
+    main_object().main:SetMode('BUILD', false, name or '', xmlText)
     runCallback('OnFrame')
   end
 end

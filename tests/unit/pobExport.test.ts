@@ -51,7 +51,7 @@ function fakeRoot(commit = 'a'.repeat(40)): string {
     fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
     fs.copyFileSync(path.join(REPO, f), path.join(root, f));
   }
-  fs.writeFileSync(path.join(root, 'pob-pin.json'), JSON.stringify({ repo: 'x', tag: 'v0.0.1', commit, version: '0.0.1', headlessWrapperSha1: 'b'.repeat(40) }));
+  fs.writeFileSync(path.join(root, 'pob-pin.json'), JSON.stringify({ repo: 'x', tag: 'v0.0.1', commit, version: '0.0.1', headlessWrapperSha1: 'b'.repeat(40), simpleGraphicDefSha1: 'c'.repeat(40) }));
   return root;
 }
 
@@ -126,7 +126,9 @@ describe("the export's state, and pinCheck's report of it (AC-W167)", () => {
     fs.writeFileSync(path.join(tree, 'manifest.xml'), '<PoBVersion><Version number="0.0.1"/></PoBVersion>');
     const wrapper = Buffer.from('-- wrapper\n');
     fs.writeFileSync(path.join(tree, 'src', 'HeadlessWrapper.lua'), wrapper);
-    const pin: PobPin = { repo: 'x', tag: 'v0.0.1', commit: 'a'.repeat(40), version: '0.0.1', headlessWrapperSha1: manifestSha1(wrapper) };
+    const stubs = Buffer.from('-- stubs\n');
+    fs.writeFileSync(path.join(tree, 'src', '_SimpleGraphic.def.lua'), stubs);
+    const pin: PobPin = { repo: 'x', tag: 'v0.0.1', commit: 'a'.repeat(40), version: '0.0.1', headlessWrapperSha1: manifestSha1(wrapper), simpleGraphicDefSha1: manifestSha1(stubs) };
     const pobSrc = path.join(tree, 'src');
 
     const missing = await checkPin({ pobSrc, pin, allowUnpinned: false, exportRoot: root });

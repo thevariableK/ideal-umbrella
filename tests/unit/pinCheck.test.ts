@@ -21,12 +21,14 @@ function rawHash(buf: Buffer): string {
 
 const COMMIT = '1111111111111111111111111111111111111111';
 const WRAPPER = Buffer.from('-- headless wrapper\nlocal x = 1\nreturn x\n');
+const STUBS = Buffer.from('-- headless stubs\nfunction ConPrintf() end\n');
 const PIN: PobPin = {
   repo: 'https://example.invalid/pob.git',
   tag: 'v9.9.9',
   commit: COMMIT,
   version: '9.9.9',
   headlessWrapperSha1: manifestHash(WRAPPER),
+  simpleGraphicDefSha1: manifestHash(STUBS),
 };
 
 interface TreeFile {
@@ -41,11 +43,16 @@ interface TreeFile {
 
 const tmpRoots: string[] = [];
 
-/** Build a tiny synthetic checkout: manifest.xml + files + src/HeadlessWrapper.lua + .git/HEAD. Returns its src/. */
+/**
+ * Build a tiny synthetic checkout: manifest.xml + files + src/HeadlessWrapper.lua + src/_SimpleGraphic.def.lua + .git/HEAD.
+ * Returns its src/.
+ */
 function makeTree(opts: {
   version?: string;
   head?: string | null;
   wrapper?: Buffer;
+  /** `src/_SimpleGraphic.def.lua`'s content; null leaves it out. */
+  stubs?: Buffer | null;
   files?: TreeFile[];
   mutate?: (root: string) => void;
 } = {}): string {
@@ -68,6 +75,7 @@ function makeTree(opts: {
   );
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });
   fs.writeFileSync(path.join(root, 'src', 'HeadlessWrapper.lua'), opts.wrapper ?? WRAPPER);
+  if (opts.stubs !== null) fs.writeFileSync(path.join(root, 'src', '_SimpleGraphic.def.lua'), opts.stubs ?? STUBS);
   const head = opts.head === undefined ? `${COMMIT}\n` : opts.head;
   if (head !== null) {
     fs.mkdirSync(path.join(root, '.git'), { recursive: true });
@@ -152,6 +160,15 @@ describe('checkPin (C-6, AC-F3)', () => {
     expect(res.ok).toBe(false);
     if (res.ok) return;
     expect(res.reason).toContain('HeadlessWrapper.lua');
+  });
+
+  it('K-27: a changed or missing _SimpleGraphic.def.lua, the stubs HeadlessWrapper.lua loads, is refused', async () => {
+    for (const stubs of [Buffer.from('-- patched stubs\n'), null]) {
+      const res = await checkPin({ pobSrc: makeTree({ stubs }), pin: PIN, allowUnpinned: false });
+      expect(res.ok).toBe(false);
+      if (res.ok) return;
+      expect(res.reason).toContain('_SimpleGraphic.def.lua');
+    }
   });
 
   it('AC-F3 (g): case (b) with allowUnpinned is ok, and warnings name the file', async () => {
