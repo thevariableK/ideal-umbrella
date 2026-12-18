@@ -8531,5 +8531,13 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
   squashed from `main`'s `7f2949e` into one commit and fast-forwarded into `main` locally, unsigned, not pushed. The
   shake-down branches stay as the tags `shakedown/v0.24.0`, `shakedown/v0.25.0` and `shakedown/v0.26.0`, with each
   port's commits and their order.
+- **On `main`** (`5ccbb97f`, the tree equal to the branch's last commit): `pnpm install --frozen-lockfile`,
+  `pnpm run pob:fetch` (v0.26.0), `pnpm build` and `pnpm run gate` each rc 0, "gate-compare: pass: 52 failure(s), each in
+  the baseline" (2026-12-17 19:58 to 20:14); `pnpm run smoke` "smoke: ok". The session's ideal-umbrella server runs the
+  code built when it started: reconnect it with `/mcp` before relying on v0.26.0.
+- **Cleaned up:** the worktrees `upgrade-v0.24.0`, `upgrade-v0.25.0` and `upgrade-v0.26.0` and their branches removed (the
+  tags keep each port's commits; `upgrade/v0.26.0`'s last commit is `main`'s tree); `pin/v0.25.0` and its stash stay.
+  The isolated folders (`E:\Code\ideal-umbrella-iso\v0.24.0`, `v0.25.0`, `v0.26.0`) stay until WU-184's scoring: they hold
+  each port's script report, gate logs and the 1.0.0 patch notes, none committed.
 - **Left for WU-186:** the decisions and rows the three records list under "Spine rows updated" (D-537, D-384, D-533,
   D-509, D-531, D-426, C-39, D-511, the gaps, the pin rows D-107, D-140, HG-15 and R-25, the constraints' pin lines).
