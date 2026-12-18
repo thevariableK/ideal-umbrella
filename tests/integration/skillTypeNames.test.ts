@@ -37,7 +37,9 @@ function invert(table: string): Record<string, string> {
     'for _, k in ipairs(keys) do parts[#parts + 1] = string.format("%q:%q", tostring(k), names[k]) end',
     'io.write("{" .. table.concat(parts, ",") .. "}")',
   ].join('\n');
-  const r = spawnSync(process.env.POB_CMD || 'luajit', ['-e', code], { encoding: 'utf8', timeout: 30_000 });
+  // An explicit env (AC-F28): luajit needs only PATH, as pobInternals' probe does.
+  const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C' };
+  const r = spawnSync(process.env.POB_CMD || 'luajit', ['-e', code], { env, encoding: 'utf8', timeout: 30_000 });
   expect({ status: r.status, stderr: r.stderr }).toEqual({ status: 0, stderr: '' });
   return JSON.parse(r.stdout) as Record<string, string>;
 }
