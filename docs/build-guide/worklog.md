@@ -8595,3 +8595,29 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
 - **Left for a later registry unit:** the four mirrors the scorer found outside D-533's registry. They are the pathing
   rule, `modLines.ts`'s `escapeGGGString`, `tradeQueryBuilder.ts`'s `CATEGORY_MAP` and Coverage's zero-value rule.
 - **Next:** WU-186, M-32's documents and the spine's folds.
+
+## 2026-12-17: M-32's documents (WU-186)
+
+- **The fold** was done by an agent (949 s, 70,078 tokens) and reviewed by the coordinator. It covered the rows each
+  upgrade record names under "Spine rows updated", amended in the spine with the note form
+  `**amended at M-32's landing (WU-183; <record>)**` (§7.3 states it):
+  - decisions D-66, D-230, D-229, D-384, D-399, D-426, D-435, D-437, D-447, D-451, D-460, D-469, D-509, D-511, D-518,
+    D-523, D-527, D-531, D-533, D-535 and D-537;
+  - retired: D-398, D-453's leave-the-craft-out rule, and D-510 (PG-118 replaces it);
+  - contracts C-6, C-13…C-15, C-32, C-38, C-39, C-41, C-45, C-46, C-66, C-67 and C-73;
+  - gates HG-11, HG-12, HG-15 and HG-40;
+  - risks: R-25 and R-131…R-138 closed, R-45's PG-53 part closed, R-142 amended.
+- **The pin rows** name v0.26.0: D-107, D-140, HG-15, R-25 and C-6, beside WU-183's D-2 and A-12.
+- **M-32's rows read built:** D-538…D-541, D-526's and D-545's M-32 parts, M-32 and WU-180…WU-186.
+- **The status line** reads "(approved; as built through 16 and amendment 17's M-31, M-32 and M-33 declined)".
+- **§1** gives the state: the pin, M-32's measures, and next M-34 (WU-192 and WU-193 carry the landing's open
+  questions) and M-35. §1.5 lists M-32's leftovers: the records' open questions, K-27 and the four unregistered
+  mirrors.
+- **Slice 02:** D-510's recount and `weapon-skill-supports` are retired at PoB v0.24.0.
+- **Where the agent found the records wrong:**
+  - the set-2 figures are C-41's, not C-45's;
+  - v0.26.0's D-509 list names only PG-126, where `Patches.lua` holds PG-117…PG-119, PG-123 and PG-126;
+  - R-45 also covers PG-3, PG-51 and PG-52, which are still open, so only its PG-53 part closes;
+  - AC-W186 and D-538 say "signed", but the landing is unsigned at the user's HG-8. The rows note it.
+- **M-32 is built** (AC-W183…AC-W189).
+- **Next:** M-34 (WU-192, WU-193) and M-35.
