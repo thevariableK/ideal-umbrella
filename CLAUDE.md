@@ -38,7 +38,7 @@ Jest suite and then the timing NFR tests, as `mise run test` does, and passes wh
 (`scripts/gate-compare.mjs`). It prints each new failure, and each baseline entry that now passes: remove that entry in
 the same commit. Fixing the baseline's failures themselves is a separate decision, not part of the gate.
 
-**The gate lock.** `pnpm run gate`, `scripts/pin-upgrade.mjs` and the corpus (and, once built, the canary) take
+**The gate lock.** `pnpm run gate`, `scripts/pin-upgrade.mjs`, the corpus and the canary take
 one lock per machine, `%LOCALAPPDATA%\ideal-umbrella\gate.lock` (`~/.local/state/ideal-umbrella/gate.lock` elsewhere),
 outside every checkout (`scripts/gate-lock.mjs`). A second gate from any checkout or worktree is refused, naming the holder's process
 and folder; wait for it rather than deleting the lock. A lock whose process is dead is replaced. The holder's children
@@ -52,6 +52,15 @@ gate nor `pnpm test` runs it; both commands take the gate lock and need the engi
 background, one at a time (about 10 minutes). Its normalization rules are `scripts/corpus-normalize.mjs`, each named
 (`pob-table-order` among them: LuaJIT seeds its string hash per process, so PoB's `pairs` loops write in another order
 each run); a figure that moves is a finding, never a new rule.
+
+**The canary** (D-544, C-75): `node scripts/pob-canary.mjs [<ref>]` runs the upgrade's checks on PoB's `beta` (or another
+branch or tag): the ref's clone, its export and the diffs, the symbol and shape probes, the fingerprints, the
+compatibility check and the contract tests. It works in the server's state folder, `~/.local/state/ideal-umbrella/canary/`
+(`$XDG_STATE_HOME/ideal-umbrella/canary/` when that is set; on Windows `%USERPROFILE%\.local\state\...`), never in `vendor/`,
+`pob-pin.json` or the checkout; it takes the gate lock and fetches only from GitHub. A weekly Windows scheduled task the user
+creates runs it (HG-43, WU-196). Its report, `canary/report.md` (and `report.json`), lists its findings newest first: a
+coordinator session reads it when it is newer than the last upgrade record (`docs/upgrades/`) and tells the user what
+it lists. The findings are a work list: code lands when a change ships in a release, or on the user's say-so.
 
 ## Cautions
 
