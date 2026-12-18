@@ -20,12 +20,15 @@ export interface ToolSchema {
 
 /**
  * PoE2 equipment slots (WU-11): PoB2's `baseSlots` (`Classes/ItemsTab.lua`) minus the `Arm 1/2` and
- * `Leg 1/2` slots, plus each weapon's swap slot, in PoB's slot order.
+ * `Leg 1/2` slots, plus each weapon's swap slot, in PoB's slot order. U-7 (the v0.26.0 upgrade, D-2): PoB v0.26.0's
+ * two Prospero's Coin slots, which count only with "You can equip up to 2 Prospero's Coins" (PoB's own rule; the
+ * `add_item` reply says so when the build lacks it).
  */
 export const ITEM_SLOTS = [
   "Weapon 1", "Weapon 1 Swap", "Weapon 2", "Weapon 2 Swap",
   "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt",
   "Charm 1", "Charm 2", "Charm 3", "Flask 1", "Flask 2",
+  "Prospero's Coin 1", "Prospero's Coin 2",
 ] as const;
 
 /** The committed profile of the PoB data export (C-67, Appendix A.3), at the package root. */
@@ -47,7 +50,10 @@ export function profileJewelSockets(root: string = packageRoot()): number[] {
   return [...(list as number[])].sort((x, y) => x - y);
 }
 
-/** The pinned passive tree's jewel sockets (C-46, D-530): the committed export profile's (19 at the pin). */
+/**
+ * The pinned passive tree's jewel sockets (C-46, D-530): the committed export profile's (67 at the pin, the latest
+ * tree 1_0's).
+ */
 export const TREE_JEWEL_SOCKETS: readonly number[] = profileJewelSockets();
 
 /**
@@ -586,7 +592,7 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "list_gems",
-      description: "List skill/support gems from Path of Building's authoritative PoE2 gem database (names, tags, gem family, requirements, max level). Use this for accurate PoE2 gem info instead of guessing — PoE2's uncut skill gems and support gems differ entirely from PoE1. skill_type lists the gems whose skill has one of PoB's skill types, such as 'Travel' (the skills that move you, as Leap Slam does) or 'Warcry'; a gem tag is not a skill type.",
+      description: "List skill/support gems from Path of Building's authoritative PoE2 gem database (names, tags, gem family, requirements, max level). Use this for accurate PoE2 gem info instead of guessing — PoE2's uncut skill gems and support gems differ entirely from PoE1. skill_type lists the gems whose skill has one of PoB's skill types, such as 'Travel' (the skills that move you, as Leap Slam does) or 'Warcry'; a gem tag is not a skill type. A legacy gem (no longer in the game: PoB marks it legacy, or the game took it out at 1.0 and PoB still lists it) is listed with a warning.",
       inputSchema: {
         type: "object",
         properties: {
@@ -620,7 +626,7 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "lookup_game_data",
-      description: "Look up the pinned Path of Building's game data (gems, uniques, passives, item mods, essences, item bases, config options, constants), read-only; no build needed. mode 'gem': gems whose name contains `query`, each with its kind, PoB's tier, skill types, description, weapon requirement, every stat set (\"skill part\") with its base attack damage, crit chance and tooltip lines at `gem_level` and `gem_quality`, the \"At +20% Quality\" lines (the Gemling Legionnaire's labelled), its hit-making children, the meta gems that can use it, a support's supported and excluded types, and per gem level its requirements, cost, Spirit reservation, cooldown and stored uses (a support's cost and reservation multipliers). With one gem returned (or several all named as the query), a support lists the active gems it can support, and an active gem the supports another support's added types unlock. Then the minion skills named exactly `query`. mode 'unique': uniques whose name or any variant's mod line contains `query`, optionally of item type `slot`, each with its base, type and matched lines; the full item text (for add_item) only when one unique is returned. mode 'mechanic': every gem, unique, passive (ascendancy included), item mod, essence and item-base implicit line containing `query` ('…' matches any text), and PoB's constants whose name contains it, one hit per line as `[kind] source: line`; `kind` lists one kind; the header counts every kind. mode 'base': the bases of item type `slot` (required), optionally up to required level `level` and named like `query`, highest level first, each with its requirements, implicits, defences, weapon damage, crit, attack rate and range, Spirit and sockets. mode 'config': PoB's config options whose key or label contains `query`, each with its label, type, list values, show conditions and tooltip's first line. Results are sorted, then cut to max_results (default 20, max 30). No match lists the closest names. Gems PoB marks legacy and uniques no longer obtainable are left out and named.",
+      description: "Look up the pinned Path of Building's game data (gems, uniques, passives, item mods, essences, item bases, config options, constants), read-only; no build needed. mode 'gem': gems whose name contains `query`, each with its kind, PoB's tier, skill types, description, weapon requirement, every stat set (\"skill part\") with its base attack damage, crit chance and tooltip lines at `gem_level` and `gem_quality`, the \"At +20% Quality\" lines (the Gemling Legionnaire's labelled), its hit-making children, the meta gems that can use it, a support's supported and excluded types, and per gem level its requirements, cost, Spirit reservation, cooldown and stored uses (a support's cost and reservation multipliers). With one gem returned (or all named as the query), a support lists the active gems it can support, and an active gem the supports another support's added types unlock. Then the minion skills named exactly `query`. mode 'unique': uniques whose name or any variant's mod line contains `query`, optionally of item type `slot`, each with its base, type and matched lines; the full item text (for add_item) when only one is returned. mode 'mechanic': every gem, unique, passive (ascendancy included), item mod, essence and item-base implicit line containing `query` ('…' matches any text), and PoB's constants whose name contains it, one hit per line as `[kind] source: line`; `kind` keeps one kind; the header counts all. mode 'base': the bases of item type `slot` (required), optionally up to required level `level` and named like `query`, highest level first, each with its requirements, implicits, defences, weapon damage, crit, attack rate and range, Spirit and sockets. mode 'config': PoB's config options whose key or label contains `query`, each with its label, type, list values, show conditions and tooltip's first line. Sorted, then cut to max_results (default 20, max 30). Left out and named: legacy gems (marked by PoB, or out of the game since 1.0 but in PoB's data) and unobtainable uniques.",
       inputSchema: {
         type: "object",
         properties: {
@@ -669,7 +675,7 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "check_model_coverage",
-      description: "Check, line by line, whether the pinned Path of Building applies an item's, a passive node's or a gem's lines, so you know which parts of a build its numbers leave out. Reads only; the build is never changed. Give one or more of `item_text` (one item, as add_item takes it), `nodes` (node ids or exact names; a name selects every node bearing it) and `gems` (gem names), or `build: true` alone for the loaded build (the active item set's equipped items, the jewels in allocated tree sockets, the active tree's allocated nodes and the active skill set's gems). Each item line (implicit, explicit, rune, enchant) and node line gets one status: 'fully parsed'; 'partly parsed' (PoB understood only part of it and applies none of the line; the remainder shows what it didn't understand); 'unparsed' (ignored); 'parsed to nothing' (read, but changes no stat); or 'possibly unread' (parsed, but a mod it makes is named nowhere in PoB's calculation code, even as a concatenated name; advisory, so confirm it by measurement before working the effect out by hand). A line PoB can't parse alone is first re-joined as PoB joins it (an item line with the next line, a node line with the lines after it); a clean join is one entry naming its lines. Each gem is checked at its level and quality in the build, else at its natural max level and quality 0: every described line of every stat set is 'fully parsed', or 'possibly unmodelled; check config' when PoB's own gem tooltip marks it unsupported (the effect may be modelled only through a config option). The output starts with the counts per status, then the entries grouped by source; build mode lists only the lines that aren't fully parsed, but its counts cover every line. In every mode it also lists flags for what PoB doesn't model (such as Energy triggers or unmapped gem stats); a flag changes no status.",
+      description: "Check, line by line, whether the pinned Path of Building applies an item's, a passive node's or a gem's lines, so you know which parts of a build its numbers leave out. Reads only; the build is never changed. Give one or more of `item_text` (one item, as add_item takes it), `nodes` (node ids or exact names; a name selects every node bearing it) and `gems` (gem names), or `build: true` alone for the loaded build (the active item set's equipped items, the jewels in allocated tree sockets, the active tree's allocated nodes and the active skill set's gems). Each item line (implicit, explicit, rune, enchant) and node line gets one status: 'fully parsed'; 'partly parsed' (PoB understood only part of it and applies none of the line; the remainder shows what it didn't understand); 'unparsed' (ignored); 'parsed to nothing' (read, but changes no stat); or 'possibly unread' (parsed, but a mod it makes is named nowhere in PoB's calculation code, even as a concatenated name; advisory, so confirm it by measurement before working the effect out by hand). A line PoB can't parse alone is first re-joined as PoB joins it (an item line with the next line, a node line with the lines after it); a clean join is one entry naming its lines. Each gem is checked at its level and quality in the build, else at its natural max level and quality 0: every described line of every stat set is 'fully parsed', or 'possibly unmodelled; check config' when PoB's own gem tooltip marks it unsupported (the effect may be modelled only through a config option). The output starts with the counts per status, then the entries grouped by source; build mode lists only the lines that aren't fully parsed, but its counts cover every line. In every mode it also lists flags for what PoB doesn't model (such as a meta gem's Energy PoB doesn't rate, or unmapped gem stats); a flag changes no status.",
       inputSchema: {
         type: "object",
         properties: {
@@ -756,7 +762,7 @@ export function getLuaToolSchemas(): any[] {
           },
           slot_name: {
             type: "string",
-            description: "PoE2 slot to equip the item in (it replaces what is there). Ring 3 exists only with an extra ring slot; the Swap slots are the second weapon set. 'Jewel <node id>' sockets a jewel into that passive tree jewel socket of the active tree spec (only a jewel fits; the socket applies it once allocated).",
+            description: "PoE2 slot to equip the item in (it replaces what is there). Ring 3 exists only with an extra ring slot; the Prospero's Coin slots count only when the build can equip Prospero's Coins (the reply says when it can't); the Swap slots are the second weapon set. 'Jewel <node id>' sockets a jewel into that passive tree jewel socket of the active tree spec (only a jewel fits; the socket applies it once allocated).",
             enum: [...ADD_ITEM_SLOTS],
           },
         },
@@ -858,7 +864,7 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "add_gem",
-      description: "Add a gem to a socket group by its PoE2 gem name, as PoB2's gem data spells it (case is ignored). Many PoE2 support gems come in tiers, e.g. 'Brutality I', 'Brutality II'. A support can also be named '<name> Support' (PoB's base-type name), which tells it apart from an active gem of the same name (e.g. 'Unleash' is the spell, 'Unleash Support' the support). An unknown name is rejected with up to 5 suggested names; a name several gems share is rejected with their PoB gem ids, any of which can be passed instead; list_gems searches the gem data. A gem PoB marks legacy (no longer in the game) is added, as PoB allows it, with a warning.",
+      description: "Add a gem to a socket group by its PoE2 gem name, as PoB2's gem data spells it (case is ignored). Many PoE2 support gems come in tiers, e.g. 'Brutality I', 'Brutality II'. A support can also be named '<name> Support' (PoB's base-type name), which tells it apart from an active gem of the same name (e.g. 'Unleash' is the spell, 'Unleash Support' the support). An unknown name is rejected with up to 5 suggested names; a name several gems share is rejected with their PoB gem ids, any of which can be passed instead; list_gems searches the gem data. A legacy gem (no longer in the game: PoB marks it legacy, or the game took it out at 1.0 and PoB still lists it) is added, as PoB allows it, with a warning.",
       inputSchema: {
         type: "object",
         properties: {
@@ -1031,7 +1037,7 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "setup_skill_with_gems",
-      description: "Setup a complete skill with multiple support gems in one operation. Every gem name is checked first (as add_gem does), so a rejected name creates nothing. Does NOT auto-set as main skill for DPS. Call set_main_skill with the returned group_index afterward if this should be the primary DPS skill. A gem PoB marks legacy is added with a warning.",
+      description: "Setup a complete skill with multiple support gems in one operation. Every gem name is checked first (as add_gem does), so a rejected name creates nothing. Does NOT auto-set as main skill for DPS. Call set_main_skill with the returned group_index afterward if this should be the primary DPS skill. A legacy gem (PoB marks it legacy, or the game took it out at 1.0 and PoB still lists it) is added with a warning.",
       inputSchema: {
         type: "object",
         properties: {

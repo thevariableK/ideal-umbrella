@@ -27,7 +27,7 @@ export interface MockRequest {
   params?: Json;
 }
 
-export const MOCK_POB_VERSION = '0.23.1';
+export const MOCK_POB_VERSION = '0.24.0';
 
 export function defaultBanner(overrides: { number?: string; apiVersion?: string } = {}): Json {
   return {

@@ -13,8 +13,9 @@
  * Every expected value comes from PoB itself (its own `CalcsTab:PowerBuilder`, TestOps queries of the specs, the compile
  * record, `calc_with`), never from the tool's own output.
  *
- * - AC-P73 (1): for one stat the figures equal PowerBuilder's for every node listed; two stats in one request, the
- *   second stat's figures equal a one-stat call's.
+ * - AC-P73 (1): for one stat the figures equal PowerBuilder's for every node listed (U-12: a path figure where PoB
+ *   v0.25.0 measures one, a node with a positive gain alone; for the rest, PoB's gain alone isn't positive); two stats
+ *   in one request, the second stat's figures equal a one-stat call's.
  * - AC-P73 (2): the lists hold small passives and keystones, and leave out every branch holding a `keep` node, a
  *   skill-granting node or a weapon-set node.
  * - AC-P73 (3): the best swap applied to the plan and compiled: connected, no more points, V1's `tree-shape` and
@@ -215,13 +216,21 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
         expect(one.weakest.length).toBeGreaterThan(10);
 
         // PoB's own PowerBuilder on the same state (the active loadout at its level), run for Full DPS alone.
-        const pob = await testOps<Record<string, { s: number | null; p: number | null }>>('tree', 'power_builder', { stat: 'FullDPS', depth: 3 });
-        const close = (a: number | null | undefined, b: number | null | undefined) =>
+        const pob = await testOps<Record<string, { s: number | null; p: number | false }>>('tree', 'power_builder', { stat: 'FullDPS', depth: 3 });
+        const close = (a: number | null | undefined, b: number | false | null | undefined) =>
           typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+        // U-12: PoB v0.25.0 measures an unallocated node's whole path only when its gain alone is positive (deferred to
+        // its PathPowerBuilder, which the query runs); node power measures every listed node's, so a node PoB gives no
+        // path figure is checked for that rule, the rest against PoB's figure.
+        let paths = 0;
         for (const n of one.best) {
           const p = pob[String(n.id)];
-          expect({ id: n.id, alone: close(n.alone[0], p?.s), path: close(n.withPath[0], p?.p) }).toEqual({ id: n.id, alone: true, path: true });
+          const path = p?.p === false ? typeof p.s === 'number' && p.s <= 0 : close(n.withPath[0], p?.p);
+          if (p?.p !== false) paths++;
+          expect({ id: n.id, alone: close(n.alone[0], p?.s), path }).toEqual({ id: n.id, alone: true, path: true });
         }
+        // On the ladder's m at v0.25.0, 105 of the 131 listed nodes' paths had PoB's figure.
+        expect(paths).toBeGreaterThan(one.best.length / 2);
         for (const n of one.weakest) {
           const p = pob[String(n.id)];
           // PoB's figure for an allocated node is the change when it is removed; the tool gives it as a loss.
@@ -492,8 +501,11 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
         const failed = await f.call('get_node_power', { loadout: M, clear_group: 99, limit: 0 });
         expect(failed.isError).toBe(true);
         // m's six groups and PoB's two for Raise Shield, the implicit of the Runeforged Fortress Tower Shield in Weapon 2
-        // and Weapon 2 Swap, which the compile now fills on the bare base (D-435; `Data/Bases/shield.lua`).
-        expect(failed.text).toContain("clear group 99: the loadout's skill set has 8 socket groups");
+        // and Weapon 2 Swap, which the compile now fills on the bare base (D-435; `Data/Bases/shield.lua`), and from PoB
+        // v0.24.0 its two default attacks, Mace Strike for each weapon set's mace (U-10,
+        // `pob:Modules/CalcSetup.lua#defaultAttackSlots`). D-435 numbers PoB's own groups after the plan's, so all ten are
+        // numbered and the count is the numbering's.
+        expect(failed.text).toContain("clear group 99: the loadout's skill set has 10 socket groups");
         expect(await state()).toEqual(before);
       },
       ENGINE_TIMEOUT,

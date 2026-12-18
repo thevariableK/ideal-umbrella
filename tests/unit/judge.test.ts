@@ -6,7 +6,7 @@
  * `tests/static/adviceNoThresholds.test.ts`.
  */
 import { describe, it, expect } from '@jest/globals';
-import { judge, type JudgedSlot, type RuleBreaks } from '../../src/advice/judge';
+import { judge, legacyGemWarning, type JudgedSlot, type RuleBreaks } from '../../src/advice/judge';
 
 /** A build with no gaps: every resistance at its maximum, every max hit at or above the enemy's hit. */
 function cleanStats(): Record<string, unknown> {
@@ -148,6 +148,14 @@ describe('AC-A2 (WU-18, D-30): judge()', () => {
       'Lasting Ground (socket group 4) is a legacy gem: PoB marks it legacy, and it is no longer in the game.',
       "Thunderstep (Boots) is no longer obtainable: PoB's unique data marks it so.",
     ]);
+  });
+
+  it("PG-129: a legacy gem PoB doesn't mark says why, in the judgment and in the editing tools' warning", () => {
+    const reason = 'the game deleted it at 1.0, which PoB v0.26.0 does not mark (PG-129)';
+    const issues = judge(cleanStats(), [], equipped, { legacyGems: [{ name: 'Volatility', group: 2, reason }] });
+    expect(issues.map((i) => i.text)).toEqual([`Volatility (socket group 2) is a legacy gem: ${reason}, and it is no longer in the game.`]);
+    expect(legacyGemWarning('Volatility', reason)).toBe(`⚠ Volatility is a legacy gem: ${reason}, and it is no longer in the game.`);
+    expect(legacyGemWarning('Commandment')).toBe('⚠ Commandment is a legacy gem: PoB marks it legacy, and it is no longer in the game.');
   });
 });
 

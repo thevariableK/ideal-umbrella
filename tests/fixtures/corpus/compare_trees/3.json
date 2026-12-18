@@ -12,5 +12,5 @@
     "text": "=== Passive Tree Comparison ===\n\nBuild 1: no-tree-version.xml\nBuild 2: imported-ninja.xml\n\n=== Point Allocation ===\nBuild 1: 3 points\nBuild 2: 3 points\nDifference: 0 points (Build 2 has more)\n\n=== Archetype Comparison ===\nBoth builds: Unspecified\n\n=== Keystones Comparison ===\nBuild 1 Keystones: None\nBuild 2 Keystones: None\n\n=== Notable Passives Comparison ===\nBuild 1: 0 notables\nBuild 2: 0 notables\n\n=== Pathing Efficiency ===\nBuild 1: Inefficient\nBuild 2: Inefficient\n\n=== Shared Nodes ===\n4 nodes are allocated in both builds"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

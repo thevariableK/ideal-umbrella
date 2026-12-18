@@ -576,6 +576,25 @@ describe('C-31 rules beyond the AC-P10 table', () => {
     ]);
   });
 
+  it("U-8 (G-14): PoB v0.25.0's added attribute options are refused by name; any other unknown attribute as before", () => {
+    const p = fixture();
+    const choices = p.stages[1].tree.attributeChoices;
+    const node = choices[0].node;
+    choices[0] = { node, attribute: 'damage' };
+    const refused = errorsOf(p).find((e) => e.path === 'stages[1].tree.attributeChoices[0].attribute');
+    expect(refused?.message).toBe(
+      "Damage is an attribute option PoB v0.25.0 adds (unlocked by Traveller's Wisdom), not one of the three attributes: the server doesn't support that choice yet (an amendment will design it); the attribute is strength, dexterity or intelligence",
+    );
+    for (const name of ['Defences', 'cost efficiency', 'cost_efficiency']) {
+      choices[0] = { node, attribute: name };
+      expect(errorsOf(p).find((e) => e.path === 'stages[1].tree.attributeChoices[0].attribute')?.message).toMatch(
+        /^(Defences|Cost Efficiency) is an attribute option PoB v0\.25\.0 adds .*: the server doesn't support that choice yet/,
+      );
+    }
+    choices[0] = { node, attribute: 'wisdom' };
+    expect(errorsOf(p).find((e) => e.path === 'stages[1].tree.attributeChoices[0].attribute')?.message).not.toMatch(/PoB v0\.25\.0/);
+  });
+
   it('an active toggle needs uptime; an earned entry that is on needs uptime; off entries need neither (A-P5)', () => {
     const p = fixture();
     delete p.stages[0].items.toggles[0].uptime;

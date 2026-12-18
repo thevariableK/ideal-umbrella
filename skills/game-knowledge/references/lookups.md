@@ -14,7 +14,7 @@ of unique mods, 30% of keystones and 32% of ascendancy notables, so hand calcula
     - **Gemling quality.** Under `At +20% Quality, with the Gemling Legionnaire's Advanced Thaumaturgy:`,
       the extra quality lines PoB applies only with that node (PG-46).
     - **Usable by.** An active gem's `Skill types:` and `Usable by:`, the meta gems that can socket it,
-      `(trigger)` marking those that trigger it. Example: Snipe is usable by Mirage Archer.
+      `(trigger)` marking those that trigger it. Example: Snipe is usable by Projected Mirage.
     - **Hit-making children.** Its granted and triggered skills and its minions' skills that make hits, for
       the payoff-thief check. Example: Bloodhound's Mark's `Blood Explosion (triggered)`.
     - **With exactly one gem returned** (its exact name, or `max_results: 1`), or when every returned gem
@@ -74,8 +74,8 @@ of unique mods, 30% of keystones and 32% of ascendancy notables, so hand calcula
     `  Tiers on <bases> (this mod: T<n>): as listed above`. A base's **best tier allowed** at an item level is the best
     tier whose item level is at most it (69 on `m`, 82 on `b` and `n`; a campaign stage its area level), its
     **floor** two tiers under it, and a tier's **lowest roll** the low end of its range: the spec loop's tiers
-    (`skills/pricing/references/pricing.md`, D-483). Example: on boots, maximum Life lists `    T1 (item level 60): 120–149` and
-    `    T3 (item level 46): 85–99`, so at item level 82 its best tier allowed is T1 and its floor T3, lowest roll 85.
+    (`skills/pricing/references/pricing.md`, D-483). Example: on boots, maximum Life lists `    T1 (item level 60): 140–159` and
+    `    T3 (item level 46): 100–119`, so at item level 82 its best tier allowed is T1 and its floor T3, lowest roll 100.
   - **Essences** (D-277). An `[essence]` hit names the essence, the item types it applies that mod to,
     and Prefix or Suffix when PoB gives one. Example: `[essence] Greater Essence of Haste (Bow,
     Crossbow; Suffix): (14-16)% increased Attack Speed`. A hit matches on the mod line or on the
@@ -151,7 +151,8 @@ minion's skill list either way, and never checks that the passive is allocated (
 names something PoB doesn't model, so treat it as a hand calculation, or as Count:
 - `mapped but unread`: a gem line's stat maps to a mod PoB reads nowhere, so the line may change nothing.
 - `stat not mapped`: a support or meta gem's stats with no stat map and no tooltip line (one flag per gem).
-- `energy not modelled`: an Energy meta gem. PoB doesn't model Energy; any trigger rate it shows isn't based on Energy.
+- `energy not modelled`: an Energy meta gem whose Energy PoB doesn't model (since v0.25.0 it rates nine meta gems'
+  triggers by Energy, PG-9): PoB calculates the skills socketed in it as self-cast.
 - `level from support`: PoB computes the skill a support grants at the support gem's level (a skill with a global effect
   only when it is enabled in the skill's options).
 - `granted skill undefined`: the gem grants a skill PoB has no data for, so PoB never computes it.

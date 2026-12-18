@@ -8,7 +8,8 @@
  * - the shape checks pass on the pin, and each fails naming its section on a copy of the export that breaks it;
  * - the committed profile regenerates identically;
  * - what the readers will need holds: the latest tree's jewel sockets are C-46's, links go both ways, the engine's
- *   0_5 graph lacks nodes 30100 and 38813, the call literals are the source scan's (D-336).
+ *   0_5 graph holds Ritualist's nodes 30100 and 38813 (v0.23.1's lacked them), the call literals are the source scan's
+ *   (D-336).
  */
 import { expect, it, afterAll, beforeAll } from '@jest/globals';
 import { spawn, spawnSync } from 'child_process';
@@ -66,8 +67,8 @@ exportDescribe('the PoB data export on the pin (AC-W167)', () => {
   it('writes every section under the expected key', () => {
     const meta = readJson(path.join(exportDir(), 'meta.json'));
     const trees = meta.treeVersionList as string[];
-    expect(trees).toEqual(['0_1', '0_2', '0_3', '0_4', '0_5']);
-    expect(meta.latestTreeVersion).toBe('0_5');
+    expect(trees).toEqual(['0_1', '0_2', '0_3', '0_4', '0_5', '1_0']);
+    expect(meta.latestTreeVersion).toBe('1_0');
     expect(meta.pobVersion).toBe(readPin(REPO).version);
     const sections = ['meta', ...trees.map((v) => `tree-${v}`), 'bases', 'gems', 'skills', 'uniques', 'socketables', 'config-options', 'misc', 'quests'];
     expect(report.order).toEqual(sections);
@@ -202,33 +203,64 @@ exportDescribe("the export's checks and profile (AC-W168)", () => {
 
 exportDescribe('what the readers will read (D-530)', () => {
   it("the latest tree's jewel sockets are add_item's (C-46), and the profile holds them", () => {
-    const tree = readJson(path.join(exportDir(), 'tree-0_5.json'));
+    const meta = readJson(path.join(exportDir(), 'meta.json'));
+    const tree = readJson(path.join(exportDir(), `tree-${meta.latestTreeVersion}.json`));
     expect(tree.jewelSockets).toEqual([...TREE_JEWEL_SOCKETS]);
     expect(readJson(path.join(REPO, 'data', 'pob', 'export-profile.json')).jewelSockets).toEqual([...TREE_JEWEL_SOCKETS]);
   });
 
-  it("links go both ways, and the engine's 0_5 graph lacks nodes 30100 and 38813", () => {
-    for (const v of ['0_4', '0_5']) {
+  it("links go both ways, and the engine's 0_5 graph holds Ritualist's nodes 30100 and 38813", () => {
+    for (const v of ['0_4', '0_5', '1_0']) {
       const nodes = readJson(path.join(exportDir(), `tree-${v}.json`)).nodes as Record<string, { linked: number[]; out: number[] }>;
       for (const [id, n] of Object.entries(nodes)) {
         for (const other of n.linked) expect(nodes[String(other)]?.linked).toContain(Number(id));
       }
     }
     const n5 = readJson(path.join(exportDir(), 'tree-0_5.json')).nodes;
-    expect(n5['30100']).toBeUndefined();
-    expect(n5['38813']).toBeUndefined();
-    // An attribute node keeps its options; a class start its class; the Lich phylactery its socket.
-    expect(n5['722'].options.map((o: { name: string }) => o.name)).toEqual(['Strength', 'Dexterity', 'Intelligence']);
+    // v0.23.1's tree.lua lacked both; v0.24.0's links As the Whispers Demand (30233) through a Movement Speed node (30100)
+    // to Devotion to the King (38813), a notable whose one line PoB doesn't parse.
+    expect(n5['30100']).toMatchObject({ name: 'Movement Speed', ascendancyName: 'Ritualist', linked: [30233, 38813], out: [38813] });
+    expect(n5['38813']).toMatchObject({ name: 'Devotion to the King', ascendancyName: 'Ritualist', isNotable: true, linked: [30100], stats: ["Grants Skill: Queen's Procession"], unknown: true });
+    // An attribute node keeps its options, PoB v0.25.0's three added ones each with the node unlocking it (Traveller's
+    // Wisdom, U-8); a class start its class; the Lich phylactery its socket.
+    const options = n5['722'].options as Array<{ name: string; unlockedBy?: number[] }>;
+    expect(options.map((o) => o.name)).toEqual(['Strength', 'Dexterity', 'Intelligence', 'Damage', 'Defences', 'Cost Efficiency']);
+    expect(options.map((o) => o.unlockedBy ?? null)).toEqual([null, null, null, [46454], [46454], [46454]]);
+    expect(n5['46454']).toMatchObject({ name: "Traveller's Wisdom", ascendancyName: 'Pathfinder' });
+    // U-8: the 1_0 tree's multiple-choice notable is a variant node, its options inline by effectId; 1_0's attribute
+    // nodes have the three attributes only.
+    const n10 = readJson(path.join(exportDir(), 'tree-1_0.json')).nodes;
+    expect(n10['60287']).toMatchObject({ name: 'Implanted Gems', isMultipleChoiceVariant: true });
+    expect(n10['60287'].options.map((o: { name: string; effectId: number }) => [o.name, o.effectId])).toEqual([
+      ['Bolstering Implants', 32952], ['Motoric Implants', 63259], ['Neurological Implants', 37397],
+    ]);
+    expect(n10['722']?.options?.map((o: { name: string }) => o.name) ?? null).toEqual(n10['722'] ? ['Strength', 'Dexterity', 'Intelligence'] : null);
     expect(n5['17788']).toMatchObject({ name: 'Crystalline Phylactery', containJewelSocket: true, ascendancyName: 'Lich' });
     const classes = readJson(path.join(exportDir(), 'tree-0_5.json')).classes as Array<{ name: string; startNodeId: number; ascendancies: Array<{ name: string }> }>;
     for (const c of classes) expect(n5[String(c.startNodeId)].classesStart).toContain(c.name);
   });
 
-  it("a base name PoB defines twice is listed twice, PoB's kept one last", () => {
+  it("each base is under its base-type id, and a name PoB holds more than once lists its ids in PoB's order, its default first", () => {
     const bases = readJson(path.join(exportDir(), 'bases.json'));
-    expect(bases.byName['Golden Blade']).toEqual(['Golden Blade#1', 'Golden Blade']);
-    expect(bases.byKey['Golden Blade'].kept).toBe(true);
-    expect(bases.byKey['Golden Blade#1'].kept).toBe(false);
+    const ring = 'Metadata/Items/Rings/FourRing13';
+    // PoB 0.25 keeps every definition (data.itemBasesByName): visible first, then by level, then by id.
+    expect(bases.byName['Two-Stone Ring']).toEqual([`${ring}a`, `${ring}b`, `${ring}c`]);
+    expect(bases.byKey[`${ring}a`]).toMatchObject({ id: `${ring}a`, name: 'Two-Stone Ring', file: 'ring', default: true, loadedByPoB: true, implicitLines: ['+(12-16)% to Fire and Cold Resistances'] });
+    expect(bases.byKey[`${ring}c`]).toMatchObject({ name: 'Two-Stone Ring', default: false, implicitLines: ['+(12-16)% to Cold and Lightning Resistances'] });
+    // Every id listed by name is a definition of that name; every definition is listed once.
+    const listed = Object.entries(bases.byName as Record<string, string[]>).flatMap(([name, ids]) => ids.map((id) => [name, id]));
+    for (const [name, id] of listed) expect(bases.byKey[id].name).toBe(name);
+    expect(listed.map(([, id]) => id).sort()).toEqual(Object.keys(bases.byKey).sort());
+    // The trap bases, kept by their own ids; PoB v0.26.0 loads them itself (`pob:Modules/Data.lua#"traptool"`), so the
+    // export's own load of them is skipped (U-4).
+    expect(bases.byKey[bases.byName['Clay Trap'][0]]).toMatchObject({ file: 'traptool', loadedByPoB: true, default: true });
+    // U-4: PoB's base renames (`pob:Modules/Data.lua#"data.renamedBases = LoadModule"`): each old name maps to its new
+    // one, which byName lists; the old name, which PoB's index holds as an alias of the new name's list, is not in byName.
+    expect(bases.renamed['Armoured Cap']).toBe('Plumed Cap');
+    expect(Object.keys(bases.renamed)).toHaveLength(29);
+    for (const [old, renamed] of Object.entries(bases.renamed as Record<string, string>)) {
+      expect({ old, listed: old in bases.byName, renamed: renamed in bases.byName }).toEqual({ old, listed: false, renamed: true });
+    }
   });
 
   it("the call literals are the source scan's (D-336)", async () => {

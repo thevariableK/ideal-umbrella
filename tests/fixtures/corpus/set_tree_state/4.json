@@ -9,5 +9,5 @@
     "text": "Error: Failed to set tree state: nothing to set: give weapon_set_nodes, attribute_choices or both"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

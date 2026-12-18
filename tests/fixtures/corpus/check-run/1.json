@@ -48,6 +48,10 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Adorned Coat": {
+        "type": "Body Armour",
+        "hands": null
+      },
       "Adorned Gloves": {
         "type": "Gloves",
         "hands": null
@@ -61,6 +65,10 @@
         "hands": null
       },
       "Aegis Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
+      "Aeonic Quarterstaff": {
         "type": "Staff",
         "hands": 2
       },
@@ -104,6 +112,10 @@
         "type": "Ring",
         "hands": null
       },
+      "Amphora Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Ancestor Tower Shield": {
         "type": "Shield",
         "hands": null
@@ -111,6 +123,10 @@
       "Ancestral Mail": {
         "type": "Body Armour",
         "hands": null
+      },
+      "Ancestral Sword": {
+        "type": "Two Hand Sword",
+        "hands": 2
       },
       "Ancestral Tiara": {
         "type": "Helmet",
@@ -132,10 +148,6 @@
         "type": "Gloves",
         "hands": null
       },
-      "Ancient Greatblade": {
-        "type": "Two Hand Sword",
-        "hands": 2
-      },
       "Ancient Leggings": {
         "type": "Boots",
         "hands": null
@@ -150,6 +162,10 @@
       },
       "Ancient Visor": {
         "type": "Helmet",
+        "hands": null
+      },
+      "Anemic Flask": {
+        "type": "Flask",
         "hands": null
       },
       "Anima Quarterstaff": {
@@ -172,21 +188,17 @@
         "type": "Boots",
         "hands": null
       },
-      "Arcane Dirk": {
-        "type": "Dagger",
-        "hands": 1
-      },
       "Arcane Raiment": {
         "type": "Body Armour",
         "hands": null
       },
+      "Arced Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Arced Claw": {
         "type": "Claw",
         "hands": 1
-      },
-      "Arced Longsword": {
-        "type": "Two Hand Sword",
-        "hands": 2
       },
       "Arched Greataxe": {
         "type": "Two Hand Axe",
@@ -200,17 +212,13 @@
         "type": "Staff",
         "hands": 2
       },
-      "Armoured Cap": {
-        "type": "Helmet",
-        "hands": null
+      "Arming Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
       },
       "Armoured Claw": {
         "type": "Claw",
         "hands": 1
-      },
-      "Armoured Vest": {
-        "type": "Body Armour",
-        "hands": null
       },
       "Aromatic Sceptre": {
         "type": "Sceptre",
@@ -223,6 +231,10 @@
       "Arrayed Focus": {
         "type": "Focus",
         "hands": null
+      },
+      "Arsonist's Trap": {
+        "type": "Trap",
+        "hands": 2
       },
       "Artillery Bow": {
         "type": "Bow",
@@ -280,6 +292,10 @@
         "type": "Amulet",
         "hands": null
       },
+      "Balanced Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Bandage Wraps": {
         "type": "Gloves",
         "hands": null
@@ -332,6 +348,14 @@
         "type": "Staff",
         "hands": 2
       },
+      "Basket Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
+      "Bastard Sword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Bastion Sabatons": {
         "type": "Boots",
         "hands": null
@@ -353,6 +377,10 @@
         "hands": 1
       },
       "Bearskin Mantle": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Belted Coat": {
         "type": "Body Armour",
         "hands": null
       },
@@ -392,8 +420,12 @@
         "type": "Boots",
         "hands": null
       },
+      "Bladed Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
       "Bladed Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
         "hands": 2
       },
       "Bladeguard Buckler": {
@@ -406,10 +438,6 @@
       },
       "Bleak Crossbow": {
         "type": "Crossbow",
-        "hands": 2
-      },
-      "Blessed Claymore": {
-        "type": "Two Hand Sword",
         "hands": 2
       },
       "Bloodletting Dagger": {
@@ -488,6 +516,10 @@
         "type": "Spear",
         "hands": 1
       },
+      "Brazier Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Breach Ring": {
         "type": "Ring",
         "hands": null
@@ -503,10 +535,6 @@
       "Brimmed Helm": {
         "type": "Helmet",
         "hands": null
-      },
-      "Broad Greatsword": {
-        "type": "Two Hand Sword",
-        "hands": 2
       },
       "Broad Spear": {
         "type": "Spear",
@@ -628,6 +656,10 @@
         "type": "Talisman",
         "hands": 2
       },
+      "Charged Dirk": {
+        "type": "Dagger",
+        "hands": 1
+      },
       "Charmed Shoes": {
         "type": "Boots",
         "hands": null
@@ -636,9 +668,17 @@
         "type": "One Hand Sword",
         "hands": 1
       },
+      "Chieftain Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
       "Chieftain Cuirass": {
         "type": "Body Armour",
         "hands": null
+      },
+      "Chieftain Sword": {
+        "type": "Two Hand Sword",
+        "hands": 2
       },
       "Chiming Staff": {
         "type": "Staff",
@@ -647,6 +687,10 @@
       "Chiseled Targe": {
         "type": "Shield",
         "hands": null
+      },
+      "Chronal Sceptre": {
+        "type": "Sceptre",
+        "hands": 1
       },
       "Cinched Boots": {
         "type": "Boots",
@@ -661,7 +705,7 @@
         "hands": 1
       },
       "Clamping Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
         "hands": 2
       },
       "Clandestine Jacket": {
@@ -673,7 +717,11 @@
         "hands": 1
       },
       "Clay Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
+        "hands": 2
+      },
+      "Claymore": {
+        "type": "Two Hand Sword",
         "hands": 2
       },
       "Cleansing Charm": {
@@ -688,6 +736,10 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Clockwork Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Closed Helm": {
         "type": "Helmet",
         "hands": null
@@ -695,10 +747,6 @@
       "Coiled Buckler": {
         "type": "Shield",
         "hands": null
-      },
-      "Coiled Trap": {
-        "type": "TrapTool",
-        "hands": 2
       },
       "Colossal Life Flask": {
         "type": "Flask",
@@ -740,6 +788,10 @@
         "type": "Talisman",
         "hands": 2
       },
+      "Conduit Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Conjurer Mantle": {
         "type": "Body Armour",
         "hands": null
@@ -747,6 +799,10 @@
       "Conqueror Plate": {
         "type": "Body Armour",
         "hands": null
+      },
+      "Conscripted Instrument": {
+        "type": "Crossbow",
+        "hands": 2
       },
       "Construct Crossbow": {
         "type": "Crossbow",
@@ -796,6 +852,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Covetous Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Cowled Helm": {
         "type": "Helmet",
         "hands": null
@@ -806,6 +866,10 @@
       },
       "Crescent Axe": {
         "type": "One Hand Axe",
+        "hands": 1
+      },
+      "Crescent Dagger": {
+        "type": "Dagger",
         "hands": 1
       },
       "Crescent Quarterstaff": {
@@ -900,6 +964,10 @@
         "type": "Crossbow",
         "hands": 2
       },
+      "Cursed Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Cursespeaker's Robe": {
         "type": "Body Armour",
         "hands": null
@@ -918,10 +986,6 @@
       },
       "Dark Staff": {
         "type": "Staff",
-        "hands": 2
-      },
-      "Dart Trap": {
-        "type": "TrapTool",
         "hands": 2
       },
       "Dastard Armour": {
@@ -992,6 +1056,10 @@
         "type": "Crossbow",
         "hands": 2
       },
+      "Destroyer Mitts": {
+        "type": "Gloves",
+        "hands": null
+      },
       "Detailed Mitts": {
         "type": "Gloves",
         "hands": null
@@ -1003,10 +1071,6 @@
       "Devouring Sceptre": {
         "type": "Sceptre",
         "hands": 1
-      },
-      "Devout Garb": {
-        "type": "Body Armour",
-        "hands": null
       },
       "Diamond": {
         "type": "Jewel",
@@ -1056,6 +1120,10 @@
         "type": "One Hand Axe",
         "hands": 1
       },
+      "Dread Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Dreaming Quarterstaff": {
         "type": "Staff",
         "hands": 2
@@ -1071,6 +1139,10 @@
       "Druidic Focus": {
         "type": "Focus",
         "hands": null
+      },
+      "Druidic Staff": {
+        "type": "Staff",
+        "hands": 2
       },
       "Dualstring Bow": {
         "type": "Bow",
@@ -1119,10 +1191,6 @@
       "Elegant Crossbow": {
         "type": "Crossbow",
         "hands": 2
-      },
-      "Elegant Focus": {
-        "type": "Focus",
-        "hands": null
       },
       "Elegant Glaive": {
         "type": "Two Hand Axe",
@@ -1268,6 +1336,10 @@
         "type": "One Hand Axe",
         "hands": 1
       },
+      "Extravagant Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
       "Face Mask": {
         "type": "Helmet",
         "hands": null
@@ -1328,6 +1400,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Featherweight Boots": {
+        "type": "Boots",
+        "hands": null
+      },
       "Felled Greatclub": {
         "type": "Two Hand Mace",
         "hands": 2
@@ -1364,7 +1440,7 @@
         "type": "Gloves",
         "hands": null
       },
-      "Flanged Greatblade": {
+      "Flamberge": {
         "type": "Two Hand Sword",
         "hands": 2
       },
@@ -1391,6 +1467,10 @@
       "Flexile Sabatons": {
         "type": "Boots",
         "hands": null
+      },
+      "Flourished Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
       },
       "Flowing Raiment": {
         "type": "Body Armour",
@@ -1592,6 +1672,10 @@
         "type": "One Hand Sword",
         "hands": 1
       },
+      "Golden Bracers": {
+        "type": "Gloves",
+        "hands": null
+      },
       "Golden Caligae": {
         "type": "Boots",
         "hands": null
@@ -1602,6 +1686,10 @@
       },
       "Golden Flame": {
         "type": "Shield",
+        "hands": null
+      },
+      "Golden Greaves": {
+        "type": "Boots",
         "hands": null
       },
       "Golden Hoop": {
@@ -1618,6 +1706,14 @@
       },
       "Golden Obi": {
         "type": "Belt",
+        "hands": null
+      },
+      "Golden Plate": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Golden Shield": {
+        "type": "Shield",
         "hands": null
       },
       "Golden Targe": {
@@ -1648,6 +1744,10 @@
         "type": "Staff",
         "hands": 2
       },
+      "Gothic Sword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
       "Graceful Quarterstaff": {
         "type": "Staff",
         "hands": 2
@@ -1669,10 +1769,6 @@
         "hands": null
       },
       "Grand Manchettes": {
-        "type": "Gloves",
-        "hands": null
-      },
-      "Grand Mitts": {
         "type": "Gloves",
         "hands": null
       },
@@ -1718,6 +1814,10 @@
       },
       "Greatmace": {
         "type": "Two Hand Mace",
+        "hands": 2
+      },
+      "Greatsword": {
+        "type": "Two Hand Sword",
         "hands": 2
       },
       "Grim Gloves": {
@@ -1832,6 +1932,10 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Heavy Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Hefty Quarterstaff": {
         "type": "Staff",
         "hands": 2
@@ -1860,6 +1964,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Hexed Blade": {
+        "type": "Dagger",
+        "hands": 1
+      },
       "Hexer's Robe": {
         "type": "Body Armour",
         "hands": null
@@ -1868,9 +1976,17 @@
         "type": "Flail",
         "hands": 1
       },
+      "Holy Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Homeguard Greathelm": {
         "type": "Helmet",
         "hands": null
+      },
+      "Honed Dagger": {
+        "type": "Dagger",
+        "hands": 1
       },
       "Hooded Mask": {
         "type": "Helmet",
@@ -1879,6 +1995,10 @@
       "Hook Axe": {
         "type": "One Hand Axe",
         "hands": 1
+      },
+      "Hook Trap": {
+        "type": "Trap",
+        "hands": 2
       },
       "Hooked Claw": {
         "type": "Claw",
@@ -1890,6 +2010,10 @@
       },
       "Howling Talisman": {
         "type": "Talisman",
+        "hands": 2
+      },
+      "Hungering Longsword": {
+        "type": "Two Hand Sword",
         "hands": 2
       },
       "Hunter Hood": {
@@ -1928,8 +2052,12 @@
         "type": "Body Armour",
         "hands": null
       },
-      "Incense Trap": {
-        "type": "TrapTool",
+      "Imperial Sword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
+      "Infernal Crossbow": {
+        "type": "Crossbow",
         "hands": 2
       },
       "Inquisitor Crown": {
@@ -1940,13 +2068,13 @@
         "type": "Shield",
         "hands": null
       },
+      "Intricate Crossbow": {
+        "type": "Crossbow",
+        "hands": 2
+      },
       "Intricate Gloves": {
         "type": "Gloves",
         "hands": null
-      },
-      "Intricate Trap": {
-        "type": "TrapTool",
-        "hands": 2
       },
       "Invoking Belt": {
         "type": "Belt",
@@ -1967,10 +2095,6 @@
       "Iron Flail": {
         "type": "Flail",
         "hands": 1
-      },
-      "Iron Greatsword": {
-        "type": "Two Hand Sword",
-        "hands": 2
       },
       "Iron Greaves": {
         "type": "Boots",
@@ -2032,6 +2156,10 @@
         "type": "Spear",
         "hands": 1
       },
+      "Jaw Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Jewelled Gloves": {
         "type": "Gloves",
         "hands": null
@@ -2064,19 +2192,23 @@
         "type": "One Hand Mace",
         "hands": 1
       },
+      "Kalguuran Shortsword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
       "Kamasan Tiara": {
         "type": "Helmet",
         "hands": null
-      },
-      "Keen Greatsword": {
-        "type": "Two Hand Sword",
-        "hands": 2
       },
       "Keth Raiment": {
         "type": "Body Armour",
         "hands": null
       },
       "Keyblade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Khanda": {
         "type": "Two Hand Sword",
         "hands": 2
       },
@@ -2092,8 +2224,8 @@
         "type": "Gloves",
         "hands": null
       },
-      "Kris Knife": {
-        "type": "Dagger",
+      "Kopis": {
+        "type": "One Hand Sword",
         "hands": 1
       },
       "Lace Hood": {
@@ -2145,7 +2277,7 @@
         "hands": null
       },
       "Lead Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
         "hands": 2
       },
       "Leaden Greathammer": {
@@ -2176,6 +2308,10 @@
         "type": "Flask",
         "hands": null
       },
+      "Lethal Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Leyline Focus": {
         "type": "Focus",
         "hands": null
@@ -2196,12 +2332,20 @@
         "type": "Boots",
         "hands": null
       },
+      "Lithe Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Lizardscale Boots": {
         "type": "Boots",
         "hands": null
       },
       "Lizardscale Coat": {
         "type": "Body Armour",
+        "hands": null
+      },
+      "Loaded Belt": {
+        "type": "Belt",
         "hands": null
       },
       "Long Belt": {
@@ -2240,9 +2384,9 @@
         "type": "Boots",
         "hands": null
       },
-      "Magus Focus": {
-        "type": "Focus",
-        "hands": null
+      "Machete": {
+        "type": "One Hand Sword",
+        "hands": 1
       },
       "Magus Tiara": {
         "type": "Helmet",
@@ -2256,10 +2400,6 @@
         "type": "Dagger",
         "hands": 1
       },
-      "Mail Coat": {
-        "type": "Body Armour",
-        "hands": null
-      },
       "Mail Sabatons": {
         "type": "Boots",
         "hands": null
@@ -2270,6 +2410,10 @@
       },
       "Mailed Crown": {
         "type": "Helmet",
+        "hands": null
+      },
+      "Maji Platemail": {
+        "type": "Body Armour",
         "hands": null
       },
       "Maji Talisman": {
@@ -2324,8 +2468,16 @@
         "type": "Spear",
         "hands": 1
       },
+      "Masterwork Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
+      "Mechanised Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Medallion Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
         "hands": 2
       },
       "Medium Life Flask": {
@@ -2352,6 +2504,10 @@
         "type": "Shield",
         "hands": null
       },
+      "Midnight Dirk": {
+        "type": "Dagger",
+        "hands": 1
+      },
       "Militant Bow": {
         "type": "Bow",
         "hands": 2
@@ -2364,9 +2520,17 @@
         "type": "One Hand Mace",
         "hands": 1
       },
+      "Molten Shortsword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
       "Monastic Garb": {
         "type": "Body Armour",
         "hands": null
+      },
+      "Montante": {
+        "type": "Two Hand Sword",
+        "hands": 2
       },
       "Monument Greataxe": {
         "type": "Two Hand Axe",
@@ -2382,6 +2546,10 @@
       },
       "Morning Star": {
         "type": "One Hand Mace",
+        "hands": 1
+      },
+      "Mortuary Sword": {
+        "type": "One Hand Sword",
         "hands": 1
       },
       "Mosaic Targe": {
@@ -2440,10 +2608,6 @@
         "type": "Dagger",
         "hands": 1
       },
-      "Obsidian Greatsword": {
-        "type": "Two Hand Sword",
-        "hands": 2
-      },
       "Occultist Mantle": {
         "type": "Body Armour",
         "hands": null
@@ -2480,6 +2644,10 @@
         "type": "Gloves",
         "hands": null
       },
+      "Oracular Focus": {
+        "type": "Focus",
+        "hands": null
+      },
       "Orichalcum Spear": {
         "type": "Spear",
         "hands": 1
@@ -2504,6 +2672,14 @@
         "type": "Boots",
         "hands": null
       },
+      "Ornate Knife": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Ornate Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Ornate Mitts": {
         "type": "Gloves",
         "hands": null
@@ -2513,6 +2689,10 @@
         "hands": null
       },
       "Ornate Ringmail": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Overclad Armour": {
         "type": "Body Armour",
         "hands": null
       },
@@ -2612,6 +2792,10 @@
         "type": "Shield",
         "hands": null
       },
+      "Phantom Kris": {
+        "type": "Dagger",
+        "hands": 1
+      },
       "Pict Claw": {
         "type": "Claw",
         "hands": 1
@@ -2632,9 +2816,9 @@
         "type": "Boots",
         "hands": null
       },
-      "Pious Sceptre": {
-        "type": "Sceptre",
-        "hands": 1
+      "Pious Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
       },
       "Plate Belt": {
         "type": "Belt",
@@ -2643,6 +2827,10 @@
       "Plate Gauntlets": {
         "type": "Gloves",
         "hands": null
+      },
+      "Plate Piercer": {
+        "type": "Dagger",
+        "hands": 1
       },
       "Plated Buckler": {
         "type": "Shield",
@@ -2664,12 +2852,12 @@
         "type": "Gloves",
         "hands": null
       },
-      "Plated Raiment": {
+      "Plated Vestments": {
         "type": "Body Armour",
         "hands": null
       },
-      "Plated Vestments": {
-        "type": "Body Armour",
+      "Plumed Cap": {
+        "type": "Helmet",
         "hands": null
       },
       "Plumed Focus": {
@@ -2708,6 +2896,10 @@
         "type": "Quiver",
         "hands": null
       },
+      "Primordial Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Primordial Wand": {
         "type": "Wand",
         "hands": 1
@@ -2723,6 +2915,10 @@
       "Pronged Spear": {
         "type": "Spear",
         "hands": 1
+      },
+      "Prospero's Coin": {
+        "type": "Prospero's Coin",
+        "hands": null
       },
       "Protector Bow": {
         "type": "Bow",
@@ -2747,6 +2943,10 @@
       "Rabid Talisman": {
         "type": "Talisman",
         "hands": 2
+      },
+      "Radiant Focus": {
+        "type": "Focus",
+        "hands": null
       },
       "Raider Plate": {
         "type": "Body Armour",
@@ -2796,6 +2996,10 @@
         "type": "Two Hand Axe",
         "hands": 2
       },
+      "Reckoner Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
       "Recurve Bow": {
         "type": "Bow",
         "hands": 2
@@ -2813,7 +3017,7 @@
         "hands": null
       },
       "Refined Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
         "hands": 2
       },
       "Reflecting Staff": {
@@ -2880,7 +3084,15 @@
         "type": "Gloves",
         "hands": null
       },
-      "Rippled Greatsword": {
+      "Rippled Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Ritual Dagger": {
+        "type": "Dagger",
+        "hands": 1
+      },
+      "Ritual Sword": {
         "type": "Two Hand Sword",
         "hands": 2
       },
@@ -2915,6 +3127,10 @@
       "Rotted Hood": {
         "type": "Helmet",
         "hands": null
+      },
+      "Rotwood Oar": {
+        "type": "Staff",
+        "hands": 2
       },
       "Rough Greaves": {
         "type": "Boots",
@@ -2961,6 +3177,10 @@
         "hands": null
       },
       "Runeforged Adherent's Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runeforged Adorned Coat": {
         "type": "Body Armour",
         "hands": null
       },
@@ -3024,16 +3244,12 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Runeforged Arced Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Runeforged Archon Crown": {
         "type": "Helmet",
-        "hands": null
-      },
-      "Runeforged Armoured Cap": {
-        "type": "Helmet",
-        "hands": null
-      },
-      "Runeforged Armoured Vest": {
-        "type": "Body Armour",
         "hands": null
       },
       "Runeforged Array Buckler": {
@@ -3092,12 +3308,20 @@
         "type": "Shield",
         "hands": null
       },
+      "Runeforged Bastard Sword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Runeforged Bastion Sabatons": {
         "type": "Boots",
         "hands": null
       },
       "Runeforged Beaded Circlet": {
         "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Belted Coat": {
+        "type": "Body Armour",
         "hands": null
       },
       "Runeforged Blacksteel Crest Shield": {
@@ -3316,6 +3540,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Crescent Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Crescent Targe": {
         "type": "Shield",
         "hands": null
@@ -3412,12 +3640,12 @@
         "type": "Helmet",
         "hands": null
       },
-      "Runeforged Detailed Mitts": {
+      "Runeforged Destroyer Mitts": {
         "type": "Gloves",
         "hands": null
       },
-      "Runeforged Devout Garb": {
-        "type": "Body Armour",
+      "Runeforged Detailed Mitts": {
+        "type": "Gloves",
         "hands": null
       },
       "Runeforged Divine Crown": {
@@ -3728,6 +3956,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Gothic Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Grand Bracers": {
         "type": "Gloves",
         "hands": null
@@ -3737,10 +3969,6 @@
         "hands": null
       },
       "Runeforged Grand Manchettes": {
-        "type": "Gloves",
-        "hands": null
-      },
-      "Runeforged Grand Mitts": {
         "type": "Gloves",
         "hands": null
       },
@@ -4032,6 +4260,10 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Runeforged Long Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Luxurious Slippers": {
         "type": "Boots",
         "hands": null
@@ -4042,10 +4274,6 @@
       },
       "Runeforged Magus Tiara": {
         "type": "Helmet",
-        "hands": null
-      },
-      "Runeforged Mail Coat": {
-        "type": "Body Armour",
         "hands": null
       },
       "Runeforged Mail Sabatons": {
@@ -4176,6 +4404,10 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Runeforged Overclad Armour": {
+        "type": "Body Armour",
+        "hands": null
+      },
       "Runeforged Padded Leggings": {
         "type": "Boots",
         "hands": null
@@ -4236,12 +4468,12 @@
         "type": "Shield",
         "hands": null
       },
-      "Runeforged Plated Raiment": {
+      "Runeforged Plated Vestments": {
         "type": "Body Armour",
         "hands": null
       },
-      "Runeforged Plated Vestments": {
-        "type": "Body Armour",
+      "Runeforged Plumed Cap": {
+        "type": "Helmet",
         "hands": null
       },
       "Runeforged Plumed Focus": {
@@ -4290,6 +4522,10 @@
       },
       "Runeforged Rawhide Boots": {
         "type": "Boots",
+        "hands": null
+      },
+      "Runeforged Reckoner Jacket": {
+        "type": "Body Armour",
         "hands": null
       },
       "Runeforged Recurve Bow": {
@@ -4404,6 +4640,10 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Runeforged Scholar's Raiment": {
+        "type": "Body Armour",
+        "hands": null
+      },
       "Runeforged Scoundrel Jacket": {
         "type": "Body Armour",
         "hands": null
@@ -4512,10 +4752,6 @@
         "type": "Helmet",
         "hands": null
       },
-      "Runeforged Slayer Armour": {
-        "type": "Body Armour",
-        "hands": null
-      },
       "Runeforged Sleek Jacket": {
         "type": "Body Armour",
         "hands": null
@@ -4612,11 +4848,11 @@
         "type": "Gloves",
         "hands": null
       },
-      "Runeforged Steelpoint Shoes": {
-        "type": "Boots",
-        "hands": null
+      "Runeforged Steelpoint Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
       },
-      "Runeforged Steeltoe Boots": {
+      "Runeforged Steelpoint Shoes": {
         "type": "Boots",
         "hands": null
       },
@@ -4744,10 +4980,6 @@
         "type": "Focus",
         "hands": null
       },
-      "Runeforged Torment Jacket": {
-        "type": "Body Armour",
-        "hands": null
-      },
       "Runeforged Torn Gloves": {
         "type": "Gloves",
         "hands": null
@@ -4790,6 +5022,10 @@
       },
       "Runeforged Twilight Tiara": {
         "type": "Helmet",
+        "hands": null
+      },
+      "Runeforged Umbral Garb": {
+        "type": "Body Armour",
         "hands": null
       },
       "Runeforged Utility Wraps": {
@@ -4896,6 +5132,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Warden Bow": {
+        "type": "Bow",
+        "hands": 2
+      },
       "Runeforged Warlock Leggings": {
         "type": "Boots",
         "hands": null
@@ -4972,6 +5212,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Runeforged Wrapped Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
+      },
       "Runeforged Wrapped Sandals": {
         "type": "Boots",
         "hands": null
@@ -4995,6 +5239,10 @@
       "Runemastered Aberrant Sledge": {
         "type": "Two Hand Mace",
         "hands": 2
+      },
+      "Runemastered Adorned Coat": {
+        "type": "Body Armour",
+        "hands": null
       },
       "Runemastered Aged Cuffs": {
         "type": "Gloves",
@@ -5028,11 +5276,7 @@
         "type": "Focus",
         "hands": null
       },
-      "Runemastered Armoured Cap": {
-        "type": "Helmet",
-        "hands": null
-      },
-      "Runemastered Armoured Vest": {
+      "Runemastered Arcane Raiment": {
         "type": "Body Armour",
         "hands": null
       },
@@ -5082,6 +5326,10 @@
       },
       "Runemastered Bronze Greaves": {
         "type": "Boots",
+        "hands": null
+      },
+      "Runemastered Buckled Wraps": {
+        "type": "Gloves",
         "hands": null
       },
       "Runemastered Burnished Gauntlets": {
@@ -5188,10 +5436,6 @@
         "type": "Focus",
         "hands": null
       },
-      "Runemastered Enlightened Robe": {
-        "type": "Body Armour",
-        "hands": null
-      },
       "Runemastered Explorer Armour": {
         "type": "Body Armour",
         "hands": null
@@ -5271,6 +5515,10 @@
       "Runemastered Goldcast Cuffs": {
         "type": "Gloves",
         "hands": null
+      },
+      "Runemastered Gothic Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
       },
       "Runemastered Grand Cuisses": {
         "type": "Boots",
@@ -5400,6 +5648,10 @@
         "type": "Body Armour",
         "hands": null
       },
+      "Runemastered Lace Hood": {
+        "type": "Helmet",
+        "hands": null
+      },
       "Runemastered Laced Boots": {
         "type": "Boots",
         "hands": null
@@ -5431,6 +5683,10 @@
       "Runemastered Lizardscale Boots": {
         "type": "Boots",
         "hands": null
+      },
+      "Runemastered Long Quarterstaff": {
+        "type": "Staff",
+        "hands": 2
       },
       "Runemastered Magus Tiara": {
         "type": "Helmet",
@@ -5504,8 +5760,8 @@
         "type": "Shield",
         "hands": null
       },
-      "Runemastered Plated Raiment": {
-        "type": "Body Armour",
+      "Runemastered Plumed Cap": {
+        "type": "Helmet",
         "hands": null
       },
       "Runemastered Plumed Focus": {
@@ -5585,6 +5841,10 @@
         "hands": null
       },
       "Runemastered Scalper's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Scholar's Raiment": {
         "type": "Body Armour",
         "hands": null
       },
@@ -5680,10 +5940,6 @@
         "type": "Body Armour",
         "hands": null
       },
-      "Runemastered Steeltoe Boots": {
-        "type": "Boots",
-        "hands": null
-      },
       "Runemastered Stitched Gloves": {
         "type": "Gloves",
         "hands": null
@@ -5702,6 +5958,10 @@
       },
       "Runemastered Strider Vest": {
         "type": "Body Armour",
+        "hands": null
+      },
+      "Runemastered Studded Boots": {
+        "type": "Boots",
         "hands": null
       },
       "Runemastered Studded Greatclub": {
@@ -5752,6 +6012,10 @@
         "type": "One Hand Mace",
         "hands": 1
       },
+      "Runemastered Torment Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
       "Runemastered Torn Gloves": {
         "type": "Gloves",
         "hands": null
@@ -5791,6 +6055,10 @@
       "Runemastered Vagabond Armour": {
         "type": "Body Armour",
         "hands": null
+      },
+      "Runemastered Vampiric Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
       },
       "Runemastered Veiled Mask": {
         "type": "Helmet",
@@ -5896,6 +6164,10 @@
         "type": "Helmet",
         "hands": null
       },
+      "Sabre": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
       "Sacral Quiver": {
         "type": "Quiver",
         "hands": null
@@ -5932,6 +6204,10 @@
         "type": "Staff",
         "hands": 2
       },
+      "Sanctuary Sword": {
+        "type": "One Hand Sword",
+        "hands": 1
+      },
       "Sandsworn Cuirass": {
         "type": "Body Armour",
         "hands": null
@@ -5960,11 +6236,23 @@
         "type": "Two Hand Axe",
         "hands": 2
       },
+      "Saw Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Scale Mail": {
         "type": "Body Armour",
         "hands": null
       },
       "Scalper's Jacket": {
+        "type": "Body Armour",
+        "hands": null
+      },
+      "Scarlet Pendant": {
+        "type": "Amulet",
+        "hands": null
+      },
+      "Scholar's Raiment": {
         "type": "Body Armour",
         "hands": null
       },
@@ -5986,6 +6274,10 @@
       },
       "Seaglass Spear": {
         "type": "Spear",
+        "hands": 1
+      },
+      "Searing Wand": {
+        "type": "Wand",
         "hands": 1
       },
       "Seastorm Mantle": {
@@ -6068,23 +6360,7 @@
         "type": "One Hand Sword",
         "hands": 1
       },
-      "Shrapnel Trap": {
-        "type": "TrapTool",
-        "hands": 2
-      },
       "Shrine Sceptre": {
-        "type": "Sceptre",
-        "hands": 1
-      },
-      "Shrine Sceptre (Purity of Cold)": {
-        "type": "Sceptre",
-        "hands": 1
-      },
-      "Shrine Sceptre (Purity of Fire)": {
-        "type": "Sceptre",
-        "hands": 1
-      },
-      "Shrine Sceptre (Purity of Lighting)": {
         "type": "Sceptre",
         "hands": 1
       },
@@ -6164,9 +6440,9 @@
         "type": "Helmet",
         "hands": null
       },
-      "Slayer Armour": {
-        "type": "Body Armour",
-        "hands": null
+      "Slaughter Blade": {
+        "type": "One Hand Sword",
+        "hands": 1
       },
       "Sleek Boots": {
         "type": "Boots",
@@ -6210,6 +6486,10 @@
       },
       "Snakewood Shortbow": {
         "type": "Bow",
+        "hands": 2
+      },
+      "Snare Trap": {
+        "type": "Trap",
         "hands": 2
       },
       "Soaring Mask": {
@@ -6260,8 +6540,12 @@
         "type": "Helmet",
         "hands": null
       },
+      "Spectral Kris": {
+        "type": "Dagger",
+        "hands": 1
+      },
       "Spike Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
         "hands": 2
       },
       "Spiked Bracers": {
@@ -6316,10 +6600,6 @@
         "type": "Two Hand Axe",
         "hands": 2
       },
-      "Spriggan Staff": {
-        "type": "Staff",
-        "hands": 2
-      },
       "Sprinters Leg": {
         "type": "Transcendent Limb",
         "hands": null
@@ -6368,10 +6648,6 @@
         "type": "Boots",
         "hands": null
       },
-      "Steeltoe Boots": {
-        "type": "Boots",
-        "hands": null
-      },
       "Stellar Amulet": {
         "type": "Amulet",
         "hands": null
@@ -6404,10 +6680,6 @@
         "type": "Flail",
         "hands": 1
       },
-      "Stone Greatsword": {
-        "type": "Two Hand Sword",
-        "hands": 2
-      },
       "Stone Greaves": {
         "type": "Boots",
         "hands": null
@@ -6419,6 +6691,10 @@
       "Stone Tower Shield": {
         "type": "Shield",
         "hands": null
+      },
+      "Storm Dagger": {
+        "type": "Dagger",
+        "hands": 1
       },
       "Stout Crossbow": {
         "type": "Crossbow",
@@ -6504,10 +6780,6 @@
         "type": "Body Armour",
         "hands": null
       },
-      "Sword Spear": {
-        "type": "Spear",
-        "hands": 1
-      },
       "Talon Claw": {
         "type": "Claw",
         "hands": 1
@@ -6551,6 +6823,14 @@
       "Temple Maul": {
         "type": "Two Hand Mace",
         "hands": 2
+      },
+      "Temple Spear": {
+        "type": "Spear",
+        "hands": 1
+      },
+      "Temporal Blade": {
+        "type": "One Hand Sword",
+        "hands": 1
       },
       "Tenebrous Amulet": {
         "type": "Amulet",
@@ -6632,10 +6912,6 @@
         "type": "One Hand Mace",
         "hands": 1
       },
-      "Torment Jacket": {
-        "type": "Body Armour",
-        "hands": null
-      },
       "Torn Gloves": {
         "type": "Gloves",
         "hands": null
@@ -6708,6 +6984,10 @@
         "type": "Focus",
         "hands": null
       },
+      "Twilight Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Twilight Tiara": {
         "type": "Helmet",
         "hands": null
@@ -6740,6 +7020,10 @@
         "type": "Ring",
         "hands": null
       },
+      "Tyrant Blade": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
       "Ultimate Life Flask": {
         "type": "Flask",
         "hands": null
@@ -6748,16 +7032,16 @@
         "type": "Flask",
         "hands": null
       },
-      "Ultra Greatsword": {
-        "type": "Two Hand Sword",
-        "hands": 2
+      "Umbral Garb": {
+        "type": "Body Armour",
+        "hands": null
       },
       "Unset Ring": {
         "type": "Ring",
         "hands": null
       },
       "Urn Trap": {
-        "type": "TrapTool",
+        "type": "Trap",
         "hands": 2
       },
       "Utility Belt": {
@@ -6804,7 +7088,11 @@
         "type": "Body Armour",
         "hands": null
       },
-      "Vampiric Blade": {
+      "Vampiric Longsword": {
+        "type": "Two Hand Sword",
+        "hands": 2
+      },
+      "Vampiric Sword": {
         "type": "One Hand Sword",
         "hands": 1
       },
@@ -6884,6 +7172,10 @@
         "type": "Staff",
         "hands": 2
       },
+      "Voltaic Trap": {
+        "type": "Trap",
+        "hands": 2
+      },
       "Voltfang Talisman": {
         "type": "Talisman",
         "hands": 2
@@ -6911,6 +7203,10 @@
       "War Wraps": {
         "type": "Gloves",
         "hands": null
+      },
+      "Warbow": {
+        "type": "Bow",
+        "hands": 2
       },
       "Warded Helm": {
         "type": "Helmet",
@@ -6992,6 +7288,10 @@
         "type": "Talisman",
         "hands": 2
       },
+      "Winged Dagger": {
+        "type": "Dagger",
+        "hands": 1
+      },
       "Winged Spear": {
         "type": "Spear",
         "hands": 1
@@ -7052,10 +7352,6 @@
         "type": "Focus",
         "hands": null
       },
-      "Wyrm Quarterstaff": {
-        "type": "Staff",
-        "hands": 2
-      },
       "Wyrmscale Coat": {
         "type": "Body Armour",
         "hands": null
@@ -7098,5 +7394,5 @@
     ]
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

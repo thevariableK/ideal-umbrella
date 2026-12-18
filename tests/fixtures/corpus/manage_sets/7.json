@@ -14,5 +14,5 @@
     "text": "Renamed config set 1 to \"Endgame\".\n\nConfig sets (1; active: 1):\n1. \"Endgame\" [active]"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

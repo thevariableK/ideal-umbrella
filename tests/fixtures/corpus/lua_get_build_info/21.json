@@ -9,5 +9,5 @@
     "text": "Engine restarted; restored the build to its state after `lua_load_build`.\nWarning: corpus-saved-tree-0_4.xml no longer exists on disk.\n\n=== Build Info ===\n\nBuild: corpus-saved-tree-0_4 (corpus-saved-tree-0_4.xml)\nName: corpus-saved-tree-0_4\nLevel: 20\nClass: Witch\nAscendancy: None\nTree Version: 0_4"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

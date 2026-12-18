@@ -4,6 +4,8 @@
  *
  * - One finding per item `compile_stage` names in `checks.implicitVariants`, its `data` `{slot, base, variants, path}`,
  *   `path` the item's text in the stage; its message names the base and every variant and asks for the variant's line.
+ * - PG-111: a note, not a finding, for an item `compile_stage` names with `picked` (a bare base PoB holds more than once, filled with PoB's pick) has
+ *   `picked` in its `data`, and its message names PoB's pick and the others and asks for the meant one's line.
  * - A `checks` without `implicitVariants` (a hand-made one, or a reply from before D-435) gives none.
  */
 import fs from 'fs';
@@ -25,7 +27,9 @@ describe("V1's implicit-variant (D-435)", () => {
     expect(at).toBeGreaterThan(0);
     const variants = ['Wolf Pack', 'Blink', 'Elemental Invocation'];
     const findings: Finding[] = [];
-    checkImplicitVariants(st, { implicitVariants: [{ slot: 'Amulet', base: 'Portent Amulet', variants }] }, findings);
+    const notes: Finding[] = [];
+    checkImplicitVariants(st, { implicitVariants: [{ slot: 'Amulet', base: 'Portent Amulet', variants }] }, findings, notes);
+    expect(notes).toEqual([]);
     expect(findings).toEqual([
       {
         code: 'implicit-variant',
@@ -38,10 +42,34 @@ describe("V1's implicit-variant (D-435)", () => {
     ]);
   });
 
+  it("PG-111: a note (not a finding) names a bare base PoB holds more than once, PoB's pick and the others, and asks for the meant one's implicit line", () => {
+    const st = stage();
+    const at = st.items.slots.findIndex((s) => s.slot === 'Ring 2');
+    expect(at).toBeGreaterThan(0);
+    const variants = ['+(12-16)% to Fire and Cold Resistances', '+(12-16)% to Fire and Lightning Resistances', '+(12-16)% to Cold and Lightning Resistances'];
+    const findings: Finding[] = [];
+    const notes: Finding[] = [];
+    checkImplicitVariants(st, { implicitVariants: [{ slot: 'Ring 2', base: 'Two-Stone Ring', variants, picked: variants[0] }] }, findings, notes);
+    expect(findings).toEqual([]);
+    expect(notes).toEqual([
+      {
+        code: 'implicit-variant',
+        message:
+          'the item in Ring 2 is a Two-Stone Ring written without an Implicits: line, and the pin holds 3 bases of that name ' +
+          '(+(12-16)% to Fire and Cold Resistances; +(12-16)% to Fire and Lightning Resistances; +(12-16)% to Cold and Lightning Resistances): ' +
+          'PoB picks the one with the fewest implicit lines, the first on a tie, so the compile filled +(12-16)% to Fire and Cold Resistances ' +
+          '(a note, D-435, PG-111). If the item is another, write its implicit line in the item\'s text, after an "Implicits: <n>" line',
+        data: { slot: 'Ring 2', base: 'Two-Stone Ring', variants, picked: variants[0], path: `items.slots[${at}].text` },
+      },
+    ]);
+  });
+
   it('gives no finding when the checks name no item, or carry no implicitVariants', () => {
     const findings: Finding[] = [];
-    checkImplicitVariants(stage(), { implicitVariants: [] }, findings);
-    checkImplicitVariants(stage(), {}, findings);
+    const notes: Finding[] = [];
+    checkImplicitVariants(stage(), { implicitVariants: [] }, findings, notes);
+    checkImplicitVariants(stage(), {}, findings, notes);
     expect(findings).toEqual([]);
+    expect(notes).toEqual([]);
   });
 });

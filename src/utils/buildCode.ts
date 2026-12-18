@@ -64,7 +64,7 @@ function isTooLarge(error: unknown): boolean {
 
 /**
  * Encode build XML as a PoB import code (C-42): `zlib.deflateSync` of the UTF-8 bytes, base64, then
- * `+`→`-` and `/`→`_`, keeping the `=` padding. That is PoB's own form (`pob:Classes/ImportTab.lua#"self.controls.generateCodeOut:SetText(common.base64.encode("`[:133]), and
+ * `+`→`-` and `/`→`_`, keeping the `=` padding. That is PoB's own form (`pob:Classes/ImportTab.lua#"self.controls.generateCodeOut:SetText(common.base64.encode("`[:136]), and
  * `decodePobCode(encodePobCode(xml)) === xml` for any PoE2 build XML.
  */
 export function encodePobCode(xml: string): string {

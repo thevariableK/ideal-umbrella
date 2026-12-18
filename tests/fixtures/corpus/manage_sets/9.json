@@ -10,7 +10,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Selected loadout \"Act 1 {1}\": tree spec 2, item set 2, skill set 2 and config set 2 are active. Stats were recalculated.\n\nLoadouts (2), as PoB's loadout menu lists them:\n- \"Default\" | tree spec 1, item set 1, skill set 1, config set 1\n- \"Act 1 {1}\" [active] | tree spec 2, item set 2, skill set 2, config set 2",
+    "text": "Selected loadout \"Act 1 {1}\": tree spec 2, item set 2, skill set 2 and config set 2 are active. Stats were recalculated.\n\nLoadouts (2), as PoB's loadout menu lists them:\n- \"[0_5] Default\" | tree spec 1, item set 1, skill set 1, config set 1\n- \"Act 1 {1}\" [active] | tree spec 2, item set 2, skill set 2, config set 2",
     "setup": [
       {
         "isError": false,
@@ -31,5 +31,5 @@
     ]
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

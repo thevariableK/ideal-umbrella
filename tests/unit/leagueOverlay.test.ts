@@ -6,7 +6,7 @@
  * - The sidecar (Appendix A.11) from fixture pages: each socketable's `type`, `rank`, `socketBound`, slot keys from
  *   `data/league/rune-slots.json`, lines (bonded and split) and `statOrder`s (the pin's for a known line, a fresh one
  *   above the pin's largest, fixed by the text, for any other); a unique's ranges; the entries it can't add, listed.
- * - `--reflag` reports the sidecar's entries the pin now defines (retired).
+ * - `--reflag` reports the sidecar's entries the pin now defines (retired), and gives its lines a renumbered pin's statOrders.
  * - `ideal-umbrella-league-digest --running --out <league folder>`, in a temporary plugin layout (the game-knowledge scripts and a
  *   `data/league/` of the test's): nothing read when the newest running digest records its end; the homepage read once a
  *   UTC day when the newest records none; each running league without a digest fetched at D-497's pace (serial, 3 s
@@ -116,6 +116,19 @@ describe('AC-W159: the sidecar, from fixture pages (Appendix A.11)', () => {
     ]);
   });
 
+  it('gives a socketable its "Limited to" line as limit and, for a group, PoB\'s limitId', () => {
+    const url = pathToFileURL(path.join(GK_SCRIPTS, 'overlay.mjs')).href;
+    const entry = (limited: string) => ({ name: 'Legacy of Brine', variants: [[{ type: 'property', text: limited }, { type: 'requires', text: 'Requires: Level 65' }, { type: 'mod', text: 'Helmets: +10 to maximum Life' }]] });
+    const code = `import { socketableEntry } from ${JSON.stringify(url)}; const slots = new Map([['Helmets', ['helmet']]]); const pin = { orders: new Map(), max: 10, names: new Set() }; process.stdout.write(JSON.stringify(${JSON.stringify([entry("Limited to: 1 Aldur's Legacy"), entry('Limited to: 2'), entry('Limited to: 1 Brine Pact')])}.map((e) => { const { slots: _s, ...rest } = socketableEntry(e, slots, pin).entry; return rest; })));`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LANG: 'C' } });
+    expect(r.stderr).toBe('');
+    expect(JSON.parse(r.stdout)).toEqual([
+      { name: 'Legacy of Brine', type: 'Rune', rank: [65], socketBound: false, limit: 1, limitId: 'AldursLegacyLimit1' },
+      { name: 'Legacy of Brine', type: 'Rune', rank: [65], socketBound: false, limit: 2 },
+      { name: 'Legacy of Brine', type: 'Rune', rank: [65], socketBound: false, limit: 1, limitId: 'BrinePact' },
+    ]);
+  });
+
   it('maps each slot label to the table\'s PoB keys, keeps a bonded line\'s prefix and splits stats poe2db joins', () => {
     expect(core().slots).toEqual([{ label: 'Helmets', keys: SLOTS.Helmets, lines: ['+60 to maximum Life'], statOrder: [887] }]);
     expect(rune().slots.map((s: Json) => [s.label, s.keys, s.lines])).toEqual([
@@ -136,6 +149,30 @@ describe('AC-W159: the sidecar, from fixture pages (Appendix A.11)', () => {
     const again = newDir('out');
     run(SCRIPT, ['Saltmarsh_Rites', '--from', pages(), '--out', again, '--pin-names', pinNames()], { preload: NO_NETWORK });
     expect(read(path.join(again, 'saltmarsh-rites.overlay.json')).socketables[1].slots[0].statOrder).toEqual(rune().slots[0].statOrder);
+  });
+
+  // U-15: PoB v0.24.0 renumbered its statOrders, and the committed sidecar kept v0.23.1's, so its lines stopped merging
+  // with the pin's lines of the same text. --reflag gives them the pin's numbers again, its lines and the rest unchanged.
+  it("--reflag gives the sidecar's lines a renumbered pin's statOrders, its text unchanged, and writes nothing when none moved", () => {
+    const dir = newDir('out');
+    run(SCRIPT, ['Saltmarsh_Rites', '--from', pages(), '--out', dir, '--pin-names', pinNames()], { preload: NO_NETWORK });
+    const file = path.join(dir, 'saltmarsh-rites.overlay.json');
+    const before = read(file);
+    const renumbered = pinNames({ statOrders: { '+20 to maximum Life': 890, '+22% to Cold Resistance': 1015 }, maxStatOrder: 10010 });
+    const r = run(SCRIPT, ['--reflag', 'saltmarsh-rites', '--out', dir, '--pin-names', renumbered], { preload: NO_NETWORK });
+    expect({ code: r.code, stderr: r.stderr }).toEqual({ code: 0, stderr: '' });
+    const after = read(file);
+    // The two life lines take 890; every fresh number moves up by 10 with the pin's largest; nothing else changes.
+    const orders = (s: Json) => s.socketables.flatMap((x: Json) => x.slots.flatMap((sl: Json) => sl.statOrder));
+    const moved = orders(before).filter((n: number, i: number) => n !== orders(after)[i]).length;
+    expect(r.stdout).toContain(`Overlay lines whose statOrder follows the pin's: ${moved}.`);
+    expect(core().slots[0].lines).toEqual(after.socketables[0].slots[0].lines);
+    expect(after.socketables[0].slots[0].statOrder).toEqual([890]);
+    expect(after.socketables[1].slots[2].statOrder).toEqual([1015, 890, before.socketables[1].slots[2].statOrder[2] + 10]);
+    const strip = (s: Json) => ({ ...s, socketables: s.socketables.map((x: Json) => ({ ...x, slots: x.slots.map((sl: Json) => ({ ...sl, statOrder: [] })) })) });
+    expect(strip(after)).toEqual(strip(before));
+    const again = run(SCRIPT, ['--reflag', 'saltmarsh-rites', '--out', dir, '--pin-names', renumbered], { preload: NO_NETWORK });
+    expect(again.stdout).not.toContain('statOrder');
   });
 
   it('skips and lists a socketable whose label the table lacks', () => {
@@ -483,6 +520,11 @@ describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", (
             core('Bad Rank Core', { rank: ['x'] }),
             core('No Slot Core', { slots: [] }),
             core('Short Order Core', { slots: [{ ...slot, lines: ['+1 to maximum Life', '+1 to maximum Mana'] }] }),
+            // PoB 0.24's socketing fields, optional: a limit from 1 with its group's id, and the flags true or false.
+            core('Limited Core', { limit: 1, limitId: 'AldursLegacyLimit1', localMod: false, canSocketInUniqueItems: true, canSocketInJewellery: false }),
+            core('Bad Limit Core', { limit: 0 }),
+            core('Bad Limit Id Core', { limit: 1, limitId: 7 }),
+            core('Bad Flag Core', { canSocketInUniqueItems: 'yes' }),
           ],
           uniques: [
             { name: 'Good Loop', base: 'Gold Ring', level: 1, implicits: [], explicits: ['+10 to maximum Life'] },
@@ -491,7 +533,7 @@ describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", (
         }),
       ),
     );
-    expect([...overlayItemNames(listSidecars([folder]), fakeExport({ bases: ['Gold Ring'] }))].sort()).toEqual(['Good Core', 'Good Loop']);
+    expect([...overlayItemNames(listSidecars([folder]), fakeExport({ bases: ['Gold Ring'] }))].sort()).toEqual(['Good Core', 'Good Loop', 'Limited Core']);
   });
 
   it("the folders are data/league/ and <stateDir>/league; a stage's overlay names come from its Rune: lines and its uniques' names", () => {

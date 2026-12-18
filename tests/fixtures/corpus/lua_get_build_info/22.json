@@ -9,5 +9,5 @@
     "text": "=== Build Info ===\n\nBuild: weapon-set-2 (weapon-set-2.xml)\nName: weapon-set-2\nLevel: 40\nClass: Witch\nAscendancy: None\nTree Version: 0_5"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

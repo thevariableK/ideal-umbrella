@@ -45,7 +45,7 @@ function evalModule(code: string): Json {
 describe('AC-W181: the new steps and where they run (D-537)', () => {
   it('keeps D-508\'s steps, adds export, compat, dialect and anchors, and orders them around the fetch', () => {
     const { steps, added } = evalModule('process.stdout.write(JSON.stringify({ steps: m.STEPS, added: m.NEW_STEPS }));');
-    expect(steps).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
+    expect(steps).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'rulesIndex', 'reflag', 'gate']);
     expect(added).toEqual(['export', 'compat', 'dialect', 'anchors']);
     const at = (s: string) => steps.indexOf(s);
     // Both trees are needed for the export's diff and the compatibility check: before the fetch replaces the pin's.
@@ -55,6 +55,13 @@ describe('AC-W181: the new steps and where they run (D-537)', () => {
       expect(at(s)).toBeGreaterThan(at('fetch'));
       expect(at(s)).toBeLessThan(at('gate'));
     }
+  });
+
+  it('runs the gate last, after the digests\' re-flag, so the gate checks the digests the upgrade leaves (the v0.26.0 upgrade\'s U-20)', () => {
+    // On v0.26.0 the gate ran before the re-flag, and static/runningLeagueReaders failed on the digests the re-flag then rewrote.
+    const steps = evalModule('process.stdout.write(JSON.stringify(m.STEPS));') as string[];
+    expect(steps[steps.length - 1]).toBe('gate');
+    for (const s of ['rulesIndex', 'reflag']) expect(steps.indexOf(s)).toBeLessThan(steps.indexOf('gate'));
   });
 
   it('guards the export profile and the ignored-attribute list, which an upgrade writes, beside the pin files', () => {
@@ -104,6 +111,123 @@ describe('the export step: shape checks, the game-data diff and the vocabulary d
     expect(r.section.trees).toEqual(expect.objectContaining({ count: [2, 3], latest: ['0_5', '0_6'], added: ['0_6'], removed: [] }));
     expect(r.section.checks).toEqual({ old: 1, new: 2, newOnly: 1 });
     expect(r.section.differences).toBe(2);
+  });
+});
+
+describe("the export step's renames: gems by game id, bases by PoB's rename map (the v0.26.0 upgrade's U-20)", () => {
+  // On v0.26.0 the name comparison read 4 of PoB 1.0's 55 gem renames, each as a gem gone, and no base rename at all.
+  const gem = (name: string, gameId: string) => ({ name, gameId });
+  const oldSections = {
+    gems: {
+      gems: {
+        'Metadata/Items/Gems/SupportGemBrutalityThree': gem('Brutality III', 'Metadata/Items/Gems/SupportGemBrutalityThree'),
+        'Metadata/Items/Gem/SupportGemInhibitor': gem('Inhibitor', 'Metadata/Items/Gem/SupportGemInhibitor'),
+        'Metadata/Items/Gem/SkillGemGalvanicShards': gem('Galvanic Shards', 'Metadata/Items/Gem/SkillGemGalvanicShards'),
+        'Metadata/Items/Gems/SkillGemFireball': gem('Fireball', 'Metadata/Items/Gems/SkillGemFireball'),
+        'Metadata/Items/Gems/SupportGemFirePenetration': gem('Fire Penetration I', 'Metadata/Items/Gems/SupportGemFirePenetration'),
+        // A gem whose game id moves to a gem of a name the new tree still has under its own id: no rename.
+        'Metadata/Items/Gems/SkillGemSpark': gem('Spark', 'Metadata/Items/Gems/SkillGemSpark'),
+      },
+    },
+    bases: { byKey: {}, byName: {} },
+  };
+  const newSections = {
+    gems: {
+      gems: {
+        'Metadata/Items/Gems/SupportGemBrutalityThree': gem('Pure Brutality', 'Metadata/Items/Gems/SupportGemBrutalityThree'),
+        'Metadata/Items/Gem/SupportGemInhibitor': gem('Charge Inhibitor', 'Metadata/Items/Gem/SupportGemInhibitor'),
+        'Metadata/Items/Gem/SkillGemShockburstShards': gem('Shockburst Shards', 'Metadata/Items/Gem/SkillGemGalvanicShards'),
+        'Metadata/Items/Gems/SkillGemFireball': gem('Fireball', 'Metadata/Items/Gems/SkillGemFireball'),
+        'Metadata/Items/Gems/SkillGemSparkTwo': gem('Spark II', 'Metadata/Items/Gems/SkillGemSpark'),
+        'Metadata/Items/Gems/SkillGemSparkNew': gem('Spark', 'Metadata/Items/Gems/SkillGemSparkNew'),
+        // A gem without a game id (the fixture exports' form) is never a rename.
+        'Frostbolt': { name: 'Frostbolt' },
+      },
+    },
+    bases: { byKey: {}, byName: {}, renamed: { 'Armoured Cap': 'Plumed Cap', 'Hunter Hood': 'Shadow Hood' } },
+  };
+  const renames = {
+    gems: [
+      { old: 'Brutality III', new: 'Pure Brutality', gameId: 'Metadata/Items/Gems/SupportGemBrutalityThree' },
+      { old: 'Inhibitor', new: 'Charge Inhibitor', gameId: 'Metadata/Items/Gem/SupportGemInhibitor' },
+    ],
+    reworked: [
+      { old: 'Galvanic Shards', new: 'Shockburst Shards', gameId: 'Metadata/Items/Gem/SkillGemGalvanicShards', oldKey: 'Metadata/Items/Gem/SkillGemGalvanicShards', newKey: 'Metadata/Items/Gem/SkillGemShockburstShards' },
+    ],
+    bases: [
+      { old: 'Armoured Cap', new: 'Plumed Cap' },
+      { old: 'Hunter Hood', new: 'Shadow Hood' },
+    ],
+  };
+
+  it('finds a gem renamed under its game id (a new key too, apart), and each base pair the new map adds; a gem gone is no rename', () => {
+    expect(call('renamesOf', oldSections, newSections)).toEqual(renames);
+    // A base pair the old tree's map already had isn't this upgrade's.
+    const before = { ...oldSections, bases: { byKey: {}, byName: {}, renamed: { 'Hunter Hood': 'Shadow Hood' } } };
+    expect(call('renamesOf', before, newSections).bases).toEqual([{ old: 'Armoured Cap', new: 'Plumed Cap' }]);
+    // A tree against itself, and the fixture exports with no game id and no map: nothing.
+    expect(call('renamesOf', newSections, newSections)).toEqual({ gems: [], reworked: [], bases: [] });
+    expect(call('renamesOf', { gems: { gems: { a: { name: 'A' } } } }, { gems: { gems: { a: { name: 'B' } } } })).toEqual({ gems: [], reworked: [], bases: [] });
+  });
+
+  it('judges each gem rename, and a base rename where we use the old name, as a rename, never as a name gone plus one added', () => {
+    const plan = 'tests/fixtures/plans/titan-rake/r2-s-1/plan.json';
+    const diff = {
+      sections: [],
+      vocabulary: {
+        gemNames: { removed: [{ name: 'Brutality III', usedIn: [plan] }, { name: 'Fire Penetration I', usedIn: [plan] }], added: ['Charge Inhibitor'] },
+        baseNames: { removed: [{ name: 'Armoured Cap', usedIn: ['tests/fixtures/plans/open-spell/r1-s-4/plan.json'] }], added: ['Plumed Cap'] },
+      },
+      jewelSockets: { removed: [], added: [] },
+      lines: [],
+    };
+    const r = call('exportFindings', { diff, renames });
+    expect(r.judgment).toEqual([
+      { kind: 'vocabulary', list: 'gemNames', name: 'Fire Penetration I', usedIn: [plan] },
+      { kind: 'rename', list: 'gemNames', old: 'Brutality III', new: 'Pure Brutality', gameId: renames.gems[0].gameId, usedIn: [plan] },
+      { kind: 'rename', list: 'gemNames', old: 'Inhibitor', new: 'Charge Inhibitor', gameId: renames.gems[1].gameId, usedIn: [] },
+      { kind: 'renameReworked', list: 'gemNames', old: 'Galvanic Shards', new: 'Shockburst Shards', gameId: renames.reworked[0].gameId, oldKey: renames.reworked[0].oldKey, newKey: renames.reworked[0].newKey, usedIn: [] },
+      { kind: 'rename', list: 'baseNames', old: 'Armoured Cap', new: 'Plumed Cap', usedIn: ['tests/fixtures/plans/open-spell/r1-s-4/plan.json'] },
+    ]);
+    // Only the gem really gone counts as gone; the renames' new names aren't added names.
+    expect(r.section.vocabulary).toEqual({ gemNames: { removed: 1, added: 0 }, baseNames: { removed: 0, added: 0 } });
+    expect(r.section.renames).toEqual(renames);
+    expect(call('renameLines', renames)).toEqual([
+      'renamed gem name Brutality III -> Pure Brutality (game id Metadata/Items/Gems/SupportGemBrutalityThree)',
+      'renamed gem name Inhibitor -> Charge Inhibitor (game id Metadata/Items/Gem/SupportGemInhibitor)',
+      'renamed gem name Galvanic Shards -> Shockburst Shards under a new key, Metadata/Items/Gem/SkillGemGalvanicShards -> Metadata/Items/Gem/SkillGemShockburstShards (game id Metadata/Items/Gem/SkillGemGalvanicShards)',
+      'renamed base name Armoured Cap -> Plumed Cap',
+      'renamed base name Hunter Hood -> Shadow Hood',
+    ]);
+  });
+});
+
+describe("the probe's stderr lines per action, on both trees (the v0.26.0 upgrade's U-20)", () => {
+  const phases = (boot: number, load: number, shapes: number, top: string | null = null) => ({
+    stderr: { load: { lines: load, top, topCount: top ? load - 14 : 0 }, boot: { lines: boot, top: 'Processing tree...', topCount: 2 }, symbols: { lines: 0, top: null, topCount: 0 }, shapes: { lines: shapes, top, topCount: top ? shapes - 7 : 0 } },
+  });
+
+  it("judges a jump in a phase, naming the new tree's most repeated line, and lists every phase old -> new", () => {
+    // PoB 0.26's debug print in CalcPerform (T-01, PG-123), as the probe counted it on the golden build.
+    const r = call('stderrFindings', { oldOut: phases(98, 136, 7), newOut: phases(101, 1258, 16327, 'minionTypes: #, undeadMinionTypes #') });
+    expect(r.section).toEqual({ 'probe boot': { old: 98, new: 101 }, 'probe load': { old: 136, new: 1258 }, 'probe symbols': { old: 0, new: 0 }, 'probe shapes': { old: 7, new: 16327 } });
+    expect(r.judgment).toEqual([
+      { kind: 'stderrJump', action: 'probe load', old: 136, new: 1258, top: 'minionTypes: #, undeadMinionTypes #', topCount: 1244 },
+      { kind: 'stderrJump', action: 'probe shapes', old: 7, new: 16327, top: 'minionTypes: #, undeadMinionTypes #', topCount: 16320 },
+    ]);
+  });
+
+  it('judges nothing below the jump: under twice the old count, or fewer than 100 lines more', () => {
+    expect(call('stderrFindings', { oldOut: phases(98, 136, 7), newOut: phases(150, 270, 90) }).judgment).toEqual([]);
+    expect(call('stderrFindings', { oldOut: phases(98, 136, 7), newOut: phases(98, 136, 7) }).judgment).toEqual([]);
+  });
+
+  it("counts the run's whole stderr when a probe output has no phases, digits as # in its most repeated line", () => {
+    const flood = Array.from({ length: 300 }, (_, i) => `minionTypes: ${i % 3}, undeadMinionTypes 0`).join('\n');
+    const r = call('stderrFindings', { oldOut: {}, newOut: phases(1, 1, 1), oldText: 'Processing tree...\n', newText: `Processing tree...\n${flood}\n` });
+    expect(r.section).toEqual({ probe: { old: 1, new: 301 } });
+    expect(r.judgment).toEqual([{ kind: 'stderrJump', action: 'probe', old: 1, new: 301, top: 'minionTypes: #, undeadMinionTypes #', topCount: 300 }]);
+    expect(call('stderrCounts', '')).toEqual({ lines: 0, top: null, topCount: 0 });
   });
 });
 
@@ -245,5 +369,16 @@ describe("the summary's sections, one per new step (D-537)", () => {
       '  gate on Windows: gate-compare: pass: 52 failure(s), each in the baseline. 52 failure(s) in the baseline; 0 baseline entries now pass',
     ]);
     expect(call('sectionLines', { steps: {} })).toEqual([]);
+    // U-20 (the v0.26.0 upgrade): the renames, and the probe's stderr lines per action.
+    const withRenames = {
+      steps: {
+        export: { ...report.steps.export, renames: { gems: [{ old: 'Inhibitor', new: 'Charge Inhibitor', gameId: 'x' }], reworked: [], bases: [{ old: 'Armoured Cap', new: 'Plumed Cap' }] } },
+        probe: { ok: true, stderr: { 'probe boot': { old: 98, new: 101 }, 'probe load': { old: 136, new: 1258 } }, stderrJumps: 1 },
+      },
+    };
+    expect(call('sectionLines', withRenames)).toEqual([
+      '  export: trees 0_4, 0_5 -> 0_4, 0_5 (2 -> 2); shape-check problems 0 -> 0, 0 new; 0 section(s) differ; vocabulary gone: gemNames 0; jewel sockets -0 +0; renamed: gems 1 (and 0 under a new key), bases 1',
+      '  probe stderr lines: probe boot 98 -> 101, probe load 136 -> 1258; 1 jump(s)',
+    ]);
   });
 });

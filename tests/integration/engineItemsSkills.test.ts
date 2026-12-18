@@ -165,6 +165,25 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
   );
 
   it(
+    "U-10 (T-09): get_skill_setup and analyze_skills show PoB v0.24.0's default attack of the golden build's crossbow, marked as a default attack, not a socketed gem",
+    async () => {
+      const line = 'Default attack: added by PoB for the weapon in Weapon 1, not a socketed gem';
+      const setup = await f.call('get_skill_setup', { main_only: false });
+      expect(setup.isError).toBe(false);
+      const marked = setup.text.split('**Group ').filter((s) => s.includes('Default attack:'));
+      expect(marked.length).toBeGreaterThanOrEqual(1);
+      for (const group of marked) expect(group).toContain(line);
+      expect(marked.some((group) => /Active Skills: .*Crossbow Shot/.test(group))).toBe(true);
+      const analysis = await f.call('analyze_skills', {});
+      expect(analysis.isError).toBe(false);
+      const analysed = analysis.text.split('## Group ').filter((s) => s.includes('Default attack:'));
+      expect(analysed.length).toBe(marked.length);
+      for (const group of analysed) expect(group).toContain(line);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
     'AC-E37: toggle_flask\'s slot enum is Flask 1-2 / Charm 1-3; toggling Charm 1 on sets get_items active (slot.active) and the export\'s ItemSet Slot active="true"; off reverts both',
     async () => {
       const tools = await f.server.client.listTools();
@@ -465,6 +484,47 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
         'Monk',
         'Invoker',
       ]);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    'U-5 (the v0.26.0 upgrade, D-3): add_gem settles "Parry", a name PoB holds four times, by the equipped weapons: refused with the reason when none gets one, SkillGemParry with a buckler',
+    async () => {
+      // PoB v0.26.0 holds "Parry" four times. The equipped weapons settle the name when they get exactly one of
+      // them from PoB (`pob:Modules/ItemTools.lua#"function itemLib.getDefaultSkills"`). The build's weapons are
+      // crossbows (AC-E40's new build keeps the items): no hand gets a Parry, and the name is refused with the reason.
+      // A buckler on weapon set 2, beside a one-hand mace, gets SkillGemParry, the one Parry of either set.
+      const setup = await f.call('setup_skill_with_gems', { active_gem: 'Fireball', support_gems: [] });
+      expect(setup.isError).toBe(false);
+      const group = (await groups()).groups.length;
+      const parry = await f.call('add_gem', { group_index: group, gem_name: 'Parry' });
+      expect(parry.isError).toBe(true);
+      expect(parry.text).toContain('ambiguous gem name "Parry"');
+      expect(parry.text).toContain('get none of them from PoB');
+      const club = await f.call('add_item', { item_text: 'Rarity: Normal\nWooden Club', slot_name: 'Weapon 1 Swap' });
+      expect(club.isError).toBe(false);
+      const buckler = await f.call('add_item', { item_text: 'Rarity: Normal\nLeather Buckler', slot_name: 'Weapon 2 Swap' });
+      expect(buckler.isError).toBe(false);
+      const settled = await f.call('add_gem', { group_index: group, gem_name: 'Parry' });
+      expect(settled.isError).toBe(false);
+      expect((await lastGemOf(group)).id).toBe('Metadata/Items/Gems/SkillGemParry');
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    "U-7 (the v0.26.0 upgrade, D-2): add_item takes the Prospero's Coin slots; a coin counts only by PoB's rule, and the reply says so",
+    async () => {
+      // A Prospero's Coin slot takes a coin alone (PoB's IsItemValidForSlot). Without "You can equip up to 2 Prospero's
+      // Coins" PoB holds the coin but leaves it out of its calculation; the add is PoB's, the reply says why.
+      const ring = await f.call('add_item', { item_text: RUBY_RING, slot_name: "Prospero's Coin 1" });
+      expect(ring.isError).toBe(true);
+      expect(ring.text).toContain("cannot be equipped in Prospero's Coin 1: only a Prospero's Coin fits it");
+      const coin = await f.call('add_item', { item_text: "Rarity: Normal\nProspero's Coin", slot_name: "Prospero's Coin 1" });
+      expect(coin.isError).toBe(false);
+      expect(coin.text).toContain("→ Prospero's Coin 1");
+      expect(coin.text).toContain("PoB holds the item but hides the slot and leaves the item out of its calculation");
     },
     ENGINE_TIMEOUT,
   );

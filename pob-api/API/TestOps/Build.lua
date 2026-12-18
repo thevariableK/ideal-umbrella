@@ -124,12 +124,17 @@ Q.loadout_menu = function(args)
   return out
 end
 
--- weapon_set_outputs {loadout, fields, level?, warnings?, rebuildAfter?} -> {one, two, warnings?}: the loadout
--- activated (at `level` with auto level off and the config's mods rebuilt, when given), then `fields` of the main output
--- with weapon set 2 active ('two', first) and with set 1 ('one'), each after a rebuild on an empty cache, as PoB's swap
--- button sets them (the item set's useSecondWeaponSet). `warnings`: after each, build:RefreshStatList() and the warning
--- lines, colour codes stripped ({one, two}). The set's flag is put back, then (`rebuildAfter`) the outputs rebuilt.
+-- weapon_set_outputs {loadout, fields, level?, warnings?, rebuildAfter?, force?} -> {one, two, warnings?, sets?}: the
+-- loadout activated (at `level` with auto level off and the config's mods rebuilt, when given), then `fields` of the main
+-- output with weapon set 2 active ('two', first) and with set 1 ('one'), each after a rebuild on an empty cache, as PoB's
+-- swap button sets them (the item set's weapon set, `weaponSet` since PoB v0.25.0; PoB v0.24.0 calculates on the main group's set, a group on
+-- both following the flag). U-11: `sets` ({one, two}) is the main group's weapon set after each (1, 2 or 'both', by
+-- PoB's label: PoB moves a group to the one set its skill can be used on). With `force`, each set is made the
+-- calculation's whatever the main group's set (BuildOps.with_weapon_set, as the compile's set-2 measure and node power's
+-- pools do). `warnings`: after each, build:RefreshStatList() and the warning lines, colour codes stripped ({one, two}).
+-- The set's flag (and the groups' sets) are put back, then (`rebuildAfter`) the outputs rebuilt.
 Q.weapon_set_outputs = function(args)
+  local BuildOps = require('API.BuildOps')
   local l = build:GetLoadoutByName(args.loadout)
   build:SetActiveLoadout(l)
   if args.level then
@@ -138,12 +143,23 @@ Q.weapon_set_outputs = function(args)
     build.configTab:BuildModList()
   end
   local set = build.itemsTab.activeItemSet
-  local prior = set.useSecondWeaponSet
-  local warnings = {}
+  local prior = set.weaponSet
+  local groups = {}
+  for _, g in ipairs(build.skillsTab.socketGroupList) do groups[#groups + 1] = { g, g.set1, g.set2, g.set3 } end
+  local warnings, sets = {}, {}
   local function measure(two, key)
-    set.useSecondWeaponSet = two
-    C.rebuild()
-    local o = build.calcsTab.mainOutput
+    local o
+    if args.force then
+      o = BuildOps.with_weapon_set(two and 2 or 1, function()
+        C.rebuild()
+        return build.calcsTab.mainOutput
+      end)
+    else
+      set.weaponSet = two and 2 or 1
+      C.rebuild()
+      o = build.calcsTab.mainOutput
+    end
+    sets[key] = BuildOps.group_weapon_set(build.skillsTab.socketGroupList[build.mainSocketGroup])
     local out = {}
     for _, k in ipairs(args.fields) do out[k] = o[k] end
     if args.warnings then
@@ -158,9 +174,10 @@ Q.weapon_set_outputs = function(args)
   end
   local two = measure(true, 'two')
   local one = measure(false, 'one')
-  set.useSecondWeaponSet = prior
+  set.weaponSet = prior
+  for _, e in ipairs(groups) do e[1].set1, e[1].set2, e[1].set3 = e[2], e[3], e[4] end
   if args.rebuildAfter then C.rebuild() end
-  return { one = one, two = two, warnings = args.warnings and warnings or nil }
+  return { one = one, two = two, warnings = args.warnings and warnings or nil, sets = sets }
 end
 
 local Config = {}
@@ -192,13 +209,28 @@ Q.set_titles = function(args)
 end
 
 -- config_set_input {set?} -> {<option> = value}: config set `set`'s input (default the active set's), its string,
--- number and boolean values
+-- number and boolean values, and its custom modifier text as `customMods` (U-3: its enabled blocks,
+-- BuildOps.custom_mods_text)
 Q.config_set_input = function(args)
   local ct = build.configTab
   local out = {}
-  for k, v in pairs(ct.configSets[args.set or ct.activeConfigSetId].input) do
+  local set = ct.configSets[args.set or ct.activeConfigSetId]
+  for k, v in pairs(set.input) do
     local t = type(v)
     if t == 'string' or t == 'number' or t == 'boolean' then out[k] = v end
+  end
+  local B = require('API.BuildOps')
+  out[B.CUSTOM_MODS] = B.custom_mods_text(set)
+  return out
+end
+
+-- custom_mod_blocks {set?} -> [{title, enabled, text}]: config set `set`'s custom modifier blocks (default the active
+-- set's), as PoB holds them (U-3)
+Q.custom_mod_blocks = function(args)
+  local ct = build.configTab
+  local out = {}
+  for _, block in ipairs(ct.configSets[args.set or ct.activeConfigSetId].customModsList or {}) do
+    out[#out + 1] = { title = block.title, enabled = block.enabled ~= false, text = block.text }
   end
   return out
 end
@@ -227,7 +259,7 @@ Q.config_check_defaults = function(args)
   return { on = on, off = off }
 end
 
--- config_default_on {} -> [{option, value}]: the options a new config set holds on (`pob:Classes/ConfigTab.lua#"-- there are default"`[:979-987]): a
+-- config_default_on {} -> [{option, value}]: the options a new config set holds on (`pob:Classes/ConfigTab.lua#"-- there are default"`[:1382-1390]): a
 -- checkbox or number whose default is true or non-zero, a list whose default isn't its first entry
 Q.config_default_on = function(args)
   local varList = LoadModule('Modules/ConfigOptions')
@@ -250,7 +282,7 @@ end
 
 -- config_placeholder_driven {set} -> [{option, value}]: config set `set`'s placeholder-driven options and their
 -- placeholders: a numeric option with no effective input (nil, or 0 for a count) whose placeholder is set (non-zero
--- for a count), and enemyLevel when its input isn't above 0 and its placeholder is (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:870-900])
+-- for a count), and enemyLevel when its input isn't above 0 and its placeholder is (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:1187-1217])
 Q.config_placeholder_driven = function(args)
   local cs = build.configTab.configSets[args.set]
   local types = {}
@@ -305,11 +337,13 @@ Q.enemy_level = function(args)
   return { input = build.configTab.input.enemyLevel, level = build.configTab.enemyLevel }
 end
 
--- custom_mod_names {} -> [name]: the names of the config's mods from its custom modifiers (source Custom), sorted
+-- custom_mod_names {} -> [name]: the names of the config's mods from its custom modifiers (source Custom, or since PoB
+-- 0.24 `Custom:<block title>`), sorted
 Q.custom_mod_names = function(args)
   local out = {}
   for _, mod in ipairs(build.configTab.modList) do
-    if mod.source == 'Custom' then out[#out + 1] = mod.name end
+    local source = tostring(mod.source)
+    if source == 'Custom' or source:sub(1, 7) == 'Custom:' then out[#out + 1] = mod.name end
   end
   table.sort(out)
   return out

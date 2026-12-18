@@ -9,7 +9,8 @@
 local M = {}
 
 -- Version-portable constructor for PoB classes (C-6, E3).
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 -- Constants
 local MIN_PLAYER_LEVEL = 1
@@ -21,16 +22,22 @@ function M.get_main_output()
   if not build or not build.calcsTab then
     return nil, "build not initialized"
   end
-  -- D-428: PoB's warning past its skill slots (`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3603-3609]) reads the skills tab's count of
-  -- groups (GlobalGemAssignments, `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1570-1608]), which the tab refreshes only at load and as it draws
-  -- or shows a group (`pob:Classes/SkillsTab.lua#"self:SetDisplayGroup(self.socketGroupList[1"`[:1562], `pob:Classes/SkillsTab.lua#SkillsTabClass:SetDisplayGroup>"self:UpdateGemSlots("`[:1331], `pob:Classes/SkillsTab.lua#"self:UpdateGlobalGemCountAssignments("`[:1167]), so it goes stale once the bridge edits groups headless. Refresh it before
+  -- D-428: PoB's warning past its skill slots (`pob:Modules/CalcPerform.lua#"for gemName, gemInfo"`[:3944-3950]) reads the skills tab's count of
+  -- groups (GlobalGemAssignments, `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1896-1934]), which the tab refreshes only at load and as it draws
+  -- or shows a group (`pob:Classes/SkillsTab.lua#"self:SetDisplayGroup(self.socketGroupList[1"`[:1888], `pob:Classes/SkillsTab.lua#SkillsTabClass:SetDisplayGroup>"self:UpdateGemSlots("`[:1639], `pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGemSlots>"self:UpdateGlobalGemCountAssignments("`[:1265]), so it goes stale once the bridge edits groups headless. Refresh it before
   -- each calculation, as the GUI keeps it current. It also feeds PoB's one-copy-per-lineage-support warning
-  -- (`pob:Modules/CalcPerform.lua#"local maxLineageCount"`[:3611-3615]); nothing else reads it. The method is the bridge's PG-106 wrap (API/Patches.lua, D-510),
-  -- which recounts the groups by the game's rule after PoB's own count.
+  -- (`pob:Modules/CalcPerform.lua#"local maxLineageCount"`[:3952-3956]); nothing else reads it. The method is the bridge's PG-118 wrap (API/Patches.lua, D-518),
+  -- which adds the groups the compile marks switched to PoB's own count.
   local skillsTab = build.skillsTab
   if skillsTab and skillsTab.socketGroupList and skillsTab.UpdateGlobalGemCountAssignments then
     skillsTab:UpdateGlobalGemCountAssignments()
   end
+  -- U-11: each calculation is a new output revision, as PoB's frame loop counts one before it rebuilds
+  -- (`pob:Modules/Build.lua#"self.outputRevision = self.outputRevision + 1"`). PoB v0.24.0 keeps what it learns of each
+  -- group's weapon sets for one revision (`pob:Classes/SkillsTab.lua#SkillsTabClass:CacheSocketGroupWeaponSetValidity`) and
+  -- moves a group to the one set its skill can be used on by it after a calculation, so without a new revision a
+  -- measure on the other weapon set would move the groups of every later calculation.
+  build.outputRevision = (build.outputRevision or 0) + 1
   if build.calcsTab.BuildOutput then
     build.calcsTab:BuildOutput()
   end
@@ -187,6 +194,9 @@ function M.get_tree()
   end
   table.sort(out.nodes)
   out.jewelStarts = jewel_starts(spec)
+  -- U-8 (G-14): the choices PoB v0.25.0 adds that the server reads but doesn't make, each by node.
+  out.variantChoices = M.variant_choices(spec)
+  out.otherAttributeChoices = M.other_attribute_choices(spec)
   return out
 end
 
@@ -227,7 +237,7 @@ end
 
 -- Why PoB never gives a node a weapon-set tag, or nil when it can. PassiveSpec:AllocNode allocates an
 -- ascendancy node, a keystone, a jewel socket and a node containing one untagged
--- (`pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:931]); class and ascendancy start nodes PoB allocates itself.
+-- (`pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1113]); class and ascendancy start nodes PoB allocates itself.
 local function untaggable_reason(node)
   if node.type == 'ClassStart' or node.type == 'AscendClassStart' then return 'a class start node' end
   if node.ascendancyName then return 'an ascendancy node' end
@@ -238,6 +248,138 @@ end
 
 -- C-40 attribute names → PoB's option names (the attribute node's `options`, TreeTab:ModifyAttributePopup).
 local ATTRIBUTE_OPTIONS = { strength = 'Strength', dexterity = 'Dexterity', intelligence = 'Intelligence' }
+
+-- U-8 (the v0.25.0 upgrade, G-14: "keep 0_5, refuse 1_0 choices"): the choices PoB v0.25.0 adds that the server
+-- doesn't make. The 1_0 tree's multiple-choice notables are variant nodes, one node whose options are inline, each
+-- with an `effectId` (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:SwitchVariantNode`); PoB's AllocNode gives a
+-- variant node allocated without a choice its first option (`pob:Classes/PassiveSpec.lua#"self:SwitchVariantNode(pathNode.id, pathNode.options[1].effectId)"`).
+-- The attribute nodes gain options beyond the three attributes, each unlocked by the nodes its `unlockedBy` names
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:IsUnlockedAttributeForNodeId`; on PoB v0.25.0's 0_4 and 0_5 trees,
+-- Damage, Defences and Cost Efficiency by Traveller's Wisdom). A call that would make either choice is refused by name;
+-- a loaded file that holds one keeps it, and `get_tree` reports it.
+local UNSUPPORTED_CHOICE = "the server doesn't support that choice yet (an amendment will design it)"
+M.UNSUPPORTED_CHOICE = UNSUPPORTED_CHOICE
+
+-- A multiple-choice variant node's options as `<name> (effect <effectId>)`, in PoB's order.
+local function variant_option_names(treeNode)
+  local names = {}
+  for _, option in ipairs(treeNode.options or {}) do
+    names[#names + 1] = string.format('%s (effect %s)', tostring(option.name or option.dn or '?'), tostring(option.effectId))
+  end
+  return table.concat(names, ', ')
+end
+
+-- The refusal for allocating `treeNode` (a passive tree's own node, unswitched) when it is a multiple-choice variant
+-- node, else nil.
+function M.variant_refusal(treeNode)
+  if not (treeNode and treeNode.isMultipleChoiceVariant) then return nil end
+  return string.format('node %d (%s) is a multiple-choice node whose option is chosen as it is allocated (%s): %s',
+    treeNode.id, tostring(treeNode.name or treeNode.dn), variant_option_names(treeNode), UNSUPPORTED_CHOICE)
+end
+
+-- The v0.26.0 upgrade (U-13, T-15): on PoB v0.26.0's 1_0 tree, a node an option of a multiple-choice variant node
+-- reveals carries `variantRequirement` ({nodeId, effectId}). PoB paths to it and keeps it allocated only while that node
+-- holds that option (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:IsNodeVariantVisible`; the path rule in
+-- `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"and (not other.variantRequirement"`, the
+-- deallocation in `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildAllDependsAndPaths`), and never one whose
+-- requirement names no option: the placeholders the game shows before a choice (Master at Arms' "Warband: …" nodes).
+-- An import infers the variant node's option from such a node when the node has no choice saved
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:RestoreVariantsFromAllocations`), which would be the server choosing it.
+-- The refusal for allocating `treeNode` (a passive tree's own node) when its requirement isn't met by `heldEffect`,
+-- the option the spec's variant node holds (nil when it holds none, or for a plan, which can't choose one), else nil.
+function M.variant_requirement_refusal(treeNode, tree, heldEffect)
+  local requirement = treeNode and treeNode.variantRequirement
+  if type(requirement) ~= 'table' then return nil end
+  local parent = tree and tree.nodes[requirement.nodeId]
+  local parentLabel = string.format('node %s (%s)', tostring(requirement.nodeId), tostring(parent and (parent.name or parent.dn) or '?'))
+  local label = string.format('node %d (%s)', treeNode.id, tostring(treeNode.name or treeNode.dn))
+  if not requirement.effectId then
+    return string.format('%s is a placeholder PoB never allocates: it stands for the passives an option of %s reveals',
+      label, parentLabel)
+  end
+  if heldEffect ~= nil and heldEffect == requirement.effectId then return nil end
+  local function option_name(effectId)
+    for _, option in ipairs(parent and parent.options or {}) do
+      if option.effectId == effectId then return tostring(option.name or option.dn) end
+    end
+    return '?'
+  end
+  local why
+  if heldEffect ~= nil then
+    why = string.format('%s holds its %s option (effect %s); changing it: %s', parentLabel, option_name(heldEffect),
+      tostring(heldEffect), UNSUPPORTED_CHOICE)
+  else
+    why = M.variant_refusal(parent) or (parentLabel .. ': ' .. UNSUPPORTED_CHOICE)
+  end
+  return string.format('%s is reached only through %s on its %s option (effect %s), and %s', label, parentLabel,
+    option_name(requirement.effectId), tostring(requirement.effectId), why)
+end
+
+-- The option (`variantEffectId`) the spec's allocated variant node `nodeId` holds, or nil.
+local function held_variant_effect(spec, nodeId)
+  local override = spec.allocNodes[nodeId] and spec.hashOverrides and spec.hashOverrides[nodeId]
+  return override and override.variantEffectId or nil
+end
+
+-- Why attribute node `treeNode`'s option `option` can't be chosen when it is one beyond the three attributes, else
+-- nil. The nodes that unlock it are named from `tree`.
+function M.attribute_option_refusal(treeNode, option, tree)
+  if not (treeNode and treeNode.isAttribute and option) then return nil end
+  local name = tostring(option.dn or option.name)
+  for _, known in pairs(ATTRIBUTE_OPTIONS) do
+    if known == name then return nil end
+  end
+  local by = {}
+  for _, id in ipairs(option.unlockedBy or {}) do
+    local node = tree and tree.nodes[id]
+    by[#by + 1] = string.format('%d (%s)', id, tostring(node and (node.name or node.dn) or '?'))
+  end
+  return string.format("its %s option (PoB v0.25.0's%s) is not one of the three attributes: %s",
+    name, #by > 0 and (', unlocked by ' .. table.concat(by, ', ')) or '', UNSUPPORTED_CHOICE)
+end
+
+-- The active spec's allocated multiple-choice variant nodes and their choices (PoB's `variantEffectId` on the node's
+-- override, `pob:Classes/PassiveSpec.lua#"elseif node.isMultipleChoiceVariant and node.variantEffectId then"`), by
+-- node: { {node, name, effectId?, option?}, ... }, a node allocated with no choice without the last two.
+function M.variant_choices(spec)
+  local out = {}
+  for id in pairs(spec.allocNodes or {}) do
+    local treeNode = spec.tree.nodes[id]
+    if treeNode and treeNode.isMultipleChoiceVariant then
+      local entry = { node = id, name = tostring(treeNode.name or treeNode.dn) }
+      local override = spec.hashOverrides and spec.hashOverrides[id]
+      local effectId = override and override.variantEffectId
+      if effectId then
+        entry.effectId = effectId
+        for _, option in ipairs(treeNode.options or {}) do
+          if option.effectId == effectId then entry.option = tostring(option.name or option.dn) end
+        end
+      end
+      out[#out + 1] = entry
+    end
+  end
+  table.sort(out, function(a, b) return a.node < b.node end)
+  return out
+end
+
+-- The active spec's allocated attribute nodes set to an option beyond the three attributes (PoB's `<other id dn>`
+-- children of `<AttributeOverride>`): { {node, option}, ... } by node.
+function M.other_attribute_choices(spec)
+  local out = {}
+  for id in pairs(spec.allocNodes or {}) do
+    local override = spec.hashOverrides and spec.hashOverrides[id]
+    if override and override.isAttribute then
+      local name = tostring(override.dn)
+      local known = false
+      for _, option in pairs(ATTRIBUTE_OPTIONS) do
+        if option == name then known = true end
+      end
+      if not known then out[#out + 1] = { node = id, option = name } end
+    end
+  end
+  table.sort(out, function(a, b) return a.node < b.node end)
+  return out
+end
 
 -- The index of the attribute node's option named `optionName` (SwitchAttributeNode's `attributeIndex`).
 local function attribute_option_index(treeNode, optionName)
@@ -292,7 +434,8 @@ local function tree_state_params(params, nodes)
         if why then
           bad(key, why .. ', which PoB never tags with a weapon set')
         elseif set ~= 1 and set ~= 2 then
-          bad(key, 'the weapon set must be 1 or 2, not ' .. tostring(set))
+          bad(key, 'the weapon set must be 1 or 2, not ' .. tostring(set)
+            .. (set == 3 and ' (the server supports two weapon sets)' or ''))
         else
           state.weaponSets[id] = set
         end
@@ -311,8 +454,17 @@ local function tree_state_params(params, nodes)
       if id then
         local treeNode = spec.tree.nodes[id]
         local optionName = type(choice) == 'string' and ATTRIBUTE_OPTIONS[choice] or nil
+        -- U-8 (G-14): an option of the node's beyond the three attributes (PoB v0.25.0's), named as PoB names it.
+        local other
+        if not optionName and type(choice) == 'string' and treeNode and treeNode.isAttribute then
+          for _, option in ipairs(treeNode.options or {}) do
+            if tostring(option.dn or option.name):lower() == choice:lower() then other = option end
+          end
+        end
         if not (treeNode and treeNode.isAttribute) then
           bad(key, 'not an attribute node')
+        elseif other and M.attribute_option_refusal(treeNode, other, spec.tree) then
+          bad(key, M.attribute_option_refusal(treeNode, other, spec.tree))
         elseif not optionName then
           bad(key, 'the attribute must be strength, dexterity or intelligence, not ' .. tostring(choice))
         else
@@ -341,6 +493,32 @@ local function tree_state_params(params, nodes)
   return state
 end
 
+-- U-8 (G-14): the refusal for the multiple-choice variant nodes among `ids` that the active spec doesn't already hold
+-- on tree `treeVersion` (default: the spec's), or nil. A node the spec holds keeps its choice (the re-import keeps the
+-- overrides); any other would be allocated with no choice, or by AllocNode with PoB's first option. So does a node an
+-- option reveals (U-13, `M.variant_requirement_refusal`) unless the spec's variant node holds that option.
+local function variant_refusals(ids, treeVersion)
+  local spec = build.spec
+  local version = treeVersion or spec.treeVersion
+  local same = version == spec.treeVersion
+  local tree = same and spec.tree or main:LoadTree(version)
+  if not tree then return nil end
+  local problems, seen = {}, {}
+  for _, id in ipairs(ids) do
+    local treeNode = tree.nodes[id]
+    local requirement = treeNode and treeNode.variantRequirement
+    local why = not seen[id] and not (same and spec.allocNodes[id]) and (M.variant_refusal(treeNode)
+      or M.variant_requirement_refusal(treeNode, tree,
+        same and type(requirement) == 'table' and held_variant_effect(spec, requirement.nodeId) or nil))
+    seen[id] = true
+    if why then problems[#problems + 1] = why end
+  end
+  -- main:LoadTree sets the jewel radii for the tree it loads; a refused call leaves them the spec's.
+  if not same then main:LoadTree(spec.treeVersion) end
+  if #problems == 0 then return nil end
+  return table.concat(problems, '; ') .. '. Nothing was changed.'
+end
+
 -- Set tree allocation from parameters
 -- params: { classId, ascendClassId, secondaryAscendClassId?, nodes:[int], treeVersion?,
 --   weaponSets?: {[nodeId]: 1|2}, attributeChoices?: {[nodeId]: "strength"|"dexterity"|"intelligence"} }
@@ -348,7 +526,8 @@ end
 -- PoB drops any node that doesn't connect (AC-E29). With either (C-40), `weaponSets` replaces every tag,
 -- `attributeChoices` is applied over the kept choices, and the call is all-or-nothing: a listed node
 -- that isn't in `nodes`, can't take the tag or choice, or would leave the allocation (PoB connects an
--- untagged node only through untagged nodes) fails it, with the spec as it was.
+-- untagged node only through untagged nodes) fails it, with the spec as it was. Either way, a multiple-choice
+-- variant node in `nodes` that the spec doesn't already hold fails the call by name (U-8, `variant_refusals`).
 function M.set_tree(params)
   if not build or not build.spec then
     return nil, "build/spec not initialized"
@@ -365,6 +544,8 @@ function M.set_tree(params)
       table.insert(nodes, tonumber(v))
     end
   end
+  local refused = variant_refusals(nodes, params.treeVersion)
+  if refused then return nil, refused end
   if params.weaponSets == nil and params.attributeChoices == nil then
     reimport_nodes(classId, ascendId, secondaryId, nodes, params.treeVersion)
     -- Rebuild calcs to reflect changes
@@ -438,7 +619,25 @@ end
 -- line before a socketed rune, as a newer PoB writes it) gained a socket and a rune on every save, and its parse
 -- slowed with them, so each snapshot after a change took longer than the last and changed the build (D-399). The
 -- export writes the same document, each item's text built from its state as the save builds it, but leaves the
--- items' state as it was.
+-- items' state as it was. PoB v0.24.0 reads the "Runic Ward:" line (PG-55, closed); the export keeps leaving the
+-- re-parse out, so no other text a release doesn't read back the same can change the build.
+-- U-10 (T-09, D-9): a group PoB makes in a calculation (v0.24.0's default attack of a weapon set, a granted skill new
+-- to the file) has no includeInFullDPS, mainActiveSkillCalcs or stat set yet, which PoB's save writes as "nil"
+-- (`pob:Classes/SkillsTab.lua#"includeInFullDPS = tostring(socketGroup.includeInFullDPS),"`) or leaves out, and which
+-- its load reads as false, 1 and 1 (`pob:Classes/SkillsTab.lua#"socketGroup.mainActiveSkillCalcs = tonumber"`,
+-- `pob:Classes/SkillsTab.lua#"gemInstance.statSet = { index = tonumber(child.attrib.statSetIndex) or 1 }"`). Written
+-- as a load reads them, an export is the same before and after a reload of it, so a temporary load restores the
+-- working build's export byte for byte (AC-E51).
+local function settle_unset(xml)
+  xml = xml:gsub('<Skill [^>]*>', function(tag)
+    return (tag:gsub(' includeInFullDPS="nil"', ' includeInFullDPS="false"'):gsub(' mainActiveSkillCalcs="nil"', ' mainActiveSkillCalcs="1"'))
+  end)
+  xml = xml:gsub('<Gem [^>]*>', function(tag)
+    return (tag:gsub(' statSetIndex="nil"', ''):gsub(' statSetIndexCalcs="nil"', ''))
+  end)
+  return xml
+end
+
 function M.export_build_xml()
   if not build or not build.SaveDB then
     return nil, 'build not initialized'
@@ -455,7 +654,7 @@ function M.export_build_xml()
   end
   if not saved then return nil, 'failed to compose xml: ' .. tostring(xml) end
   if not xml then return nil, 'failed to compose xml' end
-  return xml
+  return settle_unset(xml)
 end
 
 -- Set player level and rebuild. `autoMode` true also turns on PoB's auto-level mode, so the saved file
@@ -548,7 +747,7 @@ end
 
 -- D-383: the nodes `node`'s unlock constraint names that aren't allocated, each {id, name, ascendancy}, or nil
 -- when it has no constraint or every node it names is. PoB unlocks such a node only while all of them are
--- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildPathFromNode>"if node.unlockConstraint"`[:1248-1251]; PassiveTreeView:checkUnlockConstraints). `isAllocated(id)` says whether
+-- (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1542-1545]; PassiveTreeView:checkUnlockConstraints). `isAllocated(id)` says whether
 -- a node counts as allocated: the spec's own allocation, or a plan stage's listed nodes.
 function M.unmet_unlock(nodes, node, isAllocated)
   local constraint = node and node.unlockConstraint
@@ -568,14 +767,109 @@ function M.unmet_unlock(nodes, node, isAllocated)
 end
 
 -- D-384: a gem PoB marks legacy: its granted effect's `legacy` (vendor Data/Skills/*.lua), which PoB's gem
--- selector hides unless "Show legacy gems" is ticked (`pob:Classes/GemSelectControl.lua#"if gemData.grantedEffect.legacy"`[:115]). Not PoB's `Tier = 0`,
+-- selector hides unless "Show legacy gems" is ticked (`pob:Classes/GemSelectControl.lua#"if gemData.grantedEffect.legacy"`[:126]). Not PoB's `Tier = 0`,
 -- which ascendancy- and item-granted skills have too.
+-- PG-129 (the v0.26.0 upgrade's U-15b): a gem the game took out at Content Update 1.0.0 that PoB v0.26.0 still lists
+-- without its legacy mark is a legacy gem too, by PoB's gem key (each key in v0.26.0's Data/Gems.lua, under the same
+-- name and game id as in v0.25.0, so none is a renamed gem), with why. Each entry quotes its line of the game's notes,
+-- "Content Update 1.0.0 — Path of Exile 2: Full Release" (https://pathofexile2.com/community/post/683). Beyond
+-- Volatility and Fire Penetration II, the user chose the other 38 as legacy gems too (the upgrade's U-15b follow-up).
+-- tests/integration/ruleBreaks.test.ts's PG-129 case fails once PoB drops or marks one, so its entry can go.
+local UNOBTAINABLE = 'the game made it unobtainable at 1.0, which PoB v0.26.0 does not mark (PG-129)'
+local BREAK_ENDURANCE = 'the game made it unobtainable at 1.0, and existing copies grant the same benefit as Break Endurance, '
+  .. 'which PoB v0.26.0 does not mark (PG-129)'
+M.REMOVED_AT_1_0 = {
+  -- "The Volatility buff is no longer obtainable. All sources of it have been removed, and support gems relating to it
+  -- will be deleted upon logging in." and "Volatility: Can no longer be obtained, and existing items will be deleted upon
+  -- logging in."
+  ['Metadata/Items/Gems/SkillGemVolatilitySupport'] =
+    'the game deleted it at 1.0, which PoB v0.26.0 does not mark (PG-129)',
+  -- "Fire Penetration II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemFirePenetrationSupportTwo'] = UNOBTAINABLE,
+  -- "[tag:Kalguuran Skill Changes]: Refutation: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemRefutation'] = UNOBTAINABLE, -- Refutation
+  -- "Admixture: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemAdmixtureSupport'] = UNOBTAINABLE, -- Admixture
+  -- "Alignment I, II, and III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemAlignmentSupport'] = UNOBTAINABLE, -- Alignment I
+  ['Metadata/Items/Gems/SkillGemAlignmentSupportTwo'] = UNOBTAINABLE, -- Alignment II
+  ['Metadata/Items/Gems/SkillGemAlignmentSupportThree'] = UNOBTAINABLE, -- Alignment III
+  -- "Armour Break I, II, III: Can no longer be obtained. Existing gems now grant the same benefit as Break Endurance,
+  -- and now have the same family as Break Endurance." (Armour Break I's key is a renamed gem in v0.26.0, U-3)
+  ['Metadata/Items/Gems/SkillGemArmourBreakSupportTwo'] = BREAK_ENDURANCE, -- Armour Break II
+  ['Metadata/Items/Gems/SkillGemArmourBreakSupportThree'] = BREAK_ENDURANCE, -- Armour Break III
+  -- "Barbs III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBarbsSupportThree'] = UNOBTAINABLE, -- Barbs III
+  -- "Bleed I, II, III, and IV: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBleedSupport'] = UNOBTAINABLE, -- Bleed I
+  ['Metadata/Items/Gems/SkillGemBleedSupportTwo'] = UNOBTAINABLE, -- Bleed II
+  ['Metadata/Items/Gems/SkillGemBleedSupportThree'] = UNOBTAINABLE, -- Bleed III
+  ['Metadata/Items/Gems/SkillGemBleedSupportFour'] = UNOBTAINABLE, -- Bleed IV
+  -- "Blindside: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBlindsideSupport'] = UNOBTAINABLE, -- Blindside
+  -- "Bounty II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBountySupportTwo'] = UNOBTAINABLE, -- Bounty II
+  -- "Brutus' Brain: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemBrutusBrainSupport'] = UNOBTAINABLE, -- Brutus' Brain
+  -- "Catha's Brilliance: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemCathasBrillianceSupport'] = UNOBTAINABLE, -- Catha's Brilliance
+  -- "Commiserate: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemCommiserateSupport'] = UNOBTAINABLE, -- Commiserate
+  -- "Crackling Barrier: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemCracklingBarrierSupport'] = UNOBTAINABLE, -- Crackling Barrier
+  -- "Excise: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemExciseSupport'] = UNOBTAINABLE, -- Excise
+  -- "Execrate: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemExecrateSupport'] = UNOBTAINABLE, -- Execrate
+  -- "Incision: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemIncisionSupport'] = UNOBTAINABLE, -- Incision
+  -- "Overreach: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemOverreachSupport'] = UNOBTAINABLE, -- Overreach
+  -- "Persistent Ground III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPersistentGroundSupportThree'] = UNOBTAINABLE, -- Persistent Ground III
+  -- "Pin II: Can no longer be obtained." and "Pin III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPinSupportTwo'] = UNOBTAINABLE, -- Pin II
+  ['Metadata/Items/Gems/SkillGemPinSupportThree'] = UNOBTAINABLE, -- Pin III
+  -- "Pinpoint Critical: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPinpointCritical'] = UNOBTAINABLE, -- Pinpoint Critical
+  -- "Poison I, II, and III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPoisonSupport'] = UNOBTAINABLE, -- Poison I
+  ['Metadata/Items/Gems/SkillGemPoisonSupportTwo'] = UNOBTAINABLE, -- Poison II
+  ['Metadata/Items/Gems/SkillGemPoisonSupportThree'] = UNOBTAINABLE, -- Poison III
+  -- "Practical Magic II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemPracticalMagicSupportTwo'] = UNOBTAINABLE, -- Practical Magic II
+  -- "Reinforced Totems I and II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemReinforcedTotemsSupport'] = UNOBTAINABLE, -- Reinforced Totems I
+  ['Metadata/Items/Gems/SkillGemReinforcedTotemsSupportTwo'] = UNOBTAINABLE, -- Reinforced Totems II
+  -- "Remnant Potency III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemRemnantPotencySupportThree'] = UNOBTAINABLE, -- Remnant Potency III
+  -- "Rending Apex: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemRendingApexSupport'] = UNOBTAINABLE, -- Rending Apex
+  -- "Syzygy: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemSyzygySupport'] = UNOBTAINABLE, -- Syzygy
+  -- "Upwelling I and II: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemUpwellingSupport'] = UNOBTAINABLE, -- Upwelling I
+  ['Metadata/Items/Gems/SkillGemUpwellingSupportTwo'] = UNOBTAINABLE, -- Upwelling II
+  -- "Urgent Totems III: Can no longer be obtained."
+  ['Metadata/Items/Gems/SkillGemUrgentTotemsSupportThree'] = UNOBTAINABLE, -- Urgent Totems III
+}
+
 function M.is_legacy_gem(gemData)
-  return type(gemData) == 'table' and type(gemData.grantedEffect) == 'table' and gemData.grantedEffect.legacy == true
+  if type(gemData) ~= 'table' then return false end
+  if type(gemData.grantedEffect) == 'table' and gemData.grantedEffect.legacy == true then return true end
+  return M.REMOVED_AT_1_0[gemData.id] ~= nil
+end
+
+-- Why a legacy gem is one, when PoB doesn't mark it (PG-129): the text after "is a legacy gem: ", else nil (PoB marks it,
+-- or it isn't legacy).
+function M.legacy_gem_reason(gemData)
+  if type(gemData) ~= 'table' then return nil end
+  if type(gemData.grantedEffect) == 'table' and gemData.grantedEffect.legacy == true then return nil end
+  return M.REMOVED_AT_1_0[gemData.id]
 end
 
 -- D-384: whether a unique item (an equipped or parsed Item, or a main.uniqueDB entry) is one PoB marks no
--- longer obtainable, by its item database's own rule (`pob:Classes/ItemDBControl.lua#"local source = item.source"`[:118-119]): source "No longer
+-- longer obtainable, by its item database's own rule (`pob:Classes/ItemDBControl.lua#"local source = item.source"`[:131-132]): source "No longer
 -- obtainable", or a Race Events league. An item's own text rarely carries those lines, so its database entry
 -- (Item:GetUniqueDBItem) is read first.
 function M.is_unobtainable_unique(item)
@@ -589,7 +883,7 @@ end
 -- D-383, D-384: what the game won't allow in the loaded build, which PoB itself allows (from a node list: a
 -- saved file, an import, set_tree; legacy gems behind "Show legacy gems"; any unique's text). A read:
 -- - lockedNodes: each allocated node whose unlock constraint is unmet, by id;
--- - legacyGems: each gem PoB marks legacy in the active skill set's groups, by group, then gem;
+-- - legacyGems: each legacy gem (D-384; PG-129's with their `reason`) in the active skill set's groups, by group, then gem;
 -- - unobtainableUniques: each equipped unique PoB marks no longer obtainable, by slot.
 function M.get_rule_breaks()
   local spec = build and build.spec
@@ -606,7 +900,8 @@ function M.get_rule_breaks()
     for _, gem in ipairs(group.gemList or {}) do
       if M.is_legacy_gem(gem.gemData) then
         legacy[#legacy + 1] = { name = tostring(gem.gemData.name), group = gi,
-          label = (type(group.label) == 'string' and group.label ~= '') and group.label or nil }
+          label = (type(group.label) == 'string' and group.label ~= '') and group.label or nil,
+          reason = M.legacy_gem_reason(gem.gemData) }
       end
     end
   end
@@ -664,18 +959,19 @@ end
 --     cost ascendancy points are left to step 2, so the cap applies to every add;
 --  2. each add PoB left unallocated, in the order given, along PoB's own path (PassiveSpec:AllocNode,
 --     untagged). D-460 (B8): an untagged node connects through untagged nodes only (PoB's own rule,
---     PassiveSpec:CanPathThroughAllocMode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:CanPathThroughAllocMode`[:826-830]), so when PoB's shortest
+--     PassiveSpec:CanPathThroughAllocMode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:CanPathThroughAllocMode`[:984-988]), so when PoB's shortest
 --     path runs through allocated weapon-set nodes, which AllocNode would untag (GetEffectiveAllocationPath,
---     `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetEffectiveAllocationPath`[:890-915]), the add takes the shortest path from the untagged tree instead (PoB's GetAllocationPath in
---     normal mode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetAllocationPath`[:832-888]). An add is skipped when its path would take the ascendancy points over 8, or
+--     `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetEffectiveAllocationPath`[:1067-1092]), the add takes the shortest path from the untagged tree instead (PoB's GetAllocationPath in
+--     normal mode, `pob:Classes/PassiveSpec.lua#PassiveSpecClass:GetAllocationPath`[:1003-1059]). An add is skipped when its path would take the ascendancy points over 8, or
 --     when no untagged path reaches it and PoB's runs through weapon-set nodes: those adds are listed in
 --     `retagged`, not allocated;
 --  3. every node allocated before the call keeps its attribute choice (AllocNode sets path attribute
---     nodes to PoB's default, `pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:939]).
--- Returns the result ({autoPathedNodes, autoPathedNames, skippedAscendancyNodes, retagged}) and whether `spec`
--- changed.
+--     nodes to PoB's default, `pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:1121]).
+-- An add whose path runs through an unallocated multiple-choice variant node is listed in `variants` (U-8), not
+-- allocated. Returns the result ({autoPathedNodes, autoPathedNames, skippedAscendancyNodes, retagged, variants}) and
+-- whether `spec` changed.
 local function apply_delta(spec, params, current, removeNodes, addNodes)
-  local result = { autoPathedNodes = {}, autoPathedNames = {}, skippedAscendancyNodes = {}, retagged = {} }
+  local result = { autoPathedNodes = {}, autoPathedNames = {}, skippedAscendancyNodes = {}, retagged = {}, variants = {} }
   local changed = false
   local priorChoices = {}
   for id in pairs(spec.allocNodes) do priorChoices[id] = spec.hashOverrides[id] or false end
@@ -728,7 +1024,15 @@ local function apply_delta(spec, params, current, removeNodes, addNodes)
         if not pathNode.alloc and is_ascendancy_point(spec, pathNode) then cost = cost + 1 end
         if pathNode.alloc and (pathNode.allocMode or 0) ~= 0 then branch[#branch + 1] = pathNode.id end
       end
-      if #branch > 0 then
+      -- U-8 (G-14): an unallocated multiple-choice variant node on the path (the add itself is refused before) would
+      -- be given PoB's first option by AllocNode; the add is listed in `variants`, not allocated.
+      local variant
+      for _, pathNode in ipairs(#(node.intuitiveLeapLikesAffecting or {}) > 0 and { node } or path) do
+        if not pathNode.alloc and pathNode.isMultipleChoiceVariant then variant = variant or pathNode.id end
+      end
+      if variant then
+        table.insert(result.variants, { id = id, via = variant })
+      elseif #branch > 0 then
         table.sort(branch)
         table.insert(result.retagged, { id = id, branch = branch })
       elseif cost > 0 and ascendancy_points_used(spec) + cost > MAX_ASCENDANCY_POINTS then
@@ -776,6 +1080,28 @@ local function retag_refusal(retagged)
     .. 'Nothing was changed; weapon-set tags change only through set_tree_state.'
 end
 
+-- U-8 (G-14): the refusal for adds whose path runs through an unallocated multiple-choice variant node.
+local function variant_path_refusal(spec, variants)
+  local problems = {}
+  for _, v in ipairs(variants) do
+    problems[#problems + 1] = string.format('node %s: its path runs through %s', node_label(v.id),
+      M.variant_refusal(spec.tree.nodes[v.via]) or tostring(v.via))
+  end
+  return table.concat(problems, '; ') .. '. Nothing was changed.'
+end
+
+-- Whether `tree` has a multiple-choice variant node (PoB v0.25.0's 1_0 tree does), remembered per tree.
+local hasVariants = setmetatable({}, { __mode = 'k' })
+local function tree_has_variants(tree)
+  if hasVariants[tree] == nil then
+    hasVariants[tree] = false
+    for _, node in pairs(tree.nodes or {}) do
+      if node.isMultipleChoiceVariant then hasVariants[tree] = true break end
+    end
+  end
+  return hasVariants[tree]
+end
+
 -- Update tree by delta lists (C-48, D-194).
 -- params: { addNodes?, removeNodes?, classId?, ascendClassId?, secondaryAscendClassId?, treeVersion? }
 -- See apply_delta: one re-import of (current - remove + add) keeping the tags and choices, then each add
@@ -784,8 +1110,9 @@ end
 -- order, and an add whose path would take the ascendancy points (as PassiveSpec:CountAllocNodes counts them)
 -- over 8 is in `skippedAscendancyNodes`. Already allocated nodes keep their tags and choices: an add that only
 -- a path through a weapon-set branch reaches (it would untag the branch) fails the whole call, decided by a
--- dry run on a throwaway spec, so the build is left as it was. An unknown, unreachable or already allocated
--- node adds nothing, and an empty delta changes nothing.
+-- dry run on a throwaway spec, so the build is left as it was. So does a multiple-choice variant node among the adds
+-- or on an add's path (U-8: the server doesn't choose its option), decided by the same dry run on a tree that has
+-- them. An unknown, unreachable or already allocated node adds nothing, and an empty delta changes nothing.
 -- Returns { autoPathedNodes, autoPathedNames, skippedAscendancyNodes, ascendancyPointsUsed } (the points after
 -- the call).
 function M.update_tree_delta(params)
@@ -795,35 +1122,40 @@ function M.update_tree_delta(params)
   if not current then return nil, err end
   local removeNodes, addNodes = id_list(params.removeNodes), id_list(params.addNodes)
   local spec = build.spec
+  local refused = variant_refusals(addNodes, params.treeVersion)
+  if refused then return nil, refused end
 
   -- What the spec holds now: its tags and choices, also what puts it back.
   local tags = {}
   for id, node in pairs(spec.allocNodes) do
     if node.allocMode and node.allocMode ~= 0 then tags[id] = node.allocMode end
   end
-  if next(tags) ~= nil and #addNodes > 0 then
-    -- Only a tree with weapon-set nodes can have a branch untagged: try the delta on a throwaway spec
-    -- (made as create_spec makes one, never added to the tree tab) first.
+  if (next(tags) ~= nil or tree_has_variants(spec.tree)) and #addNodes > 0 then
+    -- Only a tree with weapon-set nodes can have a branch untagged, and only one with variant nodes a path through
+    -- one: try the delta on a throwaway spec (made as create_spec makes one, never added to the tree tab) first.
     local scratch = construct('PassiveSpec', build, spec.treeVersion)
     scratch.jewels = copyTable(spec.jewels or {})
     scratch:ImportFromNodeList(nil, current.classId, current.ascendClassId, current.secondaryAscendClassId,
       current.nodes, tags, copyTable(spec.hashOverrides or {}, true), copyTable(spec.masterySelections or {}, true))
     local dry = apply_delta(scratch, params, current, removeNodes, addNodes)
     if #dry.retagged > 0 then return nil, retag_refusal(dry.retagged) end
+    if #dry.variants > 0 then return nil, variant_path_refusal(scratch, dry.variants) end
   end
 
   local priorChoices = copyTable(spec.hashOverrides or {}, true)
   local result, changed = apply_delta(spec, params, current, removeNodes, addNodes)
-  if #result.retagged > 0 then
+  if #result.retagged > 0 or #result.variants > 0 then
     -- Never expected after the dry run (it can differ only on a tie between equal paths); the
     -- allocation, tags and choices are put back all the same.
     reimport_nodes(current.classId, current.ascendClassId, current.secondaryAscendClassId, current.nodes,
       current.treeVersion, { weaponSets = tags, hashOverrides = priorChoices })
     M.get_main_output()
+    if #result.variants > 0 then return nil, variant_path_refusal(spec, result.variants) end
     return nil, retag_refusal(result.retagged)
   end
   if changed then M.get_main_output() end
   result.retagged = nil
+  result.variants = nil
   result.ascendancyPointsUsed = ascendancy_points_used(build.spec)
   return result
 end
@@ -869,6 +1201,42 @@ end
 -- label without PoB's colour codes (C-37c); `varData` is PoB's own entry, for the lookup's config mode.
 local configOptionsCache
 
+-- U-3 (the PoB2 pin v0.24.0's T-03): a config set's custom modifiers. PoB 0.24 dropped its `customMods` text option: a
+-- config set holds its custom modifiers as blocks, `customModsList` = { {title, enabled, text}, … }, which
+-- ConfigTab:BuildModList applies, each enabled block's lines (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1260-1282]),
+-- and which its load fills from a legacy `customMods` input, moved into a "Default" block
+-- (`pob:Classes/ConfigTab.lua#"-- Migration check for legacy builds"`[:988-1000]). The bridge and the server keep the name
+-- `customMods` for a config set's custom modifiers as one text, an option of type text in config_options' list: read, the
+-- enabled blocks' texts, one after another (custom_mods_text); written, one enabled block titled "Default" that replaces
+-- the set's blocks (write_custom_mods).
+local CUSTOM_MODS = 'customMods'
+M.CUSTOM_MODS = CUSTOM_MODS
+
+-- A config set's custom modifiers as one text, or nil for none: each enabled block's text with text, in order, joined by
+-- a line break. With no such block, a legacy `customMods` input's text, which BuildModList still applies then
+-- (`pob:Classes/ConfigTab.lua#"-- Fallback for tests/headless"`[:1284]).
+function M.custom_mods_text(configSet)
+  if type(configSet) ~= 'table' then return nil end
+  local parts = {}
+  for _, block in ipairs(type(configSet.customModsList) == 'table' and configSet.customModsList or {}) do
+    if type(block) == 'table' and block.enabled ~= false and type(block.text) == 'string' and block.text ~= '' then
+      parts[#parts + 1] = block.text
+    end
+  end
+  if #parts > 0 then return table.concat(parts, '\n') end
+  local legacy = type(configSet.input) == 'table' and configSet.input[CUSTOM_MODS] or nil
+  if type(legacy) == 'string' and legacy ~= '' then return legacy end
+  return nil
+end
+
+-- Write `text` (nil or '' for none) as the config set's custom modifiers: one enabled block titled "Default", as PoB's
+-- new config set holds one (`pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet`[:1377]), in place of its blocks;
+-- a legacy input is dropped, as PoB's load drops it. The caller rebuilds the mod list.
+function M.write_custom_mods(configSet, text)
+  configSet.customModsList = { { title = 'Default', enabled = true, text = text or '' } }
+  if type(configSet.input) == 'table' then configSet.input[CUSTOM_MODS] = nil end
+end
+
 local function strip_colour_codes(text)
   return (tostring(text):gsub('%^x%x%x%x%x%x%x', ''):gsub('%^%d', ''))
 end
@@ -897,6 +1265,13 @@ local function config_options()
       list[#list + 1] = option
       byVar[varData.var] = option
     end
+  end
+  -- U-3: the config set's custom modifiers, last, where PoB's list had its customMods option, unless PoB has one again.
+  if not byVar[CUSTOM_MODS] then
+    local varData = { var = CUSTOM_MODS, type = 'text', label = '' }
+    local option = { var = CUSTOM_MODS, type = 'text', section = 'Custom Modifiers', varData = varData, customBlocks = true }
+    list[#list + 1] = option
+    byVar[CUSTOM_MODS] = option
   end
   configOptionsCache = { list = list, byVar = byVar }
   return configOptionsCache
@@ -929,6 +1304,7 @@ function M.get_config()
   local input, defaults, options = {}, {}, {}
   for _, option in ipairs(opts.list) do
     local v = configSet.input[option.var]
+    if option.customBlocks then v = M.custom_mods_text(configSet) end
     if is_scalar(v) then
       input[option.var] = v
     else
@@ -943,9 +1319,19 @@ end
 -- One set_config value, checked against its option the way PoB's config controls accept input.
 -- Returns true, value (nil clears the option) or false, error. `checkDefaults` (D-460, B6): only
 -- load_config_preset's clearing asks for it (set_config's CHECK_DEFAULTS key); then an empty value puts a
--- checkbox back to PoB's default, its defaultState (what a new config set holds, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:981]): on
+-- checkbox back to PoB's default, its defaultState (what a new config set holds, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:1384]): on
 -- for a checkbox PoB defaults to on, cleared (off) for any other. Every other caller (set_config, the compile's
 -- check and writes) has an empty value on a checkbox refused, as before.
+--
+-- U-6 (the PoB2 pin v0.24.0's T-14): PoB 0.24 made the enemy's base resistances countAllowZero options
+-- (`pob:Modules/ConfigOptions.lua#"{ var = "enemyFireResist""`[:2217]) and gave a countAllowZero option the integer's number control,
+-- which takes a minus sign (`pob:Classes/ConfigTab.lua#"(varData.type == "integer" or varData.type == "countAllowZero") and "^%-%d""`[:315]).
+-- PoB still takes a negative base resistance, so the bridge does too, as while they were integer options. Every other
+-- countAllowZero option keeps the bridge's refusal of a negative value (their control took no minus sign before 0.24).
+local NEGATIVE_ALLOWED = {
+  enemyFireResist = true, enemyColdResist = true, enemyLightningResist = true, enemyChaosResist = true,
+}
+
 local function config_value(option, v, checkDefaults)
   local key, t = option.var, option.type
   if t == 'check' then
@@ -971,7 +1357,7 @@ local function config_value(option, v, checkDefaults)
     if t ~= 'float' and n ~= math.floor(n) then
       return false, string.format("config option '%s' takes a whole number", key)
     end
-    if t ~= 'integer' and t ~= 'float' and n < 0 then
+    if t ~= 'integer' and t ~= 'float' and not NEGATIVE_ALLOWED[key] and n < 0 then
       return false, string.format("config option '%s' takes a number of 0 or more", key)
     end
     return true, n
@@ -1009,7 +1395,7 @@ M.CHECK_DEFAULTS = CHECK_DEFAULTS
 -- Set config options and rebuild. params: { <config option key> = value, ... } (see config_value), and
 -- CHECK_DEFAULTS = true from load_config_preset only. Every key is checked before anything changes: an unknown
 -- key or a bad value changes nothing. Values go into the active config set's input, as PoB's config controls
--- write them, then ConfigTab's BuildModList recomputes the config mods (and the enemy level, from
+-- write them (`customMods` into its custom modifier blocks, write_custom_mods), then ConfigTab's BuildModList recomputes the config mods (and the enemy level, from
 -- input.enemyLevel).
 function M.set_config(params)
   local ct = build and build.configTab
@@ -1035,13 +1421,21 @@ function M.set_config(params)
       for _, o in ipairs(opts.list) do
         if o.var:lower() == k:lower() then hint = string.format(" (did you mean '%s'?)", o.var) break end
       end
+      local renamed = Util.renamed_config_option(k)
+      if renamed then hint = ' (' .. renamed .. ')' end
       return nil, string.format("unknown config option '%s'%s; get_config lists PoB2's option keys", k, hint)
     end
     local ok, value = config_value(option, params[k], checkDefaults)
     if not ok then return nil, value end
     values[k] = { value = value }
   end
-  for _, k in ipairs(keys) do configSet.input[k] = values[k].value end
+  for _, k in ipairs(keys) do
+    if opts.byVar[k].customBlocks then
+      M.write_custom_mods(configSet, values[k].value)
+    else
+      configSet.input[k] = values[k].value
+    end
+  end
   ct:BuildModList()
   M.get_main_output()
   return true
@@ -1060,21 +1454,22 @@ local function nonblank(v)
 end
 
 -- A skill's name for headings and messages: PoB's granted-effect name; for a hidden effect whose name
--- is "" (Mirage Archer's MirageArcherSpawnPlayer), the gem's name, else the granted effect's id.
+-- is "" (Charged Mark's TriggeredChargedMarkPlayer; Mirage Archer's MirageArcherSpawnPlayer before PoB v0.26.0 named it),
+-- the gem's name, else the granted effect's id.
 local function effect_name(grantedEffect, srcInstance)
   return nonblank(grantedEffect.name) or nonblank(srcInstance and srcInstance.nameSpec) or tostring(grantedEffect.id)
 end
 
 -- "1 Impact, 2 Poison Cloud, 3 Explosion": a granted effect's stat sets, as PoB's stat-set dropdown
 -- lists them (vendor Modules/Build.lua RefreshSkillSelectControls); a minion skill's too (D-377, its
--- minion stat-set dropdown, `pob:Modules/Build.lua#"for _, statSet in ipairs("`[:2056-2057]), which has no gem, so it falls back to its name.
+-- minion stat-set dropdown, `pob:Modules/Build.lua#"for _, statSet in ipairs("`[:2189-2190]), which has no gem, so it falls back to its name.
 local function stat_set_label(grantedEffect, index, srcInstance)
   local set = grantedEffect.statSets and grantedEffect.statSets[index]
   return nonblank(set and set.label) or effect_name(grantedEffect, srcInstance)
 end
 
 -- D-377: a summon's minion and its skill list, as PoB's minion-skill dropdown shows them (vendor
--- `pob:Modules/Build.lua#"wipeTable(controls.mainSkillMinionSkill.list"`[:2046-2062]): the minion's live skills in list order (its own in data order, then the
+-- `pob:Modules/Build.lua#"wipeTable(controls.mainSkillMinionSkill.list"`[:2179-2195]): the minion's live skills in list order (its own in data order, then the
 -- ones supports add), the selected one (`minion.mainSkill`) and that skill's stat set. `active` is an
 -- entry of a group's displaySkillList; nil when it has no minion with a skill list (a "Command" skill).
 -- { minion, minionId, skills, index, name, statSet, statSets (the selected skill's stat-set labels) }
@@ -1103,9 +1498,93 @@ local function minion_of(active)
   }
 end
 
+-- U-11 (T-10): PoB v0.24.0 puts a socket group on weapon set 1, set 2 or both by the group's own `set1`/`set2`, and a
+-- calculation's weapon set follows its main group's (`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`): a group
+-- on every set follows the item set's weapon set (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`).
+-- PoB v0.25.0 adds a third weapon set (a group's `set3`, an item set's `weaponSet` 3), which a build uses only with "Gain
+-- an additional Weapon Set" or an item set already on it (`pob:Classes/ItemsTab.lua#ItemsTabClass:GetWeaponSetCount`);
+-- the server supports two (the v0.25.0 upgrade's G-3, G-4).
+-- A group's weapon set as the plan and the replies name it: 1 or 2 for a group on one set, 'both' for a group on both,
+-- by PoB's own label of it (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`). A label that names
+-- the third set ("Set 3"; "All" or "Sets 1, 3" in a build that uses it) is returned as PoB writes it, so a file on set 3
+-- is read and reported, never read as on both; "Sets 1, 2" in such a build is 'both'.
+function M.group_weapon_set(group)
+  local label = build.skillsTab:GetSocketGroupWeaponSetLabel(group)
+  if label == 'Set 1' then return 1 end
+  if label == 'Set 2' then return 2 end
+  if label == 'Both' or label == 'Sets 1, 2' then return 'both' end
+  return label
+end
+
+-- U-11: a group put on weapon set `set` (1, 2, or 'both' / nil for both), as PoB's checkboxes write `set1`/`set2`.
+-- A group an item in a weapon slot grants (or a default attack) is PoB's to place: PoB locks it to its slot's set
+-- whenever it processes the group (`pob:Classes/SkillsTab.lua#SkillsTabClass:IsSocketGroupWeaponSetLocked`).
+-- PoB v0.25.0: never on the third set, `set3 = false`, which PoB's processing keeps (a nil one it turns on,
+-- `pob:Classes/SkillsTab.lua#"socketGroup[key] = socketGroup.forcedBoth or socketGroup[key] ~= false"`).
+function M.set_group_weapon_set(group, set)
+  group.set1 = set ~= 2
+  group.set2 = set ~= 1
+  group.set3 = false
+end
+
+-- U-11: the weapon set the build's main group is calculated on (PoB's own pick: the main group's set, or the item set's
+-- weapon set for a group on every set).
+function M.main_weapon_set()
+  local skillsTab = build.skillsTab
+  return skillsTab:GetSocketGroupWeaponSet(skillsTab.socketGroupList[build.mainSocketGroup])
+end
+
+-- U-11: `fn()` run with weapon set `set` (1 or 2) the one every calculation uses, whatever the main group's set: the
+-- item set's weapon set (`weaponSet` since PoB v0.25.0, which a group on every set follows) set to it, and every calculation PoB starts without
+-- naming a set (calcs.initEnv, which the misc calculator calls too; PoB's own weapon-set contexts and Full DPS name
+-- theirs) given it as its `override.weaponSet`, its main group on both sets for it when the group is on the other set
+-- alone: PoB calculates a main skill only on its group's own set (a main group calculated on the other set loses its
+-- skill to that set's context, `pob:Modules/CalcSetup.lua#replaceWeaponSetActiveSkills`, and a minion's breaks), so the
+-- main skill is calculated with `set`'s weapons, as before PoB v0.24.0 a main group in the other set's weapon slot was.
+-- Except a main group PoB locks to the other set (an item in that set's weapon slot grants it, or a default attack:
+-- `pob:Classes/SkillsTab.lua#SkillsTabClass:IsSocketGroupWeaponSetLocked`): PoB puts its set1/set2 back from the slot
+-- whenever it processes the group, mid-calculation, so it can't be calculated on `set` at all; that calculation is
+-- left on the group's own set, as PoB's own would be.
+-- PoB fits a group to the one set its skill can be used on after a calculation
+-- (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`), so every group's set1/set2/set3, the item
+-- set's weapon set and initEnv are put back however `fn` ends: the measure leaves the build as it found it.
+function M.with_weapon_set(set, fn)
+  local calcs = build.calcsTab.calcs
+  local skillsTab = build.skillsTab
+  local itemSet = build.itemsTab.activeItemSet
+  local initEnv = calcs.initEnv
+  local priorSet = itemSet.weaponSet
+  local groups = {}
+  for _, g in ipairs(skillsTab.socketGroupList or {}) do groups[#groups + 1] = { g, g.set1, g.set2, g.set3 } end
+  calcs.initEnv = function(b, mode, override, ...)
+    if override == nil or override.weaponSet == nil then
+      local forced = {}
+      for k, v in pairs(override or {}) do forced[k] = v end
+      forced.weaponSet = set
+      local input = build.calcsTab.input
+      local index = forced.mainSocketGroup or mode == 'CALCS' and input and input.skill_number or build.mainSocketGroup
+      local main = skillsTab.socketGroupList[index]
+      local other = main and skillsTab:GetSocketGroupWeaponSet(main) ~= set
+      if not (other and skillsTab:IsSocketGroupWeaponSetLocked(main)) then
+        if other then main.set1, main.set2 = true, true end
+        override = forced
+      end
+    end
+    return initEnv(b, mode, override, ...)
+  end
+  itemSet.weaponSet = set
+  local ok, a, b, c = pcall(fn)
+  calcs.initEnv = initEnv
+  itemSet.weaponSet = priorSet
+  for _, e in ipairs(groups) do e[1].set1, e[1].set2, e[1].set3 = e[2], e[3], e[4] end
+  if not ok then error(a, 0) end
+  return a, b, c
+end
+
 -- Skills API
 -- Each group lists, besides its skills and gems, every summon among its active skills (`minions`, D-377):
 -- the active skill's index and name, its minion, the minion's skills in order and the selected one.
+-- U-11: and its weapon set (`weaponSet`, group_weapon_set: 1, 2 or 'both').
 function M.get_skills()
   if not build or not build.skillsTab or not build.calcsTab then return nil, 'skills not initialized' end
   local groups = {}
@@ -1160,6 +1639,10 @@ function M.get_skills()
       index = idx,
       label = g.label,
       slot = g.slot,
+      -- U-10: who added the group: an item's ("Item:<id>:<name>") or a passive's ("Tree:<node>") granted skill, or
+      -- PoB v0.24.0's default attack of a weapon set's hands ("Default Attack"); nil for the build's own groups.
+      source = g.source,
+      weaponSet = M.group_weapon_set(g),
       enabled = g.enabled,
       includeInFullDPS = g.includeInFullDPS,
       mainActiveSkill = g.mainActiveSkill,
@@ -1327,7 +1810,7 @@ end
 --
 -- M.select_minion_skill({ groupIndex, name, statSet?, activeSkill? }) -> selection | nil, error
 --   groupIndex   the socket group, 1-based. PoB builds a group's skills only when the group is the main
---                one or enabled (vendor `pob:Modules/CalcSetup.lua#"-- Process calculated active skill lists"`[:1981-1987]), so another group is refused.
+--                one or enabled (vendor `pob:Modules/CalcSetup.lua#"-- Process calculated active skill lists"`[:2509-2515]), so another group is refused.
 --   name         the minion skill's name, matched case-insensitively against the minion's live skill
 --                list after a rebuild (`minion.activeSkillList`: its own skills in data order, then any
 --                that supports add). A plan never holds an index, which supports and pins can move (spike A2).
@@ -1339,16 +1822,34 @@ end
 -- Refused, writing nothing: a missing or unbuilt group; a group with no summon or with several; an active
 -- skill that isn't the summon; a name the minion's list lacks (the error lists the list) or holds twice
 -- (it names the positions); a stat set outside the skill's stat sets, which would crash PoB's
--- calculation (vendor `pob:Modules/CalcTools.lua#statSetLevel`[:155]; spike A3).
+-- calculation (vendor `pob:Modules/CalcTools.lua#statSetLevel`[:178]; spike A3).
 --
 -- It writes PoB's own fields on the summon's gem, as PoB's minion-skill dropdowns do (vendor
--- `pob:Modules/Build.lua#"self.controls.mainSkillMinionSkill ="`[:461-475], `pob:Classes/CalcsTab.lua#"srcInstance.skillMinionSkillCalcs ="`[:143-154]): `skillMinionSkill` and its Calcs-tab copy
+-- `pob:Modules/Build.lua#"self.controls.mainSkillMinionSkill ="`[:468-482], `pob:Classes/CalcsTab.lua#"srcInstance.skillMinionSkillCalcs ="`[:150-161]): `skillMinionSkill` and its Calcs-tab copy
 -- `skillMinionSkillCalcs`, and the stat set in both lookups, `skillMinionSkillStatSetIndexLookup[Calcs]
 -- [<summon's granted effect id>][<skill index>]`, which the build XML keeps as `<MinionSkillIndexLookup>`.
 -- Then it rebuilds and confirms that the minion's main skill is the one selected.
 --
 -- The selection: { minion (its name), minionId, summon (the active skill's name), activeSkill (its index),
 -- skills (the minion's skill names, in order), index, name, statSet, statSets (the skill's stat-set labels) }.
+-- U-10 (PoB v0.24.0): the main group's active skills, as the main calculation built them (its activeSkillList's skills
+-- of that group, in order), else its displaySkillList. On v0.24.0 a disabled group made the main group, beside a weapon
+-- set's default attack, comes out of the calculation with an empty displaySkillList though the main environment holds
+-- its skills (seen on compileMinion.test.ts's disabled Pounce; PoB writes the list at
+-- `pob:Modules/CalcSetup.lua#"group.displaySkillList = socketGroupSkillList"`, from whichever MAIN-mode environment
+-- runs last), so the main environment is read.
+local function main_group_skills(g)
+  local env = build.calcsTab and build.calcsTab.mainEnv
+  if env and env.player and g == (build.skillsTab.socketGroupList or {})[build.mainSocketGroup] then
+    local out = {}
+    for _, skill in ipairs(env.player.activeSkillList or {}) do
+      if skill.socketGroup == g then out[#out + 1] = skill end
+    end
+    if #out > 0 then return out end
+  end
+  return g.displaySkillList or {}
+end
+
 function M.select_minion_skill(params)
   if not build or not build.skillsTab or not build.calcsTab then return nil, 'skills not initialized' end
   if type(params) ~= 'table' then return nil, 'invalid minion skill params' end
@@ -1365,14 +1866,15 @@ function M.select_minion_skill(params)
       return nil, ('minion stat set %s is not a stat set number (1, 2, …)'):format(tostring(params.statSet))
     end
   end
-  if groupIndex ~= build.mainSocketGroup and not (g.enabled and g.slotEnabled ~= false) then
+  if groupIndex ~= build.mainSocketGroup and not g.enabled then
     return nil, ('socket group %d is disabled and not the main group, so PoB builds none of its skills; enable it or make it the main group'):format(groupIndex)
   end
   rebuild_outputs()
 
   -- The group's one summon.
   local actives, summons = {}, {}
-  for i, active in ipairs(g.displaySkillList or {}) do
+  local skills = main_group_skills(g)
+  for i, active in ipairs(skills) do
     local ge = active.activeEffect and active.activeEffect.grantedEffect
     actives[i] = ge and effect_name(ge, active.activeEffect.srcInstance) or '?'
     if minion_of(active) then table.insert(summons, i) end
@@ -1395,7 +1897,7 @@ function M.select_minion_skill(params)
       or ('it has no active skill %s'):format(tostring(params.activeSkill))
     return nil, ('socket group %d\'s %s: its summon is active skill %d (%s)'):format(groupIndex, what, summonIndex, actives[summonIndex])
   end
-  local summon = g.displaySkillList[summonIndex]
+  local summon = skills[summonIndex]
   local before = minion_of(summon)
 
   -- The name, resolved against the live list.
@@ -1437,7 +1939,7 @@ function M.select_minion_skill(params)
     src[key][summonId][index] = statSet
   end
   rebuild_outputs()
-  local after = minion_of(g.displaySkillList and g.displaySkillList[summonIndex])
+  local after = minion_of(main_group_skills(g)[summonIndex])
   if not (after and after.index == index and after.name == tostring(skillGe.name) and after.statSet == statSet) then
     restore_gem(src, prior)
     rebuild_outputs()
@@ -1450,7 +1952,7 @@ end
 
 -- Set the main socket group, its main active skill and, with `statSet`, that skill's stat set (C-44).
 -- The stat set is PoB2's `srcInstance.statSet[grantedEffectId]`, written as PoB's stat-set dropdown
--- does (vendor `pob:Modules/Build.lua#"self.controls.statSet ="`[:375-381]); the build XML keeps it as `<StatSetIndex>`. With
+-- does (vendor `pob:Modules/Build.lua#"self.controls.statSet ="`[:382-388]); the build XML keeps it as `<StatSetIndex>`. With
 -- `minionSkill` (D-377), select_minion_skill selects the group's minion skill and `minionStatSet`
 -- (default 1), and the group's summon becomes its main active skill (`mainActiveSkill`, when given, must
 -- be the summon). Nothing is changed when the group doesn't exist, the stat set is outside 1..n (the
@@ -1498,7 +2000,7 @@ function M.set_main_selection(params)
   if params.statSet == nil then return minion and { minion = minion } or true end
 
   -- The group's main active skill, as the rebuild settled it (CalcSetup clamps mainActiveSkill).
-  local active = g.displaySkillList and g.displaySkillList[g.mainActiveSkill or 1]
+  local active = main_group_skills(g)[g.mainActiveSkill or 1]
   local effect = active and active.activeEffect
   local ge = effect and effect.grantedEffect
   local refuse = nil
@@ -1558,7 +2060,7 @@ function M.stats_breakdown(params)
     build.calcsTab.input.skill_number = groupIndex
     rebuild_outputs()
     local skills = {}
-    for i, active in ipairs(g.displaySkillList or {}) do
+    for i, active in ipairs(main_group_skills(g)) do
       local effect = active.activeEffect
       local ge = effect and effect.grantedEffect
       if ge and effect.srcInstance then
@@ -1581,7 +2083,7 @@ function M.stats_breakdown(params)
           local v = output_field(output, k)
           if SCALAR_TYPES[type(v)] then values[k] = v end
         end
-        if j == 1 then entry.minion = minion_of(g.displaySkillList and g.displaySkillList[s.index]) end
+        if j == 1 then entry.minion = minion_of(main_group_skills(g)[s.index]) end
         table.insert(entry.statSets, { index = j, label = stat_set_label(s.ge, j, src), output = values })
       end
       -- This skill's own choice goes back before the next skill is measured.
@@ -1615,9 +2117,22 @@ end
 -- multi-step tool can check every item before its first change.
 -- D-519 (amendment 16 §13, §15; WU-161): with `keepQuality` the item keeps the quality its text gives (none read as 0),
 -- as PoB's own load keeps it: the compile adds a read plan's owned items so, the character's own, where PoB's
--- NormaliseQuality would raise an item below its base's quality to 20 (`pob:Classes/Item.lua#ItemClass:NormaliseQuality`[:1367-1375]) unless it has a
+-- NormaliseQuality would raise an item below its base's quality to 20 (`pob:Classes/Item.lua#ItemClass:NormaliseQuality`[:1981-1989]) unless it has a
 -- `Unique ID:` line or is corrupted, mirrored or a Charm.
 -- params: { text: string, slotName?: string, noAutoEquip?: boolean, validateOnly?: boolean, keepQuality?: boolean }
+-- U-7 (the v0.26.0 upgrade, T-06, D-2): PoB's Prospero's Coin slots count only with the EnableProsperosCoins flag
+-- ("You can equip up to 2 Prospero's Coins"). PoB holds an item there without it, but hides the slot
+-- (`pob:Classes/ItemsTab.lua#"elseif slotName:match("Prospero's Coin") then"`) and its calculation leaves the item out
+-- (`pob:Modules/CalcSetup.lua#"if slotName:match("Prospero's Coin") and not nodesModsList:Flag(nil, "EnableProsperosCoins") then"`).
+-- The add is PoB's; the reply says why the item does nothing. Read from the calculation PoB's slot reads.
+local function coin_slot_notice(slotName)
+  if type(slotName) ~= 'string' or not slotName:match("^Prospero's Coin") then return nil end
+  local env = build.calcsTab and build.calcsTab.mainEnv
+  if env and env.modDB and env.modDB:Flag(nil, 'EnableProsperosCoins') then return nil end
+  return slotName .. " counts only with \"You can equip up to 2 Prospero's Coins\" (PoB's EnableProsperosCoins), which "
+    .. "the build doesn't have: PoB holds the item but hides the slot and leaves the item out of its calculation"
+end
+
 function M.add_item_text(params)
   if not build or not build.itemsTab then return nil, 'items not initialized' end
   if type(params) ~= 'table' or type(params.text) ~= 'string' then return nil, 'missing text' end
@@ -1634,6 +2149,11 @@ function M.add_item_text(params)
     local slotName = tostring(params.slotName)
     slotCtrl = build.itemsTab.slots[slotName]
     if not slotCtrl then return nil, 'unknown item slot: ' .. slotName end
+    -- The v0.25.0 upgrade's G-3: PoB v0.25.0's third weapon set's slots ("Weapon 1 Set 3", "Weapon 2 Set 3") are
+    -- refused by name; the server supports two weapon sets.
+    if tonumber(slotCtrl.weaponSet) == 3 then
+      return nil, slotName .. ' is a slot of weapon set 3: the server supports two weapon sets, 1 and 2 (the Swap slots are set 2)'
+    end
   end
 
   -- construct() picks PoB's constructor style (C-6, E3); pcall turns a parse error into a reply.
@@ -1642,14 +2162,16 @@ function M.add_item_text(params)
   if not item or not item.baseName then return nil, 'failed to parse item' end
   if slotCtrl and type(build.itemsTab.IsItemValidForSlot) == 'function'
       and not build.itemsTab:IsItemValidForSlot(item, slotCtrl.slotName) then
-    return nil, string.format('%s (%s) cannot be equipped in %s', tostring(item.name), tostring(item.baseName),
-      slotCtrl.slotName)
+    -- U-7: a Prospero's Coin slot takes a Prospero's Coin alone (PoB's slot type against the item's).
+    local only = slotCtrl.slotName:match("^Prospero's Coin") and ": only a Prospero's Coin fits it" or ''
+    return nil, string.format('%s (%s) cannot be equipped in %s%s', tostring(item.name), tostring(item.baseName),
+      slotCtrl.slotName, only)
   end
   -- D-384: a unique PoB marks no longer obtainable is added as PoB adds it; the reply says so.
   local unobtainable = M.is_unobtainable_unique(item) or nil
   if params.validateOnly == true then
     return { id = 0, name = item.name, slot = slotCtrl and slotCtrl.slotName or nil, unobtainable = unobtainable,
-      title = unobtainable and item.title or nil }
+      title = unobtainable and item.title or nil, notice = coin_slot_notice(slotCtrl and slotCtrl.slotName) }
   end
 
   if params.keepQuality == true then
@@ -1669,8 +2191,9 @@ function M.add_item_text(params)
   build.itemsTab:AddUndoState()
   build.buildFlag = true
   M.get_main_output()
-  return { id = item.id, name = item.name, slot = slotCtrl and slotCtrl.slotName or equipped_slot(item.id),
-    unobtainable = unobtainable, title = unobtainable and item.title or nil }
+  local slot = slotCtrl and slotCtrl.slotName or equipped_slot(item.id)
+  return { id = item.id, name = item.name, slot = slot, unobtainable = unobtainable,
+    title = unobtainable and item.title or nil, notice = coin_slot_notice(slot) }
 end
 
 -- The slots with an activation checkbox in PoB2 (ItemSlotControl: "Flask N" and "Charm N").
@@ -1779,7 +2302,7 @@ end
 -- params: { label?: string, slot?: string, enabled?: boolean, includeInFullDPS?: boolean, groupCount?: number }
 -- `groupCount` (D-293) is the group's Count, how many copies act at once: PoB multiplies the group's
 -- contribution to Full DPS by it (Modules/Calcs.lua calcFullDPS, through calcs.getActiveSkillCount) and saves
--- it as the group's `groupCount` (`pob:Classes/SkillsTab.lua#node.attrib.groupCount`[:470]). Without it the group has none, as in PoB.
+-- it as the group's `groupCount` (`pob:Classes/SkillsTab.lua#node.attrib.groupCount`[:503]). Without it the group has none, as in PoB.
 function M.create_socket_group(params)
   if not build or not build.skillsTab then return nil, 'skills not initialized' end
   if type(params) ~= 'table' then params = {} end
@@ -1854,6 +2377,70 @@ local function gem_match_score(gemData, name, lower)
   return score
 end
 
+-- U-10, U-5 (the v0.26.0 upgrade): each weapon set's hands, as CalcSetup's local `pob:Modules/CalcSetup.lua#defaultAttackSlots`
+-- pairs them (registered in scripts/pob-mirrors.json, default-attack-class); PoB v0.25.0 adds its third set's, which a
+-- plan never fills (it holds two weapon sets, G-4).
+M.DEFAULT_ATTACK_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' }, { 'Weapon 1 Set 3', 'Weapon 2 Set 3' } }
+
+-- U-5 (the v0.26.0 upgrade): the default attacks PoB gives a weapon set's main and off hand, read from PoB's own
+-- `pob:Modules/ItemTools.lua#"function itemLib.getDefaultSkills"` (a hand's class, a shield's by its tags, an item's
+-- skill display mods; `pob:Modules/CalcSetup.lua#"itemLib.getDefaultSkills(mainItem, offItem)"` calls it the same
+-- way): two lists of PoB's gem data, the main hand's (PoB's slot 1) and the off hand's (slot 2). Either item may be nil.
+function M.default_skills(mainItem, offItem)
+  if type(itemLib) ~= 'table' or type(itemLib.getDefaultSkills) ~= 'function' then return {}, {} end
+  local mainSkills, offSkills = itemLib.getDefaultSkills(mainItem, offItem)
+  return mainSkills or {}, offSkills or {}
+end
+
+-- U-5: the build's weapon sets, each {main item, off item} as the active item set equips them, for resolve_gem's
+-- context: the sets PoB counts (`ItemsTab:GetWeaponSetCount`, three with the third set on), as CalcSetup gives each
+-- its default attacks.
+function M.equipped_weapon_sets()
+  local itemsTab = build and build.itemsTab
+  if not itemsTab or not itemsTab.slots then return {} end
+  local count = type(itemsTab.GetWeaponSetCount) == 'function' and itemsTab:GetWeaponSetCount() or 2
+  local function item(name)
+    local slot = itemsTab.slots[name]
+    return slot and itemsTab.items and itemsTab.items[slot.selItemId] or nil
+  end
+  local out = {}
+  for set, slots in ipairs(M.DEFAULT_ATTACK_SLOTS) do
+    if set <= count then out[set] = { item(slots[1]), item(slots[2]) } end
+  end
+  return out
+end
+
+-- U-5 (the v0.26.0 upgrade, D-3): a name PoB gives several gems that are one skill's variants by weapon (PoB v0.26.0
+-- holds four "Parry" gems: the shield's, the dagger's, the one-hand sword's and a two-hand one PoB keeps for old files;
+-- the "Mace Strike" default attacks) picks the one PoB gives the equipped weapons: among `best`, the one gem the
+-- weapon sets' default attacks (default_skills) hold. `context.sets` is a list of {main, off} (or a function giving
+-- one), `context.weaponSet` (1 or 2) narrows it to that set. Returns the gem, or nil and why the context doesn't settle it.
+local function pick_by_weapons(best, context)
+  local sets = context.sets
+  if type(sets) == 'function' then sets = sets() end
+  local candidate = {}
+  for _, gemData in ipairs(best) do candidate[tostring(gemData.id)] = gemData end
+  local found, ids = {}, {}
+  for set, pair in pairs(sets or {}) do
+    if context.weaponSet == nil or tonumber(context.weaponSet) == set then
+      local mainSkills, offSkills = M.default_skills(pair[1], pair[2])
+      for _, skills in ipairs({ mainSkills, offSkills }) do
+        for _, gemData in ipairs(skills) do
+          local id = type(gemData) == 'table' and tostring(gemData.id) or nil
+          if id and candidate[id] and not found[id] then
+            found[id] = candidate[id]
+            ids[#ids + 1] = id
+          end
+        end
+      end
+    end
+  end
+  if #ids == 1 then return found[ids[1]] end
+  local where = context.weaponSet and ('weapon set ' .. tostring(context.weaponSet)) or 'the weapon sets'
+  if #ids == 0 then return nil, ('the weapons and shields equipped in %s get none of them from PoB'):format(where) end
+  return nil, ('the weapons and shields equipped in %s get %d of them from PoB'):format(where, #ids)
+end
+
 -- Resolve a gem name against PoB's gem data (`data.gems`), the same way in every engine process
 -- (pairs order never decides):
 -- - a gem id (a `data.gems` key) names that gem;
@@ -1862,10 +2449,14 @@ end
 --   is a spell and a support, whose base-type name is "Unleash Support"), so this tells them apart;
 -- - several best matches: the ones not granted by a unique item (no "Unique" in the id) are kept;
 --   if several remain (e.g. the "Mace Strike" default attacks), the name is ambiguous, as PoB's own
---   SkillsTab:FindSkillGem rules it, and the error lists their ids, one of which picks the gem.
--- An unknown name fails with up to MAX_GEM_SUGGESTIONS names, matched ignoring case: names that start
--- with it first, then names that contain it, each group in name order.
-function M.resolve_gem(name)
+--   SkillsTab:FindSkillGem rules it, and the error lists their ids, one of which picks the gem;
+-- - U-5 (D-3): with a `context` (pick_by_weapons: the weapon sets equipped), an ambiguous name is the one gem of them
+--   PoB gives those weapons as a default attack ("Parry" with a buckler is SkillGemParry); a context that settles none
+--   or several leaves the name ambiguous, and the error says so.
+-- An unknown name PoB renamed (Util.RENAMED_GEMS) fails naming its new name; any other fails with up to
+-- MAX_GEM_SUGGESTIONS names, matched ignoring case: names that start with it first, then names that contain it,
+-- each group in name order.
+function M.resolve_gem(name, context)
   name = tostring(name or '')
   if name:match('^%s*$') then return nil, 'missing gem name' end
   local gems = build and build.data and build.data.gems
@@ -1893,14 +2484,22 @@ function M.resolve_gem(name)
   if #best == 1 then return best[1] end
   if #best > 1 then
     table.sort(best, function(a, b) return tostring(a.id) < tostring(b.id) end)
+    local unsettled
+    if type(context) == 'table' then
+      local picked
+      picked, unsettled = pick_by_weapons(best, context)
+      if picked then return picked end
+    end
     local choices = {}
     for _, gemData in ipairs(best) do
       local detail = gemData.weaponRequirements or gemData.tagString
       table.insert(choices, tostring(gemData.id) .. (detail and detail ~= '' and (' (' .. detail .. ')') or ''))
     end
-    return nil, string.format('ambiguous gem name "%s": PoB has %d gems by that name; pass one of their ids instead: %s',
-      name, #best, table.concat(choices, '; '))
+    return nil, string.format('ambiguous gem name "%s": PoB has %d gems by that name%s; pass one of their ids instead: %s',
+      name, #best, unsettled and (', and ' .. unsettled) or '', table.concat(choices, '; '))
   end
+  local renamed = Util.renamed_gem(name)
+  if renamed then return nil, string.format('unknown gem "%s": %s', name, renamed) end
   local prefix, contains, seen = {}, {}, {}
   for _, gemData in pairs(gems) do
     local gemName = gemData.name
@@ -1936,11 +2535,14 @@ end
 function M.add_gem(params)
   if not build or not build.skillsTab then return nil, 'skills not initialized' end
   if type(params) ~= 'table' then return nil, 'invalid params' end
+  -- U-5 (D-3): a name PoB gives several gems resolves by the weapons equipped: the caller's context (the compile's, the
+  -- stage's weapons and the plan group's weapon set), else the build's weapon sets.
+  local context = params.context or { sets = M.equipped_weapon_sets }
   if params.validateOnly == true then
-    local gemData, err = M.resolve_gem(params.gemName)
+    local gemData, err = M.resolve_gem(params.gemName, context)
     if not gemData then return nil, err end
     return { gemIndex = 0, name = gemData.name, gemId = gemData.id, support = gemData.grantedEffect and gemData.grantedEffect.support == true or false,
-      legacy = M.is_legacy_gem(gemData) or nil }
+      legacy = M.is_legacy_gem(gemData) or nil, legacyReason = M.legacy_gem_reason(gemData) }
   end
   if not params.groupIndex or not params.gemName then return nil, 'missing groupIndex or gemName' end
 
@@ -1952,7 +2554,7 @@ function M.add_gem(params)
   local socketGroup = skillSet.socketGroupList[groupIndex]
   if not socketGroup then return nil, 'socket group not found at index ' .. tostring(groupIndex) end
 
-  local gemData, err = M.resolve_gem(params.gemName)
+  local gemData, err = M.resolve_gem(params.gemName, context)
   if not gemData then return nil, err end
 
   local gemInstance = {
@@ -1981,7 +2583,7 @@ function M.add_gem(params)
 
   return { gemIndex = gemIndex, name = gemInstance.nameSpec, gemId = gemData.id,
     support = gemData.grantedEffect and gemData.grantedEffect.support == true or false,
-    legacy = M.is_legacy_gem(gemData) or nil }
+    legacy = M.is_legacy_gem(gemData) or nil, legacyReason = M.legacy_gem_reason(gemData) }
 end
 
 -- Set gem level
@@ -2302,14 +2904,15 @@ local function measure_candidates(groupIndex, group, candidates)
 end
 
 -- A socket group's active skills as PoB builds them (`displaySkillList`). PoB builds them only for the
--- main group and for the enabled groups whose slot is in the active weapon set (CalcSetup: `index ==
--- env.mainSocketGroup or (group.enabled and group.slotEnabled)`); every other group gets an empty list.
--- For such a group (disabled, or on the inactive weapon swap) the list is built with the group made the
--- main skill, the way PoB shows it when it is selected; the main socket group and the outputs are
--- restored afterwards.
+-- main group and the enabled groups (CalcSetup: `index == env.mainSocketGroup or group.enabled`), and
+-- (U-11, PoB v0.24.0) keeps a group's list only from a calculation on the group's own weapon set
+-- (`pob:Modules/CalcSetup.lua#"group.displaySkillList = socketGroupSkillList"`); every other group keeps an empty or older list.
+-- For such a group (disabled, or on the other weapon set) the list is built with the group made the main skill, the
+-- way PoB shows it when it is selected; the main socket group and the outputs are restored afterwards.
 local function group_active_skills(groupIndex, group)
   if group.displaySkillList == nil then M.get_main_output() end
-  if groupIndex == build.mainSocketGroup or (group.enabled and group.slotEnabled) then
+  local env = build.calcsTab.mainEnv
+  if groupIndex == build.mainSocketGroup or (group.enabled and env and group.usingSkillSet == env.weaponSet) then
     return group.displaySkillList or {}
   end
   local origMain = build.mainSocketGroup
@@ -2369,7 +2972,7 @@ function M.list_support_candidates(params)
   local candidates = {}
   for _, gemData in pairs(gems) do
     local grantedEffect = gemData.grantedEffect
-    if grantedEffect and grantedEffect.support and not grantedEffect.legacy and not inGroup[gemData.name]
+    if grantedEffect and grantedEffect.support and not M.is_legacy_gem(gemData) and not inGroup[gemData.name]
         and can_support(grantedEffect) then
       table.insert(candidates, { name = gemData.name, gemId = gemData.id, tags = gemData.tagString, gemData = gemData })
     end
@@ -2528,10 +3131,21 @@ function M.search_nodes(params)
         for _, pathNode in ipairs(node.path) do table.insert(path, pathNode.id) end
       end
 
+      -- U-8 (G-14): a multiple-choice variant node's options, inline on the tree's node ({effectId, name}, PoB's order).
+      local variantOptions
+      local treeNode = build.spec.tree.nodes[id]
+      if treeNode and treeNode.isMultipleChoiceVariant then
+        variantOptions = {}
+        for _, option in ipairs(treeNode.options or {}) do
+          variantOptions[#variantOptions + 1] = { effectId = option.effectId, name = tostring(option.name or option.dn) }
+        end
+      end
+
       table.insert(results, {
         id = id,
         name = node.name or 'Unnamed',
         type = rNodeType,
+        variantOptions = variantOptions,
         stats = stats,
         allocated = allocatedSet[id] == true,
         x = node.x,
@@ -2648,6 +3262,9 @@ function M.list_gems(params)
           reqStr = g.reqStr,
           reqDex = g.reqDex,
           reqInt = g.reqInt,
+          -- D-384: a legacy gem, flagged (PG-129's with why, when PoB doesn't mark it).
+          legacy = M.is_legacy_gem(g) or nil,
+          legacyReason = M.legacy_gem_reason(g),
         })
       end
     end

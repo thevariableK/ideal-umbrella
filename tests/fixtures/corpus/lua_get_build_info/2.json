@@ -9,5 +9,5 @@
     "text": "=== Build Info ===\n\nBuild: granted-supports (granted-supports.xml)\nName: granted-supports\nLevel: 60\nClass: Mercenary\nAscendancy: Gemling Legionnaire\nTree Version: 0_5"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

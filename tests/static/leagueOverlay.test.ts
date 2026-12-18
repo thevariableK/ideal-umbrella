@@ -9,9 +9,10 @@
  *   names the league folder; `start.md` and build-guide's `SKILL.md` carry the fetch line.
  * - bootstrap step 5e follows 5d and reads `API/Overlay.lua` in a pcall; `guide_run`'s description names the league
  *   folder; W1 states the mark's wording; the upgrade script's reflag step lists the retired overlay entries.
+ * - every committed sidecar's lines carry the pin's statOrders (U-15: a release renumbers them).
  */
 import { beforeAll, describe, it, expect } from '@jest/globals';
-import { exportDescribe, exportPobData } from '../helpers/export';
+import { exportDescribe, exportDir, exportPobData } from '../helpers/export';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -22,11 +23,14 @@ const read = (...p: string[]) => fs.readFileSync(path.join(REPO, ...p), 'utf8');
 const folded = (t: string) => t.replace(/\s+/g, ' ');
 const SLOTS = JSON.parse(read('data', 'league', 'rune-slots.json')).labels as Record<string, string[]>;
 
-/** The pin's socketables (the PoB data export's, D-530; Data/ModRunes.lua as PoB loads it): name → key → its lines. */
+/**
+ * The pin's socketables (the PoB data export's, D-530; Data/ModRunes.lua as PoB loads it): name → key → its lines, its
+ * Bonded lines (PoB 0.24's `bonded`) after them with the `Bonded: ` prefix PoB shows them with.
+ */
 function pinRunes(): Map<string, Map<string, string[]>> {
   const out = new Map<string, Map<string, string[]>>();
   for (const [name, slots] of Object.entries(exportPobData().socketables().socketables)) {
-    out.set(name, new Map(Object.entries(slots).map(([key, entry]) => [key, [...entry.lines]])));
+    out.set(name, new Map(Object.entries(slots).map(([key, entry]) => [key, [...entry.lines, ...(entry.bonded?.lines ?? []).map((l) => `Bonded: ${l}`)]])));
   }
   return out;
 }
@@ -69,7 +73,10 @@ exportDescribe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the
     for (const [name, slots] of Object.entries(exportPobData().socketables().socketables)) {
       types.set(name, new Set(Object.values(slots).map((entry) => String(entry.type))));
     }
-    expect(types.size).toBe(287);
+    // PoB v0.26.0 (1.0) defines 318, v0.25.0 305: the Ancient Runes of Blades, Extraction and Mechanism and ten Conquerors
+    // Legacy runes are new; three are renamed at 1.0 (Rune of Acrobatics to Rune of Liberation, Legacy of A Worthy Foe to
+    // Legacy of Eyes of the Runefather, and Legacy of Horns of Bynden spelt Brynden).
+    expect(types.size).toBe(318);
     for (const [n, ts] of types) expect({ n, types: [...ts].length }).toEqual({ n, types: 1 });
     const names = [...types.keys()];
     const url = pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs')).href;
@@ -112,6 +119,52 @@ exportDescribe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the
     expect(matched).toBeGreaterThan(300);
     // Every label of the table is one the corpus shows.
     expect(Object.keys(SLOTS).filter((l) => !seen.has(l))).toEqual([]);
+  });
+
+  it("gives a \"Limited to\" line the pin's limit and, for a group, the pin's limitId (overlay.mjs's limitIdOf)", () => {
+    const { socketables: all } = exportPobData().socketables();
+    const groups = new Map<string, Set<string>>();
+    let seen = 0;
+    for (const [name, lines] of socketables) {
+      const slots = all[name];
+      if (!slots) continue;
+      for (const { text } of lines) {
+        const m = /^Limited to: (\d+)(?: (.+))?$/.exec(text);
+        if (!m) continue;
+        const entries = Object.values(slots);
+        seen += 1;
+        expect({ name, limit: [...new Set(entries.map((e) => e.limit))] }).toEqual({ name, limit: [Number(m[1])] });
+        if (m[2]) {
+          if (!groups.has(m[2])) groups.set(m[2], new Set());
+          for (const e of entries) groups.get(m[2])!.add(String(e.limitId));
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
+    expect([...groups.keys()].sort()).toEqual(["Aldur's Legacy", 'Ancient Augment']);
+    const url = pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs')).href;
+    const names = [...groups.keys()];
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', `import { limitIdOf } from ${JSON.stringify(url)}; process.stdout.write(JSON.stringify(${JSON.stringify(names)}.map(limitIdOf)));`], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LANG: 'C' } });
+    expect(r.stderr).toBe('');
+    const given = JSON.parse(r.stdout) as string[];
+    expect(names.map((n, i) => ({ n, given: given[i], pin: [...groups.get(n)!] }))).toEqual(names.map((n, i) => ({ n, given: given[i], pin: [given[i]] })));
+  });
+
+  // U-15: a PoB release renumbers its statOrders, and a sidecar line keeps merging with the pin's line of its text only
+  // with the pin's number (`league-digest.mjs --reflag` gives it again). Every committed sidecar's lines carry what
+  // overlay.mjs's statOrderOf gives them against the pin's export.
+  it("gives every committed sidecar's lines the pin's statOrders (overlay.mjs's restatSidecar moves none)", () => {
+    const dir = path.join(REPO, 'data', 'league');
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.overlay.json')).map((f) => path.join(dir, f));
+    expect(files.length).toBeGreaterThan(0);
+    const url = (f: string) => JSON.stringify(pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', f)).href);
+    const code = `import { restatSidecar, pinRunesFromExport } from ${url('overlay.mjs')}; import { openExport } from ${url('pob-data.mjs')}; import fs from 'node:fs';
+      const pin = pinRunesFromExport(openExport());
+      process.stdout.write(JSON.stringify(${JSON.stringify(files)}.map((f) => ({ f, moved: restatSidecar(JSON.parse(fs.readFileSync(f, 'utf8')), pin).moved }))));`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LANG: 'C', POB_EXPORT_DIR: path.dirname(exportDir()) } });
+    expect(r.stderr).toBe('');
+    const moved = JSON.parse(r.stdout) as Array<{ f: string; moved: unknown[] }>;
+    expect(moved.map((m) => ({ file: path.basename(m.f), moved: m.moved }))).toEqual(files.map((f) => ({ file: path.basename(f), moved: [] })));
   });
 });
 

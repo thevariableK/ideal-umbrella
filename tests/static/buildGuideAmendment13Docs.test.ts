@@ -177,7 +177,8 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const stun = cited(101, 'Modules/CalcOffence.lua', '"for _, ailment in ipairs({"Freeze""').body;
     expect(stun).toContain('for _, ailment in ipairs({"Freeze", "Electrocute", "HeavyStun", "Pin"}) do');
     expect(stun).toContain('= calcMinMaxPoiseSourceDamage(ailment, data.buildupTypes[ailment].ScalesFrom)');
-    expect(stun).toContain('if skillFlags.hit and not skillModList:Flag(cfg, "Cannot"..ailment) then');
+    // Since PoB 0.25 a fake hit builds none either (`skillFlags.fakeHit`); Blood Loss is still no source.
+    expect(stun).toContain('if skillFlags.hit and not skillFlags.fakeHit and not skillModList:Flag(cfg, "Cannot"..ailment) then');
     expect(stun).toContain('globalOutput[ailment .. "BuildupAvg"] = 0');
     const source = read(path.join(POB_SRC, 'Modules', 'CalcOffence.lua'));
     const fnAt = source.indexOf('local function calcMinMaxPoiseSourceDamage(');

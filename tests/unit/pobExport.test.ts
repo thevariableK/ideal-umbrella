@@ -46,8 +46,11 @@ function mjs<T = unknown>(code: string): T {
 /** A minimal package root: pob-pin.json and the exporter's key inputs, copied from the repository. */
 function fakeRoot(commit = 'a'.repeat(40)): string {
   const root = fs.mkdtempSync(path.join(TMP, 'root-'));
-  fs.mkdirSync(path.join(root, 'scripts'));
-  for (const f of ['pob-export.json', 'pob-export.lua', 'pob-export.mjs']) fs.copyFileSync(path.join(REPO, 'scripts', f), path.join(root, 'scripts', f));
+  const sources = (JSON.parse(fs.readFileSync(path.join(REPO, 'scripts', 'pob-export.json'), 'utf8')) as { sources: string[] }).sources;
+  for (const f of sources) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.copyFileSync(path.join(REPO, f), path.join(root, f));
+  }
   fs.writeFileSync(path.join(root, 'pob-pin.json'), JSON.stringify({ repo: 'x', tag: 'v0.0.1', commit, version: '0.0.1', headlessWrapperSha1: 'b'.repeat(40) }));
   return root;
 }
@@ -223,7 +226,7 @@ function fixtureExport(): { report: null; sections: Record<string, unknown> } {
       bases: { byKey: { 'Iron Ring': { name: 'Iron Ring', type: 'Ring', file: 'ring', kept: true } }, byName: { 'Iron Ring': ['Iron Ring'] } },
       gems: { gems: { 'Metadata/Items/Gems/Arc': { name: 'Arc' } } },
       'config-options': { options: [{ var: 'enemyIsBoss', type: 'list' }, { var: 'conditionX', type: 'check' }] },
-      socketables: { socketables: { 'Adept Rune': { armour: { type: 'Rune', lines: ['+9 to Dexterity'], statOrder: [1], tradeHashes: {}, isSocketBound: false, rank: [15] } } } },
+      socketables: { socketables: { 'Adept Rune': { armour: { type: 'Rune', lines: ['+9 to Dexterity'], statOrder: [1], tradeHashes: {}, bonded: { lines: ['+5 to maximum Life'], statOrder: [2] }, levelReq: 15, localMod: false, canSocketInUniqueItems: true, canSocketInJewellery: true, canSocketInChakraSlots: true, canSocketInCorruptedSanctified: true }, body: { type: 'Rune', lines: ['+1 to Strength'], statOrder: [3], tradeHashes: {}, levelReq: 0, localMod: false, isSocketBound: true, limit: 1, limitId: 'AldursLegacyLimit1' } } } },
     },
   };
 }
@@ -286,8 +289,8 @@ describe('the shape checks (AC-W168)', () => {
   });
 
   it('a socketable field gone fails naming the socketables section', () => {
-    expect(failing(runChecks(`delete s.socketables.socketables['Adept Rune'].armour.isSocketBound;`))).toEqual([
-      { check: 'overlay socketable fields exist', section: 'socketables', failures: ['"isSocketBound" (written by pob-api/API/Overlay.lua) is a field no PoB rune entry carries'] },
+    expect(failing(runChecks(`delete s.socketables.socketables['Adept Rune'].armour.levelReq; delete s.socketables.socketables['Adept Rune'].body.levelReq;`))).toEqual([
+      { check: 'overlay socketable fields exist', section: 'socketables', failures: ['"levelReq" (written by pob-api/API/Overlay.lua) is a field no PoB rune entry carries'] },
     ]);
   });
 
@@ -302,7 +305,7 @@ describe('the shape checks (AC-W168)', () => {
 
   it("the overlay's fields are read from pob-api/API/Overlay.lua", () => {
     expect(mjs<string[]>(`${imp(PROFILE_MJS, 'overlaySocketableFields')} process.stdout.write(JSON.stringify(overlaySocketableFields()));`)).toEqual(
-      ['isSocketBound', 'lines', 'rank', 'statOrder', 'tradeHashes', 'type'],
+      ['bonded', 'canSocketInChakraSlots', 'canSocketInCorruptedSanctified', 'canSocketInJewellery', 'canSocketInUniqueItems', 'isSocketBound', 'levelReq', 'limit', 'limitId', 'lines', 'localMod', 'statOrder', 'tradeHashes', 'type'],
     );
   });
 
@@ -329,9 +332,13 @@ describe('the shape checks (AC-W168)', () => {
     const inv = mjs<{ outputKeys: Record<string, string[]>; configVars: { bridge: Record<string, string[]>; fixtures: Record<string, string[]> } }>(
       `${imp(PROFILE_MJS, 'collectInventory, inventoryJson')} process.stdout.write(JSON.stringify(inventoryJson(collectInventory())));`,
     );
-    for (const v of ['customMods', 'enemyIsBoss', 'enemyFireResist', 'conditionBeenHitRecently', 'EHPUnluckyWorstOf', 'enemyPhysicalDamage', 'enemyLevel']) {
+    for (const v of ['enemyIsBoss', 'enemyFireResist', 'conditionBeenHitRecently', 'EHPUnluckyWorstOf', 'enemyPhysicalDamage', 'enemyLevel']) {
       expect(Object.keys(inv.configVars.bridge)).toContain(v);
     }
+    // U-3 (PoB 0.24): `customMods` is the bridge's own name for a config set's custom modifier blocks, no PoB config
+    // var, so neither list takes it, though the bridge writes it and read plans' `config.file` names it.
+    expect(Object.keys(inv.configVars.bridge)).not.toContain('customMods');
+    expect(Object.keys(inv.configVars.fixtures)).not.toContain('customMods');
     expect(inv.configVars.bridge.enemyIsBoss).toEqual(expect.arrayContaining(['pob-api/API/Compile.lua', 'pob-api/API/NodePower.lua']));
     expect(inv.configVars.fixtures['questAct 1ClearfellBeira']).toEqual(expect.arrayContaining(['data/config-baseline.json']));
     expect(inv.outputKeys.Life).toEqual(['pob-api/API/BuildOps.lua']);

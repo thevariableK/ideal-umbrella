@@ -515,7 +515,11 @@ describe("WU-120: the Arbiter data copies the engine tests compile with (tests/f
     const copy = read('tests', 'fixtures', 'enemies', `${name}.json`);
     const extra = Object.keys(copy.facts).filter((k) => !(k in data.facts));
     expect(extra).toEqual(added);
-    for (const k of Object.keys(data.facts)) expect({ k, fact: copy.facts[k] }).toEqual({ k, fact: data.facts[k] });
+    // A PoB cite's rendered line in a note is left out: `scripts/pob-anchors.mjs render` keeps the committed data's on
+    // the pin, and tests/fixtures/ is outside its lists, so an upgrade that moves the cited code doesn't fail here.
+    const unrendered = (fact: unknown): unknown =>
+      JSON.parse(JSON.stringify(fact).replace(/(`pob:[^`]+`)\[:\d+(?:-\d+)?\]/g, '$1'));
+    for (const k of Object.keys(data.facts)) expect({ k, fact: unrendered(copy.facts[k]) }).toEqual({ k, fact: unrendered(data.facts[k]) });
     expect(copy.sources.slice(0, data.sources.length)).toEqual(data.sources);
     for (const k of extra) expect({ k, source: copy.facts[k].source }).toEqual({ k, source: 'wu120-test-fixture' });
     // It loads as a data file, and its hits read as the engine tests use them.

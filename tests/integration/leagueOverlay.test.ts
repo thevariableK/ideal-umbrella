@@ -37,6 +37,8 @@ const KEYS = [...new Set(Object.values(SLOTS).flat())].sort();
 const LIFE_ORDER = 887;
 const CHAOS_ORDER = 1024;
 const TEST_RUNE = 'Saltmarsh Test Rune';
+/** A socketable with a Bonded line and a limit: PoB 0.24 keeps the Bonded lines apart (`bonded`). */
+const BONDED_RUNE = 'Saltmarsh Bonded Rune';
 const TEST_UNIQUE = 'Saltmarsh Loop';
 const PIN_CORE = "Hayoxi's Soul Core of Heatproofing";
 const CORE = "Brinewarden's Soul Core of Tides";
@@ -59,12 +61,16 @@ const ALL_SLOTS = writeSidecar(path.join(tmp, 'lua', 'saltmarsh-rites.overlay.js
   socketables: [
     { name: TEST_RUNE, type: 'Rune', rank: [20], socketBound: false, slots: KEYS.map((k) => ({ label: k, keys: [k], lines: ['+7 to maximum Life'], statOrder: [LIFE_ORDER] })) },
     { name: PIN_CORE, type: 'SoulCore', rank: [50], socketBound: false, slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+99 to maximum Life'], statOrder: [LIFE_ORDER] }] },
+    { name: BONDED_RUNE, type: 'Rune', rank: [40], socketBound: true, limit: 1, limitId: 'SaltmarshLimit', slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+5% to Chaos Resistance', 'Bonded: +9 to maximum Life'], statOrder: [CHAOS_ORDER, LIFE_ORDER] }] },
     // Two malformed entries, each refused whole: a statOrder that isn't a number (it would break the rune list's sort,
     // outside the per-file pcall) and a type that isn't a string.
     { name: 'Bad Order Rune', type: 'Rune', rank: [1], socketBound: false, slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+1 to maximum Life'], statOrder: ['x'] }] },
     { name: 'Bad Type Rune', type: 5, rank: [1], socketBound: false, slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+1 to maximum Life'], statOrder: [LIFE_ORDER] }] },
     // And a rank that isn't a number (PoB reads rank[1] of every rune of a slot type).
     { name: 'Bad Rank Rune', type: 'Rune', rank: ['x'], socketBound: false, slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+1 to maximum Life'], statOrder: [LIFE_ORDER] }] },
+    // And PoB 0.24's socketing fields of the wrong type: a limit that isn't a number from 1, a flag that isn't true or false.
+    { name: 'Bad Limit Rune', type: 'Rune', rank: [1], socketBound: false, limit: 0, slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+1 to maximum Life'], statOrder: [LIFE_ORDER] }] },
+    { name: 'Bad Flag Rune', type: 'Rune', rank: [1], socketBound: false, canSocketInJewellery: 'yes', slots: [{ label: 'Helmets', keys: ['helmet'], lines: ['+1 to maximum Life'], statOrder: [LIFE_ORDER] }] },
   ],
   uniques: [
     { name: TEST_UNIQUE, base: 'Gold Ring', level: 30, implicits: ['(6-15)% increased Rarity of Items found'], explicits: ['+(30-40) to maximum Life', '+(10-15)% to Cold Resistance'] },
@@ -79,7 +85,7 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay, bootstrap step 5e (Lua-dir
 
   beforeAll(async () => {
     lua = await startLuaLineClient({ env: { POB2_OVERLAY_SIDECARS: JSON.stringify([ALL_SLOTS]) } });
-    facts = await testOp<Json>(lua, 'item', 'overlay_state', { keys: KEYS, rune: TEST_RUNE, pinCore: PIN_CORE, unique: TEST_UNIQUE }, { timeoutMs: 300_000 });
+    facts = await testOp<Json>(lua, 'item', 'overlay_state', { keys: KEYS, rune: TEST_RUNE, pinCore: PIN_CORE, unique: TEST_UNIQUE, bondedRune: BONDED_RUNE }, { timeoutMs: 300_000 });
   }, ENGINE_TIMEOUT);
 
   afterAll(async () => {
@@ -87,7 +93,7 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay, bootstrap step 5e (Lua-dir
   });
 
   it('adds the socketable and the unique, and only those: the entries the pin already defines are skipped (retired) and logged', () => {
-    expect(facts.added).toEqual([TEST_UNIQUE, TEST_RUNE].sort());
+    expect(facts.added).toEqual([TEST_UNIQUE, TEST_RUNE, BONDED_RUNE].sort());
     expect(facts.isOverlay).toEqual({ rune: true, pinCore: false, andvarius: false });
     // PoB's own soul core and unique stay as PoB has them.
     expect(facts.pinCore).toBe('+40% of Armour also applies to Cold Damage');
@@ -98,15 +104,31 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay, bootstrap step 5e (Lua-dir
 
   it('an item of each slot type parses with the overlay entry loaded, PoB\'s own item of that type too, and takes the overlay\'s line', () => {
     const rows = facts.slots as Json[];
-    // Every key but PoB's own "martial weapon wand or staff" (a key no item type has) has an item type.
+    // Every key has an item type. (Until PoB v0.26.0 the three idols labelled "Martial Weapon, Wand or Staff" had a key of
+    // their own, "martial weapon wand or staff", which no item type has; v0.26.0 keys them "weapon".)
     const withBase = rows.filter((r) => r.base);
-    expect(rows.filter((r) => !r.base).map((r) => r.key)).toEqual(['martial weapon wand or staff']);
-    expect(withBase.length).toBe(KEYS.length - 1);
+    expect(rows.filter((r) => !r.base).map((r) => r.key)).toEqual([]);
+    expect(withBase.length).toBe(KEYS.length);
     for (const r of withBase) {
       expect({ key: r.key, plain: r.plain, parsed: r.parsed }).toEqual({ key: r.key, plain: true, parsed: true });
       // The rebuilt rune line is the overlay's (+7, once per key the item's types match), never the text's +1.
       expect({ key: r.key, lines: r.lines.every((l: string) => /^\+\d+ to maximum Life$/.test(l) && l !== '+1 to maximum Life'), some: r.lines.length > 0 }).toEqual({ key: r.key, lines: true, some: true });
+      // The items tab's rune choices for the item are built (PoB 0.24 reads each entry's modLines) and offer the rune.
+      expect({ key: r.key, offered: r.offered, error: r.offeredError }).toEqual({ key: r.key, offered: true, error: undefined });
     }
+  });
+
+  it("writes a socketable in PoB 0.24's shape: its Bonded lines apart, its rank as levelReq, its limit, and PoB's display lines in the rune list", () => {
+    expect(facts.bonded).toEqual({
+      lines: ['+5% to Chaos Resistance'],
+      bonded: '+9 to maximum Life',
+      bondedOrder: LIFE_ORDER,
+      levelReq: 40,
+      limit: 1,
+      limitId: 'SaltmarshLimit',
+      socketBound: true,
+      display: ['+5% to Chaos Resistance', 'Bonded: +9 to maximum Life'],
+    });
   });
 
   it('refuses an entry whose statOrder or rank is no number or whose type is no string, logged, and step 5e goes on to the others', () => {
@@ -114,6 +136,8 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay, bootstrap step 5e (Lua-dir
     expect(lua.stderr()).toContain('Bad Order Rune: the statOrder of "+1 to maximum Life" is not a number');
     expect(lua.stderr()).toContain('Bad Type Rune: its type is not a string');
     expect(lua.stderr()).toContain('Bad Rank Rune: its rank is not a number');
+    expect(lua.stderr()).toContain('Bad Limit Rune: its limit is not a number');
+    expect(lua.stderr()).toContain('Bad Flag Rune: its canSocketInJewellery is not true or false');
   });
 
   it("puts the socketable in the items tab's rune list, and the unique in PoB's unique database", () => {
@@ -208,8 +232,8 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay through the server, a sidec
     expect(mod.text).toContain(`[mod] ${CORE} (helmet) (Runes mods): +17% to Chaos Resistance (not in PoB's release: the league overlay's, from poe2db)`);
     expect(mod.text.split(OVERLAY_LIMITS).length - 1).toBe(1);
     // PoB's own soul core carries no mark.
-    const pin = await f.call('lookup_game_data', { mode: 'mechanic', query: '+11% to Chaos Resistance', kind: 'mod' });
-    expect(pin.text).toContain('(Runes mods): +11% to Chaos Resistance');
+    const pin = await f.call('lookup_game_data', { mode: 'mechanic', query: '+13% to Chaos Resistance', kind: 'mod' });
+    expect(pin.text).toContain('(Runes mods): +13% to Chaos Resistance');
     expect(pin.text).not.toContain("not in PoB's release");
     expect(pin.text).not.toContain(OVERLAY_LIMITS);
   }, ENGINE_TIMEOUT);

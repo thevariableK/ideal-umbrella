@@ -6,8 +6,11 @@
  *
  * The fixtures are `tests/fixtures/plans/open-spell/r1-s-4/plan.json` and `.../r1-s-2/plan.json`, the open-spell live
  * run's plans (the user's grant, HG-33 at approval: copied unchanged from the run folder's `builds/<id>/plan.json`).
- * r1-s-4 ("Threaded Hex Coiling Bolts Lich", a Witch) is the attribute-tight one: its `n` stands at Dexterity 92 against
- * 91 and Intelligence 148 against 147, and every rebuild of it in the live test came back illegal on attributes. It is
+ * r1-s-4 ("Threaded Hex Coiling Bolts Lich", a Witch) is the attribute-tight one: its `n` stood at Dexterity 92 against
+ * 91 and Intelligence 148 against 147, and every rebuild of it in the live test came back illegal on attributes. Since PoB
+ * v0.26.0 (U-18) its Dexterity need is 86: 1.0 renamed its helmet's base, Armoured Cap, to Plumed Cap and lowered its
+ * requirement from 91 Dexterity to 86 (`pob:Data/Bases/helmet.lua#"name = "Plumed Cap","`; no patch note names it), so only
+ * Intelligence stays within 1 of its need, and Dexterity has 6 to spare. It is
  * compiled measure-only (its rung `n`) in a run folder `guide_run {new_run}` made, and `n` loaded. Every expected value
  * comes from PoB itself (the compile record of the plan with a move applied, compiled again; PoB's own import of a tree
  * for the paths), never from the tool's own figures; each tool call's reply is the bridge's own (a spy on
@@ -20,13 +23,17 @@
  * - AC-K81 (2) the attribute repair: the rebuild D1-tree runs on `n` (reach 12, the needs kept, `targets` its
  *   `tree.start`, `pace_exchange: 3`) returns a result with Str ≥ ReqStr, Dex ≥ ReqDex and Int ≥ ReqInt (the reply's and,
  *   compiled, PoB's own with no V1 `attributes` finding), timed within the 120 s long action; with only the build's two
- *   core needs kept, the repair's steps run and the line names them in Appendix A's form, and PoB agrees on compile. A
+ *   core needs kept, the repair's steps run and the line names them in Appendix A's form, and PoB agrees on compile (since
+ *   PoB v0.26.0 with the attribute nodes that rebuild adds, and Spaghettification, excluded: with Dexterity's 6 to spare
+ *   the plain rebuild meets every need alone, and the refill without them falls short of Intelligence). A
  *   shortfall the repair can't close (`free: [62677]`, a Dexterity node, with every node that gives Dexterity excluded) reads
  *   `Dexterity would be <x>, under the <y> its gear and gems need, after repair`, the figures PoB's own.
- * - AC-K81 (3) the attribute choice: `free: [62677]` leaves the tree short of Dexterity; the repair's added attribute node
+ * - AC-K81 (3) the attribute choice: `free: [62677]` (Spaghettification excluded since PoB 0.24, U-15) leaves the tree short of Dexterity; the repair's added attribute node
  *   takes Dexterity, and an added attribute node with no shortfall takes the class's main attribute (Intelligence).
  * - AC-K81 (4) the tolerance: a figure 0.4 under its target meets it (no repair runs); 0.6 under doesn't (the repair runs).
- * - AC-K81 (5) every figure in the replies' reasons has at most 2 decimals.
+ * - AC-K81 (5) every figure in the replies' reasons has at most 2 decimals (the over-loss reason's limit, 0.123456, since
+ *   PoB v0.26.0 on `free: [61403]`, the Strength leaf, whose refill gains Main damage and loses 0.26% EHP: the Dexterity
+ *   free's refill no longer gains, so its reason is no-gain).
  * - AC-K82: the two open-spell plans' sha1s equal the run folder's (recorded at the copy, 2026-11-02); no machine path is
  *   in either; `tool-calls.json` holds a `get_node_power` sample with `exclude`, and a refused one naming an allocated node.
  *
@@ -60,11 +67,48 @@ const RUN_FOLDER_SHA1 = {
   'r1-s-4': 'b299771029f529dc3a312e39bdabc34eb3077799',
 };
 
+/**
+ * The names a PoB pin upgrade renamed in the plans since the copy, each `[the plan's name now, the run folder's]`: put
+ * back, the plan is byte-equal to the run folder's again. The v0.26.0 upgrade: U-3's gem (Inhibitor) and U-4's base
+ * (Armoured Cap), renamed by PoB for 1.0.
+ */
+const UPGRADE_RENAMES: Record<string, Array<[string, string]>> = {
+  'r1-s-2': [['Charge Inhibitor', 'Inhibitor']],
+  'r1-s-4': [['Plumed Cap', 'Armoured Cap']],
+};
+
+/**
+ * The text a pin upgrade rewrote in the plans since the copy, each `{now, before, count, why}`: the plan holds `now` `count`
+ * times, and with each put back to `before` (before the renames) and the renames put back, the plan is byte-equal to the
+ * run folder's again. The v0.26.0 upgrade's U-16: 1.0 reworked Inhibitor into Charge Inhibitor ("It now Supports any Skill
+ * you use or Trigger yourself, causing them to deal more Damage if you have a Charge, but prevents them from consuming
+ * Charges.", Content Update 1.0.0, https://pathofexile2.com/community/post/683), so r1-s-2's `m-inhibitor` hinge no
+ * longer says it stops infusions; its source keeps the stat map's line as the run recorded it (v0.26.0 has it at
+ * `pob:Data/SkillStatMap.lua#"["cannot_consume_power_frenzy_endurance_charges"] = {"`). Price of Power's parsed line still
+ * reads no Condition:CannotConsumeCharges (`pob:Modules/ModParser.lua#"["spells consume a power charge if able to deal (%d+)%% more damage"]"`).
+ */
+const UPGRADE_EDITS: Record<string, Array<{ now: string; before: string; count: number; why: string }>> = {
+  'r1-s-2': [
+    {
+      now: "\"text\": \"Charge Inhibitor goes on Lightning Warp, Ball Lightning and Snap and never on Arc: since 1.0 it stops a skill consuming charges (no longer infusions) and gives it 15% more damage while you hold a charge, so on Arc it would switch off Price of Power's 40% more, and on the other three it saves the Power Charge for Arc. PoB sets its guard but Price of Power's line doesn't read it, so those three skills' figures keep a 40% more they can't take in game.\"",
+      before: "\"text\": \"Charge Inhibitor goes on Lightning Warp, Ball Lightning and Snap and never on Arc: it stops a skill consuming charges and infusions, so on Arc it would switch off the infusion's 200% more, and on the other three it saves the Power Charge for Arc. PoB sets its guard but no calculation reads it, so those three skills' figures keep a 40% more they can't take in game.\"",
+      count: 1,
+      why: "the m-inhibitor hinge re-read on 1.0's Charge Inhibitor: it no longer stops infusions; it adds 15% more damage while a charge is held",
+    },
+  ],
+};
+
 /** r1-s-4's `n`: Mind Over Matter, which the build leaves out for mana (§16's example), and the core needs. */
 const MIND_OVER_MATTER = 45918;
 const CORE_NEEDS = [42245, 50485];
 /** A Dexterity attribute node of `n` (its plan's attributeChoices) whose branch freed leaves Dexterity short. */
 const DEX_NODE = 62677;
+/**
+ * Spaghettification, whose "+13 to all Attributes" PoB 0.24's figures make the refill of `free: [DEX_NODE]` take (with
+ * Chaos Inoculation): it closes the Dexterity shortfall alone, so no repair runs, and the move loses Main damage. The
+ * cases that need the shortfall and a gaining refill exclude it (U-15; on v0.23.1 the refill left it out by itself).
+ */
+const ALL_ATTRIBUTES_NOTABLE = 34473;
 /** A Strength attribute node of `n` with no dependants (the live run's own swap freed it). */
 const STR_LEAF = 61403;
 
@@ -110,12 +154,21 @@ const lineOf = (text: string, head: RegExp): string => {
 const longFigures = (reason: string): string[] => (reason.match(/\d+\.\d+/g) ?? []).filter((x) => x.split('.')[1].length > 2);
 
 describe('AC-K82: the open-spell fixtures and the get_node_power samples (HG-33)', () => {
-  it("tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the run folder's (its sha1)", () => {
+  it("tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the run folder's (its sha1) once the pin upgrades' edits and renames are put back", () => {
     expect(fs.readdirSync(OPEN_SPELL).sort()).toEqual(['r1-s-2', 'r1-s-4']);
     for (const [id, sha1] of Object.entries(RUN_FOLDER_SHA1)) {
       const file = path.join(OPEN_SPELL, id, 'plan.json');
       expect(fs.readdirSync(path.dirname(file))).toEqual(['plan.json']);
-      expect({ id, sha1: crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex') }).toEqual({ id, sha1 });
+      let text = fs.readFileSync(file, 'utf8');
+      for (const { now, before, count } of UPGRADE_EDITS[id] ?? []) {
+        expect({ id, now, count: text.split(now).length - 1 }).toEqual({ id, now, count });
+        text = text.split(now).join(before);
+      }
+      for (const [now, before] of UPGRADE_RENAMES[id] ?? []) {
+        expect({ id, now, renamed: text.includes(now) }).toEqual({ id, now, renamed: true });
+        text = text.split(now).join(before);
+      }
+      expect({ id, sha1: crypto.createHash('sha1').update(text).digest('hex') }).toEqual({ id, sha1 });
     }
   });
 
@@ -253,11 +306,12 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
 
   afterAll(async () => f?.close(), 60_000);
 
-  it('the fixture: r1-s-4\'s n meets its requirements by a hair (PoB\'s compile: Dex and Int within 1 of their need)', () => {
+  it('the fixture: r1-s-4\'s n meets its requirements by a hair (PoB\'s compile: Int within 1 of its need; Dex within 6 since PoB v0.26.0\'s Plumed Cap)', () => {
     const o = rec.stages.n.outputs;
     expect(meetsAll(o)).toEqual(ALL_MET);
-    expect(o.Dex - o.ReqDex).toBeLessThanOrEqual(1);
     expect(o.Int - o.ReqInt).toBeLessThanOrEqual(1);
+    // 92 against 86: the helmet's base needs 86 Dexterity since PoB v0.26.0 (Armoured Cap needed 91).
+    expect(o.Dex - o.ReqDex).toBeLessThanOrEqual(6);
   });
 
   describe('AC-K81 (2), (3): the attribute repair and the attribute choice', () => {
@@ -304,7 +358,12 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     it(
       "with only the two core needs kept, the rebuild's repair steps run, its line names them in Appendix A's form, and the result meets every requirement, PoB agreeing",
       async () => {
-        const out = await nodePower(d1Tree({ keep: CORE_NEEDS }));
+        // Since PoB v0.26.0 the plain rebuild meets every need without a repair (Dexterity has 6 to spare): its own
+        // attribute nodes and Spaghettification's "+13 to all Attributes" excluded, the refill falls short of Intelligence.
+        const plain = await nodePower(d1Tree({ keep: CORE_NEEDS }));
+        const picks = (plain.reply.swaps[0].added ?? []).filter((x) => x.attribute).map((x) => x.id);
+        expect(picks.length).toBeGreaterThan(0);
+        const out = await nodePower(d1Tree({ keep: CORE_NEEDS, exclude: [...picks, ALL_ATTRIBUTES_NOTABLE] }));
         const s = out.reply.swaps[0];
         const rep = s.attributeRepair!;
         expect(rep).toBeDefined();
@@ -360,7 +419,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     it(
       `AC-K81 (3): free [${DEX_NODE}] leaves n short of Dexterity; the repair's added attribute node takes Dexterity, and the result meets it, PoB agreeing`,
       async () => {
-        dexFree = await nodePower({ free: [DEX_NODE], stats: ['MainDamage', 'TotalEHP'], limit: 0 });
+        dexFree = await nodePower({ free: [DEX_NODE], exclude: [ALL_ATTRIBUTES_NOTABLE], stats: ['MainDamage', 'TotalEHP'], limit: 0 });
         const s = dexFree.reply.swaps[0];
         const rep = s.attributeRepair!;
         expect(rep).toBeDefined();
@@ -492,10 +551,10 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     it(
       'a limit with many decimals reads at most 2 in its reason; every figure in the suite\'s reasons has at most 2 decimals',
       async () => {
-        const out = await nodePower({ free: [DEX_NODE], stats: ['MainDamage', 'TotalEHP'], limit: 0, max_loss: 2.123456 });
+        const out = await nodePower({ free: [STR_LEAF], stats: ['MainDamage', 'TotalEHP'], limit: 0, max_loss: 0.123456 });
         const s = out.reply.swaps[0];
         expect(s.verdict).toBe('over-loss');
-        expect(s.reason).toMatch(/^TotalEHP would fall \d+\.\d{2}%, more than 2\.12%$/);
+        expect(s.reason).toMatch(/^TotalEHP would fall \d+\.\d{2}%, more than 0\.12%$/);
         // A no-gain reason (the rebuild's), whose figure had every decimal before D-490.
         expect(reasons.some((r) => /^it changes MainDamage by -?\d+(\.\d{1,2})?$/.test(r))).toBe(true);
         expect(reasons.length).toBeGreaterThan(5);

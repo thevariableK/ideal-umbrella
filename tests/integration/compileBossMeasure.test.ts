@@ -266,7 +266,9 @@ engineDescribe('WU-111: the boss measure, the damage figure and boss references 
       const s = atk.stages.n2;
       const set2 = figureAt(s, 'g1s1p1', 1, true).total;
       expect(set2).toBeGreaterThan(0);
-      expect(set2).not.toBeCloseTo(figureAt(s, 'g1s1p1').total, 3);
+      // U-11: PoB v0.24.0 calculates a group on set 2 alone on set 2 whichever set is active, so skillOutputs holds the
+      // same set-2 figure as skillOutputsSet2 (before, the stage's own measure put it on set 1's weapons).
+      expect(set2).toBeCloseTo(figureAt(s, 'g1s1p1').total, 3);
       expect(close(s.measures!.damage!.map, set2)).toBe(true);
       const twin = atkBoss.stages.n2;
       expect(close(s.measures!.damage!.boss, figureAt(twin, 'g1s1p1', 1, true).total)).toBe(true);
@@ -309,9 +311,14 @@ engineDescribe('WU-111: the boss measure, the damage figure and boss references 
       expect(spl.stages.ts.measures!.bossGroups).toBeUndefined();
       // A group without the meta gem gives none.
       expect(atk.stages.n.measures!.trigger).toBeUndefined();
-      // The key-figure line says the skill is rated at its hand-cast speed, on the skeleton too.
+      // The key-figure line names the rate PoB gives the skill, on the skeleton too: since PoB v0.25.0 (U-9) by the meta
+      // gem's Energy where PoB models it (Cast on Critical's), else its hand-cast speed.
       const line = (id: string) => spellText.split('\n')[spellText.split('\n').findIndex((l) => l.startsWith(`Stage ${id} "`)) + 1];
-      for (const id of ['t', 'ts']) expect(line(id)).toContain("Spark is triggered by Cast on Critical: PoB rates it at its hand-cast speed (");
+      for (const id of ['t', 'ts']) {
+        expect(line(id)).toMatch(
+          /Spark is triggered by Cast on Critical: PoB rates it at [\d.]+ a second \(by Cast on Critical's Energy, or at its hand-cast speed when PoB doesn't model that meta gem's Energy\)/,
+        );
+      }
     });
   });
 
@@ -357,7 +364,9 @@ engineDescribe('WU-111: the boss measure, the damage figure and boss references 
     it('AC-P81: an entry on weapon set 2 is read from set 2', () => {
       const twin = atkBoss.stages.nR2;
       const set2 = figureAt(twin, 'g3s1p1', 1, true).total;
-      expect(set2).not.toBeCloseTo(figureAt(twin, 'g3s1p1').total, 3);
+      expect(set2).toBeGreaterThan(0);
+      // U-11: its set-2 figure in both maps, as above.
+      expect(set2).toBeCloseTo(figureAt(twin, 'g3s1p1').total, 3);
       const quake = atk.stages.nR2.measures!.bossGroups!.find((g) => g.group === 3)!;
       expect(close(quake.figure, set2)).toBe(true);
       expect(close(atk.stages.nR2.measures!.damage!.boss, figureAt(twin, 'g1s1p1').total + set2)).toBe(true);

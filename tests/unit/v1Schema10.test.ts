@@ -142,7 +142,7 @@ describe('WU-137: V1 affix-cap (D-485)', () => {
 
   it("a unique's line outside its data's range is a finding; within it, none; a line its data lacks is a note", () => {
     const unique = (value: number): Item =>
-      ({ slot: 'Helmet', name: "Alpha's Howl, Armoured Cap", title: "Alpha's Howl", baseName: 'Armoured Cap', baseType: 'Helmet', levelRequirement: 1, rarity: 'UNIQUE', sockets: 0, runes: 0, corrupted: false,
+      ({ slot: 'Helmet', name: "Alpha's Howl, Plumed Cap", title: "Alpha's Howl", baseName: 'Plumed Cap', baseType: 'Helmet', levelRequirement: 1, rarity: 'UNIQUE', sockets: 0, runes: 0, corrupted: false,
         affixes: { unique: true, lines: [{ text: `${value}% increased Evasion Rating`, values: [value], lows: [value], range: { min: [80], max: [100] } }, { text: 'Hits sing', values: [], lows: [] }] } }) as Item;
     const over = affixFindings(stage('budget'), [unique(120)]);
     expect(over.findings.map((f) => f.data!.line)).toEqual(['120% increased Evasion Rating']);
@@ -187,11 +187,11 @@ describe('WU-137: V1 sockets (D-485)', () => {
 
   it("a unique's own count, +1 corrupted: Morior Invictus 4, 5 corrupted, not 5 plain; Alpha's Howl its base's 1, 2 only corrupted", () => {
     const morior = (sockets: number, corrupted: boolean) => item('Body Armour', 'Grand Regalia', 'Body Armour', { rarity: 'UNIQUE', title: 'Morior Invictus', uniqueSockets: 4, sockets, corrupted });
-    const alpha = (sockets: number, corrupted: boolean) => item('Helmet', 'Armoured Cap', 'Helmet', { rarity: 'UNIQUE', title: "Alpha's Howl", sockets, corrupted });
+    const alpha = (sockets: number, corrupted: boolean) => item('Helmet', 'Plumed Cap', 'Helmet', { rarity: 'UNIQUE', title: "Alpha's Howl", sockets, corrupted });
     expect(run([morior(4, false), morior(5, true), alpha(1, false), alpha(2, true)])).toEqual([]);
     expect(run([morior(5, false), alpha(2, false)]).map((f) => [f.data!.item, f.data!.allowed])).toEqual([
       ['Morior Invictus, Grand Regalia', 4],
-      ["Alpha's Howl, Armoured Cap", 1],
+      ["Alpha's Howl, Plumed Cap", 1],
     ]);
   });
 

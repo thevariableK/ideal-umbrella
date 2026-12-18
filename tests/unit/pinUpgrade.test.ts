@@ -572,6 +572,8 @@ beforeAll(() => {
     'scripts/pob-export.mjs',
     'scripts/pob-export.json',
     'scripts/pob-export.lua',
+    // The v0.26.0 upgrade's U-2: the exporter names skill types through the bridge's helper, one of its key's sources.
+    'pob-api/API/Util.lua',
     'scripts/pob-export-profile.mjs',
     // D-537 (WU-178): the compatibility check and the re-saves, the anchors, and the gate's baseline reader.
     'scripts/pin-compat.mjs',
@@ -684,7 +686,7 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       const report = reportOf('v0.0.1');
       expect(report.from).toEqual({ tag: 'v0.0.1', commit: PINS['v0.0.1'].commit });
       expect(report.to).toEqual({ tag: 'v0.0.1', commit: PINS['v0.0.1'].commit, version: '0.0.1' });
-      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
+      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'rulesIndex', 'reflag', 'gate']);
       expect({ judgment: report.judgment, retired: report.retired, failed: report.failed }).toEqual({ judgment: [], retired: [], failed: null });
       expect({ before: report.treeBefore, after: report.treeAfter }).toEqual({ before: [], after: [] });
       expect(((report.steps as Json).pin as Json).wrote).toEqual([]);
@@ -719,7 +721,7 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       expect({ status: run.status, stderrTail: run.status === 0 ? '' : run.stderr.slice(-2000) }).toEqual({ status: 0, stderrTail: '' });
       expect(report.from).toEqual({ tag: 'v0.0.1', commit: PINS['v0.0.1'].commit });
       expect(report.to).toEqual({ tag: 'v0.0.2', commit: PINS['v0.0.2'].commit, version: '0.0.2' });
-      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'gate', 'rulesIndex', 'reflag']);
+      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'rulesIndex', 'reflag', 'gate']);
       expect(report.failed).toBeNull();
       expect(Array.isArray(report.judgment)).toBe(true);
       for (const j of judgment(report)) expect(typeof j.kind).toBe('string');
@@ -966,9 +968,11 @@ describe('AC-W138 (WU-155): scripts/pin-upgrade.mjs on fixtures, no network and 
       expect(r.status).toBe(1);
       const report = reportOf('v0.0.2');
       expect(report.failed).toEqual({ step: 'gate', error: expect.stringContaining('wrote no results') });
-      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod']);
-      // D-537 (WU-178): the export profile and the ignored-attribute list are the new pin's too.
-      const paths = ['data/pob/export-profile.json', 'data/pob/ignored-attributes.json', 'pob-pin.json', 'tests/integration/protocol.lua.test.ts', 'tests/unit/pobPin.test.ts'];
+      // The gate runs last (the v0.26.0 upgrade's U-20), after the re-flag.
+      expect(report.done).toEqual(['stage', 'export', 'probe', 'fingerprints', 'compat', 'pin', 'fetch', 'dialect', 'anchors', 'skillSlotMethod', 'rulesIndex', 'reflag']);
+      // D-537 (WU-178): the export profile and the ignored-attribute list are the new pin's too; the digest carries the
+      // new pin's label, re-flagged before the gate.
+      const paths = ['data/league/embers.md', 'data/pob/export-profile.json', 'data/pob/ignored-attributes.json', 'pob-pin.json', 'tests/integration/protocol.lua.test.ts', 'tests/unit/pobPin.test.ts'];
       expect(report.restore).toEqual({ paths, commands: [`git checkout HEAD -- ${paths.join(' ')}`, 'mise run pob:fetch'] });
       expect(r.stdout).toContain(`Changed since HEAD: ${paths.join(', ')}.\nTo restore: git checkout HEAD -- ${paths.join(' ')}, then mise run pob:fetch.\n`);
       expect(git(VENDOR, 'rev-parse', 'HEAD')).toBe(PINS['v0.0.2'].commit);

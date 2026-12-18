@@ -6,7 +6,7 @@
  * - **The league folder**, `<stateDir>/league/` (C-16), where `ideal-umbrella-league-digest` makes a running league's digest and
  *   sidecar on the user's side; `guide_run {new_run}` names it (C-50), so the runner never resolves it in Bash.
  * - **The sidecar list**, read in Node because headless PoB can't list a folder (`NewFileSearch` is a stub,
- *   `pob:HeadlessWrapper.lua#NewFileSearch`[:83]): every `*.overlay.json` in the committed `data/league/` and the league folder, a committed
+ *   `pob:_SimpleGraphic.def.lua#NewFileSearch`[:362]): every `*.overlay.json` in the committed `data/league/` and the league folder, a committed
  *   one replacing a user-side one of the same file name ("a committed digest wins", C-59). The engine child gets their
  *   absolute paths in `POB2_OVERLAY_SIDECARS` (a JSON list), which bootstrap step 5e reads (`pob-api/API/Overlay.lua`).
  *   The session compares the list (paths and modification times) before a load or a compile with the one the running
@@ -95,15 +95,22 @@ type Json = Record<string, unknown>;
 const isText = (v: unknown): v is string => typeof v === 'string' && v !== '';
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
+/** The optional socketing flags a sidecar's socketable may give (Overlay.lua's `socketFields`), each true or false. */
+const SOCKET_FLAGS = ['localMod', 'canSocketInUniqueItems', 'canSocketInJewellery', 'canSocketInChakraSlots', 'canSocketInCorruptedSanctified'];
+
 /**
  * A socketable `pob-api/API/Overlay.lua` adds: a name and a type that are text, a rank that is a number, and slots, each
- * with keys and lines, each line text with a number for its statOrder (Overlay.lua's `socketableData` refuses any other).
+ * with keys and lines, each line text with a number for its statOrder; a `limit`, when given, a number from 1, a
+ * `limitId` text, and each socketing flag true or false (Overlay.lua's `socketableData` refuses any other).
  */
 export function socketableLoads(e: unknown): boolean {
   if (typeof e !== 'object' || e === null) return false;
   const x = e as Json;
   const rank = Array.isArray(x.rank) ? x.rank[0] : x.rank;
   if (!isText(x.name) || !isText(x.type) || !isNumber(rank) || !Array.isArray(x.slots) || x.slots.length === 0) return false;
+  if (x.limit !== undefined && x.limit !== null && !(isNumber(x.limit) && x.limit >= 1)) return false;
+  if (x.limitId !== undefined && x.limitId !== null && !isText(x.limitId)) return false;
+  if (SOCKET_FLAGS.some((k) => x[k] !== undefined && x[k] !== null && typeof x[k] !== 'boolean')) return false;
   return (x.slots as unknown[]).every((sl) => {
     if (typeof sl !== 'object' || sl === null) return false;
     const s = sl as Json;

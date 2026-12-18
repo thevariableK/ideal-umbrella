@@ -8,8 +8,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Model Coverage (the loaded build: 3 items, 4 nodes, 3 gems) ===\n\nCounts over 27 lines (a joined line counts once): 26 fully parsed, 1 unparsed.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\n\nStatuses:\n- unparsed: PoB ignores the line.\n\n## Item Amulet: Choir of the Storm, Jade Amulet\n[unparsed] Trigger Lightning Bolt Skill on Critical Hit"
+    "text": "=== Model Coverage (the loaded build: 3 items, 4 nodes, 3 gems) ===\n\nCounts over 28 lines (a joined line counts once): 28 fully parsed.\nGems are checked at their level and quality in the build.\nBuild mode lists only the lines that aren't fully parsed; the counts cover every line.\nEvery checked line is fully parsed."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

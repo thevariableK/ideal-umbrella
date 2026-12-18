@@ -12,6 +12,11 @@
  *   and the saved config sets are the same lines: the boss measure puts `enemyIsBoss` back. WU-120 (amendment 12 §22):
  *   every field but `measures.arbiter`, which now reads the Pinnacle pass; the new passes put their options back too.
  *   D-511 (amendment 16 §7): nor the saved file's size, smaller now that it leaves out PoB's `<ModRange>` copies.
+ *   PoB v0.25.0's placeholders moved three lines (U-11): `monsterPower` 20 is new, `enemyCriticalWeaknessStacks` 20 → 10
+ *   and `multiplierWitheredStackCountSelf` 15 → 10 (`Modules/ConfigOptions.lua`'s defaultPlaceholderState).
+ *   The record before was re-recorded for PoB v0.25.0's moves alone (U-14): each stage's `outputs` and `outputsSet2` lose
+ *   the 22 leech outputs v0.25.0 no longer writes and read its three `…LeechDuration` as 1 (the leech rewrite, T-06), and
+ *   `configEffective` loses `doomBlastSource` and takes those two placeholders (T-10).
  * - **The boots.** A schema-7 plan of the same Warrior / Titan, its boots written from the pinned data (Rough Greaves with
  *   one movement-speed line, Data/ModItem.lua's tiers 20% to 35%; the unique Birth of Fury, Stone Greaves at 20%,
  *   Data/Uniques/boots.lua; Leap Slam, PoB's Travel type, Data/Skills/act_str.lua): campaign stages at
@@ -23,6 +28,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportLatestTreeVersion } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord } from '../../src/plan/record';
 
@@ -30,6 +36,22 @@ const REPO = path.resolve(__dirname, '..', '..');
 const LADDER = path.join(REPO, 'tests', 'fixtures', 'plans', 'schema6-ladder');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
 const ENGINE_TIMEOUT = 600_000;
+/**
+ * D-511 (amendment 16 §7): the saved file leaves out PoB's `<ModRange>` copies, so it is smaller than before. On v0.23.1
+ * the record before it said 33,291 bytes and the compile saved 33,121 (the corpus's compile_plan entry), 170 fewer.
+ * PoB 0.24's save writes more (each config set's custom modifier block, the default attack groups, a group's
+ * set1/set2): the compile saves 36,675 bytes on v0.24.0. PoB 0.25's save writes 1,001 more (the v0.25.0 upgrade's U-14,
+ * the two pins' saves of this plan diffed line by line): +342 its third weapon set's two empty slots in each item set
+ * (`Weapon 1 Set 3`, `Weapon 2 Set 3`), +331 the six new leech stats (`LifeLeechAmountTotal`, `…LeechDuration` and the
+ * mana and energy shield pairs), +250 each config set's `monsterPower` placeholder, +130 a group's `set3`, and −52
+ * an item set's `weaponSet="1"` in place of `useSecondWeaponSet="false"`: 37,676 bytes on v0.25.0. PoB v0.26.0's save
+ * writes 564 more (the v0.26.0 upgrade's U-18, the file re-saved by both pins and diffed line by line): +390 the two
+ * Prospero's Coin slots in each of its three item sets (`pob:Classes/ItemsTab.lua#"local baseSlots"`), +73 the Calcs tab's new
+ * Decay Debuff section's collapsed state (`pob:Modules/CalcSections.lua#"DecayDebuff"`), +47 the new `ESPercentCost` stat, +4
+ * Darkness and ReservedDarkness renamed Nightguard, and +50 the figures' digits: 38,240 bytes on v0.26.0, so the bound is
+ * that plus the same 170.
+ */
+const SAVED_BYTES_BOUND = 38_240 + 170;
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });
@@ -40,6 +62,27 @@ const BIRTH_OF_FURY = {
   text: 'Rarity: Unique\nBirth of Fury\nStone Greaves\n20% increased Movement Speed\n+50 to maximum Life\n+25% to Fire Resistance\nDrop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life',
 };
 const CAMPAIGN_KEY = 'q.act-4-isle-of-kin-blind-beast';
+
+/**
+ * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
+ * `engine.pobTag`, `pobCommit` and `treeVersion` (the pin's latest tree, D-531) and the version notes its plan gave
+ * then; compared on today's pin, those fields are the pin's and the notes the plan's `versions` give against it (C-6),
+ * so an upgrade moves no literal here (as compileGrantedQuality's).
+ */
+const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
+function onThePin(before: Json, plan: Json): Json {
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: exportLatestTreeVersion() };
+  const tagNotes = (['pobTag', 'pobCommit'] as const)
+    .filter((k) => plan.versions[k] !== engine[k])
+    .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
+  // A plan on a tree older than the pin's latest compiles on its own tree, noted beside the engine's (D-531).
+  const treeNotes =
+    plan.versions.treeVersion !== engine.treeVersion
+      ? [`versions.treeVersion is "${plan.versions.treeVersion}": the plan compiles on its own passive tree; the pin's latest is "${engine.treeVersion}"`]
+      : [];
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.(pobTag|pobCommit|treeVersion) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...treeNotes, ...otherNotes] };
+}
 
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included). */
 function differences(want: unknown, got: unknown, at = '$', out: string[] = []): string[] {
@@ -66,12 +109,17 @@ function canonicalLine(line: string): string {
   return `<${m[1]} ${attrs.join(' ')}/>`;
 }
 
-/** A saved file's config sets: each set's lines, attributes in name order, sorted, by the set's title. */
+/**
+ * A saved file's config sets: each set's lines, attributes in name order, sorted, by the set's title. An empty custom
+ * modifier block is left out: PoB 0.24 saves one in every set that holds no custom modifier (U-3), where the recorded
+ * sets, saved before 0.24, have nothing.
+ */
 function configSets(xml: string): Record<string, string[]> {
   const sets: Record<string, string[]> = {};
   for (const m of xml.matchAll(/<ConfigSet\b([^>]*)>([\s\S]*?)<\/ConfigSet>/g)) {
     const title = /\btitle="([^"]*)"/.exec(m[1])![1];
-    sets[title] = m[2].split('\n').map((l) => l.trim()).filter((l) => l !== '').map(canonicalLine).sort();
+    const body = m[2].replace(/<CustomModifierBlock\b[^>]*>\s*<\/CustomModifierBlock>/g, '');
+    sets[title] = body.split('\n').map((l) => l.trim()).filter((l) => l !== '').map(canonicalLine).sort();
   }
   return sets;
 }
@@ -162,10 +210,11 @@ engineDescribe('WU-111: movement-tier and a schema-6 plan through compile_plan (
       // WU-120 (amendment 12 §22): the Arbiter rows now read the Pinnacle pass on every recompiled plan, so the equality
       // leaves measures.arbiter out (AC-P82's rule); compileMeasures.test.ts checks those rows against PoB.
       for (const s of Object.values<Json>(before.stages)) delete s.measures?.arbiter;
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(ladder.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller (SAVED_BYTES_BOUND).
+      expect(ladder.pobFile.bytes).toBeLessThan(SAVED_BYTES_BOUND);
       delete before.pobFile.bytes;
-      expect(differences(before, ladder)).toEqual([]);
+      const plan = JSON.parse(fs.readFileSync(path.join(LADDER, 'plan.json'), 'utf8')) as Json;
+      expect(differences(onThePin(before, plan), ladder)).toEqual([]);
       // The ladder's variant stages gained the new measures beside them: amendment 11's damage figures and amendment 12's
       // resisting figure and toughness reading (the conditioned read on n only).
       expect(ladder.stages.n.measures!.damage).toEqual({ map: expect.any(Number), boss: expect.any(Number), resisting: expect.any(Number) });

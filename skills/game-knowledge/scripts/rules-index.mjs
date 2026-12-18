@@ -9,11 +9,12 @@
 // `candidates` boots the pinned PathOfBuilding-PoE2 checkout headless (`luajit`, from mise, with the server's
 // pob-api modules on the path) and lists what an agent reads to write the index: every ascendancy notable and
 // keystone of the latest tree with its lines, every unique with its mod lines (every variant's, legacy "Pre x.y"
-// variants left out, as the server's unique lookup does), and every gem whose text matches a rule-change phrase
-// (RULE_PHRASES), found by the server's own mechanic lookup. Gems PoB marks legacy and uniques it marks no longer
-// obtainable are left out by the server's own tests (`BuildOps.is_legacy_gem`, `BuildOps.is_unobtainable_unique`,
-// D-384) and named at the end. `--kind` keeps one of `nodes`, `keystones`, `uniques` or `gems`; `--type` keeps the
-// uniques of one PoB item type (such as `Gloves`); `--json` prints the whole list as JSON.
+// variants, other versions' lines and rune-forged bases' lines left out, as the server's unique lookup does), and
+// every gem whose text matches a rule-change phrase (RULE_PHRASES), found by the server's own mechanic lookup. Gems
+// PoB marks legacy and uniques it marks no longer obtainable are left out by the server's own tests
+// (`BuildOps.is_legacy_gem`, `BuildOps.is_unobtainable_unique`, D-384) and named at the end. `--kind` keeps one of
+// `nodes`, `keystones`, `uniques` or `gems`; `--type` keeps the uniques of one PoB item type (such as `Gloves`);
+// `--json` prints the whole list as JSON.
 //
 // `check` reads `<dir>` (default data/rules/): nodes.md, uniques.md, gems.md and pairs.md, against the families of
 // `<dir>/vocabulary.md`, and prints one line per problem; it exits 1 when there is one. With `--text`, a JSON file
@@ -55,8 +56,13 @@ const POB_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
 const POB_API = path.join(REPO, 'pob-api');
 const DEFAULT_DIR = path.join(REPO, 'data', 'rules');
 
-/** The phrases a gem's text must hold to be a candidate (case-insensitive), as the server's mechanic lookup matches. */
-export const RULE_PHRASES = ['in place of', 'count as', 'counts as', 'instead', 'treated as', 'rather than', 'as though', 'as if', 'always', 'never', 'only', 'does not', 'do not', 'regardless', 'no longer', 'apply to', 'fight on'];
+/**
+ * The phrases a gem's text must hold to be a candidate (case-insensitive), as the server's mechanic lookup matches.
+ * The game's wording drifts while a rule stays, so a phrase follows it, the old one kept for 0.5's text: 1.0 (PoB
+ * v0.26.0) writes "Does not support" as "Cannot Support", states Uhtred's supports' condition with "as long as" where
+ * the cut "Does not support skills which do not have levels" found them, and leaves Extraction its "in exchange" only.
+ */
+export const RULE_PHRASES = ['in place of', 'count as', 'counts as', 'instead', 'treated as', 'rather than', 'as though', 'as if', 'always', 'never', 'only', 'does not', 'do not', 'regardless', 'no longer', 'apply to', 'fight on', 'cannot support', 'as long as', 'in exchange'];
 
 /** The one-line penalty rule at the head of uniques.md (D-401). */
 export const PENALTY_RULE = 'Most uniques give up the resistances, life and defences a rare provides; a block lists only the penalties its own lines state.';
@@ -82,7 +88,8 @@ const BLOCK_FILES = ['uniques.md', 'gems.md'];
 /**
  * A line that states a penalty (D-401's explicit penalties): a negative Resistance, "cannot" or "can't" (an
  * immunity such as "Cannot be Frozen" isn't one), "no longer", "lose", or "% less" of something you want (less damage
- * taken, less of a penalty, cost or reservation isn't one). A line about what enemies suffer, or about what a support
+ * taken, less of a penalty, cost or reservation isn't one, nor is reserving less: "Skills reserve 50% less Spirit"). A
+ * line about what enemies suffer, or about what a support
  * can support, is none. A block whose Penalties is `none` beside such a line fails.
  */
 export function isPenaltyLine(line) {
@@ -92,7 +99,7 @@ export function isPenaltyLine(line) {
   if (/\b(cannot|can't)\b/i.test(line) && !/\b(cannot|can't) (be (shocked|frozen|chilled|ignited|poisoned|blinded|evaded|destroyed|inflicted|light stunned|heavy stunned|stunned)\b|die\b|bypass\b)/i.test(line) && !/\byou cannot be\b/i.test(line)) return true;
   if (/\bno longer\b/i.test(line) || /^(you )?lose\b/i.test(line)) return true;
   const less = /\d[\d.]*\)?% less (\w+( \w+)?)/i.exec(line);
-  if (less && !/^take /i.test(line) && !/^(penalty|reservation|cost|mana cost|charges used|recharge)\b/i.test(less[1]) && !/less [\w ]*(taken|penalty|reservation|cost)\b/i.test(line)) return true;
+  if (less && !/^take /i.test(line) && !/\breserves?\b/i.test(line) && !/^(penalty|reservation|cost|mana cost|charges used|recharge)\b/i.test(less[1]) && !/less [\w ]*(taken|penalty|reservation|cost)\b/i.test(line)) return true;
   return false;
 }
 
@@ -469,7 +476,10 @@ for id, node in pairs(tree.nodes) do
   local notable = node.type == 'Notable' or node.isNotable == true
   if (node.ascendancyName and notable and not node.isAscendancyStart) or (keystone and not node.ascendancyName) then
     local lines = {}
-    for _, l in ipairs(node.sd or {}) do table.insert(lines, oneLine(l)) end
+    -- A variant node's own lines are its stats: since PoB v0.26.0 its sd also caches every option's name and lines,
+    -- for PoB's display and search (PassiveTreeClass:ProcessNode, "Cache all choices for display and search"), and
+    -- the options are listed below, one a line.
+    for _, l in ipairs((node.isMultipleChoiceVariant and node.stats) or node.sd or {}) do table.insert(lines, oneLine(l)) end
     -- A multiple-choice notable has no lines of its own: its options' lines, one option a line.
     if node.isMultipleChoice then
       local options = {}
@@ -484,8 +494,20 @@ for id, node in pairs(tree.nodes) do
       table.sort(options, function(a, b) return a.id < b.id end)
       for _, o in ipairs(options) do table.insert(lines, o.line) end
     end
+    -- Since PoB 0.25's 1_0 tree a multiple-choice notable can be one node whose options are inline, keyed by effect
+    -- (isMultipleChoiceVariant, chosen by PassiveSpec:SwitchVariantNode): the same lines, in effect order.
+    if node.isMultipleChoiceVariant then
+      local options = {}
+      for _, option in ipairs(node.options or {}) do
+        local sd = {}
+        for _, l in ipairs(option.sd or option.stats or {}) do table.insert(sd, oneLine(l)) end
+        table.insert(options, { id = option.effectId or 0, line = 'Option ' .. (option.dn or option.name) .. ': ' .. table.concat(sd, ' / ') })
+      end
+      table.sort(options, function(a, b) return a.id < b.id end)
+      for _, o in ipairs(options) do table.insert(lines, o.line) end
+    end
     table.insert(out.nodes, { id = tonumber(id) or id, name = node.dn or node.name, ascendancy = node.ascendancyName,
-      keystone = keystone or nil, choice = node.isMultipleChoice or nil, lines = lines })
+      keystone = keystone or nil, choice = (node.isMultipleChoice or node.isMultipleChoiceVariant) or nil, lines = lines })
   end
 end
 
@@ -505,9 +527,11 @@ for key, item in pairs(main.uniqueDB.list) do
       for _, modLine in ipairs(item[list] or {}) do
         if type(modLine.line) == 'string' then
           local entry = { line = oneLine(modLine.line) }
-          if modLine.variantList and not Lookup.lineIsSelected(item, modLine) then
+          -- Since PoB 0.24 a line with no variant list can be another version's ("Pre 0.5.0") or a rune-forged base's
+          -- alone: left out like a legacy variant's line, as uniqueModLines does (U-15).
+          if not Lookup.lineIsSelected(item, modLine) then
             local names = {}
-            for index in pairs(modLine.variantList) do
+            for index in pairs(modLine.variantList or {}) do
               local v = type(item.variantList) == 'table' and item.variantList[index] or nil
               if not legacyVariant(v) then table.insert(names, v or ('#' .. index)) end
             end
@@ -571,7 +595,12 @@ table.sort(out.uniques, function(a, b)
   if a.name ~= b.name then return a.name < b.name end
   return tostring(a.base) < tostring(b.base)
 end)
-table.sort(out.gems, function(a, b) return a.name < b.name end)
+-- By name, then id: PoB v0.25.0's unique-triggered gems share their name with a gem (Decompose, Ember Fusillade), and
+-- the list is read from a pairs loop, whose order changes from one process to the next.
+table.sort(out.gems, function(a, b)
+  if a.name ~= b.name then return a.name < b.name end
+  return a.id < b.id
+end)
 table.sort(out.legacyGems)
 table.sort(out.unobtainableUniques)
 local f = assert(io.open(outPath, 'w'))

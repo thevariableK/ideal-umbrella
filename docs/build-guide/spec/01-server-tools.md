@@ -56,13 +56,13 @@ cited as "pin §"). `vendor/` is `vendor/PathOfBuilding-PoE2/src` at v0.23.1.
 |---|---|---|
 | `search_tree_nodes`: schema `toolSchemas.ts:450-470`, router `toolRouter.ts:420-430`, handler `luaHandlers.ts:584-671`, Lua `search_nodes` `BuildOps.lua:1337-1468` | `query` is required. `'any'` is compared literally, so it matches nothing (`:1369-1377`). The loop stops at `maxResults` (`:1361`) before sorting (`:1457`). Ascendancy notables are typed `notable`. Default 20, cap 30 (`luaHandlers.ts:604`) | WU-31 (C-43) |
 | `list_gems` (`BuildOps.lua:1473-1536`) | No description, stat text, stat sets or support rules. Nothing in `pob-api/` touches the stat describer, `main.uniqueDB` or `modLib.parseMod` | unchanged; C-37 is new |
-| `set_main_skill`: schema `toolSchemas.ts:611-627`, handler `itemSkillHandlers.ts:316-358`, alias `toolRouter.ts:481`, Lua `set_main_selection` `BuildOps.lua:542-562` | The undocumented `skill_part` sets PoE1's `srcInstance.skillPart`. PoB2 keeps the choice in `srcInstance.statSet[grantedEffectId]` (`pob:Modules/Build.lua#"self.controls.statSet ="`[:375-381]) and saves it as `<Gem><StatSetIndex grantedEffect index>` (`pob:Classes/SkillsTab.lua#"gemInstance.statSet = { }"`[:370-378], `pob:Classes/SkillsTab.lua#"if gemInstance.statSet then"`[:506-512]) | WU-33 (C-44) |
+| `set_main_skill`: schema `toolSchemas.ts:611-627`, handler `itemSkillHandlers.ts:316-358`, alias `toolRouter.ts:481`, Lua `set_main_selection` `BuildOps.lua:542-562` | The undocumented `skill_part` sets PoE1's `srcInstance.skillPart`. PoB2 keeps the choice in `srcInstance.statSet[grantedEffectId]` (`pob:Modules/Build.lua#"self.controls.statSet ="`[:382-388]) and saves it as `<Gem><StatSetIndex grantedEffect index>` (`pob:Classes/SkillsTab.lua#"gemInstance.statSet = { }"`[:384-392], `pob:Classes/SkillsTab.lua#"if gemInstance.statSet then"`[:547-553]) | WU-33 (C-44) |
 | `lua_get_stats`: handler `luaHandlers.ts:278-374`, Lua `get_stats` → `export_stats` `BuildOps.lua:69-95` | `category:'offense'` reads 38 fields (`luaHandlers.ts:289-300`) from `mainOutput` only and shows ≤ 50 non-zero lines. On C-1's 5000-char truncation list (`createServer.ts:80-83`) | WU-33 (C-45) |
 | `suggest_supports` (`poe2SkillHandlers.ts:73-125`, `poe2SkillService.ts:300-319`); `get_passive_upgrades` (`treeHandlers.ts:361-505`) | A null delta sorts as −∞ and falls off the list. Ascendancy notables are dropped (`:411-426`). Only improvers are listed | WU-34 (C-47) |
-| Item sets (`BuildOps.lua:1840-1869`); no skill- or config-set actions | At the pin: `New`/`Copy`/`SetActive` for item sets (`pob:Classes/ItemsTab.lua#"function ItemsTabClass:NewItemSet("`[:1439-1476]), skill sets (`pob:Classes/SkillsTab.lua#"function SkillsTabClass:NewSkillSet("`[:1496-1541]) and config sets (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:NewConfigSet("`[:994-1031]). Loadouts come from `SyncLoadouts` (pin §B1) | WU-35 (C-39) |
+| Item sets (`BuildOps.lua:1840-1869`); no skill- or config-set actions | At the pin: `New`/`Copy`/`SetActive` for item sets (`pob:Classes/ItemsTab.lua#"function ItemsTabClass:NewItemSet("`[:1633-1670]), skill sets (`pob:Classes/SkillsTab.lua#"function SkillsTabClass:NewSkillSet("`[:1829-1874]) and config sets (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:NewConfigSet("`[:1397-1434]). Loadouts come from `SyncLoadouts` (pin §B1) | WU-35 (C-39) |
 | `set_level` (`BuildOps.lua:175-190`) | Always sets `characterLevelAutoMode = false` | WU-35 (D-196) |
 | `set_tree`, `update_tree_delta` (`BuildOps.lua:126-162, :259-281`); handler `luaHandlers.ts:533-582` | `reimport_nodes` preserves weapon-set tags (`allocMode`) and attribute choices (`hashOverrides`), but nothing sets them. Lua doesn't auto-path and doesn't cap ascendancy points. The handler renders `autoPathedNodes`, `skippedAscendancyNodes` and `tree.ascendancyPointsUsed`, which Lua never sends | WU-36 (C-40, C-48) |
-| `add_item` (`toolSchemas.ts:552-569`); `add_item_text` (`BuildOps.lua:577-622`) | The enum is `ITEM_SLOTS` (`toolSchemas.ts:22-26`). `create_socket_group` (`:641`) and `setup_skill_with_gems` (`:846`) share it, and AC-E38 pins both. A tree socket's slot is `Jewel <nodeId>`, which writes `spec.jewels` (`pob:Classes/ItemSlotControl.lua#ItemSlotClass:SetSelItemId`[:74-86]) | WU-36 (C-46) |
+| `add_item` (`toolSchemas.ts:552-569`); `add_item_text` (`BuildOps.lua:577-622`) | The enum is `ITEM_SLOTS` (`toolSchemas.ts:22-26`). `create_socket_group` (`:641`) and `setup_skill_with_gems` (`:846`) share it, and AC-E38 pins both. A tree socket's slot is `Jewel <nodeId>`, which writes `spec.jewels` (`pob:Classes/ItemSlotControl.lua#ItemSlotClass:SetSelItemId`[:103-115]) | WU-36 (C-46) |
 | `get_item_price` (`tradeHandlers.ts:265-339`); `search_trade_items` (`:89-200`) | Both name the league; neither gives a date. Each makes 1 search and 1 fetch through the limiter (C-11), which refuses any wait over 30 s as `would_wait` and names the wait. A failure is a `TradeError` with a `kind` (`src/trade/errors.ts:7-19`), but `wrapHandler` re-throws only its message (`src/utils/errorHandling.ts:25-35`), so the caller sees `Error: Failed to <action>: <message>` (`toolRouter.ts:189-192`) and the kind is lost | WU-49 (C-49, D-218) |
 | `find_path_to_node`, `get_nearby_nodes` (`src/services/treeService.ts:292-413`) | Path through any node, an unallocated start included, so a path can open a second tree on one start. Run A's compiled tree had two Ranger trees from stage 2 and four trees from stage 6 (the issues report, `../studies/2026-10-11-run-a-issues.md`) | WU-66 (D-360, D-364; built) |
 | `find_upgrades` (`src/trade/findUpgrades.ts`, `renderUpgrades.ts`) | Its header names the league but no date, and a stop for a trade-site limit keeps C-14's own wording, with no `[trade:<kind>]` prefix. It reads the active loadout, so pricing one rung of a compiled plan needs a loadout select first | WU-74 (D-372; built) |
@@ -71,10 +71,10 @@ cited as "pin §"). `vendor/` is `vendor/PathOfBuilding-PoE2/src` at v0.23.1.
 
 **Pin facts relied on** (pin §B2–§D, re-probed for this slice):
 - **Tree.** Titan has 17 nodes with `ascendancyName == "Titan"`, 8 of them notables. The tree has 19
-  jewel-socket nodes (`type == "Socket"` or `containJewelSocket`; `pob:Classes/ItemsTab.lua#"for _, node in pairs("`[:278-290]).
-- **Line joins.** A failed item line is re-parsed joined with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange("`[:946-959]). A
+  jewel-socket nodes (`type == "Socket"` or `containJewelSocket`; `pob:Classes/ItemsTab.lua#"for _, node in pairs("`[:339-351]).
+- **Line joins.** A failed item line is re-parsed joined with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange(line, 1, catalystScalar"`[:1282-1295]). A
   failed passive line is joined with one or more following lines, and the absorbed lines get an empty
-  mod list (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:448-466]). Clean joins at the pin include:
+  mod list (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:493-511]). Clean joins at the pin include:
   - Waveshaper's "…Mana Regeneration Rate also" + "apply to Energy Shield Recharge Rate";
   - Demolitionist's "Gain 4% of Damage as Extra Fire Damage for" + "every different Grenade fired in the
     past 8 seconds". Demolitionist is node 38570, allocated in the golden build.
@@ -83,8 +83,8 @@ cited as "pin §"). `vendor/` is `vendor/PathOfBuilding-PoE2/src` at v0.23.1.
   - "Charms use no Charges" gives the flag `CharmsUseNoCharges`, which no file in `Modules/` or
     `Classes/` names except `ModParser.lua`;
   - "Your Hits are Crushing Blows" gives no mod list.
-- **Stat sets.** The golden build's Gas Grenade has Impact, Poison Cloud and Explosion. Blood Hunt has Dash
-  and Explosion.
+- **Stat sets.** The golden build's Gas Grenade has Primary Grenade, Gas Cloud and Explosion (Impact and Poison
+  Cloud before PoB v0.26.0). Blood Hunt has Dash and Explosion.
 - **Red-tooltip rule.** A described line is unsupported when its stat is in neither `statSet.statMap` nor
   `data.skillStatMap` (`pob:Classes/GemTooltip.lua#"local source = statSet.statMap[stat"`[:17-37]).
 
@@ -125,7 +125,8 @@ bridge actions that the spine delegates to this slice.
 >   equal to the JSON file's on all five versions but for exactly those differences) shows the change, at the user's
 >   word (2026-12-14).
 > - **`add_item`'s jewel slots** (C-46): `TREE_JEWEL_SOCKETS` is the committed profile's `jewelSockets`
->   (`data/pob/export-profile.json`, 19 at the pin), so the schema and the README's table don't depend on an export.
+>   (`data/pob/export-profile.json`, 67 at the pin since v0.25.0's 1_0 tree; 19 on 0_5), so the schema and the README's
+>   table don't depend on an export.
 > - **`plan_from_build`** (C-62, D-531): its `tree` answer gains "keep", which stays on the file's own tree version,
 >   the compile honouring it; "newest" reads as before. Its game data and trees come from the export.
 >
@@ -156,7 +157,7 @@ bridge actions that the spine delegates to this slice.
 >   through the compile, from plan schema 11 (slice 02 §3.6's note), until M-30's read plan, which goes through the
 >   compile (WL:7253–7259). PG-115 (an item-only granted skill missing level and
 >   quality modifiers) was checked and isn't recorded: every "Grants Skill:" line resolves through the gem list
->   (`pob:Modules/ModParser.lua#"for id in pairs(data.gems"`[:2170-2186]; WL:7277–7279).
+>   (`pob:Modules/ModParser.lua#"for id in pairs(data.gems"`[:2207-2223]; WL:7277–7279).
 >
 > The rest is in a16 §5 to §8 and the spine's C-2 and C-60; this slice is folded at amendment 19 (D-506, D-525, D-545).
 
@@ -209,7 +210,7 @@ bridge actions that the spine delegates to this slice.
 | `lookup_game_data` (amendment 3's additions) | `pob-api/API/Lookup.lua` | `lookup_game_data` | amendment 3's additions (§2.2), in the formats AC-K58…AC-K65 pin (D-299; built) | WU-53 |
 | `get_stats`, the breakdown (amendment 6) | `BuildOps.lua` | unchanged | a requested field `Minion<Field>` that PoB's output lacks reads PoB's nested `Minion[<Field>]` (D-376); a breakdown block of a summon carries its `minion` selection, restored exactly afterwards with the stat-set lookup (D-377). `BuildOps.output_field` is shared with `Compile.lua`'s outputs | WU-77 |
 | `get_skills` (amendment 6) | `BuildOps.lua` | unchanged | each group adds `minions[]`: its summons (an active skill with a minion), each with its index, name, minion and the minion's skill list in PoB's dropdown order, the selected one marked (D-377) | WU-77 |
-| `set_main_selection` (amendment 6) | `BuildOps.lua` | adds `minionSkill?` and `minionStatSet?` | adds an optional `minion`, the selection `BuildOps.select_minion_skill` made: the minion, the skill, its stat set and the list. The selector is one reusable function (`select_minion_skill({groupIndex, name, statSet?, activeSkill?})`): it resolves the name against the live list, validates the stat set, writes PoB's fields as `pob:Modules/Build.lua#"self.controls.mainSkillMinionSkill ="`[:461-475] does (both stat-set lookups always), and refuses a disabled group that isn't main (D-377) | WU-77 |
+| `set_main_selection` (amendment 6) | `BuildOps.lua` | adds `minionSkill?` and `minionStatSet?` | adds an optional `minion`, the selection `BuildOps.select_minion_skill` made: the minion, the skill, its stat set and the list. The selector is one reusable function (`select_minion_skill({groupIndex, name, statSet?, activeSkill?})`): it resolves the name against the live list, validates the stat set, writes PoB's fields as `pob:Modules/Build.lua#"self.controls.mainSkillMinionSkill ="`[:468-482] does (both stat-set lookups always), and refuses a disabled group that isn't main (D-377) | WU-77 |
 | `lookup_game_data` (amendment 6) | `pob-api/API/Lookup.lua` | unchanged | gem mode adds minion-skill results, `kind: "minion-skill"`, after the gems: `castBy[]` (`{minion, minionId, gem, gemId}`), whether it is commanded, the granting passives, cooldown, skill types and stat sets (D-379) | WU-77 |
 | `get_rule_breaks` (new, read) | `BuildOps.lua` | none | `{result:{lockedNodes[], legacyGems[], unobtainableUniques[]}}`: each allocated node whose unlock constraint is unmet, each legacy gem in the active skill set with its group, each equipped unique no longer obtainable with its slot (D-383, D-384). `judge()` calls it | D-383, D-384 |
 
@@ -240,21 +241,21 @@ grantedEffect, statSet), statSet.statDescriptionScope)` (pin §B2).
 
 **Base lines (D-241).** After each stat set's label, before its lines, come `Attack Damage: <n>% of base`
 and `Critical Hit Chance: <n.nn>%` where PoB's tooltip shows them. Their values come from PoB's merge of the
-effect's level and the stat set's level (`pob:Modules/CalcActiveSkill.lua#"calcs.mergeSkillInstanceMods(env, skillModList, activeEffect"`[:791-797]; `Lookup.lua:205-218`). The "of
+effect's level and the stat set's level (`pob:Modules/CalcActiveSkill.lua#"calcs.mergeSkillInstanceMods(env, skillModList, activeEffect"`[:842-848]; `Lookup.lua:205-218`). The "of
 base" wording is the gem header's, so it differs slightly from PoB's per-stat-set tooltip
-(`pob:Classes/GemTooltip.lua#"if statSetLevel.critChance"`[:217-221]).
+(`pob:Classes/GemTooltip.lua#"if statSetLevel.critChance"`[:235-239]).
 
 Then come the gem's quality effects as PoB's tooltip shows them: under "At +20% Quality", each
-`qualityStats` entry is described at value × 20 (`pob:Classes/SkillsTab.lua#"tooltip:AddLine(18, colorCodes.GEM..grantedEffect.name"`[:918-930]). A support also
+`qualityStats` entry is described at value × 20 (`pob:Classes/SkillsTab.lua#"tooltip:AddLine(18, colorCodes.GEM..grantedEffect.name"`[:999-1011]). A support also
 gets "Supports:" (`requireSkillTypes`) and "Can't support:" (`excludeSkillTypes`) lines, as `SkillType`
 names.
 
 **Requirements (for D2's gem plan and V1's validity check; D-228).** Each gem also shows its requirements at
 every gem level l from 1 to `naturalMaxLevel`, computed as PoB's gem tooltip computes them
-(`pob:Classes/GemTooltip.lua#"if not levelRange and addReq then"`[:186-192]):
+(`pob:Classes/GemTooltip.lua#"if not levelRange and addReq then"`[:204-210]):
 - the character level `grantedEffect.levels[l].levelRequirement`;
 - per attribute, `calcLib.getGemStatRequirement(<that level requirement>, gemData.reqStr | reqDex |
-  reqInt, grantedEffect.support)` (`pob:Modules/CalcTools.lua#calcLib.getGemStatRequirement`[:129-135]). It is 0 for a support, and
+  reqInt, grantedEffect.support)` (`pob:Modules/CalcTools.lua#calcLib.getGemStatRequirement`[:152-158]). It is 0 for a support, and
   for an attribute whose weight is 0.
 
 **[slice]** Format: one line `Requires level (gem levels 1–<n>): <r1>, <r2>, …`, then one line
@@ -286,17 +287,17 @@ essence.`; when hits are cut, the "Showing the first N of M" line suggests `kind
 on its base (amendment 2, `amendment-2-guide-style.md:365`):
 - **Base types.** Under each mod hit, one line `  Base types: <list>`: the bases in PoB's base lists
   (`data.itemBaseLists`, hidden bases left out) whose spawn weight for the mod is non-zero
-  (`ItemClass:GetModSpawnWeight`, `pob:Classes/Item.lua#ItemClass:GetModSpawnWeight`[:1377]), separated by `; `. An item type all of whose
+  (`ItemClass:GetModSpawnWeight`, `pob:Classes/Item.lua#ItemClass:GetModSpawnWeight`[:1991]), separated by `; `. An item type all of whose
   bases can roll it, when it has several base lists, is `<item type> (all)`; otherwise each base list with a
   base that can is `<list>`, or `<list> (<n> of <m> bases: <names>)` when only some can
   (`Jewel (2 of 4 bases: Diamond, Ruby)`). With no such base: `none (no base has a spawn weight for it)`.
 - **Only the tables PoB rolls on a base.** A mod of an item affix table (`Item`, `Flask`, `Charm`, `Jewel`)
-  counts only on the bases whose items take their affixes from that table (`pob:Classes/Item.lua#"self.affixes = (self.base.subType"`[:840-842]); a
+  counts only on the bases whose items take their affixes from that table (`pob:Classes/Item.lua#ItemClass:SetBase>"self.affixes = (base.subType"`[:1910-1912]); a
   `Corruption` mod, and a `Desecrated` mod with a desecrated tag (`ulaman_mod`, `amanamu_mod`, `kurgal_mod`,
-  `unveiled_mod`), are weighed on the item as PoB's lists weigh them (`pob:Classes/ItemsTab.lua#"for modId, mod in pairs(data.itemMods.Corruption"`[:2717-2718],
-  `pob:Classes/ItemsTab.lua#"local function isDesecratedMod("`[:3129-3146]). Every other table, whatever its weights say, gets a `notRolled` reason and the line
+  `unveiled_mod`), are weighed on the item as PoB's lists weigh them (`pob:Classes/ItemsTab.lua#"for modId, mod in pairs(data.itemMods.Corruption"`[:3101-3102],
+  `pob:Classes/ItemsTab.lua#"local function isDesecratedMod("`[:3549-3566]). Every other table, whatever its weights say, gets a `notRolled` reason and the line
   `none (<reason>)`: `Exclusive` (uniques' and essences' fixed mods, read only as the essence fallback,
-  `pob:Classes/ItemsTab.lua#"local mod = self.displayItem.affixes[modId] or"`[:3076]; 243 of them have tag weights), `IncursionLimb`, and an untagged `Desecrated` mod.
+  `pob:Classes/ItemsTab.lua#"local mod = self.displayItem.affixes[modId] or"`[:3481]; 243 of them have tag weights), `IncursionLimb`, and an untagged `Desecrated` mod.
   A mod without spawn weights (a rune's) gets no line.
 - **Essences** are a fifth hit kind, `essence`: one hit per line of each mod an essence grants,
   `[essence] <essence> (<item types it grants the mod on, sorted, separated by ", ">[; <affix type>]): <line>`
@@ -370,7 +371,7 @@ skill, not a gem, so the brief check and the cards need the lookup to find it by
 
 **Legacy content left out (D-384; built, the defect batch).** Legacy is the granted effect's `legacy = true`
 (eight skills at the pin, Commandment among them), not `Tier = 0`; a unique no longer obtainable is PoB's item
-database rule (source "No longer obtainable", or a Race Events league; `pob:Classes/ItemDBControl.lua#"local source = item.source"`[:118-119]).
+database rule (source "No longer obtainable", or a Race Events league; `pob:Classes/ItemDBControl.lua#"local source = item.source"`[:131-132]).
 Every mode leaves them out, gem lists included (supports, unlocks, "usable by"), and names the ones a query
 matched on one line per kind: `Left out: <gem>, which PoB marks legacy: it is no longer in the game.`, or
 `Left out: <n> gems PoB marks legacy (<names>): they are no longer in the game.`, and likewise for uniques
@@ -394,7 +395,7 @@ names; a name selects every node bearing it) and `gems` (names). Or **[slice]** 
 which checks the active item set's equipped items, the jewels in the active spec's allocated tree sockets
 (D-242), the active spec's nodes and the active skill set's gems.
 
-**Lines checked.** An item's implicit, explicit, rune and enchant lines (the ones `pob:Classes/Item.lua#"if not modLine.extra then"`[:2158]
+**Lines checked.** An item's implicit, explicit, rune and enchant lines (the ones `pob:Classes/Item.lua#"if not modLine.extra then"`[:2969]
 applies or drops), ranged as PoB ranges them; a node's `sd` lines.
 
 **Status per line** (exactly one):
@@ -402,7 +403,7 @@ applies or drops), ranged as PoB ranges them; a node's `sd` lines.
 | Status | Rule |
 |---|---|
 | `fully parsed` | a non-empty mod list, no remainder |
-| `partly parsed` | a non-empty mod list plus a remainder, which is shown. PoB applies none of such a line (`pob:Classes/Item.lua#"if not modLine.extra then"`[:2158], `pob:Classes/PassiveTree.lua#"local mod = node.mods[i"`[:489]) |
+| `partly parsed` | a non-empty mod list plus a remainder, which is shown. PoB applies none of such a line (`pob:Classes/Item.lua#"if not modLine.extra then"`[:2969], `pob:Classes/PassiveTree.lua#"local mod = node.mods[i"`[:534]) |
 | `unparsed` | no mod list; also an empty mod list with a remainder, from which PoB applies nothing (`Coverage.lua`'s `M.classify`) |
 | `parsed to nothing` | an empty mod list, no remainder |
 | `possibly unread` | fully parsed, but some mod's name isn't read by name under the name scan's rules below (D-243). Advisory: the pipeline confirms it by measurement before working the effect out by hand. **[slice, accepted]** This applies S-b's by-name census (pin §B4) to mod names, through the server's scan below (D-226) |
@@ -420,10 +421,10 @@ applies or drops), ranged as PoB ranges them; a node's `sd` lines.
 - **For the flags (WU-54, D-336).** It also reads every `.lua` file directly under `Data/Skills/` for
   `skillCallNames`: the string literals passed to a mod-list read (`:Sum`, `:Flag`, `:More`, `:Override`,
   `:Max`, `:Min`, `:List`, `:Tabulate`, `:HasMod`) in a skill's own functions, such as
-  `AdditionalFlickersPerPowerCharge` (`pob:Data/Skills/act_int.lua#strikesPerCharge`[:8673]). And it keeps `skillNameTemplates`:
+  `AdditionalFlickersPerPowerCharge` (`pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]). And it keeps `skillNameTemplates`:
   the templates of the mod-list reads in `Modules/` and `Classes/` that build a name from
   `activeGrantedEffect.name` (`Multiplier:*MaxStages` and `Multiplier:*MinimumStage` at the pin,
-  `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:866-869]). Only the `mapped but unread` flag reads these two, so no line
+  `pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:920-923]). Only the `mapped but unread` flag reads these two, so no line
   status depends on them (`pobSourceNames.ts:1-31`).
 - **When.** Once per server process: lazily, on the first `check_model_coverage` call, then memoized.
   An engine restart doesn't repeat it.
@@ -439,8 +440,8 @@ applies or drops), ranged as PoB ranges them; a node's `sd` lines.
   templates, 27 mod names stay flagged, down from 132 ([`../worklog.md`](../worklog.md) lines 142-143).
 
 **Joins (pin §B3).** Each line is first parsed alone with `modLib.parseMod`. Only a failed line is
-re-parsed by its source's join rule: an item line with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange("`[:946-959]), a passive
-line with one or more following lines (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:448-466]). A clean join is one entry naming all
+re-parsed by its source's join rule: an item line with the next line (`pob:Classes/Item.lua#"local rangedLine = itemLib.applyRange(line, 1, catalystScalar"`[:1282-1295]), a passive
+line with one or more following lines (`pob:Classes/PassiveTree.lua#"local list, extra = modLib.parseMod("`[:493-511]). A clean join is one entry naming all
 its lines; a line absorbed by a join is never reported alone, so never as `parsed to nothing`. If the
 join fails, the single line's status and remainder stand, never the joined remainder.
 
@@ -467,20 +468,20 @@ then per flag `- [<flag>] <source>`, `  line: <line>` when it has one, and the n
 |---|---|---|---|
 | `mapped but unread` | gem line | the line's stat has a stat map (the skill's own `statMap`, else `data.skillStatMap`) that yields a mod name PoB reads nowhere, by the strict reading below (PG-24) | AC-K50 |
 | `stat not mapped` | gem, one flag | a support or meta gem has non-zero stats with no stat map, global or its own, in no described line, and not display-only (PG-4, PG-49); the note lists the ids sorted and says PoB may derive some from the gem's skill types | AC-K50 |
-| `energy not modelled` | gem | a granted effect has skill types `Meta` and `GeneratesEnergy`: PoB models no Energy, so any trigger rate it shows isn't based on Energy (PG-9) | AC-K53 |
-| `level from support` | support gem's granted skill | PoB computes a skill a support grants at the support gem's level (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:1850-1876]); a global-effect skill's note adds that PoB computes it only when it is enabled (PG-2) | AC-K54 |
-| `granted skill undefined` | gem | an `additionalGrantedEffectId<n>` has no `data.skills` entry, so PoB never computes it (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:987-998]; PG-10) | AC-K55 |
-| `support colour tie` | item or node line | its parse has a `Condition` on `MostNumerous<Red\|Green\|Blue>SocketedSupports`, which PoB sets through an if/elseif, so on a tie only one colour applies (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2155-2162]; PG-1); static, whatever the build's colours | AC-K56 |
+| `energy not modelled` | gem | a granted effect has skill types `Meta` and `GeneratesEnergy`, and none of its granted effects is a support PoB rates Energy for (`pob:Modules/CalcTriggers.lua#"local metaGemConfigs = {"`[:391-420]; PoB v0.25.0, U-9): PoB calculates the skills socketed in it as self-cast (PG-9) | AC-K53 |
+| `level from support` | support gem's granted skill | PoB computes a skill a support grants at the support gem's level (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2350-2376]); a global-effect skill's note adds that PoB computes it only when it is enabled (PG-2) | AC-K54 |
+| `granted skill undefined` | gem | an `additionalGrantedEffectId<n>` has no `data.skills` entry, so PoB never computes it (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:1060-1071]; PG-10) | AC-K55 |
+| `support colour tie` | item or node line | its parse has a `Condition` on `MostNumerous<Red\|Green\|Blue>SocketedSupports`, which PoB sets through an if/elseif, so on a tie only one colour applies (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2746-2753]; PG-1); static, whatever the build's colours | AC-K56 |
 
 **`mapped but unread`'s strict reading (D-336).** For this flag only, a mod name is read when it is exactly
 a scanned name; a string a mod tag in the loaded skill data names (any tag field but `type`, in every
 skill's stat maps and base mods and the global stat map); a minion's or spectre's `limit` in the loaded
-data (`pob:Modules/CalcPerform.lua#"skillModList:Sum("BASE", nil, activeSkill.minion.minionData.limit)"`[:1299-1304]); a `sourceCallNames` literal; a compound `X:Y` whose parts are
+data (`pob:Modules/CalcPerform.lua#"skillModList:Sum("BASE", nil, activeSkill.minion.minionData.limit)"`[:1562-1567]); a `sourceCallNames` literal; a compound `X:Y` whose parts are
 read; or else a whole fit to a concatenation template, every fixed part matching and each `*` empty or a
 name read as above. In a `sourceSkillTemplates` template, a `*` may also be a skill's name without
 whitespace. D-243's suffix rule doesn't apply, and line statuses, D-243's included, are unchanged. This
 replaces AC-K50's first reading: Mirage Archer's "cannot consume Charges" is read in skill data
-(`pob:Data/Skills/act_dex.lua#skills.BarragePlayer>"CannotConsumeCharges"`[:222]), and its real gap is the unmapped stat `triggered_by_lingering_mirage`,
+(`pob:Data/Skills/act_dex.lua#skills.BarragePlayer>"CannotConsumeCharges"`[:220]), and its real gap is the unmapped stat `triggered_by_lingering_mirage`,
 which `stat not mapped` reports. At the pin: 24 `mapped but unread` lines; 115 `stat not mapped` flags
 over 318 stats; 16 energy gems; 52 `level from support` flags; 8 undefined granted skills; 3 Gem Studded
 lines. Scanning everything takes about 0.19 s.
@@ -495,7 +496,7 @@ doesn't construct.
 **C-44.** The schema documents `skill_part`: the 1-based stat set of the main active skill
 (`active_skill_index` if given, else the group's current one). Lua sets the group and active skill, then
 `srcInstance.statSet = srcInstance.statSet or {}` and `srcInstance.statSet[<active effect's granted
-effect id>] = skill_part`, as PoB's own dropdown callback does (`pob:Modules/Build.lua#"self.controls.statSet ="`[:375-381]). It
+effect id>] = skill_part`, as PoB's own dropdown callback does (`pob:Modules/Build.lua#"self.controls.statSet ="`[:382-388]). It
 never writes `skillPart`. The output names the stat set's label. **[slice]** An index outside 1…n is an
 error naming n and the labels, and changes nothing.
 
@@ -591,7 +592,7 @@ targets: the new set, or `id`).
   `engineKindFor` (`toolRouter.ts:138-147`), so a listing neither bumps `revision` nor marks the build
   unsaved. Every other action is `mutate`, the tool's `TOOL_META` kind.
 - **Skill-set copies don't share choices.** PoB's `CopySkillSet` copies each gem shallowly
-  (`pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1503-1520]), so a copied set's gems shared their stat-set choice tables
+  (`pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1836-1847]), so a copied set's gems shared their stat-set choice tables
   with the original: a `skill_part` change on the copy changed the original too, and the export kept it.
   `copy` of a skill set now gives each gem its own copies of those tables (`statSet`, `statSetCalcs` and
   the two minion stat-set lookups), so a choice in one set never changes the other. This is WU-35's review
@@ -603,7 +604,7 @@ targets: the new set, or `id`).
 
 **Titles (D-245).** A title holds at most one `{…}` tag, at its end, of non-empty comma-separated ids of
 `[A-Za-z0-9]` (`{1}`, `{1,2}`). PoB links a set to loadouts by its title's first tag only
-(`pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:641], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:669]). Any other braces (a space or an empty id in the tag, two tags, a tag
+(`pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:661], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:689]). Any other braces (a space or an empty id in the tag, two tags, a tag
 not at the end, an unclosed brace) fail the call, naming the rule, and nothing changes; `create`, `copy`
 and `rename` titles all follow it. An untitled `copy` takes the source's title without its tag, plus
 ` (Copy)`: "S {1}" gives "S (Copy)". A copy that kept the tag would take over the source's loadouts
@@ -629,7 +630,7 @@ The handler calls `set_tree` with the current nodes and these parameters.
 
 **C-40 errors** (all-or-nothing; each names the node and the reason): an unallocated node; a weapon-set
 node PoB never tags (an ascendancy node, a keystone, a socket, or a `containJewelSocket` node;
-`pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:931]); a node in both lists; a choice on a node without `isAttribute`; a
+`pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1113]); a node in both lists; a choice on a node without `isAttribute`; a
 value outside the enums; tags that would disconnect a node, which PoB connects untagged only through
 untagged nodes, and tagged n only through untagged nodes and nodes tagged n (the error names each node
 that would no longer be allocated, decided on a throwaway spec first; `BuildOps.lua:318-342`); any other
@@ -638,9 +639,9 @@ change to the allocated node set.
 **C-40 output.** The tags per weapon set, the choices by node, and the resulting Str, Dex and Int.
 
 **C-46.** `add_item`'s `slot_name` enum becomes `ITEM_SLOTS` followed by `Jewel <id>`, ascending, for each
-jewel socket of the pinned tree (19 at the pin). `ITEM_SLOTS` itself, and so the enums AC-E38 pins, are
-unchanged (D-223). Jewels reach `spec.jewels` through the existing slot path, and `IsItemValidForSlot` still
-rejects non-jewels.
+jewel socket of the pinned tree (67 at the pin, the latest tree 1_0's, since v0.25.0; 19 before). `ITEM_SLOTS`
+itself, and so the enums AC-E38 pins, are unchanged (D-223). Jewels reach `spec.jewels` through the existing slot
+path, and `IsItemValidForSlot` still rejects non-jewels.
 
 **C-48 (D-194).** Added nodes are processed in the order given.
 - **Auto-path.** An unallocated node takes PoB's own path (`node.path`, as `search_nodes` exposes it);
@@ -652,8 +653,8 @@ rejects non-jewels.
   `tree.ascendancyPointsUsed` is the count after the call.
 - **Tags and choices kept (D-308).** Nodes allocated before the call keep their weapon-set tags and
   attribute choices; PoB's own allocation would reset a path's attribute nodes to its default
-  (`pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:939]). An add whose path runs through allocated weapon-set nodes, which PoB's
-  allocation would untag (`pob:Classes/PassiveSpec.lua#"if self.allocMode =="`[:900-909]), fails the whole call, naming the node and that
+  (`pob:Classes/PassiveSpec.lua#"self:SwitchAttributeNode(pathNode.id"`[:1121]). An add whose path runs through allocated weapon-set nodes, which PoB's
+  allocation would untag (`pob:Classes/PassiveSpec.lua#"elseif pathRootMode ~= 0 and pathRoot.alloc then"`[:1082-1091]), fails the whole call, naming the node and that
   branch. A dry run on a throwaway spec decides this first, so the build is left unchanged. Tags change
   only through `set_tree_state` (C-40).
 - Removal is unchanged, and an empty delta changes nothing (AC-E28).
@@ -965,7 +966,7 @@ AC-K47…AC-K49. Nothing was built.
   on a base, and essences are a fifth mechanic kind, so D1 can source an affix's limit on its base
   (amendment 2's affix sources, which WU-62 uses). Its review moved `Exclusive` mods from tag-weighted base
   types to a `notRolled` reason, since PoB reads that table only as the essence fallback
-  (`pob:Classes/ItemsTab.lua#"local mod = self.displayItem.affixes[modId] or"`[:3076]), and added literal test expectations. WU-53 follows it, because both edit
+  (`pob:Classes/ItemsTab.lua#"local mod = self.displayItem.affixes[modId] or"`[:3481]), and added literal test expectations. WU-53 follows it, because both edit
   `Lookup.lua` (D-317).
 
 ### WU-66 (path tools): tree validity in `find_path_to_node` and `get_nearby_nodes`
@@ -1034,7 +1035,7 @@ The test classes are the spine's (§12). Terms used below:
 - **In-process, engine-required** means `startSessionFixture` (`tests/helpers/engineSession.ts`) inside
   `engineDescribe`.
 - **Lua query** means `__test_eval`, with test actions on, run through `session.run`.
-- **G** is the golden socket group whose active skill is Gas Grenade (Impact, Poison Cloud, Explosion),
+- **G** is the golden socket group whose active skill is Gas Grenade (Primary Grenade, Gas Cloud, Explosion),
   found by a Lua query. It isn't the main group.
 
 Cross-checks compare against PoB's own data and functions, never against the tool's earlier output.
@@ -1162,7 +1163,7 @@ Cross-checks compare against PoB's own data and functions, never against the too
   labels, with the export and `revision` unchanged. `set_main_skill {group_index:11}` (the golden main
   group) adds no `<StatSetIndex>`, and CombinedDPS stays 104489.78 ± 0.01. The schema lists `skill_part`,
   and no Lua under `pob-api/API/` writes `srcInstance.skillPart`.
-- **AC-K17 (C-45 values).** `lua_get_stats {breakdown:true, group_index:G}` shows Impact, Poison Cloud and
+- **AC-K17 (C-45 values).** `lua_get_stats {breakdown:true, group_index:G}` shows Primary Grenade, Gas Cloud and
   Explosion blocks, in that order. For each i, block i's lines equal the non-zero lines of
   `lua_get_stats {category:"offense"}` after `set_main_skill {group_index:G, skill_part:i}` on a fresh
   golden load.
@@ -1291,7 +1292,7 @@ Cross-checks compare against PoB's own data and functions, never against the too
   `lua_load_build` keep the `WeaponSetN` and `<AttributeOverride>` node lists equal as sets.
 - **AC-K35 (C-46 enum).** Static and engine-required. `add_item`'s enum is `ITEM_SLOTS` followed by
   `Jewel <id>`, ascending, for exactly the ids a Lua query finds with `type == "Socket"` or
-  `containJewelSocket` in `build.latestTree.nodes` (19 at the pin). `ITEM_SLOTS` is unchanged, and AC-E38
+  `containJewelSocket` in `build.latestTree.nodes` (67 at the pin since v0.25.0). `ITEM_SLOTS` is unchanged, and AC-E38
   passes unchanged.
 - **AC-K36 (C-46 socketing).** With `tests/fixtures/items/jewel.txt`, `add_item` into `Jewel <s>`, for an
   allocated, empty socket s, adds `<Socket nodeId="s" itemId="<new id>">` to the active `<Spec>`. After
@@ -1373,7 +1374,7 @@ line, the tools and the threshold "not settled: blocked" (D-335).
       `limitVar`, `scalar`, `stat` and so on), in every skill's stat maps and base mods and in the global
       stat map;
     - a minion's or spectre's `limit` in the loaded data (`Data/Minions.lua`), which
-      `pob:Modules/CalcPerform.lua#"skillModList:Sum("BASE", nil, activeSkill.minion.minionData.limit)"`[:1299-1304] reads;
+      `pob:Modules/CalcPerform.lua#"skillModList:Sum("BASE", nil, activeSkill.minion.minionData.limit)"`[:1562-1567] reads;
     - a string literal passed to a mod-list read (`:Sum`, `:Flag`, `:More`, `:Override`, `:Max`, `:Min`,
       `:List`, `:Tabulate`, `:HasMod`) in `Data/Skills/*.lua`. The server's scan collects these, and each
       request carries them as `sourceCallNames`;
@@ -1383,7 +1384,7 @@ line, the tools and the threshold "not settled: blocked" (D-335).
     - In a template PoB builds from `activeGrantedEffect.name` inside a mod-list read, a `*` may also be a
       skill's name with its whitespace removed. The server's scan finds these templates, and each request
       carries them as `sourceSkillTemplates`. At the pin they are `Multiplier:*MaxStages` and
-      `Multiplier:*MinimumStage` (`pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:866-869]).
+      `Multiplier:*MinimumStage` (`pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:920-923]).
 
     The flag carries its line and that entry's source, and its note names the unread mod names. Line
     statuses, D-243's included, don't change (AC-K57).
@@ -1393,13 +1394,13 @@ line, the tools and the threshold "not settled: blocked" (D-335).
       `Condition:CannotConsumeCharges`, is read: condition tags in skill data name `CannotConsumeCharges`.
     - PoB reads these, so none is flagged: Raise Zombie's limit line (`ActiveZombieLimit`, a minion limit),
       Flameblast's stage line (`Multiplier:FlameblastMaxStages`, a template fit) and Flicker Strike's extra
-      strikes (`AdditionalFlickersPerPowerCharge`, `pob:Data/Skills/act_int.lua#strikesPerCharge`[:8673]).
+      strikes (`AdditionalFlickersPerPowerCharge`, `pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]).
     - One call covers every gem (Lua query). It flags exactly the lines that the rule above, applied in the
       test, gives for each gem's mapped lines and mod names, which a Lua query lists at the gem's checked
       level and quality. That is 24 lines at the pin at the default levels.
     - These are flagged, each named only in its own stat map: Combat Frenzy's `CombatFrenzyCooldown`
-      (`pob:Data/Skills/act_dex.lua#"mod("CombatFrenzyCooldown""`[:814]), Snipe's `AttackSpeedScalesCost` (`pob:Data/SkillStatMap.lua#"flag("AttackSpeedScalesCost""`[:437]) and
-      Pounce's `ActiveWolfLimit` (`pob:Data/SkillStatMap.lua#"mod("ActiveWolfLimit""`[:2606]).
+      (`pob:Data/Skills/act_dex.lua#"mod("CombatFrenzyCooldown""`[:810]), Snipe's `AttackSpeedScalesCost` (`pob:Data/SkillStatMap.lua#"flag("AttackSpeedScalesCost""`[:578]) and
+      Pounce's `ActiveWolfLimit` (`pob:Data/SkillStatMap.lua#"mod("ActiveWolfLimit""`[:2775]).
   - **`stat not mapped`** (PG-4, PG-49). A stat of a support or meta gem that PoB can't act on, and whose
     effect its tooltip check never sees. A support or meta gem is one whose own effect is a support, or
     that has a granted effect of skill type `Meta`. The stat qualifies when all of these hold:
@@ -1428,29 +1429,33 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
   then the note. Build mode lists every flag too, although it hides fully parsed lines.
 - **Notes.** Where a criterion says a note names something, the test finds that text in the note.
 
-- **AC-K53 (C-38 energy-based meta gems; PG-9).** PoB doesn't model Energy, so any trigger rate it shows
-  for an energy-based meta gem isn't based on Energy.
-  - `{gems:["Cast on Critical"]}` reports one flag `energy not modelled`, source `Gem Cast on Critical`,
-    with no `line`. Its note is exactly "PoB doesn't model Energy; any trigger rate it shows isn't based on
-    Energy." The gem's five lines keep their status, `possibly unmodelled; check config` (AC-K13's rule).
+- **AC-K53 (C-38 energy-based meta gems; PG-9).** Since PoB v0.25.0 (U-9) PoB rates the skills socketed in nine meta
+  gems by their Energy (the gems whose hidden support is a key of CalcTriggers' `metaGemConfigs`) and calculates any
+  other energy-based meta gem's as self-cast; the flag is for those others.
+  - `{gems:["Cast on Melee Kill"]}` reports one flag `energy not modelled`, source `Gem Cast on Melee Kill`,
+    with no `line`. Its note is exactly "PoB doesn't model this meta gem's Energy: it calculates the skills socketed
+    in it as self-cast." Its four lines keep their status (the first `possibly unmodelled; check config`, AC-K13's
+    rule; the rest fully parsed). `{gems:["Cast on Critical"]}` reports none, its five lines fully parsed (they were
+    all `possibly unmodelled` before v0.25.0 mapped its Energy stats).
   - One call covers every gem with a granted effect of skill type `Meta` (Lua query; 29 at the pin), plus
     Trail of Caltrops. It flags exactly the gems with a granted effect whose `skillTypes` hold both
-    `SkillType.Meta` and `SkillType.GeneratesEnergy` (`pob:Data/Global.lua#SkillType.Meta`[:467], `pob:Data/Global.lua#SkillType.GeneratesEnergy`[:526]). That is 16 at the pin,
-    Cast on Melee Kill, Spellslinger and Barrier Invocation among them.
+    `SkillType.Meta` and `SkillType.GeneratesEnergy` (`pob:Data/Global.lua#SkillType.Meta`[:462], `pob:Data/Global.lua#SkillType.GeneratesEnergy`[:521]) and none of whose
+    granted effects' ids is a key of `metaGemConfigs`, read from the PoB source. That is 7 of the 16 energy gems at
+    the pin, Cast on Melee Kill, Spellslinger and Barrier Invocation among them, and not Cast on Critical.
   - Mirage Archer, a meta gem without Energy, gets no flag. Nor does Trail of Caltrops, which generates
     Energy but isn't a meta gem.
   - The flag rests on PoB never reading the type: `pobSourceNames(<the PoB src dir>)` lacks
     `GeneratesEnergy`, so no file in `Modules/` or `Classes/` names it.
 - **AC-K54 (C-38 skills granted by a support; PG-2).** PoB computes a skill that a support gem grants at
-  the support gem's level (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:1850-1876], `level = gemInstance.level`).
+  the support gem's level (`pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2350-2376], `level = gemInstance.level`).
   - `{gems:["Paquate's Pact"]}` reports one flag `level from support`, source `Gem Paquate's Pact`, with
     no `line`. Its note names Twisted Pact and the gem level the call checked Paquate's Pact at (1, its
     `gems[]` level). Twisted Pact's lines (`Gem Paquate's Pact / Twisted Pact`) keep their statuses.
   - One call covers every support gem with an `additionalGrantedEffectId1` (Lua query). It gives one
-    `level from support` flag per granted effect that PoB makes an active skill (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:1855]):
+    `level from support` flag per granted effect that PoB makes an active skill (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]):
     one with a `data.skills` entry, not itself a support, and not `hideFromSideBar`. Each note names the
     skill and its id. The flagged (gem, skill name, id) triples equal the Lua query's, 52 at the pin.
-  - A granted skill with a global effect is computed only when its switch is on (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:1855]), so
+  - A granted skill with a global effect is computed only when its switch is on (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]), so
     its note adds "PoB computes it only when it is enabled in the skill's options." At the pin that is
     Morrigan's Insight's Nature's Exchange alone.
   - Edge cases: Empowered Sparks I gets exactly one flag, naming its visible skill
@@ -1459,9 +1464,9 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
   - A gem that isn't a support gets no flag for its own granted skills: Pounce (Predator's Mark, Summon
     Wolf) and Mirage Archer.
 - **AC-K55 (C-38 granted skills with no definition; PG-10).** PoB drops a granted effect id that has no
-  `skills[...]` entry (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:987-998]), so it never computes that skill.
+  `skills[...]` entry (`pob:Modules/Data.lua#"while gem["additionalGrantedEffectId"..i"`[:1060-1071]), so it never computes that skill.
   - `{gems:["Concussive Runes"]}` reports one flag `granted skill undefined`, source
-    `Gem Concussive Runes`, with no `line`. Its note names `ConcussiveRunesPlayer` (`pob:Data/Gems.lua#"additionalGrantedEffectId1 = "ConcussiveRunesPlayer""`[:19614]).
+    `Gem Concussive Runes`, with no `line`. Its note names `ConcussiveRunesPlayer` (`pob:Data/Gems.lua#"additionalGrantedEffectId1 = "ConcussiveRunesPlayer""`[:21762]).
     Its one line, "Supported Skills Trigger a Runic Shockwave on Heavy Stunning an enemy", keeps its status.
   - One call covers every gem with an `additionalGrantedEffectId1` (Lua query; 156 at the pin). It flags
     exactly the (gem, id) pairs whose `additionalGrantedEffectId<n>` has no `data.skills` entry.
@@ -1470,7 +1475,7 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
   - The flag shows where no line would: Supporting Fire's two described lines are both `fully parsed`, and
     `{gems:["Skeletal Brute"]}` has no entries at all. Both still report the flag.
 - **AC-K56 (C-38 Gem Studded ties; PG-1).** PoB sets one `MostNumerous<colour>SocketedSupports` condition
-  through an if/elseif (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2155-2162]). On a tie, only one colour applies: red, then
+  through an if/elseif (`pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2746-2753]). On a tie, only one colour applies: red, then
   green, then blue. The node's text gives each colour that is most numerous.
   - `{nodes:["Gem Studded"]}` flags three of its lines `support colour tie`, each with its `line` and
     source `Node <id> Gem Studded`:
@@ -1485,12 +1490,12 @@ AC-K53…AC-K57 were pinned by WU-54's first step (A-33). Every WU-54 flag has o
     `MostNumerousGreenSocketedSupports` or `MostNumerousBlueSocketedSupports`. At the pin those are Gem
     Studded's three.
   - Crystallised Immunities' lines get no flag: they use the strict-majority conditions
-    `Majority…SocketedSupports` (`pob:Modules/CalcSetup.lua#"-- Crystallised Immunity"`[:2146-2153]).
+    `Majority…SocketedSupports` (`pob:Modules/CalcSetup.lua#"-- Crystallised Immunity"`[:2737-2744]).
   - The flag is static: it is reported whatever the loaded build's support colours are.
 - **AC-K57 (C-38 flags beside statuses; build mode).**
   - A flag changes no line's status and no count. AC-K10…AC-K14, AC-K46 and the C-47 criteria
     (AC-K20…AC-K22, AC-K44) pass unchanged.
-  - Load the golden build and add a socket group holding Cast on Critical (gem level 20), Paquate's Pact
+  - Load the golden build and add a socket group holding Cast on Melee Kill (gem level 20; U-9), Paquate's Pact
     and Concussive Runes (gem level 1). `{build:true}` then reports every flag that single-source calls
     report for the same items, nodes and gems (AC-K14's set). That includes the three gems' flags, although
     build mode lists no fully parsed line.
@@ -1517,10 +1522,10 @@ AC-K58…AC-K65 were pinned by WU-53's first step (A-33), one per item of amendm
   neither list appears, and one line under the count line says to look a gem up by its exact name, or
   with `max_results` 1. That line appears only when the lists are left out.
 - **PoB's support rule.** "Can support" means PoB's `calcLib.canGrantedEffectSupportActiveSkill`
-  (`pob:Modules/CalcTools.lua#calcLib.canGrantedEffectSupportActiveSkill`[:85-110]) is true for the support's effect and one of the gem's active effects,
+  (`pob:Modules/CalcTools.lua#calcLib.canGrantedEffectSupportActiveSkill`[:108-133]) is true for the support's effect and one of the gem's active effects,
   with that effect's own skill types and minion skill types. A gem's active effects are its granted
   effects that PoB makes active skills: not a support and not `hideFromSideBar`
-  (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:1855]). An active gem is one whose kind is `active` (§2.2).
+  (`pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]). An active gem is one whose kind is `active` (§2.2).
 - **Name lists** are sorted by name (byte order) and separated by `; `, because some gem names contain a
   comma (Kelari, the Tainted Sands). A name list is the `Can support` names, the `Usable by` names and
   an unlock line's `after` names. A name that several gems in one list share is printed once, as
@@ -1537,9 +1542,9 @@ AC-K58…AC-K65 were pinned by WU-53's first step (A-33), one per item of amendm
   gem-hit sources (AC-K65) and the header's base count (AC-K60).
 
 - **AC-K58 (C-37 Gemling quality effects; PG-46, I5).** PoB applies a gem's `altQualityStats` only when
-  the build has the `GemlingQuality` flag (`pob:Modules/CalcTools.lua#"qualityStats = grantedEffect.altQualityStats"`[:147-151]). Advanced Thaumaturgy's line
-  "Gem Quality grants Socketed Skills an additional effect" sets it (`pob:Data/ModCache.lua#"c["Gem Quality grants"`[:5683]), and PoB's
-  tooltip then lists those effects beside the quality lines (`pob:Classes/SkillsTab.lua#"local includeAltQualityStats"`[:893-910]). The lookup
+  the build has the `GemlingQuality` flag (`pob:Modules/CalcTools.lua#"qualityStats = grantedEffect.altQualityStats"`[:170-174]). Advanced Thaumaturgy's line
+  "Gem Quality grants Socketed Skills an additional effect" sets it (`pob:Data/ModCache.lua#"c["Gem Quality grants"`[:8068]), and PoB's
+  tooltip then lists those effects beside the quality lines (`pob:Classes/SkillsTab.lua#"local includeAltQualityStats"`[:974-991]). The lookup
   shows them whatever the build, labelled.
   - **Gem mode.** After the "At +20% Quality:" lines, a gem with an `altQualityStats` entry in any granted
     effect gets the header `At +20% Quality, with the Gemling Legionnaire's Advanced Thaumaturgy:`. Under
@@ -1604,8 +1609,8 @@ AC-K58…AC-K65 were pinned by WU-53's first step (A-33), one per item of amendm
   - `{query:"Spirit", kind:"nonsense"}` is `isError`, and its message lists `base` among the kinds.
 - **AC-K61 (C-37 type-granting unlocks; settles "Culmination II, then Ailith's Chimes").** PoB adds a
   supporting gem's `addSkillTypes` to the skill's types, then re-checks the supports it rejected
-  (`pob:Modules/CalcActiveSkill.lua#"for index, supportEffect in"`[:182-208]). It keeps a support only if it still applies with every added
-  type (`pob:Modules/CalcActiveSkill.lua#"for _, supportEffect in ipairs(supportList"`[:210-212]), and keeps one support per gem family (`pob:Modules/CalcSetup.lua#"elseif supportEffect.grantedEffect.gemFamily"`[:517-527]).
+  (`pob:Modules/CalcActiveSkill.lua#"for index, supportEffect in"`[:198-224]). It keeps a support only if it still applies with every added
+  type (`pob:Modules/CalcActiveSkill.lua#"for _, supportEffect in ipairs(supportList"`[:226-228]), and keeps one support per gem family (`pob:Modules/CalcSetup.lua#"elseif supportEffect.grantedEffect.gemFamily"`[:598-608]).
   - **Format.** When an active gem gets the long lists (the one-gem-or-several rule), its block gains
     `Unlocked by another support:`.
     Under it is one line `- <X>: after <Y1>; <Y2>; …` per support gem X, sorted by X's name, or
@@ -1620,9 +1625,9 @@ AC-K58…AC-K65 were pinned by WU-53's first step (A-33), one per item of amendm
     One helper only: chains of two or more aren't listed.
   - **The example holds at the pin, as a pair on a skill.**
     - Whirling Assault's skill types are Area, Attack, Melee and MeleeSingleTarget. They lack
-      `ComboStacking`, which Ailith's Chimes requires (`pob:Data/Skills/sup_dex.lua#skills.SupportAilithLineagePlayer.requireSkillTypes`[:121]).
+      `ComboStacking`, which Ailith's Chimes requires (`pob:Data/Skills/sup_dex.lua#skills.SupportAilithLineagePlayer.requireSkillTypes`[:120]).
     - Culmination II supports Attack and Melee skills and adds `ComboStacking`
-      (`pob:Data/Skills/sup_dex.lua#skills.SupportCulminationPlayerTwo>"requireSkillTypes"`[:1634-1635]).
+      (`pob:Data/Skills/sup_dex.lua#skills.SupportCulminationPlayerTwo>"requireSkillTypes"`[:1705-1706]).
     - So `{mode:"gem", query:"Whirling Assault"}` lists
       `- Ailith's Chimes: after Combo Finisher I; Combo Finisher II; Culmination I; Culmination II; Vruun's
       Inevitability`, one of its 28 lines (29 before D-384 left legacy gems out of gem lists).
@@ -1683,10 +1688,10 @@ AC-K58…AC-K65 were pinned by WU-53's first step (A-33), one per item of amendm
     types hold `Triggered` or `InbuiltTrigger`.
   - `- <skill> (minion <minion>)`: for each granted effect that PoB makes an active skill, its first
     included, each minion of its `minionList` with a `data.minions` entry, then each skill of that
-    minion's `skillList` with a `data.skills` entry (`pob:Modules/CalcActiveSkill.lua#"local minionList, monsterDamage"`[:900-919]).
+    minion's `skillList` with a `data.skills` entry (`pob:Modules/CalcActiveSkill.lua#"local minionList, monsterDamage"`[:954-973]).
 
   Granted effects come first, then minions' skills, each in data order. Each (name, label) is listed once.
-  A child is listed only when it makes hits by PoB's rule (`pob:Modules/CalcActiveSkill.lua#skillFlags.hit`[:176]): one of its
+  A child is listed only when it makes hits by PoB's rule (`pob:Modules/CalcActiveSkill.lua#skillFlags.hit`[:189]): one of its
   stat sets has `baseFlags.hit`, or its skill types hold `Attack`, `Damage` or `Projectile`.
   - `{mode:"gem", query:"Bloodhound's Mark"}`: exactly `- Blood Explosion (triggered)`.
   - `{query:"Pounce"}`: exactly `- Basic Attack (minion Wolf Companion)` and `- Leap Slam (minion Wolf

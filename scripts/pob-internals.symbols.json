@@ -1,5 +1,5 @@
 {
-  "note": "The PoB functions, tables and fields the bridge (pob-api/) relies on, probed by scripts/pob-internals.lua inside the loaded build on both trees at a pin upgrade (amendment 16 §4, step 2; spike S-2). A symbol is a path from the globals; `:` marks a method. Add a symbol when bridge code starts relying on one.",
+  "note": "The PoB functions, tables and fields the bridge (pob-api/) relies on, probed by scripts/pob-internals.lua inside the loaded build on both trees at a pin upgrade (amendment 16 §4, step 2; spike S-2). A symbol is a path from the globals; `:` marks a method. Add a symbol when bridge code starts relying on one, a global it reads behind a guard (`type(x) == 'table'`, `x and x[k]`) among them: the guard would hide its absence (U-9: PoB v0.25.0 made isTriggered local, and the compile's guard read every skill as untriggered).",
   "build": "tests/fixtures/builds/grenadator.xml",
   "groups": {
     "globals": [
@@ -18,13 +18,19 @@
       "GlobalCache.cachedData",
       "GlobalGemAssignments",
       "common.classes",
-      "common.xml.ParseXML"
+      "common.xml.ParseXML",
+      "SkillType",
+      "SkillTypeName",
+      "StripEscapes",
+      "treeVersionList",
+      "treeVersions"
     ],
     "libraries": [
       "modLib.parseMod",
       "modLib.parseModCache",
       "itemLib.applyRange",
       "itemLib.isZeroValueLine",
+      "itemLib.getDefaultSkills",
       "calcLib.mod",
       "calcLib.canGrantedEffectSupportActiveSkill",
       "calcLib.buildSkillInstanceStats",
@@ -118,6 +124,7 @@
       "build.itemsTab:AddUndoState",
       "build.itemsTab:SetActiveItemSet",
       "build.itemsTab:IsItemValidForSlot",
+      "build.itemsTab:GetWeaponSetCount",
       "build.itemsTab:UpdateSockets",
       "build.itemsTab:CopyAnointsAndAugments",
       "build.itemsTab:GetValidRunesForItem",
@@ -180,7 +187,7 @@
   "shapes": {
     "note": "The shape probes (D-533, amendment 17 §10): facts about the shape of PoB's data and code the bridge relies on, which a symbol's body hash can't see. scripts/pob-internals.lua runs each inside the loaded build and writes { ok, detail } per id under \"shapes\"; at an upgrade each one that fails on the new tree is a judgment item (scripts/pin-upgrade.mjs). Add an entry when bridge code starts relying on one.",
     "itemBasesByName": {
-      "note": "data.itemBases is keyed by a base's display name: pob-api/API/Overlay.lua (a unique's base) and Compile.lua's item_exists (a plan's base) look a base up by its name. Each base here must be a key, with its type.",
+      "note": "A base is found by its display name (PoB 0.25 keys data.itemBases by GGG's base-type id): pob-api/API/Overlay.lua (a unique's base), Compile.lua's item_exists (a plan's base) and the TestOps base reads look a base up by its name through data.itemBasesByName and data.getItemBase. Each name here must list its bases, its default (the first) of its type and held in data.itemBases under its id.",
       "bases": [
         {
           "name": "Gold Amulet",
@@ -201,13 +208,8 @@
       ]
     },
     "configOptions": {
-      "note": "Every config option the bridge writes by name, with the file that writes it: each must be one of Modules/ConfigOptions' vars, of its type; a list option must offer the value written.",
+      "note": "Every config option the bridge writes by name, with the file that writes it: each must be one of Modules/ConfigOptions' vars, of its type; a list option must offer the value written. Not customMods: since PoB 0.24 the bridge writes a config set's custom modifiers into its blocks (customModsList), registered in scripts/pob-mirrors.json's custom-mod-lines (U-3).",
       "options": [
-        {
-          "var": "customMods",
-          "type": "text",
-          "writer": "pob-api/API/Compile.lua"
-        },
         {
           "var": "enemyIsBoss",
           "type": "list",
@@ -216,17 +218,17 @@
         },
         {
           "var": "enemyFireResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "pob-api/API/Compile.lua"
         },
         {
           "var": "enemyColdResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "pob-api/API/Compile.lua"
         },
         {
           "var": "enemyLightningResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "pob-api/API/Compile.lua"
         },
         {
@@ -257,7 +259,7 @@
         },
         {
           "var": "enemyChaosResist",
-          "type": "integer",
+          "type": "countAllowZero",
           "writer": "src/handlers/configHandlers.ts"
         },
         {
@@ -319,33 +321,51 @@
       ]
     },
     "runeFields": {
-      "note": "The fields pob-api/API/Overlay.lua writes on a socketable's entry in data.itemMods.Runes (per slot key: its lines as the array part, and these fields), and on an entry of the items tab's rune list: each of PoB's own entries must carry them, of these types, and no other field the overlay doesn't write.",
+      "note": "The fields pob-api/API/Overlay.lua writes on a socketable's entry in data.itemMods.Runes (per slot key: its lines as the array part, and these fields), and on an entry of the items tab's rune list: each of PoB's own entries must carry them, of these types, and no other field the overlay doesn't write. A type ending in ? is a field PoB 0.24 sets only on some entries (a flag only when true, statOrder only beside a line, bonded only with a Bonded line): it may be absent, never of another type.",
       "entry": {
         "type": "string",
-        "statOrder": "table",
+        "statOrder": "table?",
         "tradeHashes": "table",
-        "isSocketBound": "boolean",
-        "rank": "table"
+        "bonded": "table?",
+        "levelReq": "number",
+        "isSocketBound": "boolean?",
+        "localMod": "boolean",
+        "limit": "number?",
+        "limitId": "string?",
+        "canSocketInUniqueItems": "boolean?",
+        "canSocketInJewellery": "boolean?",
+        "canSocketInChakraSlots": "boolean?",
+        "canSocketInCorruptedSanctified": "boolean?"
       },
       "listEntry": {
         "name": "string",
-        "label": "string",
+        "label": "string?",
         "lines": "table",
+        "modLines": "table",
+        "mods": "table",
         "req": "number",
         "order": "number",
         "slot": "string",
         "type": "string",
         "group": "number",
-        "isSocketBound": "boolean"
+        "isSocketBound": "boolean?",
+        "localMod": "boolean",
+        "limit": "number?",
+        "canSocketInChakraSlots": "boolean?",
+        "canSocketInUniqueItems": "boolean?",
+        "canSocketInJewellery": "boolean?"
       }
     },
     "upvalues": {
-      "note": "Each debug.getupvalue read of the bridge: the function it reads, the upvalue's name and the types the bridge takes.",
+      "note": "Each debug.getupvalue read of the bridge: the function it reads, the upvalue's name, the types the bridge takes and, in `via`, the upvalues naming the wrappers the read follows down to the function holding it.",
       "reads": [
         {
           "id": "innerShown",
           "reader": "pob-api/API/Compile.lua",
-          "of": "each conditional config option's control.shown (build.configTab.varControls)",
+          "of": "each conditional config option's control.shown (build.configTab.varControls), which PoB 0.24 wraps once more for its collapsible sections",
+          "via": [
+            "eligibleShown"
+          ],
           "types": [
             "function",
             "boolean"
@@ -362,7 +382,7 @@
       ]
     },
     "finishQuery": {
-      "note": "TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it on this slot of the build: it must receive (context, the query as a JSON string, nil or an error string), the JSON a table with query.filters and query.stats[1].",
+      "note": "TradeQueryGenerator:FinishQuery's callback, driven as pob-api/API/Trade.lua drives it on this slot of the build: it must receive (context, the query table, nil or an error string), the table (since PoB 0.24 the query itself, not its JSON) with filters and stats[1].",
       "slot": "Amulet"
     }
   }

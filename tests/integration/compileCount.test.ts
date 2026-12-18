@@ -10,7 +10,7 @@
  * - AC-P53: a group with count n records its hit figure × n and a stacking damage-over-time figure × n; a
  *   non-stacking one stays as measured; the raw figures stay as they were.
  * - AC-P54: each custom modifier reaches PoB's customMods option, one line per entry, after the stage's
- *   config options.
+ *   config options. Since PoB 0.24 (U-3) that is the config set's one custom modifier block, "Default", enabled.
  * - AC-P55: every figure of a stage measured with a custom modifier present is marked, defences included, and
  *   so is a ledger value reading it; a stage without one has no mark. A version-1 plan that lists PoB's
  *   customMods option as an earned entry is marked the same way (D-332).
@@ -19,7 +19,7 @@
  *   group with a plan count, the named source's 1 when it has none.
  * - AC-P91 (WU-137, D-493): two counted groups, the named source ×2 and another ×2, save groupCount 2 on both and
  *   includeInFullDPS on the named source only; a counted Skeletal Brute group that isn't the named source reserves its
- *   Spirit × 2 (PoB's MultipleReservation, `pob:Modules/CalcDefence.lua#"if activeSkill.skillTypes[SkillType.MultipleReservation"`[:284-288]). The record's figures don't move: it
+ *   Spirit × 2 (PoB's MultipleReservation, `pob:Modules/CalcDefence.lua#"if activeSkill.skillTypes[SkillType.MultipleReservation"`[:285-289]). The record's figures don't move: it
  *   applies Count itself.
  * - D-322 through the compile: a missing reason is a V1 finding in the record, and the compile still succeeds.
  * - C-41 step 5: a custom modifier line PoB can't parse whole is a defect; nothing is compiled.
@@ -90,6 +90,15 @@ function skillGroups(xml: string): Record<string, Record<string, string>[]> {
   return out;
 }
 
+/**
+ * D-435, U-10: a saved skill set's groups split into the plan's (no `source`) and PoB's own. PoB v0.24.0 adds and saves a
+ * weapon set's default attack as a group of its own (`source="Default Attack"`, `pob:Modules/CalcSetup.lua#defaultAttackSlots`):
+ * the plans' mace gives Mace Strike. The compile numbers it after the plan's groups and sets neither Full DPS nor a count on it.
+ */
+function splitGroups(groups: Record<string, string>[]): { plan: Record<string, string>[]; own: Record<string, string>[] } {
+  return { plan: groups.filter((g) => g.source === undefined), own: groups.filter((g) => g.source !== undefined) };
+}
+
 engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D-321, D-337)', () => {
   let f: SessionFixture;
   /** Measure-only records of the plain and the counted plan. */
@@ -137,20 +146,25 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const s1 = counted.stages['1'];
     const counts: Record<number, number> = { 1: 2, 2: 3, 3: 4 };
     const keys = Object.keys(s1.skillOutputs);
+    // U-10: beside the plan's three groups the stage measures PoB v0.24.0's default attack of its mace (Mace Strike), PoB's
+    // own group numbered after them (D-435), which has no plan count: its counted twin has count 1.
+    const own = keys.filter((k) => !(Number(/^g(\d+)s/.exec(k)![1]) in counts));
+    expect([...new Set(own.map((k) => `${/^g(\d+)s/.exec(k)![1]} ${s1.skillOutputs[k].skill}`))]).toEqual(['4 Mace Strike']);
     // Every group's breakdown has a counted twin under the same key, with that group's count.
     expect(Object.keys(s1.countedSkillOutputs).sort()).toEqual([...keys].sort());
     for (const g of [1, 2, 3]) expect(keys.some((k) => k.startsWith(`g${g}s`))).toBe(true);
     for (const key of keys) {
       const group = Number(/^g(\d+)s/.exec(key)![1]);
+      const count = counts[group] ?? 1;
       const raw = s1.skillOutputs[key].fields;
       const c = s1.countedSkillOutputs[key];
       expect({ key, count: c.count, skill: c.skill, statSetLabel: c.statSetLabel }).toEqual({
-        key, count: counts[group], skill: s1.skillOutputs[key].skill, statSetLabel: s1.skillOutputs[key].statSetLabel,
+        key, count, skill: s1.skillOutputs[key].skill, statSetLabel: s1.skillOutputs[key].statSetLabel,
       });
       // Only the figures PoB's Full DPS merges per skill have a Count rule.
       for (const field of Object.keys(c.fields)) expect({ key, field, ruled: COUNT_RULE.has(field) }).toEqual({ key, field, ruled: true });
       expect(c.fields.CombinedDPS).toBeUndefined();
-      if (raw.TotalDPS !== undefined) expect({ key, TotalDPS: c.fields.TotalDPS }).toEqual({ key, TotalDPS: raw.TotalDPS * counts[group] });
+      if (raw.TotalDPS !== undefined) expect({ key, TotalDPS: c.fields.TotalDPS }).toEqual({ key, TotalDPS: raw.TotalDPS * count });
       if (raw.TotalDot !== undefined) expect({ key, TotalDot: c.fields.TotalDot }).toEqual({ key, TotalDot: raw.TotalDot });
     }
     // Every group hits in one of its stat sets, so each hit figure above was really multiplied.
@@ -180,7 +194,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const differ = Object.keys({ ...plain.stages['1'].outputs, ...counted.stages['1'].outputs }).filter(
       (k) => plain.stages['1'].outputs[k] !== counted.stages['1'].outputs[k],
     );
-    // PoB multiplies the named group's hits by its groupCount in Full DPS (`pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:322]), and only there.
+    // PoB multiplies the named group's hits by its groupCount in Full DPS (`pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:179]), and only there.
     expect(differ.every((k) => /^Full/.test(k))).toBe(true);
     expect(counted.stages['1'].outputs.FullDPS).toBeGreaterThan(plain.stages['1'].outputs.FullDPS);
   });
@@ -188,7 +202,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
   it('AC-P53: a damage over time that stacks is × the count (PoB\'s DotCanStack, given to Essence Drain by a test-only skill mod)', async () => {
     // No skill's DoT stacks at the pin, so for this compile Essence Drain's "Damage over Time" stat set (the one with
     // a duration, which a stacking DoT is multiplied by) carries a DotCanStack FLAG mod. It reaches the skill's mod
-    // list (`pob:Modules/CalcActiveSkill.lua#"for _, set in ipairs(statSet"`[:124-126]); CalcOffence then sets the flag (`pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:5964-5965])
+    // list (`pob:Modules/CalcActiveSkill.lua#"for _, set in ipairs(statSet"`[:124-126]); CalcOffence then sets the flag (`pob:Modules/CalcOffence.lua#"if skillModList:Flag(nil, "DotCanStack""`[:6531-6532])
     // and computes the DoT as stacking.
     const STACKING = { skill: 'EssenceDrainPlayer', label: 'Damage over Time', flag: 'DotCanStack' };
     expect(await query<number>('data', 'stat_set_flag', { ...STACKING, action: 'add' })).toBe(1);
@@ -248,14 +262,22 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const inputOf = (id: string) => query<Record<string, unknown>>('build', 'config_set_input', { set: setOf(id) });
     expect((await inputOf('2')).customMods).toBe(lines.join('\n'));
     expect((await inputOf('1')).customMods ?? 'none').toBe('none');
+    // U-3 (PoB 0.24): one enabled block titled "Default" holds them, and no input does.
+    const blocks = (id: string) => query<{ title: string; enabled: boolean; text: string }[]>('build', 'custom_mod_blocks', { set: setOf(id) });
+    expect(await blocks('2')).toEqual([{ title: 'Default', enabled: true, text: lines.join('\n') }]);
+    expect(await blocks('1')).toEqual([{ title: 'Default', enabled: true, text: '' }]);
     // PoB applies each line: both are Custom modifiers of the stage's config.
     const custom = await query<string[]>('build', 'custom_mod_names');
     expect(custom).toEqual(['Life', 'Speed'].sort());
-    // The saved XML keeps the option in stage 2's config set, so a reload reproduces the record.
-    // PoB's SaveDB writes attributes in any order, so each <Input> is read attribute by attribute.
+    // The saved XML keeps the block in stage 2's config set, so a reload reproduces the record.
+    // PoB's SaveDB writes attributes in any order, so each <CustomModifierBlock> is read attribute by attribute.
     const xml = fs.readFileSync(path.join(r!.abs, 'compiled-build.xml'), 'utf8');
     const inputs = [...xml.matchAll(/<Input\b([^>]*?)\/>/g)].map((m) => Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], a[2]])));
-    expect(inputs.filter((a) => a.name === 'customMods').map((a) => a.string)).toEqual([lines.join('\n')]);
+    expect(inputs.filter((a) => a.name === 'customMods')).toEqual([]);
+    const saved = [...xml.matchAll(/<CustomModifierBlock\b([^>]*)>([\s\S]*?)<\/CustomModifierBlock>/g)]
+      .map((m) => ({ ...Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], a[2]])), text: m[2].trim() }))
+      .filter((b) => b.text !== '');
+    expect(saved).toEqual([{ title: 'Default', enabled: 'true', text: lines.join('\n') }]);
   }, ENGINE_TIMEOUT);
 
   it('AC-P55 (D-321): every figure of the stage measured with custom modifiers is marked, defences included; a ledger value reading it too', () => {
@@ -305,8 +327,13 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
       const sets = skillGroups(xml);
       for (const stage of plan.stages) {
         const title = record.sets.find((s) => s.kind === 'skill' && s.stages.includes(stage.id))!.title;
-        const groups = sets[title];
-        expect({ which, title, n: groups?.length }).toEqual({ which, title, n: stage.skills.groups.length });
+        // U-10: PoB's default attack (Mace Strike) is saved after the plan's groups, in no Full DPS and with no count.
+        const { plan: groups, own } = splitGroups(sets[title] ?? []);
+        expect({ which, title, n: groups.length }).toEqual({ which, title, n: stage.skills.groups.length });
+        expect(sets[title].slice(0, groups.length)).toEqual(groups);
+        expect(own.map((g) => ({ source: g.source, full: g.includeInFullDPS, count: g.groupCount }))).toEqual([
+          { source: 'Default Attack', full: 'false', count: undefined },
+        ]);
         groups.forEach((g, k) => {
           const named = k + 1 === stage.skills.rolledGroup;
           // D-493: every group with a plan count carries it; the named source's group carries 1 when it has none.
@@ -334,10 +361,12 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const { abs, record } = await measure('count-two-groups', plan);
     const title = record.sets.find((s) => s.kind === 'skill' && s.stages.includes('1'))!.title;
     const saved = skillGroups(fs.readFileSync(path.join(abs, 'compiled-build.xml'), 'utf8'))[title];
-    expect(saved.map((g) => ({ label: g.label, full: g.includeInFullDPS, count: g.groupCount }))).toEqual([
-      { label: 'Boneshatter', full: 'true', count: '2' },
-      { label: 'Rolling Slam', full: 'false', count: '2' },
-      { label: 'Essence Drain', full: 'false', count: undefined },
+    // U-10: after the plan's groups, PoB v0.24.0's default attack of the mace, outside Full DPS and uncounted.
+    expect(saved.map((g) => ({ label: g.label, source: g.source, full: g.includeInFullDPS, count: g.groupCount }))).toEqual([
+      { label: 'Boneshatter', source: undefined, full: 'true', count: '2' },
+      { label: 'Rolling Slam', source: undefined, full: 'false', count: '2' },
+      { label: 'Essence Drain', source: undefined, full: 'false', count: undefined },
+      { label: '', source: 'Default Attack', full: 'false', count: undefined },
     ]);
     // PoB's per-group figures don't read the Count, and the record applies it itself: Rolling Slam's counted figures are
     // its raw ones × 2, the raw ones those of the plain plan.
@@ -367,7 +396,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const one = (await measure('count-skeleton-1', withSkeleton())).record.stages['1'].outputs;
     const two = (await measure('count-skeleton-2', withSkeleton(2))).record.stages['1'].outputs;
     const none = plain.stages['1'].outputs;
-    // SpiritUnreserved is the pool less what is reserved (`pob:Modules/CalcDefence.lua#"output[pool.."Unreserved""`[:342]), uncapped: the brute's reservation
+    // SpiritUnreserved is the pool less what is reserved (`pob:Modules/CalcDefence.lua#"output[pool.."Unreserved""`[:343]), uncapped: the brute's reservation
     // is what it takes from the pool, once without a count and twice at the plan's 2.
     const reserved = none.SpiritUnreserved - one.SpiritUnreserved;
     expect(reserved).toBeGreaterThan(0);

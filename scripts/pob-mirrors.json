@@ -4,19 +4,22 @@
     {
       "id": "trade-query-driver",
       "kind": "mirror",
-      "copies": "PoB's weighted-query request flow, driven headless: the generator's constructor (queryTab.itemsTab), StartQuery's sticky last* values, OnFrame's coroutine drive, and the callback FinishQuery calls with the query",
+      "copies": "PoB's weighted-query request flow, driven headless: the generator's constructor (queryTab.itemsTab), StartQuery's sticky last* values, OnFrame's coroutine drive, the callback FinishQuery calls with the query table (since PoB 0.24, not its JSON), and the search body \"Find best\" wraps it in (the query under query, sorted by the weighted sum)",
       "ours": [
         {
           "file": "pob-api/API/Trade.lua",
-          "anchor": "gen.requesterCallback = function(_, queryJson, errMsg)"
+          "anchor": "gen.requesterCallback = function(_, queryTable, errMsg)"
+        },
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local query = dkjson.decode(dkjson.encode({ query = result.queryTable, sort = { ['statgroup.0'] = 'desc' } }))"
         }
       ],
       "fingerprints": [
         {
           "file": "Classes/TradeQueryGenerator.lua",
-          "from": "local TradeQueryGeneratorClass = newClass(\"TradeQueryGenerator\", function(self, queryTab)",
-          "to": "end)",
-          "sha1": "3b19ea2241859ed1dd24c57a18e25b81a4ba109b"
+          "func": "function TradeQueryGeneratorClass:TradeQueryGenerator(queryTab)",
+          "sha1": "8611ba2e89eebbbdd1a7c8b8eca20f7fa1cc4be9"
         },
         {
           "file": "Classes/TradeQueryGenerator.lua",
@@ -32,14 +35,20 @@
         {
           "file": "Classes/TradeQueryGenerator.lua",
           "line": "self.requesterCallback(",
-          "sha1": "1ef771597edc4d6536fa6819b3bb1b33bb1d8880"
+          "sha1": "5d1482ba62a5df66930bd454fc83af88cf17f90e"
+        },
+        {
+          "file": "Classes/TradeQuery.lua",
+          "from": "query = dkjson.encode({",
+          "to": "})",
+          "sha1": "b242b2e727b86aba9757e900f2191b0549c541d7"
         }
       ]
     },
     {
       "id": "trade-filter-budget",
       "kind": "mirror",
-      "copies": "FinishQuery's filter budget: MAX_FILTERS and the extra filters it reserves (mirrored items, a price, a max level, a rune-socket minimum, the required mods), which the prefit's complexity estimate models",
+      "copies": "FinishQuery's complexity budget (since PoB 0.24; it was a 35-filter count): 200 - 54 - 4 - 4, charged 2 a query extra, 4 a required or blocked stat, 3 each for the mirrored, price, account, level and rune-socket filters, then 4 a weighted stat while at least 8 is left; the prefit's complexity estimate models it",
       "ours": [
         {
           "file": "src/trade/prefit.ts",
@@ -49,14 +58,14 @@
       "fingerprints": [
         {
           "file": "Classes/TradeQueryGenerator.lua",
-          "line": "local MAX_FILTERS =",
-          "sha1": "3ed63cfaf010f498395796f626c3aa3c04c90087"
+          "line": "local complexityBudget =",
+          "sha1": "b22ffb2ef42ff8c75fc3f7bbece4d9e39a345448"
         },
         {
           "file": "Classes/TradeQueryGenerator.lua",
-          "from": "local num_extra = 2",
-          "to": "local effective_max = MAX_FILTERS - num_extra",
-          "sha1": "18506688eda51bea1c86f55515e35dd5117f3e51"
+          "from": "for k, v in pairs(self.calcContext.special.queryExtra or {}) do",
+          "to": "t_insert(weightGroup.filters, entry)",
+          "sha1": "039e9e1c2f063e6b78d6fdc8ada6a6076de6bf4d"
         }
       ]
     },
@@ -75,7 +84,7 @@
           "file": "Classes/ConfigTab.lua",
           "from": "if varData.ifNode then",
           "to": "if varData.tooltipFunc then",
-          "sha1": "d63c0d90c1b17bd062792d1d9181792cd7488be7"
+          "sha1": "3d1975c1acbdaa328e1a21d1b196e2d0cfb69587"
         }
       ]
     },
@@ -94,37 +103,94 @@
           "file": "Classes/ConfigTab.lua",
           "from": "if varData.ifNode then",
           "to": "if varData.tooltipFunc then",
-          "sha1": "d63c0d90c1b17bd062792d1d9181792cd7488be7"
+          "sha1": "3d1975c1acbdaa328e1a21d1b196e2d0cfb69587"
         }
       ]
     },
     {
       "id": "custom-mod-lines",
       "kind": "mirror",
-      "copies": "the customMods option's apply: each line stripped of colour codes and of spaces and '?' at either end, then kept only when modLib.parseMod parses all of it (D-293)",
+      "copies": "PoB's custom modifiers (D-293; since PoB 0.24 a config set's blocks, customModsList = {title, enabled, text}, U-3): BuildModList applies each enabled block's lines, each stripped of colour codes and of white space at either end and kept only when modLib.parseMod parses all of it; a new set holds one enabled empty block titled Default; the load reads a block enabled when its attribute is absent or \"true\" and moves a legacy customMods input into a Default block (and, since PoB 0.26, a legacy reservedDarkness input to reservedNightguard, keeping a reservedNightguard already held: the readers' migrateConfigInputs); the save writes each block as <CustomModifierBlock title enabled>text",
       "ours": [
         {
           "file": "pob-api/API/Compile.lua",
           "anchor": "local function parse_custom_line(line)"
+        },
+        {
+          "file": "pob-api/API/BuildOps.lua",
+          "anchor": "function M.custom_mods_text(configSet)"
+        },
+        {
+          "file": "pob-api/API/BuildOps.lua",
+          "anchor": "function M.write_custom_mods(configSet, text)"
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function customModsText("
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function customModBlocksOf("
+        },
+        {
+          "file": "src/plan/savedConfig.ts",
+          "anchor": "if (option === CUSTOM_MODS_INPUT) {"
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function migrateConfigInputs<V>("
         }
       ],
       "fingerprints": [
         {
-          "file": "Modules/ConfigOptions.lua",
-          "from": "{ var = \"customMods\", type = \"text\"",
-          "to": "if mods and not extra then",
-          "sha1": "92efb488ed4486d30fb1e711ffc754f7c06edd0e"
+          "file": "Classes/ConfigTab.lua",
+          "from": "-- Apply Custom Modifier groups",
+          "to": "-- Fallback for tests/headless",
+          "sha1": "7feb81bd4b2b07b2a4906c713e3b9383ff2cc11d"
+        },
+        {
+          "file": "Classes/ConfigTab.lua",
+          "func": "function ConfigTabClass:CreateConfigSet(configSetId, title)",
+          "sha1": "82cb787d69e26ffb084ec41ec1e858e49542101c"
+        },
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "if node.elem == \"CustomModifierBlock\" then",
+          "to": "setInputAndPlaceholder(node, 1)",
+          "sha1": "2e1036a93f42b5e2a0fe80e221b87d554657177a"
+        },
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "if child.elem == \"CustomModifierBlock\" then",
+          "to": "setInputAndPlaceholder(child, configSetId)",
+          "sha1": "a0b631de7f9c8fbc1fae837a16b8033a7f52818e"
+        },
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "-- Migration check for legacy builds",
+          "to": "self:SetActiveConfigSet(tonumber(xml.attrib.activeConfigSet) or 1)",
+          "sha1": "c07740b7eb3ab89010321cfc6dddb97264b55736"
+        },
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "if configSet.customModsList then",
+          "to": "t_insert(child, blockNode)",
+          "sha1": "2fa89f519782b451cd3bc6878fe9b808d09a69a1"
         }
       ]
     },
     {
       "id": "unique-loading",
       "kind": "mirror",
-      "copies": "how PoB loads its uniques: data.uniques by type, each raw text made an Item ('UNIQUE') and put into main.uniqueDB.list by name; the overlay adds a league's uniques the same way (D-523)",
+      "copies": "how PoB loads its uniques: data.uniques by type, each raw text made an Item ('UNIQUE') through the class constructor (PoB 0.24's new(\"Item\"):Item(...), Util.construct), given its rune-forged base variants (itemLib.addRuneforgingBaseVariants), and put into main.uniqueDB.list by name; the overlay adds a league's uniques the same way (D-523)",
       "ours": [
         {
           "file": "pob-api/API/Overlay.lua",
-          "anchor": "local item = new('Item', raw, 'UNIQUE', true)"
+          "anchor": "local item = Util.construct('Item', raw, 'UNIQUE', true)"
+        },
+        {
+          "file": "pob-api/API/Overlay.lua",
+          "anchor": "itemLib.addRuneforgingBaseVariants(item)"
         }
       ],
       "fingerprints": [
@@ -132,21 +198,30 @@
           "file": "Modules/Main.lua",
           "from": "for type, typeList in pairsYield(data.uniques) do",
           "to": "self.uniqueDB.loading = nil",
-          "sha1": "ea126d946f78c4e213c16c18577b3d8a74464157"
+          "sha1": "1a00c2ddf33902037e17b39df6ecf148831b0393"
         },
         {
           "file": "Modules/Data.lua",
           "from": "data.uniques = { }",
           "to": "data.uniques['race'] = LoadModule(\"Data/Uniques/Special/race\")",
           "sha1": "e2d3adb665979d8b79f9ae76259c1bfb612b78f2"
+        },
+        {
+          "file": "Modules/ItemTools.lua",
+          "func": "function itemLib.addRuneforgingBaseVariants(item)",
+          "sha1": "f52de144cb56e67c8ea7c11a14b69ca888d5286b"
         }
       ]
     },
     {
       "id": "rune-list-entries",
       "kind": "mirror",
-      "copies": "the items tab's rune list: an entry per rune and slot type, its fields, and PoB's sort; the overlay adds a league's socketables to it the same way (D-523)",
+      "copies": "the items tab's rune list: an entry per rune and slot type, its fields (PoB 0.24: display lines with the Bonded ones prefixed, modLines, parsed mods, levelReq as req, the socketing flags), and PoB's sort; the overlay adds a league's socketables to it the same way (D-523)",
       "ours": [
+        {
+          "file": "pob-api/API/Overlay.lua",
+          "anchor": "local function listEntries(name, entry)"
+        },
         {
           "file": "pob-api/API/Overlay.lua",
           "anchor": "local function sortRunes(list)"
@@ -155,16 +230,16 @@
       "fingerprints": [
         {
           "file": "Classes/ItemsTab.lua",
-          "from": "local runeModLines = {",
+          "from": "runeModLines = { {",
           "to": "end)",
-          "sha1": "b95e9a02ef88d3abc9fca6a3310d4882cf89fee3"
+          "sha1": "b737fe28c32859bd3cacaae3ece66ea7d360c354"
         }
       ]
     },
     {
       "id": "variant-filter",
       "kind": "mirror",
-      "copies": "ItemClass:CheckModLineVariant, whether an item's selected variants have a mod line; the lookups' fallback reads variantList[item.variant] as it does",
+      "copies": "ItemClass:CheckModLineVariant, whether an item's selection has a mod line: its variant(s), and since PoB 0.24 its version, variant groups and base variant (with the helpers it calls, HasVariantGroups, HasIndependentVariants, UsesVersionedOrGroupedVariants); the lookups ask PoB's own and their fallback copies it",
       "ours": [
         {
           "file": "pob-api/API/Lookup.lua",
@@ -175,18 +250,33 @@
         {
           "file": "Classes/Item.lua",
           "func": "function ItemClass:CheckModLineVariant(modLine)",
-          "sha1": "05bc8dffbc184cac189f3d4d6443d515b4ea23b2"
+          "sha1": "3afd4d699258f8fcbf972ca6249935d7fe367fb3"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "func": "function ItemClass:HasVariantGroups()",
+          "sha1": "d4fd8ac6063928bc9e2342fdc7e5b3213802efad"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "func": "function ItemClass:HasIndependentVariants()",
+          "sha1": "5a2bd8bfb0da91a88ebe8195492d21d976fe2dbf"
+        },
+        {
+          "file": "Classes/Item.lua",
+          "func": "function ItemClass:UsesVersionedOrGroupedVariants()",
+          "sha1": "2c059539c7a8e3e0a8c32d62807abbc60074e3e4"
         }
       ]
     },
     {
       "id": "gem-group-count",
       "kind": "mirror",
-      "copies": "PoB's count of the socket groups that take a skill slot, and the warning that reads it; PG-106's recount (D-510) keeps PoB's test of an item's or the tree's gem",
+      "copies": "PoB's count of the socket groups that take a skill slot, and the warning that reads it; PG-118's count of the switched groups (D-518) keeps PoB's rule: a group counts once a gem in it that isn't a support is neither an item's nor the tree's",
       "ours": [
         {
           "file": "pob-api/API/Patches.lua",
-          "anchor": "function M.gem_group_count(groups)"
+          "anchor": "function M.switched_group_count(groups)"
         }
       ],
       "fingerprints": [
@@ -194,12 +284,94 @@
           "file": "Classes/SkillsTab.lua",
           "from": "local countSocketGroups = 0",
           "to": "countGroup = not provided",
-          "sha1": "777d2bdfb16af9dd1d03a6a607c8162adad4bf37"
+          "sha1": "df98aa176e15c031d16ca8c537dfb998a687c42a"
         },
         {
           "file": "Modules/CalcPerform.lua",
           "line": "if gemName == \"GemGroupCount\" then",
           "sha1": "164b9e937bef3f3169545ab257a4c84864535dfe"
+        }
+      ]
+    },
+    {
+      "id": "default-attack-class",
+      "kind": "mirror",
+      "copies": "PoB's default attacks of a weapon set (U-10, PoB v0.24.0; U-5, PoB v0.26.0): since PoB v0.26.0 the attacks are a read of PoB's public itemLib.getDefaultSkills(mainItem, offItem) (BuildOps.default_skills), no longer a copy of the class it keys a hand by; what is left copied is each set's hand slots (CalcSetup's local defaultAttackSlots; since PoB v0.25.0 three sets', the third's 'Weapon 1 Set 3' and 'Weapon 2 Set 3', which a plan never fills) and CalcSetup's loop over them, the main hand's list to a set's first slot and the off hand's to its second, which the compile's granted_by and resolve_gem's weapon context read the function with",
+      "ours": [
+        {
+          "file": "pob-api/API/BuildOps.lua",
+          "anchor": "M.DEFAULT_ATTACK_SLOTS = {"
+        },
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "for hand, skills in ipairs({ mainSkills, offSkills }) do"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcSetup.lua",
+          "from": "local defaultAttackSlots = {",
+          "to": "}",
+          "sha1": "efa11a146f472738a61dd0251701d68cb5e9e42d"
+        },
+        {
+          "file": "Modules/CalcSetup.lua",
+          "from": "for set = 1, build.itemsTab:GetWeaponSetCount(env.modDB) do",
+          "to": "local gems = hand == 1 and mainSkills or offSkills",
+          "sha1": "fa73952a72bbbe06218319af2c8d7fbfa87b8177"
+        }
+      ]
+    },
+    {
+      "id": "group-weapon-set",
+      "kind": "mirror",
+      "copies": "PoB's weapon set of a socket group as it loads, processes and labels one (U-11, PoB v0.24.0; PoB v0.25.0's third set): a set is off only when its set1/set2/set3 attribute is written and isn't true, a file without set3 has set 3 off when set 1 or set 2 is, processing turns every set not off on and all three on when none is, an item's granted group in a weapon slot is on that slot's set, and the label counts three sets only when the item set is on weapon set 3 (its weaponSet as the item set's load reads it: the number, else 2 for useSecondWeaponSet=\"true\", else 1), a group on every counted set being on both, else the sets it is on among them, else among all three; the file reader and the compile read-back take a group's weaponSet, and an item set's weapon set, by it",
+      "ours": [
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function groupWeaponSet("
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "export function weaponSetCount("
+        },
+        {
+          "file": "src/services/readBack.ts",
+          "anchor": "// PoB v0.25.0's loadWeaponSet:"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/SkillsTab.lua",
+          "from": "socketGroup.set1 = node.attrib.set1 and",
+          "to": "socketGroup.set3 = false",
+          "sha1": "9121f4fb08bf6a06d47b953401cc226c4e87b758"
+        },
+        {
+          "file": "Classes/SkillsTab.lua",
+          "from": "local anyEnabled = false",
+          "to": "socketGroup[\"set\" .. set] = true",
+          "sha1": "e2e51d5a1a88f3c6807e8e390337f8d9b2930149"
+        },
+        {
+          "file": "Classes/SkillsTab.lua",
+          "func": "function SkillsTabClass:IsSocketGroupInAllWeaponSets(socketGroup)",
+          "sha1": "85d6666d654dc300f7f038838bdfcaa16db4d5c9"
+        },
+        {
+          "file": "Classes/SkillsTab.lua",
+          "func": "function SkillsTabClass:GetSocketGroupWeaponSetLabel(socketGroup)",
+          "sha1": "cc4fb5c606c07df07a0d6cf066ef28f83f24ec23"
+        },
+        {
+          "file": "Classes/ItemsTab.lua",
+          "func": "local function loadWeaponSet(attrib)",
+          "sha1": "d5b1b4e7b641196bd738759012388b5d8960ae6a"
+        },
+        {
+          "file": "Classes/ItemsTab.lua",
+          "func": "function ItemsTabClass:GetWeaponSetCount(modDB)",
+          "sha1": "a826a8bf17a359c59edb05e70cfb9ef347b5910f"
         }
       ]
     },
@@ -288,18 +460,22 @@
     {
       "id": "trade-dialog-defaults",
       "kind": "mirror",
-      "copies": "the weighted-search dialog: which options it shows for a slot, and its defaults (corrupted mods unless the item is corrupted, mirrored items on, runes weighted only on Keep)",
+      "copies": "the weighted-search dialog: which options it shows for a slot, its defaults (corrupted mods unless the item is corrupted, mirrored items on, runes weighted only on Keep), and its required-stat selectors (five since PoB 0.24, with five blocked-stat selectors; the bridge keeps three, MAX_REQUIRED_MODS)",
       "ours": [
         {
           "file": "pob-api/API/Trade.lua",
           "anchor": "local function slotShows(slotName)"
+        },
+        {
+          "file": "pob-api/API/Trade.lua",
+          "anchor": "local MAX_REQUIRED_MODS = 3"
         }
       ],
       "fingerprints": [
         {
           "file": "Classes/TradeQueryGenerator.lua",
           "func": "function TradeQueryGeneratorClass:RequestQuery(slot, context, statWeights, callback)",
-          "sha1": "96b5207683decbf16c9e5453a42da5a832cd471d"
+          "sha1": "9e59330927ba5a4ca93a0b20ebe6660924b2290e"
         }
       ]
     },
@@ -339,9 +515,64 @@
       ]
     },
     {
+      "id": "is-triggered",
+      "kind": "mirror",
+      "copies": "PoB's trigger test, isTriggered (U-9, PoB v0.25.0 made it local to CalcTriggers; it was a global the bridge called): a skill an item or a trigger marks triggered, an inbuilt-trigger or triggered skill type, or a granted effect or gem instance marked triggered, which the compile's skill meta reads for the boss rotation (D-437, D-447)",
+      "ours": [
+        {
+          "file": "pob-api/API/Compile.lua",
+          "anchor": "local function is_triggered(skill)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcTriggers.lua",
+          "func": "local function isTriggered(skill)",
+          "sha1": "81aeff4a0c65b5eecbb634b318719e76b0758201"
+        }
+      ]
+    },
+    {
+      "id": "meta-gem-configs",
+      "kind": "mirror",
+      "copies": "the meta gems whose Energy PoB models (U-9, PoB v0.25.0): the keys of CalcTriggers' metaGemConfigs, each the hidden support a meta gem applies to its socketed skills; check_model_coverage's energy not modelled flag is for a Meta and GeneratesEnergy gem with none of them",
+      "ours": [
+        {
+          "file": "pob-api/API/Coverage.lua",
+          "anchor": "local ENERGY_MODELLED = {"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Modules/CalcTriggers.lua",
+          "from": "local metaGemConfigs = {",
+          "to": "}",
+          "sha1": "3b69dbfb345c9d69931bb769993bb7eb0d33fdd2"
+        }
+      ]
+    },
+    {
+      "id": "power-cache-key",
+      "kind": "mirror",
+      "copies": "PoB's node power cache key (U-12, PoB v0.25.0's powerCacheKey, its fix of what PG-112 described): the node's modKey, type, attribute flag, ascendancy and weapon-set tag (allocMode), and each radius jewel of the main calculation whose radius holds it, which node power keys its measures by as PowerBuilder does",
+      "ours": [
+        {
+          "file": "pob-api/API/NodePower.lua",
+          "anchor": "local function power_key(node)"
+        }
+      ],
+      "fingerprints": [
+        {
+          "file": "Classes/CalcsTab.lua",
+          "func": "local function powerCacheKey(env, node)",
+          "sha1": "3c13eb593740e0f317dcd2f41c00582612d438c1"
+        }
+      ]
+    },
+    {
       "id": "upvalue-innerShown",
       "kind": "upvalue",
-      "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519)",
+      "copies": "debug.getupvalue(control.shown, …) 'innerShown': the show gate ConfigTab keeps when it replaces a conditional option's shown, and its invalid test (not shown, set away from its default) (D-519); since PoB 0.24 reached through the wrapper ConfigTab adds for collapsible sections, which keeps that shown as 'eligibleShown' (U-6)",
       "ours": [
         {
           "file": "pob-api/API/Compile.lua",
@@ -354,6 +585,12 @@
           "from": "local innerShown = control.shown",
           "to": "return not shown and cur ~= nil and cur ~= def or shown",
           "sha1": "58424776da61579d21c0c994557f2f718bd4e11c"
+        },
+        {
+          "file": "Classes/ConfigTab.lua",
+          "from": "local eligibleShown = control.shown",
+          "to": "t_insert(self.controls, control)",
+          "sha1": "3e12c6408a98b0037dd8c1f1ee97834778f571ad"
         }
       ]
     },
@@ -374,13 +611,13 @@
       "fingerprints": [
         {
           "file": "Classes/ItemsTab.lua",
-          "line": "local runeModLines = {",
-          "sha1": "dd7f90dd6580dac357eb66f5bfa9db68677bf0eb"
+          "line": "local runeModLines",
+          "sha1": "1c05ba1065ab6893a3d0ea8f5a2b83683fbb1e80"
         },
         {
           "file": "Classes/ItemsTab.lua",
           "func": "function ItemsTabClass:GetValidRunesForItem(item)",
-          "sha1": "ec325fea759b1fe9fa6c6619b651aa78cffebe25"
+          "sha1": "8eaa9bf115b19c30f7cdcb2865b8006721ba5b11"
         }
       ]
     },

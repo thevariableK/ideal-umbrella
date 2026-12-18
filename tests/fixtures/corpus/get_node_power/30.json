@@ -8,11 +8,11 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Node power: loadout \"Default\", level 60 ===\nRanked by Full DPS (FullDPS); also measured: Effective Hit Pool (TotalEHP). 5 nodes within 2 points of the tree measured with PoB's calculator (7 calculations, <s> CPU).\nBase: Full DPS 0 | Effective Hit Pool 707 | movement speed ×1 | lowest maximum hit taken 624 | clear group 1 (Flash Grenade): no radius, no use rate\nTravel: 0 of 0 points give nothing alone on Full DPS or Effective Hit Pool.\nBest swap: none: of the weakest unprotected branches, alone and together, 0 were tried (0 legal), and none gains Full DPS within the limits (Effective Hit Pool may lose at most 2%; movement speed 0%; the clear skill's radius 0% and uses per second 0%; the lowest maximum hit taken 2%).\n\n## Best unallocated nodes, by path gain per point on Full DPS\n\nNo unallocated node within 2 points gains Full DPS.\n\n## Weakest allocated branches, by loss per point on Full DPS\n\nNo unprotected allocated branch.\n\n## What PoB can't fully measure\n\nNothing: every listed node's lines are fully parsed, and every measurement returned a value."
+    "text": "=== Node power: loadout \"[0_5] Default\", level 60 ===\nRanked by Full DPS (FullDPS); also measured: Effective Hit Pool (TotalEHP). 5 nodes within 2 points of the tree measured with PoB's calculator (7 calculations, <s> CPU).\nBase: Full DPS 0 | Effective Hit Pool 730 | movement speed ×1 | lowest maximum hit taken 624 | clear group 1 (Flash Grenade): no radius, no use rate\nTravel: 0 of 0 points give nothing alone on Full DPS or Effective Hit Pool.\nBest swap: none: of the weakest unprotected branches, alone and together, 0 were tried (0 legal), and none gains Full DPS within the limits (Effective Hit Pool may lose at most 2%; movement speed 0%; the clear skill's radius 0% and uses per second 0%; the lowest maximum hit taken 2%).\n\n## Best unallocated nodes, by path gain per point on Full DPS\n\nNo unallocated node within 2 points gains Full DPS.\n\n## Weakest allocated branches, by loss per point on Full DPS\n\nNo unprotected allocated branch.\n\n## What PoB can't fully measure\n\nNothing: every listed node's lines are fully parsed, and every measurement returned a value."
   },
   "normalized": [
     "timings"
   ],
-  "pin": "v0.23.1",
-  "timingMs": 21
+  "pin": "v0.26.0",
+  "timingMs": 20
 }

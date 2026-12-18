@@ -39,27 +39,27 @@
                 },
                 "filters": [
                   {
-                    "id": "explicit.stat_124131830",
-                    "value": {
-                      "weight": 232.70440251572
-                    }
-                  },
-                  {
                     "id": "explicit.stat_4226189338",
                     "value": {
                       "weight": 232.70440251572
                     }
                   },
                   {
-                    "id": "explicit.stat_736967255",
+                    "id": "implicit.stat_3336230913",
                     "value": {
-                      "weight": 9.4339622641509
+                      "weight": 1.6393442622951
                     }
                   },
                   {
-                    "id": "explicit.stat_2974417149",
+                    "id": "explicit.stat_124131830",
                     "value": {
-                      "weight": 9.2931568572233
+                      "weight": 226.41509433962
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_586295982",
+                    "value": {
+                      "weight": 9.7198399085191
                     }
                   },
                   {
@@ -69,15 +69,15 @@
                     }
                   },
                   {
-                    "id": "explicit.stat_2891184298",
-                    "value": {
-                      "weight": 10
-                    }
-                  },
-                  {
                     "id": "enchant.stat_4226189338",
                     "value": {
                       "weight": 207.54716981132
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_2891184298",
+                    "value": {
+                      "weight": 10
                     }
                   },
                   {
@@ -89,7 +89,7 @@
                   {
                     "id": "explicit.stat_3015669065",
                     "value": {
-                      "weight": 5.1458759447892
+                      "weight": 5.1467295051743
                     }
                   },
                   {
@@ -133,13 +133,16 @@
               {
                 "type": "and",
                 "filters": []
+              },
+              {
+                "type": "not",
+                "filters": []
               }
             ]
           },
           "sort": {
             "statgroup.0": "desc"
-          },
-          "engine": "new"
+          }
         }
       },
       {
@@ -155,5 +158,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

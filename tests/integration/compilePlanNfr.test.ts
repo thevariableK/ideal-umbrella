@@ -104,9 +104,18 @@ engineDescribe('AC-P37 (NFR-20, NFR-21): a fifteen-stage final compile', () => {
       const saved = sets.get(title)!;
       // D-435 (WU-108): the bare tower shields in Weapon 2 and Weapon 2 Swap now get their base's implicit, "Grants Skill:
       // Raise Shield" (`Data/Bases/shield.lua`), so PoB saves its own group for each (a `source`), after the plan's
-      // groups; neither is in Full DPS.
+      // groups; neither is in Full DPS. U-10 (PoB v0.24.0): beside them PoB saves its weapon sets' default attacks
+      // (`source="Default Attack"`, `pob:Modules/CalcSetup.lua#defaultAttackSlots`), before them, which aren't in Full DPS either.
+      // U-5 (the v0.26.0 upgrade): the shields' Raise Shield is a default attack now, the tower shield's class's
+      // (itemLib.getDefaultSkills), and PoB's item parse leaves the base's "Grants Skill: Raise Shield" line to it
+      // (`pob:Classes/Item.lua#"local implicitSkill = displaySkills and itemLib.getImplicitDisplaySkill(self, displaySkills)"`),
+      // so the item grants no group of its own: PoB's own groups are the four default attacks.
       const own = saved.filter((g) => /\bsource="/.test(g.attrs));
-      expect({ stage: stage.id, own: own.map((g) => /Raise ?Shield/i.test(g.body)) }).toEqual({ stage: stage.id, own: [true, true] });
+      const granted = own.filter((g) => !/\bsource="Default Attack"/.test(g.attrs));
+      // The stages' maces and shields, one of each per weapon set: PoB's Mace Strike and Raise Shield in each.
+      const defaults = own.filter((g) => !granted.includes(g)).map((g) => /\bnameSpec="([^"]*)"/.exec(g.body)?.[1]);
+      expect({ stage: stage.id, defaults }).toEqual({ stage: stage.id, defaults: ['Mace Strike', 'Mace Strike', 'Raise Shield', 'Raise Shield'] });
+      expect({ stage: stage.id, own: granted.length }).toEqual({ stage: stage.id, own: 0 });
       for (const g of own) expect({ stage: stage.id, full: /\bincludeInFullDPS="true"/.test(g.attrs) }).toEqual({ stage: stage.id, full: false });
       expect(saved.slice(-own.length)).toEqual(own);
       const groups = saved.filter((g) => !own.includes(g)).map((g) => g.attrs);

@@ -41,43 +41,55 @@
                   {
                     "id": "explicit.stat_3962278098",
                     "value": {
-                      "weight": 10.029161352975
+                      "weight": 9.8903561764627
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_328541901",
+                    "value": {
+                      "weight": 37.015930164401
                     }
                   },
                   {
                     "id": "explicit.stat_3015669065",
                     "value": {
-                      "weight": 10.000128428588
+                      "weight": 9.3256007915568
                     }
                   },
                   {
                     "id": "explicit.stat_2505884597",
                     "value": {
-                      "weight": 9.9787898209788
+                      "weight": 9.314991235042
                     }
                   },
                   {
                     "id": "explicit.stat_3278136794",
                     "value": {
-                      "weight": 9.9787898209788
+                      "weight": 9.314991235042
                     }
                   },
                   {
                     "id": "explicit.stat_4019237939",
                     "value": {
-                      "weight": 4.9893949104894
+                      "weight": 4.657495617521
                     }
                   },
                   {
                     "id": "implicit.stat_1702195217",
                     "value": {
-                      "weight": 4.2253521126761
+                      "weight": 5.8823529411765
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_3336230913",
+                    "value": {
+                      "weight": 0.4212299915754
                     }
                   },
                   {
                     "id": "explicit.stat_3791899485",
                     "value": {
-                      "weight": 0.0093306673295382
+                      "weight": 0.0050144047999502
                     }
                   }
                 ]
@@ -85,13 +97,16 @@
               {
                 "type": "and",
                 "filters": []
+              },
+              {
+                "type": "not",
+                "filters": []
               }
             ]
           },
           "sort": {
             "statgroup.0": "desc"
-          },
-          "engine": "new"
+          }
         }
       },
       {
@@ -107,5 +122,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

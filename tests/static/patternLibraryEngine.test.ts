@@ -473,8 +473,10 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
   it("searches what §11's Search names, in skills as well as modifiers, in the game's words", () => {
     const ours = field(entry(TITLE)!.body, 'Search');
     const theirs = specField('Search', 'PoB');
+    // PoB v0.26.0 renamed the Rupture support Compound Fracture (the upgrade's U-3); the spec keeps its name then.
+    const RENAMED: Record<string, string> = { Rupture: 'Compound Fracture' };
     for (const part of ["the skill's other damage types", '`tree "ailments"`', 'Blistering Bond', 'Blood Barbs', 'Plaguefinger', 'Vestige of Darkness', 'fire to shock and the like', 'Rupture', "Bloodhound's Mark", '"Blood Loss"', 'as well as modifier']) {
-      expect({ part, inSpec: theirs.includes(part) || theirs.includes(part.replace('modifier', 'modifier lines')), inLibrary: ours.includes(part) }).toEqual({ part, inSpec: true, inLibrary: true });
+      expect({ part, inSpec: theirs.includes(part) || theirs.includes(part.replace('modifier', 'modifier lines')), inLibrary: ours.includes(RENAMED[part] ?? part) }).toEqual({ part, inSpec: true, inLibrary: true });
     }
   });
 
@@ -506,7 +508,8 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
       [K.gloves]: (c) => [c.body.includes('All Damage from Hits Contributes to Poison Magnitude'), uniqueAt(c.file, c.line)],
       [K.helmet]: (c) => [c.body.includes('Physical damage from Hits Contributes to Chill Magnitude and Freeze Buildup'), uniqueAt(c.file, c.line)],
       [K.parser]: (c) => [/fire damage from hits contributes to shock chance/.test(c.body), /cold damage from hits contributes to flammability/.test(c.body)],
-      [K.rupture]: (c) => [/Aggravate Bleeding on Hitting Heavily Stunned Enemies/.test(c.body), nameAbove(c.file, c.line)],
+      // PoB v0.26.0's text ends "Heavily Stunned targets" ("Enemies" before).
+      [K.rupture]: (c) => [/Aggravate Bleeding on Hitting Heavily Stunned (Enemies|targets)/.test(c.body), nameAbove(c.file, c.line)],
       // The whole skill: its first line opens it, and the line after the cited range opens the next skill.
       [K.mark]: (c) => [c.text.includes('skills["BloodhoundsMarkPlayer"]'), /^skills\[/.test(pinLines(c.file)[c.line - 1 + c.lines.length])],
       [K.buildUp]: (c) => /\{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", \d+ \}/.test(c.body),
@@ -523,7 +526,7 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
       [K.gloves]: [true, 'Plaguefinger'],
       [K.helmet]: [true, 'Vestige of Darkness'],
       [K.parser]: [true, true],
-      [K.rupture]: [true, 'Rupture'],
+      [K.rupture]: [true, 'Compound Fracture'],
       [K.mark]: [true, true],
       [K.buildUp]: true,
       [K.markText]: true,
@@ -784,20 +787,25 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
     expect(calc.text).toMatch(/if activeSkill\.skillTypes\[SkillType\.UsableWhileMoving\] then/);
     expect(calc.lines[calc.lines.length - 1]).toMatch(/output\.MovementSpeedWhileUsingSkillPercent = /);
     // The parser's two lines for the penalty from using skills, "reduced" and "less", inside the cited range.
-    const parser = citedIn(pob, 'Modules/ModParser.lua', '"["(%d+)%% reduced movement speed penalty from"');
+    const parser = citedIn(pob, 'Modules/ModParser.lua', '"reduced movement speed penalty from using skills"');
     const reads = /movement speed penalty from using skills while moving"\] = function\(num\) return \{ mod\("MovementSpeedPenalty"/;
     expect(parser.text).toMatch(reads);
     expect(parser.lines.filter((l) => reads.test(l)).map((l) => /%% (\w+) movement/.exec(l)?.[1])).toEqual(['reduced', 'less']);
   });
 
-  it("says PoB misreads Pyromancer's and Flurry's lines, as the pin's cache holds them, and gives the regular movement figure in messages", () => {
+  // Until v0.25.0 PoB's cache read Pyromancer's and Flurry's lines as plain movement speed (name="MovementSpeed"), and
+  // the entry said PoB misread them. v0.26.0's parser reads them as reducers of the fire or cold skills' penalty
+  // (`pob:Modules/ModParser.lua#"["(%d+)%% reduced movement speed penalty from using (%D+) skills while moving"]"`), and
+  // the entry says what they reduce (the v0.26.0 upgrade, U-16).
+  it("says Pyromancer's and Flurry's lines reduce only fire or cold skills' penalty, as the pin's cache holds them, and gives the regular movement figure in messages", () => {
     const cautions = field(e!.body, 'Cautions');
-    expect(cautions).toContain("PoB doesn't read Pyromancer's and Flurry's fire- and cold-skill lines as reducers (`pob:Data/ModCache.lua#");
+    expect(cautions).toContain("a reducer helps only skills usable while moving, and Pyromancer's and Flurry's only fire or cold skills (`pob:Data/ModCache.lua#");
     const cache = citedIn(cautions, 'Data/ModCache.lua', '"c["5% reduced Movement Speed Penalty from using Cold"');
     const kinds = ['Cold', 'Fire'];
     expect(cache.lines).toHaveLength(kinds.length);
+    const skillType = (kind: string) => Number(new RegExp(`^\\s*${kind} = (\\d+),`).exec(pobLines('Data/Global.lua').find((l) => new RegExp(`^\\s*${kind} = \\d+,`).test(l))!)![1]);
     cache.lines.forEach((l, i) => {
-      expect(l).toMatch(new RegExp(`^c\\["5% reduced Movement Speed Penalty from using ${kinds[i]} Skills while moving"\\]=\\{\\{\\[1\\]=\\{.*name="MovementSpeed",`));
+      expect(l).toMatch(new RegExp(`^c\\["5% reduced Movement Speed Penalty from using ${kinds[i]} Skills while moving"\\]=\\{\\{\\[1\\]=\\{\\[1\\]=\\{skillType=${skillType(kinds[i])},type="SkillType"\\},.*name="MovementSpeedPenalty",type="INC",value=-5\\}`));
     });
     expect(field(e!.body, 'PoB')).toContain('Messages give the regular movement figure, never this one (D-491)');
   });

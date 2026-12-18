@@ -406,7 +406,7 @@ Amends D-395 (the legacy rule's home), D-400, D-401 and D-402 (the scripts' path
   file is a planned build. Also here, from a character imported through poe.ninja and unmodified ("ResurrectForbidden",
   the user, 2026-11-06, §1; read in the session, nothing copied):
   - **PoB's gem-group count is wrong when a granted skill has supports.** A group counts toward the skill slots as soon
-    as any enabled gem in it isn't granted (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1570-1607]), so a support placed in an item- or
+    as any enabled gem in it isn't granted (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1896-1933]), so a support placed in an item- or
     tree-granted skill makes the group count. The game doesn't count it: the character runs 10 gem groups on its 10
     slots (9, plus the Unset Ring's one) and also Spear Throw and Purity of Ice with supports, which PoB reads as 12.
     Turning off those two groups clears the warning. V1's `skill-slots` (D-428, "PoB's own count") then rejects a build
@@ -415,8 +415,8 @@ Amends D-395 (the legacy rule's home), D-400, D-401 and D-402 (the scripts' path
     first enabled active skill isn't granted), as `ParseFixes.lua` corrects PoB's parse (D-492), and a PoB gap entry
     records it.
   - **An import holds each granted skill twice:** once from the game's skill list, with any supports, and once as PoB's
-    own granted group (`pob:Classes/ImportTab.lua#"for _, skillData in pairs("`[:1062-1078]). The tool that reads a file into a plan keeps one.
-  - **PoB's import turns every skill on** (`pob:Classes/ImportTab.lua#gemInstance.enabled`[:990]); the game's on or off state isn't read. Spirit is
+    own granted group (`pob:Classes/ImportTab.lua#"for _, skillData in pairs("`[:1296-1312]). The tool that reads a file into a plan keeps one.
+  - **PoB's import turns every skill on** (`pob:Classes/ImportTab.lua#gemInstance.enabled`[:1222]); the game's on or off state isn't read. Spirit is
     reckoned below.
   - **The file is measured on its swap weapons:** it is saved with the second weapon set active, and the sceptre that
     gives 115 of its 215 Spirit sits there.

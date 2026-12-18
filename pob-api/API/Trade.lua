@@ -32,7 +32,7 @@ local M = {}
 -- ---------------------------------------------------------------------------------------------------
 -- Constants (mirroring PoB's trade dialog on the pinned tag)
 
--- PoB's currencyTable (`pob:Classes/TradeQueryGenerator.lua#currencyTable`[:755-767]); a nil id is "Exalted Orb Equivalent".
+-- PoB's currencyTable (`pob:Classes/TradeQueryGenerator.lua#currencyTable`[:785-797]); a nil id is "Exalted Orb Equivalent".
 local CURRENCIES = {
   { id = nil, label = 'Exalted Orb Equivalent' },
   { id = 'exalted', label = 'Exalted Orb' },
@@ -51,7 +51,7 @@ for _, c in ipairs(CURRENCIES) do
   if c.id then CURRENCY_IDS[c.id] = true end
 end
 
--- The trade types (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:954-960]) and the trader pane's labels (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:298-304]),
+-- The trade types (`pob:Classes/TradeQueryGenerator.lua#self.tradeTypes`[:985-991]) and the trader pane's labels (`pob:Classes/TradeQuery.lua#self.tradeTypes`[:375-381]),
 -- in PoB's order: the index is the generator's tradeTypeIndex.
 local STATUSES = {
   { id = 'securable', label = 'Instant buyout' },
@@ -63,7 +63,7 @@ local STATUSES = {
 local STATUS_INDEX = {}
 for i, s in ipairs(STATUSES) do STATUS_INDEX[s.id] = i end
 
--- PoB's default sort weights when the build has none saved (`pob:Classes/TradeQuery.lua#initStatSortSelectionList`[:179-190]).
+-- PoB's default sort weights when the build has none saved (`pob:Classes/TradeQuery.lua#initStatSortSelectionList`[:256-267]).
 local DEFAULT_WEIGHTS = {
   { stat = 'FullDPS', weight = 1.0 },
   { stat = 'TotalEHP', weight = 0.5 },
@@ -71,6 +71,9 @@ local DEFAULT_WEIGHTS = {
 
 local BEHAVIOURS = { copy = true, keep = true, remove = true }
 local JEWEL_TYPES = { Base = true, Radius = true }
+-- The required stats find_upgrades takes (its `required_mods`, maxItems 3): PoB 0.23's dialog had three selectors.
+-- PoB 0.24's has five, and five more for blocked stats (`pob:Classes/TradeQueryGenerator.lua#"local maxSelectors = 5"`[:1458]), each 4 of
+-- the query's complexity; taking more, or blocked stats, would change the tool's arguments (HG-12), so it stays 3.
 local MAX_REQUIRED_MODS = 3
 
 -- The slots PoB's generator supports (D-38), for error messages.
@@ -153,7 +156,7 @@ local function ensureBuild()
   if not _G.build or not build.itemsTab or not build.calcsTab then fail('no build loaded') end
 end
 
--- The sort stats PoB's weight dialog offers (`pob:Classes/TradeQuery.lua#"for _, stat in ipairs(data.powerStatList"`[:636-648]), minus the *TakenHit stats (D-57):
+-- The sort stats PoB's weight dialog offers (`pob:Classes/TradeQuery.lua#"for _, stat in ipairs(data.powerStatList"`[:713-725]), minus the *TakenHit stats (D-57):
 -- an ordered list and a map by stat.
 local selectableCache
 local function selectableStats()
@@ -171,7 +174,7 @@ local function selectableStats()
   return selectableCache
 end
 
--- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1168-1185]), minus what can't be searched by:
+-- The build's saved <TradeSearchWeights> (`pob:Classes/ItemsTab.lua#"elseif node.elem == "TradeSearchWeights""`[:1325-1342]), minus what can't be searched by:
 -- [{stat, weight}] or nil when there are none.
 local function savedWeights()
   local tq = build.itemsTab.tradeQuery
@@ -186,6 +189,53 @@ local function savedWeights()
   end
   if #out == 0 then return nil end
   return out
+end
+
+-- The saved weights PoB's own load drops: it keeps a <TradeSearchWeights> <Stat> only when its stat is one of
+-- data.powerStatList's (its load, cited above savedWeights), so a weight on a stat PoB no longer has (one it renamed,
+-- as v0.25.0 did the leech stats) is gone from the build and from its next save, with no word. load_build_xml hands
+-- each loaded document to M.note_load, which keeps those entries with the ItemsTab the load made, so the next load
+-- forgets them. trade_query_options names them, and trade_generate_query when it weighs by the saved weights.
+local droppedSaved = nil
+
+-- M.note_load(dbXML): PoB's parsed document of the build just loaded.
+function M.note_load(dbXML)
+  droppedSaved = nil
+  local root = type(dbXML) == 'table' and dbXML[1] or nil
+  local itemsTab = _G.build and build.itemsTab
+  if type(root) ~= 'table' or not itemsTab then return end
+  local known = {}
+  for _, entry in ipairs(data.powerStatList) do
+    if entry.stat then known[entry.stat] = true end
+  end
+  local list = {}
+  for _, section in ipairs(root) do
+    if type(section) == 'table' and section.elem == 'Items' then
+      for _, node in ipairs(section) do
+        if type(node) == 'table' and node.elem == 'TradeSearchWeights' then
+          for _, child in ipairs(node) do
+            local stat = type(child) == 'table' and type(child.attrib) == 'table' and child.attrib.stat or nil
+            if type(stat) == 'string' and not known[stat] then
+              local old, renamed = Util.renamed_stat(stat)
+              local weight = tonumber(child.attrib.weightMult)
+              list[#list + 1] = {
+                stat = stat,
+                weight = isFiniteNumber(weight) and weight or NULL,
+                renamedTo = old and renamed or NULL,
+              }
+            end
+          end
+        end
+      end
+    end
+  end
+  if #list > 0 then droppedSaved = { tab = itemsTab, list = list } end
+end
+
+-- [{stat, weight, renamedTo}] or nil: the loaded build's saved weights PoB dropped (M.note_load).
+local function droppedSavedWeights()
+  if droppedSaved and droppedSaved.tab == build.itemsTab then return droppedSaved.list end
+  return nil
 end
 
 -- [{stat, weight}] (or nil = the build's saved weights, else PoB's default) -> PoB's statWeights entries.
@@ -205,7 +255,11 @@ local function resolveWeights(list, field)
       fail('stat ' .. req.stat .. ' is not supported for upgrade search')
     end
     local entry = byStat[req.stat]
-    if not entry then fail('unknown stat ' .. req.stat .. ' (not one of PoB\'s sort stats)') end
+    if not entry then
+      local old, renamed = Util.renamed_stat(req.stat)
+      if old then fail(Util.renamed_stat_message(old, renamed)) end
+      fail('unknown stat ' .. req.stat .. ' (not one of PoB\'s sort stats)')
+    end
     if seen[req.stat] then fail('stat ' .. req.stat .. ' is listed twice') end
     seen[req.stat] = true
     if not isFiniteNumber(req.weight) or req.weight <= 0 then
@@ -232,7 +286,7 @@ local function isJewelSlot(slotName)
   return slotName:find('Jewel') ~= nil
 end
 
--- Which of the dialog's options PoB shows for a slot (`pob:Classes/TradeQueryGenerator.lua#"local isJewelSlot = slot"`[:1105-1225]).
+-- Which of the dialog's options PoB shows for a slot (`pob:Classes/TradeQueryGenerator.lua#"local isJewelSlot = slot"`[:1173-1293]).
 local function slotShows(slotName)
   local jewel = isJewelSlot(slotName)
   local function has(s) return slotName:find(s, 1, true) ~= nil end
@@ -255,6 +309,12 @@ local function checkSlot(slotName)
   local slot = build.itemsTab.slots[slotName]
   if not slot then
     return nil, nil, 'unknown slot ' .. slotName .. '; supported: ' .. SUPPORTED_SLOTS_TEXT
+  end
+  -- PoB v0.25.0's generator also takes its third weapon set's slots (`pob:Classes/TradeQuery.lua#"local baseSlots ="`);
+  -- the server supports two weapon sets (the v0.25.0 upgrade's G-3), so they are refused by name.
+  if tonumber(slot.weaponSet) == 3 then
+    return nil, nil, 'slot ' .. slotName .. ' is a slot of weapon set 3: the server supports two weapon sets; supported: '
+      .. SUPPORTED_SLOTS_TEXT
   end
   local item = slot.selItemId and build.itemsTab.items[slot.selItemId] or nil
   local unsupported = slotName:match('^Charm') or slotName:match('^Arm %d') or slotName:match('^Leg %d')
@@ -314,7 +374,7 @@ local generator
 local function getGenerator()
   local itemsTab = build.itemsTab
   if not generator then
-    -- The generator reads only queryTab.itemsTab (`pob:Classes/TradeQueryGenerator.lua#"local TradeQueryGeneratorClass"`[:114-122]); InitMods loads the
+    -- The generator reads only queryTab.itemsTab (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:TradeQueryGenerator`[:130-139]); InitMods loads the
     -- shipped Data/QueryMods.lua once.
     generator = construct('TradeQueryGenerator', { itemsTab = itemsTab })
   end
@@ -368,8 +428,11 @@ local function reportStatList(weights, requested, baseOutput)
     if type(name) ~= 'string' then fail('reportStats[' .. i .. ']: must be a string') end
     if not seen[name] then
       seen[name] = true
+      local old, renamed = Util.renamed_stat(name)
       if byStat[name] then
         list[#list + 1] = byStat[name]
+      elseif old then
+        fail('reportStats[' .. i .. ']: ' .. Util.renamed_stat_message(old, renamed))
       elseif type(baseOutput[name]) == 'number' then
         list[#list + 1] = { stat = name, label = name }
       else
@@ -434,6 +497,8 @@ function M.generate_query(params)
   local slot, existingItem = requireSlot(slotName)
   local jewelType = checkJewelType(slotName, params.jewelType)
   local weights = resolveWeights(params.statWeights)
+  local givenWeights = optional(params.statWeights)
+  local savedDefault = givenWeights == nil or arrayLength(givenWeights) == 0
   local shows = slotShows(slotName)
 
   local requiredMods
@@ -477,11 +542,11 @@ function M.generate_query(params)
   end
   local includeCorrupted = optionalBoolean(params.includeCorrupted, 'includeCorrupted')
   if includeCorrupted == nil then
-    -- PoB's dialog: on, unless the slot's current item is already corrupted (:1113-1115).
+    -- PoB's dialog: on, unless the slot's current item is already corrupted (`pob:Classes/TradeQueryGenerator.lua#"controls.includeCorrupted.state = "`[:1182]).
     includeCorrupted = not (existingItem and existingItem.corrupted)
   end
   local includeMirrored = optionalBoolean(params.includeMirrored, 'includeMirrored')
-  if includeMirrored == nil then includeMirrored = true end -- PoB's dialog default (:1121-1122)
+  if includeMirrored == nil then includeMirrored = true end -- PoB's dialog default (`pob:Classes/TradeQueryGenerator.lua#"controls.includeMirrored.state = "`[:1190])
   local runeBehaviour = checkBehaviour(params.runeBehaviour, 'runeBehaviour')
   local status = optional(params.status) or 'securable'
   if not STATUS_INDEX[status] then
@@ -500,14 +565,14 @@ function M.generate_query(params)
 
   local gen = getGenerator()
 
-  -- The dialog's sticky "last*" values override the options in StartQuery (:770-778).
+  -- The dialog's sticky "last*" values override the options in StartQuery (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:StartQuery`[:799-904]).
   gen.lastMaxPrice, gen.lastMaxPriceTypeIndex, gen.lastMaxLevel = nil, nil, nil
   gen.tradeTypeIndex = STATUS_INDEX[status]
   local options = {
     statWeights = weights,
     includeCorrupted = includeCorrupted,
     includeMirrored = includeMirrored,
-    -- Only "Keep" weights runes, and only where the dialog shows the rune behaviour (:1126-1142, :1272).
+    -- Only "Keep" weights runes, and only where the dialog shows the rune behaviour (`pob:Classes/TradeQueryGenerator.lua#"options.includeRunes = "`[:1338]).
     includeRunes = shows.runeBehaviour and runeBehaviour == 'keep',
     maxPrice = maxPrice,
     maxPriceType = currency,
@@ -515,12 +580,14 @@ function M.generate_query(params)
     sockets = sockets,
     jewelType = jewelType,
     requiredMods = requiredMods,
-    -- options.account is never set: it crashes FinishQuery (:1001-1003).
+    -- options.account is never set: FinishQuery writes it into the price filter, so without a max price it crashes (`pob:Classes/TradeQueryGenerator.lua#"if options.account then"`[:1115]).
   }
 
+  -- Since PoB 0.24 FinishQuery hands the callback the query table itself, the `query` part of a search, not its JSON
+  -- (`pob:Classes/TradeQueryGenerator.lua#"self.requesterCallback(self.requesterContext, queryTable, errMsg)"`[:1158]).
   local result
   gen.requesterContext = {}
-  gen.requesterCallback = function(_, queryJson, errMsg) result = { queryJson = queryJson, err = errMsg } end
+  gen.requesterCallback = function(_, queryTable, errMsg) result = { queryTable = queryTable, err = errMsg } end
   gen.calcContext = {}
   gen:StartQuery(slot, options)
   local co = gen.calcContext.co
@@ -537,7 +604,7 @@ function M.generate_query(params)
   end
 
   -- Drive the coroutine directly: OnFrame swallows its errors outside devMode and would then build a
-  -- query from partial weights (:740-753). Headless GetTime() is constant, so it never yields.
+  -- query from partial weights (`pob:Classes/TradeQueryGenerator.lua#TradeQueryGeneratorClass:OnFrame`[:770-783]). Headless GetTime() is constant, so it never yields.
   while coroutine.status(co) ~= 'dead' do
     local ok, err = coroutine.resume(co, gen)
     if not ok then
@@ -561,8 +628,14 @@ function M.generate_query(params)
   gen:FinishQuery()
   if not result then fail('PoB\'s query generator produced no query for ' .. slotName) end
   if result.err then fail('PoB found no mods to search for in ' .. slotName) end
-  local query = dkjson.decode(result.queryJson)
-  if type(query) ~= 'table' then fail('PoB\'s query generator produced an unreadable query') end
+  if type(result.queryTable) ~= 'table' then fail('PoB\'s query generator produced an unreadable query') end
+  -- The search body as PoB's "Find best" sends it: the query under `query`, sorted by the weighted sum
+  -- (`pob:Classes/TradeQuery.lua#"sort = { ["statgroup.0"] = "desc" },"`[:1139]). Encoded and decoded once, as PoB encodes it
+  -- for the request, so the reply is plain JSON data (empty filter lists stay arrays) and holds none of PoB's tables.
+  local query = dkjson.decode(dkjson.encode({ query = result.queryTable, sort = { ['statgroup.0'] = 'desc' } }))
+  if type(query) ~= 'table' or type(query.query) ~= 'table' then
+    fail('PoB\'s query generator produced an unreadable query')
+  end
   if excludeCorrupted then
     -- D-488: rares are never corrupted, so a link asks for uncorrupted listings (the trade site's option filter).
     query.query.filters = query.query.filters or {}
@@ -583,6 +656,8 @@ function M.generate_query(params)
     minWeight = minWeight,
     itemCategory = itemCategory,
     statWeights = weightsReply(weights),
+    -- The saved weights PoB dropped at load, when the call weighs by the build's saved weights (none given).
+    droppedSavedWeights = savedDefault and droppedSavedWeights() or nil,
     baselineScore = baseline,
     -- D-488: the slot's item, and the rune-socket minimum the query asks for.
     item = existingItem and {
@@ -600,7 +675,7 @@ end
 -- trade_evaluate_items
 
 -- One /fetch result entry -> PoB's parsed entry ({item_string, ...}), through PoB's own parser: the
--- FetchResultBlock callback (`pob:Classes/TradeQueryRequests.lua#TradeQueryRequestsClass:FetchResultBlock`[:273-450]), fed a one-entry response.
+-- FetchResultBlock callback (`pob:Classes/TradeQueryRequests.lua#TradeQueryRequestsClass:FetchResultBlock`[:288-465]), fed a one-entry response.
 local function parseFetchEntry(entry)
   if type(entry.itemText) == 'string' then
     -- Additive form: an entry may carry PoB item text instead of trade JSON.
@@ -649,14 +724,14 @@ function M.evaluate_items(params)
     if type(entry) ~= 'table' then error('the entry is not an object', 0) end
     local e = parseFetchEntry(entry)
 
-    -- PoB keeps only items that parse and fit the slot (FilterToSafeItems, `pob:Classes/TradeQuery.lua#TradeQueryClass:FilterToSafeItems`[:985-994]).
+    -- PoB keeps only items that parse and fit the slot (FilterToSafeItems, `pob:Classes/TradeQuery.lua#TradeQueryClass:FilterToSafeItems`[:1093-1102]).
     if #tq:FilterToSafeItems({ e }, slotName) == 0 then
       local probe = construct('Item', e.item_string)
       if not probe.base then error('PoB could not parse the item', 0) end
       error('the item does not fit slot ' .. slotName, 0)
     end
 
-    -- Rune and anoint handling, as the "Find best" callback does it (`pob:Classes/TradeQuery.lua#"if self.tradeQueryGenerator.lastAugmentBehaviour == "Copy"`[:1040-1068]).
+    -- Rune and anoint handling, as the "Find best" callback does it (`pob:Classes/TradeQuery.lua#"if self.tradeQueryGenerator.lastAugmentBehaviour == "Copy"`[:1155-1183]).
     if runeBehaviour == 'copy' or anointBehaviour == 'copy' then
       local item = construct('Item', e.item_string)
       if item.base and item.type then
@@ -677,7 +752,7 @@ function M.evaluate_items(params)
       e.item_string = item:BuildRaw()
     end
 
-    -- TradeQuery:GetResultEvaluation's steps (:829-833), keeping the full output for the report stats.
+    -- TradeQuery:GetResultEvaluation's steps (`pob:Classes/TradeQuery.lua#TradeQueryClass:GetResultEvaluation`[:887-933]), keeping the full output for the report stats.
     local output = calcFunc({ repSlotName = slotName, repItem = construct('Item', e.item_string) })
     local score = tq.tradeQueryGenerator.WeightedRatioOutputs(baseOutput, tq:ReduceOutput(output), weights)
     local stats = {}
@@ -726,6 +801,7 @@ function M.query_options(params)
     sortStats = sortStats,
     defaultWeights = defaults,
     savedWeights = savedWeights() or NULL,
+    droppedSavedWeights = droppedSavedWeights(),
     requiredModChoices = {},
     currencies = currencies,
     statuses = statuses,
@@ -737,7 +813,7 @@ function M.query_options(params)
     return reply
   end
 
-  -- The "+ Add Required Stat" choices (getModList, `pob:Classes/TradeQueryGenerator.lua#getModList`[:1341-1362]): the slot
+  -- The "+ Add Required Stat" choices (getModList, `pob:Classes/TradeQueryGenerator.lua#getModList`[:1409-1430]): the slot
   -- category's Explicit, Implicit and Corrupted entries. A jewel slot lists the "Base" jewel type's,
   -- the dialog's default.
   local queryStr, category = tradeHelpers().getTradeCategory(slotName, item)

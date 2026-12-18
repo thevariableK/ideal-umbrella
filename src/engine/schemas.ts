@@ -136,25 +136,11 @@ export const versionReply = baseReply.extend({
 export const buildNameReply = baseReply.extend({ result: z.object({ name: z.string().nullable() }).passthrough() });
 
 /**
- * D-398: one granted socket group (a passive's or an item's skill) the load took gems from: its label or granted
- * skill, its PoB source (`Tree:<node id>` or `Item:<id>:<name>`), the passive's or item's name, `grantMissing`
- * when nothing grants the skill (PoB removed the group; the granted skill isn't among the gems), and the gems
- * PoB dropped, in the document's order.
+ * `load_build_xml`: the build's name. D-398's `droppedSupports` is retired: from PoB v0.24.0 a granted skill's group keeps
+ * the supports a file holds in it (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`).
  */
-const droppedSupportGroupSchema = z
-  .object({
-    group: z.string(),
-    source: z.string(),
-    grantedBy: optString,
-    grantMissing: z.boolean().optional(),
-    gems: z.array(z.string()),
-  })
-  .passthrough();
-export type DroppedSupportGroup = z.infer<typeof droppedSupportGroupSchema>;
-
-/** `load_build_xml`: the build's name, and the gems PoB dropped from its granted groups (D-398; `[]` for none). */
 export const loadBuildXmlReply = buildNameReply.extend({
-  result: z.object({ name: z.string(), droppedSupports: z.array(droppedSupportGroupSchema) }).passthrough(),
+  result: z.object({ name: z.string() }).passthrough(),
 });
 
 /** `new_build`: the build name, plus the new build's engine class and ascendancy names. */
@@ -242,6 +228,14 @@ export type ItemSlot = z.infer<typeof itemSlotSchema>;
 
 export const getItemsReply = baseReply.extend({ items: luaArray(itemSlotSchema) });
 
+/**
+ * U-11: a socket group's weapon set, as the plan and the replies name it: 1 or 2 for a group on one set, `both` for both.
+ * PoB v0.25.0: a group on its third weapon set, which the server reads but doesn't write (G-3), is PoB's own label of it
+ * (`Set 3`; `All` or `Sets 1, 3` in a build that uses the third set).
+ */
+export const weaponSetSchema = z.union([z.literal(1), z.literal(2), z.literal('both'), z.string()]);
+export type GroupWeaponSet = z.infer<typeof weaponSetSchema>;
+
 const skillGemSchema = z
   .object({
     index: z.number().int(),
@@ -267,6 +261,14 @@ const socketGroupSchema = z
     index: z.number().int(),
     label: optString,
     slot: optString,
+    /** U-10: PoB's `source` for a group it added: `Item:<id>:<name>`, `Tree:<node>` or `Default Attack`; absent for the build's own. */
+    source: optString,
+    /**
+     * U-11: the group's weapon set, PoB v0.24.0's own setting (`set1`/`set2`, by `SkillsTab:GetSocketGroupWeaponSetLabel`):
+     * 1 or 2 for a group on one set, `both` for a group on both. A group an item in a weapon slot grants, or a default
+     * attack, is on its slot's set.
+     */
+    weaponSet: weaponSetSchema.optional(),
     enabled: z.boolean().optional(),
     includeInFullDPS: z.boolean().optional(),
     mainActiveSkill: optNumber,
@@ -329,6 +331,16 @@ export const treeSchema = z
     jewelStarts: luaArray(
       z.object({ socket: z.number().int(), start: z.number().int(), className: z.string() }).passthrough(),
     ).optional(),
+    /**
+     * U-8 (the v0.25.0 upgrade, G-14): the choices PoB v0.25.0 adds that the server reads but doesn't make, by node:
+     * each allocated multiple-choice variant node (the 1_0 tree's) with its chosen option's `effectId` and name (none
+     * for a node allocated with no choice), and each allocated attribute node set to an option beyond the three
+     * attributes (PoB's name of it). `get_tree` always sends both; optional, so a reply from an engine before it reads.
+     */
+    variantChoices: luaArray(
+      z.object({ node: z.number().int(), name: z.string(), effectId: z.number().int().optional(), option: optString }).passthrough(),
+    ).optional(),
+    otherAttributeChoices: luaArray(z.object({ node: z.number().int(), option: z.string() }).passthrough()).optional(),
   })
   .passthrough();
 export type TreeResult = z.infer<typeof treeSchema>;
@@ -361,6 +373,28 @@ export interface UpdateTreeDeltaResult {
 export const ATTRIBUTE_CHOICES = ['strength', 'dexterity', 'intelligence'] as const;
 export type AttributeChoice = (typeof ATTRIBUTE_CHOICES)[number];
 
+/**
+ * U-8 (the v0.25.0 upgrade, G-14): the attribute options PoB v0.25.0 adds beside the three attributes (on its 0_4 and
+ * 0_5 trees, each unlocked by Pathfinder's Traveller's Wisdom; the 1_0 tree's attribute nodes have none), which the
+ * server doesn't choose. The bridge refuses them by the node's own options; these names let a call be refused before.
+ */
+export const UNSUPPORTED_ATTRIBUTE_OPTIONS = ['Damage', 'Defences', 'Cost Efficiency'] as const;
+/** The bridge's words for a choice the server doesn't make yet (`BuildOps.UNSUPPORTED_CHOICE`). */
+export const UNSUPPORTED_CHOICE = "the server doesn't support that choice yet (an amendment will design it)";
+
+/** PoB's name of the unsupported attribute option `value` names (any case, spaces or underscores), else undefined. */
+export function unsupportedAttributeOption(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const key = value.toLowerCase().replace(/[^a-z]/g, '');
+  const wanted = key === 'defenses' ? 'defences' : key;
+  return UNSUPPORTED_ATTRIBUTE_OPTIONS.find((o) => o.toLowerCase().replace(/[^a-z]/g, '') === wanted);
+}
+
+/** The refusal of the unsupported attribute option `option` (PoB's name), naming it. */
+export function unsupportedAttributeText(option: string): string {
+  return `${option} is an attribute option PoB v0.25.0 adds (unlocked by Traveller's Wisdom), not one of the three attributes: ${UNSUPPORTED_CHOICE}`;
+}
+
 export const addItemTextReply = baseReply.extend({
   item: z
     .object({
@@ -370,6 +404,8 @@ export const addItemTextReply = baseReply.extend({
       /** D-384: a unique PoB marks no longer obtainable, added as PoB adds it; `title` is its name. */
       unobtainable: z.boolean().optional(),
       title: optString,
+      /** U-7 (the v0.26.0 upgrade, D-2): why PoB leaves the item out of its calculation (a Prospero's Coin slot without EnableProsperosCoins). */
+      notice: optString,
     })
     .passthrough(),
 });
@@ -405,14 +441,17 @@ export const unlockNeedSchema = z.object({ id: z.number().int(), name: z.string(
 /** An allocated node whose unlock constraint is unmet, with the nodes it still needs (D-383). */
 export const lockedNodeSchema = z.object({ id: z.number().int(), name: z.string(), needs: luaArray(unlockNeedSchema) }).passthrough();
 
-/** A gem PoB marks legacy in the active skill set (D-384): its name, group and the group's label. */
-export const legacyGemSchema = z.object({ name: z.string(), group: z.number().int(), label: optString }).passthrough();
+/**
+ * A legacy gem in the active skill set (D-384): its name, group and the group's label; `reason` when PoB doesn't mark
+ * it (PG-129: a gem the game took out at 1.0).
+ */
+export const legacyGemSchema = z.object({ name: z.string(), group: z.number().int(), label: optString, reason: optString }).passthrough();
 /** An equipped unique PoB marks no longer obtainable (D-384): its name and slot. */
 export const unobtainableUniqueSchema = z.object({ name: z.string(), slot: z.string() }).passthrough();
 
 /**
  * `get_rule_breaks` (D-383, D-384): what the game won't allow in the loaded build, which PoB itself allows:
- * each allocated node whose unlock constraint is unmet (vendor `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildPathFromNode>"if node.unlockConstraint"`[:1248-1251]), by id; each
+ * each allocated node whose unlock constraint is unmet (vendor `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildNodePathsToRootNodes>"if node.unlockConstraint"`[:1542-1545]), by id; each
  * gem PoB marks legacy in the active skill set, by group; each equipped unique PoB marks no longer obtainable,
  * by slot.
  */
@@ -476,6 +515,8 @@ export const addGemReply = baseReply.extend({
       support: z.boolean().optional(),
       /** D-384: a gem PoB marks legacy, added as PoB adds it behind "Show legacy gems". */
       legacy: z.boolean().optional(),
+      /** PG-129: why a legacy gem is one when PoB doesn't mark it (the game took it out at 1.0). */
+      legacyReason: optString,
     })
     .passthrough(),
 });
@@ -500,6 +541,11 @@ export const searchNodesReply = baseReply.extend({
             pathDist: z.number().int().optional(),
             /** The node ids allocating it takes (PoB's `node.path`, the node itself first). */
             path: luaArray(z.number().int()).optional(),
+            /**
+             * U-8 (the v0.25.0 upgrade, G-14): a multiple-choice variant node's options (the 1_0 tree's), each by its
+             * `effectId`; the server doesn't choose one.
+             */
+            variantOptions: luaArray(z.object({ effectId: z.number().int(), name: z.string() }).passthrough()).optional(),
           })
           .passthrough(),
       ),
@@ -528,6 +574,9 @@ export const listGemsReply = baseReply.extend({
             reqStr: optNumber,
             reqDex: optNumber,
             reqInt: optNumber,
+            /** D-384: a legacy gem; PG-129's `legacyReason` when PoB doesn't mark it. */
+            legacy: z.boolean().optional(),
+            legacyReason: optString,
           })
           .passthrough(),
       ),
@@ -677,7 +726,11 @@ const statWeightSchema = z.object({ stat: z.string(), label: z.string(), weight:
 /** One stat filter of a trade query group: `{id, value: {weight} | {min} | …}`. */
 const tradeStatFilterSchema = z.object({ id: z.string(), value: luaMap(z.unknown()).optional() }).passthrough();
 
-/** PoB's trade query, as `FinishQuery` built it (the weight group first, then the always-present `and` group). */
+/**
+ * PoB's trade search body: the query `FinishQuery` built (the weight group first, then the always-present `and` group and,
+ * since PoB 0.24, the always-present `not` group) under `query`, and the sort PoB's "Find best" sends with it. PoB 0.24
+ * dropped the body's `engine` key.
+ */
 export const tradeQuerySchema = z
   .object({
     query: z
@@ -696,16 +749,24 @@ export const tradeQuerySchema = z
       })
       .passthrough(),
     sort: luaMap(z.string()),
-    engine: z.string(),
   })
   .passthrough();
 export type TradeQuery = z.infer<typeof tradeQuerySchema>;
+
+/**
+ * A saved trade search weight PoB's own load dropped (its stat isn't one of PoB's sort stats), with the stat PoB renamed
+ * it to (`LifeLeechRate` is `LifeLeechRateTotal` since PoB v0.25.0) or null.
+ */
+const droppedSavedWeightSchema = z
+  .object({ stat: z.string(), weight: z.number().nullable(), renamedTo: z.string().nullable() })
+  .passthrough();
+export type DroppedSavedWeight = z.infer<typeof droppedSavedWeightSchema>;
 
 export const tradeGenerateQueryReply = baseReply.extend({
   result: z
     .object({
       query: tradeQuerySchema,
-      /** The full ranked list before PoB's 35-filter cap, in D-55 order. */
+      /** The full ranked list before PoB's complexity budget trims the weight group (D-23), in D-55 order. */
       rankedWeights: luaArray(
         // weight = meanStatDiff / the tested mod value, so a zero test value gives inf (encoded null). D-494: `text`,
         // the trade mod's text (`find_upgrades {link_only}`'s ranking).
@@ -714,6 +775,8 @@ export const tradeGenerateQueryReply = baseReply.extend({
       minWeight: luaNumber,
       itemCategory: z.string(),
       statWeights: luaArray(statWeightSchema),
+      /** The build's saved weights PoB dropped at load, when the call weighs by the saved weights (none given). */
+      droppedSavedWeights: luaArray(droppedSavedWeightSchema).optional(),
       baselineScore: luaNumber,
       /**
        * D-488 (the trade links): the slot's item, its socket category (the socket table's key, `body-armour`, …, or
@@ -767,6 +830,8 @@ export const tradeQueryOptionsReply = baseReply.extend({
       sortStats: luaArray(z.object({ stat: z.string(), label: z.string() }).passthrough()),
       defaultWeights: luaArray(weightSchema),
       savedWeights: luaArray(weightSchema).nullable(),
+      /** The build's saved weights PoB dropped at load (absent when none was). */
+      droppedSavedWeights: luaArray(droppedSavedWeightSchema).optional(),
       requiredModChoices: luaArray(
         z
           .object({ tradeId: z.string(), text: z.string(), kind: z.enum(['explicit', 'implicit', 'corrupted']) })
@@ -1118,11 +1183,12 @@ export const lookupGameDataReply = baseReply.extend({
       /** Only when nothing matched and the query was too long to rank names against (D-258). */
       suggestionsSkipped: z.object({ queryLength: z.number().int(), maxQueryLength: z.number().int() }).passthrough().optional(),
       /**
-       * D-384: what the query matched but the lookup left out, by name, sorted: gems PoB marks legacy and uniques
-       * PoB marks no longer obtainable. Only when there are some.
+       * D-384: what the query matched but the lookup left out, by name, sorted: gems PoB marks legacy, gems the game
+       * took out at 1.0 that PoB doesn't mark (PG-129, `removedGems`) and uniques PoB marks no longer obtainable. Only
+       * when there are some.
        */
       leftOut: z
-        .object({ legacyGems: luaArray(z.string()), unobtainableUniques: luaArray(z.string()) })
+        .object({ legacyGems: luaArray(z.string()), removedGems: luaArray(z.string()).optional(), unobtainableUniques: luaArray(z.string()) })
         .passthrough()
         .optional(),
     })
@@ -1231,8 +1297,9 @@ export const SET_ACTIONS = ['list', 'create', 'copy', 'rename', 'select'] as con
 export type SetAction = (typeof SET_ACTIONS)[number];
 
 /**
- * One item, skill or config set. An item set adds `useSecondWeaponSet`; a skill set adds `mainGroup`, its
- * group at the build-wide main socket group index (label and active skills), absent when it has none.
+ * One item, skill or config set. An item set adds `useSecondWeaponSet` and (PoB v0.25.0) `weaponSet`, the number PoB
+ * holds: 1 or 2, or 3 for a file on PoB's third weapon set, which the server reads but doesn't write (G-3); a skill set
+ * adds `mainGroup`, its group at the build-wide main socket group index (label and active skills), absent when it has none.
  */
 export const setEntrySchema = z
   .object({
@@ -1240,8 +1307,16 @@ export const setEntrySchema = z
     title: z.string(),
     active: z.boolean(),
     useSecondWeaponSet: z.boolean().optional(),
+    weaponSet: z.number().int().optional(),
     mainGroup: z
-      .object({ index: z.number().int(), label: optString, skills: luaArray(z.string()) })
+      .object({
+        index: z.number().int(),
+        label: optString,
+        skills: luaArray(z.string()),
+        /** U-18: the group is a weapon set's default attack (`Default Attack`, U-10); `slot` is its weapon's. */
+        defaultAttack: z.boolean().optional(),
+        slot: optString,
+      })
       .passthrough()
       .optional(),
   })
@@ -1408,11 +1483,12 @@ export const compileCheckReply = baseReply.extend({
       /** D-402: each stage's valid companion; `[]` for none. */
       companions: luaArray(companionCheckSchema),
       /**
-       * WU-102 (PG-74): each stage's weapon slots whose item grants a skill, with the skills' PoB names, for the
-       * compiler's pick of a group's weapon-set slot; `[]` for none.
+       * U-9 (PoB v0.24.0): each plan group whose first gem is a skill the stage's items or allocated passives grant, which
+       * PoB makes that skill's granted group: its stage, group (from 1), skill, and `by`, `item` or `tree:<node>`, so the
+       * compiler shares a skill set only between stages that grant the copies alike; `[]` for none.
        */
-      weaponGrants: luaArray(
-        z.object({ stage: z.string(), slot: z.string(), skills: luaArray(z.string()) }).passthrough(),
+      grantedCopies: luaArray(
+        z.object({ stage: z.string(), group: z.number(), skill: z.string(), by: z.string() }).passthrough(),
       ),
       /**
        * WU-111 (amendment 11 §8, D-440): the boots' movement-speed tiers in the game data (the `MovementVelocity` item
@@ -1597,7 +1673,7 @@ export const stageChecksSchema = z
     /**
      * D-519 (WU-161): on a read stage (`fileConfig`), the inputs PoB marks invalid: a conditional option set away from its
      * default whose show gate finds nothing in the build ("conditional with missing source and is invalid",
-     * `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:578-631]), for V2's `unproduced-state`. Absent on any other stage.
+     * `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:753-806]), for V2's `unproduced-state`. Absent on any other stage.
      */
     invalidOptions: luaArray(z.string()).optional(),
     /**
@@ -1618,11 +1694,13 @@ export const stageChecksSchema = z
     ),
     /**
      * D-435: the stage's items the compile left without their base's implicits because the base's implicit has
-     * variants (`variantList`, three amulet bases at the pin), each with its slot, base and the variants' names, for
-     * V1's `implicit-variant`. Optional, so a hand-made `checks` without it reads as none.
+     * variants (`variantList`, three amulet bases at the pin), each with its slot, base and the variants' names; and
+     * (PG-111) those written as a bare base PoB holds more than once with differing implicits, filled with the one PoB
+     * resolves the text to, `picked` its label among `variants` (PoB's labels); for V1's `implicit-variant`.
+     * Optional, so a hand-made `checks` without it reads as none.
      */
     implicitVariants: luaArray(
-      z.object({ slot: z.string(), base: z.string(), variants: luaArray(z.string()) }).passthrough(),
+      z.object({ slot: z.string(), base: z.string(), variants: luaArray(z.string()), picked: z.string().optional() }).passthrough(),
     ).optional(),
     /**
      * D-451 (amendment 12 §6): each custom modifier line the stage writes, in order (the plan's `config.customMods`, then a
@@ -1668,9 +1746,9 @@ export type StageTravelSkill = z.infer<typeof stageTravelSkillSchema>;
 
 /**
  * WU-111 (amendment 11 §5, §9b): what the record's measures read of a measured skill beside its fields: its live PoB
- * skill types by name, PoB's own trigger test (`isTriggered`) and the meta gem whose support triggers it (absent for an
- * inbuilt or item trigger), and whether its damage over time and each damaging ailment stack (a minion's ailments: its
- * own skill's).
+ * skill types by name, PoB's own trigger test (its `isTriggered`, which the bridge copies since PoB v0.25.0 made it
+ * local) and the meta gem whose support triggers it (absent for an inbuilt or item trigger), and whether its damage over
+ * time and each damaging ailment stack (a minion's ailments: its own skill's).
  */
 export const stageSkillMetaSchema = z
   .object({
@@ -2178,10 +2256,8 @@ export interface CompileStageParams {
     minionSkill?: string;
     /** D-377: that minion skill's stat set (default 1). */
     minionStatSet?: number;
-    /** D-426 (§24.2): the weapon set the group is on, socketed in that set's slot; absent, both sets. */
-    weaponSet?: number;
-    /** WU-102 (PG-74): which of the set's weapon slots, the compiler's pick (`groupWeaponSlot`); with `weaponSet` only. */
-    slot?: string;
+    /** D-426 (§24.2), U-11: the weapon set the group is on, written as its set1/set2; `both` or absent, both sets. */
+    weaponSet?: 1 | 2 | 'both';
     /** D-518 (WU-161): a group the plan switches as needed (written disabled): PoB's group carries the switched mark. */
     switched?: boolean;
   }>;
@@ -2206,7 +2282,7 @@ export interface CompileStageParams {
   switches?: Array<{ group: number; off: number[]; set: 1 | 2 }>;
   /** D-518, D-519 (WU-161): a read stage: the reply gives the Spirit question's figures (`spirit`). */
   spiritBuffs?: boolean;
-  /** D-293: the custom modifier lines, written into PoB's `customMods` option after `config`, one line each. */
+  /** D-293: the custom modifier lines, written into the config set's `customMods` (PoB 0.24: its one custom modifier block, U-3) after `config`, one line each. */
   customMods: string[];
   /**
    * D-469 (schema 9): each line's reason, in `customMods`' order: the engine writes `# <reason>` before the line (none for

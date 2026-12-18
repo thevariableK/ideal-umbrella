@@ -83,7 +83,7 @@ engineDescribe('AC-W133 (WU-152): bootstrap applies the parse fixes, then the pa
         return { applied = Patches.applied(), stubs = stubs, fixed = mod ~= nil and mod.name == 'SocketedJewelEffect' and entry[2] == nil }`);
       const patches = await evalLua<LuaEntry[]>(ENTRIES('Patches'));
       expect(state.applied).toEqual(patches.filter((e) => !e.stub).map((e) => e.pg));
-      expect(state.applied).toContain('PG-106');
+      expect(state.applied).toContain('PG-118');
       expect(state.stubs).toEqual(patches.filter((e) => e.stub).map((e) => e.pg));
       expect(state.fixed).toBe(true);
       expect(engine.stderr()).not.toMatch(/\[(Patches|ParseFixes)\][^\n]*not applied/);
@@ -169,7 +169,7 @@ engineDescribe('AC-W133 (WU-152): an entry whose apply refuses is logged, and th
       expect(reply.ok).toBe(true);
       expect(reply.result.first).toBe('PG-0');
       expect(reply.result.applied).not.toContain('PG-0');
-      expect(reply.result.applied).toContain('PG-106');
+      expect(reply.result.applied).toContain('PG-118');
       const xml = fs.readFileSync(path.join(REPO, 'tests', 'fixtures', 'builds', 'pg106-purity-copy.xml'), 'utf8');
       const loaded = await engine.request('load_build_xml', { xml, name: 'pg106-purity-copy.xml' }, { timeoutMs: 120_000 });
       expect({ ok: loaded.ok, error: loaded.error }).toEqual({ ok: true, error: undefined });

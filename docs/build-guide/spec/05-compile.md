@@ -71,8 +71,8 @@ this section gives their detail as built.
   It reads the file as written, never through a load: every item, one on a base the pin lacks included (PG-110);
   every gem of a granted group, which a load drops (D-398); each roll from the item's text, never PoB's misnumbered
   `<ModRange>` copy (PG-109), except that an item with no `{range:` tag reads its `<ModRange>`, numbered by PoB's load
-  rule (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1109-1125]; WL:7514, :7544). Base names match as PoB matches them (
-  `pob:Classes/Item.lua#"if not self.base and"`[:781-818]); node names come from the tree service.
+  rule (`pob:Classes/ItemsTab.lua#ItemsTabClass:Load>"if type(child) == "string" then"`[:1258-1274]; WL:7514, :7544). Base names match as PoB matches them (
+  `pob:Classes/Item.lua#"if not self.base and"`[:1092-1129]); node names come from the tree service.
 - **The read plan** (Appendix A.5): one stage `f`, `progress: "endgame"`, no variant, at the file's level, its
   `loadoutName` "<the loadout's title> (L<level>) {f}", its `source` `{kind, name, sha1, loadout}`; items, groups and
   tree jewels marked `owned: true` (a stand-in also `standIn: true`); `config.file`, the loadout's config set by input
@@ -125,7 +125,9 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
   - PG-110, an unknown base: the item and a gem the pin lacks are left out and asked about (`stand_in`). As built, a
     gem's question is informational (field `gem`), and a tree jewel on an unknown base is asked as `stand_in.Jewel
     <node>` (WL:7509–7510, :7549–7551, :7590–7591);
-  - PG-111: the 19 double-defined bases keep their `Implicits:` line;
+  - PG-111: the 19 double-defined bases keep their `Implicits:` line (PG-111 closed at the v0.25.0 upgrade, U-2: PoB
+    keeps every definition and writes a `Base Type Id:` line for such a base, which the reader keeps in the text and
+    reads as a spec line; `doubleDefined` names a text with neither that line nor an `Implicits:` line);
   - PG-113, the main skill: asked, the file's `mainSocketGroup` marked as PoB's choice, possibly its guess;
   - PG-114, granted quality: the kept copy is written at quality 0, and a file's other value is named.
 - **The Spirit question** (PG-107; a16 §14, §15). Only when unreserved Spirit is below 0 on the measured set, the
@@ -170,7 +172,7 @@ WL:7848–7853, :7892–7893). It never writes the user's file: the reader keeps
   skill's gem quality the game can't give; (g) anything else that seems wrong.
   - **Callout (a), as built** (the coordinator's call, WL:7712–7713, :7762–7767, :7785–7788): V2 has no table from an
     input to its producer, so a read stage's checks take PoB's own invalid-option judgement ("conditional with missing
-    source", `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:578-631]), read through `debug.getupvalue` (`pob-api/API/Compile.lua`,
+    source", `pob:Classes/ConfigTab.lua#"local innerShown = control.shown"`[:753-806]), read through `debug.getupvalue` (`pob-api/API/Compile.lua`,
     `invalid_options`), as V2's `unproduced-state` callouts. It is partial: inputs PoB doesn't gate, such as charges
     or "enemy Chilled", get none, and `measure.md` has the measure judge those itself by what the build produces. It
     is pin-sensitive and fails closed: if a release renames the upvalue, its engine test fails at the pin
@@ -352,7 +354,7 @@ the coordinator remaps them to the signed commits at HG-8. The units' order is t
   built (WL:7665–7687, :7700–7713, :7733–7745, :7755–7778): the record's extras ruled inside the grant; `measure_as`
   only `"non-budget"`, only with `measure_only` and a read stage; the file's configuration written raw; a switch
   measured on its group's own set; a read stage with a rung reads toughness at the rung's hits; `keepQuality` gives an
-  item with no quality line 0, as PoB's parser does (`pob:Classes/Item.lua#ItemClass:ParseRaw>"if not self.quality"`[:1350-1351]); `record-verdicts` leaves `from-file`
+  item with no quality line 0, as PoB's parser does (`pob:Classes/Item.lua#ItemClass:ParseRaw>"if not self.quality"`[:1880-1881]); `record-verdicts` leaves `from-file`
   findings out; callout (a) as `unproduced-state` from PoB's own judgement (§2.3); the D1 gate's band from
   `measures.ehp` on a stage naming `source`; the unobtainable unique's exemption tested on Thunderstep and on a unique
   jewel carrying its own "No longer obtainable" line. All 22 committed fixture plans compiled at base and head with

@@ -1,6 +1,6 @@
 /**
- * Lua trade actions (C-13, `pob-api/API/Trade.lua`): AC-T21, AC-T23…AC-T27 and AC-T42, engine-required. AC-T22,
- * the generation-time NFR, runs alone in `tradeQueryNfr.test.ts`.
+ * Lua trade actions (C-13, `pob-api/API/Trade.lua`): AC-T21, AC-T23…AC-T27, AC-T42 and U-14's renamed leech stats,
+ * engine-required. AC-T22, the generation-time NFR, runs alone in `tradeQueryNfr.test.ts`.
  *
  * Bridge-level: a real `PoBLuaApiClient` against real luajit, the pinned PoB checkout and the golden
  * build, with the test actions on. Independent checks are TestOps queries (`item` and `build` ops). Trade
@@ -17,6 +17,7 @@ import type { TradeGenerateQueryResult } from '../../src/engine/schemas';
 import { resolvePobApiDir, resolvePobSrc } from '../../src/engine/pobPath';
 import { readPin } from '../../src/engine/pinCheck';
 import { testOp } from '../helpers/testOps';
+import { COMPLEXITY_BUDGET, COMPLEXITY_HEADROOM, estimateComplexity, type TradeQueryBody } from '../../src/trade/prefit';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURES = path.join(REPO, 'tests', 'fixtures');
@@ -37,8 +38,20 @@ const STAT_IDS: Set<string> = (() => {
   };
   return new Set(data.result.flatMap((group) => group.entries.map((e) => e.id)));
 })();
-/** Ids PoB's shipped QueryMods.lua has that trade2 no longer does (spike S-1). */
-const KNOWN_STALE_STAT_IDS = new Set(['rune.stat_3170380905']);
+/**
+ * Implicit trade ids PoB v0.26.0's shipped Data/QueryMods.lua gives two 1.0 body armour bases, each in the /data/stats
+ * catalogue re-recorded for this pin (the v0.26.0 upgrade's D-6). PoB maps a base's implicit line to its trade id, under
+ * the base type's category (`Chest`), when it builds that file (BuildModData's implicit block,
+ * `pob:Classes/TradeQueryGenerator.lua#"-- implicit mods"`); the bridge reads the shipped file. The lines:
+ * Lamellar Mail's "(15-20)% increased Cooldown Recovery Rate" (`pob:Data/Bases/body.lua#"BodyArmours/FourBodyStrDex9"]"`)
+ * and Umbral Garb's "Gain Accuracy Rating equal to your Intelligence" (`pob:Data/Bases/body.lua#"BodyArmours/FourBodyDexInt12"]"`,
+ * Devout Garb with a chaos resistance implicit in v0.25.0). v0.25.0's bases had neither line, and the catalogue
+ * recorded before 1.0 had neither id, so on the new pin with the old catalogue both were dropped as unknown.
+ */
+const BODY_IMPLICITS = [
+  { tradeId: 'implicit.stat_1004011302', text: '#% increased Cooldown Recovery Rate', kind: 'implicit' },
+  { tradeId: 'implicit.stat_1870821854', text: 'Gain Accuracy Rating equal to your Intelligence', kind: 'implicit' },
+];
 
 const ENGINE_TIMEOUT = 240_000;
 
@@ -142,7 +155,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
   });
 
   it(
-    'AC-T21: Body Armour generates armour.chest with a ≤ 33-filter weight group and an and group; rankedWeights are in D-55 order; every id is a trade2 stat; two fresh processes agree',
+    'AC-T21: Body Armour generates armour.chest with a weight group inside PoB\'s complexity budget (33 filters at most, with no other filter), an and group and a not group; rankedWeights are in D-55 order; every id is a trade2 stat; two fresh processes agree',
     async () => {
       const first = await freshEngine(GOLDEN, 'grenadator');
       const second = await freshEngine(GOLDEN, 'grenadator');
@@ -150,19 +163,28 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       const b = await second.tradeGenerateQuery({ slot: 'Body Armour' });
 
       expect(a.itemCategory).toBe('armour.chest');
-      const [weightGroup, andGroup] = a.query.query.stats;
+      // PoB 0.24's FinishQuery: three groups, and the weight group filled while 8 of the 200 - 54 - 4 - 4 budget is left,
+      // 4 a filter: 33 with no other filter, so the prefit's estimate leaves at least its headroom (D-23).
+      const [weightGroup, andGroup, notGroup] = a.query.query.stats;
+      expect(a.query.query.stats).toHaveLength(3);
       expect(weightGroup.type).toBe('weight');
       expect(weightGroup.filters.length).toBeGreaterThan(0);
-      expect(weightGroup.filters.length).toBeLessThanOrEqual(33);
-      expect(andGroup.type).toBe('and');
+      expect(weightGroup.filters.length).toBe(Math.min(33, a.rankedWeights.length));
+      expect(andGroup).toMatchObject({ type: 'and', filters: [] });
+      expect(notGroup).toMatchObject({ type: 'not', filters: [] });
+      expect(COMPLEXITY_BUDGET - estimateComplexity(a.query as unknown as TradeQueryBody)).toBeGreaterThanOrEqual(COMPLEXITY_HEADROOM);
+      expect(a.query.sort).toEqual({ 'statgroup.0': 'desc' });
       expect(a.query.query.filters).toMatchObject({ type_filters: { filters: { category: { option: 'armour.chest' } } } });
 
       expect(a.rankedWeights.length).toBeGreaterThanOrEqual(weightGroup.filters.length);
       expect(inCanonicalOrder(a.rankedWeights)).toBe(true);
 
       const ids = [...weightGroup.filters.map((f) => f.id), ...a.rankedWeights.map((w) => w.tradeId)];
-      const unknown = [...new Set(ids)].filter((id) => !STAT_IDS.has(id) && !KNOWN_STALE_STAT_IDS.has(id));
+      const unknown = [...new Set(ids)].filter((id) => !STAT_IDS.has(id));
       expect(unknown).toEqual([]);
+      // v0.26.0: the two 1.0 body armour implicits move the golden build's figures, so PoB weighs them (the re-recorded
+      // catalogue knows both, so no id is dropped).
+      expect(a.rankedWeights.map((w) => w.tradeId)).toEqual(expect.arrayContaining(BODY_IMPLICITS.map((c) => c.tradeId)));
 
       // Two fresh engine processes: deep-equal (arrays in order, object keys unordered).
       expect(b.query).toEqual(a.query);
@@ -216,7 +238,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       expect(result.items.map((i) => i.id)).toEqual(entries.map((e) => e.id));
 
       // PoB's own route, computed independently in the same engine from the raw fixture block, as the
-      // trader pane's "Find best" does it (`pob:Classes/TradeQuery.lua#"function(items, errMsg)"`[:1028-1068]): FetchResultBlock over the whole
+      // trader pane's "Find best" does it (`pob:Classes/TradeQuery.lua#"function(items, errMsg)"`[:1143-1183]): FetchResultBlock over the whole
       // response, FilterToSafeItems, "Copy Current" (CopyAnointsAndAugments then BuildRaw), then
       // GetResultEvaluation with the default weights.
       const reference = await testOp<Array<{ id: string; score: number; itemText: string }>>(engine, 'item', 'trade_reference_scores', {
@@ -291,7 +313,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
   );
 
   it(
-    'AC-T26: trade_query_options for Body Armour lists sort stats, 11 currencies, 5 statuses, the shown options and sorted required-mod choices; Amulet shows the anoint behaviour',
+    'AC-T26: trade_query_options for Body Armour lists sort stats, 11 currencies, 5 statuses, the shown options and sorted required-mod choices, 1.0\'s body armour implicits among them; the flask slots list choices; Amulet shows the anoint behaviour',
     async () => {
       const options = await engine.tradeQueryOptions('Body Armour');
       expect(options.supported).toBe(true);
@@ -312,6 +334,18 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       const ids = choices.map((c) => c.tradeId);
       expect(ids).toEqual([...ids].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)));
       expect(ids.filter((id) => !STAT_IDS.has(id))).toEqual([]);
+      // v0.26.0: 1.0's body armour implicits are choices, by their implicit trade ids (BODY_IMPLICITS' reading).
+      expect(choices).toEqual(expect.arrayContaining(BODY_IMPLICITS));
+
+      // v0.26.0's TradeHelpers names the flask categories as QueryMods.lua keys them (`LifeFlask`, `ManaFlask`,
+      // `pob:Classes/TradeHelpers.lua#"return "flask.life", "LifeFlask""`); v0.25.0's "Life Flask" matched no key, so a
+      // flask slot listed no choice.
+      for (const slot of ['Flask 1', 'Flask 2']) {
+        const flask = await engine.tradeQueryOptions(slot);
+        expect(flask.supported).toBe(true);
+        expect(flask.requiredModChoices.length).toBeGreaterThan(0);
+        expect(flask.requiredModChoices.filter((c) => !STAT_IDS.has(c.tradeId))).toEqual([]);
+      }
 
       const amulet = await engine.tradeQueryOptions('Amulet');
       expect(amulet.shows.anointBehaviour).toBe(true);
@@ -397,6 +431,56 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
       expect(own.rejected).toEqual([]);
       expect(own.items).toHaveLength(1);
       expect(Math.abs((own.items[0].score as number) - (own.baselineScore as number))).toBeLessThanOrEqual(1e-9);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    "U-14 (v0.25.0's leech rewrite): an old leech stat id is refused naming its new one, as a weight or a report stat, never taken as an alias; a saved weight PoB's load dropped is in the replies that weigh by the saved weights",
+    async () => {
+      for (const [old, renamed] of [
+        ['LifeLeechRate', 'LifeLeechRateTotal'],
+        ['ManaLeechRate', 'ManaLeechRateTotal'],
+        ['EnergyShieldLeechRate', 'EnergyShieldLeechRateTotal'],
+        ['MinionLifeLeechRate', 'MinionLifeLeechRateTotal'],
+      ]) {
+        const weight = await failure(engine.tradeGenerateQuery({ slot: 'Body Armour', statWeights: [{ stat: old, weight: 1 }] }));
+        expect(weight.message).toContain(`${old} is ${renamed} since PoB v0.25.0`);
+        const evaluated = await failure(
+          engine.tradeEvaluateItems({ slot: 'Body Armour', items: [], statWeights: [{ stat: old, weight: 1 }] }),
+        );
+        expect(evaluated.message).toContain(`${old} is ${renamed} since PoB v0.25.0`);
+      }
+      const report = await failure(engine.tradeGenerateQuery({ slot: 'Body Armour', reportStats: ['Life', 'ManaLeechRate'] }));
+      expect(report.message).toContain('reportStats[2]: ManaLeechRate is ManaLeechRateTotal since PoB v0.25.0');
+
+      // A build saved before v0.25.0 with a Life leech weight (and one on a stat PoB never had): PoB's ItemsTab load keeps
+      // only the Life weight, so the dropped ones are named in the replies that default to the saved weights.
+      const saved = GOLDEN.replace(
+        '</Items>',
+        '<TradeSearchWeights><Stat stat="LifeLeechRate" label="Life leech" weightMult="0.5"/>'
+          + '<Stat stat="NotAStat" label="Not a stat" weightMult="0.25"/>'
+          + '<Stat stat="Life" label="Life" weightMult="1"/></TradeSearchWeights></Items>',
+      );
+      expect(saved).not.toBe(GOLDEN);
+      const client = await freshEngine(saved, 'saved-leech-weight');
+      const dropped = [
+        { stat: 'LifeLeechRate', weight: 0.5, renamedTo: 'LifeLeechRateTotal' },
+        { stat: 'NotAStat', weight: 0.25, renamedTo: null },
+      ];
+      const options = await client.tradeQueryOptions('Body Armour');
+      expect(options.savedWeights).toEqual([{ stat: 'Life', weight: 1 }]);
+      expect(options.droppedSavedWeights).toEqual(dropped);
+      const byDefault = await client.tradeGenerateQuery({ slot: 'Body Armour' });
+      expect(byDefault.statWeights.map((w) => w.stat)).toEqual(['Life']);
+      expect(byDefault.droppedSavedWeights).toEqual(dropped);
+      const given = await client.tradeGenerateQuery({ slot: 'Body Armour', statWeights: [{ stat: 'Life', weight: 1 }] });
+      expect(given.droppedSavedWeights).toBeUndefined();
+
+      // The next load forgets them, and the golden build has none.
+      await client.loadBuildXml(GOLDEN, 'grenadator');
+      expect((await client.tradeQueryOptions('Body Armour')).droppedSavedWeights).toBeUndefined();
+      expect((await engine.tradeQueryOptions('Body Armour')).droppedSavedWeights).toBeUndefined();
     },
     ENGINE_TIMEOUT,
   );

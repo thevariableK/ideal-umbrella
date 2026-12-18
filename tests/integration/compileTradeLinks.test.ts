@@ -76,10 +76,13 @@ const FIRE = 'explicit.stat_3372524247';
 const COLD = 'explicit.stat_4220027924';
 const SPIRIT = 'explicit.stat_3981240776';
 
-/** The fixture at schema 10, its `b` Body Armour price carrying a spec (D-483), validated against the plan schema. */
+/**
+ * The fixture at schema 10 or later, its `b` Body Armour price carrying a spec (D-483), validated against the plan schema.
+ * Since U-16 (the v0.26.0 upgrade) the fixture is at schema 11, for its owned groups, so it stays there.
+ */
 function specPlan(weights: Array<{ stat: string; weight: number; why?: string }>, stage = 'b'): Record<string, any> {
   const plan = JSON.parse(fs.readFileSync(TITAN, 'utf8'));
-  plan.schemaVersion = 10;
+  plan.schemaVersion = Math.max(plan.schemaVersion, 10);
   const entry = plan.prices.find((p: { id: string }) => p.id === `${stage}-bodyarmour`);
   if (entry === undefined || entry.query?.slot !== 'Body Armour') throw new Error('the fixture has no Body Armour price to give a spec');
   entry.spec = {

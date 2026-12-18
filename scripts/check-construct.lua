@@ -4,7 +4,7 @@
 --   cd vendor/PathOfBuilding-PoE2/src && luajit ../../../scripts/check-construct.lua
 -- Boots the vanilla HeadlessWrapper, loads Util.lua, and checks that
 --   construct('Item', <tests/fixtures/items/ruby-ring.txt>) has a base, and
---   construct('PassiveSpec', build, '0_5') returns a spec.
+--   construct('PassiveSpec', build, '1_0') returns a spec (the pin's latest tree).
 -- Exits 0 on success, 1 on any failure.
 
 local function script_dir()
@@ -52,7 +52,7 @@ if not okItem then fail('construct(Item) raised: ' .. tostring(item)) end
 if type(item) ~= 'table' or item.base == nil then fail('construct(Item) returned an item without base') end
 io.stdout:write(string.format('OK Item: name=%s base=%s\n', tostring(item.name), tostring(item.baseName)))
 
-local okSpec, spec = pcall(Util.construct, 'PassiveSpec', build, '0_5')
+local okSpec, spec = pcall(Util.construct, 'PassiveSpec', build, '1_0')
 if not okSpec then fail('construct(PassiveSpec) raised: ' .. tostring(spec)) end
 if type(spec) ~= 'table' or type(spec.nodes) ~= 'table' then fail('construct(PassiveSpec) did not return a spec') end
 io.stdout:write(string.format('OK PassiveSpec: treeVersion=%s\n', tostring(spec.treeVersion)))

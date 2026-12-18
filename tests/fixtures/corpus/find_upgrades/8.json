@@ -35,169 +35,205 @@
               {
                 "type": "weight",
                 "value": {
-                  "min": 61.216870952254
+                  "min": 60.463795680751
                 },
                 "filters": [
                   {
+                    "id": "explicit.stat_1573130764",
+                    "value": {
+                      "weight": 50
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_1754445556",
+                    "value": {
+                      "weight": 50
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_4067062424",
+                    "value": {
+                      "weight": 54.6875
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3032590688",
+                    "value": {
+                      "weight": 20.089285714286
+                    }
+                  },
+                  {
                     "id": "implicit.stat_2901986750",
                     "value": {
-                      "weight": 3.2991123912439
+                      "weight": 3.1941183435444
                     }
                   },
                   {
                     "id": "explicit.stat_458438597",
                     "value": {
-                      "weight": 3.9846369272254
+                      "weight": 4.0023563453784
                     }
                   },
                   {
-                    "id": "explicit.stat_3372524247",
+                    "id": "explicit.stat_970213192",
                     "value": {
-                      "weight": 1.156261599073
+                      "weight": 6.8965517241379
                     }
                   },
                   {
-                    "id": "explicit.stat_4220027924",
+                    "id": "explicit.stat_2901986750",
                     "value": {
-                      "weight": 1.156261599073
-                    }
-                  },
-                  {
-                    "id": "implicit.stat_458438597",
-                    "value": {
-                      "weight": 3.6814580305887
+                      "weight": 3.4142746832028
                     }
                   },
                   {
                     "id": "explicit.stat_3299347043",
                     "value": {
-                      "weight": 0.24278314352923
+                      "weight": 0.24440781010553
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_458438597",
+                    "value": {
+                      "weight": 3.6978292321431
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_3372524247",
+                    "value": {
+                      "weight": 1.1230633676039
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_4220027924",
+                    "value": {
+                      "weight": 1.1230633676039
                     }
                   },
                   {
                     "id": "explicit.stat_378817135",
                     "value": {
-                      "weight": 1.5906459975574
+                      "weight": 1.5600113317409
                     }
                   },
                   {
                     "id": "explicit.stat_3393628375",
                     "value": {
-                      "weight": 1.5906459975574
+                      "weight": 1.5600113317409
                     }
                   },
                   {
-                    "id": "explicit.stat_124859000",
+                    "id": "implicit.stat_4220027924",
                     "value": {
-                      "weight": 0.36066063120953
+                      "weight": 1.1120501251328
+                    }
+                  },
+                  {
+                    "id": "implicit.stat_3372524247",
+                    "value": {
+                      "weight": 1.1120501251328
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_983749596",
+                    "value": {
+                      "weight": 3.0591568469415
                     }
                   },
                   {
                     "id": "explicit.stat_1999113824",
                     "value": {
-                      "weight": 0.36066063120953
+                      "weight": 0.36226446529841
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_124859000",
+                    "value": {
+                      "weight": 0.36226446529841
                     }
                   },
                   {
                     "id": "explicit.stat_2451402625",
                     "value": {
-                      "weight": 0.36066063120953
+                      "weight": 0.36226446529841
                     }
                   },
                   {
                     "id": "explicit.stat_3523867985",
                     "value": {
-                      "weight": 0.33203677158972
+                      "weight": 0.33351331725886
                     }
                   },
                   {
                     "id": "explicit.stat_3465022881",
                     "value": {
-                      "weight": 1.3496931808093
+                      "weight": 1.2122306714339
                     }
                   },
                   {
                     "id": "implicit.stat_3299347043",
                     "value": {
-                      "weight": 0.24331032978375
+                      "weight": 0.24567746106712
                     }
                   },
                   {
                     "id": "implicit.stat_1671376347",
                     "value": {
-                      "weight": 0.57574936127496
+                      "weight": 0.56006196722388
                     }
                   },
                   {
                     "id": "explicit.stat_1671376347",
                     "value": {
-                      "weight": 0.50931674266631
+                      "weight": 0.4954394325442
                     }
                   },
                   {
                     "id": "explicit.stat_53045048",
                     "value": {
-                      "weight": 0.081139805778027
+                      "weight": 0.081500629153831
                     }
                   },
                   {
                     "id": "explicit.stat_4080418644",
                     "value": {
-                      "weight": 0.48791745013264
+                      "weight": 0.48737633976878
                     }
                   },
                   {
                     "id": "explicit.stat_4052037485",
                     "value": {
-                      "weight": 0.17819291783439
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_2923486259",
-                    "value": {
-                      "weight": 0.43263269351674
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_538848803",
-                    "value": {
-                      "weight": 0.48508072077141
+                      "weight": 0.18223328156077
                     }
                   },
                   {
                     "id": "explicit.stat_1535626285",
                     "value": {
-                      "weight": 0.48508072077141
+                      "weight": 0.67255050086889
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_2923486259",
+                    "value": {
+                      "weight": 0.42108339064322
+                    }
+                  },
+                  {
+                    "id": "explicit.stat_538848803",
+                    "value": {
+                      "weight": 0.49607948869323
                     }
                   },
                   {
                     "id": "explicit.stat_3484657501",
                     "value": {
-                      "weight": 0.034360277680792
+                      "weight": 0.03344759977492
                     }
                   },
                   {
-                    "id": "implicit.stat_2923486259",
+                    "id": "explicit.stat_1379411836",
                     "value": {
-                      "weight": 0.42934215907694
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_3033371881",
-                    "value": {
-                      "weight": 0.16067084383975
-                    }
-                  },
-                  {
-                    "id": "explicit.stat_4270096386",
-                    "value": {
-                      "weight": -0.043748559342714
-                    }
-                  },
-                  {
-                    "id": "implicit.stat_3855016469",
-                    "value": {
-                      "weight": 0.043742909143793
+                      "weight": 0.62727273621908
                     }
                   }
                 ]
@@ -205,13 +241,16 @@
               {
                 "type": "and",
                 "filters": []
+              },
+              {
+                "type": "not",
+                "filters": []
               }
             ]
           },
           "sort": {
             "statgroup.0": "desc"
-          },
-          "engine": "new"
+          }
         }
       },
       {
@@ -227,5 +266,5 @@
   "normalized": [
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

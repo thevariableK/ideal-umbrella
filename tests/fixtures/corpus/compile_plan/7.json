@@ -9,7 +9,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "Compiled corpus/clear-group-granted/plan.json: 1 stage (measure-only) in <s>.\nStage cg \"A spear and a shield, a clear group after them (L80) {cg}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1134; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 1\n  - gem-below-tier: Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher\n  - attributes: Strength 20 is below the 65 required by Seismic Cry\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Strength requirement of Seismic Cry\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nSaved in auto-level mode at level 80, with loadout \"A spear and a shield, a clear group after them (L80) {cg}\" active; the engine now holds this build.\nWrote corpus/clear-group-granted/compiled-build.xml in the guides root.\nWrote corpus/clear-group-granted/compile-record.json in the guides root.",
+    "text": "Compiled corpus/clear-group-granted/plan.json: 1 stage (measure-only) in <s>.\nStage cg \"A spear and a shield, a clear group after them (L80) {cg}\" level 80: V1 fail, V2 fail\n  Key figures: DPS 1; life 1088; ES 0; EHP 1234; resists -50/-50/-50/0 (fire/cold/lightning/chaos); findings V1 5, V2 1\n  - gem-below-tier: Seismic Cry (skill group 2 gem 1) is at gem level 10, below its tier 11: C1's tier-rule (\"An uncut gem of level N engraves a skill of tier N or lower, at gem level N\") cuts a tier-11 skill gem at gem level 11 or higher\n  - attributes: Strength 20 is below the 65 required by Seismic Cry\n  - attributes: Dexterity 12 is below the 65 required by Rapid Assault\n  - pob-warning: You do not meet the Strength requirement of Seismic Cry\n  - pob-warning: You do not meet the Dexterity requirement of Rapid Assault\n  - default-unlisted: resistancePenalty is on by default (-60), but neither the stage nor the baseline list names it\nVersion note: versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"\nVersion note: versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"\nVersion note: versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\"\nSaved in auto-level mode at level 80, with loadout \"A spear and a shield, a clear group after them (L80) {cg}\" active; the engine now holds this build.\nWrote corpus/clear-group-granted/compiled-build.xml in the guides root.\nWrote corpus/clear-group-granted/compile-record.json in the guides root.",
     "record": {
       "recordVersion": 2,
       "planSchemaVersion": 6,
@@ -21,20 +21,24 @@
         "cg"
       ],
       "engine": {
-        "pobTag": "v0.23.1",
-        "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
-        "treeVersion": "0_5"
+        "pobTag": "v0.26.0",
+        "pobCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
+        "treeVersion": "1_0"
       },
-      "versionNotes": [],
+      "versionNotes": [
+        "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.26.0\"",
+        "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"3d6df1a6600976d50131baa5698e606f31e51db5\"",
+        "versions.treeVersion is \"0_5\": the plan compiles on its own passive tree; the pin's latest is \"1_0\""
+      ],
       "loadoutWarnings": [],
       "saveWarnings": [],
       "pobFile": {
         "location": "run",
         "path": "corpus/clear-group-granted/compiled-build.xml",
         "sha1": "<sha1>",
-        "bytes": 15679
+        "bytes": 17720
       },
-      "importCode": "eNrVW91T4zgSfx7-Clee7qoYiB1CAhVmKyR8pAoYNmFmbp-2hN1JdMiSR5ID2a37368k-TPYiRz2qvZewJb71y11S-oPKYNf3kLirIALzOhFyz1qtxygPgswXVy0vj1df-63fvlyMHhEcvl1fhljor54Xw4-DfSLg4QPNBgRJMQDCuGi9YQloi3HXyKOfAn8DlZAhrFk9yyAi5bkMbQcP6f_gTjHjLccoggvWv12ywkRpjPmv4C84SyOLlpuy5GIL0B-T3va_t1tOSsMr4bt0_TqqvXl4NOnwSNBa-AziaQjJJIXreEKOFrAGIVoAS1nhUgMaqRd1-v1-r1u63gr7jLmQjYGzyKAIKNvH52e1FE-criaz8GXeAUjjuVoiaifi6qVUEF7cuRuJb-PicQRwcAziFdHf_uOe79TR_vEJCLjx1lhvGenfbfXP9mOYDJH1FH-wHJ5SQCCRvwVarKgWEJj2CPDgtG9RlMC1RoiJgTThRXtFATwFZJ4o0O1vFn4jGlDXd0jikZM5LbobCV9BO4DlSVEewdgBj6jQQniuUe9Uws51ehagXd4DvaUjcaSAJr2Zr9xXM1s6Roz3q9DU7SwVOyMxcSSUhY2oi2L4GeR8LR2ixvDW75De1vYFQnr2U2otGA3hhVT63P3aJ84fo4lWBCq7eTq9jGX7nZOjjzvxHW9Xt91az3Jci2wj8g9esNhHN5i-YReIO-Z2z7r1s_UxVJSTBd14J5Xi73GHPaAjRgJ9oEtERP1Q-z36zcVTG8RDYa-H3Pkr3MXe1K7EY0Rf6EghO1WDYE9Qm0OVh2fReCfK-oJ9XfHBYrwG-VJd6wEKMgUfKYCnmcC1phcTLKnFJDt7cIWQBOJaztN3QH4yxuE6RTZrCHlQXKHdtbZqltFXNTtVq4Vut3Cv4xooCYFrFaT2z3qbUM11NQswhxbdclQVs4ta0wDDVxR4Iv1bImBBBZ-rUCdqmyEIpvxg39eRFvNhLK4RrO5CG1oK-WEm0pbIVF0T73tejDUdipYoQA2coT66QwEoBHikbN_q6yINIPNIiCkOWJPaWOYEwVjyoCYLqwRtgKGPGRxHvzUh8zafIbaynppsGAy2ykEsV8KY2oDnixZvSTMf9kYh3e6E6bVXYWt14GUyH8Zs2DRzKaNEOX-zeIo4iDUWrBloKKgKQhcCHw_dy2ov66AW21UKl6yF5BTWwvIYkB7KRsQ-7GoIG5DjA2xtYDMnPdsBSFQqQsy96xYkznzttRkBFAfpijAsbgHySEP6Gqz4-uYNKuCaEB12SDhNXvBhDhC_X1EXF60Wo5gMfdBPyU-IcKBMxQCxUTay35kr8BHS1VUs4hVi9T3KM-eauOeaw70j7U1_xK5lYArGsRcrUxrGZuIKjGX8XwunOd4Pr_DQqvbZ-EzktlbzAUkLwbxhEMgIMQYSeQESTL4HXGMqHR14XKj0dONAhD3lynb_O0aEfKM_JeE_-BYV1nV0wgRX2iRExrF0qG6ehpi4f-u-qvKoGpKcF24vbq-vho9Tb5fJb0sQvRs-p3G4bOqA5r_qk-GcmbcmeMzQlAkILhozRER0HJwkLsjET8LQ5i1WcGlNEmw2GCRt9uw0fXAMgfTZAMe6Wi3iFUtdoKNsxyuGA6MUyh3gfkvH2ez-fHjDLMY5S_gpVxqAzZJdv5-fObDxxlhurhtZr0qTkwKRAO91MYqvP4gv8z53AIiqqLMyMcYbpY7rJiBj9abM0E1WYHZxhrRjsj0TyUeatezYnRFYIiJcsAbS_6B0dSAGYEVw1JWWNJ68YsVqzQ1KnFJGm0YXBMkXjbGlbTZwAtHLKXNMK1PWfJIz6bemSv_ZsPJHJeU2SRtVvAwQmQTbtps4FkiXOaQNTN6i6UdJ11WKzFRLTZQUzQqLzyK7KBY-GOYq6BxY0J8lUvg2aeP8ZrJmI5jjqw3c8XK7EZVvUq_2HAyx2JlJkmbDTyN9Ytw02YnXk_oGShHVmbyHcOr2ZxAIkwacHtaR6DCQ1GxdOQ6AhGBj-fYNzRWbKN3cYnJXUdISF3hseOC34UoSZsN_AfiPsebM-cqjFQID8GO0ZjjeR0npXF1KVRKGvfFZzH43hxMprA3XCcyNuh6504hXO-KEiz4qBJeHCEapF79606_mnOt8jxqvKHYF602yV2-azsHtVd-jMM3iQmWa3smO3bdJLDYvfnac9wdlue8pu_c8jR1xoPjNJ0bjBid44WDzAUQ_TIDqRIyLSFr0SzVPRgsCVy0ho6IAHEH0cBBjtBRz6GDHJ-o1oW6NuOguQTuyCWEzj_u-u1_On_6i_9otuWMENSU1lWWNJZIs8KzpFxcRc9I0IBcFbwakE_EJVOHaGlC-8Ao1BJnVagGAsr1zxxy0vZSzCNBPiwZCYAnyNFSeSG1o4t3mXMV_cxn3F82ASyZ_9KAXp3fYzW3RozzOFIl6BFfzyTSG1_GoF3PIYCQ0WvGw3dSt4C0BtNaQKa5fruzA1I5x9LT13pUxUxz3ZNdqML9qBTVtcBsSuq0LUBqJv0ApE9-NxXp7WKQlOAZIVNEi6J7O5FYyPIIdwrLkp5sjbR3aaVq6e7Wv773lwP6uzpWu4h3i6pby7uRScSWK3xLL8Ps9two5hyoLKei-bqx4jHG8zkoLsMwZErDgdWCr2Bww4GiAPbhofIJCuq8FKgk64ZoHWmuv4n9GWDlU3VM6r-MWEzlDMi8wGTLzBR4gcnXuY7n3u13iXc-zpyncbn6TT1Owohx6cCb-qcK6-s0hNbOeSIhFIlHVs-JP3bEkr2q-DlVvQ8i9fexAHOb6gegiFGNMBxN_VVCmDhwPaAp4liuz52Hr9P74d3BLeLBK2OBM1M-_eDXGBH92Wsf6GU0hZ_nTvtgEkYE-1iKc8c9uOGISuHodOXcAJ2nJWeveuRKYFmyVyl5GgsJgTOKMUdCHJg9_dzpnth0ol0jqlMpahYRTKWyt_OkrOaYlZPJ9Lx9Bj5FWEDK6l137OImExftsOGnwYww6WAJ4SRQxwz68fH52_ROlfDNrByGMQGZzlobAA8dtyG914D-EkiT7lwylmaHVvQ652g0AIPwGiM6DRA6gWjUK4No0qsbwlbQRFW3QMJGU-MOFo3GoOibjGCKaTMBGtBYQhPDmYXnuM7sFUXNcV49zt0qrxLi1ayQYO0Uj7w2UJ2tHUwdU7I3abekvY16emAS9Amfak1fBto9ObMlex0GKxXsPTFGRFbyQVEENK8ABSAkpigpPhFz7jDQe2Xq0ZJSmkwOJ-fq3PgGwjvz8wvKeJhdIS1-T_bmixbFxLjCO1ggf30DYd4b7SHjSLnVGwhVhU1ctIZ3d-rYWjeJy_X4cZZ6zVLjtdqKy3fYTY6d9PcvToDN0TpQdeMxS9s1TEciZspQn8QBTGhyHJ-SEfSsdLVx9K5-tTLMVaw5bLTprD-LAj4NbiB0fJO6pfpX2k2aVL-S97RHpr83hD0j4qbdKTZ6mS02h2bm5z1IFCCJzLQ7Vto_1l27gVCPJxtO8nsct20msbpg9G7IP9NJ0W6ZWwqTIKFJSMwpvDpn14ffm5-TJfS3UUQ2dS95LPXQcj0U1ZB9diY1SkhYZYQVisi-JbTpfmLssWWWvp-WyUiTeTkDLELsOyN1QfD_flYmo9GDqZyTpeFWGyNjUWGGAv_9DaAVkqi_mc4dQZgsuKLsgo9Sxbl7Xs4N9jORfrYxUoFwt4kyCxmljo2r0N3UiUj10ilkKnXWyjhUWKtO1v_MdPpztfGMJyyaz9swX-e8Juv5W9rRdM3cY6m0XTHZqjNezqNqrRUkvLNY8pjGRSZoUY9PHCANXnQ_ktq4ein-ADUJ9EwLov56ojRPke5Y8jtTN_nxqWo6TZ8LZKfK2EICXyenozqIY4EKZFyv3TvsnHVOD0_7nbNDt9M56x12vG7n5LDT6XZPDzv9jtc57Jx1--7hyWnH6x6e9Nxe97DbPel11DUvlV0ivh6W-6yt9eGwxpEcoPD72G4S6Hyb3pnJtpQyEufHx6-vr0cRkks2hzdM4Mhn4XGEhMAr-Kzt-FlxOh4Oh8PLxW-Xo-cnd_H2K5Jn-G3sjb6L7s_g8s5vf_91ODQWTCUMzG92xZfBcfqkm9XJFseBCW4_fRpk173SD04Abw9Gx1qFapnKh1zp-hwgfVdazyZPifXgWM0IPXnUlEmnjjoiTq7YzSTX9-3qCzl_MJaGwh3z9i89wdXTb8ntwsHxu59D_xfKI-r1",
+      "importCode": "eNrtXFtv47gVfk5-heACRQtkEl_ixEmdKRznCiQZr52Z2X1aMNKxzYYiNSTlxFv0vxe86GZLNuUsii7alxmJOt93SJ5D8vCQTv_v7yHxFsAFZvSi0TpsNjygPgswnV00vj7ffOo1_v55vz9Ccv5lehljor60P-_v9fWLh4QPNBgSJMQTCuGi8Ywlog3PnyOOfAn8ARZABrFkjyyAi4bkMTQ8P5P_jjjHjDc8ogQvGr1mwwsRphPmv4K85SyOLhqthicRn4H8ltS0-Wur4S0wvBna5_H1dePz_t5ef0TQEvhEIukJieRFY7AAjmZwhUI0g4a3QCQG1dJuq3162jvtNo424i5jLmRt8CQCCFL55uHJcZXkiMP1dAq-xAsYciyHc0T9TFWlhhLZ48PWRvHHmEgcEQw8hbSr5O_W2HudKtlnJhG5Gk1y7T076bVOe8ebEUxmiCrJ71jOLwlAUItfoe5nFEuoDRsxLBjdqTUFUKUhYkIwnTnJjkEAXyCJVypUyc3CF0xr9tUjomjIRGaLzkbREXAfqCwgmlsAE_AZDQqQduvw9MRBTzm6UuEDnoK7ZK22WEDd2uzWjuuJq1ytNmjxevXYrf7fEa8hWasNFlCnNmM0c_SKCYuJo6TMzaIbRvCPvOBJ5fx8Be_Z8tLeQJcXrKa7p9KB7goWTE0u21v7zPFLLMFBUM2F13ejnPZO57DXbZ01T45PW5VryGi-FNhH5BG94zAO77B8Rq-Q1azVPOtWD7PZXFJMZ1Xg03Yl9gZz2AE2ZCTYBTZHTFQ3sdernhExvUM0GPh-zJG_zOKD48pZ9El1yyxGPHBdaSCog5lEmOOcmzW3SH6l3GrZBWPnCBeomnadenUSgX-upO-pvz3iUoKlbahWoCBj8JkKJV8IOGN2bvYYZkCtxqXbAvUA4M9vEaZj5DLAU8ggZDGVerzXQF3FHBWmnNamICCLSc46G42ohPNG3BiRlBhxA38RUcMeClhuj1b38HQTqqZJUkgtk6Qod5NcU-Cz5WSOgTjMD3nppAuGKHKZWMA_z6OdLFtUV2sY5KE1-34NWssGa2h3W3x3mqOVVM3OUMFS3f5bIJGv9OlmyxppN6MuUAArG9FqjwYCUAsx4uwfautN6sEmERBSH7GjtiuYEgVjyiUxnTkjXBUMeMjiLEit3pdp8xlpJ-slQZ1Jn4whiP2Cc1cGpmlG5JIw_3WlHe2TrTDd3fWwAymR_3rFglk9o9ZCFCs4iaOIg1CDwZVAhatjEDi3Q_nUdZD-sgDuNPeqwNZdQSbtrCAN1t21rEDc26Ki7RU1LsLOClJzPrIFhEClTvs9snzm76y9IfMngPowRgGOxSNIDiLL5VXaNCb1cm0aUJ6cslyTV0yIJ9S_I8TlRaPhCRZzH_STXRQiHHgDIVBMpLvuEXsDPpyr1K1wmC5y0o8o2-ZWhmY3HOhvS2f-griTgmsaxFyNTGcdq4gyNZfxdCq8l3g6fcBCd7fPwhck07eYC7AvBvGMQyAgxBWSyAvsrv0b4hhR2dLp8ZXCti4UgLg_T2iztxtEyAvyXy1__0jn8tXTEBFfaJX3NIqlR3WOPsTC_1XVVyXblUtwfTxwfXNzPXy-_3Zta5mHaG_6lcbhi8o2m_-zaGZi1jPPZ4SgSEBw0ZgiIqDh4SBbj0T8IoxgWuYEl9JkK8QKRVbuQqOzzkUGU-QCHuqdcR6rStwUm9VysGA4MItCsQrMf_04zerHjxOmQcrvwKWW1Bo0No2y3j7z4eNEmM7u6lmvjIlJgWigh9qViq8_yJcuPneAiDq3YORjhKt5KScy8NFy1RNUkTP4CtTEUkJhPzgRsZXBplc001C1hVHTpxPRNYEBJmolX5k7nhhNPCEVcCIs7JgL5st_caJKNlkFFlvoQnBDkHhdaZctc4HnTgQLs2qSkXTkSI5S18yVfXNhMqd7RRpb5gQPI0RW4abMBZ4mCYoMaTGjd1i6MelcZYFElbhATYKsOIIpcoNi4V_BVEWfKw7xRc6Bp58-xjWRMU0TGq5UZlorq1XyxYXJnOIWSWyZCzzZNOThpsxNvXboCagVsUjyDcObmZxAIkxqsD0vI1BxpigZOnIZgYjAx1PsGxkn2mgtwDGb4CESUme_3FjwWqxjy1zg3xH3OV71nOswUnsBCNxbY_JhBYPFFPu6uBJvbqPogC0J8Asxmy3cFZ9uBnZmMFuWneF6R-WCro4yKITLbeGKA49KJsYRokESXnzZui5nrGUrl2pvKHZFq0l229q3mUHNtR9j-CoxwXLpTrJl1raByfbJ251x-_4g4xqvLevjZDHvHyX7yv6Q0Smeecjcd9IvE5BqZ6g1pCWaUl37wpLARWPgiQgQ9xANPOQJHTUdeMjziSqdqVtiHppK4J6cQ-j95aHX_Kv3T3_2L0271x_GQrLwkQV4ioHrTZQHVJ3JpW2wmq5gqnMcGrenwUclaEOb3_GCGik6i5SEOMmu98zmw8vkGQlqiKuEXg3xe3HJhMg27E-MQqVwmmWroaCY4M0gx812ghkR5MOckQC4RQ7nanFUC41YywyUyU98xv15HcCc-a815NVFEqxcdsg4jyOVYx_y5UQiPZ-mBM1qhgBCRm8YD9e0bgDpHkxyHWnP9ZqdLZBSH0uuAVSjSjyt1TrehsrdMkxQXQfMqqZO0wGkPOk7oFcKQtTuSHvGwAgZI5pXfboViYUstrC9DZLuxdIx0tzWK2VDd3v_69uzGaC3rWKVg3i7qqqxvB1pA8mswzfUMmRUSOAmMHHq8DC9tTqMOQcqi3vqzEGcOK7wdAqKZRCGTNkkcJoiSghuOVAUwC4camNEQR2KA5VkWROtQ-blV7E7AVaLuw6u_dehOq6eAJm6jTWBZ5h8mWr7rc2QNkw4Sldxs_brN_V4H0aMSw_e1X_qqGGZhvCxgFugwJGE4F5C-Azv0q7MOoJQZcKGDerZBg2emLM3tUlIzOKDSBb0N0ARo_noQgFtYKHbN0Ycy-W59_Rl_Dh42L9DPHhjLPAmKtbY_ylGRH9uN_f1OBzDj3OvuX8fRgT7WIpzr7V_yxGVwtPbsHMD9J7nnL3pjlAKi5rbpZrHsZAQeMMYcyTEvlkUzr3usUslmhWqOqWqJhHBVCrze8_KiJ4ZSKnOdnuXho8RFpBQrVXHLZ4z8dq62fb645jChDDp8ZiC-dmADmU8QZg075csWHqmDZ4S9_6UDoWd0O1aaCbFDlpvCVvALsA7ICHIVaAGYQnhfaAOqPTj6OXr-EEd_pjROwhjArIOgIdeq6Z8u4b8JZA61dE9XUNebxJrNcAg2rURnRoIveOrVSuDqFMr41s1AManagAeYFarDUq-TgtGnIkIOPszipj4m_CGDNNaCksJ6tRgjGm9JmpAbQ11XOe7nhy9lqem1N2Abyiqj2vvqrBdrbC1saKlkHbFrJDO3qWozsYKJkGLXah0yKKjDfX0xCTo83BVmrz0dejiTebsbRAs1NbhmTEi0lgGRRHQLDsZgJCYIpthJeaUrq8XziSisfliaY_ydQbiFsIH85M4yniY3ozPf7cL9UWDYmJCoQeYIX95C2FWGx0hxZEKuW4hVGlkcdEYPDyoSx66SFwur0aTJGoqFN6odbn4uyKTCLL1_Z2zNOYiykpeRsN0lGpchvokDuCe2ssriRhBL6qvVi6qqF8SDrIu1gwrZTo1Za9LqMsUthtA3aFInztJd5q0UP8WQs832YLESMoEtkhV3r4n1TaNuiXsBZFUSb6wnRpstf3GiR9BogBJZHzzSJnoSNf_FkLd6LTN9oeUrabxdHVpb61ffiSe02yYiz_3gZWxIuZii7q6ou-TrH624-y_piNS_77ksdRNy_oh3w3pZ---ohMsVSpY0hHpNyubTDrGHhtced13bUut804AixD73lBduv3fcF3bZN3iUsct9Em5xVKKElvl-H8vK33YNMnEnLONDu5zi196Ac-moz1zMldtw2bBgpa0ng3zhdtNmFrQdLqtp94A6_1vZs5ewZzZDrnKnClFiTmrlP3ftv8h236ZTtXv0DZadyLRS4Vx9RX9PJGTjROlfxwrt_9IVjZpG3OzsNyu-fRO1bDNSMqm4ZyKNSvaxyT4NpGxenzmAEmErOth83jqJf-XJ-xuwpQg6i_vVYaLIl0x-wcmWvavTqiik-Q5J3aiHEClppf2noneKbBARcutdvP0oHPWOTk46XXODlqdztnpQafd7RwfdDrd7slBp9dpdw46Z91e6-D4pNPuHhyftk67B93u8WlH-Yk6YkJ8OSjWWS-0H46dPckBcn8Yo2uj6a_jB-NscykjcX509Pb2dhghOWdTeMcEDn0WHkVICLyAT9qOnxTT0WAwGFzOfrkc_jTpXLUHSP42_jZ7n3wT3R-BHP38i_hpMDAWTDT0zR_rEJ_7R8mTLlZn_BwHZge1t9dPb-AmH7wA3p9MH-suVENXPmWdro8uk3fV66nzFKj7R8ojtPMol0lcR122sbeeJ5LrK9DV2eLfGEv2Wx3z9rN2cPX0i73w3T9a-zso_wbToX0g",
       "savedLevel": {
         "level": 80,
         "autoMode": true
@@ -86,8 +90,8 @@
             "AccuracyHitChance": 83,
             "AccuracyOnWeapon 1": 0,
             "ActionSpeedMod": 1,
-            "ActiveMineLimit": 15,
-            "ActiveTrapLimit": 15,
+            "ActiveMineLimit": 0,
+            "ActiveTrapLimit": 5,
             "AfflictionCharges": 0,
             "AfflictionChargesMax": 0,
             "AfflictionChargesMin": 0,
@@ -180,6 +184,8 @@
             "ChaosTotalHitPool": 1088,
             "ChaosTotalPool": 1088,
             "ChaostakenFlat": 0,
+            "CharmEffect": 0,
+            "CharmLimit": 0,
             "ChillAvoidChance": 0,
             "ColdAegis": 0,
             "ColdAegisDisplay": 0,
@@ -222,7 +228,7 @@
             "CombinedAvg": 0.9681784,
             "CombinedDPS": 0.9681784,
             "CompanionAllyDamageMitigation": 0,
-            "ConfiguredDamageChance": 80.5,
+            "ConfiguredDamageChance": 74,
             "ConfiguredEvadeChance": 0,
             "ConfiguredNotHitChance": 0,
             "CrabBarriers": 0,
@@ -239,7 +245,6 @@
             "CurseEffectOnSelf": 100,
             "DamageReductionMax": 90,
             "DamageTakenOnBlock": 0,
-            "Darkness": 0,
             "DebuffExpirationModifier": 100,
             "DebuffExpirationRate": 0,
             "DeflectChance": 0,
@@ -249,17 +254,18 @@
             "Dex": 12,
             "DpsMultiplier": 1,
             "DurationMod": 1,
-            "EHPSurvivalTime": 1.0050087075275,
+            "EHPSurvivalTime": 1.093286499405,
             "ESCost": 0,
             "ESPerSecondCost": 0,
+            "ESPercentCost": 0,
             "ESPercentPerSecondCost": 0,
             "EffectiveAttackDodgeChance": 0,
-            "EffectiveAverageBlockChance": 19.5,
+            "EffectiveAverageBlockChance": 26,
             "EffectiveBlockChance": 26,
             "EffectiveLootRarityMod": 1,
             "EffectiveMovementSpeedMod": 0.92,
             "EffectiveProjectileBlockChance": 26,
-            "EffectiveSpellBlockChance": 0,
+            "EffectiveSpellBlockChance": 26,
             "EffectiveSpellDodgeChance": 0,
             "EffectiveSpellProjectileBlockChance": 26,
             "EffectiveSpellSuppressionChance": 0,
@@ -276,15 +282,17 @@
             "EnemyMarkLimit": 1,
             "EnergyShield": 0,
             "EnergyShieldDegen": 0,
-            "EnergyShieldLeechDuration": 0,
+            "EnergyShieldLeechAmountAvg": 0,
+            "EnergyShieldLeechAmountInstant": 0,
+            "EnergyShieldLeechAmountPerHit": 0,
+            "EnergyShieldLeechAmountTotal": 0,
+            "EnergyShieldLeechDuration": 1,
             "EnergyShieldLeechGainRate": 0,
-            "EnergyShieldLeechInstanceRate": 0,
             "EnergyShieldLeechInstances": 0,
-            "EnergyShieldLeechInstant": 0,
             "EnergyShieldLeechInstantProportion": 0,
-            "EnergyShieldLeechInstantRate": 0,
-            "EnergyShieldLeechPerHit": 0,
-            "EnergyShieldLeechRate": 0,
+            "EnergyShieldLeechRateInstant": 0,
+            "EnergyShieldLeechRateOverTime": 0,
+            "EnergyShieldLeechRateTotal": 0,
             "EnergyShieldOnBlock": 0,
             "EnergyShieldOnHit": 0,
             "EnergyShieldOnHitRate": 0,
@@ -345,8 +353,11 @@
             "FireTotalPool": 1088,
             "FiretakenFlat": 0,
             "FistOfWarCooldown": 0,
+            "FlaskChargeGen": 0,
+            "FlaskEffect": 0,
             "FreezeAvoidChance": 0,
             "FreezeBuildupAvg": 0,
+            "FreezeDurationMod": 1,
             "FrenzyCharges": 0,
             "FrenzyChargesDuration": 15,
             "FrenzyChargesMax": 3,
@@ -361,6 +372,7 @@
             "Gear:Evasion": 0,
             "Gear:Ward": 0,
             "GemLevel": 10,
+            "GemQuality": 0,
             "GhostShrouds": 0,
             "GlobalGemAttributeRequirements": 1,
             "GlobalItemAttributeRequirements": 1,
@@ -379,16 +391,19 @@
             "LifeCancellableReservation": 100,
             "LifeCost": 0,
             "LifeDegen": 0,
+            "LifeFlaskChargeGen": 0,
             "LifeHitPool": 1088,
-            "LifeLeechDuration": 0,
+            "LifeLeechAmountAvg": 0,
+            "LifeLeechAmountInstant": 0,
+            "LifeLeechAmountPerHit": 0,
+            "LifeLeechAmountTotal": 0,
+            "LifeLeechDuration": 1,
             "LifeLeechGainRate": 0,
-            "LifeLeechInstanceRate": 21.76,
             "LifeLeechInstances": 0,
-            "LifeLeechInstant": 0,
             "LifeLeechInstantProportion": 0,
-            "LifeLeechInstantRate": 0,
-            "LifeLeechPerHit": 0,
-            "LifeLeechRate": 0,
+            "LifeLeechRateInstant": 0,
+            "LifeLeechRateOverTime": 0,
+            "LifeLeechRateTotal": 0,
             "LifeOnBlock": 0,
             "LifeOnHit": 0,
             "LifeOnHitRate": 0,
@@ -460,17 +475,21 @@
             "Mana": 393,
             "ManaCancellableReservation": 100,
             "ManaCost": 34,
+            "ManaCostPayablePool": 393,
             "ManaCostRaw": 34.8,
             "ManaDegen": 0,
-            "ManaLeechDuration": 0,
+            "ManaFlaskChargeGen": 0,
+            "ManaLeechAmountAvg": 0,
+            "ManaLeechAmountInstant": 0,
+            "ManaLeechAmountPerHit": 0,
+            "ManaLeechAmountTotal": 0,
+            "ManaLeechDuration": 1,
             "ManaLeechGainRate": 0,
-            "ManaLeechInstanceRate": 7.86,
             "ManaLeechInstances": 0,
-            "ManaLeechInstant": 0,
             "ManaLeechInstantProportion": 0,
-            "ManaLeechInstantRate": 0,
-            "ManaLeechPerHit": 0,
-            "ManaLeechRate": 0,
+            "ManaLeechRateInstant": 0,
+            "ManaLeechRateOverTime": 0,
+            "ManaLeechRateTotal": 0,
             "ManaOnBlock": 0,
             "ManaOnHit": 0,
             "ManaOnHitRate": 0,
@@ -490,13 +509,6 @@
             "ManaUncancellableReservation": 0,
             "ManaUnreserved": 393,
             "ManaUnreservedPercent": 100,
-            "MaxEnergyShieldLeechInstance": 0,
-            "MaxEnergyShieldLeechRate": 0,
-            "MaxLifeLeechInstance": 108.8,
-            "MaxLifeLeechRate": 217.6,
-            "MaxLifeLeechRatePercent": 20,
-            "MaxManaLeechInstance": 39.3,
-            "MaxManaLeechRate": 78.6,
             "MaxOffensiveWarcryEffect": 1,
             "MaximumChill": 50,
             "MaximumEnergyShield": 0,
@@ -514,8 +526,9 @@
             "MissingTotemFireResist": 35,
             "MissingTotemLightningResist": 35,
             "MovementSpeedMod": 0.92,
+            "Nightguard": 0,
             "NumberOfDamagingHits": 1.1557600136567,
-            "NumberOfMitigatedDamagingHits": 1.4357267250393,
+            "NumberOfMitigatedDamagingHits": 1.5618378562928,
             "OffensiveWarcryEffect": 1,
             "PassivePointsToWeaponSetPoints": 0,
             "PhysicalAegis": 0,
@@ -582,13 +595,11 @@
             "RemovableTotalCharges": 0,
             "Repeats": 1,
             "ReqDex": 65,
-            "ReqDexString": 65,
             "ReqIntString": 0,
             "ReqStr": 65,
-            "ReqStrString": 65,
             "ReservationDPS": 0,
             "ReservationDpsMultiplier": 1,
-            "ReservedDarkness": 0,
+            "ReservedNightguard": 0,
             "SecondMinimalMaximumHitTaken": 725,
             "SelfBleedDuration": 100,
             "SelfBleedEffect": 100,
@@ -618,7 +629,7 @@
             "Spec:ManaInc": 0,
             "SpectreAllyDamageMitigation": 0,
             "Speed": 0.64,
-            "SpellBlockChance": 0,
+            "SpellBlockChance": 26,
             "SpellBlockChanceMax": 50,
             "SpellBlockChanceOverCap": 0,
             "SpellDodgeChance": 0,
@@ -660,8 +671,8 @@
             "TotalDotCalcSection": 0,
             "TotalDotDPS": 0,
             "TotalDotInstance": 0,
-            "TotalEHP": 1134.2241127811,
-            "TotalNumberOfHits": 1.4357267250393,
+            "TotalEHP": 1233.8519064713,
+            "TotalNumberOfHits": 1.5618378562928,
             "TotemAllyDamageMitigation": 0,
             "TotemChaosResist": 20,
             "TotemChaosResistOverCap": 0,
@@ -678,14 +689,24 @@
             "TotemLightningResistOverCap": 0,
             "TotemLightningResistTotal": 40,
             "Tribute": 0,
-            "UnreservedDarkness": 0,
+            "UnreservedNightguard": 0,
             "UntypedNotHitChance": 0,
+            "UtilityFlaskChargeGen": 0,
             "VaalArcticArmourLife": 0,
             "VaalArcticArmourMitigation": 0,
             "VaalRejuvenationTotemAllyDamageMitigation": 0,
             "WarcryPower": 0,
             "Ward": 0,
-            "WardRechargeDelay": 2,
+            "WardCost": 0,
+            "WardDegen": 0,
+            "WardOnBlock": 0,
+            "WardPerSecondCost": 0,
+            "WardPercentCost": 0,
+            "WardRecovery": 0,
+            "WardRegen": 0,
+            "WardRegenInc": 0,
+            "WardRegenPercent": 0,
+            "WardRegenRecovery": 0,
             "WeaponRange": 23,
             "WeaponRangeMetre": 2.3,
             "WeaponSetPassivePoints": 0,
@@ -756,8 +777,8 @@
               "fields": {
                 "AverageBurstDamage": 5.943059375,
                 "AverageDamage": 5.943059375,
-                "BleedDPS": 5.203197930061,
-                "CombinedDPS": 9.006755930061,
+                "BleedDPS": 11.448547999283,
+                "CombinedDPS": 15.252105999283,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -774,8 +795,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0,
-                "TotalDotDPS": 5.203197930061,
-                "WithBleedDPS": 9.006755930061,
+                "TotalDotDPS": 11.448547999283,
+                "WithBleedDPS": 15.252105999283,
                 "WithIgniteDPS": 3.803558,
                 "WithPoisonDPS": 3.803558
               }
@@ -787,8 +808,8 @@
                 "AreaOfEffectRadiusMetres": 2.4,
                 "AverageBurstDamage": 7.671949375,
                 "AverageDamage": 7.671949375,
-                "BleedDPS": 6.6813172554849,
-                "CombinedDPS": 11.591364855485,
+                "BleedDPS": 14.676776314753,
+                "CombinedDPS": 19.586823914753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -805,8 +826,8 @@
                 "Speed": 0.64,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0,
-                "TotalDotDPS": 6.6813172554849,
-                "WithBleedDPS": 11.591364855485,
+                "TotalDotDPS": 14.676776314753,
+                "WithBleedDPS": 19.586823914753,
                 "WithIgniteDPS": 4.9100476,
                 "WithPoisonDPS": 4.9100476
               }
@@ -847,10 +868,10 @@
               "skill": "Spear Throw",
               "statSetLabel": "Spear Throw",
               "fields": {
-                "AverageBurstDamage": 2.37722375,
-                "AverageDamage": 2.37722375,
+                "AverageBurstDamage": 6.4833375,
+                "AverageDamage": 6.4833375,
                 "ChainMax": 0,
-                "CombinedDPS": 2.6624906,
+                "CombinedDPS": 7.261338,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -866,12 +887,12 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 2.6624906,
-                "WithIgniteDPS": 2.6624906,
-                "WithPoisonDPS": 2.6624906
+                "WithBleedDPS": 7.261338,
+                "WithIgniteDPS": 7.261338,
+                "WithPoisonDPS": 7.261338
               }
             },
             "g3s1p2": {
@@ -879,10 +900,10 @@
               "statSetLabel": "Explosion",
               "fields": {
                 "AreaOfEffectRadiusMetres": 2,
-                "AverageBurstDamage": 4.322225,
-                "AverageDamage": 4.322225,
+                "AverageBurstDamage": 11.994174375,
+                "AverageDamage": 11.994174375,
                 "ChainMax": 0,
-                "CombinedDPS": 4.840892,
+                "CombinedDPS": 13.4334753,
                 "CritChance": 4.15,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -898,21 +919,50 @@
                 "ProjectileCount": 1,
                 "RageCost": 0,
                 "Speed": 1.12,
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 4.840892,
-                "WithIgniteDPS": 4.840892,
-                "WithPoisonDPS": 4.840892
+                "WithBleedDPS": 13.4334753,
+                "WithIgniteDPS": 13.4334753,
+                "WithPoisonDPS": 13.4334753
               }
             },
             "g4s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "fields": {
+                "AverageBurstDamage": 7.023615625,
+                "AverageDamage": 7.023615625,
+                "CombinedDPS": 11.237785,
+                "CritChance": 4.15,
+                "CritMultiplier": 2,
+                "CullMultiplier": 1,
+                "CullPercent": 0,
+                "ESCost": 0,
+                "ESPerSecondCost": 0,
+                "HitChance": 83,
+                "LifeCost": 0,
+                "LifePerSecondCost": 0,
+                "ManaCost": 0,
+                "ManaPerSecondCost": 0,
+                "PreEffectiveCritChance": 5,
+                "RageCost": 0,
+                "Speed": 1.6,
+                "TotalDPS": 11.237785,
+                "TotalDot": 0,
+                "TotalDotDPS": 0,
+                "WithBleedDPS": 11.237785,
+                "WithIgniteDPS": 11.237785,
+                "WithPoisonDPS": 11.237785
+              }
+            },
+            "g5s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "fields": {
-                "AverageBurstDamage": 3.9375,
-                "AverageDamage": 3.9375,
-                "CombinedDPS": 3.9375,
+                "AverageBurstDamage": 9.84375,
+                "AverageDamage": 9.84375,
+                "CombinedDPS": 9.84375,
                 "CritChance": 5,
                 "CritMultiplier": 2,
                 "CullMultiplier": 1,
@@ -927,12 +977,12 @@
                 "PreEffectiveCritChance": 5,
                 "RageCost": 0,
                 "Speed": 1.8181818181818,
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0,
                 "TotalDotDPS": 0,
-                "WithBleedDPS": 3.9375,
-                "WithIgniteDPS": 3.9375,
-                "WithPoisonDPS": 3.9375
+                "WithBleedDPS": 9.84375,
+                "WithIgniteDPS": 9.84375,
+                "WithPoisonDPS": 9.84375
               }
             }
           },
@@ -953,7 +1003,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 5.203197930061,
+                "BleedDPS": 11.448547999283,
                 "TotalDPS": 3.803558,
                 "TotalDot": 0
               }
@@ -964,7 +1014,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "BleedDPS": 6.6813172554849,
+                "BleedDPS": 14.676776314753,
                 "TotalDPS": 4.9100476,
                 "TotalDot": 0
               }
@@ -985,7 +1035,7 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 2.6624906,
+                "TotalDPS": 7.261338,
                 "TotalDot": 0
               }
             },
@@ -995,17 +1045,27 @@
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 4.840892,
+                "TotalDPS": 13.4334753,
                 "TotalDot": 0
               }
             },
             "g4s1p1": {
+              "skill": "Spear Stab",
+              "statSetLabel": "Spear Stab",
+              "count": 1,
+              "dotCanStack": false,
+              "fields": {
+                "TotalDPS": 11.237785,
+                "TotalDot": 0
+              }
+            },
+            "g5s1p1": {
               "skill": "Raise Shield",
               "statSetLabel": "Raise Shield",
               "count": 1,
               "dotCanStack": false,
               "fields": {
-                "TotalDPS": 7.1590909090909,
+                "TotalDPS": 17.897727272727,
                 "TotalDot": 0
               }
             }
@@ -1116,11 +1176,6 @@
               "origin": "placeholder",
               "class": "baseline"
             },
-            "doomBlastSource": {
-              "value": "vixen",
-              "origin": "default",
-              "class": "baseline"
-            },
             "enemyArmour": {
               "value": 4803,
               "origin": "placeholder",
@@ -1137,7 +1192,7 @@
               "class": "baseline"
             },
             "enemyCriticalWeaknessStacks": {
-              "value": 20,
+              "value": 10,
               "origin": "placeholder",
               "class": "baseline"
             },
@@ -1176,6 +1231,11 @@
               "origin": "default",
               "class": "baseline"
             },
+            "monsterPower": {
+              "value": 20,
+              "origin": "placeholder",
+              "class": "baseline"
+            },
             "multiplierCurrentEnergyShield": {
               "value": 100,
               "origin": "placeholder",
@@ -1207,7 +1267,7 @@
               "class": "baseline"
             },
             "multiplierWitheredStackCountSelf": {
-              "value": 15,
+              "value": 10,
               "origin": "placeholder",
               "class": "baseline"
             },
@@ -1468,10 +1528,12 @@
               "Attack",
               "AttackInPlace",
               "Duration",
+              "Hit",
+              "Limit",
               "Melee",
-              "MeleeSingleTarget",
               "Physical",
-              "Spear"
+              "Spear",
+              "Strike"
             ]
           }
         }
@@ -1491,5 +1553,5 @@
     "dates",
     "pob-table-order"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

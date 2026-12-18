@@ -52,8 +52,8 @@
  * `requirements {level, by[]}`: the highest level requirement among its equipped items and socketed gems, as PoB
  * computes them, and the items and gems that set it (`stageRequirements`). They are `compile_stage`'s V1 inputs, the
  * ones V1's `gem-level-requirement` and `item-level-requirement` read: a gem's is PoB's `reqLevel`, its granted
- * effect's `levelRequirement` at its level (`pob:Classes/SkillsTab.lua#gemInstance.reqLevel`[:1308]), for every gem of the plan's groups; an
- * item's is PoB's `requirements.level` (`pob:Classes/Item.lua#"self.requirements.level = self.requirements.level"`[:1287-1288]: the item text's, else its base's, raised to
+ * effect's `levelRequirement` at its level (`pob:Classes/SkillsTab.lua#gemInstance.reqLevel`[:1408]), for every gem of the plan's groups; an
+ * item's is PoB's `requirements.level` (`pob:Classes/Item.lua#"self.requirements.level = self.requirements.level"`[:1822-1823]: the item text's, else its base's, raised to
  * its runes'), for every item in the item slots.
  *
  * **A skill on a weapon set and the travel skill** (WU-102; D-426, D-427, §24.2; the user's HG-12 grant), additive. A
@@ -129,13 +129,13 @@ export interface Verdict {
 /**
  * How Count scales a figure in PoB's Full DPS (pin `Modules/Calcs.lua`, `calcFullDPS`), for the figures it
  * merges per skill:
- * - `count`: × the count. Hits (`out.TotalDPS * actor.count`, `pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:322]) and impale (`mergeStatsSpec`'s scaled
- *   `ImpaleDPS`, `pob:Modules/Calcs.lua#"{ key = "ImpaleDPS","`[:198]).
+ * - `count`: × the count. Hits (`out.TotalDPS * actor.count`, `pob:Modules/Calcs.lua#"fullDPS.combinedDPS = fullDPS.combinedDPS + out.TotalDPS"`[:179]) and impale (`mergeStatsSpec`'s scaled
+ *   `ImpaleDPS`, `pob:Modules/Calcs.lua#"{ key = "ImpaleDPS","`[:168]).
  * - `stacking-dot`: × the count only when the skill's damage over time stacks (PoB's `DotCanStack`), else as
- *   measured (`out.TotalDot * actor.dotScale`, `pob:Modules/Calcs.lua#"if out.TotalDot and out.TotalDot"`[:325-326]; `dotScale = dotCanStack and activeSkillCount or 1`,
- *   `pob:Modules/Calcs.lua#dotCanStack`[:367], `pob:Modules/Calcs.lua#"dotScale = dotCanStack"`[:411]).
+ *   measured (`out.TotalDot * actor.dotScale`, `pob:Modules/Calcs.lua#"if out.TotalDot and out.TotalDot"`[:198-199]; `dotScale = dotCanStack and activeSkillCount or 1`,
+ *   `pob:Modules/Calcs.lua#dotCanStack`[:362], `pob:Modules/Calcs.lua#"dotScale = dotCanStack"`[:393]).
  * - `once`: as measured. The ailments and ground effects are the best one of any skill, never multiplied
- *   (`mode = "max"`, `pob:Modules/Calcs.lua#"{ key = "BleedDPS", target"`[:192-197]), and decay is added once (`pob:Modules/Calcs.lua#"{ key = "DecayDPS", target"`[:199]).
+ *   (`mode = "max"`, `pob:Modules/Calcs.lua#"{ key = "BleedDPS", target"`[:162-167]), and decay is added once (`pob:Modules/Calcs.lua#"{ key = "DecayDPS", target"`[:169]).
  *
  * A minion (D-378) is merged as an actor of its own with `count = activeSkillCount` and `dotScale = 1`
  * (`:366-378`): its hits (`MinionTotalDPS`) and impale (`MinionImpaleDPS`) are × the count, and its damage over
@@ -555,7 +555,7 @@ export interface MaxHit {
 
 /**
  * `measures.toughness.chance` (D-449): PoB's `ConfiguredNotHitChance` and `ConfiguredDamageChance` (percent;
- * `pob:Modules/CalcDefence.lua#"output.ConfiguredNotHitChance = output[damageCategoryConfig.."NotHitChance""`[:2051-2061], `pob:Modules/CalcDefence.lua#output.ConfiguredDamageChance`[:3310]), `factor` = 1 ÷ ((1 − notHit/100) × damage/100), the EHP multiple the chance
+ * `pob:Modules/CalcDefence.lua#"output.ConfiguredNotHitChance = output[damageCategoryConfig.."NotHitChance""`[:2211-2221], `pob:Modules/CalcDefence.lua#output.ConfiguredDamageChance`[:3317]), `factor` = 1 ÷ ((1 − notHit/100) × damage/100), the EHP multiple the chance
  * layers give, and `share` = 1 − 1 ÷ `factor`, the part of the EHP that evade, block and deflection make. With nothing
  * getting through (a product of 0), `factor` is null and `share` 1.
  */
@@ -987,8 +987,9 @@ export interface CullMeasure {
 
 /**
  * `measures.trigger` (D-437): the named source's group holds a gem of PoB's skill types `Meta` and `Triggers` (Cast on
- * Critical and its kind): `by` is its name, and `usesPerSecond` the named source's `Speed` as PoB rates it, its hand-cast
- * speed (PoB doesn't model Energy).
+ * Critical and its kind): `by` is its name, and `usesPerSecond` the named source's `Speed` as PoB rates it. U-9 (PoB
+ * v0.25.0): that is its trigger rate by the meta gem's Energy when PoB models the gem's Energy (CalcTriggers'
+ * metaGemConfigs), else its hand-cast speed (PoB calculates it as self-cast); before v0.25.0 PoB modelled no Energy.
  */
 export interface TriggerMeasure {
   by: string;
@@ -1016,8 +1017,11 @@ export interface BossGroupMeasure {
   poison: number;
 }
 
-/** PoB's skill types that mark a meta gem that triggers its socketed skills (D-437). */
-export const META_TRIGGER_TYPES: readonly string[] = ['Meta', 'Triggers'];
+/**
+ * PoB's skill types that mark a meta gem that triggers its socketed skills (D-437). PoB v0.26.0 renamed Triggers to
+ * TriggersOtherSkill for 1.0, keeping both names on one value; the bridge names it by its 1.0 name (the upgrade's U-2).
+ */
+export const META_TRIGGER_TYPES: readonly string[] = ['Meta', 'TriggersOtherSkill'];
 
 /**
  * The boss measure `compile_stage` gives with `boss` in its params (D-437, D-447). WU-120 (D-449): with the Pinnacle
@@ -1127,11 +1131,16 @@ export function bossGroupOf(
 
 /**
  * `measures.damage.boss`, PoB alone (D-447): the untriggered entries' figures summed, an ailment that doesn't stack
- * counted once, at its largest entry (as PoB's own Full DPS keeps the largest, `pob:Modules/Calcs.lua#"{ key = "BleedDPS", target"`[:192-196]): each entry's
+ * counted once, at its largest entry (as PoB's own Full DPS keeps the largest, `pob:Modules/Calcs.lua#"{ key = "BleedDPS", target"`[:162-166]): each entry's
  * non-stacking ailments are taken out of its figure and the largest of each ailment over the entries added back. A
  * minion's ailments aren't part of its figure (`MinionTotalDPS`), so they are listed and take no part in the sum. A
- * triggered entry is listed but not summed (PoB rates it at its hand-cast speed). When no entry can be summed, it is
- * `fallback`, the named source's figure at its hand-cast speed.
+ * triggered entry is listed but not summed (PoB rated it at its hand-cast speed when D-447 was built). When no entry can be
+ * summed, it is `fallback`, the named source's figure at the rate PoB gives it.
+ *
+ * Note (U-9, G-9: the user's option (a), "restore the trigger test only"): since PoB v0.25.0 PoB rates a skill a supported
+ * meta gem triggers by the gem's Energy, so its figure is no longer a hand-cast one; this measure doesn't take that
+ * rate, and a triggered entry stays listed apart, unsummed, as built. Summing triggered entries at PoB's Energy rate is
+ * a new design question, for an amendment.
  */
 export function bossDamage(groups: readonly BossGroupInput[], fallback: number | null): number | null {
   const summed = groups.filter((g) => !g.triggered && g.figure !== null);
@@ -1463,7 +1472,7 @@ export interface StageRecord {
   /** Every option the stage lists, earned and scenario, as written into its config set (C-32). */
   configWritten: Record<string, ConfigValue>;
   /**
-   * D-293: the lines written into PoB's `customMods` option, the stage's `config.customMods` texts in order: the modifier
+   * D-293: the lines written into PoB's `customMods` (since PoB 0.24 the config set's custom modifier block, U-3), the stage's `config.customMods` texts in order: the modifier
    * lines only. D-469: on a schema-9 plan the compile also writes each line's reason as the comment line `# <reason>`
    * before it, which PoB skips and this list leaves out (the saved file's text holds them).
    */

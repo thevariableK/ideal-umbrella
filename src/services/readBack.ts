@@ -4,12 +4,14 @@
  *
  * - **Loadouts** are matched by the titles the compiler wrote (R-77): each tree spec titled `<name> {<ids>}` is a
  *   loadout per id, `<name> {<id>}`, with the item, skill and config set whose own `{…}` tag names that id (the only set
- *   of a kind when there is one), as PoB's `SyncLoadouts` (`pob:Modules/Build.lua#buildMode:SyncLoadouts`[:617-722]) pairs them; a spec with no tag is
- *   a loadout of its own title, its sets those of the same title. A loadout in only one file, or one whose sets one file
+ *   of a kind when there is one), as PoB's `SyncLoadouts` (`pob:Modules/Build.lua#buildMode:SyncLoadouts`[:637-742]) pairs them; a spec with no tag is
+ *   a loadout of its own title, its sets those of the same title, keyed by that plain title also for a spec off the
+ *   latest tree, which PoB's menu labels `[<tree>] <title>` and the bridge's PG-119 patch pairs by the plain title as
+ *   here (`pob-api/API/Patches.lua`). A loadout in only one file, or one whose sets one file
  *   lacks, is listed in `unmatched`, never compared.
  * - **Per matched loadout:** items by slot (each line removed or added, as a multiset of the item text's lines, so a
  *   changed line is one of each), gems by group (removed, added, level, quality, enabled; groups matched in order by
- *   their label, else their first gem, and their slot), tree nodes (added, removed, ascendancy nodes apart, the jewels
+ *   their label, else their first gem, and their slot) and (U-11) each matched group's weapon set, tree nodes (added, removed, ascendancy nodes apart, the jewels
  *   by socket as item lines, the attribute choices), and config (each `<Input>` changed, added or removed, by the
  *   option's label; the custom modifiers line by line). Every node is named from the passive tree of the spec's version,
  *   every config input by PoB's label (`Modules/ConfigOptions.lua`). Notes, PoB's computed `PlayerStat`s and config
@@ -22,7 +24,7 @@
  * D-517 (amendment 16 §13): `plan_from_build`'s file reader (`fileReader.ts`) extends the same parser with what a player's
  * file needs and read-back reads none of: the `<Build>`'s attributes, the active sets, `<Import>`'s `lastLeague` and
  * `exportParty` (never its character hash), whether the party tab is filled, each `<Spec>`'s weapon-set tags, an item
- * set's `useSecondWeaponSet` and activation flags, a group's `source`, `mainActiveSkill` and `groupCount`, a gem's ids,
+ * set's weapon set (`useSecondWeaponSet`, PoB v0.25.0's `weaponSet`) and activation flags, a group's `source`, `mainActiveSkill` and `groupCount`, a gem's ids,
  * `count` and `corruptLevel`, each item's `<ModRange>` and each config input's type. Read-back's own fields are unchanged.
  */
 import { XMLParser } from 'fast-xml-parser';
@@ -40,8 +42,21 @@ export interface PobSpec {
   sockets: Map<number, string>;
   /** Attribute node → its chosen attribute (`<AttributeOverride>`). */
   attributes: Map<number, AttributeName>;
-  /** D-517: the nodes tagged to weapon set 1 and 2 (`<WeaponSet1 nodes>`, `<WeaponSet2 nodes>`). */
-  weaponSets: { set1: number[]; set2: number[] };
+  /**
+   * U-8 (the v0.25.0 upgrade, G-14): attribute node → PoB v0.25.0's added option it is set to (Damage, Defences, Cost
+   * Efficiency: `<AttributeOverride>`'s `<other id dn>` children), which the server reads but doesn't choose.
+   */
+  otherAttributes: Map<number, string>;
+  /**
+   * U-8 (G-14): multiple-choice variant node (the 1_0 tree's) → its chosen option's effect id (`<Overrides>`'s
+   * `<VariantOverride nodeId effectId>`), which the server reads but doesn't choose.
+   */
+  variants: Map<number, number>;
+  /**
+   * D-517: the nodes tagged to weapon set 1 and 2 (`<WeaponSet1 nodes>`, `<WeaponSet2 nodes>`), and to PoB v0.25.0's third
+   * (`<WeaponSet3 nodes>`), which the server reads but doesn't write (the v0.25.0 upgrade's G-4).
+   */
+  weaponSets: { set1: number[]; set2: number[]; set3: number[] };
 }
 
 export interface PobSet {
@@ -52,7 +67,13 @@ export interface PobSet {
 export interface PobItemSet extends PobSet {
   /** Slot name → item id, for the slots that hold an item. */
   slots: Map<string, string>;
-  /** D-517: the set's `useSecondWeaponSet`, true only for "true", as PoB reads it (`pob:Classes/ItemsTab.lua#itemSet.useSecondWeaponSet`[:1153]). */
+  /**
+   * The set's weapon set as PoB v0.25.0 loads it (`pob:Classes/ItemsTab.lua#loadWeaponSet`): its `weaponSet` number, else
+   * 2 for an older file's `useSecondWeaponSet="true"`, else 1. A file on PoB's third set reads 3, which the server reads
+   * but doesn't write (G-3).
+   */
+  weaponSet: number;
+  /** D-517: whether the set is on weapon set 2 (`weaponSet` 2; before PoB v0.25.0 its `useSecondWeaponSet`). */
   useSecondWeaponSet: boolean;
   /** D-517: slot name → its `active` flag (a flask's or charm's activation), for the slots that hold an item. */
   active: Map<string, boolean>;
@@ -84,17 +105,155 @@ export interface PobGroup {
   groupCount: string;
   enabledAttr: string;
   activeAttr: string;
+  /** U-11: PoB's `set1`, `set2` and (v0.25.0) `set3` as written (`""` when absent); `groupWeaponSet` reads them as PoB does. */
+  set1Attr: string;
+  set2Attr: string;
+  set3Attr: string;
+}
+
+/**
+ * A group's weapon set as the plan and the replies name it: 1 or 2 for a group on one set, `both` for a group on both;
+ * for a group on PoB v0.25.0's third weapon set, which the server reads but doesn't write (the v0.25.0 upgrade's G-3),
+ * PoB's own label of it (`Set 3`; `All`, `Sets 1, 3` or `Sets 2, 3` in a build that uses the third set), as the bridge's
+ * `BuildOps.group_weapon_set` names it.
+ */
+export type GroupSet = 1 | 2 | 'both' | (string & {});
+
+/**
+ * U-11: a group's weapon set as PoB loads, processes and labels it. The load (`pob:Classes/SkillsTab.lua#"socketGroup.set1 = node.attrib.set1 and"`)
+ * reads a set off only when its attribute is written and isn't `true`; PoB v0.25.0 reads `set3` so too, and a file
+ * written before it, with no `set3`, gets set 3 off when set 1 or set 2 is (`pob:Classes/SkillsTab.lua#"if node.attrib.set3 then"`).
+ * The processing turns every set not off on, and all three on when none is
+ * (`pob:Classes/SkillsTab.lua#"socketGroup[key] = socketGroup.forcedBoth or socketGroup[key] ~= false"`). The label
+ * (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`) counts `setCount` sets: 3 in a build whose
+ * item set is on weapon set 3 (`pob:Classes/ItemsTab.lua#ItemsTabClass:GetWeaponSetCount`), else 2. A group on all of
+ * them is on both (`All` with three); otherwise the sets it is on among them, else among all three. 1 or 2 for a group
+ * on one set, `both` for sets 1 and 2, else PoB's label (`GroupSet`).
+ * A group an item in a weapon slot grants is on that slot's set whatever it says; the file reader reads that from the slot.
+ */
+export function groupWeaponSet(g: Pick<PobGroup, 'set1Attr' | 'set2Attr' | 'set3Attr'>, setCount: 2 | 3 = 2): GroupSet {
+  const loaded = (attr: string): boolean | undefined => (attr === '' ? undefined : attr === 'true');
+  const s1 = loaded(g.set1Attr);
+  const s2 = loaded(g.set2Attr);
+  const s3 = g.set3Attr !== '' ? g.set3Attr === 'true' : s1 === false || s2 === false ? false : undefined;
+  let on = [s1 !== false, s2 !== false, s3 !== false];
+  if (!on.some(Boolean)) on = [true, true, true];
+  if (on.slice(0, setCount).every(Boolean)) return setCount === 3 ? 'All' : 'both';
+  let sets = [1, 2, 3].filter((n) => n <= setCount && on[n - 1]);
+  if (sets.length === 0) sets = [1, 2, 3].filter((n) => on[n - 1]);
+  if (sets.length === 1 && (sets[0] === 1 || sets[0] === 2)) return sets[0] as 1 | 2;
+  if (sets.length === 2 && sets[0] === 1 && sets[1] === 2) return 'both';
+  return `${sets.length === 1 ? 'Set' : 'Sets'} ${sets.join(', ')}`;
+}
+
+/** The number of weapon sets PoB labels a loadout's groups by: 3 when its item set is on weapon set 3, else 2. */
+export function weaponSetCount(itemSet: Pick<PobItemSet, 'weaponSet'> | null | undefined): 2 | 3 {
+  return itemSet?.weaponSet === 3 ? 3 : 2;
+}
+
+/**
+ * U-6 (the v0.26.0 upgrade, T-05, D-4): a group PoB sets aside, written `<Skill removed="true">` with its supports only:
+ * a granted group whose item or passive the build no longer holds, or one the user deleted, kept so its supports come
+ * back with the grant. PoB's load puts it in the skill set's `removedSocketGroupList`, keyed by its `removedSource`,
+ * `removedSlot` and `removedSkillId`, never in the group list
+ * (`pob:Classes/SkillsTab.lua#"self.skillSets[skillSetId].removedSocketGroupList[key] = socketGroup"`), so it is no group
+ * of the build's, and the readers name it apart.
+ */
+export interface PobRemovedGroup {
+  /** PoB's `removedSource`, `removedSlot` and `removedSkillId` as written (`""` when absent). */
+  source: string;
+  slot: string;
+  skillId: string;
+  /** The group's label and gems (the supports PoB keeps), as a group's. */
+  label: string;
+  gems: PobGem[];
 }
 
 export interface PobSkillSet extends PobSet {
+  /** The set's groups, PoB's group list: every `<Skill>` but those written `removed="true"`. */
   groups: PobGroup[];
+  /** U-6: the groups PoB sets aside (`removed="true"`), in the file's order. */
+  removed: PobRemovedGroup[];
+}
+
+/** U-6: how a reply names a group PoB sets aside: its skill (`removedSkillId`), source and slot. */
+export function removedGroupLabel(g: PobRemovedGroup): string {
+  const skill = g.skillId || g.label || 'a granted skill';
+  const from = [g.source && `from ${g.source}`, g.slot && `in ${g.slot}`].filter(Boolean).join(' ');
+  const supports = g.gems.map((x) => x.name).join(', ');
+  return `${skill}${from ? ` (${from})` : ''}${supports ? `, supports kept: ${supports}` : ''}`;
 }
 
 export interface PobConfigSet extends PobSet {
-  /** Input name → its value as written (`string`, `number` or `boolean`). */
+  /**
+   * Input name → its value as written (`string`, `number` or `boolean`). U-3: the set's custom modifiers are its
+   * `customMods` (`CUSTOM_MODS_INPUT`), the text `customModsText` makes of its blocks, absent for none.
+   */
   inputs: Map<string, string>;
-  /** D-517: input name → its value typed as its attribute names it (a `number` input a number, a `boolean` one true or false). */
+  /** D-517: input name → its value typed as its attribute names it (a `number` input a number, a `boolean` one true or false); `customMods` as in `inputs`. */
   typed: Map<string, string | number | boolean>;
+  /** U-3: the set's `<CustomModifierBlock>` elements (PoB 0.24), in the file's order. */
+  customModBlocks: CustomModBlock[];
+}
+
+/** The custom-modifiers input (PoB's `customMods` before 0.24, one modifier per line), compared line by line. */
+export const CUSTOM_MODS_INPUT = 'customMods';
+
+/**
+ * U-8 (the v0.26.0 upgrade, T-07): the config inputs PoB's load renames, old name → new. PoB v0.26.0 renamed Darkness to
+ * Nightguard; its load moves a legacy `reservedDarkness` input to `reservedNightguard`, keeping a `reservedNightguard`
+ * the set already holds, and drops the old one (`pob:Classes/ConfigTab.lua#"configSet.input.reservedNightguard = configSet.input.reservedNightguard or"`).
+ */
+export const RENAMED_CONFIG_INPUTS: Readonly<Record<string, string>> = { reservedDarkness: 'reservedNightguard' };
+
+/** U-8: a config set's inputs with each legacy name PoB's load renames moved to its new name, as that load moves it. */
+export function migrateConfigInputs<V>(inputs: Map<string, V>): Map<string, V> {
+  for (const [old, renamed] of Object.entries(RENAMED_CONFIG_INPUTS)) {
+    if (!inputs.has(old)) continue;
+    if (!inputs.has(renamed)) inputs.set(renamed, inputs.get(old) as V);
+    inputs.delete(old);
+  }
+  return inputs;
+}
+
+/** U-3: one custom modifier block of a config set, as PoB 0.24's load reads a `<CustomModifierBlock title enabled>text</CustomModifierBlock>`. */
+export interface CustomModBlock {
+  title: string;
+  /** PoB's rule: enabled when the attribute is absent or "true". */
+  enabled: boolean;
+  /** The element's text, without the white space at either end that PoB's XML reader drops. */
+  text: string;
+}
+
+/**
+ * U-3 (the PoB2 pin v0.24.0): a config set's custom modifiers as one text, as PoB 0.24 loads and applies them, or
+ * undefined for none. PoB keeps them in blocks and applies each enabled block's lines
+ * (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1260-1282]); an older file's `customMods` input (`legacy`) fills
+ * the set's blocks when it has none or one empty block, and is dropped otherwise
+ * (`pob:Classes/ConfigTab.lua#"-- Migration check for legacy builds"`[:988-1000]). The text is the enabled blocks' texts
+ * that hold any, in order, joined by a line break.
+ */
+export function customModsText(blocks: readonly CustomModBlock[], legacy: string | undefined): string | undefined {
+  if (legacy !== undefined && legacy !== '' && (blocks.length === 0 || (blocks.length === 1 && blocks[0].text === ''))) return legacy;
+  const texts = blocks.filter((b) => b.enabled && b.text !== '').map((b) => b.text);
+  return texts.length > 0 ? texts.join('\n') : undefined;
+}
+
+/**
+ * U-3: the `<CustomModifierBlock>` children of a config set's node, parsed with attributes unprefixed: an element with
+ * text and attributes is an object (its text `#text`), one with text alone a string.
+ */
+export function customModBlocksOf(value: unknown): CustomModBlock[] {
+  const list = Array.isArray(value) ? value : value === undefined ? [] : [value];
+  return list.map((b) => {
+    const node: Record<string, unknown> = typeof b === 'object' && b !== null ? (b as Record<string, unknown>) : { '#text': b };
+    const attr = (k: string): string | undefined => (node[k] === undefined ? undefined : String(node[k]));
+    return {
+      title: attr('title') || 'Default',
+      enabled: attr('enabled') === undefined || attr('enabled') === 'true',
+      text: String(node['#text'] ?? '').replace(/^\s+|\s+$/g, ''),
+    };
+  });
 }
 
 /** D-517: one `<ModRange>` of an item, PoB's second copy of a roll: the mod line it numbers and the roll. */
@@ -124,11 +283,14 @@ export interface PobFile {
 
 const ARRAYS = new Set([
   'Spec', 'Socket', 'AttributeOverride', 'Item', 'ItemSet', 'Slot', 'SkillSet', 'Skill', 'Gem', 'ConfigSet', 'Input', 'ModRange',
+  'CustomModifierBlock',
 ]);
 
 type Node = Record<string, unknown>;
 
 const asNodes = (v: unknown): Node[] => (Array.isArray(v) ? v.filter((x): x is Node => typeof x === 'object' && x !== null) : []);
+/** An element the parser leaves single or repeated (not in ARRAYS): its nodes either way. */
+const oneOrMany = (v: unknown): Node[] => (Array.isArray(v) ? asNodes(v) : typeof v === 'object' && v !== null ? [v as Node] : []);
 const str = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '');
 const child = (n: Node | undefined, key: string): Node | undefined => {
   const v = n?.[key];
@@ -174,13 +336,31 @@ export function parsePobXml(xml: string): PobFile {
       if (Number.isInteger(node) && item !== '' && item !== '0') sockets.set(node, item);
     }
     const attributes = new Map<number, AttributeName>();
-    for (const o of asNodes(child(spec, 'Overrides')?.AttributeOverride)) {
+    const otherAttributes = new Map<number, string>();
+    const overrides = child(spec, 'Overrides');
+    for (const o of asNodes(overrides?.AttributeOverride)) {
       for (const id of idList(o.strNodes)) attributes.set(id, 'Strength');
       for (const id of idList(o.dexNodes)) attributes.set(id, 'Dexterity');
       for (const id of idList(o.intNodes)) attributes.set(id, 'Intelligence');
+      // U-8: PoB's `<other id dn>` children (`pob:Classes/PassiveSpec.lua#"if other.elem == "other" then"`).
+      for (const other of oneOrMany(o.other)) {
+        const id = Number(str(other.id));
+        if (Number.isInteger(id) && str(other.dn) !== '') otherAttributes.set(id, str(other.dn));
+      }
     }
-    const weaponSets = { set1: idList(child(spec, 'WeaponSet1')?.nodes), set2: idList(child(spec, 'WeaponSet2')?.nodes) };
-    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, weaponSets };
+    // U-8: `pob:Classes/PassiveSpec.lua#"if child.elem == "VariantOverride" then"`.
+    const variants = new Map<number, number>();
+    for (const v of oneOrMany(overrides?.VariantOverride)) {
+      const id = Number(str(v.nodeId));
+      const effect = Number(str(v.effectId));
+      if (Number.isInteger(id) && Number.isInteger(effect) && str(v.effectId) !== '') variants.set(id, effect);
+    }
+    const weaponSets = {
+      set1: idList(child(spec, 'WeaponSet1')?.nodes),
+      set2: idList(child(spec, 'WeaponSet2')?.nodes),
+      set3: idList(child(spec, 'WeaponSet3')?.nodes),
+    };
+    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, otherAttributes, variants, weaponSets };
   });
 
   const itemsNode = child(root, 'Items');
@@ -203,7 +383,10 @@ export function parsePobXml(xml: string): PobFile {
         active.set(str(slot.name), str(slot.active) === 'true');
       }
     }
-    return { id: str(set.id), title: str(set.title) || 'Default', slots, useSecondWeaponSet: str(set.useSecondWeaponSet) === 'true', active };
+    // PoB v0.25.0's loadWeaponSet: `tonumber(attrib.weaponSet) or attrib.useSecondWeaponSet == "true" and 2 or 1`.
+    const written = str(set.weaponSet).trim() === '' ? NaN : Number(str(set.weaponSet));
+    const weaponSet = Number.isFinite(written) ? written : str(set.useSecondWeaponSet) === 'true' ? 2 : 1;
+    return { id: str(set.id), title: str(set.title) || 'Default', slots, weaponSet, useSecondWeaponSet: weaponSet === 2, active };
   });
 
   const skillsNode = child(root, 'Skills');
@@ -229,14 +412,24 @@ export function parsePobXml(xml: string): PobFile {
     groupCount: str(skill.groupCount),
     enabledAttr: str(skill.enabled),
     activeAttr: str(skill.active),
+    set1Attr: str(skill.set1),
+    set2Attr: str(skill.set2),
+    set3Attr: str(skill.set3),
   });
+  // U-6: a `removed="true"` group is set aside, as PoB's load sets it aside, out of the group list.
+  const isRemoved = (skill: Node): boolean => str(skill.removed) === 'true';
+  const removedOf = (skill: Node): PobRemovedGroup => {
+    const g = groupOf(skill);
+    return { source: str(skill.removedSource), slot: str(skill.removedSlot), skillId: str(skill.removedSkillId), label: g.label, gems: g.gems };
+  };
+  const setOf = (skills: Node[]) => ({ groups: skills.filter((k) => !isRemoved(k)).map(groupOf), removed: skills.filter(isRemoved).map(removedOf) });
   let skillSets: PobSkillSet[] = asNodes(skillsNode?.SkillSet).map((set) => ({
     id: str(set.id),
     title: str(set.title) || 'Default',
-    groups: asNodes(set.Skill).map(groupOf),
+    ...setOf(asNodes(set.Skill)),
   }));
   // A file with no skill sets keeps its groups directly under <Skills>: one set.
-  if (skillSets.length === 0 && skillsNode !== undefined) skillSets = [{ id: '1', title: 'Default', groups: asNodes(skillsNode.Skill).map(groupOf) }];
+  if (skillSets.length === 0 && skillsNode !== undefined) skillSets = [{ id: '1', title: 'Default', ...setOf(asNodes(skillsNode.Skill)) }];
 
   const configNode = child(root, 'Config');
   const inputsOf = (n: Node): Map<string, string> => {
@@ -261,14 +454,23 @@ export function parsePobXml(xml: string): PobFile {
     }
     return typed;
   };
-  let configSets: PobConfigSet[] = asNodes(configNode?.ConfigSet).map((set) => ({
-    id: str(set.id),
-    title: str(set.title) || 'Default',
-    inputs: inputsOf(set),
-    typed: typedOf(set),
-  }));
+  // U-3: the set's custom modifier blocks, and their text (customModsText) as its `customMods`, in place of a legacy input.
+  const configSetOf = (n: Node, id: string, title: string): PobConfigSet => {
+    // U-8: a legacy reservedDarkness read as reservedNightguard, as PoB v0.26.0's load moves it.
+    const inputs = migrateConfigInputs(inputsOf(n));
+    const typed = migrateConfigInputs(typedOf(n));
+    const customModBlocks = customModBlocksOf(n.CustomModifierBlock);
+    const legacy = inputs.get(CUSTOM_MODS_INPUT);
+    const text = customModsText(customModBlocks, legacy);
+    for (const m of [inputs, typed] as Map<string, unknown>[]) {
+      if (text === undefined) m.delete(CUSTOM_MODS_INPUT);
+      else m.set(CUSTOM_MODS_INPUT, text);
+    }
+    return { id, title, inputs, typed, customModBlocks };
+  };
+  let configSets: PobConfigSet[] = asNodes(configNode?.ConfigSet).map((set) => configSetOf(set, str(set.id), str(set.title) || 'Default'));
   if (configSets.length === 0 && configNode !== undefined) {
-    configSets = [{ id: '1', title: 'Default', inputs: inputsOf(configNode), typed: typedOf(configNode) }];
+    configSets = [configSetOf(configNode, '1', 'Default')];
   }
 
   // D-517: what the file reader needs of the rest of the file.
@@ -284,7 +486,7 @@ export function parsePobXml(xml: string): PobFile {
           ...(importNode.exportParty !== undefined ? { exportParty: str(importNode.exportParty) } : {}),
         };
   // The party tab is filled when it holds an `<ImportedBuffs>` (what PoB's load reads, `Classes/PartyTab.lua`); an
-  // `<ExportedBuffs>` is the build's own buff export, which PoB's load ignores (`pob:Classes/PartyTab.lua#"elseif node.elem == "ExportedBuffs""`[:538-550], commented out).
+  // `<ExportedBuffs>` is the build's own buff export, which PoB's load ignores (`pob:Classes/PartyTab.lua#"elseif node.elem == "ExportedBuffs""`[:543-555], commented out).
   const partyFilled = child(root, 'Party')?.ImportedBuffs !== undefined;
   const active = {
     spec: str(child(root, 'Tree')?.activeSpec),
@@ -351,6 +553,7 @@ export interface ReadBackItemChange {
   added: string[];
 }
 export interface ReadBackGemChange {
+  /** The group's number in its skill set, from 1; 0 for a group PoB sets aside (U-6), which it numbers nowhere. */
   group: number;
   skill: string;
   changes: string[];
@@ -416,12 +619,19 @@ export function lineDiff(a: readonly string[], b: readonly string[]): { removed:
   return { removed, added };
 }
 
+/**
+ * A line the item comparison reads: every line but `Base Type Id: <id>`, which PoB v0.25.0 writes for a base name it holds
+ * more than once (`pob:Classes/Item.lua#"t_insert(rawLines, "Base Type Id: " .. self.base.id)"`); it is PoB's record of the
+ * base it resolved, not a mod, and a change of base shows in the implicit lines it brings.
+ */
+const isItemLine = (line: string): boolean => !/^Base Type Id: /.test(line);
+
 function compareItems(base: PobFile, edited: PobFile, a: PobItemSet, b: PobItemSet): ReadBackItemChange[] {
   const slots = [...a.slots.keys(), ...[...b.slots.keys()].filter((s) => !a.slots.has(s))];
   const out: ReadBackItemChange[] = [];
   for (const slot of slots) {
-    const before = base.items.get(a.slots.get(slot) ?? '') ?? [];
-    const after = edited.items.get(b.slots.get(slot) ?? '') ?? [];
+    const before = (base.items.get(a.slots.get(slot) ?? '') ?? []).filter(isItemLine);
+    const after = (edited.items.get(b.slots.get(slot) ?? '') ?? []).filter(isItemLine);
     const diff = lineDiff(before, after);
     if (diff.removed.length > 0 || diff.added.length > 0) out.push({ slot, ...diff });
   }
@@ -430,8 +640,9 @@ function compareItems(base: PobFile, edited: PobFile, a: PobItemSet, b: PobItemS
 
 const groupKey = (g: PobGroup): string => `${g.label || g.gems[0]?.name || ''}\u0000${g.slot}`;
 const groupSkill = (g: PobGroup): string => g.label || g.gems[0]?.name || 'unnamed group';
+const setName = (set: GroupSet): string => String(set);
 
-function compareGroups(a: PobSkillSet, b: PobSkillSet): ReadBackGemChange[] {
+function compareGroups(a: PobSkillSet, b: PobSkillSet, setCounts: [2 | 3, 2 | 3] = [2, 2]): ReadBackGemChange[] {
   const out: ReadBackGemChange[] = [];
   const used = new Set<number>();
   a.groups.forEach((g, i) => {
@@ -444,6 +655,10 @@ function compareGroups(a: PobSkillSet, b: PobSkillSet): ReadBackGemChange[] {
     const h = b.groups[j];
     const changes: string[] = [];
     if (g.enabled !== h.enabled) changes.push(`group ${h.enabled ? 'enabled' : 'disabled'}`);
+    // U-11: the group's weapon set (PoB's set1/set2, and v0.25.0's set3, labelled by its loadout's set count).
+    const setA = groupWeaponSet(g, setCounts[0]);
+    const setB = groupWeaponSet(h, setCounts[1]);
+    if (setA !== setB) changes.push(`weapon set ${setName(setA)} → ${setName(setB)}`);
     const taken = new Set<number>();
     for (const gem of g.gems) {
       const k = h.gems.findIndex((x, n) => !taken.has(n) && x.name === gem.name);
@@ -466,6 +681,17 @@ function compareGroups(a: PobSkillSet, b: PobSkillSet): ReadBackGemChange[] {
     if (used.has(k)) return;
     out.push({ group: k + 1, skill: groupSkill(h), changes: [`group added: ${h.gems.map((g) => `${g.name} (level ${g.level})`).join(', ') || 'no gems'}`] });
   });
+  // U-6: a group PoB sets aside (`removed="true"`) is no group of the build's; one only the edited file sets aside, or
+  // only the base, is named as group 0 (PoB numbers it nowhere), by PoB's key of it: its source, slot and skill.
+  const removedKey = (g: PobRemovedGroup): string => `${g.source}\u0000${g.slot}\u0000${g.skillId}`;
+  const before = new Set((a.removed ?? []).map(removedKey));
+  const after = new Set((b.removed ?? []).map(removedKey));
+  for (const g of b.removed ?? []) {
+    if (!before.has(removedKey(g))) out.push({ group: 0, skill: g.skillId || groupSkill({ label: g.label, gems: g.gems } as PobGroup), changes: [`set aside by PoB: ${removedGroupLabel(g)}`] });
+  }
+  for (const g of a.removed ?? []) {
+    if (!after.has(removedKey(g))) out.push({ group: 0, skill: g.skillId || groupSkill({ label: g.label, gems: g.gems } as PobGroup), changes: [`no longer set aside by PoB: ${removedGroupLabel(g)}`] });
+  }
   return out;
 }
 
@@ -500,9 +726,6 @@ function compareTree(base: PobFile, edited: PobFile, a: PobSpec, b: PobSpec, nam
   }
   return tree;
 }
-
-/** The custom-modifiers input (PoB's `customMods`, one modifier per line), compared line by line. */
-export const CUSTOM_MODS_INPUT = 'customMods';
 
 function compareConfig(a: PobConfigSet, b: PobConfigSet, names: ReadBackNames): ReadBackConfigChange[] {
   const out: ReadBackConfigChange[] = [];
@@ -567,7 +790,7 @@ export function compareBuilds(
     const loadout: ReadBackLoadout = {
       title,
       items: a.itemSet && b.itemSet ? compareItems(baseFile, editedFile, a.itemSet, b.itemSet) : [],
-      gems: a.skillSet && b.skillSet ? compareGroups(a.skillSet, b.skillSet) : [],
+      gems: a.skillSet && b.skillSet ? compareGroups(a.skillSet, b.skillSet, [weaponSetCount(a.itemSet), weaponSetCount(b.itemSet)]) : [],
       tree: compareTree(baseFile, editedFile, a.spec, b.spec, names),
       config: a.configSet && b.configSet ? compareConfig(a.configSet, b.configSet, names) : [],
     };

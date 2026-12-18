@@ -9,8 +9,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Game Data Lookup (gem: \"Navira's Fracturing\") ===\n\nFound 1 match (exact name matches first, then by name; the minion skills after the gems).\n\n## Navira's Fracturing\nKind: minion skill\nCast by: Navira, the Last Mirage (summoned by Navira, the Last Mirage)\nCommanded: yes\nGranted by: Navira's Fracturing (Disciple of Varashta, node 10561)\nCooldown: 5 s\nSkill types: Area, AttackInPlace, Cold, Cooldown, Damage, Spell\nDescription: Command Navira to fracture all nearby areas of Chilled Ground that have enemies standing on them, doing high Spell damage with extreme Freeze potential.\nStat sets at skill level 1 of 1 (a minion uses the highest level its own level reaches):\nStat set 1: Navira's Fracturing\n  Critical Hit Chance: 12.00%\n  - Deals 44 to 66 Cold Damage\n  - Chills Enemies as though dealing 200% more damage\n  - 200% more Freeze Buildup\n  - Fractures Chilled Ground within 6 metres"
+    "text": "=== Game Data Lookup (gem: \"Navira's Fracturing\") ===\n\nFound 1 match (exact name matches first, then by name; the minion skills after the gems).\n\n## Navira's Fracturing\nKind: minion skill\nCast by: Navira, the Last Mirage (summoned by Navira, the Last Mirage)\nCommanded: yes\nGranted by: Navira's Fracturing (Disciple of Varashta, node 10561)\nCooldown: 5 s\nSkill types: Area, AttackInPlace, Cold, Cooldown, Hit, Spell\nDescription: Command Navira to fracture all nearby areas of Chilled Ground that have enemies standing on them, doing high Spell damage with extreme Freeze potential.\nStat sets at skill level 1 of 1 (a minion uses the highest level its own level reaches):\nStat set 1: Navira's Fracturing\n  Critical Hit Chance: 12.00%\n  - Deals 44 to 66 Cold Damage\n  - Chills Enemies as though dealing 200% more damage\n  - 200% more Freeze Buildup\n  - Fractures Chilled Ground within 6 metres"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

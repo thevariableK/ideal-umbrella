@@ -13,5 +13,5 @@
     "text": "Error: Failed to compile the plan: build_name and measure_only: true conflict: a measure-only compile writes only the record and the compiled XML beside the plan, never a builds-folder file (D-208). Nothing was done."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

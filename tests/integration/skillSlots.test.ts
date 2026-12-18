@@ -2,9 +2,9 @@
  * WU-103 (amendment 9 §17 D-428, §24.1's ring-slot ruling): V1 reports PoB's warning past its skill slots as
  * `skill-slots`, naming the Unset Ring. AC-W82's V1 bullet, engine-required, in process.
  *
- * PoB counts the enabled groups that no item or passive grants (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1570-1608]) against
- * `SkillSlots`, 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:728]) plus one per "Grants 1 additional Skill Slot" (the Unset Ring's
- * implicit, `pob:Data/Bases/ring.lua#"implicit = "Grants 1"`[:85]), and warns past it (`pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount""`[:3604-3609], the line in
+ * PoB counts the enabled groups that no item or passive grants (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1896-1934]) against
+ * `SkillSlots`, 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:1026]) plus one per "Grants 1 additional Skill Slot" (the Unset Ring's
+ * implicit, `pob:Data/Bases/ring.lua#"implicit = "Grants 1"`[:97]), and warns past it (`pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount""`[:3945-3950], the line in
  * `Modules/Build.lua`, found by its text). The fixture is the committed two-stage plan with stage 2 given ten groups, each a gem of
  * the pinned data at its tier (`Data/Gems.lua`). Every expected value comes from PoB itself (Lua queries of the
  * compiled build) or the pinned source's text, never from the check's own output.

@@ -11,9 +11,12 @@
  *
  * The plans are written from the pinned game data on two committed fixtures:
  * - `tests/fixtures/plans/m27-wu137/lich/plan.json` (schema 10, a level-90 Witch, Lich): a stage holding a quality 20
- *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:53-73], written with its
+ *   Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:58-78], written with its
  *   `Implicits:` line, PG-111), with a plain Purity of Ice copy; and one holding a quality 20 Hardwood Spear, whose base
- *   grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]), with a plain Spear Throw copy;
+ *   grants Spear Throw (`pob:Data/Bases/spear.lua#"name = "Hardwood Spear""`[:6-14]; from PoB v0.24.0 a default attack of
+ *   the spear, `pob:Data/CharacterMeleeSkills.lua#Spear`, which the compile counts among the stage's granted skills, U-10),
+ *   with a plain Spear Throw copy. From PoB v0.24.0 a granted skill's level is capped by the character's level and
+ *   attributes (U-12, T-08): the wand's level 20 Chaos Bolt is the Lich's level 3;
  * - `tests/fixtures/plans/varashta-navira/plan.json` (schema 4, a Disciple of Varashta): its ascendancy node Barya of
  *   Navira (32705, `TreeData/0_5/tree.json`: "Grants Skill: Navira, the Last Mirage") grants the group's skill.
  *
@@ -21,13 +24,16 @@
  * `tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json`; `tests/fixtures/plans/schema11/` holds what each gave at the
  * integration head before WU-154 (`b475db9`): the Lich plan's compile record, less the fields that change on every
  * compile (`compiledAt`, `importCode`, `timing`, `pobFile`, each stage's `elapsedMs`), and the pipeline plan's 26
- * defects (a mock plan that never compiled).
+ * defects (a mock plan that never compiled). The Lich record's ActiveTrapLimit and ActiveMineLimit are the v0.26.0
+ * pin's (the upgrade's U-9): 5, PoB's game constant TrapBaseLimit read through PG-126's patch, and 0, PoB's own (PG-127);
+ * both were 15 before, from a character constant 1.0's data dropped.
  */
 import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture, type ToolOutcome } from '../helpers/engineSession';
+import { exportLatestTreeVersion } from '../helpers/export';
 import type { CompileRecord } from '../../src/plan/record';
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -48,6 +54,27 @@ const SPEAR = ['Rarity: Normal', 'Hardwood Spear', 'Quality: 20', 'Implicits: 1'
 /** A Withered Wand, "Grants Skill: Level 20 Chaos Bolt" (`Data/Bases/wand.lua`); Chaos Bolt's quality gives +2% projectile speed per 1%. */
 const WAND = (quality: number, corrupted = false) =>
   ['Rarity: Normal', 'Withered Wand', `Quality: ${quality}`, 'Implicits: 1', 'Grants Skill: Level 20 Chaos Bolt', ...(corrupted ? ['Corrupted'] : [])].join('\n');
+
+/**
+ * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
+ * `engine.pobTag`, `pobCommit` and `treeVersion` (the pin's latest tree, D-531) and the version notes its plan gave
+ * then; compared on today's pin, those fields are the pin's and the notes the plan's `versions` give against it (C-6),
+ * so an upgrade moves no literal here.
+ */
+const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
+function onThePin(before: Json, plan: Json): Json {
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: exportLatestTreeVersion() };
+  const tagNotes = (['pobTag', 'pobCommit'] as const)
+    .filter((k) => plan.versions[k] !== engine[k])
+    .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
+  // A plan on a tree older than the pin's latest compiles on its own tree, noted beside the engine's (D-531).
+  const treeNotes =
+    plan.versions.treeVersion !== engine.treeVersion
+      ? [`versions.treeVersion is "${plan.versions.treeVersion}": the plan compiles on its own passive tree; the pin's latest is "${engine.treeVersion}"`]
+      : [];
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.(pobTag|pobCommit|treeVersion) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...treeNotes, ...otherNotes] };
+}
 
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included), as compileSchema8's. */
 function differences(want: unknown, got: unknown, at = '$', out: string[] = []): string[] {
@@ -83,12 +110,30 @@ function wandStage(id: string, text: string): Json {
   return s;
 }
 
-/** The quality of each Chaos Bolt gem in a plan group (no `source`) of each skill set in a compiled file, by set title. */
+/**
+ * The quality of each Chaos Bolt gem in the plan's copy (its group labelled "Chaos Bolt") of each skill set in a compiled
+ * file, by set title. U-9: PoB v0.24.0 makes the copy the wand's granted group, so the group carries the wand's `source`.
+ */
 function copyQualities(xml: string): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const set of xml.matchAll(/<SkillSet [^>]*title="([^"]*)"[^>]*>([\s\S]*?)<\/SkillSet>/g)) {
-    out[set[1]] = [...set[2].matchAll(/<Skill (?![^>]*source=)[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
+    out[set[1]] = [...set[2].matchAll(/<Skill [^>]*label="Chaos Bolt"[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
       [...g[1].matchAll(/<Gem [^>]*nameSpec="Chaos Bolt"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
+    );
+  }
+  return out;
+}
+
+/**
+ * Each Chaos Bolt gem's level in the plan's copy, by set title, as `copyQualities` reads its quality. U-12 (T-08): PoB
+ * v0.24.0 levels an item's granted skill at the highest level the character's level and attributes meet
+ * (`pob:Modules/CalcSetup.lua#getGrantedSkillLevel`), and the copy, its granted group, has that level.
+ */
+function copyLevels(xml: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const set of xml.matchAll(/<SkillSet [^>]*title="([^"]*)"[^>]*>([\s\S]*?)<\/SkillSet>/g)) {
+    out[set[1]] = [...set[2].matchAll(/<Skill [^>]*label="Chaos Bolt"[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
+      [...g[1].matchAll(/<Gem [^>]*nameSpec="Chaos Bolt"[^>]*>/g)].map((m) => /\blevel="(\d+)"/.exec(m[0])![1]),
     );
   }
   return out;
@@ -233,10 +278,20 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
       expect(Object.entries(q).find(([title]) => title.includes('{w20}'))?.[1]).toEqual(['20']);
     });
 
-    it("at schema 10 the copy keeps the plan's quality 0: the two stages measure alike and share one skill set (§26)", () => {
-      expect(speed('copy10', 'w20')).toBe(speed('copy10', 'w0'));
-      expect(speed('copy10', 'w20')).toBe(speed('copy11', 'w0'));
-      expect(Object.values(copyQualities(files.copy10))).toEqual([['0']]);
+    it("U-12 (T-08): the copy's Chaos Bolt, written at level 20, is at PoB's granted level 3, capped by the Lich's attributes, in both stages", () => {
+      expect(Object.values(copyLevels(files.copy11))).toEqual([['3'], ['3']]);
+    });
+
+    it("U-9: the copy is the wand's granted group, whose group source names the wand, so the two stages don't share a skill set", () => {
+      const sets = records.copy11.sets.filter((x) => x.kind === 'skill').map((x) => [...x.stages].sort()).sort();
+      expect(sets.sort()).toEqual([['w0'], ['w20']]);
+      expect(files.copy11).toMatch(/<Skill (?=[^>]*label="Chaos Bolt")(?=[^>]*source="Item:\d+:[^"]*Withered Wand")[^>]*>/);
+    });
+
+    it("at schema 10 the copy is the wand's granted group too (U-9), so it takes the wand's quality as at schema 11 (no longer §26's quality 0)", () => {
+      expect(speed('copy10', 'w20')).toBe(speed('copy11', 'w20'));
+      expect(speed('copy10', 'w0')).toBe(speed('copy11', 'w0'));
+      expect(Object.values(copyQualities(files.copy10)).sort()).toEqual([['0'], ['20']]);
     });
   });
 
@@ -244,7 +299,7 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
     it("the Lich plan's record equals lich-record-before-schema11.json in every field it holds", () => {
       expect(defectsOf('lich')).toEqual([expect.stringMatching(/^compiled: Compiled .*: 1 stage \(measure-only\)/)]);
       const before = read(path.join(BEFORE, 'lich-record-before-schema11.json'));
-      expect(differences(before, records.lich)).toEqual([]);
+      expect(differences(onThePin(before, read(LICH)), records.lich)).toEqual([]);
     });
 
     it("the pipeline fixture run-a14's r1-a-2 plan (a mock) is refused with the same 26 defects as before", () => {

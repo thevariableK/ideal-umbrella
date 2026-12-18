@@ -10,7 +10,8 @@
  * The real server runs in process (`startSessionFixture`: real router, handlers, session, bridge and
  * luajit). Independent checks are TestOps queries (the `skills` op) against PoB's own state and data
  * (`grantedEffect.statSets`, `srcInstance.statSet`, `mainSocketGroup`, …) and the engine's own export.
- * G is the golden socket group whose active skill is Gas Grenade (Impact, Poison Cloud, Explosion),
+ * G is the golden socket group whose active skill is Gas Grenade (Primary Grenade, Gas Cloud, Explosion; Impact and
+ * Poison Cloud before PoB v0.26.0),
  * found by `skills.active_gem_group`; it isn't the main group (11, Explosive Grenade).
  */
 import fs from 'fs';
@@ -23,7 +24,7 @@ import { testOp } from '../helpers/testOps';
 
 const ENGINE_TIMEOUT = 240_000;
 const GOLDEN_MAIN_GROUP = 11;
-const GOLDEN_COMBINED_DPS = 104489.78;
+const GOLDEN_COMBINED_DPS = 105981.768;
 
 interface GasGrenade {
   group: number;
@@ -115,10 +116,11 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     await f?.close();
   });
 
-  it('G is the Gas Grenade group, it is not the main group, and PoB lists its stat sets as Impact, Poison Cloud, Explosion', () => {
+  it('G is the Gas Grenade group, it is not the main group, and PoB lists its stat sets as Primary Grenade, Gas Cloud, Explosion', () => {
     expect(gas.group).toBeGreaterThan(0);
     expect(gas.group).not.toBe(GOLDEN_MAIN_GROUP);
-    expect(gas.labels).toEqual(['Impact', 'Poison Cloud', 'Explosion']);
+    // PoB v0.26.0 (U-16) relabels the first two stat sets (Impact and Poison Cloud at v0.25.0).
+    expect(gas.labels).toEqual(['Primary Grenade', 'Gas Cloud', 'Explosion']);
   });
 
   describe('AC-K15 (C-44 stat set)', () => {
@@ -187,7 +189,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     );
 
     it(
-      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 104489.78',
+      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 105981.77',
       async () => {
         await freshGolden();
         expect(await canonicalExport(f.session)).not.toContain('<StatSetIndex');
@@ -221,7 +223,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
 
   describe('AC-K17 (C-45 values)', () => {
     it(
-      'AC-K17: lua_get_stats {breakdown:true, group_index:G} shows the Impact, Poison Cloud and Explosion blocks in order; block i equals the non-zero offense lines after set_main_skill {group_index:G, skill_part:i} on a fresh load',
+      'AC-K17: lua_get_stats {breakdown:true, group_index:G} shows the Primary Grenade, Gas Cloud and Explosion blocks in order; block i equals the non-zero offense lines after set_main_skill {group_index:G, skill_part:i} on a fresh load',
       async () => {
         await freshGolden();
         const view = await ok('lua_get_stats', { breakdown: true, group_index: gas.group });
@@ -347,15 +349,17 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     );
 
     it(
-      'C-45 heading: every block of the Mirage Archer group is headed "## <skill> / <stat set label> [skill_part <i>]" with a non-empty skill; its hidden effect (PoB name "") takes the gem\'s name',
+      'C-45 heading: every block of the Projected Mirage group is headed "## <skill> / <stat set label> [skill_part <i>]" with a non-empty skill; its hidden effect, MirageArcherSpawnPlayer, is headed by its name',
       async () => {
         await freshGolden();
         // PoB's own view of the group: its display skills, with each granted effect's name and the gem's name.
         const mirage = await query<{ group: number; skills: Array<{ name: string; nameSpec: string; id: string }> }>('gem_group_display_skills', {
-          name: 'Mirage Archer',
+          name: 'Projected Mirage',
         });
-        const hidden = mirage.skills.find((s) => s.name === '');
-        expect(hidden).toBeDefined();
+        // PoB v0.26.0 renamed Mirage Archer Projected Mirage and named its hidden effect (its name was "", so the heading
+        // took the gem's name, `effect_name` in pob-api/API/BuildOps.lua): both give "Projected Mirage" now.
+        const hidden = mirage.skills.find((s) => s.id === 'MirageArcherSpawnPlayer');
+        expect(hidden).toMatchObject({ name: 'Projected Mirage', nameSpec: 'Projected Mirage' });
 
         const view = await ok('lua_get_stats', { breakdown: true, group_index: mirage.group });
         const headings = blocks(view).map((b) => b.heading);

@@ -3,10 +3,10 @@
  * `# <reason>` before its line in PoB's custom modifier box, through `compile_plan`, in process and engine-required. The
  * schema rows (a missing reason, a reason with a line break) are `tests/unit/planSchema9.test.ts`.
  *
- * PoB adds a custom line only when it parses whole (`pob:Modules/ConfigOptions.lua#"{ var = "customMods""`[:2279-2297]), so `# <reason>` reads as a
+ * PoB adds a custom line only when it parses whole (`pob:Classes/ConfigTab.lua#"-- Apply Custom Modifier groups"`[:1260-1282]), so `# <reason>` reads as a
  * comment, unless PoB's parser takes the whole of it: a jewel function's pattern is found anywhere in a line
- * (`pob:Modules/ModParser.lua#parseMod`[:6521-6529]), so a reason holding "Increases and Reductions to Life in Radius are Transformed to
- * apply to Mana at 30% of their value" (`jewelOtherFuncs`, `pob:Modules/ModParser.lua#"["Increases and Reductions to Life in Radius are Transformed to apply to Mana"`[:6968-6969]) parses whole even after `# ` (R-68).
+ * (`pob:Modules/ModParser.lua#parseMod`[:6690-6698]), so a reason holding "Increases and Reductions to Life in Radius are Transformed to
+ * apply to Mana at 30% of their value" (`jewelOtherFuncs`, `pob:Modules/ModParser.lua#"["Increases and Reductions to Life in Radius are Transformed to apply to Mana"`[:7150-7151]) parses whole even after `# ` (R-68).
  *
  * The stage is the two-stage fixture's stage 2 on `b`, with three custom lines: a damage line, a pool line whose reason
  * gives no coverage result (`custom-defence`), and one whose reason gives one. The same stage at schema 8 is the box as
@@ -60,14 +60,17 @@ function planOf(version: number, stages: Json[]): Json {
 /** XML attribute text, decoded as PoB's `runtime/lua/xml.lua` encodes it. */
 const decode = (s: string) => s.replace(/&(lt|gt|amp|apos|quot);/g, (_, e: string) => ({ lt: '<', gt: '>', amp: '&', apos: "'", quot: '"' })[e]!);
 
-/** The saved `customMods` text of the config set the stage uses (the record's sets give its id). */
+/**
+ * The saved custom modifier text of the config set the stage uses (the record's sets give its id): U-3, PoB 0.24's
+ * blocks, the text of each that holds any (the compile writes one), without the white space at either end that PoB's
+ * XML reader drops.
+ */
 function savedCustomMods(xml: string, record: CompileRecord, id: string): string | undefined {
   const setId = record.sets.find((s) => s.kind === 'config' && s.stages.includes(id))!.id;
   for (const m of xml.matchAll(/<ConfigSet\b([^>]*?)>([\s\S]*?)<\/ConfigSet>/g)) {
     if (Number(/\bid="(\d+)"/.exec(m[1])![1]) !== setId) continue;
-    for (const input of m[2].matchAll(/<Input\b([^>]*?)\/>/g)) {
-      if (/\bname="customMods"/.test(input[1])) return decode(/\bstring="([^"]*)"/.exec(input[1])![1]);
-    }
+    const texts = [...m[2].matchAll(/<CustomModifierBlock\b[^>]*>([\s\S]*?)<\/CustomModifierBlock>/g)].map((b) => decode(b[1].trim())).filter((t) => t !== '');
+    if (texts.length > 0) return texts.join('\n');
   }
   return undefined;
 }

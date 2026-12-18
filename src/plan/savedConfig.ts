@@ -2,7 +2,7 @@
  * The config values a PoB save drops, put back (D-248, D-212).
  *
  * PoB's `ConfigTab:Save` writes a config set's input only when it differs from `GetDefaultState`, which
- * reads the *active* config set's placeholder (pin `pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:712-715], `pob:Classes/ConfigTab.lua#"for k, v in pairs(configSet.input"`[:741-742]), not the
+ * reads the *active* config set's placeholder (pin `pob:Classes/ConfigTab.lua#ConfigTabClass:GetDefaultState`[:1010-1013], `pob:Classes/ConfigTab.lua#"for k, v in pairsSortByKey(configSet.input"`[:1039-1040]), not the
  * placeholder of the set being saved. So a stage whose explicit value equals the saved stage's placeholder
  * (or a default) loses it in the file, and on reload PoB applies that stage's own placeholder instead:
  * the loadout no longer reproduces its record. The compiler therefore puts every listed option the save
@@ -11,7 +11,13 @@
  *
  * The XML is PoB's own (`runtime/lua/xml.lua`): one element per line, attributes in any order, values
  * escaped as `&lt; &gt; &amp; &apos; &quot;`, and a set with no child written as `<ConfigSet …/>`.
+ *
+ * U-3 (the PoB2 pin v0.24.0): a set's custom modifiers are no `<Input>` since PoB 0.24 but its
+ * `<CustomModifierBlock>` elements; they read as its `customMods` (read-back's `customModsText`, an older file's
+ * `customMods` input included), and a `customMods` the save left out is put back as one block.
  */
+
+import { CUSTOM_MODS_INPUT, customModsText, migrateConfigInputs } from '../services/readBack.js';
 
 export type ConfigValue = boolean | number | string;
 
@@ -66,13 +72,31 @@ function savedSets(xml: string): SavedSet[] {
       else if (a.boolean !== undefined) inputs.set(a.name, a.boolean === 'true');
       else if (a.string !== undefined) inputs.set(a.name, a.string);
     }
+    // U-3: the set's custom modifier blocks (PoB 0.24), read as PoB's load reads them, as its `customMods`.
+    const blocks = [...body.matchAll(/<CustomModifierBlock\b([^>]*?)(?:\/>|>([\s\S]*?)<\/CustomModifierBlock>)/g)].map((bm) => {
+      const a = attributes(bm[1]);
+      return { title: a.title || 'Default', enabled: a.enabled === undefined || a.enabled === 'true', text: decode(bm[2] ?? '').replace(/^\s+|\s+$/g, '') };
+    });
+    // U-8 (the v0.26.0 upgrade): a legacy reservedDarkness read as reservedNightguard, as PoB v0.26.0's load moves it.
+    migrateConfigInputs(inputs);
+    const legacy = inputs.get(CUSTOM_MODS_INPUT);
+    const custom = customModsText(blocks, typeof legacy === 'string' ? legacy : undefined);
+    if (custom === undefined) inputs.delete(CUSTOM_MODS_INPUT);
+    else inputs.set(CUSTOM_MODS_INPUT, custom);
     sets.push({ id: Number(attributes(m[1]).id), tagStart, tagEnd, closeStart, attrText: m[1], inputs });
   }
   return sets;
 }
 
-/** An `<Input>` line as PoB writes one: the value's kind is its JSON type. */
+/**
+ * An `<Input>` line as PoB writes one: the value's kind is its JSON type. U-3: the custom modifiers (`customMods`) as
+ * the one enabled block titled "Default" the compiler writes, as PoB 0.24's save writes a block
+ * (`pob:Classes/ConfigTab.lua#ConfigTabClass:Save>"if configSet.customModsList then"`[:1061-1073]).
+ */
 function inputLine(option: string, value: ConfigValue, indent: string): string {
+  if (option === CUSTOM_MODS_INPUT) {
+    return `${indent}<CustomModifierBlock enabled="true" title="Default">\n${indent}\t${encode(String(value))}\n${indent}</CustomModifierBlock>\n`;
+  }
   const kind = typeof value === 'number' ? 'number' : typeof value === 'boolean' ? 'boolean' : 'string';
   return `${indent}<Input name="${encode(option)}" ${kind}="${encode(String(value))}"/>\n`;
 }

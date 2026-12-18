@@ -2,10 +2,10 @@
  * WU-128 (amendment 13 §4, D-463; AC-P86, R-63): Split Personality's start through `compile_plan` and `compile_check`, in
  * process and engine-required. V1's `alternate-class-start` over hand-made trees is `tests/unit/v1Schema9.test.ts`.
  *
- * Split Personality (`pob:Data/Uniques/jewel.lua#"Split Personality"`[:66-82], a Ruby limited to 1, `Corrupted`) has one variant per start; its
+ * Split Personality (`pob:Data/Uniques/jewel.lua#"Split Personality"`[:64-80], a Ruby limited to 1, `Corrupted`) has one variant per start; its
  * text here is the pinned data's, verbatim, with the `Selected Variant` line PoB writes for a chosen variant (6, the
- * Warrior's start; 4, the Sorceress's). PoB parses its line to `AlternateClassStart` (`pob:Modules/ModParser.lua#"["can allocate passives"`[:2755-2756])
- * and maps the class to its start node (`pob:Classes/PassiveTree.lua#"if node.classesStart then"`[:204-212]). The trees come from the pinned tree data, read
+ * Warrior's start; 4, the Sorceress's). PoB parses its line to `AlternateClassStart` (`pob:Modules/ModParser.lua#"["can allocate passives"`[:2847-2848])
+ * and maps the class to its start node (`pob:Classes/PassiveTree.lua#"if node.classesStart then"`[:227-235]). The trees come from the pinned tree data, read
  * here as plain JSON (`TreeData/0_5/tree.json`), never from the check's own output:
  * - a Mercenary (Witchhunter) whose path from its start (50986) reaches the jewel socket 54127 (`MERC_PATH`: Armour and
  *   Evasion 59779, eight attribute nodes, the socket), with the jewel in it and a tree from the Warrior start (47175) off
@@ -66,7 +66,7 @@ const SECOND_TREE = [38646];
 const TITAN_SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 57703];
 const TITAN_SOCKET = 26725;
 
-/** Split Personality as the pinned data writes it (`pob:Data/Uniques/jewel.lua#"Split Personality"`[:66-82]), with its selected variant. */
+/** Split Personality as the pinned data writes it (`pob:Data/Uniques/jewel.lua#"Split Personality"`[:64-80]), with its selected variant. */
 const splitPersonality = (variant: number) =>
   [
     'Rarity: Unique',
@@ -174,13 +174,15 @@ engineDescribe("WU-128: Split Personality's start (amendment 13 §4, D-463; AC-P
     const titanPlan = read(TWO_STAGE);
     Object.assign(titanPlan, { schemaVersion: 9, stages: [titanStage('own', splitPersonality(WARRIOR_VARIANT))], ledger: [] });
     titan = (await compiled('split-personality-titan', titanPlan)).record;
-    // compile_check's trees for the stage with each variant, read through the engine session (it changes nothing).
+    // compile_check's trees for the stage with each variant on the plan's tree (D-531), read through the engine session
+    // (it changes nothing).
     const plan = mercPlan(9, [sp]);
     const sorc = stageWith('sorc', [...MERC_PATH], splitPersonality(SORCERESS_VARIANT));
     const { value } = await f.session.run({ tool: 'test:split-personality', kind: 'read' }, (ctx) =>
       ctx.client.compileCheck({
         className: plan.roll.className,
         ascendancy: plan.roll.ascendancy,
+        treeVersion: plan.versions.treeVersion,
         stages: [checkStageOf(sp as Stage), checkStageOf(sorc as Stage)],
       }),
     );

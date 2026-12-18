@@ -491,9 +491,12 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
 
   describe('on a new Mercenary / Gemling Legionnaire build', () => {
     it(
-      'D-247: an unallocated multiple-choice ascendancy notable (Implanted Gems, no stat lines of its own) is in the can\'t-measure section as "its effect is the option chosen", naming the option nodes PoB links to it',
+      'D-247: an unallocated multiple-choice ascendancy notable (Implanted Gems, no stat lines of its own) is in the can\'t-measure section as "its effect is the option chosen", naming the option nodes PoB links to it (on 0_5)',
       async () => {
-        await okTool('lua_new_build', { class_name: 'Mercenary', ascendancy: 'Gemling Legionnaire' });
+        // The 0_5 tree's multiple-choice notables link option nodes (lua_new_build makes the pin's latest, 1_0, D-531).
+        await f.session.run({ tool: 'test:new-build', kind: 'load' }, async (ctx) => {
+          await ctx.newBuild({ className: 'Mercenary', ascendancy: 'Gemling Legionnaire', treeVersion: '0_5' });
+        });
         const choices = await testOps<Array<{ id: number; name: string; lines: number; options: Array<{ id: number; name: string }> }>>('tree', 'multiple_choice_notables');
         const implanted = arr(choices).find((c) => c.name === 'Implanted Gems');
         expect(implanted).toBeDefined();
@@ -511,6 +514,28 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
         expect(rankedEntries(section(out, ASCENDANCY_SECTION) ?? '').map((e) => e.id)).not.toContain(implanted!.id);
         // No option node is offered as a notable of its own.
         for (const o of options) expect(idsIn(ranking(out) + (section(out, ASCENDANCY_SECTION) ?? ''))).not.toContain(o.id);
+      },
+      ENGINE_TIMEOUT,
+    );
+
+    it(
+      'U-8 (G-14): on the 1_0 tree, a multiple-choice variant node (Implanted Gems) is in the can\'t-measure section with its inline options by effect id, never measured or ranked',
+      async () => {
+        await okTool('lua_new_build', { class_name: 'Mercenary', ascendancy: 'Gemling Legionnaire' });
+        expect(await testOps<string>('tree', 'spec_tree_version')).toBe('1_0');
+        const choices = await testOps<Array<{ id: number; name: string; variant?: boolean; options: Array<{ effectId: number; name: string }> }>>('tree', 'multiple_choice_notables');
+        const implanted = arr(choices).find((c) => c.name === 'Implanted Gems');
+        expect(implanted).toMatchObject({ id: 60287, variant: true });
+        const options = arr(implanted!.options);
+        expect(options.map((o) => o.name)).toEqual(['Bolstering Implants', 'Motoric Implants', 'Neurological Implants']);
+
+        const out = await okTool('get_passive_upgrades', { focus: 'defence', include_ascendancy: true });
+        const entry = passiveEntries(section(out, CANT_MEASURE) ?? '').find((e) => e.id === implanted!.id);
+        expect(entry).toBeDefined();
+        expect(entry!.line).toContain(
+          `choice: its effect is the option chosen, which the server doesn't choose yet (not measured); options: ${options.map((o) => `${o.name} [effect ${o.effectId}]`).join(', ')}`,
+        );
+        expect(rankedEntries(section(out, ASCENDANCY_SECTION) ?? '').map((e) => e.id)).not.toContain(implanted!.id);
       },
       ENGINE_TIMEOUT,
     );

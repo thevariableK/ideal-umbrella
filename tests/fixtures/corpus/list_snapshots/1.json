@@ -8,7 +8,7 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Snapshots for grenadator.xml ===\n\n=== Snapshots (Showing 2 of 2) ===\n\n1. <date> [hygiene]\n   Stats: Life: 2,977 | DPS: 85,452.124 | Nodes: 122\n   ID: <stamp>\n\n2. <date> [hygiene]\n   Description: Hygiene sample\n   Stats: Life: 2,977 | DPS: 85,452.124 | Nodes: 122\n   ID: <stamp>\n\nTotal: 2 snapshots | Disk space: 0.08 MB\n",
+    "text": "=== Snapshots for grenadator.xml ===\n\n=== Snapshots (Showing 2 of 2) ===\n\n1. <date> [hygiene]\n   Stats: Life: 2,977 | DPS: 84,182.566 | Nodes: 122\n   ID: <stamp>\n\n2. <date> [hygiene]\n   Description: Hygiene sample\n   Stats: Life: 2,977 | DPS: 84,182.566 | Nodes: 122\n   ID: <stamp>\n\nTotal: 2 snapshots | Disk space: 0.08 MB\n",
     "setup": [
       {
         "isError": false,
@@ -21,5 +21,5 @@
     "temporary-paths",
     "dates"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

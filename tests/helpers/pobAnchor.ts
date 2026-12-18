@@ -114,16 +114,26 @@ export function citedIn(text: string, file: string, anchor: string, src: string 
 
 /**
  * A file's text with WU-174's anchors put back as the `file:line` cites it had before (`tests/fixtures/pob-anchors/
- * rewritten.json`), for a test that pins the file's earlier text by its hash. Each rewritten line must be there once.
+ * rewritten.json`), for a test that pins the file's earlier text by its hash. Each rewritten line must be there once,
+ * but for the rendered lines of its PoB cites (`[:a]`, `[:a-b]`), which `scripts/pob-anchors.mjs render` moves at an
+ * upgrade.
  */
 export function beforeAnchors(rel: string, text: string): string {
   const pairs = (JSON.parse(fs.readFileSync(path.join(REPO, 'tests', 'fixtures', 'pob-anchors', 'rewritten.json'), 'utf8')) as { files: Record<string, Array<[string, string]>> }).files[rel];
   if (!pairs) throw new Error(`beforeAnchors: ${rel} is not in rewritten.json`);
   let out = text;
   for (const [now, before] of pairs) {
-    const at = out.indexOf(now);
-    if (at < 0 || out.indexOf(now, at + 1) >= 0) throw new Error(`beforeAnchors: ${rel} holds ${at < 0 ? 'no' : 'more than one'} line ${JSON.stringify(now)}`);
-    out = out.slice(0, at) + before + out.slice(at + now.length);
+    const rendered = new RegExp(
+      now
+        .split(/(`pob:[^`]+`\[:\d+(?:-\d+)?\])/)
+        .map((part, i) => (i % 2 === 1 ? part.replace(/\[:\d+(?:-\d+)?\]$/, '') : part).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (i % 2 === 1 ? '\\[:\\d+(?:-\\d+)?\\]' : ''))
+        .join(''),
+      'g',
+    );
+    const found = [...out.matchAll(rendered)];
+    if (found.length !== 1) throw new Error(`beforeAnchors: ${rel} holds ${found.length === 0 ? 'no' : 'more than one'} line ${JSON.stringify(now)}`);
+    const at = found[0].index!;
+    out = out.slice(0, at) + before + out.slice(at + found[0][0].length);
   }
   return out;
 }

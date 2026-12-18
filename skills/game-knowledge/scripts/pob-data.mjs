@@ -43,7 +43,7 @@ export function currentExportDir(dir = exportRoot()) {
 }
 
 /**
- * The export, opened: `{ dir, section(name), meta(), latestTree(), tree(version), bases(), keptBases(), gems(),
+ * The export, opened: `{ dir, section(name), meta(), latestTree(), tree(version), bases(), defaultBases(), gems(),
  * uniques(), socketables() }`, each section parsed once. Throws `ExportMissing` when there is none, or when a section
  * can't be read.
  */
@@ -73,13 +73,13 @@ export function openExport(dir = exportRoot()) {
       return list[list.length - 1];
     },
     tree: (version) => section(`tree-${version}`),
-    /** `{ byKey, byName }`: every base definition PoB loads, and a name's keys in load order, PoB's kept one last. */
+    /** `{ byKey, byName }`: every base definition under its base-type id, and each display name's ids in PoB's order, its default first. */
     bases: () => section('bases'),
-    /** Each base name PoB loads → the definition it keeps. */
-    keptBases() {
+    /** Each base name PoB loads → its default definition (the first of its name's list, PoB's `data.getItemBase`). */
+    defaultBases() {
       const b = section('bases');
       const out = new Map();
-      for (const [name, keys] of Object.entries(b.byName)) if (b.byKey[keys[keys.length - 1]]) out.set(name, b.byKey[keys[keys.length - 1]]);
+      for (const [name, ids] of Object.entries(b.byName)) if (b.byKey[ids[0]]) out.set(name, b.byKey[ids[0]]);
       return out;
     },
     gems: () => section('gems').gems,

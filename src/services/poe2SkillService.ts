@@ -9,7 +9,7 @@
  * The tag helpers below (`effectiveTagSet`, `rankSupportsForSkillTags`, `resolveActiveSkillTags`) serve
  * the leveling planner, which works from a skill *name* that need not be socketed in the build.
  */
-import type { ActionParams, CheckCoverageResult, GroupMinion, MinionSelection, SkillsResult, SupportCandidate, SupportCandidatesResult } from "../engine/schemas.js";
+import type { ActionParams, CheckCoverageResult, GroupMinion, GroupWeaponSet, MinionSelection, SkillsResult, SupportCandidate, SupportCandidatesResult } from "../engine/schemas.js";
 
 /** The slice of the Lua bridge the skill analysis needs. */
 export interface SkillEngine {
@@ -187,6 +187,29 @@ export interface AnalyzedGroup {
   issues: string[];
   /** D-377: the group's summons, each with its minion's skills and the selected one. */
   minions: GroupMinion[];
+  /** U-10: a weapon set's default attack, a group PoB v0.24.0 adds itself (its `source` is `Default Attack`). */
+  defaultAttack: boolean;
+  /** U-11: the group's weapon set (PoB v0.24.0's set1/set2): 1, 2 or `both`; absent when the engine gave none. */
+  weaponSet?: GroupWeaponSet;
+}
+
+/**
+ * U-11: the line a skill listing gives a group's weapon set: PoB v0.24.0 puts a group on weapon set 1, set 2 or both
+ * (`pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSetLabel`), and calculates a skill on its own set.
+ */
+export function weaponSetLine(set: GroupWeaponSet): string {
+  if (set === 1 || set === 2 || set === 'both') return `Weapon set: ${set}`;
+  // PoB v0.25.0's label of a group on its third weapon set (G-3): shown as PoB gives it.
+  return `Weapon set: ${set} (PoB's third weapon set, which the server reads but doesn't write: it supports two)`;
+}
+
+/**
+ * U-10: the line a skill listing gives a weapon set's default attack (Spear Stab, Mace Strike, Crossbow Shot…), the group
+ * PoB v0.24.0 adds for the weapons in a set's hands (`pob:Modules/CalcSetup.lua#defaultAttackSlots`), so it isn't read as
+ * a gem the build socketed.
+ */
+export function defaultAttackLine(slot: string | undefined): string {
+  return `Default attack: added by PoB for the weapon in ${slot ?? 'its weapon set'}, not a socketed gem`;
 }
 
 export interface SkillAnalysis {
@@ -350,6 +373,8 @@ export class Poe2SkillService {
         candidates: pool.candidates.map((c) => c.name),
         issues,
         minions: g.minions ?? [],
+        defaultAttack: g.source === "Default Attack",
+        ...(g.weaponSet !== undefined ? { weaponSet: g.weaponSet } : {}),
       });
     }
 

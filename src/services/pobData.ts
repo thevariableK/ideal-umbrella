@@ -41,6 +41,14 @@ export interface ExportTreeNode {
   isAscendancyStart?: boolean;
   classesStart?: string[];
   stats: string[];
+  isAttribute?: boolean;
+  /** U-8 (the v0.25.0 upgrade): the 1_0 tree's multiple-choice node, its options inline (`options`, each by `effectId`). */
+  isMultipleChoiceVariant?: boolean;
+  /**
+   * An attribute node's or a multiple-choice variant node's options, in PoB's order: each its name, a variant's
+   * `effectId`, and for an attribute option PoB v0.25.0 adds, the nodes unlocking it (`unlockedBy`).
+   */
+  options?: Array<{ name?: string; effectId?: number; unlockedBy?: number[] }>;
   /** The tree data's connections, in its order, each once. */
   out: number[];
   /** PoB's adjacency both ways (`linkedId`). */
@@ -61,11 +69,18 @@ export interface ExportTree {
   jewelSockets: number[];
 }
 
-/** A base definition (`bases.json`'s `byKey` entry): PoB's fields, its file and whether PoB keeps it. */
+/**
+ * A base definition (`bases.json`'s `byKey` entry, keyed by GGG's base-type id since PoB 0.25): PoB's fields, its id,
+ * its display name, its file, whether PoB loads it and whether it is its name's default (`data.getItemBase`).
+ */
 export interface ExportBase {
+  id: string;
   name: string;
   file: string;
-  kept: boolean;
+  default: boolean;
+  loadedByPoB: boolean;
+  implicitLines: string[];
+  hidden?: boolean;
   type?: string;
   subType?: string;
   implicit?: string;
@@ -75,10 +90,15 @@ export interface ExportBase {
   [field: string]: unknown;
 }
 
-/** `bases.json`: every definition under PoB's key, and a name's keys in load order, PoB's kept one last. */
+/**
+ * `bases.json`: every definition under its id, and each display name's ids in PoB's order, its default first
+ * (`data.itemBasesByName`). U-4 (the v0.26.0 upgrade, schema 6): `renamed` maps each old name of a base PoB renamed to
+ * its new name (`data.renamedBases`); PoB resolves an old name to the new name's bases, and byName leaves it out.
+ */
 export interface ExportBases {
   byKey: Record<string, ExportBase>;
   byName: Record<string, string[]>;
+  renamed?: Record<string, string>;
 }
 
 /** A gem (`gems.json`'s entry, `Data/Gems.lua` as PoB loads it). */
@@ -109,12 +129,16 @@ export interface ExportUnique {
   text: string;
 }
 
-/** A socketable's entry for one slot key (`socketables.json`). */
+/**
+ * A socketable's entry for one slot key (`socketables.json`): its lines, and its Bonded lines apart, without their
+ * `Bonded: ` prefix (PoB 0.24's `bonded`).
+ */
 export interface ExportSocketableSlot {
   lines: string[];
   statOrder?: number[];
+  bonded?: { lines: string[]; statOrder?: number[] };
   type?: string;
-  rank?: number[];
+  levelReq?: number;
   [field: string]: unknown;
 }
 
@@ -264,12 +288,12 @@ export function defaultPobData(root: string = packageRoot()): PobData {
 // ---------------------------------------------------------------------------------------------------
 // Derived reads shared by several readers
 
-/** Each base name PoB loads, and the definition PoB keeps for it (the last its load gives). */
-export function keptBases(bases: ExportBases): Map<string, ExportBase> {
+/** Each base name PoB loads, and its default definition (the first of its name's list, PoB's `data.getItemBase`). */
+export function defaultBases(bases: ExportBases): Map<string, ExportBase> {
   const out = new Map<string, ExportBase>();
-  for (const [name, keys] of Object.entries(bases.byName)) {
-    const kept = bases.byKey[keys[keys.length - 1]];
-    if (kept !== undefined) out.set(name, kept);
+  for (const [name, ids] of Object.entries(bases.byName)) {
+    const base = bases.byKey[ids[0]];
+    if (base !== undefined) out.set(name, base);
   }
   return out;
 }

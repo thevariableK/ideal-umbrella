@@ -75,12 +75,17 @@ The spikes ([S-1](../spikes/S-1-headless-trade-generator.md), [S-3](../spikes/S-
 - **PoB2's trade classes on the tag** (ctx-lua §5).
   - **Generation:** `TradeQueryGenerator` (`StartQuery`/coroutine/`FinishQuery`). `FinishQuery`
     applies `MAX_FILTERS=35`, always emits the `and` group, and sorts `modWeights` by
-    (`meanStatDiff`, `|weight|`) with an unstable sort.
+    (`meanStatDiff`, `|weight|`) with an unstable sort. (Amended at the v0.24.0 pin upgrade: since PoB 0.24 the
+    budget is the trade site's complexity, `200 - 54 - 4 - 4` charged 2 a query extra, 4 a required or blocked stat and
+    3 each for the mirrored, price, account, level and rune-socket filters, then 4 a weighted stat while at least 8 is
+    left (`pob:Classes/TradeQueryGenerator.lua#"local complexityBudget = 200 - 54 - 4 - 4"`[:1026]): 33 weighted filters with no other
+    filter, as before. It always emits a `not` group too, and hands its callback the query table, not its JSON; PoB's
+    "Find best" wraps it as `{query, sort}`, with no `engine` key.)
   - **Evaluation:** `TradeQuery` (`FilterToSafeItems`, `ReduceOutput`, `GetResultEvaluation`) and
     `WeightedRatioOutputs`. That function reads outputs with `skipTransform`, so on the item path
     `ReduceOutput` has already transformed the values, which double-applies the `*TakenHit` transforms.
   - **Fetch handling:** `TradeQueryRequests` (`SearchWithQueryWeightAdjusted` with `maxRecursion = 5`;
-    the fetch-JSON → item-text parser, which reads `listing.price.amount` unguarded at `:437`;
+    the fetch-JSON → item-text parser, which reads `listing.price.amount` unguarded (`pob:Classes/TradeQueryRequests.lua#"amount = trade_entry.listing.price.amount,"`[:452]);
     `buildUrl`).
   - **Hazards:** `options.account` crashes the generator; `PullPoENinjaCurrencyConversion` writes a file.
   - **S-1's headless shim** (`docs/stabilization/spikes/S-1-prototype/TradeShim.lua`) drove both
@@ -222,7 +227,7 @@ export class RateLimiter {
 **Policies.** State is kept per **server policy**.
 - Before the first response, an endpoint class has no policy yet. Its first request is sent alone, and
   further requests for that class wait until it **settles**. A response with headers, one without, and
-  an error all count as settling (PoB, `pob:Classes/TradeQueryRateLimiter.lua#TradeQueryRateLimiterClass:NextRequestTime`[:152-164], without PoB's "never
+  an error all count as settling (PoB, `pob:Classes/TradeQueryRateLimiter.lua#TradeQueryRateLimiterClass:NextRequestTime`[:156-168], without PoB's "never
   settles" flaw).
 - A response carrying `X-Rate-Limit-Policy` maps the class to that policy.
 - A response without a policy name applies to the class's last known policy, else to the synthetic
@@ -315,12 +320,16 @@ Behaviour:
   until it is dead.
 - **Then sort `gen.modWeights` by (`meanStatDiff` desc, `|weight|` desc, `tradeId` asc)** (D-55),
   copy it as `rankedWeights`, and call `FinishQuery`.
+- Since v0.24.0, `FinishQuery` hands the callback the query table; it is wrapped as PoB's "Find best" wraps it,
+  `{query, sort: {"statgroup.0": "desc"}}` (amended at the v0.24.0 pin upgrade).
 - It never sets `options.account`.
 
 Result:
 ```
-{ query: <PoB's query table as FinishQuery built it, incl. sort and the always-present 'and' group>,
-  rankedWeights: [{tradeId, weight, meanStatDiff}],   -- full list before PoB's 35-filter cap, in D-55 order
+{ query: <PoB's search body: the query FinishQuery built, with the always-present 'and' group (and, since v0.24.0,
+          'not' group), under query, and sort, as PoB's Find best sends it>,
+  rankedWeights: [{tradeId, weight, meanStatDiff}],   -- full list before PoB's filter budget (its complexity budget
+                                                      -- since v0.24.0; 35 filters before), in D-55 order
   minWeight: number, itemCategory: string,
   statWeights: [{stat, label, weight}],               -- effective weights
   baselineScore: number,                              -- WeightedRatioOutputs(base, ReduceOutput(base), statWeights) (D-57)
@@ -474,7 +483,7 @@ the flow checks the caller's `signal`; an abort stops it, and the lock is releas
     | `rank_by` | Order |
     |---|---|
     | `stat_value` | score, descending |
-    | `stat_value_per_price` | `score − 0.1 × log10(convert(price → divine))`, descending (PoB `pob:Classes/TradeQuery.lua#"local k = 0.1"`[:960-963]) |
+    | `stat_value_per_price` | `score − 0.1 × log10(convert(price → divine))`, descending (PoB `pob:Classes/TradeQuery.lua#"local k = 0.1"`[:1068-1071]) |
     | `price` | normalized price, ascending |
     | `trade_weight` | the order trade2 returned (needs no rates) |
 
@@ -829,7 +838,8 @@ Search on the trade site: <searchUrl>    ← always the last line; the pace line
 - **AC-T21 (WU-16, D-55).** Engine-required, golden build. `trade_generate_query {slot:"Body Armour"}`
   replies with:
   - `itemCategory == "armour.chest"`;
-  - a `query` with a `weight` group of ≤ 33 filters and an `and` group;
+  - a `query` with a `weight` group of ≤ 33 filters and an `and` group (since v0.24.0, also a `not` group, and the
+    weight group holds 33 filters, or all the ranked weights when fewer, inside PoB's complexity budget);
   - `rankedWeights` sorted by (`meanStatDiff` desc, `|weight|` desc, `tradeId` asc).
 
   Every filter id exists in `data-stats.response.json`, except ids the test records as known-stale (S-1

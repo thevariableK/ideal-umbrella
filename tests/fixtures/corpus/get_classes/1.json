@@ -9,5 +9,5 @@
     "text": "=== PoE2 Classes & Ascendancies (from PoB engine) ===\n\nUse classId / ascendancy id with lua_set_tree.\n\nclassId 1: **Witch**\n    ascendancy 1: Infernalist\n    ascendancy 2: Blood Mage\n    ascendancy 3: Lich\n    ascendancy 4: Abyssal Lich\nclassId 2: **Ranger**\n    ascendancy 1: Deadeye\n    ascendancy 2: Pathfinder\nclassId 6: **Warrior**\n    ascendancy 1: Titan\n    ascendancy 2: Warbringer\n    ascendancy 3: Smith of Kitava\nclassId 7: **Sorceress**\n    ascendancy 1: Stormweaver\n    ascendancy 2: Chronomancer\n    ascendancy 3: Disciple of Varashta\nclassId 8: **Huntress**\n    ascendancy 1: Amazon\n    ascendancy 2: Spirit Walker\n    ascendancy 3: Ritualist\nclassId 9: **Mercenary**\n    ascendancy 1: Tactician\n    ascendancy 2: Witchhunter\n    ascendancy 3: Gemling Legionnaire\nclassId 10: **Monk**\n    ascendancy 1: Martial Artist\n    ascendancy 2: Invoker\n    ascendancy 3: Acolyte of Chayula\nclassId 11: **Druid**\n    ascendancy 1: Oracle\n    ascendancy 2: Shaman"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

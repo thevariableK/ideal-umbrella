@@ -66,7 +66,7 @@ describe('AC-W82 (WU-103): V1 reports PoB\'s skill-slot warning as `skill-slots`
 
   exportIt("names the Unset Ring by its implicit, the pin's line (the PoB data export's base, D-530)", () => {
     const bases = exportPobData().bases();
-    const base = [bases.byKey[bases.byName['Unset Ring'].slice(-1)[0]].implicit];
+    const base = [bases.byKey[bases.byName['Unset Ring'][0]].implicit];
     expect(base[0]).toBe('Grants 1 additional Skill Slot');
     expect(SKILL_SLOT_REMEDY).toBe(`an Unset Ring ("${base[0]}")`);
   });
@@ -87,7 +87,7 @@ describe('AC-W82 (WU-103): V1 reports PoB\'s skill-slot warning as `skill-slots`
 
   it('leaves every other PoB line a `pob-warning`', () => {
     const one = stageOne();
-    // PoB's socket-group warning (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gems"`[:2212]), a different line that starts the same way.
+    // PoB's socket-group warning (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gems"`[:2529]), a different line that starts the same way.
     const other = 'You have too many gems in your Boneshatter socket group';
     const v1 = checkV1({ stage: one, predecessor: null, checks: checksFor(one, [other, pobLine(9, 10)]), ref });
     expect(v1.verdict.findings.map((f) => [f.code, f.data?.line])).toEqual([

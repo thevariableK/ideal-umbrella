@@ -9,5 +9,5 @@
     "text": "=== Passive Tree Specs (1 total) ===\n\n▶ [1] Endgame\n      Class: Witch / Lich\n      Points: 2  |  Tree: 0_5\n\nActive: Spec 1. Use select_spec to switch."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

@@ -9,5 +9,5 @@
     "text": "=== PoB Passive Tree ===\n\nTree Version: 0_5\nClass: Witch (ID: 1)\nAscendancy: Lich (ID: 3)\n\nAllocated Nodes: 4 nodes\nNode IDs: [omitted — use include_node_ids=true to see full list]"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

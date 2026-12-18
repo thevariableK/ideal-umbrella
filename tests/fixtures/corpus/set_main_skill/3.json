@@ -9,8 +9,8 @@
   },
   "reply": {
     "isError": true,
-    "text": "Error: Failed to set main skill: stat set 4 is out of range: Gas Grenade has 3 stat sets (1 Impact, 2 Poison Cloud, 3 Explosion)"
+    "text": "Error: Failed to set main skill: stat set 4 is out of range: Gas Grenade has 3 stat sets (1 Primary Grenade, 2 Gas Cloud, 3 Explosion)"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

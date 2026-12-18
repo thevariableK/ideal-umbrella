@@ -3,7 +3,9 @@
 What PathOfBuilding-PoE2's GitHub tracker says about the PoB our pin runs, as of 2026-11-06: 135 open issues, 78 open
 pull requests, and 98 pull requests merged to `dev` since our pin. The pin, v0.23.1 (2026-07-28), is still PoB2's
 latest release, so nothing merged since then has shipped. `pob-gaps.md` is our own list of what the pin gets wrong; this
-file says which of those entries upstream already knows about, and what else upstream has open.
+file says which of those entries upstream already knows about, and what else upstream has open. Since the snapshot the pin has
+moved to v0.24.0 (the v0.24.0 upgrade, 2026-12); §1's rows say which of our gaps that release retired (PG-54, PG-55, PG-74,
+PG-99, PG-106), and the rest of the file is as of the snapshot.
 
 **Who reads it.** Whoever files an upstream report (check §1 first), whoever adds an entry to `pob-gaps.md` (§2 lists
 candidates), and whoever weighs a pin upgrade (§5). The build-guide pipeline doesn't read it.
@@ -42,8 +44,8 @@ Every `pob-gaps.md` entry not listed here (about 75 of them) has no issue or PR 
 | Spirit of the Wolf on Rite of Passage (PG-34) | PR #2443 hooks the charm's variant lines | Open; probably covers it, unchecked |
 | Way of the Stonefist (PG-36) | PR #2350 | Open |
 | Cadiro's Gambit (PG-39) | Issue #2415, PR #2416 (#2422 closed) | Open. Issue #2156 (a unique added from PoB's list drops its first line when that line is unsupported and the item has no implicit) names Opportunity, also in PG-39. |
-| Granted skills' supports: dropped on load (PG-54); an item's granted skill takes every support in its slot (PG-74) | PR #2498 makes item and tree granted skills supportable groups, with a weapon set each | Merged 2026-09-10, on dev. Checked on dev for PG-74: a granted group takes its own supports. PG-54's load path not traced. Regression issue #2529 open (§5). |
-| "Runic Ward:" isn't read; every save adds a socket and a rune (PG-55) | PR #2146 | Merged 2026-08-31; checked on dev (`Classes/Item.lua` reads the line). PR #2367 (open) fixes a duplicated `Sockets:` line on rebuild. |
+| Granted skills' supports: dropped on load (PG-54); an item's granted skill takes every support in its slot (PG-74) | PR #2498 makes item and tree granted skills supportable groups, with a weapon set each | Merged 2026-09-10, on dev. Checked on dev for PG-74: a granted group takes its own supports. PG-54's load path not traced. Regression issue #2529 open (§5). In v0.24.0: PG-54 and PG-74 retired with the pin upgrade (U-9). |
+| "Runic Ward:" isn't read; every save adds a socket and a rune (PG-55) | PR #2146 | Merged 2026-08-31; checked on dev (`Classes/Item.lua` reads the line). PR #2367 (open) fixes a duplicated `Sockets:` line on rebuild. In v0.24.0: PG-55 retired with the pin upgrade (U-18); probed, the gloves read back the same over three saves and their Ward counts. |
 | A companion's rare monster modifiers (PG-56; PG-73's tablet modifier rests on it) | PR #2147 imports them from the character API's `tamedBeastProperties`; PR #2165 builds on it | Open |
 | Herald of Blood's explosion (PG-65) | Issue #2573: the explosion ignores attack area modifiers | Open. Checked on our pin, 2026-11-06: PoB computes the explosion as the gem's second stat set, without the attack and area flags, and without the Blood Loss share; PG-65 corrected. Unchanged on dev. |
 | Supports counted across both weapon sets (PG-71) | Not filed. Checked on dev: the same "doesn't associate weapon skill supports" comment and loop. | Issues #2167, #510, #1079 ask for weapon-set handling generally. |
@@ -53,15 +55,15 @@ Every `pob-gaps.md` entry not listed here (about 75 of them) has no issue or PR 
 | Ailments added by another skill (PG-80) | Issue #2075 (Plague Bearer); PR #2541 adds a "sustained ignite" option for Flameblast with Oil Grenade, near but not the Oil Grenade line | Open |
 | Pyromantic Pact (PG-84) | PR #2580; the older PR #742 | Open |
 | A gain keyed to one type read after conversions (PG-87) | Issue #2004: gains and skill conversion in the wrong order; #1078 (closed 2025) | Open, related |
-| Crafted jewel "increased Effect of Prefixes/Suffixes" (PG-99) | PR #2453, mod magnitude | Merged 2026-08-29; checked on dev (`Classes/Item.lua` reads the lines) |
+| Crafted jewel "increased Effect of Prefixes/Suffixes" (PG-99) | PR #2453, mod magnitude | Merged 2026-08-29; checked on dev (`Classes/Item.lua` reads the lines). In v0.24.0: PG-99 retired with the pin upgrade (U-15); the boost applies to lines marked `{prefix}`/`{suffix}` in a crafted or advanced-copy text. |
 | Timeless jewel seeds (PG-102) | Issue #1472. A maintainer: native support isn't coming soon; may bring back PoB1's manual node replacement. | Open |
 | Prism of Belief's generated list (PG-105) | Issue #2549: Living Bomb missing from the list (the other direction) | Open, related |
-| A support in a granted skill counts its group against the skill slots (PG-106) | PR #2411 | Merged 2026-08-26; checked on dev (`Classes/SkillsTab.lua` skips supports). Issues #2400, #2412 still open. |
+| A support in a granted skill counts its group against the skill slots (PG-106) | PR #2411 | Merged 2026-08-26; checked on dev (`Classes/SkillsTab.lua` skips supports). Issues #2400, #2412 still open. In v0.24.0: PG-106 retired with the pin upgrade (U-9b). |
 | An imported character has every skill turned on (PG-107) | Issue #2401, an exact match | Open. Checked on dev: a re-import keeps your on/off choices; a first import still turns all on. |
 | A saved item's rolls move to other lines when it holds a rune (PG-109) | Issue #2275: a reopened build resets rolls with a decimal step to the middle of their range | Open; no PR. Checked on dev: the load still skips the rune lines. |
-| An item on a base the pin lacks is dropped without a word (PG-110) | Issue #2582; PR #2583 adds the missing quarterstaff bases | Open |
-| A base name defined more than once keeps its last definition (PG-111) | Noted in issue #2582 | Open; PR #2583 doesn't change it |
-| Node power gives a node the score of another with the same lines (PG-112, ours) | PR #2559 fixes the same cache in PoB | Open |
+| An item on a base the pin lacks is dropped without a word (PG-110) | Issue #2582; PR #2583 adds the missing quarterstaff bases | Open. In v0.25.0: PR #2583's quarterstaffs are in the pin (its state not re-checked); an unknown base is still dropped silently. |
+| A base name defined more than once keeps its last definition (PG-111) | Noted in issue #2582 | In v0.25.0: PG-111 closed with the pin upgrade (U-2); the bases are keyed by base-type id, every definition kept, an item resolved by its `Base Type Id:` line or its implicits. |
+| Node power gives a node the score of another with the same lines (PG-112, ours) | PR #2559 fixes the same cache in PoB | In v0.25.0: PoB keys its power pass by `powerCacheKey` (PR #2559's fix; the PR's state not re-checked); PG-112 closed with the pin upgrade (U-12), node power keying its measures the same way. |
 | An imported character's main skill is the group with the most gems (PG-113) | Issue #2536; PR #1401 guesses by DPS | Open |
 | An item's quality doesn't reach the skill it grants (PG-114) | Issue #2575; PR #2577 | Open |
 
@@ -139,7 +141,8 @@ the rest weren't. The first two matter most, because we load and import builds a
 - PR #2559 (no issue): PoB's power pass caches each result by `modKey`, so nodes sharing one get the same score though
   a radius jewel, small-or-notable scaling or a weapon-set tag makes them differ. Our `pob-api/API/NodePower.lua`
   reproduces that cache on purpose (its comment names only the weapon-set twins), so `get_node_power` inherits it near a
-  Time-Lost jewel. Checked on our pin, 2026-11-06: PG-112.
+  Time-Lost jewel. Checked on our pin, 2026-11-06: PG-112. In v0.25.0 PoB keys the pass by `powerCacheKey`, and node
+  power follows (PG-112 closed, U-12).
 - #2178: Cremating Cries counts as outside the nearby socket's small radius; the game counts it inside.
 - #2380: Baryanic Leylines (Disciple of Varashta) unsupported; PR #1804 open, #2381 closed.
 - #2056: the hidden notables (The Hollowkeeper, Path of the Renegade) don't show.

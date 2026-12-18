@@ -13,5 +13,5 @@
     "text": "Created skill set 2 \"Sample {2}\"; it is not active (select it with action select, id 2).\n\nSkill sets (2; active: 1). The main socket group index, 11, is shared by every skill set:\n1. \"Default\" [active] | main group 11: label (none); active skills: Explosive Grenade\n2. \"Sample {2}\" | main group 11: none"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

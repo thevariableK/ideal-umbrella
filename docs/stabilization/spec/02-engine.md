@@ -30,13 +30,13 @@ Detail and citations are in [grounding/ctx-lua.md](../grounding/ctx-lua.md) and
     and never `OnFrame`.
   - `save_build` writes the file from Lua with `io.open(path,'w+')` (`BuildOps.lua:907-925`).
 - **PoB dev mode.** Dev mode is always on, because the manifest has no branch or platform. Its autosave
-  then fires on every load (`pob:Modules/Build.lua#buildMode:Shutdown`[:1086-1100]):
+  then fires on every load (`pob:Modules/Build.lua#buildMode:Shutdown`[:1122-1136]):
   - it targets `/Builds/~~temp~~.xml`, which is never creatable headless;
-  - **any failed load after a successful one wedges the engine** (`pob:Modules/Build.lua#"for elem, saver in pairs("`[:2443], ctx-lua X3);
+  - **any failed load after a successful one wedges the engine** (`pob:Modules/Build.lua#"for elem, saver in pairsSortByKey("`[:2760], ctx-lua X3);
   - `main.disableDevAutoSave = true` prevents both.
 
   `load_build_xml` never checks whether the load succeeded (`Handlers.lua:86-96`). PoB2 on Windows
-  saves by truncate-then-write (`pob:Modules/Build.lua#"local file = io.open(self.dbFileName, "w+""`[:2468-2473]), but every truncation of the golden XML fails
+  saves by truncate-then-write (`pob:Modules/Build.lua#"local file = io.open(self.dbFileName, "w+""`[:2785-2790]), but every truncation of the golden XML fails
   `ParseXML`.
 - **The first `get_stats` after a load reorders `<FullDPSSkill>` elements in a later export.**
   `export_build_xml` is otherwise byte-stable within one process. Exports differ across processes, in
@@ -72,7 +72,7 @@ Detail and citations are in [grounding/ctx-lua.md](../grounding/ctx-lua.md) and
   | — | `new_build` ignores its params |
   | — | `set_enemy_stats` level is a no-op |
   | — | Unknown gems are accepted |
-  | X12 | `toggle_flask` writes only `activeItemSet[...].active`, not `slot.active`. Charms always load inactive (`pob:Classes/ItemsTab.lua#"itemSet[slotName].active ="`[:1159], `pob:Classes/ItemsTab.lua#"slot.active = curSet[slotName"`[:1496]) |
+  | X12 | `toggle_flask` writes only `activeItemSet[...].active`, not `slot.active`. Charms always load inactive (`pob:Classes/ItemsTab.lua#"itemSet[slotName].active ="`[:1308], `pob:Classes/ItemsTab.lua#"slot.active = curSet[slotName"`[:1691]) |
   | — | PoE1 class maps in TS |
   | — | `export_build`/`save_tree` write a PoE1 `<PathOfBuilding>` root (`buildExportService.ts:324`) |
   | — | `lua_save_build` overwrites silently |
@@ -184,8 +184,11 @@ class PoBLuaApiClient {
 - `cwd` is `pobSrc` (C-6).
 - The env is `opts.env` **minus `POESESSID` and `POE_SESSION_ID`** (D-28), plus `LUA_PATH`/`LUA_CPATH` as
   today.
-- stderr is always drained into a ring buffer of the last 50 lines and logged as `[PoB API stderr] …`
-  (`POB_DEBUG=true` also echoes stdout).
+- stderr is always drained into a ring buffer of the last 50 lines, which the start and exit errors quote. A line the
+  bridge writes with its own tag (`BRIDGE_STDERR_TAGS`: `[Patches]`, `[ParseFixes]`, `[Overlay]`, `[Handlers]`,
+  `[Server]`) is always logged as `[PoB API stderr] …`, so a patch or parse fix not applied is never silent; every other
+  line, PoB's own, is logged only under `POB_DEBUG=true`, which also echoes stdout (the v0.26.0 upgrade's D-1: PoB v0.26.0
+  prints a line on every skill calculation).
 
 **Start.** `checkPin()` (C-6) runs first; a refusal throws `EnginePinError(reason, hint)`. Then:
 - wait ≤ 15 s for the banner;
@@ -733,7 +736,7 @@ spine (§12). A "Lua query" is a `__test_eval` call.
      - **Across a reload.** A sample whose tool reloads the working build through `withTemporaryBuild`
        (D-9: `analyze_build`, `compare_builds`, `export_build` with `notes`) compares both exports
        **across-reload canonical** instead, because the pinned PoB2 re-serializes `pairs()`-ordered
-       tables after the reload (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:Save`[:226-311]). On top of the canonical export: every tag's
+       tables after the reload (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:Save`[:283-368]). On top of the canonical export: every tag's
        attributes are sorted by name; the node-id sets (`nodes` on `<Spec>` and `<WeaponSetN>`,
        `strNodes`/`dexNodes`/`intNodes` on `<AttributeOverride>`) are sorted numerically;
        `masteryEffects` entries are sorted; the `<URL>` body is dropped; and each run of consecutive

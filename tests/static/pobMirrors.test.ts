@@ -2,7 +2,9 @@
  * AC-W174's static half (WU-175, amendment 17 §10, D-533, C-71): the coupling registry, `scripts/pob-mirrors.json`, and
  * the shape probes' list, no engine.
  *
- * The registry names the 14 mirrors of PoB code or constants (Lua or TypeScript; S-6 S3 §1), the bridge's two
+ * The registry names the 19 mirrors of PoB code or constants (Lua or TypeScript; S-6 S3 §1's 14, U-10's default
+ * attack classes and U-11's group weapon set, and the v0.25.0 upgrade's trigger test and Energy meta gems, U-9, and node
+ * power's cache key, U-12), the bridge's two
  * `debug.getupvalue` reads and its override of `calcs.deflectChance`, each with our copy and the fingerprints of the PoB
  * code it relies on in D-509's form (amendment 16 Appendix A.3). `scripts/patch-fingerprints.mjs` checks them as it
  * checks the patches': on the pin every one matches, and a changed line inside one fails naming the entry and the PoB
@@ -75,15 +77,20 @@ beforeAll(() => {
   onPin = check();
 });
 
-/** S-6 S3 §1's 14 mirrors: 9 drifted by v0.25.0, 5 held. */
+/**
+ * S-6 S3 §1's 14 mirrors (9 drifted by v0.25.0, 5 held), the v0.24.0 upgrade's default attack classes (U-10) and
+ * a group's weapon set as PoB loads it (U-11), and the v0.25.0 upgrade's copy of PoB's trigger test, local since
+ * v0.25.0, and its list of the meta gems whose Energy PoB models (U-9), and PoB's node power cache key (U-12).
+ */
 const MIRRORS = [
   'trade-query-driver', 'trade-filter-budget', 'config-show-gates', 'config-condition-keys', 'custom-mod-lines',
-  'unique-loading', 'rune-list-entries', 'variant-filter', 'gem-group-count',
-  'trade-currencies', 'trade-types', 'trade-sort-weights', 'trade-dialog-defaults', 'arbiter-evade',
+  'unique-loading', 'rune-list-entries', 'variant-filter', 'gem-group-count', 'default-attack-class',
+  'group-weapon-set', 'trade-currencies', 'trade-types', 'trade-sort-weights', 'trade-dialog-defaults', 'arbiter-evade',
+  'is-triggered', 'meta-gem-configs', 'power-cache-key',
 ];
 
 describe('AC-W174 (WU-175): the coupling registry names every mirror, upvalue read and override (D-533, C-71)', () => {
-  it('holds the 14 mirrors, the two upvalue reads and the deflectChance override, each id once', () => {
+  it('holds the 19 mirrors, the two upvalue reads and the deflectChance override, each id once', () => {
     const entries = onPin.result.mirrors;
     expect(entries.filter((e) => e.kind === 'mirror').map((e) => e.id)).toEqual(MIRRORS);
     expect(entries.filter((e) => e.kind === 'upvalue').map((e) => e.id)).toEqual(['upvalue-innerShown', 'upvalue-runeModLines']);
@@ -194,10 +201,10 @@ describe('AC-W174 (WU-175): the registry matches the pin, and a changed line fai
       says: 'the code changed',
     },
     {
-      what: 'the filter budget raised (the TypeScript prefit models it)',
+      what: 'the complexity budget raised (the TypeScript prefit models it)',
       id: 'trade-filter-budget',
       file: 'Classes/TradeQueryGenerator.lua',
-      edit: replaceLine('local MAX_FILTERS = 35', 'local MAX_FILTERS = 40'),
+      edit: replaceLine('local complexityBudget = 200 - 54 - 4 - 4', 'local complexityBudget = 250 - 54 - 4 - 4'),
       says: 'the code changed',
     },
     {
@@ -260,9 +267,10 @@ describe('AC-W174 (WU-175): the shape probes\' list, and the upgrade script\'s j
       const named = [`'${o.var}'`, `"${o.var}"`, ` ${o.var} = `, `{ ${o.var} = `].some((form) => text.includes(form));
       expect({ var: o.var, writer: o.writer, named }).toEqual({ var: o.var, writer: o.writer, named: true });
     }
-    // The bridge's own writes are all listed.
+    // The bridge's own writes are all listed. Not customMods: since PoB 0.24 the bridge writes a config set's custom
+    // modifiers into its blocks, no option (U-3), which the custom-mod-lines entry fingerprints.
     const bridge = options.filter((o) => o.writer.startsWith('pob-api/')).map((o) => o.var).sort();
-    expect(bridge).toEqual(['EHPUnluckyWorstOf', 'conditionBeenHitRecently', 'conditionEnemyBlinded', 'customMods', 'enemyColdResist', 'enemyFireResist', 'enemyIsBoss', 'enemyLightningResist', 'windDancerStacks'].sort());
+    expect(bridge).toEqual(['EHPUnluckyWorstOf', 'conditionBeenHitRecently', 'conditionEnemyBlinded', 'enemyColdResist', 'enemyFireResist', 'enemyIsBoss', 'enemyLightningResist', 'windDancerStacks'].sort());
   });
 
   it('names the two upvalue reads by the module that makes them', () => {

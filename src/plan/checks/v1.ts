@@ -8,7 +8,7 @@
  *
  * | Code | Finding when |
  * |---|---|
- * | `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, `pob:Modules/Build.lua#"local normalPassives = PointsUsed"`[:1029]) exceeds (level − 1) + the quests' passive points up to `progress` + `ExtraPoints`; at the last progress key the Martyr point is allowed, with a note |
+ * | `passive-points` | PoB's regular count (`PointsUsed − min(ws1, ws2)`, `pob:Modules/Build.lua#"local normalPassives = PointsUsed"`[:1060]) exceeds (level − 1) + the quests' passive points up to `progress` + `ExtraPoints`; at the last progress key the Martyr point is allowed, with a note |
  * | `weapon-set-points` | `ws1` or `ws2` exceeds the quests' weapon-set points up to `progress` + `PassivePointsToWeaponSetPoints` |
  * | `ascendancy-points` | `AscUsed` exceeds the points of the trials available at `progress`; on a variant stage also `AscUsed` > `ascendancyPoints`, or `ascendancyPoints` > those points (D-193) |
  * | `gem-availability` | a skill gem's tier or level exceeds the highest uncut skill-gem level available at `progress`, or a support gem's tier the highest uncut support level; a Spirit gem (at one of C1's Spirit tiers) gets a note (A-31) |
@@ -24,9 +24,8 @@
  * | `tree-shape` | the stage's trees, as `check_tree` computes them, break D-360's rule: each start (the class start, an alternate start whose node is allocated, or (D-463) the start a socketed Split Personality opens) holds at most one tree, a loop through two of its exits being one tree (D-364); an alternate start holds one only while its node is allocated; and the ascendancy nodes form one tree with their start (`checkTreeShape`). A group that leaves by no start, the nodes a radius jewel frees (B3, amendment 12 §15), breaks no rule. Rule `alternate-class-start` (D-463): a Split Personality whose variant names the class's own start, or a start an allocated ascendancy node already opens, adds nothing |
  * | `support-sockets` | a tree-granted skill's group holds more supports than C1's estimated ceiling at the stage's level (`support-sockets.tree-granted`, a `judgment` fact at L, D-359); never an item-granted group, whose supports follow its item's level (Jeweller's Orbs on the item add more, D-512), or a gem's own group (`checkSupportSockets`) |
  * | `not-granted` | a group whose skill gem a passive grants ("Navira, the Last Mirage", node 32705), or whose `minionSkill` one grants (Navira's Fracturing, node 10561), by a `Grants Skill: <name>` line, on a stage that allocates none of those passives (D-380). PoB checks neither (spike A4). Only an enabled group or the main group, and never a gem an item of the stage grants (`checkNotGranted`) |
- * | `empty-weapon-set` | (WU-102, D-426) a group with `weaponSet` 1 or 2 on a stage whose items fill neither of that set's weapon slots (`Weapon 1` and `Weapon 2`; `Weapon 1 Swap` and `Weapon 2 Swap`): PoB enables the group only while that set is active (`checkWeaponSetGroups`) |
- * | `weapon-skill-supports` | (WU-102, PG-74) an enabled group (or the main group) with `weaponSet` and an enabled support gem, on a stage where both of that set's weapon slots hold an item that grants a skill, so the compile sockets the group in the main hand (`groupWeaponSlot`) and PoB gives the main hand's granted skill the group's supports, which the game doesn't: the finding names that skill, whose figure PoB overstates (`checkWeaponSkillSupports`) |
- * | `implicit-variant` | (D-435) an item written without an `Implicits:` line whose base's implicit has variants (`variantList`, three amulet bases at the pin): the compile fills every other bare base's implicits, but can't pick a variant, so PoB measures the item with none; the finding names the base and its variants and asks for the variant's implicit line (`checkImplicitVariants`, from `compile_stage`'s `implicitVariants`) |
+ * | `empty-weapon-set` | (WU-102, D-426) a group with `weaponSet` 1 or 2 on a stage whose items fill neither of that set's weapon slots (`Weapon 1` and `Weapon 2`; `Weapon 1 Swap` and `Weapon 2 Swap`): PoB calculates the group with that set's weapons only (U-11), so its skill is used empty-handed; a group on both sets (`both` or no `weaponSet`) is never reported (`checkWeaponSetGroups`) |
+ * | `implicit-variant` | (D-435) an item written without an `Implicits:` line whose base's implicit has variants (`variantList`, three amulet bases at the pin): the compile fills every other bare base's implicits, but can't pick a variant, so PoB measures the item with none; the finding names the base and its variants and asks for the variant's implicit line. A note (PG-111): an item written as a bare base PoB holds more than once with differing implicits, which the compile fills with the one PoB resolves it to (the fewest implicit lines, the first on a tie), naming PoB's pick (`picked`) beside the others (`checkImplicitVariants`, from `compile_stage`'s `implicitVariants`) |
  * | `movement-tier` | (WU-111, D-440; schema 7 and later) the stage's boots carry less movement speed than its tier: 30% on `entering-maps`, 35% on `budget` and `non-budget`, on a campaign stage the highest tier its area level allows; unless `items.bootsException` holds (`travel` with a travel skill in the stage, `unique` with unique boots), which makes it a `boots-exception` note, information only (`checkMovementTier`) |
  * | `curse-level-cap` | (WU-119, D-455; schema 8 and later) an enabled gem whose curse, Frost Bomb's exposure or Thunderstorm's Wet stops at a monster level above 0 and below the stage's area level: the rung's (`rungAreaLevel`: 69, 79, 82), a campaign stage's C1 `<progress>.area-level`; a card skeleton is skipped. The cap is PoB's stat at the level PoB calculates the gem at, gear's +levels included (`checks.gems[].curseCap`); PoB never reads it (PG-86) (`checkCurseLevelCap`) |
  * | `corruption` | (WU-128, D-471) a gem written with `corrupt` (schema 9) that is a support gem (PoB's kind, `checks.gems`), or on a stage other than `b` and `n`: the entering-maps rung `m`, a campaign stage or a card skeleton. Corruption is for the finishing-touch rungs, on skill gems only (`checkCorruption`) |
@@ -58,23 +57,23 @@ import type { PlanReferenceData, ResolvedFact } from '../referenceData.js';
 import { isTemporaryStage, PLAN_VARIANTS, RESPEC_UNTIL, type PlanVariant, type Stage } from '../schema.js';
 import { C1, FactReader, type Trial } from './facts.js';
 
-/** PoB's informational warning (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1051-1055]): unspent weapon set 2 points are no defect. */
+/** PoB's informational warning (`pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1080-1084]): unspent weapon set 2 points are no defect. */
 export const INFORMATIONAL_WARNING = /^You have \d+ Weapon set 2 passives available$/;
 
 /**
- * PoB's cap on regular points (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1007], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1030]): 99 + every quest's points + ExtraPoints. It doesn't
+ * PoB's cap on regular points (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1038], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1061]): 99 + every quest's points + ExtraPoints. It doesn't
  * know the Martyr point, so a stage that spends it (A-29, a note) also gets this line, which is then no
  * defect: it is filtered with the informational line.
  */
 export const TOO_MANY_PASSIVES_WARNING = /^You have too many passive points allocated$/;
 
-/** PoB's Spirit warning (`pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:140]): unreserved Spirit below 0. */
+/** PoB's Spirit warning (`pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:156]): unreserved Spirit below 0. */
 export const SPIRIT_WARNING = 'Your unreserved Spirit is negative';
 
 /**
- * D-428: PoB's warning past its skill slots (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2222]). `pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount""`[:3604-3609] compares the enabled
- * groups that no item or passive grants (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1570-1608]) with `SkillSlots`: 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:728]) plus
- * one per "Grants 1 additional Skill Slot" (`pob:Data/ModCache.lua#"c["Grants 1 additional"`[:5697]), the Unset Ring's implicit (`pob:Data/Bases/ring.lua#"implicit = "Grants 1"`[:85]).
+ * D-428: PoB's warning past its skill slots (`pob:Modules/Build.lua#"InsertIfNew(self.controls.warnings.lines, "You have too many gem groups"`[:2539]). `pob:Modules/CalcPerform.lua#"if gemName == "GemGroupCount""`[:3945-3950] compares the enabled
+ * groups that no item or passive grants (`pob:Classes/SkillsTab.lua#SkillsTabClass:UpdateGlobalGemCountAssignments`[:1896-1934]) with `SkillSlots`: 9 (`pob:Modules/CalcSetup.lua#"modDB:NewMod("SkillSlots""`[:1026]) plus
+ * one per "Grants 1 additional Skill Slot" (`pob:Data/ModCache.lua#"c["Grants 1 additional"`[:8100]), the Unset Ring's implicit (`pob:Data/Bases/ring.lua#"implicit = "Grants 1"`[:97]).
  * Captures PoB's allowed count and the stage's.
  */
 export const SKILL_SLOTS_WARNING =
@@ -99,8 +98,6 @@ export interface V1Input {
   trees?: StageTrees;
   /** D-426: `compile_stage`'s measure with weapon set 2 active, on a stage that uses set 2; V1 checks its Spirit. */
   outputsSet2?: Record<string, number>;
-  /** WU-102 (PG-74): `compile_check`'s weapon slots whose item grants a skill; without them, `weapon-skill-supports` isn't checked. */
-  weaponGrants?: WeaponGrants;
   /** WU-111 (D-440): the plan's schema version; `movement-tier` runs from version 7 only. */
   schemaVersion?: number;
   /** WU-111 (D-440): `compile_check`'s boots movement-speed tiers from the game data. */
@@ -530,7 +527,7 @@ function checkWarnings(checks: StageChecks, martyrSpent: boolean, findings: Find
  * D-426: V1's Spirit check on weapon set 2. PoB's warning lines come from the stage's own measure, on the set it is
  * measured with (set 1 unless `items.useSecondWeaponSet`); set 2's Spirit can differ (a sceptre, passives tagged to a
  * set). So on a stage measured on set 1 with a set-2 measure, PoB's own rule (`SpiritUnreserved` below 0,
- * `pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:140]) is applied to that measure, and a negative one is a `pob-warning` finding naming
+ * `pob:Modules/BuildDisplayStats.lua#"{ stat = "SpiritUnreserved""`[:156]) is applied to that measure, and a negative one is a `pob-warning` finding naming
  * the set, its line kept with PoB's.
  */
 export function checkSetTwoSpirit(
@@ -863,8 +860,8 @@ export const WEAPON_SET_SLOTS: Readonly<Record<1 | 2, readonly string[]>> = {
 };
 
 /**
- * `empty-weapon-set` (WU-102; D-426, §24.2). A group with `weaponSet` is socketed in that set's slot, and PoB enables
- * it only while that set is active; a set whose weapon slots are both empty holds no weapon to use it with (a set-2
+ * `empty-weapon-set` (WU-102; D-426, §24.2). A group with `weaponSet` 1 or 2 is on that set, and PoB calculates it
+ * with that set's weapons only (U-11: PoB v0.24.0's `set1`/`set2`); a set whose weapon slots are both empty holds no weapon to use it with (a set-2
  * group on a stage that equips nothing in a Swap slot). The stage's planned items decide: `items.slots`, whose items
  * the compile requires PoB to hold (`compareItems`). One finding per group, enabled or not; `data.path` is the key's
  * path in the stage.
@@ -881,67 +878,9 @@ export function checkWeaponSetGroups(stage: Pick<Stage, 'items' | 'skills'>, fin
       code: 'empty-weapon-set',
       message:
         `skill group ${k + 1} (${name}) is on weapon set ${set} (weaponSet ${set}), whose weapon slots (${slots.join(', ')}) ` +
-        `are empty: PoB enables the group only while set ${set} is active, and the stage equips no weapon there (D-426). ` +
-        `Equip set ${set}'s weapon, or move the group to the other set or to both (no weaponSet)`,
+        `are empty: PoB calculates the group with set ${set}'s weapons only, and the stage equips no weapon there (D-426). ` +
+        `Equip set ${set}'s weapon, or move the group to the other set or to both (weaponSet "both")`,
       data: { group: k + 1, weaponSet: set, slots: [...slots], path: `skills.groups[${k}].weaponSet` },
-    });
-  });
-}
-
-/** WU-102 (PG-74): a stage's weapon slots whose item grants a skill, slot → the skills' PoB names (`compile_check`). */
-export type WeaponGrants = Readonly<Record<string, readonly string[]>>;
-
-/**
- * WU-102 (D-426, PG-74): the weapon slot a group on weapon set `set` is socketed in. Both of a set's slots are tied to
- * it (PoB enables a group in either only while that set is active, `pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]), but PoB gives a
- * skill an item grants the supports of every group in its slot, " Swap" stripped (`pob:Modules/CalcSetup.lua#"-- Process support gems"`[:1726-1732], `pob:Modules/CalcSetup.lua#"-- if skill granted by"`[:1913-1928]),
- * which the game doesn't. So the pick is the set's main hand when its item grants no skill, else its off-hand when that
- * one's grants none (an empty slot grants none: a two-hander's set), else the main hand (`weapon-skill-supports`).
- */
-export function groupWeaponSlot(set: 1 | 2, grants: WeaponGrants): string {
-  const [main, off] = WEAPON_SET_SLOTS[set];
-  const grantsSkill = (slot: string) => (grants[slot]?.length ?? 0) > 0;
-  if (!grantsSkill(main)) return main;
-  if (!grantsSkill(off)) return off;
-  return main;
-}
-
-/**
- * `weapon-skill-supports` (WU-102, PG-74). A group on a weapon set whose two slots both hold an item that grants a skill
- * (a spear and a shield) is socketed in the main hand (`groupWeaponSlot`), and PoB then gives the main hand's granted
- * skill the group's supports, which the game doesn't: PoB overstates that skill's figure. Only an enabled group or the
- * main group (PoB applies no other group's supports, `pob:Modules/CalcSetup.lua#"-- if group is main skill"`[:1730-1731]) with an enabled support gem; one finding per
- * group, naming the granted skills and the supports.
- */
-export function checkWeaponSkillSupports(
-  stage: Pick<Stage, 'skills'>,
-  checks: Pick<StageChecks, 'gems'>,
-  grants: WeaponGrants | undefined,
-  findings: Finding[],
-): void {
-  if (grants === undefined) return;
-  stage.skills.groups.forEach((group, k) => {
-    const set = group.weaponSet;
-    if (set !== 1 && set !== 2) return;
-    if (!group.enabled && stage.skills.main.group !== k + 1) return;
-    const slot = groupWeaponSlot(set, grants);
-    const skills = grants[slot] ?? [];
-    if (skills.length === 0) return;
-    const supports = checks.gems
-      .filter((g) => g.group === k + 1 && g.kind === 'support' && group.gems[g.index - 1]?.enabled !== false)
-      .map((g) => g.name);
-    if (supports.length === 0) return;
-    const [main, off] = WEAPON_SET_SLOTS[set];
-    const name = group.label ?? group.gems[0]?.name ?? `group ${k + 1}`;
-    const held = [main, off].map((s) => `${s}: ${(grants[s] ?? []).join(', ')}`).join('; ');
-    findings.push({
-      code: 'weapon-skill-supports',
-      message:
-        `skill group ${k + 1} (${name}) is on weapon set ${set}, and both of its weapon slots hold an item that grants a skill ` +
-        `(${held}), so the compile sockets it in ${slot}: PoB gives ${skills.join(' and ')} the group's supports ` +
-        `(${supports.join(', ')}), which the game doesn't (PG-74), so PoB overstates ${skills.join(' and ')}'s figures. ` +
-        `Put the group on the other set or on both (no weaponSet), or don't read ${skills.join(' and ')}'s figure from this stage`,
-      data: { group: k + 1, weaponSet: set, slot, skills: [...skills], supports, path: `skills.groups[${k}].weaponSet` },
     });
   });
 }
@@ -951,23 +890,35 @@ export function checkWeaponSkillSupports(
  * the game gives every item its base's, except when the base's implicit has variants (`Data/Bases/amulet.lua`'s
  * `variantList`: the Lament, Portent and Absent Amulets at the pin, each variant granting another skill): which
  * variant an item has is the item's, so the compile leaves it unfilled and PoB measures it with no implicit.
- * `compile_stage` names each such item (`checks.implicitVariants`). One finding per item; `data.path` is its text's
- * path in the stage.
+ * PG-111: a base name PoB holds more than once with differing implicits (Two-Stone Ring, Shrine Sceptre, Tournament and
+ * Shrouded Mail at the pin) has no `variantList`; PoB resolves a bare text to the one with the fewest implicit lines, the
+ * first in its order on a tie (`pob:Classes/Item.lua#ItemClass:ResolveBaseCandidate`), and the compile fills that one's
+ * implicits: the item is measured as PoB reads it, so it is a note (`picked` set), not a finding, naming PoB's pick beside
+ * the others for a designer who meant another.
+ * `compile_stage` names each such item (`checks.implicitVariants`). One finding (or note) per item; `data.path` is its
+ * text's path in the stage.
  */
 export function checkImplicitVariants(
   stage: Pick<Stage, 'items'>,
   checks: Pick<StageChecks, 'implicitVariants'>,
   findings: Finding[],
+  notes: Finding[],
 ): void {
   for (const v of checks.implicitVariants ?? []) {
     const k = stage.items.slots.findIndex((s) => s.slot === v.slot);
-    findings.push({
+    const picked = typeof v.picked === 'string' ? v.picked : undefined;
+    (picked === undefined ? findings : notes).push({
       code: 'implicit-variant',
       message:
-        `the item in ${v.slot} is a ${v.base} written without an Implicits: line, and the base's implicit has variants ` +
-        `(${v.variants.join(', ')}): the compile can't pick one, so PoB measures the item with no implicit (D-435). ` +
-        `Write the variant's implicit line in the item's text, after an "Implicits: <n>" line`,
-      data: { slot: v.slot, base: v.base, variants: [...v.variants], path: `items.slots[${k}].text` },
+        picked === undefined
+          ? `the item in ${v.slot} is a ${v.base} written without an Implicits: line, and the base's implicit has variants ` +
+            `(${v.variants.join(', ')}): the compile can't pick one, so PoB measures the item with no implicit (D-435). ` +
+            `Write the variant's implicit line in the item's text, after an "Implicits: <n>" line`
+          : `the item in ${v.slot} is a ${v.base} written without an Implicits: line, and the pin holds ${v.variants.length} ` +
+            `bases of that name (${v.variants.join('; ')}): PoB picks the one with the fewest implicit lines, the first on a tie, ` +
+            `so the compile filled ${picked} (a note, D-435, PG-111). If the item is another, write its implicit line in the ` +
+            `item's text, after an "Implicits: <n>" line`,
+      data: { slot: v.slot, base: v.base, variants: [...v.variants], ...(picked !== undefined ? { picked } : {}), path: `items.slots[${k}].text` },
     });
   }
 }
@@ -1156,12 +1107,14 @@ export function checkCurseLevelCap(
  * upgrade's new names are sorted one way or the other.
  */
 export const DEFENCE_MODS: Readonly<Record<string, readonly string[]>> = {
-  // the pools: life, mana, energy shield and ward, what converts to them or changes what an attribute gives, and mana taken before life
+  // the pools: life, mana, energy shield and runic ward (a defence PoB 0.24 models), what converts to or from them or
+  // changes what an attribute gives, and mana taken before life
   pool: ['Life', 'Mana', 'EnergyShield', 'Ward', 'EnergyShieldPerLevel', 'WardPerLevel', 'Condition:SorceryWard',
     'ConvertArmourESToLife', 'ConvertBodyArmourArmourEvasionToWard', 'BodyArmourArmourEvasionToWardPercent',
-    'EnergyShieldToWard', 'EnergyShieldConvertToMana', 'EnergyShieldIncreasedByOvercappedColdRes',
+    'EnergyShieldToWard', 'EnergyShieldConvertToMana', 'EnergyShieldCannotBeConverted', 'LifeConvertToArmour',
+    'EnergyShieldIncreasedByOvercappedColdRes',
     'EnergyShieldIncreasedByUncappedColdRes', 'HalvesLifeFromStrength', 'NoStrBonusToLife', 'NoIntBonusToMana',
-    'EternalLife', 'WardNotBreak', 'WardBypass', 'DamageTakenFromManaBeforeLife', 'FireDamageTakenFromManaBeforeLife',
+    'EternalLife', 'WardBypass', 'DamageTakenFromManaBeforeLife', 'FireDamageTakenFromManaBeforeLife',
     'ColdDamageTakenFromManaBeforeLife', 'LightningDamageTakenFromManaBeforeLife',
     'ChaosDamageTakenFromManaBeforeLife', 'EnergyShieldProtectsMana'],
   // armour and physical damage reduction
@@ -1169,10 +1122,10 @@ export const DEFENCE_MODS: Readonly<Record<string, readonly string[]>> = {
     'ArmourDefense', 'ArmourAppliesToPhysicalDamageTaken', 'ArmourAppliesToFireDamageTaken',
     'ArmourAppliesToColdDamageTaken', 'ArmourAppliesToLightningDamageTaken', 'ArmourAppliesToChaosDamageTaken',
     'ArmourDoesNotApplyToPhysicalDamageTaken', 'ArmourIncreasedByOvercappedFireRes',
-    'ArmourIncreasedByUncappedFireRes', 'EvasionConvertToArmour', 'PhysicalDamageReduction',
+    'ArmourIncreasedByUncappedFireRes', 'EvasionConvertToArmour', 'LifeGainAsArmour', 'PhysicalDamageReduction',
     'PhysicalDamageReductionWhenHit', 'ElementalDamageReduction', 'DamageReductionMax'],
   // evasion and the chance to evade
-  evasion: ['Evasion', 'MeleeEvasion', 'ProjectileEvasion', 'EvasionPerLevel', 'EvadeChance', 'EvadeChanceMax',
+  evasion: ['Evasion', 'MeleeEvasion', 'ProjectileEvasion', 'EvasionPerLevel', 'ArmourConvertToEvasion', 'EvadeChance', 'EvadeChanceMax',
     'MeleeEvadeChance', 'ProjectileEvadeChance', 'SpellEvadeChance', 'AlwaysEvade', 'CannotEvade', 'UnluckyEvade',
     'NoDexBonusToEvasion', 'EvasionAppliesToPhysicalDamageTaken', 'EvasionAppliesToFireDamageTaken',
     'EvasionAppliesToColdDamageTaken', 'EvasionAppliesToLightningDamageTaken',
@@ -1552,7 +1505,7 @@ export function socketFactOf(item: Pick<StageItem, 'baseName' | 'baseType' | 'ha
  * `Corrupted` unique (`sockets.corruption-extra`; §11 counts it for a unique only: a rare is never corrupted, the user's
  * rule, so a corrupted rare's extra socket is a finding). The Exceptional +1 is never counted: a designed rare is written
  * without it on the standard rungs (the user's default). More sockets than that, a `Rune:` line beyond the sockets, or a rune on an
- * item with no `Sockets:` line (which the compile drops, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"for i = 1, self.itemSocketCount"`[:1642]) is a finding naming the item, the count
+ * item with no `Sockets:` line (which the compile drops, `pob:Classes/Item.lua#ItemClass:UpdateRunes>"for i = 1, self.itemSocketCount"`[:2344]) is a finding naming the item, the count
  * and the limit. An item the table doesn't count (a jewel, flask or charm) is skipped, and (D-519) an owned item.
  * `data.path` is the item's text.
  */
@@ -1675,8 +1628,7 @@ export function checkV1(input: V1Input): V1Result {
   checkSupportSockets(stage, checks, facts, findings);
   checkNotGranted(stage, checks, findings);
   checkWeaponSetGroups(stage, findings);
-  checkWeaponSkillSupports(stage, checks, input.weaponGrants, findings);
-  checkImplicitVariants(stage, checks, findings);
+  checkImplicitVariants(stage, checks, findings, notes);
   checkMovementTier(stage, checks, input, facts, findings, notes);
   checkCurseLevelCap(stage, checks, input, facts, findings);
   checkCustomDefence(stage, checks, input, findings);

@@ -45,15 +45,14 @@ const failing = (p: Probe) => Object.entries(p.shapes ?? {}).filter(([, v]) => !
  */
 const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
   {
-    what: 'data.itemBases keyed by a base id, not its name',
-    // The trade generator reads the bases by name too, so its probe fails with it.
+    what: 'data.itemBasesByName keyed by a base id, not its name',
+    // PoB's item parse finds a base by its name there too, so the trade probe's item has none and its probe fails with it.
     fails: ['finishQuery', 'itemBasesByName'],
-    says: 'Gold Amulet is not a key',
+    says: 'Gold Amulet is not a name',
     lua: [
       'local byId = {}',
-      "for name, base in pairs(data.itemBases) do byId['Metadata/Items/' .. name:gsub('%s', '')] = base end",
-      'data.itemBases = byId',
-      'if build.data then build.data.itemBases = byId end',
+      'for _, list in pairs(data.itemBasesByName) do for _, base in ipairs(list) do byId[base.id] = { base } end end',
+      'data.itemBasesByName = byId',
     ].join('\n'),
   },
   {
@@ -72,12 +71,12 @@ const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
     ].join('\n'),
   },
   {
-    what: "the rune entries' rank under another name",
+    what: "the rune entries' level requirement under another name",
     fails: ['runeFields'],
-    says: 'rank missing',
+    says: 'levelReq missing',
     lua: [
       'for _, slots in pairs(data.itemMods.Runes) do',
-      '  for _, mod in pairs(slots) do mod.levelRequirement, mod.rank = mod.rank, nil end',
+      '  for _, mod in pairs(slots) do mod.levelRequirement, mod.levelReq = mod.levelReq, nil end',
       'end',
     ].join('\n'),
   },
@@ -103,9 +102,9 @@ const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
     ].join('\n'),
   },
   {
-    what: "FinishQuery's callback given the query table, not its JSON",
+    what: "FinishQuery's callback given the query's JSON, not the table (PoB 0.23's form)",
     fails: ['finishQuery'],
-    says: 'the callback received a table for the query, not a JSON string',
+    says: 'the callback received a string for the query, not a table',
     lua: [
       "local dkjson = require('dkjson')",
       "if not common.classes.TradeQueryGenerator then LoadModule('Classes/TradeQueryGenerator') end",
@@ -113,7 +112,7 @@ const BREAKS: { what: string; fails: string[]; says: string; lua: string }[] = [
       'local pob = Generator.FinishQuery',
       'Generator.FinishQuery = function(self)',
       '  local callback = self.requesterCallback',
-      '  self.requesterCallback = function(context, queryJson, errMsg) callback(context, dkjson.decode(queryJson), errMsg) end',
+      '  self.requesterCallback = function(context, queryTable, errMsg) callback(context, dkjson.encode({ query = queryTable }), errMsg) end',
       '  pob(self)',
       '  self.requesterCallback = callback',
       'end',
@@ -191,7 +190,7 @@ engineDescribe('AC-W174 (WU-175): the shape probes on the pin, and on a PoB chan
     expect(out.shapes!.runeFields.detail).toMatch(/^[1-9]\d* Runes entries and [1-9]\d* rune list entries carry the overlay's fields$/);
     expect(out.shapes!['upvalue.innerShown'].detail).toMatch(/^[1-9]\d* conditional options read innerShown$/);
     expect(out.shapes!['upvalue.runeModLines'].detail).toMatch(/^runeModLines is a table of [1-9]\d* entries$/);
-    expect(out.shapes!.finishQuery.detail).toMatch(/^a JSON query with a weighted stats group/);
+    expect(out.shapes!.finishQuery.detail).toMatch(/^a query table with a weighted stats group/);
   }, 180_000);
 
   it.each(BREAKS.map((b, i) => ({ ...b, i })))('fails $fails with $what', ({ i, fails, says, lua }) => {

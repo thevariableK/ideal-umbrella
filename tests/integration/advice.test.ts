@@ -58,9 +58,9 @@ engineDescribe('AC-A1 (WU-18, D-30): get_warnings reads PoB\'s warnings without 
     const reply = await call('get_warnings');
     expect(Array.isArray(reply.result.lines)).toBe(true);
     for (const line of reply.result.lines) expect(typeof line).toBe('string');
-    // No skill-slot line since the bridge's recount (D-510, PG-106): the Grenade group is a skill the crossbow grants
-    // (`pob:Data/Skills/other.lua#skills.MeleeGrenadeLauncherPlayer.fromItem`[:7881]), which its three supports no longer count, so the golden build holds 9 groups
-    // against PoB's 9 slots (PoB's own count is 10). Colour codes stripped.
+    // No skill-slot line: PoB v0.24.0's own count skips supports (PG-106, retired): the Grenade group is a skill the crossbow grants
+    // (`pob:Data/Skills/other.lua#skills.MeleeGrenadeLauncherPlayer.fromItem`[:7952]), which its three supports no longer count, so the golden build holds 9 groups
+    // against PoB's 9 slots (v0.23.1's own count was 10). Colour codes stripped.
     expect(reply.result.lines.filter((l: string) => l.startsWith('You have too many gem groups'))).toEqual([]);
     expect(reply.result.lines.join('\n')).not.toMatch(/\^(x[0-9A-Fa-f]{6}|\d)/);
 
@@ -161,13 +161,18 @@ engineDescribe('AC-A3, AC-A4, AC-A5 (WU-18): the advice tools on the golden buil
     expect(canonicalizeAcrossReload(await exportXml())).toBe(canonicalizeAcrossReload(before.xml));
   };
 
-  /** What judge() finds for the engine's build, read independently of the tools (default get_stats). */
+  /**
+   * What judge() finds for the engine's build, read independently of the tools (default get_stats), with the rule breaks
+   * the tools judge too (D-383, D-384): since the v0.26.0 upgrade the golden build's Fire Penetration II is a legacy gem
+   * (PG-129).
+   */
   const expectedIssueLines = async (): Promise<string[]> => {
     const { value } = await f.session.run({ tool: 'test:judge', kind: 'read' }, async (ctx) => {
       const warnings = await ctx.client.getWarnings();
       const stats = await ctx.client.getStats();
       const items = await ctx.client.getItems();
-      return judge(stats, warnings, items);
+      const breaks = await ctx.client.getRuleBreaks();
+      return judge(stats, warnings, items, breaks);
     });
     return renderIssueLines(value);
   };
@@ -181,14 +186,14 @@ engineDescribe('AC-A3, AC-A4, AC-A5 (WU-18): the advice tools on the golden buil
   }, T);
   afterAll(async () => f?.close(), 30_000);
 
-  it('AC-A3: analyze_defenses with no build_name reports EHP 11,833, PDR, evade, deflect, block, resists with their gaps and each max hit vs the enemy hit', async () => {
+  it('AC-A3: analyze_defenses with no build_name reports EHP 11,798, PDR, evade, deflect, block, resists with their gaps and each max hit vs the enemy hit', async () => {
     const out = await f.call('analyze_defenses', {});
     expect(out.isError).toBe(false);
     const { value: s } = await f.session.run({ tool: 'test:stats', kind: 'read' }, (ctx) => ctx.client.getStats());
     const fmt = (v: unknown) => Number(v).toLocaleString('en-US', { maximumFractionDigits: Number.isInteger(Number(v)) ? 0 : 1 });
 
     expect(out.text).toContain('=== Defence Analysis: grenadator.xml (level 90) ===');
-    expect(out.text).toContain('Effective Hit Pool (TotalEHP): 11,833');
+    expect(out.text).toContain('Effective Hit Pool (TotalEHP): 11,798');
     expect(out.text).toContain(`Physical damage reduction: ${fmt(s.PhysicalDamageReduction)}%`);
     expect(out.text).toContain(`Evade chance: ${fmt(s.EvadeChance)}%`);
     expect(out.text).toContain(`Deflect chance: ${fmt(s.DeflectChance)}%`);

@@ -63,7 +63,7 @@ engineDescribe('Contract: the build actions (D-534)', () => {
     const xml = await exportXml();
     await engine.fresh('Warrior', 'Titan');
     const loaded = await engine.reply('load_build_xml', { xml, name: 'Contract reload' });
-    expect(loaded.result).toEqual({ name: 'Contract reload', droppedSupports: [] });
+    expect(loaded.result).toEqual({ name: 'Contract reload' });
     expect(await info()).toMatchObject({ name: 'Contract reload', className: 'Sorceress', ascendClassName: 'Stormweaver' });
     const items = (await engine.call('get_items')).items as Array<{ slot: string; name?: string }>;
     expect(items.find((i) => i.slot === 'Ring 1')?.name).toMatch(/^Pandemonium Loop\b/);

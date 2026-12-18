@@ -5,8 +5,10 @@ import type { TreeService } from "../services/treeService.js";
 import type { SpecSummary, StatsBreakdown } from "../engine/schemas.js";
 import { handleGetBuildIssues } from "./buildGoalsHandlers.js";
 import { renderIssueLines } from "../advice/report.js";
+import { legacyGemWarning } from "../advice/judge.js";
 import path from "path";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { unsupportedChoiceLines } from "./treeStateHandlers.js";
 import { dropModRangeCopies, resolveBuildXml } from "../utils/buildCode.js";
 
 export interface LuaHandlerContext {
@@ -405,7 +407,7 @@ export async function handleLuaGetStats(
         'Life', 'LifeRegen', 'LifeRegenRecovery', 'LifeLeechGainRate', 'LifeUnreserved',
         'Mana', 'ManaRegen', 'ManaRegenRecovery', 'ManaLeechGainRate', 'ManaUnreserved',
         'EnergyShield', 'EnergyShieldRegen', 'EnergyShieldRegenRecovery', 'EnergyShieldLeechGainRate',
-        'Ward', 'Armour', 'Evasion', 'EvadeChance', 'DeflectionRating', 'DeflectChance',
+        'Ward', 'WardRegenRecovery', 'Armour', 'Evasion', 'EvadeChance', 'DeflectionRating', 'DeflectChance',
         'PhysicalDamageReduction', 'BlockChance', 'SpellBlockChance', 'EffectiveBlockChance',
         'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist',
         'FireResistOverCap', 'ColdResistOverCap', 'LightningResistOverCap', 'ChaosResistOverCap',
@@ -508,6 +510,9 @@ export async function handleLuaGetTree(context: LuaHandlerContext, includeNodeId
           textLines.push(`Node IDs: [omitted — use include_node_ids=true to see full list]`);
         }
       }
+      // U-8 (G-14): the choices PoB v0.25.0 adds that the spec holds and the server doesn't make.
+      const unsupported = unsupportedChoiceLines(tree);
+      if (unsupported.length > 0) textLines.push("", ...unsupported);
     } else {
       textLines.push('No tree data available.');
     }
@@ -868,6 +873,8 @@ export async function handleListGems(
       lines.push(`**${g.name}** [${g.kind}${g.gemType ? `/${g.gemType}` : ''}]`);
       if (g.tags) lines.push(`  Tags: ${g.tags}`);
       if (g.gemFamily) lines.push(`  Family: ${g.gemFamily}`);
+      // D-384: a legacy gem is listed, as PoB lists it, and flagged (PG-129's with why).
+      if (g.legacy) lines.push(`  ${legacyGemWarning(g.name, g.legacyReason)}`);
       const meta: string[] = [];
       if (g.maxLevel) meta.push(`max level ${g.maxLevel}`);
       if (reqs) meta.push(`reqs: ${reqs}`);

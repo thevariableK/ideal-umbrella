@@ -1,5 +1,5 @@
 {
-  "pin": "v0.23.1",
+  "pin": "v0.26.0",
   "modules": {
     "pob-api/API/BuildOps.lua": {
       "globals": 308,
@@ -14,15 +14,15 @@
       "_G": 4
     },
     "pob-api/API/Handlers.lua": {
-      "globals": 26,
-      "_G": 16
+      "globals": 21,
+      "_G": 15
     },
     "pob-api/API/Lookup.lua": {
-      "globals": 32,
+      "globals": 26,
       "_G": 7
     },
     "pob-api/API/NodePower.lua": {
-      "globals": 100,
+      "globals": 99,
       "_G": 0
     },
     "pob-api/API/Overlay.lua": {
@@ -92,11 +92,124 @@
   },
   "reasons": [
     {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 308,
+      "to": 312,
+      "why": "U-10 (T-09): main_group_skills reads the main group's skills from the main environment (build.calcsTab.mainEnv), since PoB 0.24 leaves a disabled main group's displaySkillList empty beside a default attack"
+    },
+    {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 312,
+      "to": 323,
+      "why": "U-11 (T-10): PoB 0.24 weapon sets per group: group_weapon_set, main_weapon_set and with_weapon_set read the skills tab's GetSocketGroupWeaponSet(Label) and IsSocketGroupWeaponSetLocked and the calcs' initEnv, and get_main_output counts build.outputRevision as PoB's frame loop does"
+    },
+    {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 323,
+      "to": 327,
+      "why": "U-8 (T-05, G-14, v0.25.0): the refusal of a 1_0 multiple-choice variant node reads the spec (build.spec) and the tree a call names (main:LoadTree, then the spec's again for its jewel radii); search_nodes reads a variant node's options from the spec's tree"
+    },
+    {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 327,
+      "to": 332,
+      "why": "U-5 (T-04, D-3, v0.26.0): default_skills reads PoB's public itemLib.getDefaultSkills, and equipped_weapon_sets the build's weapon slots, items and weapon set count (build.itemsTab), the context resolve_gem settles an ambiguous gem name (Parry) by"
+    },
+    {
+      "module": "pob-api/API/BuildOps.lua",
+      "count": "globals",
+      "from": 332,
+      "to": 334,
+      "why": "U-7 (T-06, D-2, v0.26.0): add_item_text's Prospero's Coin notice reads the calculation's EnableProsperosCoins flag (build.calcsTab.mainEnv), as PoB's own slot does, to say why PoB leaves a coin out"
+    },
+    {
+      "module": "pob-api/API/Compile.lua",
+      "count": "globals",
+      "from": 136,
+      "to": 137,
+      "why": "U-10 (T-09): granted_by reads PoB 0.24's default attacks of a weapon set's hands (data.characterMeleeSkills), as CalcSetup adds them"
+    },
+    {
+      "module": "pob-api/API/Compile.lua",
+      "count": "globals",
+      "from": 137,
+      "to": 140,
+      "why": "U-11 (T-10): a plan group's weaponSet written as PoB 0.24's set1/set2 (place_groups, IsSocketGroupWeaponSetLocked), and skill_outputs puts back the groups PoB's reconcile moved during its measures"
+    },
+    {
+      "module": "pob-api/API/NodePower.lua",
+      "count": "globals",
+      "from": 99,
+      "to": 101,
+      "why": "U-12 (G-10, v0.25.0; its reason added by U-8): node power keys on PoB's powerCacheKey, read from the calculation's environment (build.calcsTab.mainEnv)"
+    },
+    {
+      "module": "pob-api/API/Overlay.lua",
+      "count": "globals",
+      "from": 12,
+      "to": 15,
+      "why": "U-7 (T-15, T-16): the overlay builds PoB 0.24's rune list entries as ItemsTab does (modLib.parseMod, modLib.setSource) and gives a unique its rune-forged base variants as Main.lua does (itemLib.addRuneforgingBaseVariants)"
+    },
+    {
+      "module": "pob-api/API/Overlay.lua",
+      "count": "_G",
+      "from": 3,
+      "to": 4,
+      "why": "U-7 (T-16): itemLib.addRuneforgingBaseVariants is called only when PoB defines it (_G.itemLib)"
+    },
+    {
+      "module": "pob-api/API/Patches.lua",
+      "count": "globals",
+      "from": 4,
+      "to": 7,
+      "why": "G-13 (PG-119): the loadout patch labels a spec off the latest tree as PoB's SyncLoadouts does (treeVersions, latestTreeVersion)"
+    },
+    {
+      "module": "pob-api/API/Patches.lua",
+      "count": "globals",
+      "from": 7,
+      "to": 8,
+      "why": "v0.26.0 D-5 (PG-126): the trap-limit patch reads PoB's data global, for its characterConstants and gameConstants tables"
+    },
+    {
+      "module": "pob-api/API/Patches.lua",
+      "count": "_G",
+      "from": 0,
+      "to": 2,
+      "why": "G-13 (PG-119): the loadout patch wraps PoB's build mode, which is no class: found as mainObject.main.modes.BUILD, else the build global (rawget(_G, ...))"
+    },
+    {
+      "module": "pob-api/API/Patches.lua",
+      "count": "_G",
+      "from": 2,
+      "to": 3,
+      "why": "v0.26.0 D-1 (PG-123): M.wrap_global wraps a global function of PoB's host, ConPrintf, on _G, to drop PoB's minionTypes: debug print"
+    },
+    {
       "module": "pob-api/API/TestOps/Build.lua",
       "count": "globals",
       "from": 0,
       "to": 70,
       "why": "D-534: TestOps build op, a new test-only module: the tests' reads of the build, its sets, config and output, moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Build.lua",
+      "count": "globals",
+      "from": 70,
+      "to": 71,
+      "why": "U-3 (T-03): the custom_mod_blocks op reads the config set's custom modifier blocks, PoB 0.24's customModsList (build.configTab)",
+      "commit": "714f213"
+    },
+    {
+      "module": "pob-api/API/TestOps/Build.lua",
+      "count": "globals",
+      "from": 71,
+      "to": 75,
+      "why": "U-11 (T-10): weapon_set_outputs reads each measure's main group set (GetSocketGroupWeaponSetLabel) and puts the groups' set1/set2 back"
     },
     {
       "module": "pob-api/API/TestOps/Common.lua",
@@ -109,7 +222,7 @@
       "module": "pob-api/API/TestOps/Data.lua",
       "count": "globals",
       "from": 0,
-      "to": 117,
+      "to": 116,
       "why": "D-534: TestOps data op, a new test-only module: the tests' reads of game data (gems, skills, mods, bases, uniques), moved from __test_eval snippets"
     },
     {
@@ -120,10 +233,17 @@
       "why": "D-534: TestOps item op, a new test-only module: the tests' item builds and reads, moved from __test_eval snippets"
     },
     {
+      "module": "pob-api/API/TestOps/Item.lua",
+      "count": "globals",
+      "from": 50,
+      "to": 52,
+      "why": "U-7 (T-15): overlay_state reads the items tab's rune choices for an item (common.classes.ItemsTab.GetValidRunesForItem) and an overlay socketable's PoB 0.24 entry (data.itemMods.Runes)"
+    },
+    {
       "module": "pob-api/API/TestOps/Skills.lua",
       "count": "globals",
       "from": 0,
-      "to": 101,
+      "to": 100,
       "why": "D-534: TestOps skills op, a new test-only module: the tests' reads of socket groups, gems and minions, moved from __test_eval snippets"
     },
     {
@@ -132,6 +252,34 @@
       "from": 0,
       "to": 80,
       "why": "D-534: TestOps tree op, a new test-only module: the tests' reads of the passive tree and node power pools, moved from __test_eval snippets"
+    },
+    {
+      "module": "pob-api/API/TestOps/Tree.lua",
+      "count": "globals",
+      "from": 80,
+      "to": 81,
+      "why": "U-3 (T-02, v0.25.0): the notable and regular_nodes_from queries read the tree a test names, else the loaded build's spec's (build.spec.treeVersion), no longer the pin's latest"
+    },
+    {
+      "module": "pob-api/API/TestOps/Tree.lua",
+      "count": "globals",
+      "from": 81,
+      "to": 83,
+      "why": "U-8 (T-05, v0.25.0): multiple_choice_notables lists the 1_0 tree's variant nodes and their inline options (build.spec.tree, build.spec.allocNodes)"
+    },
+    {
+      "module": "pob-api/API/Trade.lua",
+      "count": "globals",
+      "from": 22,
+      "to": 25,
+      "why": "U-14 (v0.25.0's leech rewrite): note_load lists the saved trade weights PoB's ItemsTab load drops, those whose stat isn't in data.powerStatList, kept with the load's build.itemsTab"
+    },
+    {
+      "module": "pob-api/API/Trade.lua",
+      "count": "_G",
+      "from": 3,
+      "to": 4,
+      "why": "U-14 (v0.25.0's leech rewrite): note_load runs only when a build is loaded (_G.build)"
     }
   ]
 }

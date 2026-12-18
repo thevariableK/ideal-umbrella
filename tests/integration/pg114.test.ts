@@ -2,35 +2,45 @@
  * AC-W137's engine rows (WU-154, amendment 16 §8, D-512, PG-114; engine, Lua-direct): a granted skill's quality from its
  * wand, staff or sceptre, and PG-115's check.
  *
- * PoB makes a granted skill's group with quality 0 and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:1525-1530]); a group a
+ * PoB makes a granted skill's group with quality 0 and never gives it one (`pob:Modules/CalcSetup.lua#"local activeGemInstance = group.gemList[1"`[:2028-2033]); a group a
  * file saved keeps its saved value. The game's rule (the user, 2026-11-08): a granted skill gains base quality only on a
  * wand, a staff or a sceptre, and it is the item's own quality; a quarterstaff (PoB's Staff base with subType "Warstaff",
- * `pob:Data/Bases/staff.lua#"itemBases["Wrapped Quarterstaff""`[:162-164]) passes none, and a skill another item grants has no quality of its own.
+ * `pob:Data/Bases/staff.lua#"name = "Wrapped Quarterstaff""`[:191-193]) passes none, and a skill another item grants has no quality of its own.
  * `pob-api/API/Patches.lua`'s PG-114 entry wraps `SkillsTabClass:ProcessSocketGroup`, which the calculation setup calls on
- * every granted group (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:1539-1542]), to give such a group its item's quality.
+ * every granted group (`pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:2049-2052]), to give such a group its item's quality.
  *
  * The fixtures (`tests/fixtures/builds/pg114-*.xml`) are written from the pinned game data: a level-90 Witch holding one
- * quality 20 weapon in Weapon 1, each with its base's `Grants Skill:` implicit written out (`Data/Bases/*.lua`):
- * - `pg114-sceptre.xml`: a Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:53-73]; the
+ * quality 20 weapon in Weapon 1, each with its base's `Grants Skill:` implicit written out (`Data/Bases/*.lua`).
+ *
+ * From PoB v0.24.0 an item's granted skill takes the highest level whose level and Str/Dex/Int requirements the character
+ * meets (`pob:Modules/CalcSetup.lua#getGrantedSkillLevel`), as the game does (the user, 2026-12-13: "capped like that"):
+ * the fixtures' Witch has no passives and her base Intelligence, so the sceptre's level 20 Purity of Ice is level 3 and
+ * the wand's level 20 Chaos Bolt level 3, 5 with the wand's +2 (U-12, T-08). Quality doesn't depend on the level. PoB
+ * v0.24.0 also adds each weapon set's default attacks as groups of their own (`source` "Default Attack",
+ * `pob:Modules/CalcSetup.lua#defaultAttackSlots`): the quarterstaff's Quarterstaff Strike, the spear's Spear Stab and
+ * Spear Throw, the empty second set's Unarmed attack; `granted` leaves them out, and a spear's Spear Throw is now one of
+ * them, not the item's:
+ * - `pg114-sceptre.xml`: a Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`pob:Data/Bases/sceptre.lua#"req = { level = 21, int = 40, },"`[:58-78]; the
  *   `Implicits:` line written, PG-111). Purity of Ice gives +41% Cold Resistance at level 20 and +0.4% per 1% quality
- *   (`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16246], `pob:Data/Skills/act_int.lua#skills.PurityOfIcePlayer.statSets.1.levels.20`[:16334]), so quality 20 gives 8 points more; the Witch's cold resistance stays under
+ *   (`pob:Data/Skills/act_int.lua#"{ "base_skill_buff_cold_damage_resistance_%_to_apply""`[:16801], `pob:Data/Skills/act_int.lua#skills.PurityOfIcePlayer.statSets.1.levels.20`[:16887]), so quality 20 gives 8 points more; the Witch's cold resistance stays under
  *   its cap (PoB's -50% penalty by default);
  * - `pg114-sceptre-saved.xml`: the same, with the granted group saved at quality 0, as a file saved after an import holds
- *   it (the importer starts every gem at 0, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:990], `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1053-1054]; PoB then saves its own group);
+ *   it (the importer starts every gem at 0, `pob:Classes/ImportTab.lua#gemInstance.enabled`[:1222], `pob:Classes/ImportTab.lua#"elseif escapeGGGString("`[:1285-1286]; PoB then saves its own group);
  * - `pg114-wand.xml`: a rare Withered Wand, "Grants Skill: Level 20 Chaos Bolt" (`Data/Bases/wand.lua`), with the wand
  *   suffix "+2 to Level of all Spell Skills" (`Data/ModItem.lua`'s GlobalSpellGemsLevelWeapon2);
- * - `pg114-staff.xml`: an Ashen Staff, "Grants Skill: Level 20 Firebolt" (`pob:Data/Bases/staff.lua#"itemBases["Ashen Staff""`[:5-12]);
+ * - `pg114-staff.xml`: an Ashen Staff, "Grants Skill: Level 20 Firebolt" (`pob:Data/Bases/staff.lua#"name = "Ashen Staff""`[:6-13]);
  * - `pg114-quarterstaff.xml`: a rare Long Quarterstaff with "Grants Skill: Level 20 Firebolt" written by hand: no
  *   quarterstaff base or unique in the pinned data grants a skill, so the line is the test's, to show the subtype's rule;
- * - `pg114-spear.xml`: a Hardwood Spear, whose base grants Spear Throw (`pob:Data/Bases/spear.lua#"itemBases["Hardwood Spear""`[:5-13]): another base.
+ * - `pg114-spear.xml`: a Hardwood Spear, whose base's "Grants Skill: Spear Throw" grants nothing from PoB v0.24.0
+ *   (`pob:Data/Bases/spear.lua#"name = "Hardwood Spear""`[:6-14]): its Spear Throw is a default attack (`pob:Data/CharacterMeleeSkills.lua#Spear`), which no item is the source of.
  *
  * PG-115 (§8): PoB applies skill level and quality modifiers (`GemProperty`) to an active skill only when it has a gem
- * (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:1890-1895]), so an item-only granted skill would miss them. The check runs on the
+ * (`applyGemMods`, `pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2392-2397]), so an item-only granted skill would miss them. The check runs on the
  * fixture wand: PoB gives its Chaos Bolt the wand's +2 levels and a quality modifier, because the granted gem has PoB's
  * gem data. Every `Grants Skill:` line resolves through ModParser's name lookup, built from the gems
- * (`pob:Modules/ModParser.lua#"for id in pairs(data.gems"`[:2170-2186]), so at the pin every skill a `Grants Skill:` line grants has a gem; PG-115
+ * (`pob:Modules/ModParser.lua#"for id in pairs(data.gems"`[:2207-2223]), so at the pin every skill a `Grants Skill:` line grants has a gem; PG-115
  * doesn't hold for those, and `docs/build-guide/pob-gaps.md` doesn't record it. A skill PoB grants through another line
- * may have none: Bloodbarrier (`pob:Data/Skills/other.lua#skills.BloodbarrierPlayer`[:21065], granted at `pob:Modules/ModParser.lua#"mod("ExtraSkill", "LIST", { skillId = "BloodbarrierPlayer""`[:3642] without the lookup) has
+ * may have none: Bloodbarrier (`pob:Data/Skills/other.lua#skills.BloodbarrierPlayer`[:21336], granted at `pob:Modules/ModParser.lua#"mod("ExtraSkill", "LIST", { skillId = "BloodbarrierPlayer""`[:3700] without the lookup) has
  * no gem, but it has one level and no quality stats, so no figure changes.
  */
 import fs from 'fs';
@@ -55,8 +65,11 @@ function swap(xml: string, from: string, to: string): string {
 interface Measure {
   /** Each socket group: its source (PoB's own granted group has one), its source item's base, its first gem. */
   groups: Array<{ source: string | false; base: string | false; gem: string | false; quality: number | false }>;
-  /** Each active skill as PoB calculated it: its name, level and quality, and whether an item grants it. */
-  skills: Array<{ name: string; level: number; quality: number; fromItem: boolean }>;
+  /**
+   * Each active skill as PoB calculated it: its name, level and quality, whether an item grants it (PoB marks a default
+   * attack's gem `fromItem` too), and whether it is a default attack.
+   */
+  skills: Array<{ name: string; level: number; quality: number; fromItem: boolean; defaultAttack: boolean }>;
   cold: number;
   coldTotal: number;
   /** PoB's cold resistance over its cap, 0 when under it. */
@@ -78,7 +91,8 @@ const MEASURE = `
   for _, s in ipairs(build.calcsTab.mainEnv.player.activeSkillList) do
     local e = s.activeEffect
     skills[#skills + 1] = { name = e.grantedEffect.name, level = e.level, quality = e.quality,
-      fromItem = e.srcInstance ~= nil and e.srcInstance.fromItem == true }
+      fromItem = e.srcInstance ~= nil and e.srcInstance.fromItem == true,
+      defaultAttack = s.socketGroup ~= nil and s.socketGroup.source == 'Default Attack' }
   end
   return { groups = groups, skills = skills, cold = out.ColdResist, coldTotal = out.ColdResistTotal,
     coldOverCap = out.ColdResistOverCap }`;
@@ -98,11 +112,17 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
     return evalLua<Measure>(MEASURE);
   };
 
-  /** The one granted group and the one active skill of a fixture holding one granting weapon. */
+  const DEFAULT_ATTACK = 'Default Attack';
+  const itemGroups = (m: Measure) => m.groups.filter((g) => g.source && g.source !== DEFAULT_ATTACK);
+  const itemSkills = (m: Measure) => m.skills.filter((s) => s.fromItem && !s.defaultAttack);
+
+  /** The one granted group and the one active skill of a fixture holding one granting weapon, its default attacks left out. */
   const granted = (m: Measure) => {
-    expect(m.groups.filter((g) => g.source)).toHaveLength(1);
-    expect(m.skills.filter((s) => s.fromItem)).toHaveLength(1);
-    return { group: m.groups.find((g) => g.source)!, skill: m.skills.find((s) => s.fromItem)! };
+    expect(itemGroups(m)).toHaveLength(1);
+    expect(itemSkills(m)).toHaveLength(1);
+    const { defaultAttack, ...skill } = itemSkills(m)[0];
+    expect(defaultAttack).toBe(false);
+    return { group: itemGroups(m)[0], skill };
   };
 
   beforeAll(async () => {
@@ -124,11 +144,12 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
     const q20 = await measure('pg114-sceptre.xml');
     const at20 = granted(q20);
     expect(at20.group).toEqual({ source: 'Item:1:Shrine Sceptre', base: 'Sceptre', gem: 'Purity of Ice', quality: 20 });
-    expect(at20.skill).toEqual({ name: 'Purity of Ice', level: 20, quality: 20, fromItem: true });
+    // PoB's capped level (U-12): the Witch's Intelligence meets level 3's requirement, not level 20's.
+    expect(at20.skill).toEqual({ name: 'Purity of Ice', level: 3, quality: 20, fromItem: true });
     expect({ cold: q20.cold, overCap: q20.coldOverCap }).toEqual({ cold: q20.coldTotal, overCap: 0 });
 
     const q0 = await measure('pg114-sceptre-q0.xml', swap(fixture('pg114-sceptre.xml'), 'Quality: 20', 'Quality: 0'));
-    expect(granted(q0).skill).toEqual({ name: 'Purity of Ice', level: 20, quality: 0, fromItem: true });
+    expect(granted(q0).skill).toEqual({ name: 'Purity of Ice', level: 3, quality: 0, fromItem: true });
     expect(q20.cold - q0.cold).toBe(8);
   }, ENGINE_TIMEOUT);
 
@@ -152,27 +173,32 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
     expect(staff.skill.quality).toBe(20);
   }, ENGINE_TIMEOUT);
 
-  it("a quality 20 quarterstaff passes none: its granted skill keeps PoB's 0; so does another base's (a quality 20 spear's Spear Throw)", async () => {
+  it("a quality 20 quarterstaff passes none: its granted skill keeps PoB's 0; a quality 20 spear's Spear Throw, now a default attack, keeps 0 too", async () => {
     const quarterstaff = granted(await measure('pg114-quarterstaff.xml'));
     expect(quarterstaff.group).toEqual({ source: 'Item:1:Storm Pole, Long Quarterstaff', base: 'Staff/Warstaff', gem: 'Firebolt', quality: 0 });
     expect(quarterstaff.skill.quality).toBe(0);
-    const spear = granted(await measure('pg114-spear.xml'));
-    expect(spear.group).toEqual({ source: 'Item:1:Hardwood Spear', base: 'Spear', gem: 'Spear Throw', quality: 0 });
-    expect(spear.skill.quality).toBe(0);
+    // From PoB v0.24.0 the spear grants nothing; its Spear Throw is a default attack, with no source item for PG-114 to read.
+    const spear = await measure('pg114-spear.xml');
+    expect(itemGroups(spear)).toEqual([]);
+    expect(itemSkills(spear)).toEqual([]);
+    expect(spear.groups.filter((g) => g.gem === 'Spear Throw')).toEqual([{ source: DEFAULT_ATTACK, base: false, gem: 'Spear Throw', quality: 0 }]);
+    const thrown = spear.skills.filter((s) => s.name === 'Spear Throw');
+    expect(thrown.map((s) => ({ quality: s.quality, defaultAttack: s.defaultAttack }))).toEqual([{ quality: 0, defaultAttack: true }]);
   }, ENGINE_TIMEOUT);
 
   describe("PG-115's check on the fixture wand (§8)", () => {
     it("PoB gives the wand's granted Chaos Bolt the wand's +2 to Level of all Spell Skills and a quality modifier on top of the item's quality: PG-115 doesn't hold at the pin", async () => {
       const plain = granted(await measure('pg114-wand.xml'));
-      expect(plain.skill).toEqual({ name: 'Chaos Bolt', level: 22, quality: 20, fromItem: true });
+      // PoB's capped level 3 (U-12), and the wand's +2 on top.
+      expect(plain.skill).toEqual({ name: 'Chaos Bolt', level: 5, quality: 20, fromItem: true });
       // A quality modifier, "+5% to Quality of all Skills" (Data/ModCache.lua's GemProperty line), as a custom modifier.
       const withQuality = swap(
         fixture('pg114-wand.xml'),
         '<ConfigSet id="1" title="Default"/>',
         '<ConfigSet id="1" title="Default">\n\t\t\t<Input name="customMods" string="+5% to Quality of all Skills"/>\n\t\t</ConfigSet>',
       );
-      expect(granted(await measure('pg114-wand-quality.xml', withQuality)).skill).toEqual({ name: 'Chaos Bolt', level: 22, quality: 25, fromItem: true });
-      // Why: the granted gem has PoB's gem data, which applyGemMods needs (`pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:1890-1895]).
+      expect(granted(await measure('pg114-wand-quality.xml', withQuality)).skill).toEqual({ name: 'Chaos Bolt', level: 5, quality: 25, fromItem: true });
+      // Why: the granted gem has PoB's gem data, which applyGemMods needs (`pob:Modules/CalcSetup.lua#"activeEffect.statSet ="`[:2392-2397]).
       expect(
         await evalLua<boolean>(`
           for _, g in ipairs(build.skillsTab.socketGroupList) do

@@ -1,159 +1,159 @@
 # League digest: Conquerors of Wraeclast
 
-Conquerors of Wraeclast (1.0) on poe2db.tw, fetched 2026-12-11. League: from 2026-12-11 19:00 UTC until no end announced. In-pin flags: checked against the PoB2 pin v0.23.1 on 2026-12-11.
+Conquerors of Wraeclast (1.0) on poe2db.tw, fetched 2026-12-11. League: from 2026-12-11 19:00 UTC until no end announced. In-pin flags: checked against the PoB2 pin v0.26.0 on 2026-12-15.
 
 What this section adds, from poe2db: the gems, uniques and items its list pages show (https://poe2db.tw/us/Conquerors_of_Wraeclast_gems, https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques, https://poe2db.tw/us/Conquerors_of_Wraeclast_items), with poe2db's text, which is the game's own, and the new ascendancies and passives its block on the homepage names (https://poe2db.tw/us/), as names and URLs only. Currency is left out (19 entries: what poe2db marks as currency). Socketables (runes, soul cores and idols) are in the body; the head names only those judged to change a rule, marked `[rule]` with why (`conquerors-of-wraeclast.rule-changers.json`). `[not in pin]` marks an entry the PoB pin doesn't know: no plan can compile it, so a card that rests on one can't be finalized yet, unless the overlay adds it: `conquerors-of-wraeclast.overlay.json` beside this file lists the socketables and uniques the server measures from poe2db's lines (D-523). Read the head whole; Grep the body by mechanic. Cite an entry by its id: `data | league/conquerors-of-wraeclast.md#<id>`. Written by `skills/game-knowledge/scripts/league-digest.mjs Conquerors_of_Wraeclast`; re-run it rather than editing by hand, and `--reflag Conquerors_of_Wraeclast` after a pin upgrade.
 
-Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 211 in the pin.
+Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 162 of the 211 in the pin.
 
 ## Head
 
-- Soul Extraction (gem, Spell): Reach forward and Channel to tear the souls of enemies in front of you, dealing Chaos … [not in pin]
-- Viper Strike (gem, Attack): Perform a noxious stab that Poisons enemies. [not in pin]
-- Earthrend (gem, Attack): Gouge the ground with your sword, creating a damaging fissure that causes a blade to erupt … [not in pin]
-- Blade Plunge (gem, Attack): Plunge your blade into the ground, damaging nearby targets and sending out multiple fissures that Trigger … [not in pin]
-- Searing Flame III (gem, Support): Supports any Skill that Hits, causing inflicted Ignites to deal more damage but its Hits to … [not in pin]
-- Molten Forge (gem, Attack): Call down an Anvil from the sky, Slamming into the ground after a delay. [not in pin]
-- Arcane Parry (gem, Buff): While active, imbues your Parry with Arcane Force over time. [not in pin]
-- Combustion (gem, Support): Supports Attacks Skills. [not in pin]
-- Wasting Hex (gem, Support): Supports Curse Skills. [not in pin]
-- Shadow Assault (gem, Attack): Strike rapidly three times, with the Final Strike creating a Shade that dashes through enemies, and … [not in pin]
-- Armour Implosion (gem, Support): Supports Attacks and Warcries that Hit, causing them to Trigger an Implosion when they Hit an … [not in pin]
-- From the Icy Brink (gem, Support): Supports Minion Skills which summon Reviving Minions. [not in pin]
-- Fire Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Cold and Lightning … [not in pin]
-- Cold Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Fire and Lightning … [not in pin]
-- Lightning Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Fire and Cold … [not in pin]
-- Infusion Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Damage if you … [not in pin]
-- Grounding Rod (gem, Support): Supports Attacks which Hit, applying the Grounding Rod Debuff to enemies you Electrocute with Supported Skills. [not in pin]
-- Meginord's Pride (gem, Support): Supports Melee Attacks you use yourself, causing them to gain a Glory requirement and build Glory … [not in pin]
-- Bloodied Blade (gem, Attack): Whirl forward and perform two slashing Strikes. [not in pin]
-- Sand Scour (gem, Attack): Step backwards and slash forward while flinging sand, Blinding enemies and Heavy Stunning enemies that are … [not in pin]
-- Gladiator's Prowess (gem, Attack): Whirl around you, Striking with both of your Swords. [not in pin]
-- Cyclone (gem, Attack): Channel to spin rapidly, damaging targets around you and moving forward. [not in pin]
-- Engage (gem, Attack): Stab forward with your weapon, causing Knockback and Stun buildup. [not in pin]
-- Perforate (gem, Attack): Stab forward three times in rapid succession. [not in pin]
-- Charged Slash (gem, Attack): Slash in front of you, dealing Shocking Hits. [not in pin]
-- Haemorrhage (gem, Attack): Perform a series of three extended slashes that open wounds in your target. [not in pin]
-- Rending Dash (gem, Attack): Dash through an enemy or target location, dealing damage as you travel and Culling enemies with … [not in pin]
-- Echoing Strikes (gem, Spell): Consume all Frenzy Charges to Empower your next Strike with unnatural swiftness. [not in pin]
-- Worldcutter (gem, Attack): Channel to encase your sword with power and release to cleave the world in twain. [not in pin]
-- Slicing Winds (gem, Spell): Consume all Frenzy Charges to envelop your Sword with wind, adding Physical damage, causing your Sword … [not in pin]
-- Eviscerate (gem, Attack): Consumes your Frenzy Charges to teleport to enemies around you and Strike them. [not in pin]
-- Rain of Steel (gem, Attack): Build Glory by Heavy Stunning enemies. [not in pin]
-- Intimidate (gem, Warcry): Perform a Warcry, Intimidating nearby enemies and Empowering subsequent Melee Attacks to Trigger a damaging shockwave … [not in pin]
-- Seething Metal (gem, Attack): While active, Buried Blades in your Presence liquefy and reform as floating swords that travel with … [not in pin]
-- Overpowering Fury (gem, Support): Supports damaging Skills and Warcries you use or Trigger yourself. [not in pin]
-- Blade Conduit (gem, Attack): Use your Sword as a conduit for Lightning, calling down a surging Nova around you, leaving … [not in pin]
-- Elemental Penetration (gem, Support): Supports any Skill that Hits, making those Hits Penetrate target Elemental resistances. [not in pin]
-- Sharpened Blades (gem, Support): Supports Melee Attacks that Hit and are made with Bladed weapons. [not in pin]
-- Blood Reave (gem, Support): Supports Melee Attacks that Hit, causing you to gain Blood-Soaked when they kill a Bleeding target … [not in pin]
-- Shattering Parry (gem, Support): Supports Skills which inflict Parried, causing them to Break Armour when they do so. [not in pin]
-- Open Wound (gem, Support): Supports Attacks that Hit, causing targets to take increased Physical damage from all sources while inflicted … [not in pin]
-- Open Wound II (gem, Support): Supports Attacks that Hit, increasing the duration of Bleeding they inflict and making targets take increased … [not in pin]
-- Eroding Sands (gem, Support): Supports Skills which create Sand Disks, causing those Sand Disks to Break Armour on Hit. [not in pin]
-- Vampirism (gem, Support): Supports Strikes you use yourself, providing a powerful Vampiric Boost every few seconds. [not in pin]
-- Sandstorm (gem, Support): Supports Skills which create Sand Disks, causing those Sand Disks to deal extra Lightning damage. [not in pin]
-- Wind Blades (gem, Support): Supports Melee Attacks that Hit and are made with Bladed weapons, causing them to inflict Wind … [not in pin]
-- Blade Eruption (gem, Support): Supports Melee Attacks you use yourself that Hit, causing them to Trigger Buried Blade on Hit. [not in pin]
-- Overchannel (gem, Support): Supports Channelling Skills. [not in pin]
-- Ancestral Advantage (gem, Support): Supports Skills which can Consume Parried, causing your next Strike or Slam after doing so to … [not in pin]
-- Defensive Stance (gem, Support): Supports Skills which place you in Ready Stance, causing you to gain Guard on doing so. [not in pin]
-- Abundant Remnants I (gem, Support): Supports Skills which create Remnants, causing those Skills to create additional Remnants. [not in pin]
-- Abundant Remnants II (gem, Support): Supports Skills which create Remnants, causing those Skills to create additional Remnants. [not in pin]
-- Imminent Doom (gem, Support): Supports Curse Skills you cast yourself, causing them to trigger Doom Blast shortly after their Curses … [not in pin]
-- Impaling Blade I (gem, Support): Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on … [not in pin]
-- Atmospheric Mana (gem, Support): Supports Persistent Buff Skills, causing reaching Low Mana to cause insufficient Mana to not prevent your … [not in pin]
-- Spectral Twinshot (gem, Support): Supports Bow or Spear Projectile Attacks you use yourself. [not in pin]
-- Spectral Staggershot (gem, Support): Supports Bow or Spear Projectile Attacks you use yourself. [not in pin]
-- Durability II (gem, Support): Supports Skills which create objects that are destroyed after a set number of Hits, allowing for … [not in pin]
-- Decay (gem, Support): Supports Skills that inflict Decay, causing the Skill to apply more Decay but deal less damage. [not in pin]
-- Hyrri's Draw (gem, Support): Supports Bow Attacks, making them fire extra Projectiles but lowering their Attack speed and Projectile speed. [not in pin]
-- Amplification (gem, Support): Supports any Skill that Hits, making its Shocks more effective. [not in pin]
-- Pinned (gem, Support): Supports any Skill that Hits, causing any Pin it inflicts to last longer. [not in pin]
-- Glorious Carnage (gem, Support): Supports Skills which can require Glory, causing them to generate Glory when you kill a target. [not in pin]
-- Bloodthirst (gem, Support): Supports Melee Attacks that Hit, causing them to generate Rage on Hitting a Bleeding target. [not in pin]
-- Cleaving Stance (gem, Support): Supports Skills which place you in Ready Stance, causing Skills you use while Readied to have … [not in pin]
-- Reprieve (gem, Support): Supports Skills you use yourself, causing nearby targets to be briefly Slowed on Skill use. [not in pin]
-- Gouge (gem, Support): Supports Attacks you use yourself that Hit, causing them to carve Flesh Chunks from targets when … [not in pin]
-- Dismember I (gem, Support): Supports Attacks you use yourself that Hit, causing them to carve Flesh Chunks from targets they … [not in pin]
-- Dismember II (gem, Support): Supports Attacks you use yourself that Hit, causing them to carve Flesh Chunks from targets they … [not in pin]
-- Growing Storm (gem, Support): Supports Storm Skills, causing them to increase in area every second. [not in pin]
-- Puppet Master I (gem, Support): Supports Persistent Buff Skills, granting you a chance to gain a Puppet Master stack when one … [not in pin]
-- Puppet Master II (gem, Support): Supports Persistent Buff Skills, granting you a chance to gain a Puppet Master stack when one … [not in pin]
-- Unstable Ground (gem, Support): Supports Slams, causing Jagged Ground they create to increase the damage taken by enemies standing on … [not in pin]
-- Escalating Totems (gem, Support): Supports Skills which create Totems, causing Totems they create to have increased duration and have their … [not in pin]
-- Ngamahu's Fire (gem, Support): Supports Fire Spells you cast yourself, causing them to consume an Endurance Charge if possible to … [not in pin]
-- Ancestral Inferno (gem, Support): Supports Fire Spells you cast yourself, providing a powerful Ancestral Boost every few seconds. [not in pin]
-- Sevira's Devotion (gem, Support): Supports Attacks that Hit, triggering Blood Nova from the struck enemy. [not in pin]
-- Breaking Pin (gem, Support): Supports any Skill that Hits, causing targets Pinned by Supported Skills to also have their Armour … [not in pin]
-- Sitting Duck (gem, Support): Supports any Skill that Hits, causing targets Pinned by Supported Skills to also take increased Physical … [not in pin]
-- Font of Anger (gem, Support): Supports Skills which create Totems. [not in pin]
-- Viridi's Lead (gem, Support): Supports Companion Skills, causing the Companion to gain Critical Hit Chance and Critical damage Bonus when … [not in pin]
-- Infernal Empowerment (gem, Support): Supports Skills that can Empower Skills other than themselves. [not in pin]
-- Quench (gem, Support): Supports both Buried Blade and skills which Trigger it, causing the Triggering Skill to consume a … [not in pin]
-- Galvanising Blades I (gem, Support): Supports Buried Blade skills, causing you and Allies to gain damage from neaby supported Buried Blades. [not in pin]
-- Galvanising Blades II (gem, Support): Supports Buried Blade skills, causing you and Allies to gain more damage the more supported Buried … [not in pin]
-- Shroud (gem, Attack): Cloak yourself in shadow, dash in the target direction and enter Stealth, creating a Shade at … [not in pin]
-- Poison Trap (gem, Attack): Throw a Trap that spews Poisonous gas when Triggered. [not in pin]
-- Fire Trap (gem, Attack): Throw a Trap that deals Fire damage when Triggered and is particularly effective at Igniting targets. [not in pin]
-- Concussive Trap (gem, Attack): Throw a Trap that emits a forceful blast wave when Triggered, causing significant Heavy Stun buildup. [not in pin]
-- Freezing Trap (gem, Attack): Throw a Trap that emits an icy burst followed by a series of smaller explosions when … [not in pin]
-- Electrocution Trap (gem, Attack): Throw a Trap that discharges a blast of electricity when Triggered, Electrocuting targets caught in the … [not in pin]
-- Blood Rage (gem, Buff): Overcome the fury of battle to consume all your current Rage to gain Frenzy Charges. [not in pin]
-- Detonate (gem, Trap): Trigger all of your placed Traps, causing them to detonate in the order in which you … [not in pin]
-- Lundara's Gale (gem, Support): Supports Storm Skills, causing them to Trigger Gale repeatedly for their duration, firing twisters that deal … [not in pin]
-- Impaling Blade II (gem, Support): Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on … [not in pin]
-- Impaling Blade III (gem, Support): Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on … [not in pin]
-- Splintering Ice (gem, Support): Supports Skills which create Ice Crystals, causing the Ice Crystals to Trigger the Matching Ice Fragments … [not in pin]
-- Prolonged Electrocution (gem, Support): Supports any Skill that Hits, causing Electrocution it inflicts to last longer and apply Jolt stacks … [not in pin]
-- Lunar Bombardment (gem, Support): Supports Skills which generate Charges. [not in pin]
-- Ethereal Knives (gem, Attack): Flip backwards and throw a fan of daggers, multiple of which can Hit the same target, … [not in pin]
-- Pestilent Volley (gem, Attack): Jump back and throw multiple knives, which stick into their target or terrain and explode after … [not in pin]
-- Blade of Night (gem, Attack): Cleave with your dagger, Triggering Grasp of Darkness on enemies Hit. [not in pin]
-- Shadow Extraction (gem, Attack): Spin forward, Hitting targets around you twice. [not in pin]
-- Whirling Blades (gem, Attack): Spin forward and throw a volley of knives in a spiral around you, Impaling targets Hit. [not in pin]
-- Null Trap (gem, Attack): Throws a Trap that rips a hole in space when Triggered, dealing chaos damage and Triggering … [not in pin]
-- Cluster Trap (gem, Attack): Throw a Trap that fires a mass of small bomb Projectiles when Triggered. [not in pin]
-- Whispers of the Damned (gem, Warcry): Whisper a malediction that condemns all who hear it to a shared fate. [not in pin]
-- Contingency Plan (gem, Buff): Dip into your emergency reserves, gaining a temporary Buff that lets you throw more Traps. [not in pin]
-- Planned Fuse (gem, Support): Supports Grenade Skills, causing the grenades to be Detonatable and deal more damage when exploding, but … [not in pin]
-- Blade Vortex (gem, Attack): Channel to periodically Extract Impales from targets in a large radius around you, creating blades that … [not in pin]
-- Viper's Bite (gem, Attack): Lunge forward and stab a target with a venom-coated blade. [not in pin]
-- Cobra Lash (gem, Attack): Throw a serpentine Projectile that Chains when used from Stealth and feeds on Poison. [not in pin]
-- Scrap Collector (gem, Buff): Scavenge the battlefield for scrap parts to use as explosives. [not in pin]
-- Grim Bargain (gem, Buff): You've made a dark deal with Prospero. [not in pin]
-- Cloak of Darkness (gem, Buff): Coalesce the shadows around you to protect you from harm. [not in pin]
-- Eclipse (gem, Spell): Build Glory by gaining Darkness. [not in pin]
-- Jagged Edge (gem, Buff): While active, extracting Impales coats your Melee Weapons in shards. [not in pin]
-- Volatile Shades (gem, Support): Supports Skills which create Shades, causing them to Trigger an explosion on death. [not in pin]
-- Beguiling Shades (gem, Support): Supports Skills which can put you into Stealth, causing them to sacrifice your nearest Shade when … [not in pin]
-- Resilient Shades I (gem, Support): Supports Skills which create Shades, bolstering the maximum life of the Shades created. [not in pin]
-- Resilient Shades II (gem, Support): Supports Skills which create Shades, bolstering the Elemental Resistances and maximum life of the Shades created. [not in pin]
-- Nightmare (gem, Attack): Build Glory by creating Shades. [not in pin]
-- Conceal (gem, Support): Supports Skills which can put you into Stealth, causing them to grant you Darkness when they … [not in pin]
-- Sevira's Malice (gem, Support): Supports any Skill that Hits, causing it to Consume Freeze on the target to inflict Corrupted … [not in pin]
-- Duplicity (gem, Attack): Prepare yourself to bait an attack and take advantage. [not in pin]
-- Darktongue's Reproach (gem, Support) [not in pin]
-- Explosive Retreat (gem, Support): Supports Skills which can put you into Stealth, causing them to drop a Detonating bomb Projectile … [not in pin]
-- Greatwolf's Bane (gem, Support): Supports Skills which generate Charges. [not in pin]
-- Excision (gem, Support): Supports Attacks that Hit, causing them to remove an additional Impale on Hit. [not in pin]
-- Solerai's Spite (gem, Support): Supports Spells you cast yourself which Hit. [not in pin]
-- Stunforged (gem, Support): Supports Strikes you use yourself, cvausing enemies Heavily Stunned bythose Strikes to grant Forged in Flame … [not in pin]
-- Multitrap (gem, Support): Supports Trap Skills, making them throw an additional Trap but deal less damage. [not in pin]
-- Calculated Traps (gem, Support): Supports Trap Skills, preventing them from being Triggered when enemies approach them, but instead allow them … [not in pin]
-- Silas' Hunger (gem, Support): Supports Strikes you use yourself, providing them a powerful Vampiric Boost at the cost of inflicting … [not in pin]
-- Skewer (gem, Attack): Dash to your target and gut them to Inflict a Weakness, with Heavy Stunned targets having … [not in pin]
-- Shock and Awe (gem, Spell): Build Glory by applying Shock. [not in pin]
-- Sandblast (gem, Attack): Build Glory by Hitting enemies with Attacks. [not in pin]
-- Inner Rage (gem, Support): Supports Attacks, causing them to grant Rage when Consuming Darkness. [not in pin]
-- Dark Torture (gem, Support): Supports Melee Attacks, causing them to spend Darkness to count as Attacking from Stealth. [not in pin]
-- Chain Reaction (gem, Support): Supports Trap Skills, causing them to deal more damage for each Trap Triggered in sequence when … [not in pin]
-- Cloud Of Vipers (gem, Support): Supports Skills that create Poisonous gas clouds, causing them to be riddled with vipers that periodically … [not in pin]
-- Weaver's Trap (gem, Attack): Throws all Socketed Traps at once, expending their cooldowns. [not in pin]
-- Skitterbots (gem, Support): Supports Trap Skills, attaching mechanical legs that allow the Trap to run at enemies. [not in pin]
-- Spirits of Solerai (gem, Spell): While active, Fire Spells you use yourself will also manifest a Spirit of Solerai for a … [not in pin]
-- Sand and Death (gem, Support): Supports Melee Skills which Hit enemies. [not in pin]
-- Deatheater (gem, Support): Supports Skills that grant Stealth, causing them to consume nearby corpses when you enter Stealth to … [not in pin]
+- Soul Extraction (gem, Spell): Reach forward and Channel to tear the souls of enemies in front of you, dealing Chaos …
+- Viper Strike (gem, Attack): Perform a noxious stab that Poisons enemies.
+- Earthrend (gem, Attack): Gouge the ground with your sword, creating a damaging fissure that causes a blade to erupt …
+- Blade Plunge (gem, Attack): Plunge your blade into the ground, damaging nearby targets and sending out multiple fissures that Trigger …
+- Searing Flame III (gem, Support): Supports any Skill that Hits, causing inflicted Ignites to deal more damage but its Hits to …
+- Molten Forge (gem, Attack): Call down an Anvil from the sky, Slamming into the ground after a delay.
+- Arcane Parry (gem, Buff): While active, imbues your Parry with Arcane Force over time.
+- Combustion (gem, Support): Supports Attacks Skills.
+- Wasting Hex (gem, Support): Supports Curse Skills.
+- Shadow Assault (gem, Attack): Strike rapidly three times, with the Final Strike creating a Shade that dashes through enemies, and …
+- Armour Implosion (gem, Support): Supports Attacks and Warcries that Hit, causing them to Trigger an Implosion when they Hit an …
+- From the Icy Brink (gem, Support): Supports Minion Skills which summon Reviving Minions.
+- Fire Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Cold and Lightning …
+- Cold Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Fire and Lightning …
+- Lightning Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Fire and Cold …
+- Infusion Inhibitor (gem, Support): Supports Infusible Spells you use or Trigger yourself, causing them to deal more Damage if you …
+- Grounding Rod (gem, Support): Supports Attacks which Hit, applying the Grounding Rod Debuff to enemies you Electrocute with Supported Skills.
+- Meginord's Pride (gem, Support): Supports Melee Attacks you use yourself, causing them to gain a Glory requirement and build Glory …
+- Bloodied Blade (gem, Attack): Whirl forward and perform two slashing Strikes.
+- Sand Scour (gem, Attack): Step backwards and slash forward while flinging sand, Blinding enemies and Heavy Stunning enemies that are …
+- Gladiator's Prowess (gem, Attack): Whirl around you, Striking with both of your Swords.
+- Cyclone (gem, Attack): Channel to spin rapidly, damaging targets around you and moving forward.
+- Engage (gem, Attack): Stab forward with your weapon, causing Knockback and Stun buildup.
+- Perforate (gem, Attack): Stab forward three times in rapid succession.
+- Charged Slash (gem, Attack): Slash in front of you, dealing Shocking Hits.
+- Haemorrhage (gem, Attack): Perform a series of three extended slashes that open wounds in your target.
+- Rending Dash (gem, Attack): Dash through an enemy or target location, dealing damage as you travel and Culling enemies with …
+- Echoing Strikes (gem, Spell): Consume all Frenzy Charges to Empower your next Strike with unnatural swiftness.
+- Worldcutter (gem, Attack): Channel to encase your sword with power and release to cleave the world in twain.
+- Slicing Winds (gem, Spell): Consume all Frenzy Charges to envelop your Sword with wind, adding Physical damage, causing your Sword …
+- Eviscerate (gem, Attack): Consumes your Frenzy Charges to teleport to enemies around you and Strike them.
+- Rain of Steel (gem, Attack): Build Glory by Heavy Stunning enemies.
+- Intimidate (gem, Warcry): Perform a Warcry, Intimidating nearby enemies and Empowering subsequent Melee Attacks to Trigger a damaging shockwave …
+- Seething Metal (gem, Attack): While active, Buried Blades in your Presence liquefy and reform as floating swords that travel with …
+- Overpowering Fury (gem, Support): Supports damaging Skills and Warcries you use or Trigger yourself.
+- Blade Conduit (gem, Attack): Use your Sword as a conduit for Lightning, calling down a surging Nova around you, leaving …
+- Elemental Penetration (gem, Support): Supports any Skill that Hits, making those Hits Penetrate target Elemental resistances.
+- Sharpened Blades (gem, Support): Supports Melee Attacks that Hit and are made with Bladed weapons.
+- Blood Reave (gem, Support): Supports Melee Attacks that Hit, causing you to gain Blood-Soaked when they kill a Bleeding target …
+- Shattering Parry (gem, Support): Supports Skills which inflict Parried, causing them to Break Armour when they do so.
+- Open Wound (gem, Support): Supports Attacks that Hit, causing targets to take increased Physical damage from all sources while inflicted …
+- Open Wound II (gem, Support): Supports Attacks that Hit, increasing the duration of Bleeding they inflict and making targets take increased …
+- Eroding Sands (gem, Support): Supports Skills which create Sand Disks, causing those Sand Disks to Break Armour on Hit.
+- Vampirism (gem, Support): Supports Strikes you use yourself, providing a powerful Vampiric Boost every few seconds.
+- Sandstorm (gem, Support): Supports Skills which create Sand Disks, causing those Sand Disks to deal extra Lightning damage.
+- Wind Blades (gem, Support): Supports Melee Attacks that Hit and are made with Bladed weapons, causing them to inflict Wind …
+- Blade Eruption (gem, Support): Supports Melee Attacks you use yourself that Hit, causing them to Trigger Buried Blade on Hit.
+- Overchannel (gem, Support): Supports Channelling Skills.
+- Ancestral Advantage (gem, Support): Supports Skills which can Consume Parried, causing your next Strike or Slam after doing so to …
+- Defensive Stance (gem, Support): Supports Skills which place you in Ready Stance, causing you to gain Guard on doing so.
+- Abundant Remnants I (gem, Support): Supports Skills which create Remnants, causing those Skills to create additional Remnants.
+- Abundant Remnants II (gem, Support): Supports Skills which create Remnants, causing those Skills to create additional Remnants.
+- Imminent Doom (gem, Support): Supports Curse Skills you cast yourself, causing them to trigger Doom Blast shortly after their Curses …
+- Impaling Blade I (gem, Support): Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on …
+- Atmospheric Mana (gem, Support): Supports Persistent Buff Skills, causing reaching Low Mana to cause insufficient Mana to not prevent your …
+- Spectral Twinshot (gem, Support): Supports Bow or Spear Projectile Attacks you use yourself.
+- Spectral Staggershot (gem, Support): Supports Bow or Spear Projectile Attacks you use yourself.
+- Durability II (gem, Support): Supports Skills which create objects that are destroyed after a set number of Hits, allowing for …
+- Decay (gem, Support): Supports Skills that inflict Decay, causing the Skill to apply more Decay but deal less damage.
+- Hyrri's Draw (gem, Support): Supports Bow Attacks, making them fire extra Projectiles but lowering their Attack speed and Projectile speed.
+- Amplification (gem, Support): Supports any Skill that Hits, making its Shocks more effective.
+- Pinned (gem, Support): Supports any Skill that Hits, causing any Pin it inflicts to last longer.
+- Glorious Carnage (gem, Support): Supports Skills which can require Glory, causing them to generate Glory when you kill a target.
+- Bloodthirst (gem, Support): Supports Melee Attacks that Hit, causing them to generate Rage on Hitting a Bleeding target.
+- Cleaving Stance (gem, Support): Supports Skills which place you in Ready Stance, causing Skills you use while Readied to have …
+- Reprieve (gem, Support): Supports Skills you use yourself, causing nearby targets to be briefly Slowed on Skill use.
+- Gouge (gem, Support): Supports Attacks you use yourself that Hit, causing them to carve Flesh Chunks from targets when …
+- Dismember I (gem, Support): Supports Attacks you use yourself that Hit, causing them to carve Flesh Chunks from targets they …
+- Dismember II (gem, Support): Supports Attacks you use yourself that Hit, causing them to carve Flesh Chunks from targets they …
+- Growing Storm (gem, Support): Supports Storm Skills, causing them to increase in area every second.
+- Puppet Master I (gem, Support): Supports Persistent Buff Skills, granting you a chance to gain a Puppet Master stack when one …
+- Puppet Master II (gem, Support): Supports Persistent Buff Skills, granting you a chance to gain a Puppet Master stack when one …
+- Unstable Ground (gem, Support): Supports Slams, causing Jagged Ground they create to increase the damage taken by enemies standing on …
+- Escalating Totems (gem, Support): Supports Skills which create Totems, causing Totems they create to have increased duration and have their …
+- Ngamahu's Fire (gem, Support): Supports Fire Spells you cast yourself, causing them to consume an Endurance Charge if possible to …
+- Ancestral Inferno (gem, Support): Supports Fire Spells you cast yourself, providing a powerful Ancestral Boost every few seconds.
+- Sevira's Devotion (gem, Support): Supports Attacks that Hit, triggering Blood Nova from the struck enemy.
+- Breaking Pin (gem, Support): Supports any Skill that Hits, causing targets Pinned by Supported Skills to also have their Armour …
+- Sitting Duck (gem, Support): Supports any Skill that Hits, causing targets Pinned by Supported Skills to also take increased Physical …
+- Font of Anger (gem, Support): Supports Skills which create Totems.
+- Viridi's Lead (gem, Support): Supports Companion Skills, causing the Companion to gain Critical Hit Chance and Critical damage Bonus when …
+- Infernal Empowerment (gem, Support): Supports Skills that can Empower Skills other than themselves.
+- Quench (gem, Support): Supports both Buried Blade and skills which Trigger it, causing the Triggering Skill to consume a …
+- Galvanising Blades I (gem, Support): Supports Buried Blade skills, causing you and Allies to gain damage from neaby supported Buried Blades.
+- Galvanising Blades II (gem, Support): Supports Buried Blade skills, causing you and Allies to gain more damage the more supported Buried …
+- Shroud (gem, Attack): Cloak yourself in shadow, dash in the target direction and enter Stealth, creating a Shade at …
+- Poison Trap (gem, Attack): Throw a Trap that spews Poisonous gas when Triggered.
+- Fire Trap (gem, Attack): Throw a Trap that deals Fire damage when Triggered and is particularly effective at Igniting targets.
+- Concussive Trap (gem, Attack): Throw a Trap that emits a forceful blast wave when Triggered, causing significant Heavy Stun buildup.
+- Freezing Trap (gem, Attack): Throw a Trap that emits an icy burst followed by a series of smaller explosions when …
+- Electrocution Trap (gem, Attack): Throw a Trap that discharges a blast of electricity when Triggered, Electrocuting targets caught in the …
+- Blood Rage (gem, Buff): Overcome the fury of battle to consume all your current Rage to gain Frenzy Charges.
+- Detonate (gem, Trap): Trigger all of your placed Traps, causing them to detonate in the order in which you …
+- Lundara's Gale (gem, Support): Supports Storm Skills, causing them to Trigger Gale repeatedly for their duration, firing twisters that deal …
+- Impaling Blade II (gem, Support): Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on …
+- Impaling Blade III (gem, Support): Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on …
+- Splintering Ice (gem, Support): Supports Skills which create Ice Crystals, causing the Ice Crystals to Trigger the Matching Ice Fragments …
+- Prolonged Electrocution (gem, Support): Supports any Skill that Hits, causing Electrocution it inflicts to last longer and apply Jolt stacks …
+- Lunar Bombardment (gem, Support): Supports Skills which generate Charges.
+- Ethereal Knives (gem, Attack): Flip backwards and throw a fan of daggers, multiple of which can Hit the same target, …
+- Pestilent Volley (gem, Attack): Jump back and throw multiple knives, which stick into their target or terrain and explode after …
+- Blade of Night (gem, Attack): Cleave with your dagger, Triggering Grasp of Darkness on enemies Hit.
+- Shadow Extraction (gem, Attack): Spin forward, Hitting targets around you twice.
+- Whirling Blades (gem, Attack): Spin forward and throw a volley of knives in a spiral around you, Impaling targets Hit.
+- Null Trap (gem, Attack): Throws a Trap that rips a hole in space when Triggered, dealing chaos damage and Triggering …
+- Cluster Trap (gem, Attack): Throw a Trap that fires a mass of small bomb Projectiles when Triggered.
+- Whispers of the Damned (gem, Warcry): Whisper a malediction that condemns all who hear it to a shared fate.
+- Contingency Plan (gem, Buff): Dip into your emergency reserves, gaining a temporary Buff that lets you throw more Traps.
+- Planned Fuse (gem, Support): Supports Grenade Skills, causing the grenades to be Detonatable and deal more damage when exploding, but …
+- Blade Vortex (gem, Attack): Channel to periodically Extract Impales from targets in a large radius around you, creating blades that …
+- Viper's Bite (gem, Attack): Lunge forward and stab a target with a venom-coated blade.
+- Cobra Lash (gem, Attack): Throw a serpentine Projectile that Chains when used from Stealth and feeds on Poison.
+- Scrap Collector (gem, Buff): Scavenge the battlefield for scrap parts to use as explosives.
+- Grim Bargain (gem, Buff): You've made a dark deal with Prospero.
+- Cloak of Darkness (gem, Buff): Coalesce the shadows around you to protect you from harm.
+- Eclipse (gem, Spell): Build Glory by gaining Darkness.
+- Jagged Edge (gem, Buff): While active, extracting Impales coats your Melee Weapons in shards.
+- Volatile Shades (gem, Support): Supports Skills which create Shades, causing them to Trigger an explosion on death.
+- Beguiling Shades (gem, Support): Supports Skills which can put you into Stealth, causing them to sacrifice your nearest Shade when …
+- Resilient Shades I (gem, Support): Supports Skills which create Shades, bolstering the maximum life of the Shades created.
+- Resilient Shades II (gem, Support): Supports Skills which create Shades, bolstering the Elemental Resistances and maximum life of the Shades created.
+- Nightmare (gem, Attack): Build Glory by creating Shades.
+- Conceal (gem, Support): Supports Skills which can put you into Stealth, causing them to grant you Darkness when they …
+- Sevira's Malice (gem, Support): Supports any Skill that Hits, causing it to Consume Freeze on the target to inflict Corrupted …
+- Duplicity (gem, Attack): Prepare yourself to bait an attack and take advantage.
+- Darktongue's Reproach (gem, Support)
+- Explosive Retreat (gem, Support): Supports Skills which can put you into Stealth, causing them to drop a Detonating bomb Projectile …
+- Greatwolf's Bane (gem, Support): Supports Skills which generate Charges.
+- Excision (gem, Support): Supports Attacks that Hit, causing them to remove an additional Impale on Hit.
+- Solerai's Spite (gem, Support): Supports Spells you cast yourself which Hit.
+- Stunforged (gem, Support): Supports Strikes you use yourself, cvausing enemies Heavily Stunned bythose Strikes to grant Forged in Flame …
+- Multitrap (gem, Support): Supports Trap Skills, making them throw an additional Trap but deal less damage.
+- Calculated Traps (gem, Support): Supports Trap Skills, preventing them from being Triggered when enemies approach them, but instead allow them …
+- Silas' Hunger (gem, Support): Supports Strikes you use yourself, providing them a powerful Vampiric Boost at the cost of inflicting …
+- Skewer (gem, Attack): Dash to your target and gut them to Inflict a Weakness, with Heavy Stunned targets having …
+- Shock and Awe (gem, Spell): Build Glory by applying Shock.
+- Sandblast (gem, Attack): Build Glory by Hitting enemies with Attacks.
+- Inner Rage (gem, Support): Supports Attacks, causing them to grant Rage when Consuming Darkness.
+- Dark Torture (gem, Support): Supports Melee Attacks, causing them to spend Darkness to count as Attacking from Stealth.
+- Chain Reaction (gem, Support): Supports Trap Skills, causing them to deal more damage for each Trap Triggered in sequence when …
+- Cloud Of Vipers (gem, Support): Supports Skills that create Poisonous gas clouds, causing them to be riddled with vipers that periodically …
+- Weaver's Trap (gem, Attack): Throws all Socketed Traps at once, expending their cooldowns.
+- Skitterbots (gem, Support): Supports Trap Skills, attaching mechanical legs that allow the Trap to run at enemies.
+- Spirits of Solerai (gem, Spell): While active, Fire Spells you use yourself will also manifest a Spirit of Solerai for a …
+- Sand and Death (gem, Support): Supports Melee Skills which Hit enemies.
+- Deatheater (gem, Support): Supports Skills that grant Stealth, causing them to consume nearby corpses when you enter Stealth to …
 - Abyssus (unique, Goliath Greathelm): Helmets [not in pin]
 - Agnar (unique, Vampiric Longsword): Two Hand Swords [not in pin]
 - Ako's Answer (unique, Barrier Quarterstaff): Quarterstaves [not in pin]
@@ -199,18 +199,18 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Windripper (unique, Double Limb Bow): Bows [not in pin]
 - Crimson Copper (item, QuestItem) [not in pin]
 - Socketables (12): runes, soul cores and idols, in the body; Grep it by mechanic.
-- Legacy of Gatecrasher (item, SoulCore) [rule]: in a crossbow, Physical damage from hits also counts toward Shock chance [not in pin]
-- Legacy of Winter's Bite (item, SoulCore) [rule]: in a dagger, Cold damage counts as Physical for Impale Magnitude [not in pin]
-- Legacy of Shiversting (item, SoulCore) [rule]: in a two-hand sword, you cannot be Frozen [not in pin]
+- Legacy of Gatecrasher (item, SoulCore) [rule]: in a crossbow, Physical damage from hits also counts toward Shock chance
+- Legacy of Winter's Bite (item, SoulCore) [rule]: in a dagger, Cold damage counts as Physical for Impale Magnitude
+- Legacy of Shiversting (item, SoulCore) [rule]: in a two-hand sword, you cannot be Frozen
 - Sevira's First Signet (item, QuestItem) [not in pin]
 - Sevira's Second Signet (item, QuestItem) [not in pin]
 - Sevira's Third Signet (item, QuestItem) [not in pin]
 - Duelist (ascendancy) [not in pin]
-- Master at Arms (ascendancy) [not in pin]
-- Knight (ascendancy) [not in pin]
+- Master at Arms (ascendancy)
+- Knight (ascendancy)
 - Shadow (ascendancy) [not in pin]
-- Assassin (ascendancy) [not in pin]
-- Infiltrator (ascendancy) [not in pin]
+- Assassin (ascendancy)
+- Infiltrator (ascendancy)
 
 ## Body
 
@@ -218,7 +218,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: soul-extraction
 - Kind: gem
 - Tags: Spell, AoE, Sustained, Chaos, Duration, Channelling
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Soul_Extraction
 - Fetched: 2026-12-11
 - Text:
@@ -229,7 +229,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: viper-strike
 - Kind: gem
 - Tags: Attack, Trigger, Melee, Strike, AoE, Chaos
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Viper_Strike
 - Fetched: 2026-12-11
 - Text:
@@ -240,7 +240,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: earthrend
 - Kind: gem
 - Tags: Attack, Sword, Trigger, Melee, AoE, Sustained, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Earthrend
 - Fetched: 2026-12-11
 - Text:
@@ -251,7 +251,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: blade-plunge
 - Kind: gem
 - Tags: Attack, Sword, Trigger, Melee, AoE, Sustained, Physical, Duration, Channelling
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Blade_Plunge
 - Fetched: 2026-12-11
 - Text:
@@ -262,7 +262,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: searing-flame-iii
 - Kind: gem
 - Tags: Support, Fire
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Searing_Flame_III
 - Fetched: 2026-12-11
 - Text:
@@ -273,7 +273,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: molten-forge
 - Kind: gem
 - Tags: Attack, Trigger, Melee, Slam, AoE, Sustained, Fire, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Molten_Forge
 - Fetched: 2026-12-11
 - Text:
@@ -284,7 +284,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: arcane-parry
 - Kind: gem
 - Tags: Buff, Attack, Persistent, Trigger, Melee, AoE, Physical, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Arcane_Parry
 - Fetched: 2026-12-11
 - Text:
@@ -295,7 +295,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: combustion
 - Kind: gem
 - Tags: Support, Fire, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Combustion
 - Fetched: 2026-12-11
 - Text:
@@ -306,7 +306,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: wasting-hex
 - Kind: gem
 - Tags: Support, Spell, Trigger, Chaos, Duration, Curse
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Wasting_Hex
 - Fetched: 2026-12-11
 - Text:
@@ -317,7 +317,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: shadow-assault
 - Kind: gem
 - Tags: Attack, Melee, Strike, AoE, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Shadow_Assault
 - Fetched: 2026-12-11
 - Text:
@@ -328,7 +328,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: armour-implosion
 - Kind: gem
 - Tags: Support, Attack, Warcry, Trigger, AoE, Payoff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Armour_Implosion
 - Fetched: 2026-12-11
 - Text:
@@ -339,7 +339,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: from-the-icy-brink
 - Kind: gem
 - Tags: Support, Minion, Persistent
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/From_the_Icy_Brink
 - Fetched: 2026-12-11
 - Text:
@@ -350,7 +350,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: fire-inhibitor
 - Kind: gem
 - Tags: Support, Fire
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Fire_Inhibitor
 - Fetched: 2026-12-11
 - Text:
@@ -361,7 +361,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: cold-inhibitor
 - Kind: gem
 - Tags: Support, Cold
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Cold_Inhibitor
 - Fetched: 2026-12-11
 - Text:
@@ -372,7 +372,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: lightning-inhibitor
 - Kind: gem
 - Tags: Support, Lightning
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Lightning_Inhibitor
 - Fetched: 2026-12-11
 - Text:
@@ -383,7 +383,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: infusion-inhibitor
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Infusion_Inhibitor
 - Fetched: 2026-12-11
 - Text:
@@ -394,7 +394,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: grounding-rod
 - Kind: gem
 - Tags: Support, Attack, Trigger, AoE, Lightning
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Grounding_Rod
 - Fetched: 2026-12-11
 - Text:
@@ -405,7 +405,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: meginords-pride
 - Kind: gem
 - Tags: Support, Lineage, Attack, Melee
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Meginords_Pride
 - Fetched: 2026-12-11
 - Text:
@@ -415,7 +415,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: bloodied-blade
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Physical, Channelling
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Bloodied_Blade
 - Fetched: 2026-12-11
 - Text:
@@ -426,7 +426,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: sand-scour
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Sustained, Duration, Channelling
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Sand_Scour
 - Fetched: 2026-12-11
 - Text:
@@ -437,7 +437,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: gladiators-prowess
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Sustained, Physical, Duration, Channelling
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Gladiators_Prowess
 - Fetched: 2026-12-11
 - Text:
@@ -448,7 +448,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: cyclone
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Sustained, Duration, Channelling, Wind
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Cyclone
 - Fetched: 2026-12-11
 - Text:
@@ -459,7 +459,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: engage
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Payoff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Engage
 - Fetched: 2026-12-11
 - Text:
@@ -470,7 +470,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: perforate
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Sustained, Physical, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Perforate
 - Fetched: 2026-12-11
 - Text:
@@ -481,7 +481,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: charged-slash
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, Projectile, AoE, Lightning
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Charged_Slash
 - Fetched: 2026-12-11
 - Text:
@@ -492,7 +492,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: haemorrhage
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Physical, Payoff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Haemorrhage
 - Fetched: 2026-12-11
 - Text:
@@ -503,7 +503,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: rending-dash
 - Kind: gem
 - Tags: Attack, Sword, Melee, AoE, Physical, Travel, Payoff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Rending_Dash
 - Fetched: 2026-12-11
 - Text (variant 1 of 2):
@@ -516,7 +516,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: echoing-strikes
 - Kind: gem
 - Tags: Spell, Buff, Sword, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Echoing_Strikes
 - Fetched: 2026-12-11
 - Text:
@@ -527,7 +527,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: worldcutter
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Duration, Channelling, Staged
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Worldcutter
 - Fetched: 2026-12-11
 - Text:
@@ -538,7 +538,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: slicing-winds
 - Kind: gem
 - Tags: Spell, Attack, Buff, Sword, AoE, Physical, Duration, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Slicing_Winds
 - Fetched: 2026-12-11
 - Text:
@@ -549,7 +549,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: eviscerate
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Physical, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Eviscerate
 - Fetched: 2026-12-11
 - Text:
@@ -560,7 +560,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: rain-of-steel
 - Kind: gem
 - Tags: Attack, Sword, Trigger, Melee, Projectile, AoE, Sustained, Duration, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Rain_of_Steel
 - Fetched: 2026-12-11
 - Text:
@@ -571,7 +571,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: intimidate
 - Kind: gem
 - Tags: Warcry, Attack, Trigger, Melee, AoE, Nova
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Intimidate
 - Fetched: 2026-12-11
 - Text:
@@ -582,7 +582,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: seething-metal
 - Kind: gem
 - Tags: Attack, Buff, Sword, Persistent, Trigger, Projectile, AoE, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Seething_Metal
 - Fetched: 2026-12-11
 - Text:
@@ -593,7 +593,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: overpowering-fury
 - Kind: gem
 - Tags: Support, Warcry, Physical, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Overpowering_Fury
 - Fetched: 2026-12-11
 - Text:
@@ -604,7 +604,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: blade-conduit
 - Kind: gem
 - Tags: Attack, Sword, AoE, Lightning, Duration, Nova
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Blade_Conduit
 - Fetched: 2026-12-11
 - Text:
@@ -615,7 +615,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: elemental-penetration
 - Kind: gem
 - Tags: Support, Lightning, Cold, Fire
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Elemental_Penetration
 - Fetched: 2026-12-11
 - Text:
@@ -625,7 +625,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: sharpened-blades
 - Kind: gem
 - Tags: Support, Attack, Melee, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Sharpened_Blades
 - Fetched: 2026-12-11
 - Text:
@@ -636,7 +636,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: blood-reave
 - Kind: gem
 - Tags: Support, Attack, Melee, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Blood_Reave
 - Fetched: 2026-12-11
 - Text:
@@ -647,7 +647,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: shattering-parry
 - Kind: gem
 - Tags: Support, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Shattering_Parry
 - Fetched: 2026-12-11
 - Text:
@@ -658,7 +658,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: open-wound
 - Kind: gem
 - Tags: Support, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Open_Wound
 - Fetched: 2026-12-11
 - Text:
@@ -669,7 +669,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: open-wound-ii
 - Kind: gem
 - Tags: Support, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Open_Wound_II
 - Fetched: 2026-12-11
 - Text:
@@ -680,7 +680,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: eroding-sands
 - Kind: gem
 - Tags: Support, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Eroding_Sands
 - Fetched: 2026-12-11
 - Text:
@@ -691,7 +691,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: vampirism
 - Kind: gem
 - Tags: Support, Attack, Melee, Strike
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Vampirism
 - Fetched: 2026-12-11
 - Text:
@@ -702,7 +702,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: sandstorm
 - Kind: gem
 - Tags: Support, Lightning
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Sandstorm
 - Fetched: 2026-12-11
 - Text:
@@ -713,7 +713,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: wind-blades
 - Kind: gem
 - Tags: Support, Attack, Melee, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Wind_Blades
 - Fetched: 2026-12-11
 - Text:
@@ -724,7 +724,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: blade-eruption
 - Kind: gem
 - Tags: Support, Attack, Trigger, Melee, Sustained, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Blade_Eruption
 - Fetched: 2026-12-11
 - Text:
@@ -735,7 +735,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: overchannel
 - Kind: gem
 - Tags: Support, Trigger, Channelling
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Overchannel
 - Fetched: 2026-12-11
 - Text:
@@ -746,7 +746,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: ancestral-advantage
 - Kind: gem
 - Tags: Support, Attack, Melee
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ancestral_Advantage
 - Fetched: 2026-12-11
 - Text:
@@ -757,7 +757,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: defensive-stance
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Defensive_Stance
 - Fetched: 2026-12-11
 - Text:
@@ -768,7 +768,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: abundant-remnants-i
 - Kind: gem
 - Tags: Support, Remnant
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Abundant_Remnants_I
 - Fetched: 2026-12-11
 - Text:
@@ -779,7 +779,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: abundant-remnants-ii
 - Kind: gem
 - Tags: Support, Remnant
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Abundant_Remnants_II
 - Fetched: 2026-12-11
 - Text:
@@ -790,7 +790,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: imminent-doom
 - Kind: gem
 - Tags: Support, Spell, Trigger, AoE, Chaos
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Imminent_Doom
 - Fetched: 2026-12-11
 - Text:
@@ -801,7 +801,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: impaling-blade-i
 - Kind: gem
 - Tags: Support, Attack, Trigger, Melee, Strike, AoE
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Impaling_Blade_I
 - Fetched: 2026-12-11
 - Text:
@@ -812,7 +812,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: atmospheric-mana
 - Kind: gem
 - Tags: Support, Buff, Persistent
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Atmospheric_Mana
 - Fetched: 2026-12-11
 - Text:
@@ -823,7 +823,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: spectral-twinshot
 - Kind: gem
 - Tags: Support, Attack, Projectile
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Spectral_Twinshot
 - Fetched: 2026-12-11
 - Text:
@@ -834,7 +834,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: spectral-staggershot
 - Kind: gem
 - Tags: Support, Attack, Projectile
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Spectral_Staggershot
 - Fetched: 2026-12-11
 - Text:
@@ -845,7 +845,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: durability-ii
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Durability_II
 - Fetched: 2026-12-11
 - Text:
@@ -856,7 +856,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: decay
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Decay
 - Fetched: 2026-12-11
 - Text:
@@ -867,7 +867,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: hyrris-draw
 - Kind: gem
 - Tags: Support, Lineage, Projectile
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Hyrris_Draw
 - Fetched: 2026-12-11
 - Text:
@@ -877,7 +877,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: amplification
 - Kind: gem
 - Tags: Support, Lightning
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Amplification
 - Fetched: 2026-12-11
 - Text:
@@ -888,7 +888,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: pinned
 - Kind: gem
 - Tags: Support, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Pinned
 - Fetched: 2026-12-11
 - Text:
@@ -899,7 +899,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: glorious-carnage
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Glorious_Carnage
 - Fetched: 2026-12-11
 - Text:
@@ -910,7 +910,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: bloodthirst
 - Kind: gem
 - Tags: Support, Attack, Melee
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Bloodthirst
 - Fetched: 2026-12-11
 - Text:
@@ -921,7 +921,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: cleaving-stance
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Cleaving_Stance
 - Fetched: 2026-12-11
 - Text:
@@ -932,7 +932,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: reprieve
 - Kind: gem
 - Tags: Support, Trigger, AoE, Duration, Nova
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Reprieve
 - Fetched: 2026-12-11
 - Text:
@@ -943,7 +943,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: gouge
 - Kind: gem
 - Tags: Support, Attack, Trigger, Projectile, AoE, Physical, Fragment
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Gouge
 - Fetched: 2026-12-11
 - Text:
@@ -954,7 +954,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: dismember-i
 - Kind: gem
 - Tags: Support, Attack, Trigger, Projectile, AoE, Physical, Fragment
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Dismember_I
 - Fetched: 2026-12-11
 - Text:
@@ -965,7 +965,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: dismember-ii
 - Kind: gem
 - Tags: Support, Attack, Trigger, Projectile, AoE, Physical, Fragment
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Dismember_II
 - Fetched: 2026-12-11
 - Text:
@@ -976,7 +976,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: growing-storm
 - Kind: gem
 - Tags: Support, AoE, Storm
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Growing_Storm
 - Fetched: 2026-12-11
 - Text:
@@ -987,7 +987,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: puppet-master-i
 - Kind: gem
 - Tags: Support, Buff, Persistent
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Puppet_Master_I
 - Fetched: 2026-12-11
 - Text:
@@ -998,7 +998,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: puppet-master-ii
 - Kind: gem
 - Tags: Support, Buff, Persistent
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Puppet_Master_II
 - Fetched: 2026-12-11
 - Text:
@@ -1009,7 +1009,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: unstable-ground
 - Kind: gem
 - Tags: Support, Attack, Melee, Slam
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Unstable_Ground
 - Fetched: 2026-12-11
 - Text:
@@ -1020,7 +1020,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: escalating-totems
 - Kind: gem
 - Tags: Support, Totem
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Escalating_Totems
 - Fetched: 2026-12-11
 - Text:
@@ -1031,7 +1031,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: ngamahus-fire
 - Kind: gem
 - Tags: Support, Lineage, Spell, Fire
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ngamahus_Fire
 - Fetched: 2026-12-11
 - Text:
@@ -1041,7 +1041,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: ancestral-inferno
 - Kind: gem
 - Tags: Support, Spell, Fire
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ancestral_Inferno
 - Fetched: 2026-12-11
 - Text:
@@ -1052,7 +1052,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: seviras-devotion
 - Kind: gem
 - Tags: Support, Lineage, Attack, Trigger, AoE, Physical, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Seviras_Devotion
 - Fetched: 2026-12-11
 - Text:
@@ -1062,7 +1062,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: breaking-pin
 - Kind: gem
 - Tags: Support, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Breaking_Pin
 - Fetched: 2026-12-11
 - Text:
@@ -1073,7 +1073,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: sitting-duck
 - Kind: gem
 - Tags: Support, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Sitting_Duck
 - Fetched: 2026-12-11
 - Text:
@@ -1084,7 +1084,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: font-of-anger
 - Kind: gem
 - Tags: Support, Totem
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Font_of_Anger
 - Fetched: 2026-12-11
 - Text:
@@ -1095,7 +1095,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: viridis-lead
 - Kind: gem
 - Tags: Support, Lineage
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Viridis_Lead
 - Fetched: 2026-12-11
 - Text:
@@ -1105,7 +1105,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: infernal-empowerment
 - Kind: gem
 - Tags: Support, Attack, Trigger, AoE, Fire
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Infernal_Empowerment
 - Fetched: 2026-12-11
 - Text:
@@ -1116,7 +1116,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: quench
 - Kind: gem
 - Tags: Support, AoE, Cold, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Quench
 - Fetched: 2026-12-11
 - Text:
@@ -1127,7 +1127,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: galvanising-blades-i
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Galvanising_Blades_I
 - Fetched: 2026-12-11
 - Text:
@@ -1138,7 +1138,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: galvanising-blades-ii
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Galvanising_Blades_II
 - Fetched: 2026-12-11
 - Text:
@@ -1149,7 +1149,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: shroud
 - Kind: gem
 - Tags: Attack, Melee, AoE, Duration, Travel
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Shroud
 - Fetched: 2026-12-11
 - Text:
@@ -1160,7 +1160,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: poison-trap
 - Kind: gem
 - Tags: Attack, Trigger, Trap, AoE, Fire, Chaos, Duration, Hazard
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Poison_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1171,7 +1171,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: fire-trap
 - Kind: gem
 - Tags: Attack, Trigger, Trap, AoE, Fire, Detonator, Hazard
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Fire_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1182,7 +1182,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: concussive-trap
 - Kind: gem
 - Tags: Attack, Trigger, Trap, AoE, Duration, Payoff, Hazard, Wind
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Concussive_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1193,7 +1193,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: freezing-trap
 - Kind: gem
 - Tags: Attack, Trigger, Trap, Projectile, AoE, Cold, Hazard, Fragment
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Freezing_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1204,7 +1204,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: electrocution-trap
 - Kind: gem
 - Tags: Attack, Trigger, Trap, AoE, Lightning, Hazard
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Electrocution_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1215,7 +1215,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: blood-rage
 - Kind: gem
 - Tags: Buff, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Blood_Rage
 - Fetched: 2026-12-11
 - Text:
@@ -1226,7 +1226,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: detonate
 - Kind: gem
 - Tags: Trap, Detonator
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Detonate
 - Fetched: 2026-12-11
 - Text:
@@ -1237,7 +1237,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: lundaras-gale
 - Kind: gem
 - Tags: Support, Spell, Trigger, Projectile, AoE, Physical, Duration, Wind, Storm
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Lundaras_Gale
 - Fetched: 2026-12-11
 - Text:
@@ -1247,7 +1247,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: impaling-blade-ii
 - Kind: gem
 - Tags: Support, Attack, Trigger, Melee, Strike, AoE
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Impaling_Blade_II
 - Fetched: 2026-12-11
 - Text:
@@ -1258,7 +1258,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: impaling-blade-iii
 - Kind: gem
 - Tags: Support, Attack, Trigger, Melee, Strike, AoE
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Impaling_Blade_III
 - Fetched: 2026-12-11
 - Text:
@@ -1269,7 +1269,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: splintering-ice
 - Kind: gem
 - Tags: Support, Spell, Attack, Trigger, Projectile, AoE, Cold, Fragment
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Splintering_Ice
 - Fetched: 2026-12-11
 - Text:
@@ -1280,7 +1280,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: prolonged-electrocution
 - Kind: gem
 - Tags: Support, Lightning
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Prolonged_Electrocution
 - Fetched: 2026-12-11
 - Text:
@@ -1291,7 +1291,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: lunar-bombardment
 - Kind: gem
 - Tags: Support, Attack, Trigger, AoE, Cold
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Lunar_Bombardment
 - Fetched: 2026-12-11
 - Text:
@@ -1302,7 +1302,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: ethereal-knives
 - Kind: gem
 - Tags: Attack, Projectile, Physical, Chaos
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Ethereal_Knives
 - Fetched: 2026-12-11
 - Text:
@@ -1313,7 +1313,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: pestilent-volley
 - Kind: gem
 - Tags: Attack, Projectile, AoE, Chaos, Duration, Payoff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Pestilent_Volley
 - Fetched: 2026-12-11
 - Text:
@@ -1324,7 +1324,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: blade-of-night
 - Kind: gem
 - Tags: Attack, Trigger, Melee, Strike, AoE, Duration, Remnant
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Blade_of_Night
 - Fetched: 2026-12-11
 - Text:
@@ -1335,7 +1335,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: shadow-extraction
 - Kind: gem
 - Tags: Attack, Melee, Strike, AoE, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Shadow_Extraction
 - Fetched: 2026-12-11
 - Text:
@@ -1346,7 +1346,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: whirling-blades
 - Kind: gem
 - Tags: Attack, Projectile, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Whirling_Blades
 - Fetched: 2026-12-11
 - Text:
@@ -1357,7 +1357,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: null-trap
 - Kind: gem
 - Tags: Attack, Trigger, Trap, AoE, Chaos, Duration, Remnant, Hazard
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Null_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1368,7 +1368,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: cluster-trap
 - Kind: gem
 - Tags: Attack, Trigger, Trap, Projectile, AoE, Physical, Hazard
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Cluster_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1379,7 +1379,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: whispers-of-the-damned
 - Kind: gem
 - Tags: Warcry, AoE, Chaos, Duration, Nova
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Whispers_of_the_Damned
 - Fetched: 2026-12-11
 - Text:
@@ -1390,7 +1390,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: contingency-plan
 - Kind: gem
 - Tags: Buff, Trap, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Contingency_Plan
 - Fetched: 2026-12-11
 - Text:
@@ -1401,7 +1401,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: planned-fuse
 - Kind: gem
 - Tags: Support, Grenade
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Planned_Fuse
 - Fetched: 2026-12-11
 - Text:
@@ -1412,7 +1412,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: blade-vortex
 - Kind: gem
 - Tags: Attack, AoE, Sustained, Physical, Duration, Channelling
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Blade_Vortex
 - Fetched: 2026-12-11
 - Text:
@@ -1423,7 +1423,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: vipers-bite
 - Kind: gem
 - Tags: Attack, Melee, Strike, AoE, Chaos
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Vipers_Bite
 - Fetched: 2026-12-11
 - Text:
@@ -1434,7 +1434,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: cobra-lash
 - Kind: gem
 - Tags: Attack, Projectile, Chaos
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Cobra_Lash
 - Fetched: 2026-12-11
 - Text:
@@ -1445,7 +1445,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: scrap-collector
 - Kind: gem
 - Tags: Buff, Persistent, Remnant
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Scrap_Collector
 - Fetched: 2026-12-11
 - Text:
@@ -1456,7 +1456,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: grim-bargain
 - Kind: gem
 - Tags: Buff, Persistent
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Grim_Bargain
 - Fetched: 2026-12-11
 - Text:
@@ -1467,7 +1467,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: cloak-of-darkness
 - Kind: gem
 - Tags: Buff, Persistent
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Cloak_of_Darkness
 - Fetched: 2026-12-11
 - Text:
@@ -1478,7 +1478,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: eclipse
 - Kind: gem
 - Tags: Spell, Buff, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Eclipse
 - Fetched: 2026-12-11
 - Text:
@@ -1489,7 +1489,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: jagged-edge
 - Kind: gem
 - Tags: Buff, Persistent, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jagged_Edge
 - Fetched: 2026-12-11
 - Text:
@@ -1500,7 +1500,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: volatile-shades
 - Kind: gem
 - Tags: Support, Attack, Trigger, AoE, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Volatile_Shades
 - Fetched: 2026-12-11
 - Text:
@@ -1511,7 +1511,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: beguiling-shades
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Beguiling_Shades
 - Fetched: 2026-12-11
 - Text:
@@ -1522,7 +1522,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: resilient-shades-i
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Resilient_Shades_I
 - Fetched: 2026-12-11
 - Text:
@@ -1533,7 +1533,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: resilient-shades-ii
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Resilient_Shades_II
 - Fetched: 2026-12-11
 - Text:
@@ -1544,7 +1544,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: nightmare
 - Kind: gem
 - Tags: Attack, Melee, Strike, AoE, Duration, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Nightmare
 - Fetched: 2026-12-11
 - Text:
@@ -1555,7 +1555,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: conceal
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Conceal
 - Fetched: 2026-12-11
 - Text:
@@ -1566,7 +1566,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: seviras-malice
 - Kind: gem
 - Tags: Support, Lineage, Payoff
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Seviras_Malice
 - Fetched: 2026-12-11
 - Text:
@@ -1576,7 +1576,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: duplicity
 - Kind: gem
 - Tags: Attack, Trigger, Melee, AoE, Duration, Channelling, Remnant
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Duplicity
 - Fetched: 2026-12-11
 - Text:
@@ -1587,7 +1587,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: darktongues-reproach
 - Kind: gem
 - Tags: Support, Lineage, Spell, Trigger, AoE, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Darktongues_Reproach
 - Fetched: 2026-12-11
 - Text: none
@@ -1596,7 +1596,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: explosive-retreat
 - Kind: gem
 - Tags: Support, Attack, Trigger, Projectile, AoE, Physical, Fire, Detonator
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Explosive_Retreat
 - Fetched: 2026-12-11
 - Text:
@@ -1607,7 +1607,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: greatwolfs-bane
 - Kind: gem
 - Tags: Support, Lineage, Attack, Trigger, AoE, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Greatwolfs_Bane
 - Fetched: 2026-12-11
 - Text:
@@ -1617,7 +1617,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: excision
 - Kind: gem
 - Tags: Support, Attack, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Excision
 - Fetched: 2026-12-11
 - Text:
@@ -1628,7 +1628,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: solerais-spite
 - Kind: gem
 - Tags: Support, Lineage, Spell, Trigger, AoE, Fire, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Solerais_Spite
 - Fetched: 2026-12-11
 - Text:
@@ -1638,7 +1638,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: stunforged
 - Kind: gem
 - Tags: Support, Attack, Melee, Strike
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Stunforged
 - Fetched: 2026-12-11
 - Text:
@@ -1649,7 +1649,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: multitrap
 - Kind: gem
 - Tags: Support, Trap
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Multitrap
 - Fetched: 2026-12-11
 - Text:
@@ -1660,7 +1660,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: calculated-traps
 - Kind: gem
 - Tags: Support, Trap
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Calculated_Traps
 - Fetched: 2026-12-11
 - Text:
@@ -1671,7 +1671,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: silas-hunger
 - Kind: gem
 - Tags: Support, Lineage, Attack, Melee, Strike
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Silas_Hunger
 - Fetched: 2026-12-11
 - Text:
@@ -1681,7 +1681,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: skewer
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, Physical, Travel
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Skewer
 - Fetched: 2026-12-11
 - Text:
@@ -1692,7 +1692,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: shock-and-awe
 - Kind: gem
 - Tags: Spell, Attack, Buff, Sword, Projectile, Lightning, Duration, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Shock_and_Awe
 - Fetched: 2026-12-11
 - Text:
@@ -1703,7 +1703,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: sandblast
 - Kind: gem
 - Tags: Attack, Sword, Melee, Strike, AoE, Sustained, Physical, Duration, Conditional
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Sandblast
 - Fetched: 2026-12-11
 - Text:
@@ -1714,7 +1714,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: inner-rage
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Inner_Rage
 - Fetched: 2026-12-11
 - Text:
@@ -1725,7 +1725,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: dark-torture
 - Kind: gem
 - Tags: Support, Attack, Melee
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Dark_Torture
 - Fetched: 2026-12-11
 - Text:
@@ -1736,7 +1736,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: chain-reaction
 - Kind: gem
 - Tags: Support, Trap
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Chain_Reaction
 - Fetched: 2026-12-11
 - Text:
@@ -1747,7 +1747,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: cloud-of-vipers
 - Kind: gem
 - Tags: Support, Spell, Attack, Trigger, AoE, Sustained, Physical, Duration, Repeatable
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Cloud_Of_Vipers
 - Fetched: 2026-12-11
 - Text:
@@ -1758,7 +1758,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: weavers-trap
 - Kind: gem
 - Tags: Attack, Trap, Hazard, Meta
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Weavers_Trap
 - Fetched: 2026-12-11
 - Text:
@@ -1769,7 +1769,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: skitterbots
 - Kind: gem
 - Tags: Support, Trap
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Skitterbots
 - Fetched: 2026-12-11
 - Text:
@@ -1780,7 +1780,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: spirits-of-solerai
 - Kind: gem
 - Tags: Spell, Buff, Persistent, AoE, Fire, Duration
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Spirits_of_Solerai
 - Fetched: 2026-12-11
 - Text:
@@ -1791,7 +1791,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: sand-and-death
 - Kind: gem
 - Tags: Support, Attack, Melee, Physical
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Sand_and_Death
 - Fetched: 2026-12-11
 - Text:
@@ -1802,7 +1802,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: deatheater
 - Kind: gem
 - Tags: Support
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Deatheater
 - Fetched: 2026-12-11
 - Text:
@@ -2605,7 +2605,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-seskes-spoon
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Seskes_Spoon
 - Fetched: 2026-12-11
 - Text:
@@ -2620,7 +2620,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-ervigs-cane
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Ervigs_Cane
 - Fetched: 2026-12-11
 - Text:
@@ -2635,7 +2635,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-gatecrasher
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Gatecrasher
 - Fetched: 2026-12-11
 - Text:
@@ -2650,7 +2650,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: soul-core-of-vizoma
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Soul_Core_of_Vizoma
 - Fetched: 2026-12-11
 - Text:
@@ -2662,7 +2662,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-horns-of-brynden
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Horns_of_Brynden
 - Fetched: 2026-12-11
 - Text:
@@ -2677,7 +2677,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-winters-bite
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Winters_Bite
 - Fetched: 2026-12-11
 - Text:
@@ -2692,7 +2692,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-shiversting
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Shiversting
 - Fetched: 2026-12-11
 - Text:
@@ -2707,7 +2707,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-greentusk
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Greentusk
 - Fetched: 2026-12-11
 - Text:
@@ -2722,7 +2722,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-bluetongue
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Bluetongue
 - Fetched: 2026-12-11
 - Text:
@@ -2737,7 +2737,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-redbeak
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Redbeak
 - Fetched: 2026-12-11
 - Text:
@@ -2752,7 +2752,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-aegis-aurora
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_Aegis_Aurora
 - Fetched: 2026-12-11
 - Text:
@@ -2767,7 +2767,7 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 - Id: legacy-of-the-fallen-formation
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Legacy_of_The_Fallen_Formation
 - Fetched: 2026-12-11
 - Text:
@@ -2815,14 +2815,14 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 ### Master at Arms
 - Id: master-at-arms
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Master_at_Arms
 - Fetched: 2026-12-11
 
 ### Knight
 - Id: knight
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Knight
 - Fetched: 2026-12-11
 
@@ -2836,13 +2836,13 @@ Entries: 146 gems, 43 uniques, 16 items, 6 ascendancies, 0 passives; 0 of the 21
 ### Assassin
 - Id: assassin
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Assassin
 - Fetched: 2026-12-11
 
 ### Infiltrator
 - Id: infiltrator
 - Kind: ascendancy
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Infiltrator
 - Fetched: 2026-12-11

@@ -228,8 +228,8 @@ describe('AC-W97 (WU-125): D1-tree', () => {
 
   // Amendment 14 (WU-142, D-483) amends the rolls: each line is a must-have at its best tier allowed, the middle and
   // top rolls kept for the runs before revision 14.
-  it(`measures at most ${LINE_CANDIDATES} line candidates, b ${B_LINES} lines, n ${N_LINES} (middle and top rolls before revision 14), no crafted line`, () => {
-    expect(sockets).toMatch(new RegExp(`at most ${LINE_CANDIDATES} candidates, each measured alone on a temporary stage .* \`b\`'s jewel carries the best ${B_LINES} lines, \`n\`'s the best ${N_LINES} \\(2 prefixes and 2 suffixes at most\\), each a must-have at its best tier allowed .* \\(Before revision 14, \`b\`'s at a middle roll, \`n\`'s at the top roll\\.\\) No crafted "Effect of Prefixes" or "Effect of Suffixes" line: PoB doesn't read it \\(PG-99\\)`));
+  it(`measures at most ${LINE_CANDIDATES} line candidates, b ${B_LINES} lines, n ${N_LINES} (middle and top rolls before revision 14), a crafted effect line only with its lines marked (PG-99 retired, U-15)`, () => {
+    expect(sockets).toMatch(new RegExp(`at most ${LINE_CANDIDATES} candidates, each measured alone on a temporary stage .* \`b\`'s jewel carries the best ${B_LINES} lines, \`n\`'s the best ${N_LINES} \\(2 prefixes and 2 suffixes at most\\), each a must-have at its best tier allowed .* \\(Before revision 14, \`b\`'s at a middle roll, \`n\`'s at the top roll\\.\\) A crafted "Effect of Prefixes" or "Effect of Suffixes" line may be one of the lines, an affix of the other kind, measured with the lines it boosts: PoB applies it only to lines marked \`\{prefix\}\` or \`\{suffix\}\` in a text with a \`\{range:…\}\` tag \\(PG-99, retired\\), so mark each line of a jewel that carries it`));
   });
 
   it("writes each jewel's prices[] entry and the lines in pieces.md's ## Jewel lines", () => {

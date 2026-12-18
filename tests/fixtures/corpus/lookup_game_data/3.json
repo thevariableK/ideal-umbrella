@@ -9,8 +9,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Game Data Lookup (mechanic: \"Crushing Blow\") ===\n\n3 hits: 2 gem, 0 unique, 1 passive, 0 mod, 0 essence, 0 base, 0 constant.\nFound 3 hits (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\n\n[gem] Syzygy: Supports Slam Skills you use yourself. Hits from Supported Skills are considered Crushing Blows against Enemies which are both Ignited and Fully Armour Broken. Hits with Supported Skills that Heavily Stun Ignited and Fully Armour Broken Enemies will Intimidate them.\n[gem] Syzygy (stat set 1: Syzygy): Hits from Supported Skills are considered Crushing Blows against Ignited and Fully Armour Broken Enemies\n[passive] Crushing Impacts (Titan, node 59372): Your Hits are Crushing Blows"
+    "text": "=== Game Data Lookup (mechanic: \"Crushing Blow\") ===\n\n1 hit: 0 gem, 0 unique, 1 passive, 0 mod, 0 essence, 0 base, 0 constant.\nFound 1 hit (sorted by kind (gem, unique, passive, mod, essence, base, constant), then by name).\nLeft out: Syzygy, which the game took out at 1.0 (PoB v0.26.0 still lists it, PG-129).\n\n[passive] Crushing Impacts (Titan, node 59372): Your Hits are Crushing Blows"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

@@ -26,6 +26,7 @@ import { startSessionFixture, type SessionFixture, type ToolOutcome } from '../h
 import { fixtureFetch, type RecordedCall } from '../helpers/fixtureFetch';
 import { DATA_ROUTES, FETCH_HEADERS, SEARCH_HEADERS, deriveListing, fetchRoute, readTrade2, searchBody, syntheticIds, type FetchListing } from '../helpers/tradeFixtures';
 import { TEST_NOW } from '../helpers/runningDigests';
+import { readKeep } from '../helpers/planFromBuild';
 import type { Credentials } from '../../src/trade/credentials';
 import { TRADE_SEARCH_PACE } from '../../src/trade/rateLimiter';
 
@@ -144,13 +145,16 @@ engineDescribe('AC-W155 (WU-163, D-520): the fixture pricing runs, online throug
   const readJson = (dir: string, rel: string): Json => JSON.parse(fs.readFileSync(path.join(dir, rel), 'utf8')) as Json;
   const writeJson = (dir: string, rel: string, v: unknown) => fs.writeFileSync(path.join(dir, rel), `${JSON.stringify(v, null, 2)}\n`);
 
-  /** Steps 1 and 2: the run folder, the log's first entry and the read, the main skill answered. */
+  /**
+   * Steps 1 and 2: the run folder, the log's first entry and the read (its tree question answered "keep": the fixture is
+   * on 0_5, older than the pin's newest), the main skill answered.
+   */
   async function startRun(mode: 'online' | 'offline'): Promise<{ dir: string; rel: string }> {
     const made = ok(await fx.call('guide_run', { new_run: 'pricing' }), 'guide_run');
     const dir = /^Created run folder (.+)$/m.exec(made)![1];
     const rel = path.relative(fx.guides, dir).split(path.sep).join('/');
     log(dir, 'init', { piece: 'pricing', mode, testConfig: 'none', noNinja: false, source: { kind: 'builds-folder', name: NAME } });
-    const first = ok(await fx.call('plan_from_build', { run_folder: rel, build_name: NAME }), 'plan_from_build');
+    const first = ok(await readKeep((args) => fx.call('plan_from_build', args), { run_folder: rel, build_name: NAME }, (x) => x.text), 'plan_from_build');
     expect(first).toMatch(/^Read Pricing Character(?:\.xml)? \(Endgame\) into .*plan\.json: stage f, level 75, 3 items \(3 owned\)/);
     ok(await fx.call('plan_from_build', { run_folder: rel, main_group: 1 }), 'plan_from_build (answers)');
     log(dir, 'stage', { stage: 'read', attempt: 1, outcome: 'done' });

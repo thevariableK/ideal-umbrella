@@ -30,7 +30,6 @@ import { EngineActionError, PoBLuaApiClient, type RequestOptions } from "../pobL
 import { resolvePobApiDir, resolvePobSrc } from "./pobPath.js";
 import { readPin } from "./pinCheck.js";
 import { canonicalBuildPath, sanitizeBuildName } from "../utils/pathSanitizer.js";
-import type { DroppedSupportGroup } from "./schemas.js";
 import type { PobData } from "../services/pobData.js";
 import { OVERLAY_ENV, overlayEnvValue, overlayItemNames, sidecarKey, type Sidecar } from "../services/leagueOverlay.js";
 
@@ -83,11 +82,8 @@ export interface EngineCallContext {
   loadXml(xml: string, origin: { displayName: string }): Promise<LoadedBuild>;
   /** `displayName = "New build"`, `path = null`. */
   newBuild(params: { className?: string; ascendancy?: string; treeVersion?: string }): Promise<LoadedBuild>;
-  /**
-   * D-9: export → load xml → fn → reload the export; `revision`/`loaded` unchanged, also on failure. `file`
-   * names the build file the xml came from, in the load's D-398 warning lines.
-   */
-  withTemporaryBuild<T>(xml: string, fn: () => Promise<T>, opts?: { file?: string }): Promise<T>;
+  /** D-9: export → load xml → fn → reload the export; `revision`/`loaded` unchanged, also on failure. */
+  withTemporaryBuild<T>(xml: string, fn: () => Promise<T>): Promise<T>;
   /** ONLY after writing the engine's current build (C-17 step 6). */
   noteSaved(relPath: string, fp: Fingerprint): void;
   fingerprint(relPath: string): Promise<Fingerprint | null>;
@@ -225,45 +221,6 @@ function attachNotices(error: unknown, notices: string[]): void {
   }
 }
 
-function isDroppedGroup(value: unknown): value is DroppedSupportGroup {
-  const g = value as DroppedSupportGroup | null;
-  return (
-    typeof g === "object" && g !== null && typeof g.group === "string" && typeof g.source === "string" &&
-    Array.isArray(g.gems) && g.gems.length > 0 && g.gems.every((gem) => typeof gem === "string")
-  );
-}
-
-/**
- * D-398: one warning line per granted socket group a load took gems from (the engine's `droppedSupports`).
- * PoB v0.23.1 rebuilds a passive's or an item's granted skill group from its grant on every calculation
- * (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1503-1542]), so the supports a file keeps there are gone, and every figure is
- * measured without them. A group nothing grants (`grantMissing`: the passive isn't allocated, the item isn't
- * equipped) is removed with its supports, and its line says that instead. With `file` (a temporary load of a
- * build file), each line names the file. A reply without the field (or with none) gives no line.
- */
-export function droppedSupportNotices(reply: unknown, file?: string): string[] {
-  const groups = (reply as { result?: { droppedSupports?: unknown } } | null | undefined)?.result?.droppedSupports;
-  if (!Array.isArray(groups)) return [];
-  const where = file ? `in ${file}, ` : "";
-  return groups.filter(isDroppedGroup).map((g) => {
-    const node = /^Tree:(\d+)$/.exec(g.source)?.[1];
-    const grantor = node
-      ? `the passive ${g.grantedBy ? `${g.grantedBy} (node ${node})` : `node ${node}`}`
-      : `the item ${g.grantedBy ?? g.source}`;
-    const gems = g.gems.join(", ");
-    if (g.grantMissing === true) {
-      return (
-        `Warning: ${where}PoB dropped ${gems} with the group "${g.group}": ${grantor}, which grants its skill, ` +
-        `${node ? "isn't allocated" : "isn't equipped"}, so PoB removed the group.`
-      );
-    }
-    return (
-      `Warning: ${where}PoB dropped ${gems} from the group "${g.group}", granted by ${grantor}: PoB rebuilds ` +
-      "a granted skill's group from its grant on every calculation, so no figure includes them."
-    );
-  });
-}
-
 function abortError(): Error {
   const error = new Error("the engine call was aborted while waiting for the engine lock");
   error.name = "AbortError";
@@ -309,7 +266,7 @@ interface RunState {
   loaded: boolean;
   /** The session killed the engine on purpose during this run (not a crash). */
   deliberateKill: boolean;
-  /** The run's notices (C-3 step 8), for the ctx load methods' warnings (D-398). */
+  /** The run's notices (C-3 step 8). */
   notices: string[];
 }
 
@@ -761,9 +718,8 @@ class Session implements EngineSession {
 
     // 4a: auto-reload the bytes just hashed. A deadline cut leaves `loaded` as it was, so the next
     // call sees the change again and reloads it.
-    let dropped: string[];
     try {
-      dropped = await this.withinDeadline(call, `reloading ${rel}, which changed on disk`, (opts) =>
+      await this.withinDeadline(call, `reloading ${rel}, which changed on disk`, (opts) =>
         this.rawLoad(bytes.toString("utf8"), loaded.displayName, {}, opts),
       );
     } catch (error) {
@@ -788,25 +744,15 @@ class Session implements EngineSession {
       console.error(`[Engine Session] snapshot after the auto-reload failed: ${errorMessage(error)}`);
       this.snapshot = null;
     }
-    notices.push(`Reloaded ${rel}: it changed on disk since the engine loaded it.`, ...dropped);
+    notices.push(`Reloaded ${rel}: it changed on disk since the engine loaded it.`);
   }
 
   // -------------------------------------------------------------------------------------------------
   // Engine primitives (unguarded; the session's own use only)
 
-  /**
-   * A load; resolves with D-398's warning lines for the gems PoB dropped from the build's granted groups, naming
-   * `file` when given.
-   */
-  private async rawLoad(
-    xml: string,
-    name: string,
-    opts: { keepLevel?: boolean } = {},
-    request: RequestOptions = {},
-    file?: string,
-  ): Promise<string[]> {
-    const reply = await this.client().request("load_build_xml", { xml, name, ...(opts.keepLevel ? { keepLevel: true } : {}) }, request);
-    return droppedSupportNotices(reply, file);
+  /** A load. */
+  private async rawLoad(xml: string, name: string, opts: { keepLevel?: boolean } = {}, request: RequestOptions = {}): Promise<void> {
+    await this.client().request("load_build_xml", { xml, name, ...(opts.keepLevel ? { keepLevel: true } : {}) }, request);
   }
 
   /** The engine's default request timeout, as the bridge reads it (C-4). */
@@ -904,9 +850,8 @@ class Session implements EngineSession {
 
   /** A load through ctx: on success it replaces `loaded` and drops the old snapshot. */
   private async ctxLoad(state: RunState, xml: string, record: Omit<LoadedBuild, "loadedRevision" | "savedRevision">): Promise<LoadedBuild> {
-    let dropped: string[];
     try {
-      dropped = await this.rawLoad(xml, record.displayName);
+      await this.rawLoad(xml, record.displayName);
     } catch (error) {
       // A failed post-check may leave a half-switched engine: kill it, so the next step 3 restores
       // the pre-load snapshot. Pre-validation failures leave the build untouched (C-2).
@@ -916,7 +861,6 @@ class Session implements EngineSession {
       throw error;
     }
     this.commitLoad(state, record);
-    state.notices.push(...dropped);
     return this.loadedValue as LoadedBuild;
   }
 
@@ -984,7 +928,7 @@ class Session implements EngineSession {
         session.commitLoad(state, { path: null, displayName: NEW_BUILD_NAME, fingerprint: null });
         return session.loadedValue as LoadedBuild;
       },
-      async withTemporaryBuild<T>(xml: string, fn: () => Promise<T>, opts: { file?: string } = {}): Promise<T> {
+      async withTemporaryBuild<T>(xml: string, fn: () => Promise<T>): Promise<T> {
         check();
         const pid = session.client().pid();
         const saved = await session.exportXml();
@@ -1013,9 +957,7 @@ class Session implements EngineSession {
         };
         let result: T;
         try {
-          // D-398: the temporary build's figures leave out what PoB dropped too; its lines name the file, so two
-          // files' lines (compare_builds) tell apart.
-          state.notices.push(...(await session.rawLoad(xml, "Temporary build", {}, {}, opts.file)));
+          await session.rawLoad(xml, "Temporary build");
           result = await fn();
         } catch (error) {
           await putBack({ error });

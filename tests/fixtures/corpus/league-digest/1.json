@@ -9,12 +9,12 @@
   },
   "reply": {
     "exitCode": 0,
-    "stdout": "league-digest: re-flagged <tmp>\\league\\conquerors-of-wraeclast.md against the PoB2 pin v0.23.1: 0 of the 211 in the pin.\nNo flag changed.\n",
+    "stdout": "league-digest: re-flagged <tmp>\\league\\conquerors-of-wraeclast.md against the PoB2 pin v0.26.0: 162 of the 211 in the pin.\nNo flag changed.\nOverlay entries the pin now defines, retired (6): Legacy of Ervig's Cane, Legacy of Gatecrasher, Soul Core of Vizoma, Legacy of Horns of Brynden, Legacy of Aegis Aurora, Legacy of The Fallen Formation.\n",
     "stderr": "",
     "written": false
   },
   "normalized": [
     "temporary-paths"
   ],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

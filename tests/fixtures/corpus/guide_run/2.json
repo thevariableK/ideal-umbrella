@@ -11,5 +11,5 @@
     "text": "Plan two-stage/fixture-1/plan.json is valid: 2 stages (1, 2)."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

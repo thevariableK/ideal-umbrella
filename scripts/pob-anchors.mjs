@@ -7,8 +7,8 @@
 //   file    := a path under PoB's src/ (`Modules/CalcSetup.lua`)
 //   anchor  := function | key | '"' fragment '"' | ( function | key ) '>"' fragment '"'
 //
-// for example `pob:Classes/ItemsTab.lua#ItemsTabClass:Load`, `pob:Data/Misc.lua#data.monsterLifeTable`[:7],
-// `pob:Classes/TradeQueryRequests.lua#"local maxRecursion = 5"`[:112] or
+// for example `pob:Classes/ItemsTab.lua#ItemsTabClass:Load`, `pob:Data/Misc.lua#data.monsterLifeTable`[:8],
+// `pob:Classes/TradeQueryRequests.lua#"local maxRecursion = 5"`[:117] or
 // `pob:Classes/ItemsTab.lua#ItemsTabClass:Save>"item:BuildAndParseRaw("`. The part in brackets is the rendered line,
 // written only where the text shows one. The last form, a scoped fragment, is this script's addition to Appendix A.5's
 // grammar: a line whose text repeats in the file is found inside the function or key that holds it. How an anchor resolves, in a Lua file read with PoB's own lexical rules (strings, long

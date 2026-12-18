@@ -38,14 +38,14 @@
       "source": "ext-s17",
       "patch": "0.5.x",
       "confidence": "M",
-      "note": "from the Bloated Miller (S17), in The Riverbank, area level 1 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_1`[:1212-1228]): the progress key before the first quest row above area level 1"
+      "note": "from the Bloated Miller (S17), in The Riverbank, area level 1 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_1`[:1489-1505]): the progress key before the first quest row above area level 1"
     },
     "uncut-skill.2.available-from": {
       "value": "q.act-1-clearfell-beira",
       "source": "ext-s17",
       "patch": "0.5.x",
       "confidence": "M",
-      "note": "from Areagne or the Brambleghast (S17); the Brambleghast is in The Grelwood, area level 4 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_4`[:1269-1290]): the progress key before the first quest row above area level 4. PoB has no Areagne"
+      "note": "from Areagne or the Brambleghast (S17); the Brambleghast is in The Grelwood, area level 4 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_4`[:1546-1567]): the progress key before the first quest row above area level 4. PoB has no Areagne"
     },
     "uncut-skill.3.available-from": {
       "value": "q.act-1-freythorn-king-in-the-mists",
@@ -59,14 +59,14 @@
       "source": "ext-s17",
       "patch": "0.5.x",
       "confidence": "M",
-      "note": "from the Freythorn ritual or Vargir (S17); Freythorn is Freythorn, area level 11 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_12`[:1438-1458]): the progress key before the first quest row above area level 11. PoB has no Vargir"
+      "note": "from the Freythorn ritual or Vargir (S17); Freythorn is Freythorn, area level 11 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_12`[:1715-1735]): the progress key before the first quest row above area level 11. PoB has no Vargir"
     },
     "uncut-skill.5.available-from": {
       "value": "q.act-1-ogham-farmlands-una-s-lute",
       "source": "ext-s17",
       "patch": "0.5.x",
       "confidence": "M",
-      "note": "from the Executioner or \"Earning Passage\" at the start of Act 2 (S17); the Executioner is in Ogham Village, area level 13 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_13_2`[:1483-1503]): the progress key before the first quest row above area level 13"
+      "note": "from the Executioner or \"Earning Passage\" at the start of Act 2 (S17); the Executioner is in Ogham Village, area level 13 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G1_13_2`[:1760-1780]): the progress key before the first quest row above area level 13"
     },
     "uncut-skill.6.available-from": {
       "value": "q.act-1-ogham-manor-candlemass",
@@ -94,7 +94,7 @@
       "source": "ext-s17",
       "patch": "0.5.x",
       "confidence": "M",
-      "note": "from Rootdredge at the start of Act 3 (S17), in Sandswept Marsh, area level 33 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G3_1`[:2262-2285]): the progress key before the first quest row above area level 33"
+      "note": "from Rootdredge at the start of Act 3 (S17), in Sandswept Marsh, area level 33 in PoB's WorldAreas (`pob:Data/WorldAreas.lua#worldAreas.G3_1`[:2542-2565]): the progress key before the first quest row above area level 33"
     },
     "uncut-skill.10.available-from": {
       "value": "q.act-3-aggorat-blood-sacrifice",

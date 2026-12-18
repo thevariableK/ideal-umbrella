@@ -387,6 +387,10 @@
             "text": "Rarity: Normal\nRuby Ring\nImplicits: 0"
           },
           {
+            "slot": "Ring 2",
+            "text": "Rarity: Normal\nTwo-Stone Ring"
+          },
+          {
             "slot": "Amulet",
             "text": "Rarity: Normal\nPortent Amulet"
           }

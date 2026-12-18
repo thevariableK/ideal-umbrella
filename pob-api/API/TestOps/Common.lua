@@ -5,7 +5,8 @@
 --   build_output()            calcsTab:BuildOutput() alone, as PoB's own refresh runs it
 --   set_loadout(name)         activate the loadout named `name` (build:GetLoadoutByName)
 --   item(text)                an Item parsed from its text, through API/Util's construct
---   live_gems()               data.gems without legacy gems ({id = gem})
+--   live_gems()               data.gems without legacy gems ({id = gem}): PoB's mark, and PG-129's gems the game took out
+--                             at 1.0 (BuildOps.REMOVED_AT_1_0), as the lookups leave them out; live_gems(true): every gem
 --   gem_named(name)           the live gem of that name with the lowest id, and its id
 --   all_gems()                every live gem with a name and a granted effect, {id, name, gem}, by name then id
 --   effects_of(gem)           the gem's granted effect and its additional granted effects, in order
@@ -37,10 +38,13 @@ M.item = function(text)
   return Util.construct('Item', text)
 end
 
-M.live_gems = function()
+M.live_gems = function(all)
+  local removed = require('API.BuildOps').REMOVED_AT_1_0
   local out = {}
   for id, g in pairs(data.gems) do
-    if not (type(g) == 'table' and type(g.grantedEffect) == 'table' and g.grantedEffect.legacy) then out[id] = g end
+    if all or not (type(g) == 'table' and type(g.grantedEffect) == 'table' and g.grantedEffect.legacy) and not removed[id] then
+      out[id] = g
+    end
   end
   return out
 end

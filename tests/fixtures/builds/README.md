@@ -10,10 +10,10 @@ It is the golden build for the engine invariants (spec AC IDs tagged I-1).
 | Source | `/mnt/c/Users/parke/Documents/Path of Building (PoE2)/Builds/Grenadator.xml` (last saved by the user's PoB2 app on 2026-09-28) |
 | Source sha1 | `fa69cdc8674e60c0c94216c4a81983e544a01125`, the same file spike S-2 verified |
 | Committed | 2026-10-03 |
-| Change from source | `<Import lastCharacterHash>` blanked, because it is derived from the character name. It plays no part in calculations. |
-| Fixture sha1 | `e0c16f36270d98cb8fc288c1b935e1e8787f99ab` |
-| Recorded values | its 109 `<PlayerStat>` elements, as saved by the user's app |
-| Verified | On PoB2 `v0.23.1`, loading then saving reproduces all 109 `(stat, value)` pairs exactly, before (S-2) and after the blanking (re-checked 2026-10-03). |
+| Change from source | `<Import lastCharacterHash>` blanked, because it is derived from the character name. It plays no part in calculations. On the PoB2 `v0.24.0` pin (U-14), again on `v0.25.0` (U-10) and on `v0.26.0` (U-18), its saved figures, the `<PlayerStat>` and `<FullDPSSkill>` elements, were re-recorded from that PoB's own save of the file; nothing else changed. |
+| Fixture sha1 | `d791b9205cb825e5dc6158547646abc7729faafa` (`53c373aeeaeacc308dc34e3b1320d40b4be6881e` on PoB2 `v0.25.0`, `413b1c4282ec63219f8ecba8fd9c821e2b7d908f` on `v0.24.0`, `e0c16f36270d98cb8fc288c1b935e1e8787f99ab` on `v0.23.1`) |
+| Recorded values | its 121 `<PlayerStat>` elements, as PoB2 `v0.26.0` saves them (109 as saved by the user's app on `v0.23.1`; `v0.24.0` adds Ward, WardRegenRecovery and the three Ward costs; `v0.25.0`'s leech rewrite adds LeechAmountTotal and LeechDuration for life, mana and energy shield; `v0.26.0` renames Darkness and ReservedDarkness to Nightguard and ReservedNightguard and adds ESPercentCost) |
+| Verified | On PoB2 `v0.23.1`, loading then saving reproduced all 109 `(stat, value)` pairs exactly, before (S-2) and after the blanking (re-checked 2026-10-03). On `v0.24.0`, loading then saving reproduces all 114 (2026-12-14); on `v0.25.0`, all 120 (2026-12-15); on `v0.26.0`, all 121 (2026-12-16). |
 
 The source file is the user's live build and may change. Never re-copy it without re-running that check
 and updating this table. On a PoB pin bump, the recorded values are re-recorded from the new pin (see
@@ -28,8 +28,8 @@ requirement of …" fires (spec AC-A1, "Str case").
 |---|---|
 | Edit | Ring 1, the rare "Gale Eye" Prismatic Ring (`<Item id="8">`): its mod line `+17 to Strength` becomes `+7 to Strength`. Nothing else changes. |
 | Effect | Strength drops from 119 to 109. |
-| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119). On PoB2 `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash`. |
-| Fixture sha1 | `37394f542982c7ee5b1b8e693ac54aee5d00a447` |
+| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119). On PoB2 `v0.26.0`, as on `v0.25.0`, `v0.24.0` and `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash` and nothing else (re-checked 2026-12-17; the golden build itself returns none). |
+| Fixture sha1 | `661c6d578062a490266e559fac2d06d156496b2c` (regenerated from the golden build on the `v0.26.0` pin, U-18; `2585fbb6…` on `v0.25.0`) |
 
 Regenerate it from the golden build if that ever changes (the same one-line edit), and re-check the
 requirement on a PoB pin bump.
@@ -45,8 +45,8 @@ and its granted group (`source="Item:1:Stoic Sceptre"`) holds Discipline with Pr
 
 | | |
 |---|---|
-| Effect | On PoB2 `v0.23.1`, the load keeps only Virtuous Barrier and Discipline in the granted groups, and `load_build_xml`'s `droppedSupports` names the four supports, one entry per group (`tests/integration/grantedGroupSupports.test.ts`). |
-| Re-check | On a PoB pin bump: whether PoB still rebuilds granted groups (`Modules/CalcSetup.lua`, the granted-skill loop). |
+| Effect | On PoB2 `v0.23.1`, the load kept only Virtuous Barrier and Discipline in the granted groups, and `load_build_xml`'s `droppedSupports` named the four supports (D-398). From `v0.24.0` PoB keeps each group's supports, and sets the passive's group aside with them when the passive isn't allocated (`tests/integration/grantedGroupSupports.test.ts`; D-398 and PG-54 retired, U-9). |
+| Re-check | On a PoB pin bump: whether PoB still keeps a granted group's supports (`Modules/CalcSetup.lua`, the granted-skill loop). |
 
 ## `runic-ward-gloves.xml` (an item PoB's save changes, D-399)
 
@@ -56,8 +56,8 @@ the game names it) with a Greater Storm Rune in their one socket, and one socket
 
 | | |
 |---|---|
-| Effect | PoB2 `v0.23.1` reads only "Ward:", so the item's text doesn't read back the same: before D-399, every export (`ItemsTab:Save`'s `BuildAndParseRaw`) gave the gloves one more socket and one more rune (`tests/integration/snapshotItemText.test.ts`). |
-| Re-check | On a PoB pin bump: whether PoB reads "Runic Ward:" (`Classes/Item.lua`, `ParseRaw`). |
+| Effect | PoB2 `v0.23.1` reads only "Ward:", so the item's text doesn't read back the same: before D-399, every export (`ItemsTab:Save`'s `BuildAndParseRaw`) gave the gloves one more socket and one more rune (`tests/integration/snapshotItemText.test.ts`). PoB2 `v0.24.0` reads "Runic Ward:": PoB's own save leaves the gloves as they were and counts their Ward, 52 (PG-55, closed in the v0.24.0 upgrade). |
+| Re-check | None needed since `v0.24.0`; `snapshotItemText.test.ts` keeps checking that a snapshot leaves the gloves as they were (D-399). |
 
 ## `pg109-rune-wand.xml` and `pg109-pob-copies.xml` (rolls on an item with a rune, PG-109, D-511)
 
@@ -164,6 +164,6 @@ The skill set holds an Essence Drain group with no slot and a plain Lightning Ar
 
 | | |
 |---|---|
-| Effect | On PoB2 `v0.23.1` the calculation includes the Lightning Arrow group on `Swap {2}` only; `pin-compat.mjs check` records it per loadout (`includedInCalc`), so a pin that drops the binding is named by fixture and loadout (`tests/integration/pinCompat.test.ts`). |
-| Corpus | Added after the corpus's capture: `tests/static/corpusProject.test.ts` lists it as not yet captured, and M-31's re-capture (WU-179) takes it. |
+| Effect | On PoB2 `v0.23.1` the calculation includes the Lightning Arrow group on `Swap {2}` only; `pin-compat.mjs check` records it per loadout (`includedInCalc`), so a pin that drops the binding is named by fixture and loadout (`tests/integration/pinCompat.test.ts`). From `v0.24.0` the binding is the group's own `set1`/`set2`, which PoB sets to set 2 (where the bow is) after a calculation, and every group is in the calculation, a set-2 group in set 2's context (U-11): on `Main {1}` the Lightning Arrow group is included too, its Dexterity requirement unmet ("You do not meet the Dexterity requirement of Lightning Arrow"), and the check reads the binding from the group's `weaponSet`. |
+| Corpus | Added after the corpus's first capture; in it since M-31's re-capture (WU-179). |
 | Re-check | On a PoB pin bump: the compatibility check's report on it, and whether the bases and gems are still in the pin. |

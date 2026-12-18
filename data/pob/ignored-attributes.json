@@ -1,8 +1,8 @@
 {
   "about": "Every element and attribute PoB's Save functions wrote into the re-saves of tests/fixtures/builds/ that our readers (parsePobXml, src/services/readBack.ts) never read (amendment 17 §12, D-535). Written by `node scripts/pin-compat.mjs ignored --write`; at an upgrade only its difference from the old pin's list is judgment.",
   "pin": {
-    "tag": "v0.23.1",
-    "commit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41"
+    "tag": "v0.26.0",
+    "commit": "3d6df1a6600976d50131baa5698e606f31e51db5"
   },
   "ignored": [
     "PathOfBuilding2/Build/Buffs@buffList",
@@ -23,11 +23,13 @@
     "PathOfBuilding2/Config/ConfigSet/Placeholder",
     "PathOfBuilding2/Import@lastCharacterHash",
     "PathOfBuilding2/Import@lastRealm",
+    "PathOfBuilding2/Import@useGeneratedItemText",
+    "PathOfBuilding2/Items/ItemSet/RuneSlot",
     "PathOfBuilding2/Items/ItemSet/Slot@itemPbURL",
     "PathOfBuilding2/Items/ItemSet/SocketIdURL",
     "PathOfBuilding2/Items/TradeSearchWeights",
     "PathOfBuilding2/Items@showStatDifferences",
-    "PathOfBuilding2/Items@useSecondWeaponSet",
+    "PathOfBuilding2/Items@weaponSet",
     "PathOfBuilding2/Notes",
     "PathOfBuilding2/Party/ImportedBuffs@#text",
     "PathOfBuilding2/Party/ImportedBuffs@name",

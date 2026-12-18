@@ -12,5 +12,5 @@
     "text": "Error: Failed to get stats: breakdown measures the offense fields only: use category 'offense' or leave category out (got 'defense')"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

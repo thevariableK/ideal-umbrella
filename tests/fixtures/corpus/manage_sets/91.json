@@ -12,5 +12,5 @@
     "text": "Warning: corpus-saved-tree-0_4.xml no longer exists on disk.\n\nItem sets (1; active: 1):\n1. \"Default\" [active] | second weapon set: no"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

@@ -9,5 +9,5 @@
     "text": "=== Build Info ===\n\nBuild: tree-0_4 (tree-0_4.xml)\nName: tree-0_4\nLevel: 20\nClass: Witch\nAscendancy: None\nTree Version: 0_4"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

@@ -81,7 +81,8 @@ async function probeEngine(): Promise<string> {
     const cmd = env.POB_CMD || 'luajit';
     if (!onPath(cmd, env.PATH)) return 'luajit not found (run via `mise run test`)';
 
-    // The bridge logs the engine's stderr through console.error; keep the tail for the cause.
+    // The bridge echoes the engine's stderr through console.error only under POB_DEBUG=true (the v0.26.0 upgrade's
+    // D-1); keep that tail for the cause when there is one. Its start and exit errors quote the last lines either way.
     const stderrTail: string[] = [];
     const originalError = console.error;
     console.error = (...args: unknown[]) => {

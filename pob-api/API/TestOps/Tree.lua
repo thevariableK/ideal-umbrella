@@ -569,8 +569,9 @@ Q.depends_of = function(args)
 end
 
 -- power_builder {stat, depth} -> {<id> = {s, p}}: PoB's own PowerBuilder for one power stat (data.powerStatList) at
--- that depth, after a BuildOutput, the calcs tab's own stat and depth put back: each node's singleStat and pathPower
--- (false when none)
+-- that depth, after a BuildOutput, then its PathPowerBuilder over the paths it queued (U-12: PoB v0.25.0 defers them),
+-- the calcs tab's own stat and depth put back: each node's singleStat and pathPower (false when none: since v0.25.0 an
+-- unallocated node more than 1 point away gets one only when its singleStat is positive)
 Q.power_builder = function(args)
   local stat
   for _, s in ipairs(data.powerStatList) do if s.stat == args.stat then stat = s end end
@@ -580,6 +581,7 @@ Q.power_builder = function(args)
   calcs.powerStat = stat
   calcs.nodePowerMaxDepth = args.depth
   calcs:PowerBuilder()
+  if calcs.pathPowerQueue and type(calcs.PathPowerBuilder) == 'function' then calcs:PathPowerBuilder() end
   calcs.powerStat, calcs.nodePowerMaxDepth = priorStat, priorDepth
   local out = {}
   for id, n in pairs(build.spec.nodes) do
@@ -770,8 +772,9 @@ Q.path_measures = function(args)
   return out
 end
 
--- multiple_choice_notables {} -> [{id, name, lines, options}]: the build's ascendancy's unallocated multiple-choice
--- notables, with their stat line count and their linked options {id, name}
+-- multiple_choice_notables {} -> [{id, name, lines, options, variant?}]: the build's ascendancy's unallocated
+-- multiple-choice notables, with their stat line count and their options: on 0_5 the option nodes linked to them
+-- {id, name}; on 1_0 (U-8) a variant node's inline options {effectId, name}, with `variant` true.
 Q.multiple_choice_notables = function(args)
   local out = {}
   local asc = build.spec.curAscendClassName
@@ -782,6 +785,12 @@ Q.multiple_choice_notables = function(args)
         if other.isMultipleChoiceOption then options[#options + 1] = { id = other.id, name = other.name } end
       end
       out[#out + 1] = { id = id, name = node.name, lines = #(node.sd or {}), options = options }
+    elseif node.ascendancyName == asc and node.isMultipleChoiceVariant and not build.spec.allocNodes[id] then
+      local options = {}
+      for _, option in ipairs(build.spec.tree.nodes[id].options or {}) do
+        options[#options + 1] = { effectId = option.effectId, name = option.name }
+      end
+      out[#out + 1] = { id = id, name = node.name, lines = #(node.sd or {}), options = options, variant = true }
     end
   end
   return out
@@ -862,10 +871,17 @@ Q.alloc_modes = function(args)
   return out
 end
 
--- notable {key} -> {id, recipe}: the latest tree's notable whose lowercased name is `key` (notableMap): its node id
--- and its recipe of emotions
+-- The tree a query reads: `treeVersion` when given, else the loaded build's spec's, else the pin's latest (tests name
+-- their tree: a fixture's tree is not the pin's latest after an upgrade adds one).
+local function query_tree(args)
+  local version = args.treeVersion or (build and build.spec and build.spec.treeVersion) or latestTreeVersion
+  return main:LoadTree(version) or error('tree version ' .. tostring(version) .. ' is not served', 0)
+end
+
+-- notable {key, treeVersion?} -> {id, recipe}: the notable whose lowercased name is `key` (notableMap) on the query's
+-- tree (query_tree): its node id and its recipe of emotions
 Q.notable = function(args)
-  local node = main:LoadTree(latestTreeVersion).notableMap[args.key]
+  local node = query_tree(args).notableMap[args.key]
   return { id = node.id, recipe = node.recipe }
 end
 
@@ -875,12 +891,12 @@ Q.count_alloc_nodes = function(args)
   return { build.spec:CountAllocNodes() }
 end
 
--- regular_nodes_from {className, from, count} -> {nodes, attributes}: `count` connected regular nodes of the latest
--- tree, breadth first from node `from` off the class's start (lower link ids first; the start's other exits,
--- ascendancy nodes, starts, masteries, choice options, sockets, jewel-socket holders and nodes an unlock constraint
--- locks left out), and which of them are attribute nodes
+-- regular_nodes_from {className, from, count, treeVersion?} -> {nodes, attributes}: `count` connected regular nodes of
+-- the query's tree (query_tree), breadth first from node `from` off the class's start (lower link ids first; the
+-- start's other exits, ascendancy nodes, starts, masteries, choice options, sockets, jewel-socket holders and nodes an
+-- unlock constraint locks left out), and which of them are attribute nodes
 Q.regular_nodes_from = function(args)
-  local tree = main:LoadTree(latestTreeVersion)
+  local tree = query_tree(args)
   local nodes, start = tree.nodes, nil
   for _, c in pairs(tree.classes) do if c.name == args.className then start = c.startNodeId end end
   local seen = { [start] = true }

@@ -3,6 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 import type { PoBBuild, ParsedConfiguration, ConfigInput, ConfigSet, Flask, FlaskAnalysis, Jewel, JewelAnalysis } from "../types.js";
 import { canonicalBuildPath } from "../utils/pathSanitizer.js";
+import { CUSTOM_MODS_INPUT, customModBlocksOf, customModsText } from "./readBack.js";
 
 /** The build-parse cache holds at most this many builds, least recently used out first (D-58). */
 const CACHE_MAX_SIZE = 20;
@@ -176,7 +177,12 @@ export class BuildService {
       if (activeSkillSet?.Skill) {
         const setLabel = skillSets.length > 1 ? ` (Set ${activeSkillSetId} of ${skillSets.length})` : '';
         summary += `=== Skills${setLabel} ===\n`;
-        const skills = Array.isArray(activeSkillSet.Skill) ? activeSkillSet.Skill : [activeSkillSet.Skill];
+        const all = Array.isArray(activeSkillSet.Skill) ? activeSkillSet.Skill : [activeSkillSet.Skill];
+        // U-6 (the v0.26.0 upgrade, T-05, D-4): a group written removed="true" is one PoB sets aside, no group of the
+        // build's (`pob:Classes/SkillsTab.lua#"self.skillSets[skillSetId].removedSocketGroupList[key] = socketGroup"`):
+        // left out of the list and counted after it.
+        const skills = all.filter((skill: any) => String(skill.removed) !== 'true');
+        const setAside = all.length - skills.length;
         for (const skill of skills) {
           if (skill.Gem) {
             const gems = Array.isArray(skill.Gem) ? skill.Gem : [skill.Gem];
@@ -184,6 +190,7 @@ export class BuildService {
             summary += "\n";
           }
         }
+        if (setAside > 0) summary += `(${setAside} group${setAside === 1 ? '' : 's'} set aside by PoB, removed="true": not part of the build)\n`;
         summary += "\n";
       }
     }
@@ -356,8 +363,13 @@ export class BuildService {
       }
     }
 
-    // Parse custom mods
-    const customMods = this.getStringInput(allInputs, 'customMods');
+    // Parse custom mods (U-3): PoB 0.24's enabled custom modifier blocks, or an older file's customMods input.
+    const legacyCustomMods = inputs.find((i) => i.name === CUSTOM_MODS_INPUT);
+    const customMods =
+      customModsText(
+        customModBlocksOf(activeConfigSet.CustomModifierBlock),
+        legacyCustomMods?.string === undefined ? undefined : String(legacyCustomMods.string),
+      ) ?? '';
 
     // Parse enemy settings
     const enemySettings: ParsedConfiguration['enemySettings'] = {
@@ -419,10 +431,6 @@ export class BuildService {
 
   private getBooleanInput(inputs: Map<string, ConfigInput>, name: string): boolean {
     return this.parseBoolean(inputs.get(name)?.boolean);
-  }
-
-  private getStringInput(inputs: Map<string, ConfigInput>, name: string): string {
-    return inputs.get(name)?.string || '';
   }
 
   private getNumberInput(inputs: Map<string, ConfigInput>, name: string): number | undefined {

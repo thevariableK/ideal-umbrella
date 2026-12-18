@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Skill Setup ===\n\nMain Socket Group: 1\n\n**Group 1 (MAIN)**\n  Enabled: Yes\n  Contributes to Full DPS: Yes\n  Main Active Skill Index: 1\n  Active Skills: Essence Drain\n  Gems (1):\n    1. Essence Drain (6/0)\n\n"
+    "text": "=== Skill Setup ===\n\nMain Socket Group: 1\n\n**Group 1 (MAIN)**\n  Weapon set: both\n  Enabled: Yes\n  Contributes to Full DPS: Yes\n  Main Active Skill Index: 1\n  Active Skills: Essence Drain\n  Gems (1):\n    1. Essence Drain (6/0)\n\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

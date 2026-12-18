@@ -15,7 +15,15 @@
 --   skill and config sets), selected and calculated, its observable state (Appendix A.8):
 --     weaponSet       the weapon set PoB's calculation uses (its `Condition:WeaponSet<n>` flag);
 --     groups          every skill group after the calculation, in order: label (its label, else its gems' names),
---                     enabled, includedInCalc (an active skill of the calculation comes from it), source when granted;
+--                     enabled, includedInCalc (an active skill of the calculation comes from it), source when granted,
+--                     and weaponSet (1, 2 or "both"): from PoB v0.24.0 the group's own set1/set2, by PoB's label of it
+--                     (SkillsTab:GetSocketGroupWeaponSetLabel; from PoB v0.25.0 also its set3, a label naming the third
+--                     set kept as PoB writes it, "Sets 1, 2" read as "both"); before, the set of the weapon slot it is
+--                     socketed in, else "both";
+--     removedGroups   (U-6, the v0.26.0 upgrade) the groups PoB sets aside, not in the build: the active skill set's
+--                     removedSocketGroupList, a granted skill's customized group whose grant went (since PoB v0.25.0;
+--                     v0.26.0's migration of a legacy item-granted Parry is one), saved as `<Skill removed="true">`:
+--                     each its label (its label, else its gems' names) and the source, slot and skill it waits for;
 --     configPresent   the config set's inputs as loaded; configConsumed, those PoB read while building the config's
 --                     modifiers and calculating (an input no option reads any more is present and not consumed);
 --     customLines     the custom modifier lines PoB parsed and applied;
@@ -38,53 +46,78 @@ local READS = {
     -- The load: PoB's own, as the engine's load handler calls it.
     { file = 'HeadlessWrapper.lua',
       func = 'function loadBuildFromXML(xmlText, name)',
-      sha1 = 'e09ad23a60246317974b99575bdfbace50ac2b76' },
+      sha1 = '4daac0a859d4cb3115efd542bf238eba9b992d8a' },
+    -- After a refused load: the import tab's guard that skips a build without its tabs (PG-117).
+    { file = 'Classes/ImportTab.lua',
+      func = 'function ImportTabClass:RefreshBuildPlannerSets()',
+      sha1 = '6175260840cecbb13a8b5052222c6f9ba9b9ca89' },
     -- The re-save.
     { file = 'Modules/Build.lua',
       func = 'function buildMode:SaveDB(fileName)',
-      sha1 = '1fa9e51589e02cf4d41b0d86b6000003a50972fb' },
-    -- The loadouts: the list's names, a name's sets, and selecting them.
+      sha1 = '1e08811ea1b2f5aee7292608064fef0fc1854f5d' },
+    -- The loadouts: the list's names, a name's sets, and selecting them (since PoB 0.24 the list's sync also refreshes
+    -- the import tab's build-planner lists unless told to skip it; the loadout list itself is built as before).
     { file = 'Modules/Build.lua',
-      func = 'function buildMode:SyncLoadouts()',
-      sha1 = '61b8f2793e1e6753d5159e691c52162623655126' },
+      func = 'function buildMode:SyncLoadouts(skipBuildPlannerSync)',
+      sha1 = '66114c641df48f9851b087e9b6741d15200ed27f' },
     { file = 'Modules/Build.lua',
       func = 'function buildMode:GetLoadoutByName(loadoutName)',
       sha1 = 'ae264cbfe75fb2011aa75468898366e07b847ee5' },
     { file = 'Modules/Build.lua',
       func = 'function buildMode:SetActiveLoadout(loadout)',
       sha1 = '838c2ba764442f8e403fa8c139ae38c5b332ba6c' },
-    -- The weapon set: the calculation's flag.
+    -- The weapon set: the calculation's flag (from PoB v0.24.0 its env.weaponSet, the main group's set).
     { file = 'Modules/CalcSetup.lua',
       line = 'modDB:NewMod("Condition:WeaponSet"',
-      sha1 = 'de17af99e6b7faa213b928190f8d1cf3891bab1a' },
-    -- The groups: each active skill keeps the group it came from; the calculation's environment.
+      sha1 = '5502e0d3484f7f8559a2d828c447f814a84cfd19' },
+    -- The groups: each active skill keeps the group it came from; the calculation's environment. PoB v0.26.0 adds an
+    -- attack-flag fallback for 1.0 stat sets with empty baseFlags here, picks a stat set per mode (statSet or
+    -- statSetCalcs, its index through calcs.resolveStatSetIndex), and CalcSetup drops a support-granted skill's attack or
+    -- spell version (supportContext) that its group's skills don't use, keeping one: the active skill's socketGroup is
+    -- set as before, and every group still has an active skill in the list, so includedInCalc reads the same (U-14).
     { file = 'Modules/CalcActiveSkill.lua',
       func = 'function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGroup, summonSkill)',
-      sha1 = '11a7c4e82b373bd6c49a3101fb51ba30762bcb5d' },
+      sha1 = '80ab5209b584fd27771429b9c6e5cc0d4f9de357' },
+    -- The calculation's environment, `mainEnv`: since PoB 0.24 the tab calculates MAIN again after reconciling the
+    -- groups' weapon sets, so the whole method is fingerprinted (its `self.mainEnv = …` line occurs twice).
     { file = 'Classes/CalcsTab.lua',
-      line = 'self.mainEnv = self.calcs.buildOutput(self.build, "MAIN")',
-      sha1 = '591a99f72bf6d4d3d54c330bf4ec3df2884d25f9' },
+      func = 'function CalcsTabClass:BuildOutput(validateWeaponSets)',
+      sha1 = '05eff8892d96ca64ef5d0f22d9814a9e1c33f680' },
+    -- A group's weapon set: its set1/set2 as loaded (PoB v0.24.0; v0.25.0 adds set3, a file without it getting set 3 off
+    -- when set 1 or set 2 is), and PoB's label of it (v0.25.0: "All" or "Sets 1, 3" in a build on three sets).
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:LoadSkill(node, skillSetId)',
-      sha1 = 'f5ea87f1e3f2b9658ba272f5cb48cc63c678fd63' },
-    -- The config: its inputs, the modifiers built from them, the calculation's read of them, the custom lines.
+      sha1 = 'ae2efeca27a17be4b136ddb40d8cd4077a1e09b8' },
+    -- U-6 (the v0.26.0 upgrade): the groups PoB sets aside, keyed by the source, slot and skill id they wait for.
+    { file = 'Modules/CalcSetup.lua',
+      func = 'local function getGrantedSkillGroupKey(source, slot, skillId)',
+      sha1 = '462e36f8a580f53e143e2601a60b828791e7c5f4' },
+    { file = 'Classes/SkillsTab.lua',
+      func = 'function SkillsTabClass:GetSocketGroupWeaponSetLabel(socketGroup)',
+      sha1 = 'cc4fb5c606c07df07a0d6cf066ef28f83f24ec23' },
+    -- The config: its inputs, the modifiers built from them (since PoB 0.24 the custom lines too, from the set's
+    -- blocks, each mod's source `Custom:<block title>`), the calculation's read of them, and the load's move of a
+    -- legacy customMods input into a block, which takes it out of the inputs (U-3), and (PoB v0.26.0) of a legacy
+    -- reservedDarkness input to reservedNightguard, so a file saved before v0.26.0 dumps the new name (U-8).
     { file = 'Classes/ConfigTab.lua',
       func = 'function ConfigTabClass:BuildModList()',
-      sha1 = 'b512049fcd3b610812392fd3fd8934b263f84d3d' },
+      sha1 = '2037fbbabd157626e0942c7e4add065a10975585' },
     { file = 'Modules/CalcSetup.lua',
       line = 'env.configInput = build.configTab.input',
       sha1 = '33a697a6c63f509e77f0cdfcc1f45b94e367ef32' },
-    { file = 'Modules/ConfigOptions.lua',
-      from = '{ var = "customMods", type = "text"',
-      to = 'inactiveText = function(val)',
-      sha1 = 'c279efeeb1a1016548ab9ca14d2cc1c2dd4b57af' },
-    -- The specs and the slots.
+    { file = 'Classes/ConfigTab.lua',
+      from = '-- Migration check for legacy builds',
+      to = 'self:SetActiveConfigSet(tonumber(xml.attrib.activeConfigSet) or 1)',
+      sha1 = 'c07740b7eb3ab89010321cfc6dddb97264b55736' },
+    -- The specs and the slots: each spec's title, tree version and allocated nodes. PoB v0.25.0's Load applies a
+    -- 1_0 file's variant choices before the import and the attribute choices after it (each by its option's name,
+    -- `<other>` children too), then rebuilds the paths; a file's title, tree version and allocation read the same.
     { file = 'Classes/PassiveSpec.lua',
       func = 'function PassiveSpecClass:Load(xml, dbFileName)',
-      sha1 = '8bdb1cc8e59da5bfaa42c5d4bf2e92a4c2fefdaf' },
+      sha1 = '27cb00b2584b6997622b8200fd282ce967b373c1' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:SetActiveItemSet(itemSetId, deferSync)',
-      sha1 = '8604848c03b1a6956e271416182d35e6c32b241a' },
+      sha1 = 'dd3172531357eb4518f1b4796c13d0e75d3e99f7' },
   },
   test = { file = 'tests/static/pinCompat.test.ts',
     case = "pin-compat.lua's PoB reads match the pin's fingerprints" },
@@ -247,7 +280,15 @@ local function load(xml, name)
     while #main.popups > popupsBefore do main:ClosePopup() end
   end
   launch.promptMsg = nil
-  if #problems > 0 then return table.concat(problems, '; ') end
+  if #problems > 0 then
+    -- PG-117 (docs/build-guide/pob-gaps.md): since PoB 0.24 the next Build:Init's import tab reads this build's tabs
+    -- before it replaces them, and a tab a raised load left half-filled (an empty spec list) makes that load, and
+    -- every later one, raise too. The engine patches PoB for it (pob-api/API/Patches.lua); this script runs PoB
+    -- unpatched, so it drops the refused build's tabs instead, and the import tab's own guard skips them
+    -- (`pob:Classes/ImportTab.lua#ImportTabClass:RefreshBuildPlannerSets`[:494-531]): each fixture loads as after a fresh start, whatever came before it.
+    if _G.build then build.treeTab, build.skillsTab, build.itemsTab = nil, nil, nil end
+    return table.concat(problems, '; ')
+  end
   return nil
 end
 
@@ -308,6 +349,23 @@ local function group_label(group)
     if type(name) == 'string' and name ~= '' then names[#names + 1] = name end
   end
   return table.concat(names, ', ')
+end
+
+-- A group's weapon set: 1, 2 or 'both'. From PoB v0.24.0 PoB's own label of the group's set1/set2; on an older PoB,
+-- which has no such label, the set of the weapon slot the group is socketed in, else 'both'. From PoB v0.25.0 a label
+-- naming its third weapon set ("Set 3"; "All", "Sets 1, 3" or "Sets 2, 3" in a build on three sets) is kept as PoB
+-- writes it, and "Sets 1, 2" there is 'both', as the bridge's BuildOps.group_weapon_set names them.
+local function group_weapon_set(group)
+  local skillsTab = build.skillsTab
+  if skillsTab.GetSocketGroupWeaponSetLabel then
+    local label = skillsTab:GetSocketGroupWeaponSetLabel(group)
+    if label == 'Set 1' then return 1 end
+    if label == 'Set 2' then return 2 end
+    if label == 'Both' or label == 'Sets 1, 2' then return 'both' end
+    return label
+  end
+  local slot = group.slot and build.itemsTab.slots[group.slot]
+  return slot and tonumber(slot.weaponSet) or 'both'
 end
 
 -- Select nothing new; calculate the current sets and read their state.
@@ -372,9 +430,19 @@ local function measure()
   end
   state.groups = array()
   for _, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    local g = { label = group_label(group), enabled = group.enabled == true, includedInCalc = included[group] == true }
+    local g = { label = group_label(group), enabled = group.enabled == true, includedInCalc = included[group] == true,
+      weaponSet = group_weapon_set(group) }
     if type(group.source) == 'string' then g.source = group.source end
     state.groups[#state.groups + 1] = g
+  end
+  -- U-6: the groups PoB sets aside (removedSocketGroupList), in key order, as PoB saves them.
+  state.removedGroups = array()
+  local skillSet = build.skillsTab.skillSets and build.skillsTab.skillSets[build.skillsTab.activeSkillSetId]
+  local removed = skillSet and skillSet.removedSocketGroupList or {}
+  for _, key in ipairs(sorted_keys(removed)) do
+    local source, slot, skillId = key:match('^(.-)%z(.-)%z(.*)$')
+    state.removedGroups[#state.removedGroups + 1] = ('%s [%s, %s, %s]'):format(group_label(removed[key]), source or '',
+      slot or '', skillId or '')
   end
 
   -- The config.

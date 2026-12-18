@@ -12,5 +12,5 @@
     "text": "Config sets (2; active: 1):\n1. \"Endgame\" [active]\n2. \"Leveling\""
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

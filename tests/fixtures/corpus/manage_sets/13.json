@@ -13,5 +13,5 @@
     "text": "Error: Failed to manage sets: a loadout takes only list and select, not create: create, copy or rename its item, skill and config sets (and its tree spec) one at a time"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

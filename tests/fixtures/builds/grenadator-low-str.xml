@@ -1,38 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PathOfBuilding2>
 	<Build level="90" mainSocketGroup="11" ascendClassName="Gemling Legionnaire" characterLevelAutoMode="false" targetVersion="0_1" viewMode="SKILLS" className="Mercenary">
-		<PlayerStat value="148612.38875534" stat="AverageDamage"/>
-		<PlayerStat value="148612.38875534" stat="AverageBurstDamage"/>
+		<PlayerStat value="146404.46270034" stat="AverageDamage"/>
+		<PlayerStat value="146404.46270034" stat="AverageBurstDamage"/>
 		<PlayerStat value="0.5" stat="Speed"/>
 		<PlayerStat value="5" stat="PreEffectiveCritChance"/>
 		<PlayerStat value="4.8" stat="CritChance"/>
 		<PlayerStat value="2.24" stat="CritMultiplier"/>
 		<PlayerStat value="96" stat="HitChance"/>
-		<PlayerStat value="85452.123534319" stat="TotalDPS"/>
+		<PlayerStat value="84182.566052697" stat="TotalDPS"/>
 		<PlayerStat value="0" stat="TotalDot"/>
-		<PlayerStat value="304.90218557568" stat="BleedDPS"/>
-		<PlayerStat value="85757.025719895" stat="WithBleedDPS"/>
-		<PlayerStat value="18635.185197766" stat="IgniteDPS"/>
-		<PlayerStat value="104087.30873208" stat="WithIgniteDPS"/>
-		<PlayerStat value="97.568699384218" stat="PoisonDPS"/>
-		<PlayerStat value="85549.692233703" stat="WithPoisonDPS"/>
-		<PlayerStat value="19037.656082725" stat="TotalDotDPS"/>
+		<PlayerStat value="929.19803642266" stat="BleedDPS"/>
+		<PlayerStat value="85111.764089119" stat="WithBleedDPS"/>
+		<PlayerStat value="20684.163962757" stat="IgniteDPS"/>
+		<PlayerStat value="104866.73001545" stat="WithIgniteDPS"/>
+		<PlayerStat value="185.83960728453" stat="PoisonDPS"/>
+		<PlayerStat value="84368.405659981" stat="WithPoisonDPS"/>
+		<PlayerStat value="21799.201606464" stat="TotalDotDPS"/>
 		<PlayerStat value="0" stat="CullingDPS"/>
 		<PlayerStat value="0" stat="ReservationDPS"/>
-		<PlayerStat value="104489.77961704" stat="CombinedDPS"/>
+		<PlayerStat value="105981.76765916" stat="CombinedDPS"/>
 		<PlayerStat value="2" stat="Cooldown"/>
 		<PlayerStat value="3.2" stat="AreaOfEffectRadiusMetres"/>
-		<PlayerStat value="166.08695652174" stat="ManaCost"/>
+		<PlayerStat value="166" stat="ManaCost"/>
 		<PlayerStat value="0" stat="ManaPercentCost"/>
-		<PlayerStat value="83.04347826087" stat="ManaPerSecondCost"/>
+		<PlayerStat value="83" stat="ManaPerSecondCost"/>
 		<PlayerStat value="0" stat="ManaPercentPerSecondCost"/>
 		<PlayerStat value="0" stat="LifeCost"/>
 		<PlayerStat value="0" stat="LifePercentCost"/>
 		<PlayerStat value="0" stat="LifePerSecondCost"/>
 		<PlayerStat value="0" stat="LifePercentPerSecondCost"/>
 		<PlayerStat value="0" stat="ESCost"/>
+		<PlayerStat value="0" stat="ESPercentCost"/>
 		<PlayerStat value="0" stat="ESPerSecondCost"/>
 		<PlayerStat value="0" stat="ESPercentPerSecondCost"/>
+		<PlayerStat value="0" stat="WardCost"/>
+		<PlayerStat value="0" stat="WardPercentCost"/>
+		<PlayerStat value="0" stat="WardPerSecondCost"/>
 		<PlayerStat value="0" stat="RageCost"/>
 		<PlayerStat value="0" stat="SoulCost"/>
 		<PlayerStat value="119" stat="Str"/>
@@ -43,36 +47,44 @@
 		<PlayerStat value="50" stat="ReqInt"/>
 		<PlayerStat value="0" stat="Devotion"/>
 		<PlayerStat value="0" stat="Tribute"/>
-		<PlayerStat value="11833.372785973" stat="TotalEHP"/>
-		<PlayerStat value="3909" stat="PhysicalMaximumHitTaken"/>
-		<PlayerStat value="11832" stat="LightningMaximumHitTaken"/>
-		<PlayerStat value="11832" stat="FireMaximumHitTaken"/>
-		<PlayerStat value="11832" stat="ColdMaximumHitTaken"/>
-		<PlayerStat value="6918" stat="ChaosMaximumHitTaken"/>
+		<PlayerStat value="11798.299265869" stat="TotalEHP"/>
+		<PlayerStat value="3877" stat="PhysicalMaximumHitTaken"/>
+		<PlayerStat value="11721" stat="LightningMaximumHitTaken"/>
+		<PlayerStat value="11721" stat="FireMaximumHitTaken"/>
+		<PlayerStat value="11721" stat="ColdMaximumHitTaken"/>
+		<PlayerStat value="7167" stat="ChaosMaximumHitTaken"/>
 		<PlayerStat value="1178" stat="MainHandAccuracy"/>
-		<PlayerStat value="0" stat="Darkness"/>
-		<PlayerStat value="0" stat="ReservedDarkness"/>
+		<PlayerStat value="0" stat="Nightguard"/>
+		<PlayerStat value="0" stat="ReservedNightguard"/>
+		<PlayerStat value="135" stat="Spirit"/>
+		<PlayerStat value="4" stat="SpiritUnreserved"/>
+		<PlayerStat value="2.962962962963" stat="SpiritUnreservedPercent"/>
 		<PlayerStat value="2977" stat="Life"/>
 		<PlayerStat value="36" stat="Spec:LifeInc"/>
 		<PlayerStat value="2977" stat="LifeUnreserved"/>
 		<PlayerStat value="2977" stat="LifeRecoverable"/>
 		<PlayerStat value="100" stat="LifeUnreservedPercent"/>
 		<PlayerStat value="137.2" stat="LifeRegenRecovery"/>
-		<PlayerStat value="164.3304" stat="LifeLeechGainRate"/>
+		<PlayerStat value="4.2978511555894" stat="LifeLeechGainRate"/>
+		<PlayerStat value="7.7859622383867" stat="LifeLeechAmountTotal"/>
+		<PlayerStat value="1" stat="LifeLeechDuration"/>
 		<PlayerStat value="638" stat="Mana"/>
 		<PlayerStat value="5" stat="Spec:ManaInc"/>
 		<PlayerStat value="638" stat="ManaUnreserved"/>
 		<PlayerStat value="100" stat="ManaUnreservedPercent"/>
 		<PlayerStat value="51.3" stat="ManaRegenRecovery"/>
-		<PlayerStat value="35.2176" stat="ManaLeechGainRate"/>
-		<PlayerStat value="135" stat="Spirit"/>
-		<PlayerStat value="13" stat="SpiritUnreserved"/>
-		<PlayerStat value="9.6296296296296" stat="SpiritUnreservedPercent"/>
+		<PlayerStat value="2.8067599383441" stat="ManaLeechGainRate"/>
+		<PlayerStat value="5.0847100332321" stat="ManaLeechAmountTotal"/>
+		<PlayerStat value="1" stat="ManaLeechDuration"/>
 		<PlayerStat value="0" stat="EnergyShield"/>
 		<PlayerStat value="0" stat="EnergyShieldRecoveryCap"/>
 		<PlayerStat value="0" stat="Spec:EnergyShieldInc"/>
 		<PlayerStat value="0" stat="EnergyShieldRegenRecovery"/>
 		<PlayerStat value="0" stat="EnergyShieldLeechGainRate"/>
+		<PlayerStat value="0" stat="EnergyShieldLeechAmountTotal"/>
+		<PlayerStat value="1" stat="EnergyShieldLeechDuration"/>
+		<PlayerStat value="105" stat="Ward"/>
+		<PlayerStat value="5.3" stat="WardRegenRecovery"/>
 		<PlayerStat value="0" stat="RageRegenRecovery"/>
 		<PlayerStat value="0" stat="Evasion"/>
 		<PlayerStat value="124" stat="Spec:EvasionInc"/>
@@ -96,23 +108,23 @@
 		<PlayerStat value="75" stat="ColdResist"/>
 		<PlayerStat value="1" stat="ColdResistOverCap"/>
 		<PlayerStat value="75" stat="LightningResist"/>
-		<PlayerStat value="15" stat="LightningResistOverCap"/>
-		<PlayerStat value="55" stat="ChaosResist"/>
+		<PlayerStat value="6" stat="LightningResistOverCap"/>
+		<PlayerStat value="57" stat="ChaosResist"/>
 		<PlayerStat value="0" stat="ChaosResistOverCap"/>
 		<PlayerStat value="1.63" stat="EffectiveMovementSpeedMod"/>
 		<PlayerStat value="0.1467" stat="MovementSpeedWhileUsingSkill"/>
 		<PlayerStat value="4" stat="PresenceRadiusMetres"/>
-		<PlayerStat value="218252.38522658" stat="FullDPS"/>
-		<PlayerStat value="19842.018556652" stat="FullDotDPS"/>
-		<FullDPSSkill value="85452.123534319" skillPart="" source="" stat="Explosive Grenade"/>
-		<FullDPSSkill value="35997.123632449" skillPart="" source="" stat="Oil Grenade"/>
-		<FullDPSSkill value="27483.609454815" skillPart="" source="" stat="Flash Grenade"/>
-		<FullDPSSkill value="20002.713358115" skillPart="" source="" stat="Gas Grenade"/>
-		<FullDPSSkill value="18635.185197766" skillPart="" source="Explosive Grenade" stat="Best Ignite DPS"/>
-		<FullDPSSkill value="18375.069285695" skillPart="" source="" stat="Cluster Grenade"/>
-		<FullDPSSkill value="11099.727404533" skillPart="" source="" stat="Cluster Grenade"/>
-		<FullDPSSkill value="914.2676961264" skillPart="" source="Oil Grenade" stat="Best Bleed DPS"/>
-		<FullDPSSkill value="292.56566276045" skillPart="" source="Oil Grenade" stat="Best Poison DPS"/>
+		<PlayerStat value="222359.45768424" stat="FullDPS"/>
+		<PlayerStat value="24027.882225156" stat="FullDotDPS"/>
+		<FullDPSSkill value="84182.566052697" skillPart="" source="" stat="Explosive Grenade"/>
+		<FullDPSSkill value="34855.945240562" skillPart="" source="" stat="Oil Grenade"/>
+		<FullDPSSkill value="27028.272648334" skillPart="" source="" stat="Flash Grenade"/>
+		<FullDPSSkill value="20684.163962757" skillPart="" source="Explosive Grenade" stat="Best Ignite DPS"/>
+		<FullDPSSkill value="20382.575102847" skillPart="" source="" stat="Cluster Grenade"/>
+		<FullDPSSkill value="19255.039872346" skillPart="" source="" stat="Gas Grenade"/>
+		<FullDPSSkill value="12627.1765423" skillPart="" source="" stat="Cluster Grenade"/>
+		<FullDPSSkill value="2786.4318853325" skillPart="" source="Oil Grenade" stat="Best Bleed DPS"/>
+		<FullDPSSkill value="557.2863770665" skillPart="" source="Oil Grenade" stat="Best Poison DPS"/>
 		<PlayerStat value="0" stat="PowerCharges"/>
 		<PlayerStat value="3" stat="PowerChargesMax"/>
 		<PlayerStat value="0" stat="FrenzyCharges"/>

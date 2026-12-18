@@ -21,14 +21,14 @@
  *   set 2 with its `off` groups off; V1 reports `switched-spirit` for Blasphemy (below 0) and not for the others. On a
  *   stage measured on set 1, a switched group on set 2 is measured with set 2 active, the others on set 1. On a
  *   plan of ten ungranted groups, the tenth disabled, PoB's skill-slot warning comes only when that group is switched
- *   (marked for PG-106's recount). A stage without `switch` or owned content gets none of the record's new fields.
+ *   (marked for PG-118's count). A stage without `switch` or owned content gets none of the record's new fields.
  */
 import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture, type ToolOutcome } from '../helpers/engineSession';
-import { IMPORTER } from '../helpers/planFromBuild';
+import { IMPORTER, readKeep } from '../helpers/planFromBuild';
 import { referenceHits } from '../../src/plan/compiler';
 import { loadReferenceData } from '../../src/plan/referenceData';
 import type { CompileRecord, StageRecord } from '../../src/plan/record';
@@ -68,7 +68,7 @@ function sceptreAt10(plan: Json): Json {
  * D-384: Thunderstep, a unique PoB's data marks no longer obtainable (`vendor/…/Data/Uniques/boots.lua`, as
  * `tests/integration/ruleBreaks.test.ts` uses it), in Boots; and in the tree socket a unique jewel no longer obtainable.
  * PoB2's unique data marks no jewel so, so the jewel's own text says it: PoB reads an item's `Source:` line
- * (`pob:Classes/Item.lua#"elseif specName == "Source""`[:689-690]), and `BuildOps.is_unobtainable_unique` reads it for a unique its data doesn't list.
+ * (`pob:Classes/Item.lua#"elseif specName == "Source""`[:992-993]), and `BuildOps.is_unobtainable_unique` reads it for a unique its data doesn't list.
  * `ownedBoots` and `ownedJewel` keep or take off each one's mark.
  */
 const THUNDERSTEP = 'Rarity: UNIQUE\nThunderstep\nSteeltoe Boots';
@@ -96,7 +96,8 @@ const unescape = (v: string): string => v.replace(/&apos;/g, "'").replace(/&quot
 
 /**
  * Each config set's inputs in a compiled file, by its title: name → the value attribute's text. PoB's save orders an
- * element's attributes differently from process to process, so they are read by name.
+ * element's attributes differently from process to process, so they are read by name. PoB 0.24 keeps custom modifiers
+ * in a set's `<CustomModifierBlock>`s, not an input (U-3): their enabled blocks' text reads as `customMods`.
  */
 function configSets(xml: string): Record<string, Record<string, string>> {
   const out: Record<string, Record<string, string>> = {};
@@ -107,16 +108,30 @@ function configSets(xml: string): Record<string, Record<string, string>> {
       const attrs = Object.fromEntries([...input[1].matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], unescape(m[2])]));
       out[title][attrs.name] = attrs.string ?? attrs.number ?? attrs.boolean;
     }
+    const custom = [...set[2].matchAll(/<CustomModifierBlock\b([^>]*)>([\s\S]*?)<\/CustomModifierBlock>/g)]
+      .filter((b) => !/\benabled="false"/.test(b[1]))
+      .map((b) => unescape(b[2].trim()))
+      .filter((t) => t !== '');
+    if (custom.length > 0) out[title].customMods = custom.join('\n');
   }
   return out;
 }
-/** The quality of each Purity of Ice gem in a plan group (no `source`) of a compiled file. */
+/**
+ * A compiled file's plan groups, in order: each <Skill> PoB doesn't hold aside (`removed`), with no `source`, or with a
+ * label, as a plan's copy of a granted skill is PoB's granted group since v0.24.0 (U-9: it keeps the plan's label, while
+ * PoB's own granted groups have none).
+ */
+const planSkills = (xml: string): Array<{ attrs: string; body: string }> =>
+  [...xml.matchAll(/<Skill ([^>]*)>([\s\S]*?)<\/Skill>/g)]
+    .filter((m) => !/\bremoved="true"/.test(m[1]) && (!/\bsource=/.test(m[1]) || /\blabel="[^"]+"/.test(m[1])))
+    .map((m) => ({ attrs: m[1], body: m[2] }));
+/** The quality of each Purity of Ice gem in a plan group of a compiled file. */
 const purityQualities = (xml: string): string[] =>
-  [...xml.matchAll(/<Skill (?![^>]*source=)[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
-    [...g[1].matchAll(/<Gem [^>]*nameSpec="Purity of Ice"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
+  planSkills(xml).flatMap((g) =>
+    [...g.body.matchAll(/<Gem [^>]*nameSpec="Purity of Ice"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
   );
 /** Each plan group's enabled flag in a compiled file's skill sets, in order. */
-const groupsEnabled = (xml: string): boolean[] => [...xml.matchAll(/<Skill (?![^>]*source=)([^>]*)>/g)].map((m) => /enabled="true"/.test(m[1]));
+const groupsEnabled = (xml: string): boolean[] => planSkills(xml).map((g) => /enabled="true"/.test(g.attrs));
 
 engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D-519)', () => {
   let f: SessionFixture;
@@ -128,7 +143,10 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
   const files: Record<string, string> = {};
   const stage = (name: string): StageRecord => Object.values(records[name].stages)[0];
 
-  /** A read plan from the builds folder, with the second call's `answers` if any: the plan.json `plan_from_build` wrote. */
+  /**
+   * A read plan from the builds folder, its tree question answered "keep" (the fixture is on 0_5, older than the pin's
+   * newest), with a further call's `answers` if any: the plan.json `plan_from_build` wrote.
+   */
   async function readPlan(answers?: Json): Promise<Json> {
     n += 1;
     const made = await f.call('guide_run', { new_run: 'compile' });
@@ -136,7 +154,7 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     const abs = /^Created run folder (.+)$/m.exec(made.text)![1];
     const rel = path.relative(f.guides, abs);
     fs.writeFileSync(path.join(abs, 'run-log.json'), `${JSON.stringify({ schemaVersion: 4, skillRevision: 16, piece: 'compile', stages: [] })}\n`);
-    const first = await f.call('plan_from_build', { run_folder: rel, build_name: 'imported-character' });
+    const first = await readKeep((args) => f.call('plan_from_build', args), { run_folder: rel, build_name: 'imported-character' }, (x) => x.text);
     if (first.isError) throw new Error(first.text);
     if (answers !== undefined) {
       const second = await f.call('plan_from_build', { run_folder: rel, ...answers });
@@ -181,13 +199,13 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     await compile('switchedSet1', one, { measure_as: 'non-budget' });
     // Two states the file sets: Arcane Cloak's mana spent (`ifSkill`), with no Arcane Cloak in the build, and the Parry
     // debuff (`ifFlag` CanParry), which the Parry its shield grants produces; then the same without the shield and its
-    // Parry group (plan group 11, the last).
+    // Parry group (plan group 11, the last; the plan names its gem by its id, U-5).
     const states = clone(read);
     Object.assign(states.stages[0].config.file, { arcaneCloakUsedRecentlyCheck: true, parryActive: true });
     await compile('states', states);
     const noParry = clone(states);
     noParry.stages[0].items.slots = noParry.stages[0].items.slots.filter((x: Json) => x.slot !== 'Weapon 2');
-    expect(noParry.stages[0].skills.groups[10].gems[0].name).toBe('Parry');
+    expect(noParry.stages[0].skills.groups[10].gems[0].name).toBe('Metadata/Items/Gems/SkillGemParry');
     noParry.stages[0].skills.groups.pop();
     await compile('statesNoParry', noParry);
     await compile('unobtainableOwned', unobtainable(read, true, true));
@@ -245,9 +263,10 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     });
 
     it('an owned item keeps the quality its text gives: the quality 10 sceptre measures its Purity of Ice at 10; unowned it is raised to 20', () => {
-      expect(files.owned).toMatch(/Shrine Sceptre\n(?:Spirit: \d+\n)?Item Level: 80\nQuality: 10\n/);
+      // Since v0.25.0 PoB saves a Base Type Id: line on an item whose base name it holds more than once (Shrine Sceptre).
+      expect(files.owned).toMatch(/Shrine Sceptre\n(?:Base Type Id: .+\n)?(?:Spirit: \d+\n)?Item Level: 80\nQuality: 10\n/);
       expect(purityQualities(files.owned)).toEqual(['10']);
-      expect(files.unmarked).toMatch(/Shrine Sceptre\n(?:Spirit: \d+\n)?Item Level: 80\nQuality: 20\n/);
+      expect(files.unmarked).toMatch(/Shrine Sceptre\n(?:Base Type Id: .+\n)?(?:Spirit: \d+\n)?Item Level: 80\nQuality: 20\n/);
       expect(purityQualities(files.unmarked)).toEqual(['20']);
     });
 
@@ -336,8 +355,10 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
       const enabled = groupsEnabled(files.switched);
       for (const g of switched) expect(enabled[g - 1]).toBe(false);
       const s = stage('switched');
-      expect(s.spirit!.buffs.map((b) => b.group)).toEqual([5, 6]);
-      expect(s.spirit!.reserved).toBe(130);
+      // U-5 (the v0.26.0 upgrade): the sceptre's Purity of Ice (group 3, kept on) reserves Clarity II's 20 Spirit, since
+      // PoB v0.26.0 no longer makes the Purities' reservation free (their levels' reservationMultiplier -100 is gone).
+      expect(s.spirit!.buffs.map((b) => [b.group, b.reserved])).toEqual([[3, 20], [5, expect.any(Number)], [6, expect.any(Number)]]);
+      expect(s.spirit!.reserved).toBe(150);
     });
 
     it("the record's switches holds each one measured on weapon set 2 with its off groups off", () => {
@@ -350,8 +371,9 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
         [10, [], 2, 200],
       ]);
       const unreserved = Object.fromEntries(s.switches!.map((x) => [x.group, x.spiritUnreserved]));
-      // Blasphemy's 76 over the 70 left; Wind Dancer's 30 with Herald of Ice's 30 off; Combat Frenzy's 30.
-      expect(unreserved).toEqual({ 2: 70, 7: -6, 9: 70, 10: 40 });
+      // Blasphemy's 76 over the 50 left; Wind Dancer's 30 with Herald of Ice's 30 off; Combat Frenzy's 30. U-5: each 20
+      // less than on v0.25.0, Purity of Ice's 20 (above).
+      expect(unreserved).toEqual({ 2: 50, 7: -26, 9: 50, 10: 20 });
       for (const x of s.switches!) expect(x.keyFigures.SpiritUnreserved).toBe(x.spiritUnreserved);
     });
 
@@ -364,15 +386,16 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
         [9, 2, 200],
         [10, 1, 100],
       ]);
-      // Wind Dancer on set 2, Herald of Ice off for it: 200 less Trinity's 100 and Wind Dancer's 30.
-      expect(s.switches!.find((x) => x.group === 9)!.spiritUnreserved).toBe(70);
+      // Wind Dancer on set 2, Herald of Ice off for it: 200 less Trinity's 100, Wind Dancer's 30 and (U-5) the set-2
+      // Purity of Ice's 20.
+      expect(s.switches!.find((x) => x.group === 9)!.spiritUnreserved).toBe(50);
       // Each pass puts the set back: the stage's own measure stays set 1's.
       expect(s.outputsSet2?.Spirit).toBe(200);
     });
 
     it('V1 reports switched-spirit for the switch that leaves Spirit below 0, and nothing for those that fit', () => {
       const found = (stage('switched').v1?.findings ?? []).filter((x) => x.code === 'switched-spirit');
-      expect(found.map((x) => x.data)).toEqual([{ group: 7, off: [], set: 2, spiritUnreserved: -6, path: 'skills.groups[6].switch' }]);
+      expect(found.map((x) => x.data)).toEqual([{ group: 7, off: [], set: 2, spiritUnreserved: -26, path: 'skills.groups[6].switch' }]);
     });
 
     it('a switched group is marked for the recount: ten ungranted groups give the skill-slot warning only when the tenth is switched', () => {

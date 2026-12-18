@@ -13,6 +13,10 @@
  *   code, the saved file's sha1 and path). A compile now keeps every one of those fields equal but `measures.arbiter` (the
  *   Pinnacle pass changes it, §22) and the saved file's size (smaller since D-511, amendment 16 §7: no `<ModRange>`), and
  *   `two-stage-count` (schema 2) keeps its findings.
+ *   Both records before were re-recorded for PoB v0.25.0's moves alone (U-14): each stage's `outputs` and `outputsSet2` lose
+ *   the 22 leech outputs v0.25.0 no longer writes and read its three `…LeechDuration` as 1 (the leech rewrite, T-06), and
+ *   `configEffective` loses `doomBlastSource`, with `enemyCriticalWeaknessStacks` 20 → 10 and
+ *   `multiplierWitheredStackCountSelf` 15 → 10, PoB's new placeholders (T-10).
  * - **One tree per loadout** (§7): the ladder at schema 8 without the respec, a `tmpb1` copying `b` listed after it, and
  *   three custom lines on `n`; and the same trees at schema 7.
  * - **The curse cap** (§10): Elemental Weakness, Despair and Frost Bomb (`Data/Skills/act_int.lua`: the curse cap 72 at gem
@@ -21,11 +25,16 @@
  *   Level of all Spell Skills" (`Data/ModItem.lua`'s GlobalSpellGemsLevel lines), and on a card skeleton.
  * - **Radius jewels** (B3): From Nothing (`Data/Uniques/Special/Generated.lua`, Radius: Small, "Passives in radius of
  *   Resolute Technique can be Allocated without being connected to your tree") and Controlled Metamorphosis
- *   (`Data/Uniques/jewel.lua`, Medium Ring) in the socket 26725 above, and the node 17138 (Melee Damage), which lies in
- *   both radii and isn't linked to the stage's tree.
+ *   (`Data/Uniques/jewel.lua`, Medium Ring) in the socket 26725 above, and the node 53308 (Melee Damage), which lies in
+ *   both radii and isn't linked to the stage's tree. PoB scales every radius by the game constant
+ *   PassiveTreeJewelDistanceMultiplier (`pob:Data/Misc.lua#"["PassiveTreeJewelDistanceMultiplier"]"`, 0.84 since v0.26.0, 1.2
+ *   before; `pob:Modules/Data.lua#"radiusInfo.outerSquared = "`), on the 0_5 tree too. On tree 0_5, 53308 is 430.1 from
+ *   Resolute Technique (44017), inside From Nothing's Small radius (1000 x 0.84 = 840), and 1106.0 from 26725, inside
+ *   Controlled Metamorphosis's Medium Ring (1100 to 1400 x 0.84 = 924 to 1176). The node before, 17138 (Melee Damage,
+ *   595.9 and 1344.2), lay in the ring at 1.2 (1320 to 1680) and left it at 0.84 (the v0.26.0 upgrade's U-10).
  * - **Granted sockets** (B3, the fix round): Voices (`Data/Uniques/jewel.lua`, "Allocates 2 Sinister Jewel sockets") in
  *   26725 grants the Sinister Jewel sockets aliased voices_jewel_slot1 and 2 (`TreeData/0_5/tree.lua`: 62152 and 26178,
- *   no links), which PoB allocates itself (`pob:Classes/PassiveSpec.lua#"function PassiveSpecClass:ResolveGrantedPassiveNodes("`[:1075-1225]); the magic Ruby above sits in 62152.
+ *   no links), which PoB allocates itself (`pob:Classes/PassiveSpec.lua#"function PassiveSpecClass:ResolveGrantedPassiveNodes("`[:1269-1419]); the magic Ruby above sits in 62152.
  * - **The custom lines** (the fix round): damage lines PoB parses to the enemy's side ("Your hits can't be evaded",
  *   "Hits ignore enemy Fire Resistance", "Critical Hits ignore Enemy Monster Elemental Resistances") and a damage-taken
  *   line ("10% reduced Physical Damage from Hits taken").
@@ -34,6 +43,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
+import { exportLatestTreeVersion } from '../helpers/export';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { CompileRecord, Finding } from '../../src/plan/record';
 
@@ -43,6 +53,22 @@ const LADDER7 = path.join(PLANS, 'schema7-ladder');
 const COUNT = path.join(PLANS, 'two-stage-count');
 const TWO_STAGE = path.join(PLANS, 'two-stage', 'plan.json');
 const ENGINE_TIMEOUT = 600_000;
+/**
+ * D-511 (amendment 16 §7): the saved file leaves out PoB's `<ModRange>` copies, so it is smaller than before. On v0.23.1
+ * the records before it said 38,326 bytes (schema7-ladder) and 19,375 (two-stage-count), and the compile saved 38,020
+ * and 19,341 (the corpus's compile_plan entries), 306 and 34 fewer. PoB 0.24's save writes more (each config set's
+ * custom modifier block, the default attack groups, a group's set1/set2): the compile saves 42,361 and 21,079 bytes on
+ * v0.24.0. PoB 0.25's save writes 1,167 and 597 more (the v0.25.0 upgrade's U-14, the two pins' saves diffed line by
+ * line): its third weapon set's two empty slots in each item set (+456, +114), the six new leech stats (+331 each),
+ * each config set's `monsterPower` placeholder (+250, +100), a group's `set3` (+195, +78), and an item set's
+ * `weaponSet="1"` in place of `useSecondWeaponSet="false"` (−65, −26): 43,528 and 21,676 bytes on v0.25.0. PoB v0.26.0's save
+ * writes 694 and 276 more (the v0.26.0 upgrade's U-18, each file re-saved by both pins and diffed line by line): the two
+ * Prospero's Coin slots in each item set (`pob:Classes/ItemsTab.lua#"local baseSlots"`, 65 bytes each: +520 over four
+ * sets, +130 over one), the Calcs tab's new Decay Debuff section's collapsed state (`pob:Modules/CalcSections.lua#"DecayDebuff"`,
+ * +73), the new `ESPercentCost` stat (+47), Darkness and ReservedDarkness renamed Nightguard (+4), and the figures' digits
+ * (+50, +22): 44,222 and 21,952 bytes on v0.26.0, so each bound is that plus the same margin.
+ */
+const SAVED_BYTES_BOUND = { ladder7: 44_222 + 306, count: 21_952 + 34 };
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });
@@ -53,7 +79,7 @@ const read = (file: string): Json => JSON.parse(fs.readFileSync(file, 'utf8')) a
 const SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 57703];
 const SOCKET = 26725;
 /** Melee Damage: in Resolute Technique's small radius and in 26725's Medium Ring, linked to neither tree. */
-const RADIUS_NODE = 17138;
+const RADIUS_NODE = 53308;
 const FROM_NOTHING =
   'Rarity: Unique\nFrom Nothing\nDiamond\nRadius: Small\nPassives in radius of Resolute Technique can be Allocated without being connected to your tree\nCorrupted';
 const METAMORPHOSIS =
@@ -67,6 +93,27 @@ const ES = '+1000 to maximum Energy Shield';
 const HITS_TAKEN = '10% reduced Physical Damage from Hits taken';
 /** Damage lines PoB parses to names of the enemy's side (CannotBeEvaded, IgnoreFireResistance, IgnoreElementalResistances). */
 const DAMAGE_LINES = ["Your hits can't be evaded", 'Hits ignore enemy Fire Resistance', 'Critical Hits ignore Enemy Monster Elemental Resistances'];
+
+/**
+ * D-508: the engine is the pin, read from pob-pin.json. A record from before a pin upgrade keeps the old pin's
+ * `engine.pobTag`, `pobCommit` and `treeVersion` (the pin's latest tree, D-531) and the version notes its plan gave
+ * then; compared on today's pin, those fields are the pin's and the notes the plan's `versions` give against it (C-6),
+ * so an upgrade moves no literal here (as compileGrantedQuality's).
+ */
+const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8')) as { tag: string; commit: string };
+function onThePin(before: Json, plan: Json): Json {
+  const engine = { ...before.engine, pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: exportLatestTreeVersion() };
+  const tagNotes = (['pobTag', 'pobCommit'] as const)
+    .filter((k) => plan.versions[k] !== engine[k])
+    .map((k) => `versions.${k} is "${plan.versions[k]}", but the engine runs "${engine[k]}"`);
+  // A plan on a tree older than the pin's latest compiles on its own tree, noted beside the engine's (D-531).
+  const treeNotes =
+    plan.versions.treeVersion !== engine.treeVersion
+      ? [`versions.treeVersion is "${plan.versions.treeVersion}": the plan compiles on its own passive tree; the pin's latest is "${engine.treeVersion}"`]
+      : [];
+  const otherNotes = (before.versionNotes as string[]).filter((n) => !/^versions\.(pobTag|pobCommit|treeVersion) is /.test(n));
+  return { ...before, engine, versionNotes: [...tagNotes, ...treeNotes, ...otherNotes] };
+}
 
 /** Every leaf path of `want` whose value `got` doesn't hold equally (a missing key included). */
 function differences(want: unknown, got: unknown, at = '$', out: string[] = []): string[] {
@@ -249,10 +296,10 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
     it("AC-P82: a schema-7 plan's record keeps every field but measures.arbiter equal to record-before-schema8.json", () => {
       const before = read(path.join(LADDER7, 'record-before-schema8.json'));
       for (const s of Object.values(before.stages) as Json[]) delete s.measures?.arbiter;
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(ladder7.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller (SAVED_BYTES_BOUND).
+      expect(ladder7.pobFile.bytes).toBeLessThan(SAVED_BYTES_BOUND.ladder7);
       delete before.pobFile.bytes;
-      expect(differences(before, ladder7)).toEqual([]);
+      expect(differences(onThePin(before, read(path.join(LADDER7, 'plan.json'))), ladder7)).toEqual([]);
       // Its respec and tree-continuity are schema 7's: n drops b's Area Damage branch with no respec.
       expect(codesOf(ladder7, 'n', 'tree-continuity').map((x) => x.data)).toEqual([{ predecessor: 'b', dropped: [53443, 59767] }]);
       expect(codesOf(ladder7, 'b', 'tree-continuity')).toEqual([]);
@@ -270,10 +317,10 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
       for (const id of Object.keys(before.stages)) {
         expect({ id, v1: count.stages[id].v1, v2: count.stages[id].v2 }).toEqual({ id, v1: before.stages[id].v1, v2: before.stages[id].v2 });
       }
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(count.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller (SAVED_BYTES_BOUND).
+      expect(count.pobFile.bytes).toBeLessThan(SAVED_BYTES_BOUND.count);
       delete before.pobFile.bytes;
-      expect(differences(before, count)).toEqual([]);
+      expect(differences(onThePin(before, read(path.join(COUNT, 'plan.json'))), count)).toEqual([]);
       // Its custom line adds life, with no coverage result: custom-defence would find it on a schema-8 plan.
       expect(count.stages['2'].customModsWritten).toEqual(['+100 to maximum Life']);
     });

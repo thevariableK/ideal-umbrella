@@ -209,7 +209,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     return value.record;
   }
 
-  /** PoB's option list, as a new config set gets its values (`pob:Classes/ConfigTab.lua#"-- there are default"`[:979-987]): the default-on options. */
+  /** PoB's option list, as a new config set gets its values (`pob:Classes/ConfigTab.lua#"-- there are default"`[:1382-1390]): the default-on options. */
   async function defaultOn(): Promise<Map<string, unknown>> {
     const rows = await query<{ option: string; value: unknown }[]>('build', 'config_default_on');
     return new Map(rows.map((r) => [r.option, r.value]));
@@ -218,7 +218,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
   /**
    * The placeholder-driven options of config set `id` (§3.7 with D-212): a numeric option with no
    * effective input (nil, or 0 for a count) whose placeholder is set (non-zero for a count), and enemyLevel
-   * when its input isn't above 0 and its placeholder is (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:870-900]). Option → placeholder.
+   * when its input isn't above 0 and its placeholder is (`pob:Classes/ConfigTab.lua#"function ConfigTabClass:UpdateLevel("`[:1187-1217]). Option → placeholder.
    */
   async function placeholderDriven(id: number): Promise<Map<string, unknown>> {
     const rows = await query<{ option: string; value: unknown }[]>('build', 'config_placeholder_driven', { set: id });
@@ -227,10 +227,13 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
 
   const configSetOf = (record: CompileRecord, id: string) => record.sets.find((s) => s.kind === 'config' && s.stages.includes(id))!.id;
 
-  /** The show gates ConfigTab builds its shownFuncs from (`if varData.<gate> then`, Classes/ConfigTab.lua). */
+  /**
+   * The show gates ConfigTab builds its shownFuncs from: every `varData.<if…>` field Classes/ConfigTab.lua reads, each a
+   * gate (`if varData.ifSkill then`, and since PoB 0.24 `local ifFlag = varData.ifPlayerFlag or varData.ifFlag`, U-6).
+   */
   const SHOW_GATES = [
     ...new Set(
-      [...fs.readFileSync(path.join(POB_SRC, 'Classes', 'ConfigTab.lua'), 'utf8').matchAll(/\bif varData\.(if[A-Za-z]+) then/g)].map((m) => m[1]),
+      [...fs.readFileSync(path.join(POB_SRC, 'Classes', 'ConfigTab.lua'), 'utf8').matchAll(/\bvarData\.(if[A-Z][A-Za-z]*)\b/g)].map((m) => m[1]),
     ),
   ];
 
@@ -239,7 +242,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
    * calculation): every option with a show gate whose ConfigTab control says it is shown.
    */
   async function shownConditional(): Promise<Set<string>> {
-    expect(SHOW_GATES).toEqual(expect.arrayContaining(['ifSkill', 'ifCond', 'ifFlag', 'ifOption']));
+    expect(SHOW_GATES).toEqual(expect.arrayContaining(['ifSkill', 'ifCond', 'ifFlag', 'ifOption', 'ifPlayerFlag', 'ifMinionFlag']));
     const vars = await query<string[]>('build', 'config_shown_conditional', { gates: SHOW_GATES });
     return new Set(vars);
   }
@@ -461,7 +464,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
   }, ENGINE_TIMEOUT);
 
   it('AC-P40 gem-level-requirement: Blood Hunt at gem level 15 in a level-40 stage', async () => {
-    // The pin's Blood Hunt level table (`pob:Data/Skills/act_dex.lua#skills.BloodHuntPlayer.levels`[:319-360]): level 15's requirement.
+    // The pin's Blood Hunt level table (`pob:Data/Skills/act_dex.lua#skills.BloodHuntPlayer.levels`[:316-357]): level 15's requirement.
     const levels = pobAnchor('Data/Skills/act_dex.lua', 'skills.BloodHuntPlayer.levels');
     const table = pobLines('Data/Skills/act_dex.lua').slice(levels.line - 1, levels.end).join('\n');
     const required = Number(/\[15\] = \{[^}]*levelRequirement = (\d+)/.exec(table)![1]);
@@ -498,7 +501,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     expect(findingsOf(record, '1', 'v1', 'attributes').map((x) => x.data)).toEqual([
       { attribute: 'Str', have: pob.str, required: pob.req, source: pob.source, sourceKind: 'gem' },
     ]);
-    // PoB's own line (`pob:Modules/BuildDisplayStats.lua#"{ stat = "ReqStr", label"`[:96]).
+    // PoB's own line (`pob:Modules/BuildDisplayStats.lua#"{ stat = "ReqStr", label"`[:131]).
     const line = `You do not meet the Strength requirement of ${pob.source}`;
     expect(findingsOf(record, '1', 'v1', 'pob-warning').map((x) => x.data)).toContainEqual({ line });
     expect(record.stages['1'].pobWarnings.kept).toContain(line);
@@ -540,7 +543,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     const { record } = await measure(plan, ['2']);
     const [, , , , ws1, ws2] = await query<number[]>('tree', 'count_alloc_nodes');
     expect([ws1, ws2]).toEqual([1, 0]);
-    // `pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1051-1055]'s format.
+    // `pob:Modules/Build.lua#"if not warningsWeaponSet"`[:1080-1084]'s format.
     const line = `You have ${Math.abs(ws2 - ws1)} Weapon set 2 passives available`;
     const st = record.stages['2'];
     expect(st.pobWarnings.filtered).toEqual([line]);
@@ -801,7 +804,12 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     // nodes, masteries, jewel sockets and the start's other exits left out, so the tree leaves its start by one
     // exit, D-360; and the nodes an unlock constraint locks, the Oracle's among them, which compile_plan refuses,
     // D-383).
-    const tree = await query<{ nodes: number[]; attributes: number[] }>('tree', 'regular_nodes_from', { className: 'Warrior', from: 3936, count: 124 });
+    const tree = await query<{ nodes: number[]; attributes: number[] }>('tree', 'regular_nodes_from', {
+      className: 'Warrior',
+      from: 3936,
+      count: 124,
+      treeVersion: fixturePlan().versions.treeVersion,
+    });
     expect(tree.nodes).toHaveLength(124);
     const plan = fixturePlan();
     const s = plan.stages[1];
@@ -824,7 +832,7 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
       expect.objectContaining({ code: 'passive-points', data: { file: 'campaign/limits.json', fact: 'passive-points.martyr', confidence: martyr.confidence } }),
     );
     expect(martyr.confidence).toBe('M');
-    // PoB caps regular points at 99 + its quest points (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1007], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1030]) and so warns; with the Martyr
+    // PoB caps regular points at 99 + its quest points (`pob:Modules/Build.lua#"local usedMax, ascMax"`[:1038], `pob:Modules/Build.lua#"if normalPassives > usedMax"`[:1061]) and so warns; with the Martyr
     // point spent, its line is filtered, not a finding.
     expect(record.stages['2'].pobWarnings).toEqual({ kept: [], filtered: ['You have too many passive points allocated'] });
   }, ENGINE_TIMEOUT);

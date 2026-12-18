@@ -184,7 +184,7 @@ a companion one, and our server doesn't read or set PoB's beast library.
   prioritize)."
 - "Most minions reserve a flat amount of spirit, but tamed beasts always use a percentage, so they change the
   calculus for spirit stacking." PoB agrees: a companion's reservation is its monster's `companionReservation`, a
-  percentage (`pob:Modules/CalcDefence.lua#activeSkill.skillData.spiritReservationPercent`[:204]), from 13.8% to 56.1% across the 619 monsters in `Data/Spectres.lua`,
+  percentage (`pob:Modules/CalcDefence.lua#activeSkill.skillData.spiritReservationPercent`[:205]), from 13.8% to 56.1% across the 619 monsters in `Data/Spectres.lua`,
   32.7% at the median.
 
 - **A table of rare monster modifiers,** `data/monsters/monster-mods.md`, from poe2db. For each: an id, name, its

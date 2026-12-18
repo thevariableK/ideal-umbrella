@@ -12,15 +12,21 @@
  * - the tree: nodes split into `nodes` and `ascendancyNodes` by the tree data, the class and ascendancy starts left out
  *   (PoB allocates them itself); weapon-set tags; attribute choices; socketed jewels as owned tree jewels; a file on an
  *   older tree is read onto the pin's newest ("newest", the nodes it lacks left out and named) or kept on its own
- *   ("keep", D-531), the plan's `versions.treeVersion` the tree read onto;
+ *   ("keep", D-531), the plan's `versions.treeVersion` the tree read onto; a choice the plan can't name (the v0.25.0
+ *   upgrade's G-14: a 1_0 multiple-choice variant node, an attribute node on an option PoB v0.25.0 adds) leaves its node
+ *   out, named in `left` with the file's choice;
  * - items, as owned: each slot's text whole, its rolls from the text, or for an item with no `{range:` tag from its
- *   `<ModRange>` numbered as PoB's load numbers them (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1111-1125]); a slot the plan's slot list
+ *   `<ModRange>` numbered as PoB's load numbers them (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1260-1274]); a slot the plan's slot list
  *   lacks, and an item on a base the pin lacks (PG-110), go to `left`, the latter with a `stand_in` question;
- * - PG-111: a text on a base the pin defines more than once, with differing implicits, and no `Implicits:` line is named;
+ * - PG-111: a text on a base the pin defines more than once, with differing implicits, that names neither its
+ *   `Base Type Id:` (PoB v0.25.0 writes one for such a base) nor an `Implicits:` line is named: PoB then picks the
+ *   definition with the fewest implicit lines (`pob:Classes/Item.lua#ItemClass:ResolveBaseCandidate`);
  * - legacy gems and uniques PoB says are no longer obtainable are read, owned and named (D-384);
  * - PG-108: PoB's own granted groups aren't written; per granted skill the copy with the most enabled supports is kept,
  *   an unsupported one only when its level differs from PoB's group's, a granted group with supports added in desktop PoB
  *   when no plain copy has more; the kept copy takes its granting items' weapon set;
+ * - U-10: a weapon set's default attack (PoB v0.24.0's `Default Attack` group) is a granted skill of that set: kept, by
+ *   PG-108's rules, only when the file supports it; the rest are listed in `read.json`'s `defaultAttacks`, unnumbered;
  * - PG-114: a granted skill's gem is written at quality 0, a file's other value named;
  * - PG-113: the main skill is a question; the file's value stands, unconfirmed, until it's answered;
  * - PG-107: `buffs_on` and `buffs_swap` answer the measure's Spirit question; the other Spirit buffs become switched,
@@ -30,8 +36,9 @@
 import { ITEM_SLOTS, ACTIVATABLE_SLOTS } from '../server/toolSchemas.js';
 import type { PassiveTreeData } from '../types.js';
 import { assertPoe2BuildXml } from '../utils/buildCode.js';
-import { ExportMissingError, keptBases, type PobData } from './pobData.js';
-import { loadoutsOf, parsePobXml, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
+import { UNSUPPORTED_CHOICE } from '../engine/schemas.js';
+import { defaultBases, ExportMissingError, type PobData } from './pobData.js';
+import { groupWeaponSet, loadoutsOf, parsePobXml, removedGroupLabel, weaponSetCount, type GroupSet, type PobFile, type PobGem, type PobGroup, type PobItemSet, type PobLoadout, type PobModRange } from './readBack.js';
 
 // ---------------------------------------------------------------------------------------------------
 // The pin's game data, from the PoB data export (D-530)
@@ -51,6 +58,13 @@ export interface GemInfo {
   variantId: string;
   skillId: string;
   support: boolean;
+  /** PoB's base-type name, when the export gives one (BuildOps.resolve_gem matches it first). */
+  baseTypeName?: string;
+  /**
+   * U-5 (the v0.26.0 upgrade, D-3): the name the plan gives it: its own, or its id when BuildOps.resolve_gem would
+   * resolve its name to another gem, or to several (planGemNames).
+   */
+  planName: string;
 }
 
 export interface SkillInfo {
@@ -63,9 +77,12 @@ export interface SkillInfo {
 }
 
 export interface ReaderGameData {
-  /** Base name → its last definition (PoB keeps the last, PG-111). */
+  /**
+   * Base name → its default definition (the first of PoB's `data.itemBasesByName` list, `data.getItemBase`); U-4: an old
+   * name of a renamed base (the export's `renamed`) → the new name's.
+   */
   bases: Map<string, BaseInfo>;
-  /** PG-111: the base names the data defines more than once with differing implicits. */
+  /** PG-111: the base names the data defines more than once with differing implicits (PoB resolves an item among them). */
   doubleDefined: Set<string>;
   gemsByGameId: Map<string, GemInfo[]>;
   gemsBySkillId: Map<string, GemInfo>;
@@ -87,7 +104,7 @@ function readBases(data: PobData): { bases: Map<string, BaseInfo>; doubleDefined
   const exported = data.bases();
   const bases = new Map<string, BaseInfo>();
   const doubleDefined = new Set<string>();
-  for (const [name, base] of keptBases(exported)) {
+  for (const [name, base] of defaultBases(exported)) {
     const buff = base.flask?.buff ?? base.charm?.buff;
     bases.set(name, {
       name,
@@ -95,8 +112,14 @@ function readBases(data: PobData): { bases: Map<string, BaseInfo>; doubleDefined
       ...(typeof base.subType === 'string' ? { subType: base.subType } : {}),
       buffLines: Array.isArray(buff) ? buff.length : 0,
     });
-    const keys = exported.byName[name] ?? [];
-    if (keys.length > 1 && new Set(keys.map((k) => exported.byKey[k]?.implicit ?? '')).size > 1) doubleDefined.add(name);
+    const ids = exported.byName[name] ?? [];
+    if (ids.length > 1 && new Set(ids.map((id) => (exported.byKey[id]?.implicitLines ?? []).join('\n'))).size > 1) doubleDefined.add(name);
+  }
+  // U-4 (the v0.26.0 upgrade): an old name of a base PoB renamed resolves to the new name's base, as PoB's own index
+  // lists it (`pob:Modules/Data.lua#"-- Old names resolve to the renamed base"`); the base read is the new name's.
+  for (const [old, renamed] of Object.entries(exported.renamed ?? {})) {
+    const base = bases.get(renamed);
+    if (base !== undefined && !bases.has(old)) bases.set(old, base);
   }
   return { bases, doubleDefined };
 }
@@ -114,13 +137,49 @@ function readGems(data: PobData): Pick<ReaderGameData, 'gemsByGameId' | 'gemsByS
       variantId: typeof g.variantId === 'string' ? g.variantId : '',
       skillId: typeof g.grantedEffectId === 'string' ? g.grantedEffectId : '',
       support: g.support === true || g.gemType === 'Support',
+      ...(typeof g.baseTypeName === 'string' ? { baseTypeName: g.baseTypeName } : {}),
+      planName: '',
     };
     if (!gemsByGameId.has(gem.gameId)) gemsByGameId.set(gem.gameId, []);
     gemsByGameId.get(gem.gameId)!.push(gem);
     if (gem.skillId !== '' && !gemsBySkillId.has(gem.skillId)) gemsBySkillId.set(gem.skillId, gem);
     if (!gemsByName.has(gem.name.toLowerCase())) gemsByName.set(gem.name.toLowerCase(), gem);
   }
+  planGemNames([...gemsByGameId.values()].flat());
   return { gemsByGameId, gemsBySkillId, gemsByName };
+}
+
+/**
+ * U-5 (the v0.26.0 upgrade, D-3): each gem's plan name. A plan names a gem by its name, which compile_plan resolves as
+ * BuildOps.resolve_gem does (exact case here, as the reader writes the gem's own name): the gems one of whose base
+ * names (its name, a support's "<name> Support" but Barrage's, its base-type name) is the name, else the gems so named;
+ * of several, the ones whose id doesn't hold "Unique". When that isn't this gem alone, the plan names it by its id,
+ * which compile_plan takes: PoB v0.26.0 holds four "Parry" gems (the shield's, the dagger's, the one-hand sword's and
+ * a two-hand one it keeps for old files), as it holds three "Mace Strike" default attacks. A gem a plan names by name
+ * alone would be refused as ambiguous, or taken for another gem.
+ */
+function planGemNames(gems: readonly GemInfo[]): void {
+  const byBase = new Map<string, GemInfo[]>();
+  const byName = new Map<string, GemInfo[]>();
+  const add = (map: Map<string, GemInfo[]>, key: string, gem: GemInfo) => {
+    const list = map.get(key) ?? [];
+    if (!list.includes(gem)) list.push(gem);
+    map.set(key, list);
+  };
+  for (const gem of gems) {
+    const base = gem.support && gem.skillId !== 'SupportBarrage' ? `${gem.name} Support` : gem.name;
+    add(byBase, base, gem);
+    if (gem.baseTypeName !== undefined && gem.baseTypeName !== base) add(byBase, gem.baseTypeName, gem);
+    add(byName, gem.name, gem);
+  }
+  for (const gem of gems) {
+    let best = byBase.get(gem.name) ?? byName.get(gem.name) ?? [];
+    if (best.length > 1) {
+      const regular = best.filter((g) => !g.id.includes('Unique'));
+      if (regular.length > 0) best = regular;
+    }
+    gem.planName = best.length === 1 && best[0] === gem ? gem.name : gem.id;
+  }
 }
 
 /** The skills (D-530: the export's `skills`): name, support, legacy, and whether it reserves Spirit as PoB's data says. */
@@ -193,6 +252,8 @@ export interface ItemRead {
   /** The base PoB matches, or null when the pin lacks it (PG-110). */
   base: BaseInfo | null;
   hasImplicitsLine: boolean;
+  /** Whether the text names its base's id (`Base Type Id: <id>`, which PoB v0.25.0 writes for a name it holds more than once). */
+  hasBaseTypeId: boolean;
   quality: number;
   /** Each "Grants Skill:" line: the skill's name and its level (null when the line names none). */
   grants: Array<{ name: string; level: number | null }>;
@@ -200,18 +261,20 @@ export interface ItemRead {
 
 const stripTags = (line: string): string => line.replace(/^(?:\{[^}]*\})+/, '');
 
-/** A base name as PoB's `ParseRaw` matches it (`pob:Classes/Item.lua#"if not self.base and"`[:781-818]). */
+/**
+ * A base name as PoB's `ParseRaw` matches it (`pob:Classes/Item.lua#"if not self.base and"`[:1092-1129]): a name it
+ * doesn't hold loses a " (…)" suffix, as an older PoB saved some same-named bases (`pob:Classes/Item.lua#"Older builds saved some same-named bases"`).
+ */
 function matchBase(rarity: string, name: string, baseLine: string, data: ReaderGameData): BaseInfo | null {
-  const twoToned = (b: string) => (b === 'Two-Toned Boots' ? 'Two-Toned Boots (Armour/Energy Shield)' : b);
+  const lookup = (b: string): BaseInfo | null => data.bases.get(b) ?? data.bases.get(b.replace(/ \(.+\)$/, '')) ?? null;
   if (rarity === 'NORMAL' || rarity === 'MAGIC') {
     if (data.bases.has(name)) return data.bases.get(name) ?? null;
     let best: string | null = null;
     for (const base of data.bases.keys()) if (name.includes(base) && (best === null || base.length > best.length)) best = base;
     if (best !== null) return data.bases.get(best) ?? null;
-    if (name.includes('Two-Toned Boots')) return data.bases.get(twoToned('Two-Toned Boots')) ?? null;
-    return data.bases.get(twoToned(name.replace(/^Superior /, ''))) ?? null;
+    return lookup(name.replace(/^Superior /, ''));
   }
-  return data.bases.get(twoToned(baseLine.replace(/^Superior /, ''))) ?? null;
+  return lookup(baseLine.replace(/^Superior /, ''));
 }
 
 export function readItem(lines: readonly string[], data: ReaderGameData): ItemRead {
@@ -232,6 +295,7 @@ export function readItem(lines: readonly string[], data: ReaderGameData): ItemRe
     baseLine,
     base: matchBase(rarity, name, baseLine, data),
     hasImplicitsLine: lines.some((l) => /^Implicits: \d+$/.test(l)),
+    hasBaseTypeId: lines.some((l) => /^Base Type Id: /.test(l)),
     quality,
     grants,
   };
@@ -239,7 +303,7 @@ export function readItem(lines: readonly string[], data: ReaderGameData): ItemRe
 
 /** The spec lines PoB reads before an item's mods (`Classes/Item.lua`, `ParseRaw`): never a mod line. */
 const SPEC_NAMES = new Set([
-  'Unique ID', 'Item Level', 'Requires Class', 'Class:', 'Charm Slots', 'Spirit', 'Quality', 'Sockets', 'Rune', 'Radius', 'Limited to',
+  'Unique ID', 'Base Type Id', 'Item Level', 'Requires Class', 'Class:', 'Charm Slots', 'Spirit', 'Quality', 'Sockets', 'Rune', 'Radius', 'Limited to',
   'Variant', 'Talisman Tier', 'Armour', 'Evasion Rating', 'Evasion', 'Energy Shield', 'Ward', 'Level', 'Requires Level', 'LevelReq',
   'Has Alt Variant', 'Has Alt Variant Two', 'Has Alt Variant Three', 'Has Alt Variant Four', 'Has Alt Variant Five', 'Selected Variant',
   'Selected Alt Variant', 'Selected Alt Variant Two', 'Selected Alt Variant Three', 'Selected Alt Variant Four',
@@ -253,7 +317,7 @@ const NOT_MOD_LINES = new Set(['--------', 'Sanctified', 'Mirrored', 'Corrupted'
 
 /**
  * An item's text with its `<ModRange>` rolls written into it as `{range:<r>}` tags, numbered as PoB's load numbers them
- * (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1111-1125]): the base's flask or charm buff lines first, then the enchant lines, the implicit
+ * (`pob:Classes/ItemsTab.lua#"elseif child.elem == "ModRange" then"`[:1260-1274]): the base's flask or charm buff lines first, then the enchant lines, the implicit
  * lines and the explicit lines; rune lines are skipped (PG-109's misnumbering, the load side as it is). Only a line with a
  * `(min-max)` range takes a tag; an item whose text already carries a `{range:` tag keeps its text (the rolls are there).
  */
@@ -355,6 +419,22 @@ export const SWITCH_AS_NEEDED = 'as needed';
 
 const PLAIN_BASE = 'plain base';
 const WEAPON_SET_OF: Record<string, 1 | 2> = { 'Weapon 1': 1, 'Weapon 2': 1, 'Weapon 1 Swap': 2, 'Weapon 2 Swap': 2 };
+/**
+ * The v0.25.0 upgrade's G-3, G-4: PoB v0.25.0's third weapon set, which the server reads but doesn't write. Its slots
+ * (`Weapon 1 Set 3`, `Weapon 2 Set 3`) are no plan slots, and each part of the file on it is named in `left`.
+ */
+const isSetThreeSlot = (slot: string): boolean => / Set 3$/.test(slot);
+const TWO_SETS = 'the server supports two weapon sets';
+/** A group's weapon set as the plan can hold it: PoB's label of a group on the third set without it, null for set 3 alone. */
+function planWeaponSet(set: GroupSet): 1 | 2 | 'both' | null {
+  if (set === 1 || set === 2 || set === 'both') return set as 1 | 2 | 'both';
+  if (set === 'All' || set === 'Sets 1, 2') return 'both';
+  if (set === 'Sets 1, 3') return 1;
+  if (set === 'Sets 2, 3') return 2;
+  return null;
+}
+/** U-10: the `source` PoB v0.24.0 gives a weapon set's default attack group (`pob:Modules/CalcSetup.lua#"source = "Default Attack","`). */
+const DEFAULT_ATTACK = 'Default Attack';
 const isPlanSlot = (slot: string): boolean => (ITEM_SLOTS as readonly string[]).includes(slot);
 const isActivatable = (slot: string): boolean => (ACTIVATABLE_SLOTS as readonly string[]).includes(slot);
 
@@ -370,6 +450,8 @@ export function cleanLoadoutTitle(title: string): string {
 interface GemRead {
   file: PobGem;
   name: string;
+  /** U-5 (D-3): the name the plan writes, the gem's id where its name would resolve to another gem (planGemNames). */
+  planName: string;
   skillId: string;
   support: boolean;
   known: boolean;
@@ -395,10 +477,11 @@ function readGem(g: PobGem, data: ReaderGameData): GemRead {
   return {
     file: g,
     name,
+    planName: gem?.planName || name,
     skillId: gem?.skillId ?? effect?.id ?? g.skillId,
     support: gem?.support ?? effect?.support ?? /^Support/.test(g.skillId),
     known: gem !== undefined || effect !== undefined,
-    // PoB: a gem with no `enabled` is on; otherwise only "true" is (`pob:Classes/SkillsTab.lua#"if grantedEffect then"`[:342]).
+    // PoB: a gem with no `enabled` is on; otherwise only "true" is (`pob:Classes/SkillsTab.lua#"if grantedEffect then"`[:354]).
     enabled: g.enabledAttr === '' ? true : g.enabledAttr === 'true',
     level: Math.max(1, int(g.level, 1)),
     quality: Math.max(0, int(g.quality, 0)),
@@ -542,6 +625,31 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     if (node.ascendancyName !== undefined) ascendancyNodes.push(id);
     else nodes.push(id);
   }
+  // G-4: a node the file tags to PoB v0.25.0's third weapon set is left out (the plan would hold it untagged).
+  const setThree = new Set(loadout.spec.weaponSets.set3);
+  for (const id of nodes.filter((n) => setThree.has(n))) {
+    left.push({ node: id, name: nodeOf(id)?.name ?? `node ${id}`, reason: `tagged to weapon set 3; ${TWO_SETS}` });
+    nodes.splice(nodes.indexOf(id), 1);
+  }
+  // U-8 (the v0.25.0 upgrade, G-14): a choice the plan can't name is left out, the node named in `left` with the file's
+  // choice: a multiple-choice variant node (the 1_0 tree's), chosen (`<VariantOverride>`) or not, and an attribute node
+  // set to an option PoB v0.25.0 adds (`<other>`).
+  for (const list of [nodes, ascendancyNodes]) {
+    for (const id of [...list]) {
+      const node = nodeOf(id);
+      const name = node?.name ?? `node ${id}`;
+      const other = loadout.spec.otherAttributes.get(id);
+      if (node?.variantOptions !== undefined) {
+        const effectId = loadout.spec.variants.get(id);
+        const option = node.variantOptions.find((o) => o.effectId === effectId)?.name;
+        const chosen = effectId === undefined ? 'with no option chosen' : `on its option ${option ?? '(not on this tree)'} (effect ${effectId})`;
+        left.push({ node: id, name, ...(effectId !== undefined ? { effectId, ...(option !== undefined ? { option } : {}) } : {}), reason: `a multiple-choice node ${chosen}: ${UNSUPPORTED_CHOICE}` });
+      } else if (other !== undefined && node?.isAttribute) {
+        left.push({ node: id, name, option: other, reason: `an attribute node set to PoB v0.25.0's ${other} option: ${UNSUPPORTED_CHOICE}` });
+      } else continue;
+      list.splice(list.indexOf(id), 1);
+    }
+  }
   const allocated = new Set(nodes);
   const set1 = loadout.spec.weaponSets.set1.filter((id) => allocated.has(id));
   const set2 = loadout.spec.weaponSets.set2.filter((id) => allocated.has(id) && !set1.includes(id));
@@ -551,7 +659,10 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     .map(([node, attribute]) => ({ node, attribute: attribute.toLowerCase() }));
 
   // Items, as owned (§13).
-  const itemSet: PobItemSet = loadout.itemSet ?? { id: '', title: '', slots: new Map(), useSecondWeaponSet: false, active: new Map() };
+  const itemSet: PobItemSet = loadout.itemSet ?? { id: '', title: '', slots: new Map(), weaponSet: 1, useSecondWeaponSet: false, active: new Map() };
+  // G-3: an item set on PoB v0.25.0's third weapon set is read with weapon set 1 active (useSecondWeaponSet false).
+  if (itemSet.weaponSet === 3) left.push({ slot: 'the item set', reason: `it is on weapon set 3; ${TWO_SETS}, so the plan reads it with weapon set 1 active` });
+  const setCount = weaponSetCount(itemSet);
   const legacy: Array<Record<string, unknown>> = [];
   const doubleDefined: Array<Record<string, unknown>> = [];
   const slots: Array<Record<string, unknown>> = [];
@@ -592,7 +703,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     }
     const text = found.lines.join('\n');
     if (!isPlanSlot(slot)) {
-      left.push({ slot, text, reason: `the plan has no ${slot} slot` });
+      left.push({ slot, text, reason: isSetThreeSlot(slot) ? `a slot of weapon set 3; ${TWO_SETS}` : `the plan has no ${slot} slot` });
       continue;
     }
     if (found.item.base === null) {
@@ -606,8 +717,8 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       grantsBySlot.push({ slot, item: readItem(replaced.split('\n'), data) });
       continue;
     }
-    if (data.doubleDefined.has(found.item.base.name) && !found.item.hasImplicitsLine) {
-      doubleDefined.push({ slot, base: found.item.base.name, reason: 'the pin defines this base more than once and keeps the last; the text has no Implicits: line (PG-111)' });
+    if (data.doubleDefined.has(found.item.base.name) && !found.item.hasImplicitsLine && !found.item.hasBaseTypeId) {
+      doubleDefined.push({ slot, base: found.item.base.name, reason: 'the pin defines this base more than once; the text has neither a Base Type Id: nor an Implicits: line, so PoB picks the one with the fewest implicit lines (PG-111)' });
     }
     checkLegacyUnique(found.item, slot);
     slots.push({ slot, text, owned: true });
@@ -652,6 +763,11 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
 
   // The skill groups (§13): PoB's granted groups not written, the copies by PG-108's rules.
   const groupsRead = (loadout.skillSet?.groups ?? []).map((g, i) => groupReadOf(g, i + 1, data));
+  // U-6 (the v0.26.0 upgrade, T-05, D-4): a group PoB sets aside (`removed="true"`) is no group of the build's (the
+  // file's group numbers skip it, as PoB's list does); it is named in `left`.
+  for (const g of loadout.skillSet?.removed ?? []) {
+    left.push({ setAside: removedGroupLabel(g), reason: 'a group PoB sets aside (removed="true"), no group of the build\'s: PoB keeps its supports for when the build holds its grant again' });
+  }
   const grants = new Map<string, Grant>();
   const grant = (name: string): Grant => {
     const key = name.toLowerCase();
@@ -676,8 +792,20 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       if (m[1] !== undefined) entry.levels.push(Number(m[1]));
     }
   }
+  const defaultAttacks: Array<Record<string, unknown>> = [];
   for (const g of groupsRead) {
     if (g.group.source === '' || g.first === undefined) continue;
+    // U-10: PoB v0.24.0's default attack of a weapon set's hands (Spear Stab, Spear Throw, Crossbow Shot…), its group in
+    // its set's main-hand slot: a granted skill of that set, kept as a plan group only when the file supports it.
+    if (g.group.source === DEFAULT_ATTACK) {
+      // G-3: weapon set 3's default attack is no grant of the plan's (its weapon, in a set-3 slot, is left out).
+      if (isSetThreeSlot(g.group.slot)) continue;
+      const entry = grant(g.first.name);
+      entry.sets.add(WEAPON_SET_OF[g.group.slot] ?? 0);
+      entry.levels.unshift(g.first.level);
+      entry.sourceGroups.push(g);
+      continue;
+    }
     const item = /^Item:(\d+):/.exec(g.group.source);
     const node = /^Tree:(\d+)$/.exec(g.group.source);
     const live = item !== null ? slotOfItem.has(item[1]) && grantsBySlot.some((s) => itemSet.slots.get(s.slot) === item[1]) : node !== null && allocatedAny.has(Number(node[1]));
@@ -717,6 +845,12 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     kept.set(best, entry);
   }
   dropped.sort((a, b) => Number(a.fileGroup) - Number(b.fileGroup));
+  // U-10: the file's default attacks the plan doesn't hold, shown as such, out of the plan's numbering (PoB adds them).
+  for (const g of groupsRead) {
+    if (g.group.source === DEFAULT_ATTACK && g.first !== undefined && !kept.has(g)) {
+      defaultAttacks.push({ fileGroup: g.file, skill: g.first.name, slot: g.group.slot, reason: "a weapon's default attack, which PoB adds itself (U-10)" });
+    }
+  }
 
   // The plan's groups, in the file's order.
   const planGroups: Array<Record<string, unknown>> = [];
@@ -729,6 +863,20 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     const keptGrant = kept.get(g);
     if (g.group.source !== '' && keptGrant === undefined) continue;
     if (g.group.source === '' && grantOf(g.first) !== undefined && keptGrant === undefined) continue;
+    // U-11: the group's weapon set. A copy of a skill an item in a weapon slot grants is on that slot's set (PoB locks
+    // the item's granted group to it); any other group is on the set its own set1/set2 name (PoB v0.24.0, groupWeaponSet),
+    // its slot no longer. G-3, G-4: a group on PoB v0.25.0's third set alone is left out, and one on it beside another
+    // set loses it, each named.
+    const slotSets = keptGrant !== undefined ? keptGrant.sets : new Set<0 | 1 | 2>();
+    const pobSet: GroupSet = slotSets.size === 1 && !slotSets.has(0) ? ([...slotSets][0] as 1 | 2) : groupWeaponSet(g.group, setCount);
+    const weaponSet = planWeaponSet(pobSet);
+    if (weaponSet === null) {
+      left.push({ fileGroup: g.file, reason: `the group is on weapon set 3 alone (PoB's "${pobSet}"); ${TWO_SETS}` });
+      continue;
+    }
+    if (weaponSet !== pobSet) {
+      left.push({ fileGroup: g.file, reason: `its weapon set 3 (PoB's "${pobSet}"): ${TWO_SETS}, so the plan puts the group on ${weaponSet === 'both' ? 'both' : `weapon set ${weaponSet}`}` });
+    }
     const planNumber = planGroups.length + 1;
     const gems: Array<Record<string, unknown>> = [];
     const notes = { quality: [] as Array<Record<string, unknown>>, corrupt: [] as Array<Record<string, unknown>>, legacy: [] as Array<Record<string, unknown>> };
@@ -743,7 +891,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
         if (quality !== 0) notes.quality.push({ plan: planNumber, file: g.file, skill: gem.name, fileQuality: quality, reason: 'a granted skill has no quality of its own (PG-114, §8): written at 0' });
         quality = 0;
       }
-      const out: Record<string, unknown> = { name: gem.name, level: gem.level, quality, enabled: gem.enabled };
+      const out: Record<string, unknown> = { name: gem.planName, level: gem.level, quality, enabled: gem.enabled };
       if (gem.corruptLevel === 1) out.corrupt = 'plus_one_level';
       else if (gem.corruptLevel !== 0) {
         out.level = Math.max(1, gem.level + gem.corruptLevel);
@@ -773,10 +921,8 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       group.count = count;
       group.countReason = 'from the file';
     }
-    let sets: Set<0 | 1 | 2>;
-    if (keptGrant !== undefined) sets = keptGrant.sets;
-    else sets = new Set([WEAPON_SET_OF[g.group.slot] ?? 0]);
-    if (sets.size === 1 && !sets.has(0)) group.weaponSet = [...sets][0];
+    // U-11: a group on both gets no weaponSet: both is the plan's default.
+    if (weaponSet !== 'both') group.weaponSet = weaponSet;
     group.owned = true;
     planGroups.push(group);
     planOf.set(g, planNumber);
@@ -810,13 +956,15 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
   const mainGroupRead = [...planOf].find(([, n]) => n === planMain)![0];
   const actives = (mainGroupRead.gems.filter((x) => !x.support && x.known));
   const activeSkill = Math.min(Math.max(1, int(mainGroupRead.group.mainActiveSkill, 1)), Math.max(1, actives.length));
-  const rolled = actives[activeSkill - 1]?.name ?? actives[0]?.name ?? String((planGroups[planMain - 1].gems as Array<{ name: string }>)[0].name);
+  const rolled = actives[activeSkill - 1]?.planName ?? actives[0]?.planName ?? String((planGroups[planMain - 1].gems as Array<{ name: string }>)[0].name);
   planGroups[planMain - 1].role = 'single_target';
   const groupLabel = (n: number) => {
     const g = [...planOf].find(([, k]) => k === n)![0];
     const names = g.gems.filter((x) => !x.support && x.known).map((x) => x.name);
     const which = names.length > 1 ? ` (mainActiveSkill ${int(g.group.mainActiveSkill, 1)}: ${names[Math.min(names.length, Math.max(1, int(g.group.mainActiveSkill, 1))) - 1]})` : '';
-    return `${n} ${names.join(', ')}${which}${g.enabled ? '' : ' (off)'}`;
+    // U-11: a group on one weapon set says so; one on both (no weaponSet) doesn't.
+    const set = planGroups[n - 1].weaponSet;
+    return `${n} ${names.join(', ')}${which}${set === 1 || set === 2 ? ` (weapon set ${set})` : ''}${g.enabled ? '' : ' (off)'}`;
   };
   if (answers.main_group === undefined) {
     questions.push({
@@ -938,6 +1086,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     groups: groupMap,
     left,
     dropped,
+    defaultAttacks,
     levels,
     questions,
     notRead: ['notes', 'playerStats', 'characterHash', 'tradeWeights', 'timelessData', 'party'],
@@ -951,7 +1100,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     answers,
   });
   const leftLines = left.map((l) => {
-    const what = l.slot ?? (l.node !== undefined ? `node ${l.node} (${l.name})` : l.gem !== undefined ? `${l.gem} in the file's group ${l.fileGroup}` : `the file's group ${l.fileGroup}`);
+    const what = l.slot ?? (l.setAside !== undefined ? `the set-aside group ${l.setAside}` : l.node !== undefined ? `node ${l.node} (${l.name})` : l.gem !== undefined ? `${l.gem} in the file's group ${l.fileGroup}` : `the file's group ${l.fileGroup}`);
     return `- ${what}: ${l.reason}`;
   });
   const owned = slots.filter((s) => s.owned === true).length + treeJewels.length;

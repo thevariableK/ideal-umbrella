@@ -15,8 +15,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Node power: loadout \"Default\", level 90 (compact) ===\nTravel: 53 of 113 points give nothing alone on Full DPS.\nFree: none: over-loss: movement speed would fall 3.07%, more than 0%. Measured: +4.18% Full DPS (+9,124). Remove 1 point: Gem Enthusiast [32976]. Add 1 point: Curved Weapon [13708]. Freed Gem Enthusiast [32976] and what their removal disconnects: 1 point; the refill uses 1 of them."
+    "text": "=== Node power: loadout \"[0_5] Default\", level 90 (compact) ===\nTravel: 56 of 113 points give nothing alone on Full DPS.\nFree: none: over-loss: movement speed would fall 3.07%, more than 0%. Measured: +4.15% Full DPS (+9,235). Remove 1 point: Gem Enthusiast [32976]. Add 1 point: Curved Weapon [13708]. Freed Gem Enthusiast [32976] and what their removal disconnects: 1 point; the refill uses 1 of them."
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

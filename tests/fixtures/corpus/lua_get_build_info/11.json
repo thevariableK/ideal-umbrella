@@ -9,5 +9,5 @@
     "text": "=== Build Info ===\n\nBuild: pg109-rune-wand (pg109-rune-wand.xml)\nName: pg109-rune-wand\nLevel: 90\nClass: Witch\nAscendancy: None\nTree Version: 0_5"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

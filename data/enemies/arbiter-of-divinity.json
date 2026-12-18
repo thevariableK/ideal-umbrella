@@ -42,7 +42,7 @@
       "source": "ext-s28",
       "patch": "0.5.5",
       "confidence": "H",
-      "note": "the Origin Tower arena; PoB's WorldAreas also lists it at 79 (`pob:Data/WorldAreas.lua#worldAreas.MapUberBoss_Divinity`[:6090-6104])"
+      "note": "the Origin Tower arena; PoB's WorldAreas also lists it at 79 (`pob:Data/WorldAreas.lua#worldAreas.MapUberBoss_Divinity`[:6761-6775])"
     },
     "base.life": {
       "value": 246035,

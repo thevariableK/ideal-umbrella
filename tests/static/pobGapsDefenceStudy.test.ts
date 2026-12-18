@@ -86,7 +86,8 @@ const CANDIDATES: Record<number, { status: string; workaround: boolean }> = {
   96: { status: 'bug (possible), measured', workaround: true },
   97: { status: 'gap, reported (the user)', workaround: true },
   98: { status: 'gap, confirmed in code', workaround: false },
-  99: { status: 'gap, reported (sizing study; coverage)', workaround: true },
+  // PG-99 was 'gap, reported (sizing study; coverage)' with a workaround; PoB v0.24.0 retired it (U-15, the triage's §3 item 9).
+  99: { status: 'closed: retired by PoB v0.24.0', workaround: false },
   100: { status: 'ours, confirmed (an approximation)', workaround: true },
 };
 
@@ -219,7 +220,8 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
   });
 
   it("PG-86: the curses' level cap and the two debuffs' caps are per-level stats that nothing computing reads", () => {
-    const curse = cited(86, 'Data/Skills/act_int.lua', '"[16] = { 7000, 28, -55, 76"');
+    // v0.26.0 lengthened the curse's duration (the row's first figure, 7000 at v0.25.0); the cap column is unchanged.
+    const curse = cited(86, 'Data/Skills/act_int.lua', '"[16] = { 8800, 28, -55, 76"');
     expect(skillAt('Data/Skills/act_int.lua', curse.line)).toBe('ElementalWeaknessPlayer');
     expect(curse.lines).toHaveLength(3);
     expect(curse.lines[0]).toMatch(/^\s*\[16\] = \{ \d+, \d+, -?\d+, 76,/);
@@ -246,7 +248,8 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(tul.body).toContain('"non_skill_base_cold_damage_%_to_gain_as_chaos"');
     const sin = cited(87, 'Data/Uniques/ring.lua', '"100% of Elemental Damage"');
     expect(uniqueAt('Data/Uniques/ring.lua', sin.line)).toBe('Original Sin');
-    expect(sin.body).toBe('100% of Elemental Damage Converted to Chaos Damage');
+    // Since v0.26.0 the unique's data line carries its mod tag, `{tags:chaos}`, as the line above it already did.
+    expect(sin.body).toBe('{tags:chaos}100% of Elemental Damage Converted to Chaos Damage');
     const conv = cited(88, 'Modules/CalcOffence.lua', 'processDamageConversion>"for _, toType in"').body;
     expect(conv).toMatch(/^\s*for _, toType in ipairs\(dmgTypeList\) do/);
     expect(conv).not.toContain('toType ~= fromType');
@@ -303,7 +306,7 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(tailwind).not.toMatch(/[Dd]eflect/);
     const hits = cited(96, 'Modules/CalcDefence.lua', 'output.NumberOfMitigatedDamagingHits').body;
     expect(hits).toContain('output["NumberOfMitigatedDamagingHits"] = (output["ConfiguredDamageChance"] ~= 100 or DamageIn["TrackRecoupable"]');
-    expect(hits).toContain('and numberOfHitsToDie(DamageIn) or output["NumberOfDamagingHits"]');
+    expect(hits).toContain('and numberOfHitsToDie(output, actor, DamageIn) or output["NumberOfDamagingHits"]');
   });
 
   it("PG-97 and PG-98: the enemy's ailments come from the raw hit with no deflection; bleeding's chance stays 0", () => {
@@ -320,11 +323,20 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     expect(cited(98, 'Modules/CalcDefence.lua', '"enemyPoisonChance = enemyDB:Sum("').body).toContain('enemyPoisonChance = enemyDB:Sum("BASE", nil, "PoisonChance")');
   });
 
-  it("PG-99 and PG-100: nothing scales a jewel's own affixes; a companion's deflected share is already in the max hit", () => {
+  it("PG-99 and PG-100: PoB 0.24 scales a crafted or copied item's marked affixes; a companion's deflected share is already in the max hit", () => {
     const crafted = cited(99, 'Data/ModJewel.lua', '"["CraftedJewelPrefixEffect""').body;
     expect(crafted).toContain('"(40-60)% increased Effect of Prefixes"');
     expect(crafted).toContain('"(40-60)% increased Effect of Suffixes"');
-    expect(read(path.join(POB_SRC, 'Classes', 'Item.lua'))).not.toMatch(/Effect of (Prefixes|Suffixes)|LocalPrefixEffect|LocalSuffixEffect/i);
+    // PG-99's retirement (U-15): the effect line is read as a boost to the item's own lines marked prefix or suffix,
+    // applied only to a crafted item or an advanced copy.
+    // A cited comment line's next line (pobLines is 0-based, an anchor's line 1-based).
+    const itemLines = pobLines('Classes/Item.lua');
+    const after = (anchor: string) => itemLines[cited(99, 'Classes/Item.lua', anchor).line];
+    expect(after('"increased/reduced effect of suffixes/prefixes"')).toContain('effect of ([sp][ur][fe]fix)es');
+    expect(after('"these aren\'t actual mod tags but do appear in mod magnitude mods"')).toContain('{ "desecrated", "prefix", "suffix" }');
+    expect(after('"if self.advancedCopy or self.crafted then"')).toContain('-- apply mod magnitude boost to matching mods');
+    expect(entryOf(99)).toMatch(/^- \*\*PG-99, crafted jewel effect lines are unread\.\*\* closed: retired by PoB v0\.24\.0 /);
+    expect(entryOf(99)).toContain("D-453's rule that compiled jewels leave the craft out is retired");
     const companion = cited(100, 'Modules/CalcDefence.lua', '"-- from companions"').body;
     expect(companion).toContain('-- from companions');
     expect(companion).toContain('output["CompanionAllyDamageMitigation"] = companionMitigation + companionMitigationFromDeflected * (output.DeflectChance or 0) / 100');

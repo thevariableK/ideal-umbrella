@@ -15,5 +15,5 @@
     "text": "Error: Failed to set tree state: node 28492 (Iron Reflexes): a keystone, which PoB never tags with a weapon set"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

@@ -1,7 +1,7 @@
 /**
  * WU-39 (C-35, D-168, D-204) static checks on the C1/E1 data files under `data/`:
- * - AC-P14: `life.by-level` and `damage.by-level` equal the tables parsed from the pinned `pob:Data/Misc.lua#data.monsterLifeTable`[:7]
- *   and `pob:Data/Misc.lua#data.monsterDamageTable`[:9] at all 100 levels, and every `pob-data` source ref names a file (and lines) in the pinned
+ * - AC-P14: `life.by-level` and `damage.by-level` equal the tables parsed from the pinned `pob:Data/Misc.lua#data.monsterLifeTable`[:8]
+ *   and `pob:Data/Misc.lua#data.monsterDamageTable`[:10] at all 100 levels, and every `pob-data` source ref names a file (and lines) in the pinned
  *   `vendor/` tree.
  * - D-204: every `external` source ref is a URL the external-data grounding doc lists, under the source
  *   number its id names (`ext-s21` is the doc's S21).
@@ -13,6 +13,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { exportIt, exportSection } from '../helpers/export';
+import { pobAnchor } from '../helpers/pobAnchor';
 import ts from 'typescript';
 import { describe, expect, it } from '@jest/globals';
 import { loadReferenceData, type FactValue } from '../../src/plan/referenceData';
@@ -119,9 +120,10 @@ function groundingUrls(): Map<number, Set<string>> {
 describe('AC-P14 (WU-39): the E1 monster tables are the pin\'s, and pob-data refs name pinned files', () => {
   const monsters = ref.files.get('enemies/map-monsters.json')!;
 
+  // Each table's line in the pinned Misc.lua, found by its anchor (D-532): an upgrade that moves it moves the expected ref.
   const tables: Array<[string, number, string]> = [
-    ['life.by-level', 7, 'monsterLifeTable'],
-    ['damage.by-level', 9, 'monsterDamageTable'],
+    ['life.by-level', pobAnchor('Data/Misc.lua', 'data.monsterLifeTable').line, 'monsterLifeTable'],
+    ['damage.by-level', pobAnchor('Data/Misc.lua', 'data.monsterDamageTable').line, 'monsterDamageTable'],
   ];
   it.each(tables)('AC-P14: %s cites Data/Misc.lua:%i, the line of data.%s', (id, line, name) => {
     const fact = monsters.facts[id];

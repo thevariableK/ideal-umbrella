@@ -12,5 +12,5 @@
     "text": "Skill sets (1; active: 1). The main socket group index, 1, is shared by every skill set:\n1. \"Default\" [active] | main group 1: label \"Spark\"; active skills: Spark"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

@@ -49,7 +49,7 @@
 import { z } from 'zod';
 import type { EngineCallContext, EngineSession } from '../engine/session.js';
 import { EngineActionError, EngineTimeoutError } from '../pobLuaBridge.js';
-import type { TradeGenerateQueryParams, TradeGenerateQueryResult } from '../engine/schemas.js';
+import type { DroppedSavedWeight, TradeGenerateQueryParams, TradeGenerateQueryResult } from '../engine/schemas.js';
 import type { Credentials } from './credentials.js';
 import { TradeError, type TradeErrorKind } from './errors.js';
 import { PaceWaitError } from './rateLimiter.js';
@@ -77,7 +77,7 @@ export const GENERATE_TIMEOUT_MS = 60_000;
  * gap between searches is waited inside the call).
  */
 export const SEARCH_MAX_WAIT_MS = 60_000;
-/** PoB's `maxRecursion` (`pob:Classes/TradeQueryRequests.lua#"local maxRecursion = 5"`[:112]): at most 5 searches per call. */
+/** PoB's `maxRecursion` (`pob:Classes/TradeQueryRequests.lua#"local maxRecursion = 5"`[:117]): at most 5 searches per call. */
 export const MAX_SEARCHES = 5;
 /** trade2 caps `total` at this many matches. */
 export const RESULT_CAP = 10_000;
@@ -198,6 +198,19 @@ export function toGenerateParams(input: FindUpgradesInput): TradeGenerateQueryPa
   // Checked by the engine at generation, before any request, so a bad name fails fast (C-14 step 1).
   if (input.report_stats && input.report_stats.length > 0) params.reportStats = [...input.report_stats];
   return params;
+}
+
+/**
+ * The note for a saved trade search weight PoB's own load dropped (`find_upgrades` without sort_stats, and
+ * `trade_query_options`): PoB keeps a saved weight only when its stat is one of its sort stats, so a weight on a stat
+ * it renamed is gone from the build, and from its next save, with no word from PoB.
+ */
+export function droppedSavedWeightNote(w: DroppedSavedWeight): string {
+  const weight = typeof w.weight === 'number' ? ` ×${w.weight}` : '';
+  const why = w.renamedTo
+    ? `${w.stat} is ${w.renamedTo} since PoB v0.25.0; give it in sort_stats to weigh by it`
+    : "it isn't one of PoB's sort stats";
+  return `PoB dropped the build's saved trade search weight ${w.stat}${weight} when it loaded the build: ${why}.`;
 }
 
 /**
@@ -705,6 +718,7 @@ export async function runUpgradeSearch(input: FindUpgradesInput, ctx: UpgradeSea
   }
   const baselineScore = generated.baselineScore;
   const statWeights = generated.statWeights.map((w) => ({ stat: w.stat, label: w.label, weight: w.weight }));
+  for (const w of generated.droppedSavedWeights ?? []) notes.push(droppedSavedWeightNote(w));
   const generatedQuery = generated.query as unknown as TradeQueryBody;
 
   // D-494: link_only ends here, with no request: PoB's ranking and the query's link (the league is never looked up).

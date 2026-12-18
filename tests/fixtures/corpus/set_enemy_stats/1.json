@@ -9,8 +9,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "=== Enemy Configuration Updated ===\n\nEnemy level (enemyLevel): 82 (default) → 83\nFire resistance (enemyFireResist): 50 (default) → 30\nEnemy level in effect: 83\n\n=== DPS Update ===\nPrevious DPS: 85,452\nNew DPS: 91,050 (+6.6%)\n"
+    "text": "=== Enemy Configuration Updated ===\n\nEnemy level (enemyLevel): 82 (default) → 83\nFire resistance (enemyFireResist): 50 (default) → 30\nEnemy level in effect: 83\n\n=== DPS Update ===\nPrevious DPS: 84,183\nNew DPS: 84,163 (-0.0%)\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

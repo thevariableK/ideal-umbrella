@@ -86,7 +86,7 @@ Q.facts = function(args)
   if args.craft then
     local itemsTab = build.itemsTab
     local d = build.data
-    local wanted = d.itemBases[args.craft]
+    local wanted = d.getItemBase(args.craft)
     local typeName = wanted.type .. (wanted.subType and (': ' .. wanted.subType) or '')
     itemsTab:CraftItem()
     local c = main.popups[1].controls
@@ -95,7 +95,7 @@ Q.facts = function(args)
       if t == typeName then c.type.selIndex = i; c.type.selFunc(i, t) end
     end
     for i, b in ipairs(c.base.list) do
-      if b.name == args.craft then c.base.selIndex = i end
+      if b.id == wanted.id then c.base.selIndex = i end
     end
     c.save.onClick()
     local item = itemsTab.displayItem
@@ -163,15 +163,16 @@ Q.jewel_sockets = function(args)
   return out
 end
 
--- item_sets {slots?} -> [{id, title, useSecondWeaponSet, slots = {slot = selItemId}}]: the item sets in their order,
--- each with the selected item id of the given slots.
+-- item_sets {slots?} -> [{id, title, useSecondWeaponSet, weaponSet, slots = {slot = selItemId}}]: the item sets in their
+-- order, each with its weapon set (PoB v0.25.0's `weaponSet`; useSecondWeaponSet, whether it is 2) and the selected item
+-- id of the given slots.
 Q.item_sets = function(args)
   local out = {}
   for _, id in ipairs(build.itemsTab.itemSetOrderList) do
     local set = build.itemsTab.itemSets[id]
     local slots = {}
     for _, name in ipairs(args.slots or {}) do slots[name] = set[name].selItemId end
-    out[#out + 1] = { id = id, title = set.title, useSecondWeaponSet = set.useSecondWeaponSet == true, slots = slots }
+    out[#out + 1] = { id = id, title = set.title, useSecondWeaponSet = set.weaponSet == 2, weaponSet = set.weaponSet, slots = slots }
   end
   return out
 end
@@ -187,20 +188,22 @@ Q.slot_sockets = function(args)
   }
 end
 
--- overlay_state {keys, rune, pinCore, unique} -> {added, isOverlay, pinCore, slots[], runeListHas, runeListBad,
--- runeListSorted, badInData, unique, andvarius}: the league overlay (API/Overlay.lua) as PoB holds it. `added` the
+-- overlay_state {keys, rune, pinCore, unique, bondedRune?} -> {added, isOverlay, pinCore, slots[], runeListHas, runeListBad,
+-- runeListSorted, badInData, unique, andvarius, bonded?}: the league overlay (API/Overlay.lua) as PoB holds it. `added` the
 -- overlay's names; `isOverlay` for the rune, the pin's soul core and Andvarius; `pinCore` the pin's soul core's helmet
 -- line; per slot key, the first base (by name) whose broad or specific augment type is the key, whether PoB's plain item
--- of it parses and whether one holding the rune parses, and its rebuilt rune lines; the items tab's rune list (its
+-- of it parses and whether one holding the rune parses, its rebuilt rune lines, and whether the items tab's rune choices
+-- for it (GetValidRunesForItem) are built and offer the rune; the items tab's rune list (its
 -- file-local upvalue `runeModLines`): holds the rune, holds a malformed entry, every entry has a numeric order; the
 -- malformed entries in data.itemMods.Runes; the overlay unique in PoB's unique database ({base, explicit, implicit}
--- counts, or false), and how many Andvarius it holds.
+-- counts, or false), and how many Andvarius it holds; `bonded`, for `bondedRune`, its helmet entry in PoB 0.24's shape
+-- ({lines, bonded, bondedOrder, levelReq, limit, limitId, socketBound}) and its rune list entry's display lines.
 Q.overlay_state = function(args)
   local Overlay = require('API.Overlay')
   local out = { added = Overlay.names(), slots = {}, pinCore = data.itemMods.Runes[args.pinCore].helmet[1],
     isOverlay = { rune = Overlay.is_overlay(args.rune), pinCore = Overlay.is_overlay(args.pinCore), andvarius = Overlay.is_overlay('Andvarius') } }
   local names = {}
-  for name in pairs(data.itemBases) do names[#names + 1] = name end
+  for name in pairs(data.itemBasesByName) do names[#names + 1] = name end
   table.sort(names)
   local byKey = {}
   for _, name in ipairs(names) do
@@ -226,6 +229,11 @@ Q.overlay_state = function(args)
       row.parsed = okRune
       row.lines = {}
       if okRune then for _, l in ipairs(item.runeModLines or {}) do row.lines[#row.lines + 1] = l.line end end
+      -- The items tab's rune choices for the item, as find_upgrades and the trade rune list read them: built without error
+      -- and offering the rune.
+      local okValid, valid = pcall(common.classes.ItemsTab.GetValidRunesForItem, nil, okPlain and plain or item)
+      row.offered = false
+      if okValid then for _, r in ipairs(valid) do if r.name == args.rune then row.offered = true end end else row.offeredError = tostring(valid) end
     end
     out.slots[#out.slots + 1] = row
   end
@@ -251,6 +259,16 @@ Q.overlay_state = function(args)
   local andvarius = 0
   for _, it in pairs(main.uniqueDB.list) do if it.title == 'Andvarius' then andvarius = andvarius + 1 end end
   out.andvarius = andvarius
+  local bonded = args.bondedRune and data.itemMods.Runes[args.bondedRune]
+  if bonded and bonded.helmet then
+    local h = bonded.helmet
+    local lines = {}
+    for _, l in ipairs(h) do lines[#lines + 1] = l end
+    local display
+    for _, r in ipairs(list or {}) do if r.name == args.bondedRune and r.slot == 'helmet' then display = r.lines end end
+    out.bonded = { lines = lines, bonded = h.bonded and h.bonded[1] or false, bondedOrder = h.bonded and h.bonded.statOrder and h.bonded.statOrder[1] or false,
+      levelReq = h.levelReq, limit = h.limit or false, limitId = h.limitId or false, socketBound = h.isSocketBound or false, display = display or false }
+  end
   return out
 end
 
@@ -309,7 +327,7 @@ Q.rune_binding = function(args)
 end
 
 -- trade_reference_scores {response} -> [{id, score, itemText}]: PoB's own "Find best" route for the Body Armour slot
--- over a trade fetch response's text (`pob:Classes/TradeQuery.lua#"function(items, errMsg)"`[:1028-1068]): FetchResultBlock, FilterToSafeItems, "Copy Current"
+-- over a trade fetch response's text (`pob:Classes/TradeQuery.lua#"function(items, errMsg)"`[:1143-1183]): FetchResultBlock, FilterToSafeItems, "Copy Current"
 -- (CopyAnointsAndAugments, then BuildRaw), then GetResultEvaluation with Full DPS 1 and Effective Hit Pool 0.5
 Q.trade_reference_scores = function(args)
   local construct = require('API.Util').construct

@@ -6,8 +6,8 @@
  * The fixture is `tests/fixtures/plans/weapon-set-groups/plan.json`, written from the pinned game data: a Warrior / Titan
  * at level 80, the tree of `tests/fixtures/plans/weapon-sets` (its stage 1, and for stage `p2` its stage 2 with the
  * passives tagged to each set), five endgame stages with no variant (card skeletons, so each has the pace measures):
- * - `ws`: a Slim Mace in set 1 and a Wooden Club in set 2 (`Data/Bases/mace.lua`: 11-17 at 1.55 attacks a second, 6-10
- *   at 1.45), Boneshatter on set 1 (`weaponSet: 1`, the main group), Rolling Slam on set 2 (`weaponSet: 2`, the clear
+ * - `ws`: a Slim Mace in set 1 and a Wooden Club in set 2 (`Data/Bases/mace.lua`: 12-18 and 6-10, both at 1.45
+ *   attacks a second since PoB v0.26.0; v0.25.0's Slim Mace was 11-17 at 1.55), Boneshatter on set 1 (`weaponSet: 1`, the main group), Rolling Slam on set 2 (`weaponSet: 2`, the clear
  *   group), Leap Slam on both (no `weaponSet`). Leap Slam's granted effect, `LeapSlamPlayer`, has PoB's Travel type
  *   (`Data/Skills/act_str.lua`), Rolling Slam's and Boneshatter's don't.
  * - `both`: the same items and groups with no `weaponSet`: today's compile, and set 2's only use the Swap-slot item.
@@ -17,16 +17,18 @@
  * Every expected value comes from PoB itself (its weapon swap, the item set's `useSecondWeaponSet`, and its main socket
  * group, then a rebuild, as the items and skills tabs set them), from the saved XML, or from the game data's files.
  *
- * - AC-W81: a group with `weaponSet: 1` and one with `weaponSet: 2` compile with PoB's slots for their sets (`Weapon 1`,
- *   tagged set 1, and `Weapon 1 Swap`, tagged set 2, in PoB and in the saved file); each is enabled only while its set is
- *   active (PoB's `slotEnabled`, and its active skills); the stage records `skillOutputsSet2` with the set-2 group's
- *   figure and `skillOutputs` with the set-1 group's, each PoB's own on that set; a group with no `weaponSet` keeps
- *   today's figures (no slot, and the same figures as in a plan that names no set); a group on a set with no weapon
- *   fails V1 (`empty-weapon-set`).
+ * - AC-W81: a group with `weaponSet: 1` and one with `weaponSet: 2` compile with no slot since U-9 (the v0.24.0 upgrade
+ *   retired PG-74's slot pick). U-11: the compile writes each group's own `set1`/`set2` (PoB v0.24.0's weapon set of a
+ *   group), in PoB and in the saved file; PoB calculates a group on one set on that set whichever set is active (its
+ *   `usingSkillSet`), and a group on both on the active one (PoB's `slotEnabled`, which the case read before, is gone).
+ *   The stage records `skillOutputsSet2` with the set-2 group's figure and `skillOutputs` with the set-1 group's, each
+ *   PoB's own on that set; a group on one set has the same figure in both, PoB measuring it as the main skill on its own
+ *   set; a group with no `weaponSet` keeps today's figures (no slot, and the same figures as in a plan that names no
+ *   set); a group on a set with no weapon fails V1 (`empty-weapon-set`).
  * - The coordinator's note (WU-101's verifier): each way a stage uses set 2 alone gives `outputsSet2` and
  *   `skillOutputsSet2`: a group on set 2 (`g2`), a Swap-slot item (`both`), set-2 passives (`p2`); `none` has neither.
  * - AC-W81: `list_gems` with `skill_type: "Travel"` returns the pin's Travel gems, ignoring case: D-427's 14 (the work-log,
- *   2026-10-19: "Black Powder Blitz to Vaulting Impact"), each a gem one of whose granted effects (its first, or an
+ *   2026-10-19: "Black Powder Blitz to Vaulting Impact"; 22 since PoB v0.26.0), each a gem one of whose granted effects (its first, or an
  *   `additionalGrantedEffectId<n>`: Blink's and Black Powder Blitz's Travel skill is their second) lists
  *   `SkillType.Travel` in the data files; an unknown type fails and lists PoB's types (the fix round's B2).
  * - AC-W81: a stage with a travel skill records `travel` with its uses per second (PoB's own `Speed` for it); a stage with
@@ -84,9 +86,10 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
 
   /**
    * A loadout's plan groups (the groups without a `source`, in order) as PoB holds them: each one's slot and its slot's
-   * weapon set; with set 1 and with set 2 active, each one's `slotEnabled` and the player's active skills' names; and
-   * PoB's own `fields` for each group as the main skill on each set (its first active skill, its main socket group, then
-   * a rebuild). Everything it changes is put back. TestOps `skills.weapon_set_groups`.
+   * weapon set, and (U-11) its weapon set by PoB's own label of its set1/set2; with set 1 and with set 2 active, the set
+   * PoB calculates each one on (`usingSkillSet`); and PoB's own `fields` for each group as the main skill on each set
+   * (its first active skill, its main socket group, then a rebuild). Everything it changes is put back. TestOps
+   * `skills.weapon_set_groups`.
    */
   async function pobGroups(loadout: string, fields: string[]): Promise<Json> {
     return query('weapon_set_groups', { loadout, level: 80, fields });
@@ -108,35 +111,55 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    "AC-W81: groups with weaponSet 1 and 2 compile with PoB's slots for their sets, in PoB and in the saved file; a group with no weaponSet gets no slot",
+    "AC-W81, as U-9 left it: no plan group is socketed in a slot, in PoB or in the saved file, whatever its weaponSet (PG-74's slot pick retired)",
     async () => {
       const ws = await pobGroups(WS, []);
-      expect({ slots: ws.slots, sets: ws.slotSets }).toEqual({ slots: ['Weapon 1', 'Weapon 1 Swap', ''], sets: [1, 2, 0] });
+      expect({ slots: ws.slots, sets: ws.slotSets }).toEqual({ slots: ['', '', ''], sets: [0, 0, 0] });
       const both = await pobGroups(BOTH, []);
       expect({ slots: both.slots, sets: both.slotSets }).toEqual({ slots: ['', '', ''], sets: [0, 0, 0] });
-      // The saved build keeps the slots: PoB writes a group's slot as its <Skill slot="…"> attribute.
+      // The saved build has no slot on them: PoB would write a group's slot as its <Skill slot="…"> attribute.
       const xml = fs.readFileSync(path.join(run.abs, 'compiled-build.xml'), 'utf8');
       const skills = [...xml.matchAll(/<Skill\b[^>]*>/g)].map((m) => m[0]);
       const slotOf = (label: string) =>
         [...new Set(skills.filter((s) => s.includes(`label="${label}"`)).map((s) => /\bslot="([^"]*)"/.exec(s)?.[1] ?? ''))].sort();
-      expect(slotOf('Boneshatter')).toEqual(['', 'Weapon 1']);
-      expect(slotOf('Rolling Slam')).toEqual(['', 'Weapon 1 Swap']);
+      expect(slotOf('Boneshatter')).toEqual(['']);
+      expect(slotOf('Rolling Slam')).toEqual(['']);
       expect(slotOf('Leap Slam')).toEqual(['']);
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    "AC-W81: each group is enabled only while its set is active, by PoB's own slotEnabled and active skills; a group on no set is enabled on both",
+    "AC-W81 (U-11): each group is on the set its weaponSet names, by PoB's own set1/set2, in PoB and in the saved file; PoB calculates a group on one set on that set whichever set is active, and a group on no set on the active one",
     async () => {
       const ws = await pobGroups(WS, []);
-      expect(ws.enabled).toEqual({ one: [true, false, true], two: [false, true, true] });
-      // Rolling Slam, not the main skill, is among the player's skills only on set 2; Leap Slam on both. (PoB always
-      // builds the main group, Boneshatter, so it is no evidence either way.)
-      expect({ one: ws.active.one.includes('Rolling Slam'), two: ws.active.two.includes('Rolling Slam') }).toEqual({ one: false, two: true });
-      expect({ one: ws.active.one.includes('Leap Slam'), two: ws.active.two.includes('Leap Slam') }).toEqual({ one: true, two: true });
+      // Boneshatter weaponSet 1, Rolling Slam weaponSet 2, Leap Slam none.
+      expect(ws.sets).toEqual([1, 2, 'both']);
+      expect(ws.using).toEqual({ one: [1, 2, 1], two: [1, 2, 2] });
       const both = await pobGroups(BOTH, []);
-      expect(both.enabled).toEqual({ one: [true, true, true], two: [true, true, true] });
+      expect(both.sets).toEqual(['both', 'both', 'both']);
+      expect(both.using).toEqual({ one: [1, 1, 1], two: [2, 2, 2] });
+      // The saved build: PoB writes a group's set1 and set2 (`pob:Classes/SkillsTab.lua#"set1 = tostring(socketGroup.set1 ~= false)"`).
+      // Each skill set's plan groups, by its title's loadout ids. In g2, set 2 holds no weapon: PoB calculates Rolling
+      // Slam (weaponSet 2) in a set-2 context beside the stage's own, finds every group's skill unusable there (unarmed)
+      // and usable on set 1, and after the stage's own calculation moves all three to set 1
+      // (`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`), as it would on loading the file.
+      // V1's empty-weapon-set reports Rolling Slam's set (below). Elsewhere the groups are as the plan places them: the
+      // compile's own measures move none (skill_outputs and BuildOps.with_weapon_set put them back).
+      const xml = fs.readFileSync(path.join(run.abs, 'compiled-build.xml'), 'utf8');
+      const skillSets = [...xml.matchAll(/<SkillSet\b[^>]*title="[^"]*\{([^}]*)\}"[^>]*>([\s\S]*?)<\/SkillSet>/g)].map((m) => ({
+        ids: m[1],
+        groups: [...m[2].matchAll(/<Skill\b[^>]*>/g)]
+          .map((g) => g[0])
+          .filter((g) => !/\bslot="/.test(g))
+          .map((g) => `${/\blabel="([^"]*)"/.exec(g)?.[1]} ${/\bset1="([^"]*)"/.exec(g)?.[1]}/${/\bset2="([^"]*)"/.exec(g)?.[1]}`),
+      }));
+      expect(skillSets).toEqual([
+        { ids: 'ws', groups: ['Boneshatter true/false', 'Rolling Slam false/true', 'Leap Slam true/true'] },
+        { ids: 'both,p2', groups: ['Boneshatter true/true', 'Rolling Slam true/true', 'Leap Slam true/true'] },
+        { ids: 'g2', groups: ['Boneshatter true/false', 'Rolling Slam true/false', 'Leap Slam true/false'] },
+        { ids: 'none', groups: ['Boneshatter true/true', 'Rolling Slam true/true'] },
+      ]);
     },
     ENGINE_TIMEOUT,
   );
@@ -162,9 +185,15 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       }
       expect(s.skillOutputs.g1s1p1.fields.TotalDPS).toBeGreaterThan(0);
       expect(set2.g2s1p1.fields.TotalDPS).toBeGreaterThan(0);
-      // Set 2's Wooden Club is slower than set 1's Slim Mace, so a skill's figure differs between the sets.
-      expect(set2.g2s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g2s1p1.fields.Speed);
-      expect(set2.g3s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g3s1p1.fields.Speed);
+      // Set 2's Wooden Club hits for less than set 1's Slim Mace, so a skill on both sets differs between the sets. U-5 (the
+      // v0.26.0 upgrade): the Slim Mace's attack rate fell from 1.55 to 1.45, the Wooden Club's, so Leap Slam's speed
+      // is the same on both sets now (0.746) and its damage tells them apart.
+      expect(set2.g3s1p1.fields.TotalDPS).toBeLessThan(s.skillOutputs.g3s1p1.fields.TotalDPS);
+      expect(set2.g3s1p1.fields.Speed).toBe(s.skillOutputs.g3s1p1.fields.Speed);
+      // U-11: PoB measures a group on one set as the main skill on its own set, so Rolling Slam (set 2) has set 2's
+      // figure in skillOutputs too.
+      expect(s.skillOutputs.g2s1p1.fields).toEqual(set2.g2s1p1.fields);
+      expect(close(s.skillOutputs.g2s1p1.fields.Speed, pob.figures.one[1].Speed)).toBe(true);
       // outputsSet2 rides on the same measure: the main output with set 2 active.
       expect(s.outputsSet2).toBeDefined();
     },
@@ -221,11 +250,13 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   );
 
   it(
-    "AC-W81: list_gems with skill_type Travel returns the pin's 14 Travel gems, each by any of its granted effects (Blink, Black Powder Blitz), ignoring case; an unknown type fails and lists PoB's types",
+    "AC-W81: list_gems with skill_type Travel returns the pin's 22 Travel gems, each by any of its granted effects (Blink, Black Powder Blitz), ignoring case; an unknown type fails and lists PoB's types",
     async () => {
       const expected = travelGems();
-      // D-427: the 14 Travel skills, Blink and Black Powder Blitz by their second effect.
-      expect(expected.length).toBe(14);
+      // D-427: the 14 Travel skills, Blink and Black Powder Blitz by their second effect. 22 at PoB v0.26.0 (U-16): eight
+      // gems new in 1.0 (Dreamer's Path, Liberator's Chariot, Perfect Draw, Rending Dash, Sand Blink, Shadowstep, Shroud,
+      // Skewer); none of the 14 is gone.
+      expect(expected.length).toBe(22);
       expect(expected).toEqual(expect.arrayContaining(['Black Powder Blitz', 'Blink', 'Leap Slam', 'Vaulting Impact']));
       const out = await f.call('list_gems', { skill_type: 'Travel', max_results: 200 });
       expect(out.isError).toBe(false);
@@ -266,10 +297,11 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       expect({ group: c.group, key: c.key, skill: c.skill }).toEqual({ group: 2, key: 'g2s1p1', skill: 'Rolling Slam' });
       expect(c.usesPerSecond).toBe(ws.skillOutputsSet2!.g2s1p1.fields.Speed);
       expect(c.radiusMetres).toBe(ws.skillOutputsSet2!.g2s1p1.fields.AreaOfEffectRadiusMetres ?? 0);
-      // Set 2's slower Wooden Club makes it differ from set 1's figure, which the group never uses.
-      expect(c.usesPerSecond).not.toBe(ws.skillOutputs.g2s1p1.fields.Speed);
+      // Set 2's Wooden Club: PoB's own figure for the group with set 2 active, and (U-11) with set 1 active too, PoB
+      // calculating a group on set 2 alone on set 2 whichever set is active.
       const pob = await pobGroups(WS, ['Speed']);
       expect(close(c.usesPerSecond, pob.figures.two[1].Speed)).toBe(true);
+      expect(close(c.usesPerSecond, pob.figures.one[1].Speed)).toBe(true);
       // A clear group on both sets keeps reading skillOutputs: `both` names no set.
       expect(record.stages.both.measures!.clearSpeed.usesPerSecond).toBe(record.stages.both.skillOutputs.g2s1p1.fields.Speed);
     },

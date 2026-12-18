@@ -3,7 +3,7 @@ import { wrapHandler } from "../utils/errorHandling.js";
 import { visibleItemSlots } from "../utils/itemSlots.js";
 import { ACTIVATABLE_SLOTS } from "../server/toolSchemas.js";
 import { GEM_CORRUPTION_STATES, type GemCorruptionState } from "../engine/schemas.js";
-import { minionSkillsLine } from "../services/poe2SkillService.js";
+import { defaultAttackLine, minionSkillsLine, weaponSetLine } from "../services/poe2SkillService.js";
 import { legacyGemWarning, unobtainableUniqueWarning } from "../advice/judge.js";
 
 export interface ItemSkillHandlerContext {
@@ -39,6 +39,7 @@ export async function handleAddItem(
 
     let text = `✅ Item added: ${result.name || 'Unknown'} → ${result.slot || 'Not equipped'}`;
     if (result.unobtainable) text += `\n${unobtainableUniqueWarning(result.title ?? result.name)}`;
+    if (result.notice) text += `\n⚠️ ${result.notice}`;
 
     return {
       content: [
@@ -286,6 +287,15 @@ export async function handleGetSkillSetup(context: ItemSkillHandlerContext, main
         if (group.slot) {
           text += `  Slot: ${group.slot}\n`;
         }
+        // U-10: PoB v0.24.0 adds each weapon set's default attacks as groups of their own (Spear Stab, Spear Throw,
+        // Crossbow Shot…); one is marked, as it's no gem the build socketed.
+        if (group.source === 'Default Attack') {
+          text += `  ${defaultAttackLine(group.slot)}\n`;
+        }
+        // U-11: the group's weapon set (PoB v0.24.0's set1/set2): 1, 2 or both.
+        if (group.weaponSet !== undefined) {
+          text += `  ${weaponSetLine(group.weaponSet)}\n`;
+        }
         text += `  Enabled: ${group.enabled ? 'Yes' : 'No'}\n`;
         text += `  Contributes to Full DPS: ${group.includeInFullDPS ? 'Yes' : 'No'}\n`;
         if (group.mainActiveSkill) {
@@ -473,7 +483,7 @@ export async function handleAddGem(
     });
 
     let text = `✅ Added ${gemLabel(result)} (L${level || 20}, Q${quality || 0}) to group ${groupIndex}.`;
-    if (result.legacy) text += `\n${legacyGemWarning(result.name)}`;
+    if (result.legacy) text += `\n${legacyGemWarning(result.name, result.legacyReason)}`;
 
     return {
       content: [
@@ -818,7 +828,7 @@ export async function handleSetupSkillWithGems(
         });
 
         addedGems.push(`${gemLabel(result)} (L${gem.level || 20}, Q${gem.quality || 0})`);
-        if (result.legacy) warnings.push(legacyGemWarning(result.name));
+        if (result.legacy) warnings.push(legacyGemWarning(result.name, result.legacyReason));
       }
     } catch (error) {
       try {
@@ -887,6 +897,7 @@ export async function handleAddMultipleItems(
       const result = await luaClient.addItem(item.item_text, item.slot_name);
       addedItems.push(`${result.name || 'Unknown'} → ${result.slot || 'Not equipped'}`);
       if (result.unobtainable) warnings.push(unobtainableUniqueWarning(result.title ?? result.name));
+      if (result.notice) warnings.push(`⚠️ ${result.notice}`);
     }
 
     let text = `✅ Added ${addedItems.length} item${addedItems.length > 1 ? 's' : ''}:\n`;

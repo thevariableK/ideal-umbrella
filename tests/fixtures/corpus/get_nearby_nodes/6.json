@@ -11,5 +11,5 @@
     "text": "Warning: corpus-saved-imported-character.xml no longer exists on disk.\n\n=== Nearby Nodes (within 3 nodes) ===\n\nBuild: imported-ninja.xml\nFound 7 nodes\n\n**Distance 2** (6 nodes):\n- Crystalline Phylactery [17788]\n  Can Socket a non-Unique Basic Jewel into the Phylactery; 100% increased Effect of bonuses gained from Socketed Jewel\n- Price of Power [2516]\n  Spells consume a Power Charge if able to deal 40% more Damage\n- Necromantic Conduit [26085]\n  While you are not on Low Mana, you and Allies in your Presence have Unholy Might; Lose 5% of maximum Mana per Second\n- Eldritch Empowerment [58932]\n  Sacrificing Energy Shield does not interrupt Recharge; Sacrifice 5% of maximum Energy Shield when you Cast a Spell\n- Soulless Form [33570]\n  10% of Damage taken bypasses Energy Shield; No inherent Mana Regeneration\n- Rupture the Soul [23352]\n  Cursed Enemies killed by you, or by Allies in your Presence, have a 33% chance to explode, dealing a quarter of their maximum Life as Chaos damage\n\n**Distance 3** (1 nodes):\n- Raw Power [51184]\n  20% increased Spell Damage; +10 to Intelligence\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

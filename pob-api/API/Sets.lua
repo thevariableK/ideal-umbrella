@@ -9,17 +9,21 @@
 --     id        the source set for 'copy'; the target for 'rename' and 'select'
 --     title     the new set's title ('create'; 'copy', where it defaults to the source's title without its
 --               {...} tag plus " (Copy)"), the new title ('rename'), or the loadout's name (a loadout 'select')
---     useSecondWeaponSet  item sets only: written on the set the action targets (the new set, or `id`)
+--     useSecondWeaponSet  item sets only: written on the set the action targets (the new set, or `id`), since PoB v0.25.0
+--               as the set's `weaponSet`, 2 for true and 1 for false (`pob:Classes/ItemsTab.lua#loadWeaponSet`); the server
+--               supports two weapon sets, so nothing writes PoB's third
 --   -> {setType, activeId?, sets[], targetId?, mainSocketGroup?, loadouts?, targetName?}
---      sets[]     {id, title, active}; an item set adds `useSecondWeaponSet`; a skill set adds `mainGroup`
---                 {index, label?, skills[]}, its group at the build-wide `mainSocketGroup`, when it has one
+--      sets[]     {id, title, active}; an item set adds `useSecondWeaponSet` (its `weaponSet` is 2) and `weaponSet`, the
+--                 number PoB holds (1, 2, or 3 for a file that uses PoB's third set); a skill set adds `mainGroup`
+--                 {index, label?, skills[], defaultAttack?, slot?}, its group at the build-wide `mainSocketGroup`, when it
+--                 has one; `defaultAttack` (with its weapon's `slot`) marks a weapon set's default attack (U-18)
 --      loadouts[] {name, active, specId?, itemSetId?, skillSetId?, configSetId?} (loadout type only)
 --
 -- create runs New...Set(#sets+1, title) and copy runs Copy...Set(id, title); neither activates the set.
 -- A skill set copy also unshares each gem's stat-set choice tables, which PoB's copy leaves shared.
 -- rename runs Rename...Set; select runs SetActive...Set. Every action except list rebuilds the outputs.
 -- A title holds at most one {...} tag, at its end, of comma-separated non-empty ids of [A-Za-z0-9]
--- ({1}, {1,2}): PoB links a set by its title's first tag only (vendor `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:641], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:669]; D-245).
+-- ({1}, {1,2}): PoB links a set by its title's first tag only (vendor `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:661], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:689]; D-245).
 -- Any other title fails the call and nothing changes.
 --
 -- Loadouts: build:SyncLoadouts() runs first; the list is build.controls.buildLoadouts.list without its
@@ -82,7 +86,7 @@ local function rebuild()
 end
 
 -- PoB links a set to loadouts through the first {...} in its title, read with %{([%w,]+)%} (vendor
--- `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:641], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:669]) and split at its commas. D-245: a title holds at most one tag, at its end, of
+-- `pob:Modules/Build.lua#"local linkIdentifier = string.match(specTitle"`[:661], `pob:Modules/Build.lua#"local linkIdentifier = string.match(setTitle"`[:689]) and split at its commas. D-245: a title holds at most one tag, at its end, of
 -- comma-separated non-empty ids of letters and digits. Anything else would link nothing, or not what it
 -- says ({1, 2}, {,}, {1,}, "X {1} Y {2}"), so it is refused.
 local TITLE_RULE = 'a title may end with one {...} tag of comma-separated loadout ids of letters and digits '
@@ -109,7 +113,7 @@ local function copyTitle(set)
   return base .. ' (Copy)'
 end
 
--- PoB's CopySkillSet copies each gem shallowly (vendor `pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1503-1520]), so a gem's
+-- PoB's CopySkillSet copies each gem shallowly (vendor `pob:Classes/SkillsTab.lua#SkillsTabClass:CopySkillSet`[:1836-1847]), so a gem's
 -- per-instance choice tables (its stat set per granted effect, PoB2's skill part, and the minion ones)
 -- would stay shared with the source set's gem. Each is copied, so a choice in one set never changes the
 -- other.
@@ -178,7 +182,12 @@ local function mainGroupOf(set, active)
   local index = tonumber(build.mainSocketGroup)
   local group = index and set.socketGroupList and set.socketGroupList[index]
   if not group then return nil end
-  return { index = index, label = group.label, skills = groupSkills(group, active) }
+  -- U-18: a weapon set's default attack (PoB v0.24.0's `Default Attack` group, U-10) is marked, with its weapon's slot.
+  local defaultAttack = group.source == 'Default Attack' or nil
+  return {
+    index = index, label = group.label, skills = groupSkills(group, active),
+    defaultAttack = defaultAttack, slot = defaultAttack and group.slot or nil,
+  }
 end
 
 local function listSets(setType)
@@ -190,7 +199,10 @@ local function listSets(setType)
     local set = tab[kind.sets][id]
     if set then
       local entry = { id = id, title = titleOf(set), active = (id == activeId) }
-      if setType == 'item' then entry.useSecondWeaponSet = set.useSecondWeaponSet == true end
+      if setType == 'item' then
+        entry.weaponSet = tonumber(set.weaponSet) or 1
+        entry.useSecondWeaponSet = entry.weaponSet == 2
+      end
       if setType == 'skill' then entry.mainGroup = mainGroupOf(set, id == activeId) end
       table.insert(sets, entry)
     end
@@ -306,7 +318,7 @@ function M.manage_sets(params)
   else -- select
     targetId = needId(params, tab, kind, 'select')
   end
-  if useSecond ~= nil then tab[kind.sets][targetId].useSecondWeaponSet = useSecond end
+  if useSecond ~= nil then tab[kind.sets][targetId].weaponSet = useSecond and 2 or 1 end
   if action == 'select' then tab[kind.select](tab, targetId) end
   rebuild()
   local result = listSets(setType)

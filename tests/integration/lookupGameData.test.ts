@@ -497,8 +497,10 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(block).toBeDefined();
       expect(block!.type).toBe(prism.type);
       expect(block!.matched).toContain(`${prism.line} (variant ${prism.index}: Blood Hunt)`);
-      // PG-105 (D-494): the jewel's text is PoB's without the variants of the skills only items grant, renumbered.
-      if (found.length === 1) expect(byVariantNames(block!.raw!, [])).toEqual(byVariantNames(prism.raw, ITEM_ONLY));
+      // PG-105 (D-494): the jewel's text is PoB's without the variants of the skills only items grant, and (PG-128) of the
+      // template gems, a `{0}` in the name, renumbered.
+      const templates = prism.raw.split('\n').filter((l) => l.startsWith('Variant: ') && /\{\d+\}/.test(l)).map((l) => l.slice('Variant: '.length));
+      if (found.length === 1) expect(byVariantNames(block!.raw!, [])).toEqual(byVariantNames(prism.raw, [...ITEM_ONLY, ...templates]));
 
       const hits = hitLines(await okTool({ mode: 'mechanic', query: 'Level of all Blood' }));
       expect(hits).toContain(`[unique] Prism of Belief (${prism.type}; variant Blood Hunt): ${prism.line}`);
@@ -663,7 +665,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   );
 
   it(
-    'AC-K4: mechanic "Crushing Blow" includes [passive] Crushing Impacts (Titan) with "Your Hits are Crushing Blows"; "Blood Loss" (30) has a Blood Hunt gem hit and an Atziri\'s Acuity unique hit; every hit is gem/unique/passive/mod and its line contains the query',
+    'AC-K4: mechanic "Crushing Blow" includes [passive] Crushing Impacts (Titan) with "Your Hits are Crushing Blows"; "Blood Loss" (30) has a Blood Hunt gem hit and an Atziri\'s Acuity unique hit; every hit is gem/unique/passive/mod (or, for Blood Loss, the Bladed Spear base) and its line contains the query',
     async () => {
       const crushing = hitLines(await okTool({ mode: 'mechanic', query: 'Crushing Blow' }));
       const impacts = crushing.filter((l) => l.startsWith('[passive] Crushing Impacts'));
@@ -682,7 +684,10 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         const hits = full.results as LookupHit[];
         expect(lines).toEqual(hits.slice(0, lines.length).map(renderHit));
         for (const hit of hits.slice(0, lines.length)) {
-          expect(['gem', 'unique', 'passive', 'mod']).toContain(hit.kind);
+          // U-4 (PoB v0.26.0): the Bladed Spear base (Sword Spear before 1.0) gains the implicit "(15-20)% of Blood Loss on
+          // enemies Leeched as Life on Killing Blow" (`pob:Data/Bases/spear.lua#"(15-20)% of Blood Loss on enemies Leeched"`), so
+          // the 30 Blood Loss hits reach a base hit (the order puts base hits after the others).
+          expect(query === 'Blood Loss' ? ['gem', 'unique', 'passive', 'mod', 'essence', 'base'] : ['gem', 'unique', 'passive', 'mod']).toContain(hit.kind);
           expect(hit.line.toLowerCase()).toContain(query.toLowerCase());
         }
       }
@@ -822,12 +827,13 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       const gems = await gemCandidates();
       const actives = gems.filter((g) => g.kind === 'active');
       const supports = gems.filter((g) => g.kind === 'support');
-      // "Ruthlss" and "Rage Vortx" sit closer to supports than to any active gem: one ranking across both
+      // "Ruthlss" and "Rage Vrtx" sit closer to supports than to any active gem: one ranking across both
       // kinds would hold at most one active name (the review's case for D-258a).
-      for (const query of ['Ruthlss', 'Rage Vortx']) {
+      // (Until v0.25.0 the case was "Rage Vortx"; v0.26.0's Arcane Parry, at 7 edits, made it a second active name in its five.)
+      for (const query of ['Ruthlss', 'Rage Vrtx']) {
         expect({ query, actives: closest(query, gems).filter((c) => c.kind === 'active').length <= 1 }).toEqual({ query, actives: true });
       }
-      for (const query of ['Blod Hunt', 'No Such Skill', 'Ruthlss', 'Rage Vortx']) {
+      for (const query of ['Blod Hunt', 'No Such Skill', 'Ruthlss', 'Rage Vrtx']) {
         const wantActive = closest(query, actives, 5);
         const wantSupport = closest(query, supports, 3);
         expect(wantActive).toHaveLength(5);
@@ -1031,7 +1037,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   }
 
   it(
-    'AC-K51: the mod hit for Arcane Surge on Crit (in Data/ModVeiled.lua) lists only gloves with energy shield, exactly the base types whose bases PoB gives it a non-zero spawn weight',
+    'AC-K51: the mod hit for Arcane Surge on Crit (in Data/ModVeiled.lua) lists only gloves with energy shield and the subtype-less Gloves list, exactly the base types whose bases PoB gives it a non-zero spawn weight',
     async () => {
       const id = 'AbyssModGlovesKurgalSuffixArcaneSurgeOnCriticalHit';
       const pob = await pobBaseLists('Desecrated', id);
@@ -1041,16 +1047,22 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(listed).toEqual(expectedBaseTypes(pob.lists));
 
       // Only gloves with energy shield: each listed base type is one of PoB's Gloves lists whose subtype has
-      // Energy Shield, every one of them is listed, and the armour, evasion and armour/evasion gloves are not.
+      // Energy Shield, every one of them is listed, and the armour, evasion and armour/evasion gloves are not. U-4 (PoB
+      // v0.26.0): also the Gloves list with no subtype, Golden Bracers (`pob:Data/Bases/gloves.lua#"FourGlovesDemigod"`):
+      // its tags carry no armour subtype, so the mod's first weighted tag on it is `gloves` (weight 1), as on the
+      // energy shield gloves, and PoB's spawn weights roll it there.
       const byName = new Map(pob.lists.map((l) => [l.name, l]));
       const gloves = pob.lists.filter((l) => l.type === 'Gloves');
       const withEnergyShield = gloves.filter((l) => (l.subType ?? '').includes('Energy Shield')).map((l) => l.name);
+      const noSubType = gloves.filter((l) => (l.subType ?? '') === '').map((l) => l.name);
       expect(withEnergyShield.length).toBeGreaterThan(0);
-      expect(gloves.length).toBeGreaterThan(withEnergyShield.length);
-      expect([...listed!].sort(byteCmp)).toEqual(withEnergyShield.sort(byteCmp));
+      expect(noSubType).toEqual(['Gloves']);
+      expect(gloves.length).toBeGreaterThan(withEnergyShield.length + noSubType.length);
+      expect([...listed!].sort(byteCmp)).toEqual([...withEnergyShield, ...noSubType].sort(byteCmp));
       for (const name of listed!) {
         const l = byName.get(name)!;
         expect({ name, type: l.type }).toEqual({ name, type: 'Gloves' });
+        if (noSubType.includes(name)) continue;
         // Each base has energy shield, except PoB's Runeforged bases of these lists, whose defence is Runic Ward.
         const es = new Set(arr(l.energyShield));
         const ward = new Set(arr(l.ward));
@@ -1073,8 +1085,10 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       const cases: Array<{ table: string; id: string; shows: RegExp }> = [
         // A life affix: whole item types, and single-list types by name.
         { table: 'Item', id: 'IncreasedLife3', shows: /^Body Armour \(all\)$/ },
-        // A staff affix only some staves can roll (their `no_<element>_spell_mods` tags).
-        { table: 'Item', id: 'GlobalLightningSpellGemsLevelTwoHandWeapon1', shows: /^Staff \(\d+ of \d+ bases: / },
+        // A staff affix only some staves can roll (their `no_<element>_spell_mods` tags). U-4 (PoB v0.26.0): the spell
+        // level moved from the suffix to the prefix; the suffix GlobalLightningSpellGemsLevelTwoHandWeapon1 weighs 0 on
+        // every tag now (`pob:Data/ModItem.lua#"GlobalLightningSpellGemsLevelTwoHandWeapon1"`), so its prefix is the case.
+        { table: 'Item', id: 'GlobalLightningSpellGemsLevelTwoHandWeaponPrefix1', shows: /^Staff \(\d+ of \d+ bases: / },
         // A jewel affix of two of the four jewel bases.
         { table: 'Jewel', id: 'JewelBleedingEffect', shows: /^Jewel \(2 of 4 bases: / },
         // A charm affix: only charms take their affixes from the Charm table.
@@ -1176,14 +1190,16 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(lineAfter(life, '[mod] IncreasedLife3 (Item mods): +(30-39) to maximum Life')).toBe(
         '  Base types: Amulet; Belt; Body Armour (all); Boots (all); Gloves (all); Helmet (all); Ring; Shield (all)',
       );
+      // U-4 (PoB v0.26.0): the jewel mod's range is (8-12)% (`pob:Data/ModJewel.lua#"JewelBleedingEffect"`); its weights are unchanged.
       const bleed = await okTool({ mode: 'mechanic', query: 'increased Magnitude of Bleeding you inflict', kind: 'mod', max_results: 30 });
-      expect(lineAfter(bleed, '[mod] JewelBleedingEffect (Jewel mods): (5-15)% increased Magnitude of Bleeding you inflict')).toBe(
+      expect(lineAfter(bleed, '[mod] JewelBleedingEffect (Jewel mods): (8-12)% increased Magnitude of Bleeding you inflict')).toBe(
         '  Base types: Jewel (2 of 4 bases: Diamond, Ruby)',
       );
 
-      // An essence's hits, written out.
+      // An essence's hits, written out. U-4 (PoB v0.26.0): PoB loads the trap tools (`pob:Modules/Data.lua#"traptool"`), so
+      // the bow and crossbow essence also names their item type, TrapTool.
       expect(hitLines(await okTool({ mode: 'mechanic', query: 'Greater Essence of Haste', kind: 'essence' }))).toEqual([
-        '[essence] Greater Essence of Haste (Bow, Crossbow; Suffix): (14-16)% increased Attack Speed',
+        '[essence] Greater Essence of Haste (Bow, Crossbow, TrapTool; Suffix): (14-16)% increased Attack Speed',
         '[essence] Greater Essence of Haste (Dagger, Flail, One Hand Axe, One Hand Mace, One Hand Sword, Spear, Talisman, Two Hand Axe, Two Hand Mace, Two Hand Sword, Warstaff; Suffix): (23-25)% increased Attack Speed',
       ]);
 
@@ -1263,15 +1279,18 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   }
 
   it(
-    "AC-K58 (Gemling quality): labelled Gemling lines for Hammer of the Gods, Blood Hunt and Snipe; Advanced Thaumaturgy is the only node granting them; the every-gem sweep equals PoB's altQualityStats described at value × 20 (257 gems); mechanic mode finds quality and Gemling lines",
+    "AC-K58 (Gemling quality): labelled Gemling lines for Hammer of the Gods, Blood Hunt and Snipe; Advanced Thaumaturgy is the only node granting them; the every-gem sweep equals PoB's altQualityStats described at value × 20 (312 gems); mechanic mode finds quality and Gemling lines",
     async () => {
       const hotg = gemBlockOf(await okTool({ mode: 'gem', query: 'Hammer of the Gods' }), 'Hammer of the Gods');
-      expect(listUnder(hotg, GEMLING_HEADER, '  - ')).toEqual(['50% chance to not consume Glory']);
-      expect(parseGem(hotg).quality).not.toContain('50% chance to not consume Glory');
+      // v0.26.0: the Gemling stat is 1% a quality point (2.5 at v0.25.0), so 20% at 20 quality, described "Skills have a …".
+      expect(listUnder(hotg, GEMLING_HEADER, '  - ')).toEqual(['Skills have a 20% chance to not consume Glory']);
+      expect(parseGem(hotg).quality).not.toContain('Skills have a 20% chance to not consume Glory');
       const blood = gemBlockOf(await okTool({ mode: 'gem', query: 'Blood Hunt' }), 'Blood Hunt');
       expect(listUnder(blood, GEMLING_HEADER, '  - ')).toEqual(['Enemies lose Life equal to +4% of Consumed Blood Loss']);
       const snipe = gemBlockOf(await okTool({ mode: 'gem', query: 'Snipe', max_results: 1 }), 'Snipe');
-      expect(listUnder(snipe, GEMLING_HEADER, '  - ')).toEqual(['20% more Attack Speed', '20% longer Perfect Timing window']);
+      // v0.26.0: Snipe's first Gemling stat is active_skill_damage_+%_final (active_skill_attack_speed_+%_final at v0.25.0), and
+      // the timing line is worded "Skills have a …".
+      expect(listUnder(snipe, GEMLING_HEADER, '  - ')).toEqual(['Deals 20% more damage', 'Skills have a 20% longer Perfect Timing window']);
 
       // The node whose line sets GemlingQuality: Advanced Thaumaturgy (Gemling Legionnaire) only.
       const nodes = await pobQuery<Array<{ id: number; name: string; asc?: string }>>('nodes_with_line', { line: 'Gem Quality grants Socketed Skills an additional effect' });
@@ -1288,8 +1307,14 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         if (w.has) withGemling += 1;
         if (arr(w.empty).length > 0) emptyIn.push(gem.name);
       }
-      expect(withGemling).toBe(257);
-      expect(emptyIn.sort(byteCmp)).toEqual(['Detonate Living', 'Flash Grenade', 'Fortifying Cry', 'Siege Cascade']);
+      // 257 -> 312 at PoB v0.26.0 (U-16): gems new in 1.0 with Gemling stats; the sweep above checks each against PoB's data.
+      expect(withGemling).toBe(312);
+      // PoB 0.24 describes Flash Grenade's Gemling stats (its gain-as-lightning and gain-as-cold lines), so it left this list.
+      // PoB v0.26.0 (U-16): Detonate Living's Gemling stat is now an area stat its scope describes, and Siege Cascade has
+      // none; Blade Vortex and Molten Forge are new in 1.0; Seismic Cry's, Shield Wall's, Tamed Companion's and Wolf Pack's
+      // stats are unchanged but describe to no line, as v0.26.0's active_skill_gem_stat_descriptions no longer has
+      // gem_stat_descriptions as its parent (`pob:Data/StatDescriptions/active_skill_gem_stat_descriptions.lua#"parent="stat_descriptions""`).
+      expect(emptyIn.sort(byteCmp)).toEqual(['Blade Vortex', 'Fortifying Cry', 'Molten Forge', 'Seismic Cry', 'Shield Wall', 'Tamed Companion', 'Wolf Pack']);
       // A gem whose Gemling entries all describe to no line says so.
       const silent = [...gems.values()].find((g) => g.hasGemling && g.gemlingLines.length === 0);
       if (silent) {
@@ -1301,7 +1326,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
       // Mechanic mode searches the quality and Gemling lines.
       expect(hitLines(await okTool({ mode: 'mechanic', query: 'not consume Glory', kind: 'gem', max_results: 30 }))).toContain(
-        '[gem] Hammer of the Gods (Gemling quality): 50% chance to not consume Glory',
+        '[gem] Hammer of the Gods (Gemling quality): Skills have a 20% chance to not consume Glory',
       );
       expect(hitLines(await okTool({ mode: 'mechanic', query: 'metres to explosion radius', kind: 'gem', max_results: 30 }))).toContain(
         '[gem] Blood Hunt (quality): +0.4 metres to explosion radius',
@@ -1315,9 +1340,11 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const snipe = gemBlockOf(await okTool({ mode: 'gem', query: 'Snipe', max_results: 1 }), 'Snipe');
       expect(lineWith(snipe, 'Skill types: ')).toBe(
-        'Area, Attack, Barrageable, Bow, Channel, Cold, MirageArcherCanUse, PerfectTiming, Projectile, ProjectilesFromUser, RangedAttack, SkillConsumesFreeze',
+        // v0.26.0 adds Hit (1.0's name for the value Damage shares) to Snipe's types; U-2 names a shared value by its 1.0 name.
+        'Area, Attack, Barrageable, Bow, Channel, Cold, Hit, MirageArcherCanUse, PerfectTiming, Projectile, ProjectilesFromUser, RangedAttack, SkillConsumesFreeze',
       );
-      expect(lineWith(snipe, 'Usable by: ')).toBe('Animus Splinters; Mirage Archer; Mirage Deadeye');
+      // PoB v0.26.0 renamed Mirage Archer Projected Mirage (the upgrade's U-3), and Animus Splinters no longer takes Snipe.
+      expect(lineWith(snipe, 'Usable by: ')).toBe('Mirage Deadeye; Projected Mirage');
       const fireball = lineWith(gemBlockOf(await okTool({ mode: 'gem', query: 'Fireball' }), 'Fireball'), 'Usable by: ')!.split('; ');
       const spark = lineWith(gemBlockOf(await okTool({ mode: 'gem', query: 'Spark', max_results: 1 }), 'Spark'), 'Usable by: ')!.split('; ');
       expect(fireball).toContain('Fire Spell on Hit (trigger)');
@@ -1328,8 +1355,9 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         expect(list).toContain('Cast on Critical (trigger)');
         expect(list).toContain('Spell Totem');
       }
+      // v0.26.0 adds two companion meta gems that can use it, Keeper of the Flame and the Summon Squire ascendancy skill.
       expect(lineWith(gemBlockOf(await okTool({ mode: 'gem', query: 'Whirling Assault' }), 'Whirling Assault'), 'Usable by: ')).toBe(
-        'Animus Splinters; Hollow Form',
+        'Animus Splinters; Hollow Form; Keeper of the Flame; Summon Squire',
       );
 
       // The every-gem sweep: PoB's own support test, each meta gem's support effect against the gem's active effects.
@@ -1338,7 +1366,9 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         oneSupportEach: boolean;
         gems: Record<string, { active: boolean; types: string[] | Record<string, never>; usable: string[] | Record<string, never>; extra: Array<string[] | false> | Record<string, never> }>;
       }>('meta_usable_by');
-      expect({ metas: want.metas, oneSupportEach: want.oneSupportEach }).toEqual({ metas: 29, oneSupportEach: true });
+      // 29 -> 36 at PoB v0.26.0 (U-16): seven meta gems new in 1.0 (Dead Ringer, Demon Magus, Enduring Legacy, Ezomyte
+      // Standard, Keeper of the Flame, Summon Squire, Weaver's Trap).
+      expect({ metas: want.metas, oneSupportEach: want.oneSupportEach }).toEqual({ metas: 36, oneSupportEach: true });
       let noMeta: LookupGem | undefined;
       for (const [id, gem] of await sweep()) {
         const w = want.gems[id];
@@ -1374,7 +1404,16 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
       // PoB's base lists, each base name once, with its implicit lines (the variant tag removed).
       const bases = await pobQuery<Array<{ name: string; type: string; lines: Array<{ line: string; variants?: string[] }> }>>('base_implicit_lines');
-      expect(bases.length).toBe(501);
+      // 502 at v0.24.0: Runeforged Warden Bow is new. 503 at v0.25.0 (U-14): Golden Blade and the Runeforged Long and
+      // Wrapped Quarterstaffs are new, and the three Shrine Sceptres, keyed by base-type id since (T-01), share one name
+      // where v0.24.0 named them "Shrine Sceptre (Purity of Cold)" and so on. 643 at v0.26.0 (U-4): PoB now loads the trap
+      // tools (`pob:Modules/Data.lua#"traptool"`), 22 names; 1.0's new weapon and body armour bases, and bases that gained
+      // an implicit, add 132 names (43 swords, 27 body armours, 15 crossbows, 15 daggers, 11 staves, 10 maces, 6 bows,
+      // 2 spears, a sceptre, a wand and Golden Bracers); 14 names leave: 9 renamed (Data/RenamedBases_1_0.lua: Armoured
+      // Vest, Devout Garb, Mail Coat and their Runeforged copies, Pious Sceptre, Sword Spear, Spriggan Staff, each counted
+      // under its new name among the 132) and 5 gone (Abyssal Cuirass and Assassin Garb with their Runeforged copies, Crone
+      // Knife). 503 + 22 + 132 - 14 = 643.
+      expect(bases.length).toBe(643);
       bases.sort((a, b) => byteCmp(a.name, b.name));
       for (const query of ['Spirit', 'Grants Skill', 'Resistance']) {
         const q = query.toLowerCase();
@@ -1446,30 +1485,39 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   const unlockWant = (want: string[]): string[] => (want.length > 0 ? want.map((l) => `- ${l}`) : ['  (none)']);
 
   it(
-    "AC-K61 (type-granting unlocks): Whirling Assault lists Ailith's Chimes after Culmination II among 28 lines; Gas Grenade's Nova Projectiles II isn't unlocked by its own family; Herald of Ash has none; the lines equal PoB's createActiveSkill for eight gems, Mace Strike's three among them",
+    "AC-K61 (type-granting unlocks): Whirling Assault lists Ailith's Chimes after Culmination II among 36 lines; Gas Grenade's Burst Nova isn't unlocked by its own family; Sniper's Mark has none; the lines equal PoB's createActiveSkill for eight gems, Mace Strike's three among them",
     async () => {
       const wa = gemBlockOf(await okTool({ mode: 'gem', query: 'Whirling Assault' }), 'Whirling Assault');
       const waLines = listUnder(wa, UNLOCKED, '- ')!;
-      expect(waLines).toContain("Ailith's Chimes: after Combo Finisher I; Combo Finisher II; Culmination I; Culmination II; Vruun's Inevitability");
-      // 29 before D-384, which leaves the supports PoB marks legacy out of every gem's lists.
-      expect(waLines).toHaveLength(28);
+      // PoB v0.26.0 adds Garukhan's Resolve, a gem that grants ComboStacking too.
+      expect(waLines).toContain("Ailith's Chimes: after Combo Finisher I; Combo Finisher II; Culmination I; Culmination II; Garukhan's Resolve; Vruun's Inevitability");
+      // 29 before D-384, which leaves the supports PoB marks legacy out of every gem's lists; 28 at v0.25.0. v0.26.0 (the
+      // corpus's v0.25.0 reply against this one): Persistent Ground III and Remnant Potency III are legacy (PG-129) and
+      // leave; Remnant Potency I and II stay as Remnant Potency and Remnant Resonance; six 1.0 supports join (Abundant
+      // Remnants I and II, Ancestral Advantage, Glorious Carnage, Greatwolf's Bane, Lunar Bombardment), and four older ones
+      // are now unlocked after the charge-granting supports (Charge Profusion I and II, Empowered Sparks I and II as Charged
+      // and Polar Sparks): 28 - 2 + 6 + 4.
+      expect(waLines).toHaveLength(36);
       // The example's facts, from PoB's data and engine.
       const facts = await pobQuery<{ types: string[]; req: string[]; adds: boolean; enablerAlone: boolean; supportAlone: boolean; pair: boolean }>(
         'support_unlock_facts',
         { gem: 'Whirling Assault', support: "Ailith's Chimes", enabler: 'Culmination II', skillType: 'ComboStacking' },
       ).then((r) => ({ types: r.types, req: r.req, adds: r.adds, c2: r.enablerAlone, ac: r.supportAlone, pair: r.pair }));
-      expect(facts).toEqual({ types: ['Area', 'Attack', 'Melee', 'MeleeSingleTarget'], req: ['ComboStacking'], adds: true, c2: true, ac: false, pair: true });
+      // v0.26.0: Hit is new on Whirling Assault, and MeleeSingleTarget is named by its 1.0 name, Strike (U-2).
+      expect(facts).toEqual({ types: ['Area', 'Attack', 'Hit', 'Melee', 'Strike'], req: ['ComboStacking'], adds: true, c2: true, ac: false, pair: true });
 
-      // Family: on Gas Grenade, PoB's engine applies both Nova Projectiles I and II when both reach it, but
+      // Family: on Gas Grenade, PoB's engine applies both Nova Projectiles and Burst Nova (v0.25.0's Nova Projectiles I
+      // and II, renamed by PoB v0.26.0, U-3) when both reach it, but
       // PoB keeps one support per family, so the pair never forms.
-      const nova = await pobQuery<{ alone: boolean; raw: boolean; kept: boolean; family: boolean }>('support_family_facts', { gem: 'Gas Grenade', first: 'Nova Projectiles I', second: 'Nova Projectiles II' });
+      const nova = await pobQuery<{ alone: boolean; raw: boolean; kept: boolean; family: boolean }>('support_family_facts', { gem: 'Gas Grenade', first: 'Nova Projectiles', second: 'Burst Nova' });
       expect(nova).toEqual({ alone: false, raw: true, kept: false, family: true });
       const gg = listUnder(gemBlockOf(await okTool({ mode: 'gem', query: 'Gas Grenade' }), 'Gas Grenade'), UNLOCKED, '- ')!;
-      expect(gg.find((l) => l.startsWith('Nova Projectiles II: ') && l.includes('Nova Projectiles I;'))).toBeUndefined();
-      expect(gg.find((l) => l.startsWith('Nova Projectiles II: ') && l.endsWith('Nova Projectiles I'))).toBeUndefined();
+      expect(gg.find((l) => l.startsWith('Burst Nova: ') && l.includes('Nova Projectiles;'))).toBeUndefined();
+      expect(gg.find((l) => l.startsWith('Burst Nova: ') && l.endsWith('Nova Projectiles'))).toBeUndefined();
 
-      // A gem with no unlock says so: Herald of Ash.
-      expect(unlockLines(gemBlockOf(await okTool({ mode: 'gem', query: 'Herald of Ash' }), 'Herald of Ash'))).toEqual(['  (none)']);
+      // A gem with no unlock says so: Sniper's Mark. (Herald of Ash, the example to v0.25.0, is an Attack and a Hit since
+      // PoB v0.26.0, no longer Duration, and has 13 lines; the rule check below still covers it.)
+      expect(unlockLines(gemBlockOf(await okTool({ mode: 'gem', query: "Sniper's Mark" }), "Sniper's Mark"))).toEqual(['  (none)']);
 
       // The rule check: each returned gem's lines equal PoB's engine. Mace Strike's three gems share its
       // name, so its exact name returns all three, each with its lines, and no several-gems line.
@@ -1515,28 +1563,32 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const line = async (name: string, extra: Record<string, unknown> = {}) =>
         lineWith(gemBlockOf(await okTool({ mode: 'gem', query: name, ...extra }), name), 'Can support (');
-      expect(await line("Ailith's Chimes")).toBe('2 of 399 active gems): Mantra of Destruction; Tempest Bell');
+      expect(await line("Ailith's Chimes")).toBe('2 of 585 active gems): Mantra of Destruction; Tempest Bell');
       const culm = (await line('Culmination II'))!;
-      expect(culm.startsWith('93 of 399 active gems): ')).toBe(true);
+      expect(culm.startsWith('122 of 585 active gems): ')).toBe(true);
       expect(culm).not.toContain('all except');
-      const culmNames = culm.slice('93 of 399 active gems): '.length).split('; ');
+      const culmNames = culm.slice('122 of 585 active gems): '.length).split('; ');
       expect(culmNames).toContain('Whirling Assault');
       // Gems that share a name print once, with ×n; the count still counts every gem.
       expect(culmNames).toContain('Mace Strike ×3');
       expect(culmNames).toContain('Spear Stab ×2');
       expect(culmNames).not.toContain('Mace Strike');
-      expect(await line("Uhtred's Exodus")).toBe('398 of 399 active gems): all except Abyssal Apparition');
+      expect(await line("Uhtred's Exodus")).toBe('584 of 585 active gems): all except Abyssal Apparition');
 
       for (const [name, extra] of [
         ["Ailith's Chimes", {}],
         ['Culmination II', {}],
         ["Uhtred's Exodus", {}],
         ["Paquate's Pact", {}],
-        ['Living Lightning', { max_results: 1 }],
+        ['Living Lightning I', { max_results: 1 }],
       ] as const) {
         const [{ id }] = await gemsNamed(name);
         const want = await reachOf(id);
-        expect(want.total).toBe(399);
+        // 402 at PoB v0.25.0 (U-14): three gems for uniques' own triggered skills (gem.uniqueTriggered: Earthbound's
+        // Spark, Dusk Vigil's Ember Fusillade, Corpsewade's Decompose), each named as an existing gem. 585 at v0.26.0: 1.0's
+        // new skill gems and ascendancy skills (Culmination II's reach goes from 93 to 122); each line below is
+        // still checked against PoB's createActiveSkill, so the counts are PoB's.
+        expect(want.total).toBe(585);
         expect({ name, got: await line(name, extra) }).toEqual({ name, got: canSupportOf(want) });
       }
 
@@ -1610,7 +1662,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   );
 
   it(
-    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning, Artillery Ballista and Raise Zombie name theirs; Snipe and Mirage Archer have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (94 of 126 effects; 121 gems)",
+    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning I, Artillery Ballista and Raise Zombie name theirs; Snipe and Projected Mirage have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (184 of 238 effects; 191 gems)",
     async () => {
       const children = async (name: string, extra: Record<string, unknown> = {}) =>
         listUnder(gemBlockOf(await okTool({ mode: 'gem', query: name, ...extra }), name), 'Hit-making children:', '')!.filter(
@@ -1618,24 +1670,33 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         );
       expect(await children("Bloodhound's Mark")).toEqual(['- Blood Explosion (triggered)']);
       expect(await children('Pounce')).toEqual(['- Basic Attack (minion Wolf Companion)', '- Leap Slam (minion Wolf Companion)']);
-      expect(await children('Living Lightning', { max_results: 1 })).toEqual(['- Zap (minion Living Lightning)']);
+      // PoB v0.26.0 renamed Living Lightning Living Lightning I (U-3) and split its triggered skill into an attack and a
+      // spell, each granting a Living Bolt; the minion's Zap became a Basic Attack and the two bolts.
+      expect(await children('Living Lightning I', { max_results: 1 })).toEqual([
+        '- Living Bolt (Attack) (granted)',
+        '- Living Bolt (Spell) (granted)',
+        '- Basic Attack (minion Living Lightning)',
+        '- Living Bolt (Attack) (minion Living Lightning)',
+        '- Living Bolt (Spell) (minion Living Lightning)',
+      ]);
       expect(await children('Artillery Ballista')).toEqual(['- Ballista Bolt (granted)']);
       expect(await children('Raise Zombie')).toEqual(['- Basic Attack (minion Raised Zombie)']);
       expect(await children('Snipe', { max_results: 1 })).toEqual(['  (none)']);
-      expect(await children('Mirage Archer')).toEqual(['  (none)']);
+      expect(await children('Projected Mirage')).toEqual(['  (none)']);
 
-      // Unnamed effects take their first stat set's label, as PoB's gem tooltip names them: Charged Mark's
-      // and Voltaic Barrier's triggered effects have no name.
+      // Unnamed effects take their first stat set's label, as PoB's gem tooltip names them: Charged Mark's triggered
+      // effect has no name. Voltaic Barrier's had none until v0.26.0, which names it Voltaic Beam (its stat set is still
+      // Beam), so it now shows its name; Charged Mark's is the only unnamed hit-making first effect left at the pin.
       const unnamed = await pobQuery<Array<{ gem: string; name: string; label: string; line: string }>>('first_additional_effects', {
         gems: ['Charged Mark', 'Voltaic Barrier'],
       }).then((r) => r.map(({ name, label }) => ({ name, label })));
       expect(unnamed).toEqual([
         { name: '', label: 'Charged Mark' },
-        { name: '', label: 'Beam' },
+        { name: 'Voltaic Beam', label: 'Beam' },
       ]);
       for (const [gem, label] of [
         ['Charged Mark', 'Charged Mark'],
-        ['Voltaic Barrier', 'Beam'],
+        ['Voltaic Barrier', 'Voltaic Beam'],
       ] as const) {
         const block = gemBlockOf(await okTool({ mode: 'gem', query: gem }), gem);
         expect({ gem, also: lineWith(block, 'Also grants: ') }).toEqual({ gem, also: label });
@@ -1643,14 +1704,21 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       }
 
       const want = await pobQuery<{ other: number; hit: number; gems: Record<string, string[] | Record<string, never>> }>('hit_children');
-      expect({ other: want.other, hit: want.hit }).toEqual({ other: 126, hit: 94 });
+      // 95 of 127 at PoB v0.25.0 (U-14): the new support Empowered Sparks II's triggered Empowered Sparks hits.
+      // 184 of 238 at PoB v0.26.0 (U-16): Gems.lua's additional granted effects go 164 -> 281 (8 gone), most on gems new in
+      // 1.0 (the traps, the standards, Impaling Blade I-III and the other new supports) and an attack twin of a spell's on
+      // older supports (Mana Flare, Static Shocks, Living Lightning I and II, Fan The Flames I and II, Accelerated Growth and
+      // the rest); 111 more are active, 89 more make hits.
+      expect({ other: want.other, hit: want.hit }).toEqual({ other: 238, hit: 184 });
       let withChild = 0;
       for (const [id, gem] of await sweep()) {
         const got = gem.children.map((c) => `- ${c.name} (${c.kind === 'minion' ? `minion ${c.minion}` : c.kind})`);
         expect({ id, got }).toEqual({ id, got: arr(want.gems[id]) });
         if (got.length > 0) withChild += 1;
       }
-      expect(withChild).toBe(121);
+      // 122 -> 191 at PoB v0.26.0 (U-16): the gems new in 1.0 with a hit-making granted effect, and the older supports
+      // given an attack twin (above).
+      expect(withChild).toBe(191);
     },
     ENGINE_TIMEOUT,
   );
@@ -1779,14 +1847,15 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       expect(await hits('Heavy Stun buildup caused by Blood Loss')).toContain(
         "[gem] Bloodhound's Mark / Blood Explosion (stat set 1: Blood Explosion): Gains up to 100% more damage and 100% more area of effect based on the percentage of target's Heavy Stun buildup caused by Blood Loss",
       );
-      // An unnamed effect is named by its first stat set's label, as its `Also grants:` line names it.
+      // An unnamed effect is named by its first stat set's label, as its `Also grants:` line names it; a named one
+      // (Voltaic Barrier's Voltaic Beam, named since v0.26.0) by its name, its stat set by its label.
       const unnamed = await pobQuery<Array<{ gem: string; name: string; label: string; line: string }>>('first_additional_effects', {
         gems: ['Charged Mark', 'Voltaic Barrier'],
-      }).then((r) => r.map(({ gem, label, line }) => ({ gem, label, line })));
+      }).then((r) => r.map(({ gem, name, label, line }) => ({ gem, name, label, line })));
       for (const u of unnamed) {
         expect(u.line).not.toBe('');
         const all = await lookupAction({ mode: 'mechanic', query: u.line, kind: 'gem', maxResults: 100000 });
-        expect((all.results as LookupHit[]).map(renderHit)).toContain(`[gem] ${u.gem} / ${u.label} (stat set 1: ${u.label}): ${u.line}`);
+        expect((all.results as LookupHit[]).map(renderHit)).toContain(`[gem] ${u.gem} / ${u.name || u.label} (stat set 1: ${u.label}): ${u.line}`);
       }
 
       const full = await lookupAction({ mode: 'mechanic', query: 'Explosion', kind: 'gem', maxResults: 100000 });
@@ -1841,7 +1910,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // At the pin: 13 tiers on a body armour (T1 at item level 80), 8 on a ring (T1 at 54).
       expect({ body: body.length, bodyT1: body[0].level, ring: ring.length, ringT1: ring[0].level }).toEqual({ body: 13, bodyT1: 80, ring: 8, ringT1: 54 });
 
-      const text = await okTool({ mode: 'mechanic', query: '+(100-119) to maximum Life', kind: 'mod', max_results: 30 });
+      // IncreasedLife8 rolls +(120-139) since v0.26.0 (+(100-119) at v0.25.0: 1.0 raised every maximum Life tier).
+      const text = await okTool({ mode: 'mechanic', query: '+(120-139) to maximum Life', kind: 'mod', max_results: 30 });
       const groups = tierGroupsOf(text, 'Item', 'IncreasedLife8');
       const group = (bases: string) => {
         const g = groups.find((x) => x.head.startsWith(`  Tiers on ${bases} (this mod: `));
@@ -1886,7 +1956,8 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
   // -------------------------------------------------------------------------------------------------
   // AC-K87 (WU-139, amendment 14 §20, D-494, PG-105): a generated unique's variants drop the skills only items grant,
-  // named in `data/items/item-only-skills.json`; the rest are renumbered in the item text.
+  // named in `data/items/item-only-skills.json`, and (PG-128, the v0.26.0 upgrade's D-7) those of a template gem, whose
+  // name holds a `{0}` placeholder; the rest are renumbered in the item text.
 
   it(
     'AC-K87 (PG-105): Prism of Belief lists no Coiling Bolts variant and keeps Spark, Herald of Ash and Arc; its item text, read by PoB, numbers every variant line afresh; Volatile Dead is absent from PoB\'s own list',
@@ -1895,22 +1966,27 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       // PoB's own list at the pin, before the filter.
       const pob = await pobQuery<{ variants: string[]; selected: string; raw: string }>('unique_variants', { title: 'Prism of Belief' });
       for (const name of ['Coiling Bolts', 'Spark', 'Herald of Ash', 'Arc']) expect({ name, inPob: pob.variants.includes(name) }).toEqual({ name, inPob: true });
-      // Volatile Dead's skill is marked as an item's (`pob:Data/Skills/act_int.lua#skills.VolatileDeadPlayer.fromItem`[:22337]), so PoB's generator never lists it.
+      // Volatile Dead's skill is marked as an item's (`pob:Data/Skills/act_int.lua#skills.VolatileDeadPlayer.fromItem`[:23094]), so PoB's generator never lists it.
       expect(pob.variants).not.toContain('Volatile Dead');
 
       const found = blocks(await okTool({ mode: 'unique', query: 'Prism of Belief' })).map(parseUnique);
       expect(found.map((u) => u.name)).toEqual(['Prism of Belief']);
       const raw = found[0].raw!;
       expect(raw).not.toContain('Coiling Bolts');
-      // PoB's text without the item-only variants and the lines only they have, the rest renumbered.
-      expect(byVariantNames(raw, [])).toEqual(byVariantNames(pob.raw, ITEM_ONLY));
-      expect(raw.split('\n').length).toBe(pob.raw.split('\n').length - 2);
+      // PG-128: PoB's list holds the template gem "Soul Crystal: {0}"; the lookup drops it as it drops an item-only skill.
+      const templates = pob.variants.filter((name) => /\{\d+\}/.test(name));
+      expect(templates).toEqual(['Soul Crystal: {0}']);
+      expect(raw).not.toMatch(/\{\d+\}/);
+      const dropped = [...ITEM_ONLY, ...templates];
+      // PoB's text without those variants and the lines only they have, the rest renumbered.
+      expect(byVariantNames(raw, [])).toEqual(byVariantNames(pob.raw, dropped));
+      expect(raw.split('\n').length).toBe(pob.raw.split('\n').length - 2 * dropped.length);
       for (const name of ['Spark', 'Herald of Ash', 'Arc']) {
         expect({ name, variant: raw.split('\n').includes(`Variant: ${name}`) }).toEqual({ name, variant: true });
       }
       // PoB reads the text back: one variant fewer, each variant's line naming its own skill, the same selected variant.
       const back = await pobQuery<{ count: number; bad: string[]; lines: number; selected: string }>('skill_variant_lines', { text: raw }, 'item');
-      expect(back).toEqual({ count: pob.variants.length - 1, bad: [], lines: pob.variants.length - 1, selected: pob.selected });
+      expect(back).toEqual({ count: pob.variants.length - dropped.length, bad: [], lines: pob.variants.length - dropped.length, selected: pob.selected });
       expect(found[0].selected).toMatch(new RegExp(`\\(${pob.selected}\\)$`));
       // The selected variant's number in the reply is its number in the text.
       const selectedNumber = Number(/^(\d+)/.exec(found[0].selected!)![1]);
@@ -1924,7 +2000,21 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       const spark = blocks(await okTool({ mode: 'unique', query: 'Level of all Spark Skills' })).map(parseUnique);
       const sparkNumber = raw.split('\n').filter((l) => l.startsWith('Variant: ')).indexOf('Variant: Spark') + 1;
       expect(spark.find((u) => u.name === 'Prism of Belief')!.matched).toEqual([`+(1-3) to Level of all Spark Skills (variant ${sparkNumber}: Spark)`]);
-      expect(sparkNumber).toBe(pob.variants.indexOf('Spark'));
+      const droppedBefore = pob.variants.slice(0, pob.variants.indexOf('Spark')).filter((name) => dropped.includes(name)).length;
+      expect(sparkNumber).toBe(pob.variants.indexOf('Spark') + 1 - droppedBefore);
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    "PG-128: PoB's own Prism of Belief lists the template gem \"Soul Crystal: {0}\", and PoB reads its line without a skill name (if this fails, PoB no longer lists a template gem: remove PG-128's filter, isTemplateName, from pob-api/API/Lookup.lua)",
+    async () => {
+      const pob = await pobQuery<{ variants: string[]; raw: string }>('unique_variants', { title: 'Prism of Belief' });
+      const own = await pobQuery<{ bad: string[] }>('skill_variant_lines', { text: pob.raw }, 'item');
+      expect({ listed: pob.variants.includes('Soul Crystal: {0}'), bad: own.bad }).toEqual({
+        listed: true,
+        bad: ['Soul Crystal: {0}: +(1-3) to Level of all Soul Crystal:  Skills'],
+      });
     },
     ENGINE_TIMEOUT,
   );

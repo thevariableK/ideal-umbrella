@@ -3,6 +3,8 @@
  * through the client's `spawn` option. The pin check (C-6) is real, against a temp checkout built for a
  * test pin (`makeFakeCheckout`).
  */
+import fs from 'fs';
+import path from 'path';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import { z } from 'zod';
 import {
@@ -22,6 +24,7 @@ import {
   EnginePinError,
   EngineStartError,
   EngineTimeoutError,
+  BRIDGE_STDERR_TAGS,
 } from '../../src/pobLuaBridge.js';
 import { baseReply, replySchemas } from '../../src/engine/schemas.js';
 import { resolveLuajit } from '../../src/engine/pobPath.js';
@@ -379,6 +382,62 @@ describe('start() (C-4)', () => {
     proc.sendStderr('lua: cannot open bootstrap.lua');
     proc.exit(2);
     await expect(starting).rejects.toThrow(/engine exited during startup \(code 2, signal null\): lua: cannot open bootstrap\.lua/);
+  });
+
+  it("the v0.26.0 upgrade's D-1: 20 000 stderr lines on a running engine make no console.error call, and its exit error quotes the last 20", async () => {
+    const { client, proc } = await startedClient();
+    errorSpy.mockClear();
+    proc.hold('get_stats');
+    const pending = client.request('get_stats');
+    // As PoB v0.26.0 prints on every skill calculation (PG-123), in chunks that split lines.
+    const flood = Array.from({ length: 20_000 }, (_, i) => `minionTypes: 0, undeadMinionTypes ${i}`).join('\n');
+    for (let at = 0; at < flood.length; at += 4096) proc.stderr.emit('data', flood.slice(at, at + 4096));
+    proc.stderr.emit('data', '\n');
+    expect(errorSpy).not.toHaveBeenCalled();
+    proc.crash(1);
+    const err = (await pending.catch((e) => e)) as EngineExitedError;
+    expect(err).toBeInstanceOf(EngineExitedError);
+    const tail = Array.from({ length: 20 }, (_, i) => `minionTypes: 0, undeadMinionTypes ${19_980 + i}`).join('\n');
+    expect(err.message).toBe(`engine exited (code 1, signal null): ${tail}`);
+    expect(err.lastStderr.length).toBeLessThanOrEqual(50);
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it("the v0.26.0 upgrade's D-1: under POB_DEBUG=true each stderr line is echoed as [PoB API stderr]", async () => {
+    const { proc } = await startedClient({ POB_DEBUG: 'true' });
+    errorSpy.mockClear();
+    proc.sendStderr('first line');
+    proc.sendStderr('second line\r');
+    proc.sendStderr('   ');
+    expect(errorSpy.mock.calls.filter((c) => c[0] === '[PoB API stderr]')).toEqual([
+      ['[PoB API stderr]', 'first line'],
+      ['[PoB API stderr]', 'second line'],
+    ]);
+  });
+
+  it("the v0.26.0 upgrade's D-1: without POB_DEBUG the bridge's own tagged lines are echoed, PoB's are not", async () => {
+    const { proc } = await startedClient();
+    errorSpy.mockClear();
+    proc.sendStderr('[Patches] PG-123 not applied: PoB method global.ConPrintf is missing');
+    proc.sendStderr('minionTypes: 0, undeadMinionTypes 0');
+    proc.sendStderr('Loading passive tree data for version \'0_5\'...');
+    proc.sendStderr('[Overlay] Andvarius is in PoB\'s release: skipped (retired)');
+    proc.sendStderr('[PatchesX] not a tag of ours');
+    expect(errorSpy.mock.calls).toEqual([
+      ['[PoB API stderr]', '[Patches] PG-123 not applied: PoB method global.ConPrintf is missing'],
+      ['[PoB API stderr]', "[Overlay] Andvarius is in PoB's release: skipped (retired)"],
+    ]);
+  });
+
+  it("the v0.26.0 upgrade's D-1: BRIDGE_STDERR_TAGS is every tag pob-api/ writes to stderr as io.stderr:write('[<Tag>] …'), and no other", () => {
+    const root = path.resolve(__dirname, '..', '..', 'pob-api');
+    const lua = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? lua(path.join(dir, e.name)) : e.name.endsWith('.lua') ? [path.join(dir, e.name)] : []));
+    const tags = new Set<string>();
+    for (const file of lua(root)) {
+      for (const m of fs.readFileSync(file, 'utf8').matchAll(/io\.stderr:write\(\s*['"]\[([^\]'"]+)\]/g)) tags.add(m[1]);
+    }
+    expect([...tags].sort()).toEqual([...BRIDGE_STDERR_TAGS].sort());
   });
 
   it('AC-E14: a banner with apiVersion 1.0.0 rejects start() with "bridge protocol mismatch"', async () => {

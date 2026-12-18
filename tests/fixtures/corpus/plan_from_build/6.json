@@ -19,8 +19,8 @@
           "skill": "Essence Drain"
         },
         "versions": {
-          "pobTag": "v0.23.1",
-          "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+          "pobTag": "v0.26.0",
+          "pobCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
           "treeVersion": "0_4",
           "enginePatch": "0.5.4",
           "externalPatch": "0.5.5"
@@ -136,6 +136,7 @@
         ],
         "left": [],
         "dropped": [],
+        "defaultAttacks": [],
         "levels": [],
         "questions": [
           {
@@ -171,5 +172,5 @@
     }
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

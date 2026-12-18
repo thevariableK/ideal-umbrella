@@ -5,14 +5,21 @@
 
 local C = require('API.TestOps.Common')
 
+-- PoB's SkillType numbers as names, as the tools read them (API/Util.lua's skill_type_names, the v0.26.0 upgrade's U-2).
+local typeNames = nil
+local function typeName(t)
+  if typeNames == nil then typeNames = require('API.Util').skill_type_names(SkillType) end
+  return typeNames[t]
+end
+
 local M = {}
 local Q = {}
 M.queries = Q
 
 -- The lookups' shared rule (lookupGameData.test.ts): a gem's granted effects and the ones PoB makes active skills
--- (not a support, not hideFromSideBar; `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:1855]), and whether PoB applies a support, from PoB's engine:
+-- (not a support, not hideFromSideBar; `pob:Modules/CalcSetup.lua#"if not grantedEffect.support"`[:2356]), and whether PoB applies a support, from PoB's engine:
 -- `applied` builds the skill with `calcs.createActiveSkill` and a support list, as CalcSetup does, for the build's
--- player, after PoB's addBestSupport rule (one support per gem family; `pob:Modules/CalcSetup.lua#addBestSupport`[:502-543], a local there, so
+-- player, after PoB's addBestSupport rule (one support per gem family; `pob:Modules/CalcSetup.lua#addBestSupport`[:583-624], a local there, so
 -- restated); `raw` skips it. Gems are C.live_gems' (D-384: without the legacy ones).
 local GemRules = {}
 
@@ -37,12 +44,12 @@ end
 
 GemRules.typeNames = function(set)
   local out = {}
-  for t, on in pairs(set or {}) do if on then table.insert(out, SkillTypeName[t] or tostring(t)) end end
+  for t, on in pairs(set or {}) do if on then table.insert(out, typeName(t) or tostring(t)) end end
   table.sort(out)
   return out
 end
 
--- How PoB's gem tooltip names a granted effect: its name, else its first stat set's label (`pob:Classes/SkillsTab.lua#"if grantedEffect.name"`[:915-916]);
+-- How PoB's gem tooltip names a granted effect: its name, else its first stat set's label (`pob:Classes/SkillsTab.lua#"if grantedEffect.name"`[:996-997]);
 -- n is its place among the gem's granted effects.
 GemRules.effectName = function(e, n)
   if type(e.name) == 'string' and e.name ~= '' then return e.name end
@@ -144,8 +151,8 @@ Q.first_typed_support = function(args)
     end
   end
   local req, exc = {}, {}
-  for _, t in ipairs(best.g.grantedEffect.requireSkillTypes) do table.insert(req, SkillTypeName[t]) end
-  for _, t in ipairs(best.g.grantedEffect.excludeSkillTypes) do table.insert(exc, SkillTypeName[t]) end
+  for _, t in ipairs(best.g.grantedEffect.requireSkillTypes) do table.insert(req, typeName(t)) end
+  for _, t in ipairs(best.g.grantedEffect.excludeSkillTypes) do table.insert(exc, typeName(t)) end
   local levels = {}
   for l = 1, best.g.naturalMaxLevel do
     local lv = best.g.grantedEffect.levels[l]
@@ -229,7 +236,8 @@ end
 
 -- unique_lines_matching {query} -> [{id, name, type, lines}]: every unique's mod lines (enchant, rune, implicit,
 -- explicit, class requirement) containing the (lower-case) query, each flattened to one line, by C-37's variant rule:
--- a line of the selected variant counts; another variant's line counts when one of its variants isn't a legacy
+-- a line of the selected variant counts (PoB 0.24's CheckModLineVariant: also its version and base); another variant's line
+-- counts when one of its variants isn't a legacy
 -- "Pre x.y" one. Uniques with no such line are left out.
 Q.unique_lines_matching = function(args)
   local q = args.query
@@ -243,9 +251,9 @@ Q.unique_lines_matching = function(args)
       for _, ml in ipairs(item[list] or {}) do
         local line = tostring(ml.line):gsub('%s*\n%s*', ' ')
         if line:lower():find(q, 1, true) then
-          local counts = (not ml.variantList) or item:CheckModLineVariant(ml)
+          local counts = item:CheckModLineVariant(ml) and true or false
           if not counts then
-            for index in pairs(ml.variantList) do
+            for index in pairs(ml.variantList or {}) do
               if not legacy(item.variantList and item.variantList[index]) then counts = true end
             end
           end
@@ -315,11 +323,15 @@ Q.gem_names = function(args)
   return out
 end
 
--- unique_names {} -> [{name, type}]: every unique of PoB's unique database (its title, else its name, else its key).
+-- unique_names {} -> [{name, type}]: every obtainable unique of PoB's unique database (its title, else its name, else
+-- its key): one whose source is "No longer obtainable" or whose league is Race Events is left out, as PoB's own
+-- "Obtainable" filter does (`pob:Classes/ItemDBControl.lua#"local obtainable = not (source =="`) and the lookups do (D-384).
 Q.unique_names = function(args)
   local out = {}
   for key, item in pairs(main.uniqueDB.list) do
-    table.insert(out, { name = item.title or item.name or tostring(key), type = item.type })
+    if not (item.source == 'No longer obtainable' or item.league == 'Race Events') then
+      table.insert(out, { name = item.title or item.name or tostring(key), type = item.type })
+    end
   end
   return out
 end
@@ -593,6 +605,73 @@ Q.support_unlocks = function(args)
   return out
 end
 
+-- skill_type_names {} -> {shared, renamed}: each SkillType value PoB gives more than one name, by value, as {value,
+-- names (sorted), chosen} where chosen is the bridge's name for it (API/Util.lua's skill_type_names); and the names
+-- Util.SKILL_TYPES_RENAMED lists, sorted, each with whether PoB's SkillType holds it (the v0.26.0 upgrade's U-2).
+Q.skill_type_names = function()
+  local Util = require('API.Util')
+  local byValue = {}
+  for name, value in pairs(SkillType) do
+    if type(name) == 'string' then
+      byValue[value] = byValue[value] or {}
+      table.insert(byValue[value], name)
+    end
+  end
+  local values = {}
+  for value, names in pairs(byValue) do
+    if #names > 1 then values[#values + 1] = value end
+  end
+  table.sort(values)
+  local shared = {}
+  for _, value in ipairs(values) do
+    local names = byValue[value]
+    table.sort(names)
+    shared[#shared + 1] = { value = value, names = names, chosen = typeName(value) }
+  end
+  local renamed = {}
+  for name in pairs(Util.SKILL_TYPES_RENAMED) do renamed[#renamed + 1] = name end
+  table.sort(renamed)
+  local listed = {}
+  for i, name in ipairs(renamed) do listed[i] = { name = name, inPoB = SkillType[name] ~= nil } end
+  return { shared = shared, renamed = listed }
+end
+
+-- renamed_gems {} -> [{old, new, kind, oldIsGem, newIsGem}]: each gem Util.RENAMED_GEMS (kind 'renamed'),
+-- REPLACED_GEMS ('replaced') and REMOVED_GEMS ('removed', no new) list (the v0.26.0 upgrade's U-3 and D-9), sorted by old
+-- name, with whether a live gem of the pin (C.all_gems) has the old name and the new one.
+Q.renamed_gems = function()
+  local Util = require('API.Util')
+  local names = {}
+  for _, g in ipairs(C.all_gems()) do names[g.name] = true end
+  local out = {}
+  for kind, list in pairs({ renamed = Util.RENAMED_GEMS, replaced = Util.REPLACED_GEMS }) do
+    for old, new in pairs(list) do
+      out[#out + 1] = { old = old, new = new, kind = kind, oldIsGem = names[old] == true, newIsGem = names[new] == true }
+    end
+  end
+  for old in pairs(Util.REMOVED_GEMS) do
+    out[#out + 1] = { old = old, kind = 'removed', oldIsGem = names[old] == true, newIsGem = false }
+  end
+  table.sort(out, function(a, b) return a.old < b.old end)
+  return out
+end
+
+-- removed_gem_marks {} -> [{id, listed, name?, pobLegacy}]: for each gem key on BuildOps.REMOVED_AT_1_0 (PG-129), sorted,
+-- whether PoB's own gem data lists it and whether PoB marks it legacy (its granted effect's `legacy`), the bridge's list
+-- aside.
+Q.removed_gem_marks = function()
+  local BuildOps = require('API.BuildOps')
+  local gems = C.live_gems(true)
+  local out = {}
+  for id in pairs(BuildOps.REMOVED_AT_1_0) do
+    local g = gems[id]
+    out[#out + 1] = { id = id, listed = type(g) == 'table', name = type(g) == 'table' and g.name or nil,
+      pobLegacy = type(g) == 'table' and type(g.grantedEffect) == 'table' and g.grantedEffect.legacy == true }
+  end
+  table.sort(out, function(a, b) return a.id < b.id end)
+  return out
+end
+
 -- support_unlock_facts {gem, support, enabler, skillType} -> {types, req, adds, enablerAlone, supportAlone, pair}: the
 -- gem's skill type names, the support's requireSkillTypes names, whether the enabler adds that skill type, whether PoB
 -- applies each alone to the gem, and whether it applies both socketed as (enabler, support) to its granted effect.
@@ -600,7 +679,7 @@ Q.support_unlock_facts = function(args)
   local gem = GemRules.gemNamed(args.gem)
   local sup, en = GemRules.gemNamed(args.support).grantedEffect, GemRules.gemNamed(args.enabler).grantedEffect
   local req = {}
-  for _, t in ipairs(sup.requireSkillTypes) do table.insert(req, SkillTypeName[t]) end
+  for _, t in ipairs(sup.requireSkillTypes) do table.insert(req, typeName(t)) end
   local adds = false
   for _, t in ipairs(en.addSkillTypes) do if t == SkillType[args.skillType] then adds = true end end
   local on = GemRules.applied(gem.grantedEffect, gem, { en, sup })
@@ -761,7 +840,8 @@ end
 -- stat_set_lines_hold {checks} -> [boolean]: per check {id, gem, effect?, index, label, line}, whether the gem of that id
 -- is named `gem`, its granted effect (or its additional one named `effect`, by the tooltip's naming) has stat set
 -- `index` labelled `label` (else the effect's name, else "Stat set <index>"), and that stat set's described lines at
--- the gem's default level, quality 0, hold `line` (on one line).
+-- the gem's default level, quality 0, hold `line` (on one line). Since PoB v0.26.0 a support's attack and spell versions
+-- of a skill share a name (`pob:Modules/Data.lua#"support_context_(%a+)"`), so each effect of that name is tried.
 Q.stat_set_lines_hold = function(args)
   local function defaultLevel(gem)
     local ge, natural = gem.grantedEffect, tonumber(gem.naturalMaxLevel) or 1
@@ -775,21 +855,23 @@ Q.stat_set_lines_hold = function(args)
   local out = {}
   for i, c in ipairs(args.checks) do
     local gem = data.gems[c.id]
-    local effect
-    if c.effect == nil then effect = gem.grantedEffect else
+    local effects = {}
+    if c.effect == nil then effects = { gem.grantedEffect } else
       for j, e in ipairs(gem.additionalGrantedEffects or {}) do
         local name = GemRules.effectName(e, j + 1)
-        if name == c.effect then effect = e end
+        if name == c.effect then table.insert(effects, e) end
       end
     end
     local ok = false
-    local ss = effect and effect.statSets and effect.statSets[c.index]
-    if ss and gem.name == c.gem then
-      local label = (type(ss.label) == 'string' and ss.label ~= '') and ss.label or ((effect.name ~= '' and effect.name) or ('Stat set ' .. c.index))
-      if label == c.label then
-        local stats = calcLib.buildSkillInstanceStats({ level = defaultLevel(gem), quality = 0 }, effect, ss)
-        for _, line in ipairs(data.describeStats(stats, ss.statDescriptionScope) or {}) do
-          if C.one_line(line) == c.line then ok = true end
+    for _, effect in ipairs(effects) do
+      local ss = effect and effect.statSets and effect.statSets[c.index]
+      if ss and gem.name == c.gem then
+        local label = (type(ss.label) == 'string' and ss.label ~= '') and ss.label or ((effect.name ~= '' and effect.name) or ('Stat set ' .. c.index))
+        if label == c.label then
+          local stats = calcLib.buildSkillInstanceStats({ level = defaultLevel(gem), quality = 0 }, effect, ss)
+          for _, line in ipairs(data.describeStats(stats, ss.statDescriptionScope) or {}) do
+            if C.one_line(line) == c.line then ok = true end
+          end
         end
       end
     end
@@ -897,14 +979,14 @@ Q.gem_levels = function(args)
   return { support = ge.support == true, maxLevel = gem.naturalMaxLevel, levels = levels, costs = costs }
 end
 
--- item_bases_of_type {type} -> [{name, type, level, str, dex, int, implicit, armour}]: data.itemBases of that type,
--- hidden ones left out.
+-- item_bases_of_type {type} -> [{name, type, level, str, dex, int, implicit, armour}]: data.itemBases of that type (each
+-- definition, under its id since PoB 0.25, by its display name), hidden ones left out.
 Q.item_bases_of_type = function(args)
   local out = {}
-  for name, base in pairs(data.itemBases) do
+  for _, base in pairs(data.itemBases) do
     if base.type == args.type and not base.hidden then
       local req = base.req or {}
-      table.insert(out, { name = name, type = base.type, level = req.level or 0, str = req.str, dex = req.dex, int = req.int,
+      table.insert(out, { name = base.name, type = base.type, level = req.level or 0, str = req.str, dex = req.dex, int = req.int,
         implicit = base.implicit, armour = base.armour })
     end
   end
@@ -1082,22 +1164,24 @@ Q.coverage_classify = function(args)
   return Cov.classify(args.mods, nil, Cov.reader(args.names, args.templates))
 end
 
--- gem_catalogue {} -> [{name, support, meta, energy, additional}]: every gem name (its lowest id with a granted effect),
--- by name: a support, any effect Meta, any effect Meta and GeneratesEnergy, and an additional granted effect.
+-- gem_catalogue {} -> [{name, support, meta, energy, additional, effects}]: every gem name (its lowest id with a granted
+-- effect), by name: a support, any effect Meta, any effect Meta and GeneratesEnergy, an additional granted effect, and
+-- its granted effects' ids (U-9: the test reads which meta gems' Energy PoB models by them).
 Q.gem_catalogue = function()
   local out = {}
   for name, rec in pairs(Stats.lowest_by_name()) do
     local gem = rec.gem
     local effects = { gem.grantedEffect }
     for _, e in ipairs(gem.additionalGrantedEffects or {}) do table.insert(effects, e) end
-    local meta, energy = false, false
+    local meta, energy, ids = false, false, {}
     for _, e in ipairs(effects) do
       local t = e.skillTypes or {}
+      table.insert(ids, tostring(e.id))
       if t[SkillType.Meta] then meta = true end
       if t[SkillType.Meta] and t[SkillType.GeneratesEnergy] then energy = true end
     end
     table.insert(out, { name = name, support = gem.grantedEffect.support == true, meta = meta, energy = energy,
-      additional = gem.additionalGrantedEffectId1 ~= nil })
+      additional = gem.additionalGrantedEffectId1 ~= nil, effects = ids })
   end
   table.sort(out, function(a, b) return a.name < b.name end)
   return out
@@ -1265,9 +1349,9 @@ Q.undefined_granted_skills = function(args)
 end
 
 -- base {name} -> {type, subType, implicit, variantList, tags, req, socketLimit, armour, weapon} | nil: a base as PoB's
--- build data holds it (build.data.itemBases[name]).
+-- build data holds it (its name's default, build.data.getItemBase(name)).
 Q.base = function(args)
-  local b = build.data.itemBases[args.name]
+  local b = build.data.getItemBase(args.name)
   if not b then return nil end
   return {
     type = b.type, subType = b.subType, implicit = b.implicit, variantList = b.variantList, tags = b.tags,
@@ -1329,9 +1413,9 @@ Q.gem_first_named = function(args)
   end
 end
 
--- base_requirements {name} -> req: data.itemBases[name].req (level, str, dex, int as the base gives them)
+-- base_requirements {name} -> req: data.getItemBase(name).req (level, str, dex, int as the name's default base gives them)
 Q.base_requirements = function(args)
-  return data.itemBases[args.name].req
+  return data.getItemBase(args.name).req
 end
 
 -- emotion_names {} -> [name]: the names of data.emotions' entries that aren't radius jewels (pairs order)

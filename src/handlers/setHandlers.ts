@@ -26,6 +26,7 @@ import {
   type SetType,
 } from "../engine/schemas.js";
 import { wrapHandler } from "../utils/errorHandling.js";
+import { defaultAttackLine } from "../services/poe2SkillService.js";
 
 export type SetsContext = Pick<LuaHandlerContext, "getLuaClient" | "ensureLuaClient">;
 
@@ -119,13 +120,19 @@ const arr = <T>(v: T[] | Record<string, never> | undefined): T[] => (Array.isArr
 
 function setLine(setType: Exclude<SetType, "loadout">, set: SetEntry, mainSocketGroup: number | undefined): string {
   let line = `${set.id}. "${set.title}"${set.active ? " [active]" : ""}`;
-  if (setType === "item") line += ` | second weapon set: ${set.useSecondWeaponSet ? "yes" : "no"}`;
+  if (setType === "item") {
+    line += ` | second weapon set: ${set.useSecondWeaponSet ? "yes" : "no"}`;
+    // PoB v0.25.0's third weapon set, on a file that uses it: shown, though the server writes only sets 1 and 2 (G-3).
+    if (set.weaponSet === 3) line += " (weapon set 3, which the server reads but doesn't write: it supports two weapon sets)";
+  }
   if (setType === "skill") {
     const group = set.mainGroup;
     if (group) {
       const skills = arr(group.skills);
       const label = group.label && group.label.trim() !== "" ? `"${group.label}"` : "(none)";
       line += ` | main group ${group.index}: label ${label}; active skills: ${skills.length > 0 ? skills.join(", ") : "none"}`;
+      // U-18: a weapon set's default attack as the main group (U-10) is marked, as get_skill_setup marks it.
+      if (group.defaultAttack) line += ` (${defaultAttackLine(group.slot ?? undefined)})`;
     } else {
       line += ` | main group ${mainSocketGroup ?? "-"}: none`;
     }

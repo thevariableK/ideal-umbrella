@@ -9,8 +9,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "Read the import code (Default) into compile/2026-12-01-1/plan.json: stage f, level 90, 17 items (17 owned), 11 groups.\nQuestions:\n- main_group: plan group 11, the file's group 11; PoB's choice, possibly its guess (1 Grenade, 2 Virtuous Barrier, 3 Flash Grenade, 4 Time of Need, 5 Gas Grenade, 6 Pounce, 7 Oil Grenade, 8 Herald of Ash, 9 Cluster Grenade, 10 Mirage Archer, Cluster Grenade (mainActiveSkill 1: Mirage Archer) and 11 Explosive Grenade)"
+    "text": "Read the import code (Default) into compile/2026-12-01-1: no plan.json yet; the tree question comes first.\nQuestions:\n- tree: plan none, file \"0_5\"; the file's tree is version 0_5, older than the pin's newest 1_0: \"newest\" reads it onto 1_0, the nodes 1_0 lacks left out; \"keep\" keeps it on 0_5, which the compile honours; \"stop\" stops"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

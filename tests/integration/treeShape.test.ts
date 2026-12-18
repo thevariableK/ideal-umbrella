@@ -13,7 +13,7 @@
  * pinned tree data read here as plain JSON, never from the check's own output.
  *
  * A Sorceress tree without 12795, and an ascendancy node cut off from 1583, can't be compiled: PoB prunes
- * nodes that reach no start (`pob:Classes/PassiveSpec.lua#"if not anyStartFound then"`[:1871-1873]), so `check_tree`'s connectivity defect (D-213) refuses
+ * nodes that reach no start (`pob:Classes/PassiveSpec.lua#"if not anyStartFound then"`[:2111-2113]), so `check_tree`'s connectivity defect (D-213) refuses
  * the plan before any stage is built, and V1 never runs. For those two, the test asserts the refusal and runs
  * V1's `checkTreeShape` over the trees `check_tree` computed for the stage (`compile_check`'s `trees`, read
  * through the engine session), which is what `compile_plan` hands V1.
@@ -106,10 +106,15 @@ engineDescribe('WU-66: V1 tree-shape on run A\'s trees (D-360, AC-P65)', () => {
     return { isError: false, text: out.text, record };
   }
 
-  /** `compile_check`'s trees for one stage, through the engine session (it changes nothing). */
+  /** `compile_check`'s trees for one stage on the plan's tree (D-531), through the engine session (it changes nothing). */
   async function treesOf(plan: Json, stage: Json): Promise<StageTrees> {
     const { value } = await f.session.run({ tool: 'test:tree-shape', kind: 'read' }, (ctx) =>
-      ctx.client.compileCheck({ className: plan.roll.className, ascendancy: plan.roll.ascendancy, stages: [checkStageOf(stage as Stage)] }),
+      ctx.client.compileCheck({
+        className: plan.roll.className,
+        ascendancy: plan.roll.ascendancy,
+        treeVersion: plan.versions.treeVersion,
+        stages: [checkStageOf(stage as Stage)],
+      }),
     );
     expect(value.trees).toHaveLength(1);
     return value.trees[0];

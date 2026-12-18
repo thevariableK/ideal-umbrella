@@ -38,6 +38,14 @@ const SENTINEL = 'SENTINEL7f3a';
 const withSession = (): Credentials => ({ sessionId: SENTINEL, source: 'dotenv' });
 const TIMEOUT = 180_000;
 const LIFE = 'explicit.stat_3299347043';
+/**
+ * Two implicit trade ids of 1.0's body armour bases, in PoB v0.26.0's shipped Data/QueryMods.lua and in the /data/stats
+ * catalogue re-recorded for that pin (D-6): Lamellar Mail's cooldown recovery and Umbral Garb's accuracy from
+ * Intelligence (the reading is at `BODY_IMPLICITS` in `trade.lua.test.ts`). The catalogue recorded before 1.0 had
+ * neither, so the pipeline dropped both from the generated weights.
+ */
+const COOLDOWN_IMPLICIT = 'implicit.stat_1004011302';
+const ACCURACY_IMPLICIT = 'implicit.stat_1870821854';
 
 /** The logged-in Body Armour search capture: 200, total 2207, 100 ids, Account + Ip rules. */
 const SESSION_SEARCH: SyntheticResponse = (() => {
@@ -124,6 +132,8 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
       const sentWeights = group(first, 'weight').filters;
       expect(sentWeights.length).toBeGreaterThan(0);
       for (const f of sentWeights) expect(generatedIds.has(f.id)).toBe(true);
+      // v0.26.0: PoB weighs the 1.0 body armour implicits, and the catalogue knows them, so they reach the search.
+      expect(sentWeights.map((f) => f.id)).toEqual(expect.arrayContaining([COOLDOWN_IMPLICIT, ACCURACY_IMPLICIT]));
       expect(group(first, 'and').filters).toContainEqual({ id: LIFE, value: { min: 80 } });
       expect((first.query.filters as Record<string, { filters: Record<string, unknown> }>).trade_filters.filters.price).toEqual({ max: 200 });
       expect((first.query.status as { option: string }).option).toBe('available');
@@ -145,7 +155,7 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
   );
 
   it(
-    'AC-T28: a required mod whose id is absent from /data/stats is removed and listed in droppedStatIds',
+    'AC-T28: a required mod whose id is absent from /data/stats is removed and listed in droppedStatIds; an implicit id the catalogue knows is kept',
     async () => {
       const stale = 'explicit.stat_1';
       expect(fixtureStatIds().has(stale)).toBe(false);
@@ -154,6 +164,7 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
         required_mods: [
           { trade_id: LIFE, min: 80 },
           { trade_id: stale, min: 5 },
+          { trade_id: ACCURACY_IMPLICIT, min: 1 },
         ],
         max_price: 200,
         status: 'available',
@@ -164,7 +175,8 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
       expect(result.droppedStatIds).toEqual([stale]);
       expect(result.notes.join('\n')).toContain(stale);
       const [first] = searchBodies(calls);
-      expect(group(first, 'and').filters.map((f) => f.id)).toEqual([LIFE]);
+      expect(fixtureStatIds().has(ACCURACY_IMPLICIT)).toBe(true);
+      expect(group(first, 'and').filters.map((f) => f.id)).toEqual([LIFE, ACCURACY_IMPLICIT]);
     },
     TIMEOUT,
   );

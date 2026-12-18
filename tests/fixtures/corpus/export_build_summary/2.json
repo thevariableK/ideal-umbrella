@@ -6,8 +6,8 @@
   },
   "reply": {
     "isError": false,
-    "text": "# granted-supports\n\n**Class:** Mercenary (Gemling Legionnaire)  \n**Level:** 60\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 879 |\n| Energy Shield | 104 |\n| DPS | 0 |\n| Total EHP | 684.044 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 8 |\n\n## Main Skill\n\n**Main:** Flash Grenade + Heft\n\n---\n_Generated with pob-mcp-server_\n"
+    "text": "# granted-supports\n\n**Class:** Mercenary (Gemling Legionnaire)  \n**Level:** 60\n\n## Key Stats\n\n| Stat | Value |\n|------|-------|\n| Life | 879 |\n| DPS | 0 |\n| Total EHP | 652.451 |\n| Fire/Cold/Light Resist | -50% / -50% / -50% |\n| Chaos Resist | 0% |\n| Evasion | 8 |\n\n## Main Skill\n\n**Main:** Flash Grenade + Heft\n\n---\n_Generated with pob-mcp-server_\n"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

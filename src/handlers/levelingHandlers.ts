@@ -24,6 +24,7 @@ import {
   resolveActiveSkillTags,
   rankSupportsForSkillTags,
   type SupportSuggestion,
+  defaultAttackLine,
 } from "../services/poe2SkillService.js";
 
 export interface LevelingContext {
@@ -37,6 +38,11 @@ interface ResolvedSkill {
   tagString: string;
   /** Supports already socketed on the main skill (excluded from suggestions). */
   usedSupports: Set<string>;
+  /**
+   * U-18: the main group is a weapon set's default attack (PoB v0.24.0's `Default Attack` group, U-10): no gem to cut.
+   * Its slot is the weapon's.
+   */
+  defaultAttack?: { slot?: string };
 }
 
 /**
@@ -70,6 +76,7 @@ async function resolveMainSkill(
           tags: effectiveTagSet(activeGem),
           tagString: activeGem.tags || "",
           usedSupports,
+          ...(mainGroup?.source === "Default Attack" ? { defaultAttack: { slot: mainGroup.slot || undefined } } : {}),
         };
       }
     }
@@ -132,7 +139,7 @@ export async function handlePlanLeveling(
 
     // Tag-aware support direction for the main skill (engine gem DB).
     let supports: SupportSuggestion[] = [];
-    if (luaClient && skill && skill.tags.size > 0) {
+    if (luaClient && skill && skill.tags.size > 0 && !skill.defaultAttack) {
       try {
         supports = await rankSupportsForSkillTags(luaClient, skill.tags, {
           count: 5,
@@ -153,22 +160,29 @@ export async function handlePlanLeveling(
     const typeHint = skill?.tagString || descriptive.join(", ");
 
     let out = `# PoE2 Leveling Guide: ${classLabel}\n`;
-    out += `**Main Skill:** ${mainSkill}${typeHint ? ` _(${typeHint})_` : ""}\n\n`;
+    out += `**Main Skill:** ${mainSkill}${skill?.defaultAttack ? " (default attack)" : ""}${typeHint ? ` _(${typeHint})_` : ""}\n\n`;
 
     // --- Early leveling -----------------------------------------------------
     out += `## Early Leveling\n`;
-    out += `- PoE2 lets you cut **${mainSkill}** from an uncut skill gem early — use it as soon as it's available and you meet the attribute requirement.\n`;
-    if (typeHint) {
-      out += `- Before then, fill in with any early skill of the same type (${typeHint}) so your passive/gear investment carries over.\n`;
+    if (skill?.defaultAttack) {
+      // U-18: a weapon's default attack (U-10) is no gem, so there is nothing to cut and no gem to fill in for. The guide
+      // says what it is, and how to get the gem advice: name the skill gem, or make that gem's group the main skill.
+      out += `- **${mainSkill}** is not a skill gem. ${defaultAttackLine(skill.defaultAttack.slot)}, so there is no uncut gem to cut it from.\n`;
+      out += `- For gem and support direction, give \`main_skill\` the skill gem you level with, or make that gem's group the main skill (\`set_main_skill\`).\n`;
     } else {
-      out += `- Before then, use any early skill that matches your intended damage type so your passives carry over.\n`;
-    }
-    if (supports.length > 0) {
-      out += `- **Support direction for ${mainSkill}** (add as the skill gem levels and opens sockets):\n`;
-      for (const s of supports) out += `  - ${formatSupportLine(s)}\n`;
-      out += `  _Each support is unique to one skill — reserve these for ${mainSkill}._\n`;
-    } else if (luaClient) {
-      out += `- Use \`suggest_supports\` on a loaded build for measured support recommendations.\n`;
+      out += `- PoE2 lets you cut **${mainSkill}** from an uncut skill gem early — use it as soon as it's available and you meet the attribute requirement.\n`;
+      if (typeHint) {
+        out += `- Before then, fill in with any early skill of the same type (${typeHint}) so your passive/gear investment carries over.\n`;
+      } else {
+        out += `- Before then, use any early skill that matches your intended damage type so your passives carry over.\n`;
+      }
+      if (supports.length > 0) {
+        out += `- **Support direction for ${mainSkill}** (add as the skill gem levels and opens sockets):\n`;
+        for (const s of supports) out += `  - ${formatSupportLine(s)}\n`;
+        out += `  _Each support is unique to one skill — reserve these for ${mainSkill}._\n`;
+      } else if (luaClient) {
+        out += `- Use \`suggest_supports\` on a loaded build for measured support recommendations.\n`;
+      }
     }
     out += `\n`;
 

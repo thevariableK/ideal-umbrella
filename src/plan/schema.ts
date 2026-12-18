@@ -44,8 +44,9 @@
  * V1 finding (`missing-reason`), not a schema error. Only `claim` is left out of `buildSha1` (`buildHash.ts`, D-266).
  *
  * **A skill on a weapon set** (D-426, amendment 9 §24.2; WU-102, the user's HG-12 grant). A socket group's `weaponSet`
- * (`1` or `2`, optional) puts it on one weapon set: the compiler sockets it in PoB's slot for that set, so PoB enables
- * it only while that set is active. Absent, the group is active on both sets, as before. It is a version-6 addition,
+ * (`1`, `2` or `"both"`, optional) puts it on one weapon set or both: the compiler writes it as the group's own `set1`
+ * and `set2` (U-11, PoB v0.24.0; PoB calculates the group as the main skill on its own set). Absent, the group is on
+ * both sets, as `"both"` is and as PoB makes a new group. It is a version-6 addition (`"both"` joined in U-11),
  * added to version 6 itself (no new version: it is optional and changes nothing when absent), so a plan of version 1
  * to 5 that names it errs at the key. V1 reports a group on a set whose weapon slots are empty (`empty-weapon-set`).
  *
@@ -128,6 +129,7 @@ import { checkLedgerEntry, ledgerErrorText } from './ledger.js';
 import { PROGRESS_KEY_RE, type PlanReferenceData } from './referenceData.js';
 import { claimSourceSchema, isoDateSchema, parseCitation, sourceTagSchema } from './sourceTag.js';
 import { MonsterModTableError, type MonsterModTable } from './monsterMods.js';
+import { unsupportedAttributeOption, unsupportedAttributeText } from '../engine/schemas.js';
 
 export type { PlanReferenceData } from './referenceData.js';
 
@@ -158,7 +160,7 @@ export function isTemporaryStage(id: string): boolean {
 const LEDGER_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PRICE_ID_RE = /^[A-Za-z0-9_-]+$/;
 const ENEMY_IS_BOSS = 'enemyIsBoss';
-/** PoB's text option the compiler writes `config.customMods` into, one line per entry (D-293). */
+/** The name of a config set's custom modifiers the compiler writes `config.customMods` into, one line per entry (D-293): PoB's text option until 0.24, since then the set's one custom modifier block, which the bridge takes under this name (U-3). */
 export const CUSTOM_MODS_OPTION = 'customMods';
 
 const text = (field: string) => z.string().min(1, { message: `${field} must not be empty` });
@@ -265,13 +267,30 @@ const excludeSchema = z
   })
   .strict();
 
+/** G-4 (the v0.25.0 upgrade): PoB v0.25.0's third weapon set, refused by name wherever a plan could name it. */
+const TWO_SETS = 'the server supports two weapon sets, 1 and 2 (PoB v0.25.0\'s third weapon set is refused)';
+const TWO_SETS_NODES = `weaponSetNodes holds set1 and set2 only: ${TWO_SETS}`;
+/** An item slot outside the plan's slots: PoB v0.25.0's `Weapon 1 Set 3` and `Weapon 2 Set 3` named as the third set. */
+const slotErrorMap: z.ZodErrorMap = (_issue, ctx) =>
+  typeof ctx.data === 'string' && / Set 3$/.test(ctx.data) ? { message: `${ctx.data} is a slot of weapon set 3: ${TWO_SETS}; the Swap slots are weapon set 2` } : { message: ctx.defaultError };
+
+/**
+ * U-8 (the v0.25.0 upgrade, G-14): an attribute choice the plan can't hold. PoB v0.25.0's added attribute options
+ * (Damage, Defences, Cost Efficiency) are refused by name; the server doesn't choose them yet.
+ */
+const attributeErrorMap: z.ZodErrorMap = (_issue, ctx) => {
+  const option = unsupportedAttributeOption(ctx.data);
+  return { message: option !== undefined ? `${unsupportedAttributeText(option)}; the attribute is strength, dexterity or intelligence` : ctx.defaultError };
+};
+
 const treeSchema = z
   .object({
     nodes: z.array(nodeId),
     ascendancyNodes: z.array(nodeId),
-    weaponSetNodes: z.object({ set1: z.array(nodeId), set2: z.array(nodeId) }).strict(),
+    // The v0.25.0 upgrade's G-4: the plan holds two weapon sets; PoB v0.25.0's third (`set3`) is refused by name.
+    weaponSetNodes: z.object({ set1: z.array(nodeId), set2: z.array(nodeId) }).strict({ message: TWO_SETS_NODES }),
     attributeChoices: z.array(
-      z.object({ node: nodeId, attribute: z.enum(['strength', 'dexterity', 'intelligence']) }).strict(),
+      z.object({ node: nodeId, attribute: z.enum(['strength', 'dexterity', 'intelligence'], { errorMap: attributeErrorMap }) }).strict(),
     ),
     needs: z.array(needSchema).optional(),
     // D-438 (schema 7): the stats that scale the stage, one short line.
@@ -364,9 +383,9 @@ export const PINNED_SLOTS: Readonly<Record<string, string>> = { 'Weapon 1 Swap':
 /** One filled slot: its item's text, or (D-464, schema 9) on a Swap weapon slot `sameAs`, the set-1 slot it shares. */
 const slotEntrySchema = z
   .object({
-    slot: z.enum(ITEM_SLOTS),
+    slot: z.enum(ITEM_SLOTS, { errorMap: slotErrorMap }),
     text: text('text').optional(),
-    sameAs: z.enum(ITEM_SLOTS).optional(),
+    sameAs: z.enum(ITEM_SLOTS, { errorMap: slotErrorMap }).optional(),
     // D-517 (schema 11): the character's own item, as the file reader took it, and a stand-in for one on a base the pin lacks.
     owned: z.literal(true).optional(),
     standIn: z.literal(true).optional(),
@@ -478,12 +497,11 @@ const skillsSchema = z
             .int({ message: 'minionStatSet is a whole number' })
             .min(1, { message: 'minionStatSet is at least 1' })
             .optional(),
-          // D-426 (§24.2): the weapon set the group is on; absent, it is active on both sets.
+          // D-426 (§24.2), U-11: the weapon set the group is on, 1, 2 or "both"; absent, both sets (PoB's default).
           weaponSet: z
-            .number()
-            .int({ message: 'weaponSet is 1 or 2' })
-            .min(1, { message: 'weaponSet is 1 or 2' })
-            .max(2, { message: 'weaponSet is 1 or 2' })
+            .union([z.literal(1), z.literal(2), z.literal('both')], {
+              errorMap: (_issue, ctx) => ({ message: ctx.data === 3 || ctx.data === '3' ? `weaponSet is 1, 2 or "both", not 3: ${TWO_SETS}` : 'weaponSet is 1, 2 or "both"' }),
+            })
             .optional(),
           // D-517 (schema 11): the character's own group, as the file reader took it.
           owned: z.literal(true).optional(),
@@ -1331,14 +1349,18 @@ function samePath(a: readonly (string | number)[], b: readonly (string | number)
 }
 
 /**
- * Flatten zod issues into path-precise errors. A union (a claim's `source`, a config `value`) reports the
- * issues of the branch whose type matches the value, or, when none does, one error listing the types it
- * accepts.
+ * Flatten zod issues into path-precise errors. A union with its own message (a group's `weaponSet`) reports
+ * that message. Any other union (a claim's `source`, a config `value`) reports the issues of the branch whose
+ * type matches the value, or, when none does, one error listing the types it accepts.
  */
 function flattenIssues(issues: readonly z.ZodIssue[]): PlanError[] {
   const out: PlanError[] = [];
   for (const iss of issues) {
     if (iss.code !== z.ZodIssueCode.invalid_union) {
+      out.push({ path: renderPath(iss.path), message: iss.message });
+      continue;
+    }
+    if (iss.message !== 'Invalid input') {
       out.push({ path: renderPath(iss.path), message: iss.message });
       continue;
     }

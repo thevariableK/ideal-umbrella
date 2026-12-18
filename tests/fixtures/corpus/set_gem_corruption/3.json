@@ -13,5 +13,5 @@
     "text": "Error: Failed to set gem corruption: support gems can't be corrupted: gem 2 in group 1 (Concentrated Area) is a support gem"
   },
   "normalized": [],
-  "pin": "v0.23.1"
+  "pin": "v0.26.0"
 }

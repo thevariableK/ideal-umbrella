@@ -44,7 +44,8 @@ error is reported as one line `<path>: <message>` (FR-P1, D-163).
   Version 6 added (D-418):
   - a stage's tree needs, `tree.needs` (`stages[].tree.needs`); an earlier plan has none, and the key is an error;
   - (M-22, D-426) a group's weapon set, `weaponSet` (`stages[].skills.groups[]`); in an earlier plan every group is
-    active on both weapon sets, and the key is an error.
+    active on both weapon sets, and the key is an error. (U-11, the v0.24.0 upgrade) `"both"` joined `1` and `2`, the
+    same as no `weaponSet`.
 
   Version 7 added (amendment 11; see builds a player would run below):
   - `skills.cull` (D-437), `skills.engagement` (D-441) and `skills.boss` (D-447) (`stages[].skills`);
@@ -412,7 +413,7 @@ writes each kept modifier as its row in `data/monsters/monster-mods.md` says.
 The game gives every item its base's implicit (a spear's Spear Throw, a ring's resistance, an amulet's attribute),
 but PoB reads only the lines an item's text holds, so a bare base would have none. **An item whose text has no
 `Implicits:` line gets its base's implicits:** the compile writes the base's implicit lines (`Data/Bases/*.lua`'s
-`implicit`) into the item as PoB's own rare list and crafting window fill a base's (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:170-176]), a
+`implicit`) into the item as PoB's own rare list and crafting window fill a base's (`pob:Modules/Main.lua#"if newItem.base.implicit"`[:175-181]), a
 range at PoB's default roll, its middle (0.5, `pob:Modules/Main.lua#"self.decimalSeparator = ".""`[:104-105]). So `Rarity: Normal` and `Ruby Ring` is a ring
 with +25% to Fire Resistance, and a bare Hardwood Spear grants Spear Throw, which PoB measures in a group of its own.
 The compile lists PoB's own groups after the plan's, so a plan group's number in PoB is its number in the plan and the
@@ -427,6 +428,11 @@ record, in every loadout. The saved build holds the filled item. Kept as written
   without an implicit, and V1 reports `implicit-variant`, naming the base and its variants, its `data` `{slot, base,
   variants, path}` (`path` the item's `items.slots[<k>].text`): write the variant's implicit line after an
   `Implicits:` line.
+- **A base name the pin holds more than once** (PG-111: at the pin the Two-Stone Ring, Shrine Sceptre, Tournament Mail
+  and Shrouded Mail, one base per implicit) is filled with the one PoB resolves a bare text to, the one with the fewest
+  implicit lines, the first in PoB's order on a tie, and V1 notes it (`implicit-variant` as a note, which doesn't fail
+  the stage) with `picked`, PoB's pick, in its `data` beside the others (`variants`, PoB's labels): if the item is
+  another, write its implicit line after an `Implicits:` line. A text with a `Base Type Id:` line, as PoB writes it for such a base, names the base already.
 
 ```json
 { "slot": "Weapon 1", "text": "Rarity: Normal\nHardwood Spear" }
@@ -515,7 +521,7 @@ own weapon set: a group with `weaponSet: 2` from set 2's measure. The record's `
 - **`bossGroups[]`** (variant stages): each rotation entry against a Pinnacle boss, `{group, activeSkill, statSet,
   figure, usesPerSecond, triggered, triggeredBy, turns, ignite, bleed, poison}`: `figure` its damage figure,
   `usesPerSecond` its `Speed` (a minion's `MinionSpeed`), `triggered` PoB's own trigger test (`isTriggered`,
-  `pob:Modules/CalcTriggers.lua#isTriggered`[:40-41]: a triggered skill type or flag, an inbuilt trigger, an item's trigger) and
+  `pob:Modules/CalcTriggers.lua#isTriggered`[:32-33]: a triggered skill type or flag, an inbuilt trigger, an item's trigger) and
   `triggeredBy` the meta gem that triggers it (null for an inbuilt or item trigger), `turns` the plan's, and `ignite`,
   `bleed` and `poison` its ailment figures when PoB doesn't let that ailment stack (no `<Ailment>CanStack`; each stacks to
   1 by default), else 0. A spell a totem casts isn't triggered. A minion's ailments (`MinionIgniteDPS` and so on) are
@@ -685,7 +691,7 @@ clear measure's chains and projectiles hold on any schema.
   `node`. The compile sockets the jewel before the tree goes in, and its stats reach the record at their face value
   (PoB parses the node's "100% increased Effect of bonuses gained from Socketed Jewel" only partly; the bridge's parse
   fix, WU-139, doubles them). PoB refuses a unique, or a jewel with a subtype (a Time-Lost or Timeless jewel), in that
-  socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2289-2294]), so the compile's check reports one as a defect and nothing compiles; V1's
+  socket (`pob:Classes/ItemsTab.lua#"elseif node.containJewelSocket"`[:2668-2673]), so the compile's check reports one as a defect and nothing compiles; V1's
   `ascendancy-jewel` reports any other base than a basic jewel (Ruby, Emerald, Sapphire) PoB takes there, such as a rare
   Diamond, since the node takes only a "non-Unique Basic Jewel".
 - **V1's item checks** (D-485, any schema), each finding with `data.path` the item's text:
@@ -834,7 +840,7 @@ addition (a plan of version 10 or older errs at it):
   checker's `runes`, item `corruption`, both parts of `flasks` (a read stage's empty Flask 1 among them), `rare-title`
   and pricing's `spec` and `listing` pass it too. The record lists its slots (`stages.<id>.owned`). The same content
   without the mark meets every rule.
-- **A switched group** is written disabled and carries the switched mark, so PG-106's recount counts its skill slot. Each
+- **A switched group** is written disabled and carries the switched mark, so PG-118's patch counts its skill slot. Each
   is measured once more with its group on and its `off` groups off, on its own weapon set or else the set the stage is
   measured on: the record's `stages.<id>.switches [{group, off, weaponSet, spiritUnreserved, keyFigures}]`. V1's
   `switched-spirit` names a switch whose measure leaves unreserved Spirit below 0.
@@ -969,40 +975,49 @@ are additive (`recordVersion` stays 2); a record without them shows the old line
 
 ### Weapon set 2's measure (D-426)
 
-PoB measures a loadout with one weapon set active, the one `items.useSecondWeaponSet` names: passives tagged to a
-set apply only while it is active, a skill group follows a set only through the slot it is socketed in, and set 2's
-weapons are the `Weapon 1 Swap` and `Weapon 2 Swap` slots. So a stage that **uses weapon set 2** (a node in
-`tree.weaponSetNodes.set2`, an item in a Swap slot, or a skill group socketed in one: a group with `weaponSet: 2`, or
-PoB's own group for a Swap item's granted skill) is measured twice: with set 2 active, then as the plan says. The record's `stages.<id>.outputsSet2`
-is the second weapon set's measure, the same key-figure map as `outputs` (every finite number of PoB's main output,
-the minion's as `Minion<Field>`): Life, energy shield, Spirit and `SpiritUnreserved`, the resistances, Full DPS and
-the rest, all with set 2 active. `outputs`, `skillOutputs`, the counted figures, the measures and the key-figure line
-stay the plan's own set's, set 1's unless `useSecondWeaponSet` is true; a stage measured on set 2 has `outputsSet2`
-equal to `outputs`. A stage that doesn't use set 2 has no `outputsSet2`, and compiles as before.
+PoB measures a loadout on one weapon set, its main group's (from PoB v0.24.0,
+`pob:Modules/CalcSetup.lua#"env.weaponSet = override.weaponSet or"`): set 1 or set 2 for a main group on that set alone,
+and for a main group on both sets the one `items.useSecondWeaponSet` names. Passives tagged to a set apply only while it
+is the measured one, and set 2's weapons are the `Weapon 1 Swap` and `Weapon 2 Swap` slots. So a stage that **uses
+weapon set 2** (a node in `tree.weaponSetNodes.set2`, an item in a Swap slot, a group with `weaponSet: 2`, or PoB's own
+group for a Swap item's granted skill) is measured twice: with set 2 the set every calculation uses, whatever the main
+group's set, then as the plan says. (A main group PoB itself locks to set 1, the granted skill of an item in a set-1
+weapon slot or its default attack, can't be calculated on set 2: that stage's set-2 measure stays on set 1.) The
+record's `stages.<id>.outputsSet2` is the second weapon set's measure, the same key-figure map as `outputs` (every
+finite number of PoB's main output, the minion's as `Minion<Field>`): Life, energy shield, Spirit and
+`SpiritUnreserved`, the resistances, Full DPS and the rest, all with set 2 active. `outputs`, the counted figures, the
+measures and the key-figure line stay the stage's own set's, its main group's; a stage measured on set 2 has
+`outputsSet2` equal to `outputs`. A stage that doesn't use set 2 has no `outputsSet2`, and compiles as before.
 
-**A skill on a weapon set** (D-426, §24.2). A group's `weaponSet` (`1` or `2`) puts it on that set: the compiler
-sockets it in one of the set's two weapon slots, and PoB enables a group only while its slot's set is active
-(`pob:Modules/CalcSetup.lua#"local slot = group.slot"`[:1728-1729]), so its skill, buff or reservation counts on its own set only. The slot is the
-set's main hand (`Weapon 1` for set 1, `Weapon 1 Swap` for set 2, PoB's "Socketed in" choice) unless the item there
-grants a skill, then its off-hand (`Weapon 2`, `Weapon 2 Swap`; an empty slot grants none, as a two-hander's set's):
-PoB gives an item's granted skill the supports of every group in its slot, which the game doesn't (PG-74). When both
-of the set's slots hold an item that grants a skill (a spear and a shield), the group stays in the main hand, and V1
-reports `weapon-skill-supports`, naming the granted skill whose figure PoB overstates, its `data` `{group, weaponSet,
-slot, skills, supports, path}` (an enabled group, or the main group, with an enabled support). Stages whose items put
-the same groups in different slots get separate skill sets. The slot also raises the group's curses in PoB's curse
-priority, when more curses are cast than the limit allows (`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:547]: 1000 in a main hand, 4000 in
-an off-hand, nothing with no slot); PoB matches triggers by slot only with an item-granted skill
-(`pob:Modules/CalcTriggers.lua#"local match1 = fromItem"`[:35]), which the chosen slot doesn't hold. A group without `weaponSet` gets no slot and is
-active on both sets, as before: a buff or a reservation in it counts on each. A group on set 2 makes its stage one that
-uses set 2. On such a stage the record gains `stages.<id>.skillOutputsSet2` beside `skillOutputs`: every group's figures
-measured with set 2 active, keyed as `skillOutputs` is (`g<group>s<skill>p<statSet>`), so a skill on either set has a
-figure of its own: read a set-1 group's in `skillOutputs`, a set-2 group's in `skillOutputsSet2`, and a group on both
-sets in either, except on a stage measured with set 2 active (`items.useSecondWeaponSet` true), where both maps are set
-2's and no figure is measured on set 1. Its figures are raw (no Count). On a stage measured with set 2 active it is
-`skillOutputs` itself; a stage that doesn't use set 2 has none. The clear measure and `travel` read a group on set 2
-from `skillOutputsSet2`. V1 reports a group on a set whose weapon slots are both empty as `empty-weapon-set` (the
-stage's `items.slots` fill neither `Weapon 1` nor `Weapon 2`, or neither Swap slot), its `data` `{group, weaponSet,
-slots, path}`.
+**A skill on a weapon set** (D-426, §24.2). A group's `weaponSet` (`1`, `2` or `"both"`) puts it on that set, so its
+skill, buff or reservation counts on its own set only, or on both sets. From PoB v0.24.0 a group's weapon set is the
+group's own setting (set 1, set 2 or both, `pob:Classes/SkillsTab.lua#SkillsTabClass:GetSocketGroupWeaponSet`), not
+its slot, so the compiler sockets a plan group in no slot and writes its weapon set as the group's set checkboxes,
+PoB's `set1` and `set2` (U-11), with PoB v0.25.0's third set, `set3`, off (the v0.25.0 upgrade's U-7). A group PoB itself places, an item's granted skill in a weapon slot or a default attack, is on its
+slot's set whatever the plan says (`pob:Classes/SkillsTab.lua#SkillsTabClass:IsSocketGroupWeaponSetLocked`). A plain group in a weapon slot would now hand its supports to the skill the item there
+grants (PoB moves them into that skill's group, `pob:Modules/CalcSetup.lua#migrateLegacySlotSupports`), while PoB no
+longer gives an item's granted skill the supports of the other groups in its slot: PG-74, and the slot rule and V1's
+`weapon-skill-supports` that worked around it, are retired (the v0.24.0 upgrade). With no slot, a group's curses take no
+slot weight in PoB's curse priority, when more curses are cast than the limit allows
+(`pob:Modules/CalcPerform.lua#"local slotPriority ="`[:749]: 1000 in a main hand, 4000 in an off-hand, nothing with no slot). A group without `weaponSet`, or
+with `"both"`, is on both sets, as PoB makes a new group: a buff or a reservation in it counts on each. A group on set 2
+makes its stage one that uses set 2. PoB calculates a group as the main skill on its own set, and a group on both sets
+on the stage's, so `skillOutputs` holds a set-1 group's set-1 figures and a set-2 group's set-2 figures. On a stage that
+uses set 2 the record gains `stages.<id>.skillOutputsSet2` beside `skillOutputs`: every group's figures measured with set 2 the set
+every calculation uses (a group PoB locks to set 1 keeps set 1's), keyed as `skillOutputs` is
+(`g<group>s<skill>p<statSet>`), so a skill on either set has a figure of its own: read a set-1 group's in
+`skillOutputs`, a set-2 group's in either (both hold its set-2 figures), and a group on both sets in either. Its figures
+are raw (no Count). On a stage measured on set 2 it is `skillOutputs` itself, where a group on set 1 alone keeps set 1's
+figures (before PoB v0.24.0 both maps were set 2's there, and no figure was measured on set 1); a stage that doesn't use
+set 2 has none.
+The clear measure and `travel` read a group on set 2 from `skillOutputsSet2`. After each calculation PoB moves a group
+it finds unusable on one set and usable on the other to that one
+(`pob:Classes/SkillsTab.lua#SkillsTabClass:ReconcileSocketGroupWeaponSets`), as it does when a file loads: a group on a
+set with no weapon, whose skill needs one, ends on the other set in the saved build (the compile's own measures move
+nothing). V1 reports a group on a set whose weapon slots are both empty as `empty-weapon-set` (the stage's
+`items.slots` fill neither `Weapon 1` nor `Weapon 2`, or neither Swap slot), its `data` `{group, weaponSet, slots,
+path}`. A read plan (`plan_from_build`) takes a group's `weaponSet` from its `set1` and `set2` in the file: `1` or `2`
+for a group on one set, none for a group on both.
 
 ```json
 "skills": { "groups": [
@@ -1064,7 +1079,7 @@ rule may require an optional key in some cases.
 | `roll.ascendancy` | string | yes | Non-empty. Its ascendancy, e.g. `Titan` | C-31, D-238 |
 | `roll.skill` | string | yes | Non-empty. The rolled skill's name: a skill gem's, or a minion skill's (a command such as Navira's Fracturing); `skills.rolledGroup` names a group holding a gem of this name, or naming it as its `minionSkill` (case-insensitive) | C-31, D-217, D-379 |
 | `versions` | object | yes | The versions the plan was written against; the compile record notes a tag or commit that differs from the running engine, and names the plan's tree version beside the pin's latest when they differ | C-31, D-107, D-531 |
-| `versions.pobTag` | string | yes | Non-empty. The PoB pin's tag, e.g. `v0.23.1` | D-107 |
+| `versions.pobTag` | string | yes | Non-empty. The PoB pin's tag, e.g. `v0.25.0` | D-107 |
 | `versions.pobCommit` | string | yes | Non-empty. The pin's commit | D-107 |
 | `versions.treeVersion` | string | yes | Non-empty. PoB's passive-tree version, e.g. `0_5`. A new design starts on the pin's latest tree. The compile builds the plan on its own version, so a plan keeps it through an upgrade; a version the pin doesn't ship is a compile-check defect naming the versions it serves, and the record names a version other than the pin's latest beside the latest, without flagging it | D-107, D-531 |
 | `versions.enginePatch` | string | yes | Non-empty. The game patch the engine data targets, e.g. `0.5.4` | D-107 |
@@ -1209,7 +1224,7 @@ rule may require an optional key in some cases.
 | `stages[].skills.groups[].countReason` | string | no | Non-empty. Why `count` copies act at once; needed when `count` is above 1, else V1 reports `missing-reason`. Schema version 2 | D-293, D-322 |
 | `stages[].skills.groups[].minionSkill` | string | no | Non-empty. The skill the group's summon's minion uses, as the gem lookup names it (see a minion's skill above). The group holds exactly one summon; the compile resolves the name against the minion's skill list, ignoring case, and refuses a name it can't use, listing its skills. The group's damage figure is then its minion's `MinionTotalDPS`. Schema version 4 | D-377, D-378 |
 | `stages[].skills.groups[].minionStatSet` | integer | no | At least 1; 1 when absent. The minion skill's stat set; only with `minionSkill`. The compile refuses one beyond the skill's stat sets. Schema version 4 | D-377 |
-| `stages[].skills.groups[].weaponSet` | `1` or `2` | no | The weapon set the group is on: the compiler sockets it in one of that set's weapon slots, the main hand unless its item grants a skill (PG-74; see a skill on a weapon set above), so PoB enables it only while that set is active. Absent, it is active on both sets. A group on set 2 makes the stage one that uses set 2; V1 reports a group on a set whose weapon slots are empty (`empty-weapon-set`). Schema version 6 | D-426 |
+| `stages[].skills.groups[].weaponSet` | `1`, `2` or `"both"` | no | The weapon set the group is on (see a skill on a weapon set above): PoB's `set1` and `set2` for the group, so its skill counts on that set alone, or on both. Absent, it is on both sets, as `"both"` is; anything else errs (`weaponSet is 1, 2 or "both"`). A group on set 2 makes the stage one that uses set 2; V1 reports a group on a set whose weapon slots are empty (`empty-weapon-set`). Schema version 6 | D-426 |
 | `stages[].skills.groups[].owned` | `true` | no | The character's own group, as the file reader took it. Schema version 11 | D-517 |
 | `stages[].skills.groups[].switch` | object | no | A Spirit buff switched as needed: in the plan and the guide, off in the measured numbers; the group has `enabled: false` (error at `enabled` otherwise). Schema version 11 | D-518 |
 | `stages[].skills.groups[].switch.when` | string | yes | Non-empty. When to switch it on, a short player-facing phrase ("for bosses", "as needed") | D-518 |
@@ -1438,7 +1453,7 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1982", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",
@@ -1553,7 +1568,7 @@ a group's minion skill are shown above.
             "option": "enemyIsBoss",
             "value": "None",
             "source": { "file": "enemies/map-monsters.json", "key": "pob-enemy-is-boss" },
-            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1964", "patch": "0.5.4", "confidence": "H" }
+            "tag": { "kind": "pob-data", "ref": "Modules/ConfigOptions.lua:1982", "patch": "0.5.4", "confidence": "H" }
           },
           {
             "option": "resistancePenalty",

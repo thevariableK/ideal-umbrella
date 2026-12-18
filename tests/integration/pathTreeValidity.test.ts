@@ -1,8 +1,8 @@
 /**
  * The path tools keep the tree valid in shape (WU-66, D-360; AC-K66): engine-required, in process.
  *
- * `find_path_to_node` and `get_nearby_nodes` read the engine's allocation (no `build_name`) after
- * `lua_new_build {Ranger, Pathfinder}` and `lua_set_tree` with run A's shapes (the 2026-10-11 recorded run;
+ * `find_path_to_node` and `get_nearby_nodes` read the engine's allocation (no `build_name`) after a new
+ * Ranger/Pathfinder build on run A's tree (0_5, the engine session's `new_build`) and `lua_set_tree` with run A's shapes (the 2026-10-11 recorded run;
  * the node lists are its plan's, see `tests/fixtures/plans/run-a-trees/plan.json`). Neither may return a path
  * that opens a second tree on a start, crosses an unallocated start, or leaves the Sorceress start by its exits
  * (4739, 44871) without Path of the Sorceress (12795) allocated.
@@ -110,9 +110,14 @@ const bracketIds = (text: string): number[] => [...text.matchAll(/\[(\d+)\]/g)].
 engineDescribe('WU-66: the path tools keep the tree valid in shape (D-360, AC-K66)', () => {
   let f: SessionFixture;
 
-  /** A new Ranger/Pathfinder build holding `nodes` (main-tree and ascendancy), and its allocation as PoB holds it. */
+  /**
+   * A new Ranger/Pathfinder build on run A's tree (the plan's `versions.treeVersion`, 0_5: `lua_new_build` makes it on the
+   * pin's latest, D-531) holding `nodes` (main-tree and ascendancy), and its allocation as PoB holds it.
+   */
   async function allocate(nodes: number[]): Promise<Set<number>> {
-    expect((await f.call('lua_new_build', { class_name: 'Ranger', ascendancy: 'Pathfinder' })).isError).toBe(false);
+    await f.session.run({ tool: 'test:new-build', kind: 'load' }, async (ctx) => {
+      await ctx.newBuild({ className: 'Ranger', ascendancy: 'Pathfinder', treeVersion: PLAN.versions.treeVersion });
+    });
     const set = await f.call('lua_set_tree', { nodes: nodes.map(String) });
     expect(set.isError).toBe(false);
     const { value } = await f.session.run({ tool: 'test:path-tools', kind: 'read' }, (ctx) => ctx.client.getTree());

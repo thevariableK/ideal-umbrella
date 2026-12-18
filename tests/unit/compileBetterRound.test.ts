@@ -551,7 +551,7 @@ describe("AC-W154 (WU-162, D-521, choice A): on the importer fixture at level 50
     L = await readerLayout();
     const read = async (xml: string): Promise<Json> => {
       const rel = L.run();
-      const r = await L.call({ run_folder: rel, import_code: encodePobCode(xml) });
+      const r = await L.read({ run_folder: rel, import_code: encodePobCode(xml) });
       if (r.isError) throw new Error(textOf(r));
       return L.json(rel, 'plan.json').stages[0] as Json;
     };

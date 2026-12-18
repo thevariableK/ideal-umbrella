@@ -27,8 +27,8 @@ fixes the formats; §25 lists the defaults the user saw and the proceed-on assum
   that type, `one-shot` at a ratio of 1 or more. From this amendment its max hits come from the Pinnacle pass (§4).
 - The **chances at the Arbiter** are the build's evade and deflect chances against the Arbiter's accuracy, 3,786
   (`data/enemies/arbiter-of-divinity.json#base.accuracy`, monster level 79), with no blind: the evade chance by PoB's
-  own melee evade formula (`pob:Modules/CalcDefence.lua#"local evadeChance = modDB:Sum("`[:1460-1466], `calcs.monsterHitChance` at `pob:Modules/CalcDefence.lua#calcs.monsterHitChance`[:40-46], on the
-  build's `MeleeEvasion`), the deflect chance by `calcs.deflectChance` (`pob:Modules/CalcDefence.lua#calcs.deflectChance`[:48-54]) on its `DeflectionRating`. A hit whose
+  own melee evade formula (`pob:Modules/CalcDefence.lua#"local evadeChance = modDB:Sum("`[:1508-1514], `calcs.monsterHitChance` at `pob:Modules/CalcDefence.lua#calcs.monsterHitChance`[:41-47], on the
+  build's `MeleeEvasion`), the deflect chance by `calcs.deflectChance` (`pob:Modules/CalcDefence.lua#calcs.deflectChance`[:49-55]) on its `DeflectionRating`. A hit whose
   data carries `hits.<id>.evadable: false` has an evade chance of 0 (§4).
 - The **deflected verdict** is the Arbiter verdict re-read for a hit that is deflected: the hit less its deflected
   share (`DeflectEffect`, 40% at base) against the max hit. It survives below 1.
@@ -155,7 +155,7 @@ beside it the gate shows what EHP hides, and warns when EHP could mislead.
   - `lowestMaxHit {type, value}`, from the stage's own measure (map monsters, as the floor reads it), and `immune`,
     the types whose max hit PoB makes infinite;
   - `chance {notHit, damage, factor, share}`: PoB's `ConfiguredNotHitChance` and `ConfiguredDamageChance`
-    (`pob:Modules/CalcDefence.lua#"output.ConfiguredNotHitChance = output[damageCategoryConfig.."NotHitChance""`[:2051-2061], `pob:Modules/CalcDefence.lua#output.ConfiguredDamageChance`[:3310]), `factor` = 1 ÷ ((1 − notHit/100) × damage/100), the EHP multiple the
+    (`pob:Modules/CalcDefence.lua#"output.ConfiguredNotHitChance = output[damageCategoryConfig.."NotHitChance""`[:2211-2221], `pob:Modules/CalcDefence.lua#output.ConfiguredDamageChance`[:3317]), `factor` = 1 ÷ ((1 − notHit/100) × damage/100), the EHP multiple the
     chance layers give, and `share` = 1 − 1 ÷ `factor`, the chance-layer share. No extra read.
 - **On `n`**, `measures.toughness.conditioned {ehp, lowestMaxHit}`: a measure pass that sets `EHPUnluckyWorstOf` 2
   (Unlucky), `conditionBeenHitRecently` on, `windDancerStacks` 0 and `conditionEnemyBlinded` off, reads `TotalEHP` and
@@ -166,7 +166,7 @@ beside it the gate shows what EHP hides, and warns when EHP could mislead.
   and the immune types, read right after its first rebuild, on the stage's own weapon set, before any weapon-set-2
   rebuild (`Compile.lua`:2207–2213); `arbiterMeasure` (`record.ts`:301–340) reads those. The pass keeps PoB's
   Pinnacle settings as they are ("trust PoB"; proceed-on): curses at half effect, the enemy's 3% fire, cold and
-  lightning penetration placeholders (`pinnacleBossPen`, `pob:Modules/Data.lua#data.misc.pinnacleBossPen`[:293]; `pob:Modules/ConfigOptions.lua#"build.configTab.varControls['enemyLightningPen']:SetPlaceholder(data.misc.pinnacleBossPen"`[:2073-2075]) and enemy
+  lightning penetration placeholders (`pinnacleBossPen`, `pob:Modules/Data.lua#data.misc.pinnacleBossPen`[:308]; `pob:Modules/ConfigOptions.lua#"build.configTab.varControls['enemyLightningPen']:SetPlaceholder(data.misc.pinnacleBossPen"`[:2137-2139]) and enemy
   level 82. So the lightning rows of a build with positive lightning resistance move too, not only a cursing build's.
   The reference hits' floor still reads the map measure.
 - **Per hit:** each hit in the Arbiter's data is read with its own ratio and `evadable` fact. A row (one per type and
@@ -181,22 +181,22 @@ beside it the gate shows what EHP hides, and warns when EHP could mislead.
 - **On `b` and `n`, `measures.arbiter.avoid`** whenever the evade or deflect chance at the Arbiter is above 0:
   `{accuracy, evade, deflect, deflectEffect, method}`, the chances at the Arbiter computed by the bridge from the
   loaded build (PoB's formulas with 3,786 in place of the enemy's accuracy, a lucky or unlucky flag applied as PoB
-  applies it, `pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "UnluckyEvade""`[:1476-1481], `pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "DeflectIsLucky""`[:1518-1521]), because PoB's config can't set an accuracy above 2,357
-  (enemy level clamps at 85; `pob:Modules/CalcSetup.lua#"enemyDB:NewMod("Accuracy""`[:739]). Each Arbiter row gains `deflectedRatio`, `deflectedVerdict` and
+  applies it, `pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "UnluckyEvade""`[:1524-1529], `pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "DeflectIsLucky""`[:1566-1569]), because PoB's config can't set an accuracy above 2,357
+  (enemy level clamps at 85; `pob:Modules/CalcSetup.lua#"enemyDB:NewMod("Accuracy""`[:1037]). Each Arbiter row gains `deflectedRatio`, `deflectedVerdict` and
   `hitsSurvived` (Names).
 - **A companion's share of deflected hits** (`TakenFromCompanionBeforeYouFromDeflected`, the unique body Forgotten
-  Warden) is already in PoB's max hit, at PoB's own deflect chance (`pob:Modules/CalcDefence.lua#"-- from companions"`[:2960-2963]), so such a build's
+  Warden) is already in PoB's max hit, at PoB's own deflect chance (`pob:Modules/CalcDefence.lua#"-- from companions"`[:3129-3132]), so such a build's
   hits survived counts deflection partly twice, and reads high at the floor: a known approximation (PG-100;
   proceed-on), which the gate notes on such a build. No reference file has it.
 - **Evadable hits.** Arbiter hits can be evaded (proceed-on, R-54): since patch 0.3.0 removed Acrobatics, evasion
   covers almost every hit, the stated exceptions being damage over time and "specific boss moves" (the coordinator's
   web search for the user, 2026-10-27), and no source names the slam as unevadable. PoB has an enemy flag
-  `CannotBeEvaded` (`pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "CannotEvade""`[:1447]) but no per-skill data, so a hit in the Arbiter's data may carry the fact
+  `CannotBeEvaded` (`pob:Modules/CalcDefence.lua#"if modDB:Flag(nil, "CannotEvade""`[:1495]) but no per-skill data, so a hit in the Arbiter's data may carry the fact
   `hits.<id>.evadable: false`, which makes its evade chance 0; absent means evadable. Nothing sets it today;
   `arbiterHitsOf` (`record.ts`:238–249) reads it.
 - **The deflected ratio** (gap 11; a spike first, WU-120): a measure pass in which deflection is certain, if PoB can be
-  made to count it (PoB counts deflection in the max hit only at a 100% chance, `pob:Modules/CalcDefence.lua#deflectMulti`[:2459], and caps the
-  chance at 95%, `pob:Modules/Data.lua#data.misc.DeflectionChanceCap`[:245], so the pass changes `data.misc` at run time; `vendor/` stays unmodified, and the
+  made to count it (PoB counts deflection in the max hit only at a 100% chance, `pob:Modules/CalcDefence.lua#deflectMulti`[:2619], and caps the
+  chance at 95%, `pob:Modules/Data.lua#data.misc.DeflectionChanceCap`[:259], so the pass changes `data.misc` at run time; `vendor/` stays unmodified, and the
   pass restores what it changed before it returns, however it ends); otherwise the ratio × (1 − `DeflectEffect` / 100),
   which is exact without armour and optimistic with it, since PoB applies armour to the full hit first. `method`
   records which (`pass` or `formula`).
@@ -436,12 +436,12 @@ Amends D-437's figures, `record.ts`'s `DamageMeasure` (:658–663) and `sourceMe
 ## 10. D-455: the curse level cap
 
 D3. PoB never reads a curse's monster-level cap (PG-86): `skill_curses_cannot_apply_to_targets_above_level` is a
-per-level stat, 72 at gem level 14, 78 at 17, none from 18 ([sizing]; Despair, `pob:Data/Skills/act_int.lua#skills.DespairPlayer.statSets.1.stats>""skill_curses_cannot_apply_to_targets_above_level""`[:5282-5310]).
+per-level stat, 72 at gem level 14, 78 at 17, none from 18 ([sizing]; Despair, `pob:Data/Skills/act_int.lua#skills.DespairPlayer.statSets.1.stats>""skill_curses_cannot_apply_to_targets_above_level""`[:5506-5534]).
 Frost Bomb's exposure and Thunderstorm's Wet have their own cap stats.
 - **The read:** `stage_gems` (`Compile.lua`:1876–1895) finds any of three stats in the gem's stat set:
   `skill_curses_cannot_apply_to_targets_above_level` (curses),
-  `frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X` (Frost Bomb's exposure, `pob:Data/Skills/act_int.lua#""frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X""`[:9111])
-  and `thunderstorm_wet_debuff_cannot_apply_to_targets_above_level` (Thunderstorm's Wet, `pob:Data/Skills/act_str.lua#""thunderstorm_wet_debuff_cannot_apply_to_targets_above_level""`[:19537]). It
+  `frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X` (Frost Bomb's exposure, `pob:Data/Skills/act_int.lua#""frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X""`[:9653])
+  and `thunderstorm_wet_debuff_cannot_apply_to_targets_above_level` (Thunderstorm's Wet, `pob:Data/Skills/act_str.lua#""thunderstorm_wet_debuff_cannot_apply_to_targets_above_level""`[:19600]). It
   returns `curseCap {cap, of}` at the level PoB's calculation uses, +levels from gear included, not the socketed
   `gem.level` (`Compile.lua`:1883): none when the gem lacks the stats; a cap of 0 means none.
 - **V1 `curse-level-cap`**, on schema-8 plans: a gem with a cap above 0 and below the stage's area level:
@@ -467,7 +467,7 @@ Amends V1's table, `src/plan/checks/v1.ts`, `Compile.lua`'s `stage_gems`, `src/e
   8's default, which the user saw, named only the four levers above; penetration shows on the resisting figure (§9).
 - **Ailment uptime from PoB's figures** (D8, R1b's checklist item 2 and D1-build step 7): an earned ailment condition's
   uptime cites PoB's per-hit chance or buildup against the rung's enemy, read from the record's `outputs` where PoB
-  computes it for the main skill (`<Ailment>ChancePerHit`, `pob:Modules/CalcOffence.lua#"local chanceOnHit, chanceOnCrit"`[:4949-5061]), else from `lua_get_stats`;
+  computes it for the main skill (`<Ailment>ChancePerHit`, `pob:Modules/CalcOffence.lua#"local chanceOnHit, chanceOnCrit"`[:5479-5592]), else from `lua_get_stats`;
   a `judgment` from the gem text only where neither shows it (proceed-on). The stage states the expected hits to
   apply it; more than 5 on the Pinnacle boss is a risk and starts the wall rule (§12).
 - **A boss guard** (P2; bosses are a floor), on each boss-rotation entry of `measures.bossGroups`, triggered entries
@@ -533,7 +533,7 @@ existing entries: "A gained slice keeps its type" filed in section 4; Saturated 
 slices of each element from different slots (absorbing "Ailment variety as a multiplier"); the Attacks kit's Levers
 gain the global weapon prefixes a listing's DPS hides. Each entry needs an inversion branch, a line in its Search or
 Cautions that starts "On a build that inverts resistance:": 8 of the 26 builds whose main damage has a resistance
-invert it, and there resistance reduction, curses and exposure lower damage (`pob:Modules/CalcOffence.lua#"if isElemental[damageType] and"`[:4200-4201]).
+invert it, and there resistance reduction, curses and exposure lower damage (`pob:Modules/CalcOffence.lua#"if isElemental[damageType] and"`[:4559-4560]).
 
 **The stale deflection lines.** P9's line gives both accuracies, 2,357 for the map enemy and 3,786 for the Arbiter
 (`patterns.md`:76–80). Deflection beside evasion (:1345–1357) and EHP over its target but one-shot (:1418–1436) give
@@ -594,11 +594,11 @@ M-25's build only (§24).
 - **B3, radius jewels** (a test compile first, gap 39): the connection check (`check_tree`'s `reach`,
   `Compile.lua`:437–536, run by `check_stage` in `compile_check`, :1278–1289) works on static tree data, so a node that
   a socketed From Nothing, Controlled Metamorphosis or Voices allocates without a path is refused, though PoB allows it
-  (From Nothing's code: `pob:Classes/PassiveSpec.lua#PassiveSpecClass:NodesInIntuitiveLeapLikeRadius>"if item.jewelData and"`[:1378-1380], `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildAllDependsAndPaths>"if item.jewelData and"`[:1469-1471], `pob:Classes/PassiveSpec.lua#"and self.build.itemsTab.items[itemId].jewelData.fromNothingKeystones"`[:1887-1888]; Voices' own code: its line
-  "Allocates N Sinister Jewel sockets" parses to a granted passive, `pob:Modules/ModParser.lua#"["allocates (%d+) sinister"`[:5870], which
+  (From Nothing's code: `pob:Classes/PassiveSpec.lua#PassiveSpecClass:NodesInIntuitiveLeapLikeRadius>"if item.jewelData and"`[:1508-1510], `pob:Classes/PassiveSpec.lua#PassiveSpecClass:BuildAllDependsAndPaths>"if item.jewelData and"`[:1700-1702], `pob:Classes/PassiveSpec.lua#"and self.build.itemsTab.items[itemId].jewelData.fromNothingKeystones"`[:2127-2128]; Voices' own code: its line
+  "Allocates N Sinister Jewel sockets" parses to a granted passive, `pob:Modules/ModParser.lua#"["allocates (%d+) sinister"`[:5997], which
   `ResolveGrantedPassiveNodes` resolves to the first N of the sockets aliased `voices_jewel_slot1` to
-  `voices_jewel_slot5`, `pob:Classes/PassiveSpec.lua#"local voicesSinisterSocketAliases"`[:1067-1093], and PoB allocates them while it calculates, `pob:Classes/PassiveSpec.lua#"for _, mod in ipairs(item.modList"`[:1215-1225]
-  and `pob:Modules/CalcSetup.lua#"local grantedNodes ="`[:875-883]).
+  `voices_jewel_slot5`, `pob:Classes/PassiveSpec.lua#"local voicesSinisterSocketAliases"`[:1261-1287], and PoB allocates them while it calculates, `pob:Classes/PassiveSpec.lua#"for _, mod in ipairs(item.modList"`[:1411-1421]
+  and `pob:Modules/CalcSetup.lua#"local grantedNodes ="`[:1196-1204]).
   The check adds the radius nodes of the stage's radius
   jewel (`check_stage` already parses `st.jewels`, `Compile.lua`:867–879), V1's `tree-shape` accepts them, and `build_tree` sockets
   the jewel before the radius nodes need it (today it imports the tree first, `Compile.lua`:1418–1427). Node power ignores nodes
@@ -613,7 +613,7 @@ M-25's build only (§24).
 - **B6, `load_config_preset`** clears a checkbox the preset doesn't hold to false (`src/handlers/configHandlers.ts`:
   133–136), though the tool promises PoB's default (`src/server/toolSchemas.ts`:1253). The handler sends `''` for every
   cleared option, and the bridge's config writer (`pob-api/API/BuildOps.lua`:874–890), which refuses `''` for a
-  checkbox today, sets the option's `defaultState` (PoB's default, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:981]), as it already resets a
+  checkbox today, sets the option's `defaultState` (PoB's default, `pob:Classes/ConfigTab.lua#ConfigTabClass:CreateConfigSet>"if varData.var then"`[:1384]), as it already resets a
   list or a number.
 - **B8, `update_tree_delta`** auto-paths an added node along PoB's path even through weapon-set nodes, then refuses
   (`BuildOps.lua`:661–690, :742–753), and prints only a count (`luaHandlers.ts`:645–647). It auto-paths an untagged
@@ -680,7 +680,7 @@ Amends D-422, D-160's "measured, not capped" (a cap now exists), C-11, C-14, C-1
   doesn't cut ailment damage), PG-98 (enemy bleeding on the player is never modelled), PG-99 (crafted jewel effect
   lines unread), each in the file's skeleton (kind and status, Effect or Where, Seen in) as the candidate list states
   it, with a Workaround where the candidate gives one; and PG-100, which no candidate states: **ours, confirmed**
-  (an approximation); Where: `pob:Modules/CalcDefence.lua#"-- from companions"`[:2960-2963], a companion's share of deflected hits already in PoB's max
+  (an approximation); Where: `pob:Modules/CalcDefence.lua#"-- from companions"`[:3129-3132], a companion's share of deflected hits already in PoB's max
   hit, so hits survived counts deflection partly twice and errs optimistic at the floor; Seen in: none of the 30
   (Forgotten Warden is the only source in the pinned data); Workaround: when a build carries the line, the gate adds
   one note that its hits survived is optimistic (§4). PG-85 is dropped (the user trusts PoB's block reading) and its

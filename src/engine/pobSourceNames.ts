@@ -17,13 +17,13 @@
  * It also reads every `.lua` file directly under `Data/Skills/` for `skillCallNames` (D-336, WU-54): the
  * string literals passed to a mod-list read in a skill's own functions, such as
  * `activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "AdditionalFlickersPerPowerCharge")`
- * (`pob:Data/Skills/act_int.lua#strikesPerCharge`[:8673]). The requests carry them as `sourceCallNames`; only the
+ * (`pob:Data/Skills/act_int.lua#additionalStrikes`[:9213]). The requests carry them as `sourceCallNames`; only the
  * `mapped but unread` flag reads them, so no line status depends on them.
  *
  * For the same flag it keeps `skillNameTemplates`: the templates of the mod-list reads in `Modules/` and
  * `Classes/` whose arguments build a name from `activeGrantedEffect.name`, as
  * `skillModList:Sum("BASE", cfg, "Multiplier:"..activeGrantedEffect.name:gsub("%s+", "").."MaxStages")`
- * does (`pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:866-869]). Only in these may a `*` be a skill's name (D-336). The
+ * does (`pob:Modules/CalcActiveSkill.lua#"if skillModList:Sum("`[:920-923]). Only in these may a `*` be a skill's name (D-336). The
  * requests carry them as `sourceSkillTemplates`.
  *
  * The scan runs once per server process, lazily on the first call, and is memoized per source directory:

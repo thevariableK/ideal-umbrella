@@ -1,7 +1,8 @@
 /**
  * WU-108 (amendment 10 §10, D-435; AC-P78): the compiler fills a base's implicits on an item written without an
  * `Implicits:` line, as PoB's own rare list and crafting window do; a text with an `Implicits:` line and a unique are
- * kept as written; a base whose implicit has variants isn't filled, and V1 reports `implicit-variant`. In process and
+ * kept as written; a base whose implicit has variants isn't filled, and V1 reports `implicit-variant`; a bare base PoB
+ * holds more than once (PG-111) is filled with the one PoB resolves it to, and a V1 note names it. In process and
  * engine-required.
  *
  * The fixture is `tests/fixtures/plans/base-implicits/plan.json`, written from the pinned game data: a Warrior / Titan at
@@ -11,7 +12,11 @@
  * - `zero`: the same two written with `Implicits: 0`;
  * - `unique`: Cracklecreep, a unique Ruby Ring (`Data/Uniques/ring.lua`), written without an `Implicits:` line;
  * - `variant`: beside `zero`'s items, a bare Portent Amulet, whose implicit has variants (`Data/Bases/amulet.lua`'s
- *   `variantList`).
+ *   `variantList`), and a bare Two-Stone Ring, a name PoB v0.25.0 holds three times (`Data/Bases/ring.lua`, one per
+ *   pair of resistances), resolving a bare text to the first (`pob:Classes/Item.lua#ItemClass:ResolveBaseCandidate`).
+ * On PoB v0.24.0 a spear's Spear Throw is a default attack (`pob:Data/CharacterMeleeSkills.lua#Spear`, added by
+ * `pob:Modules/CalcSetup.lua#defaultAttackSlots`), and its "Grants Skill: Spear Throw" implicit grants nothing: so the
+ * spear's `granted` is empty, written bare or with `Implicits: 0`, and both stages measure Spear Throw (U-10, T-09).
  * Every expected value comes from PoB itself: the item its own crafting window makes from the base (ItemsTab:CraftItem,
  * driven through its popup's controls), its parse of the plan's text, its default roll (main.defaultItemAffixQuality),
  * and the compile record. PoB's items are read through TestOps (`item.facts`, `item.default_affix_quality`, `data.base`).
@@ -85,7 +90,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    "a bare Hardwood Spear compiles with its base's Spear Throw, the same implicit and granted skill as PoB's own spear crafted from the base, and the record holds Spear Throw's group",
+    "a bare Hardwood Spear compiles with its base's implicit, the same implicit and granted skills (none) as PoB's own spear crafted from the base, and the record holds Spear Throw's default attack",
     async () => {
       const own = await crafted('Hardwood Spear');
       expect(own.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Spear Throw']);
@@ -93,8 +98,8 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
       expect(spear.base).toBe('Hardwood Spear');
       expect(spear.implicits).toEqual(own.implicits);
       expect(spear.granted).toEqual(own.granted);
-      expect(spear.granted.length).toBe(1);
-      // PoB's own group for the granted skill was measured.
+      expect(spear.granted).toEqual([]);
+      // PoB's default attack group for the spear's Spear Throw was measured.
       expect(spearThrow('bare').length).toBeGreaterThan(0);
       expect(spearThrow('bare').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
     },
@@ -119,7 +124,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   );
 
   it(
-    'items written with Implicits: 0 compile as written: no implicit, no Spear Throw, the same item as PoB parses the text',
+    "items written with Implicits: 0 compile as written: no implicit, the same item as PoB parses the text, and the spear's Spear Throw is still measured as its default attack",
     async () => {
       for (const slot of ['Weapon 1', 'Ring 1']) {
         const item = await equipped('zero', slot);
@@ -128,7 +133,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
         expect(item.explicits).toEqual(own.explicits);
         expect(item.mods).toEqual(own.mods);
       }
-      expect(spearThrow('zero')).toEqual([]);
+      expect(spearThrow('zero').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
     },
     ENGINE_TIMEOUT,
   );
@@ -160,18 +165,44 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
       const amuletAt = (JSON.parse(fs.readFileSync(FIXTURE, 'utf8')) as Json).stages
         .find((s: Json) => s.id === 'variant')
         .items.slots.findIndex((s: Json) => s.slot === 'Amulet');
-      expect(found('variant')).toEqual([
+      expect(found('variant').filter((x) => x.data?.slot === 'Amulet')).toEqual([
         expect.objectContaining({
           code: 'implicit-variant',
           data: { slot: 'Amulet', base: 'Portent Amulet', variants, path: `items.slots[${amuletAt}].text` },
         }),
       ]);
-      const message = found('variant')[0].message;
+      const message = found('variant').find((x) => x.data?.slot === 'Amulet')!.message;
       expect(message).toContain('Portent Amulet');
       for (const v of variants) expect(message).toContain(v);
       expect(message).toMatch(/Write the variant's implicit line in the item's text, after an "Implicits: <n>" line$/);
       expect(record.stages.variant.v1?.pass).toBe(false);
       for (const id of ['bare', 'zero', 'unique']) expect({ id, found: found(id) }).toEqual({ id, found: [] });
+    },
+    ENGINE_TIMEOUT,
+  );
+
+  it(
+    "PG-111: a bare Two-Stone Ring is filled with the implicit of the one PoB resolves it to (its default, the first of the name's list), and a V1 note names PoB's pick beside the other two",
+    async () => {
+      // PoB's default for the name (data.getItemBase) has the fewest implicit lines on a tie, so a bare text resolves to it.
+      const own = await query<{ implicit: string }>('data', 'base', { name: 'Two-Stone Ring' });
+      const ring = await equipped('variant', 'Ring 2');
+      expect(ring.base).toBe('Two-Stone Ring');
+      expect(ring.implicits).toEqual([{ line: own.implicit, range: 0.5 }]);
+      const ringAt = (JSON.parse(fs.readFileSync(FIXTURE, 'utf8')) as Json).stages
+        .find((s: Json) => s.id === 'variant')
+        .items.slots.findIndex((s: Json) => s.slot === 'Ring 2');
+      // A note, not a finding: PoB measures the item as it resolves it.
+      expect((record.stages.variant.v1?.findings ?? []).filter((x) => x.data?.slot === 'Ring 2')).toEqual([]);
+      const findings = (record.stages.variant.v1?.notes ?? []).filter((x) => x.code === 'implicit-variant' && x.data?.slot === 'Ring 2');
+      expect(findings).toHaveLength(1);
+      const data = findings[0].data as { variants: string[]; picked: string; base: string; path: string };
+      expect(data).toMatchObject({ slot: 'Ring 2', base: 'Two-Stone Ring', picked: own.implicit, path: `items.slots[${ringAt}].text` });
+      // PoB's own labels: each base's implicit, which no other of the name has.
+      expect(data.variants).toHaveLength(3);
+      expect(data.variants).toContain(own.implicit);
+      for (const v of data.variants) expect(v).toMatch(/^\+\(12-16\)% to \w+ and \w+ Resistances$/);
+      expect(findings[0].message).toContain(`so the compile filled ${own.implicit} (a note, D-435, PG-111)`);
     },
     ENGINE_TIMEOUT,
   );

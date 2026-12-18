@@ -2,19 +2,24 @@
  * AC-W135 (WU-153, amendment 16 §7, D-511, PG-109; engine): rune rolls on both sides.
  *
  * PoB's save writes each line's roll twice, as the `{range:<r>}` tag on the item text's line
- * (`pob:Classes/Item.lua#"local line = displayValueScalar"`[:1461-1463]) and as a `<ModRange>` numbered across the enchant, rune, implicit and explicit lines
- * (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1221-1245]); its load walks the lines without the rune lines (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{item.buffModLines"`[:1118]) and sets each
- * `<ModRange>` roll over the text's, so on an item with rune lines every roll lands that many lines further down
- * (PG-109). The PG-109 entry of `pob-api/API/Patches.lua` wraps both sides: the save drops the `<ModRange>` copies
+ * (`pob:Classes/Item.lua#"if modLine.range and line:match("`[:2098-2100]) and as a `<ModRange>` numbered across the enchant, rune, implicit and explicit lines
+ * (`pob:Classes/ItemsTab.lua#"local id = #item.buffModLines"`[:1378-1402]); its load sets each `<ModRange>` roll over the text's by the same count
+ * (`pob:Classes/ItemsTab.lua#"for _, list in ipairs{ item.buffModLines"`), so a roll lands on another line whenever the
+ * lists' order at the load differs from the save's (PG-109). Until v0.26.0 the load skipped the rune lines; v0.26.0's
+ * counts them, so PoB's own save and load on one release agree. But PoB orders an item's explicit lines by their stat
+ * order, game data that 1.0 renumbered (`pob:Classes/Item.lua#sortCraftedModLines`), so the wand an earlier PoB saved
+ * (`pg109-pob-copies.xml`) loads with its rolls moved: its Liminal Coil's per-curse lines now come before its Spell
+ * Damage and Cast Speed (`pob:Data/ModItemExclusive.lua#UniqueSpellDamageAsExtraChaosPerCurse1`). The PG-109 entry of `pob-api/API/Patches.lua` wraps both sides: the save drops the `<ModRange>` copies
  * from every item, and the load drops them from every item whose text carries a `{range:` tag, so the rolls come
  * from the text. `import_build {save_as}` writes the decoded code by the load side's rule (`dropModRangeCopies`).
  *
  * The fixtures (`tests/fixtures/builds/pg109-*.xml`) are written from the pinned game data and the open-spell plan's
  * items (`tests/fixtures/plans/open-spell/r1-s-4/plan.json`), PG-109's probe case: a Witch holding the corrupted
  * Liminal Coil (`pob:Data/Uniques/wand.lua#"Liminal Coil"`[:57-67]) with Hedgewitch Assandra's Rune of Wisdom, whose two wand lines are the
- * item's two rune lines (`pob:Data/ModRunes.lua#"["Hedgewitch Assandra's"`[:2743-2751]), and the Veilpiercer ring, with no rune.
+ * item's two rune lines (`pob:Data/ModRunes.lua#"["Hedgewitch Assandra's"`[:5326-5334]), and the Veilpiercer ring, with no rune.
  * `pg109-rune-wand.xml` writes both items' rolls as `{range:}` tags, as a plan does; `pg109-pob-copies.xml` holds the
- * wand as PoB's own save writes it (the text with its tags and the eight misnumbered `<ModRange>` copies) and the ring
+ * wand as PoB v0.25.0's own save wrote it (the text with its tags and eight `<ModRange>` copies, numbered in that pin's
+ * line order) and the ring
  * as an older PoB writes one, its rolls only in `<ModRange>` and none at the 0.5 a bare range defaults to. Every roll
  * is read from PoB's own item state (`__test_eval`): each line as PoB rolls it from its range
  * (`itemLib.applyRange`), and the range.
@@ -70,20 +75,31 @@ const WAND_AS_WRITTEN = [
   'Spell Hits Gain 29% of Damage as Extra Physical Damage per Curse on target',
 ];
 
-/** The wand's lines PoB's own save and load move, as the pin reads them: Coiling Bolts' 0.95 on Cast Speed, 0.5 per curse. */
+/**
+ * The wand's lines PoB's own load of `pg109-pob-copies.xml` moves, as the pin reads them: v0.25.0's copies 5 to 8 were
+ * Spell Damage, Cast Speed and the two curse lines (0.25, 0.25, 0.5, 0.5); on the pin 5 and 6 are the per-curse lines,
+ * so they take 0.25 and Spell Damage and Cast Speed 0.5.
+ */
 const WAND_MOVED = [
-  '13% increased Cast Speed',
-  'Spell Hits Gain 27% of Damage as Extra Chaos Damage per Curse on target',
-  'Spell Hits Gain 27% of Damage as Extra Physical Damage per Curse on target',
+  '92% increased Spell Damage',
+  '10% increased Cast Speed',
+  'Spell Hits Gain 25% of Damage as Extra Chaos Damage per Curse on target',
+  'Spell Hits Gain 25% of Damage as Extra Physical Damage per Curse on target',
 ];
 
 /** The ring's ranged lines at its rolls (1, 0.25, 0.9, 0.75), in either fixture. */
 const RING_ROLLED = ['+13% to Chaos Resistance', '+70 to maximum Mana', '+24 to Intelligence', '35% increased Damage with Hits against targets in your Presence'];
 
-/** The rolled lines of a list that have the shape of one of `lines` (the same text but for its numbers), in order. */
+/**
+ * For each of `lines`, the rolled line of the list with its shape (the same text but for its numbers), found by its
+ * text, in the order of `lines`; a line with no such rolled line is left out. Found by text, not by position: PoB
+ * v0.26.0's parse moves a granted skill's section into the implicits (`pob:Classes/Item.lua#"local function isGrantedSkillSection"`), so the
+ * wand's Spell Damage and Cast Speed lines now follow its per-curse lines.
+ */
 const shaped = (rolls: Roll[], lines: string[]) => {
   const shape = (l: string) => l.replace(/\d+/g, '#');
-  return rolls.map((r) => r.line).filter((l) => lines.some((x) => shape(x) === shape(l)));
+  const rolled = rolls.map((r) => r.line);
+  return lines.map((x) => rolled.find((l) => shape(l) === shape(x))).filter((l): l is string => l !== undefined);
 };
 
 /** The `<Item>` blocks of a PoB file, in order. */
@@ -199,35 +215,42 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
   );
 
   describe('with both wraps reverted', () => {
-    /** The wand's rolls after PoB's own save and load of the rune wand. */
-    let pobOwn: Roll[] | undefined;
+    /** The wand's rolls after PoB's own save and load of the rune wand, and after PoB's own load of an earlier PoB's save. */
+    let pobOwn: { roundTrip: Roll[]; earlier: Roll[] } | undefined;
 
     it(
-      "reverts PG-109, saves the rune wand with PoB's own Save, loads that file with PoB's own Load, and applies the patch again",
+      "reverts PG-109, saves the rune wand with PoB's own Save and loads that file with PoB's own Load, loads the wand an earlier PoB saved with PoB's own Load, and applies the patch again",
       async () => {
         expect(written).toBeDefined();
-        const { xml, rolls } = await reverted(async () => {
+        const { xml, roundTrip, earlier } = await reverted(async () => {
           await load('pg109-rune-wand.xml', RUNE_WAND);
           const own = await exportXml();
           await load('pg109-pob-saved.xml', own);
-          return { xml: own, rolls: await evalLua<Rolls>(ROLLS) };
+          const afterOwn = await evalLua<Rolls>(ROLLS);
+          await load('pg109-pob-copies.xml', POB_COPIES);
+          return { xml: own, roundTrip: afterOwn.wand, earlier: (await evalLua<Rolls>(ROLLS)).wand };
         });
         // PoB's own save writes its copies, numbered across the wand's rune lines.
         expect(itemBlocks(xml)[0]).toContain('<ModRange');
         expect(await evalLua<string[]>(`return require('API.Patches').applied()`)).toContain('PG-109');
-        pobOwn = rolls.wand;
+        pobOwn = { roundTrip, earlier };
       },
       ENGINE_TIMEOUT,
     );
 
+    it("PoB's own save and load on the pin keep the rune wand's rolls: since v0.26.0 the load counts the rune lines, as the save does", () => {
+      expect(pobOwn).toBeDefined();
+      expect(pobOwn!.roundTrip).toEqual(written!.wand);
+    });
+
     it(
-      "with both wraps reverted, PoB's own save and load move the wand's rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)",
+      "with both wraps reverted, PoB's own load of the wand an earlier PoB saved moves its rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)",
       () => {
         // Unset only when the case before failed, which carries the setup error (D-509): this case asserts the bug
-        // alone. The text writes 9% Cast Speed and 29% per curse; PoB's own copies put the Coiling Bolts roll (0.95) on
-        // Cast Speed and 0.5 on the per-curse lines.
+        // alone. The text writes 82% Spell Damage, 9% Cast Speed and 29% per curse; v0.25.0's copies, read in the pin's
+        // line order, give the per-curse lines 0.25 and Spell Damage and Cast Speed 0.5.
         if (pobOwn === undefined || written === undefined) return;
-        expect(shaped(pobOwn, WAND_MOVED)).toEqual(WAND_MOVED);
+        expect(shaped(pobOwn.earlier, WAND_MOVED)).toEqual(WAND_MOVED);
       },
     );
   });

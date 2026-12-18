@@ -64,8 +64,9 @@ export type Pin = PobPin;
 
 export interface PoBLuaApiOptions {
   /**
-   * The server's env (deps.env, C-7): POB_CMD, POB_ARGS, POB_TIMEOUT_MS, POB_ALLOW_UNPINNED, POB_DEBUG,
-   * and the child's base environment (minus the cookie variables, D-28).
+   * The server's env (deps.env, C-7): POB_CMD, POB_ARGS, POB_TIMEOUT_MS, POB_ALLOW_UNPINNED, POB_DEBUG (`true` echoes
+   * the engine's stdout and stderr to the server's stderr), and the child's base environment (minus the cookie
+   * variables, D-28).
    */
   env: Readonly<Record<string, string | undefined>>;
   /** The process factory (deps.spawn, C-7). */
@@ -94,6 +95,19 @@ const COOKIE_VARS = ["POESESSID", "POE_SESSION_ID"];
 const BANNER_TIMEOUT_MS = 15_000;
 const STDERR_RING_LINES = 50;
 const STDERR_SHOWN_LINES = 20;
+/**
+ * The component tags the bridge's own Lua writes to stderr as `io.stderr:write('[<Tag>] …')` (pob-api/): its warnings, such
+ * as a patch or parse fix not applied, which the server echoes always (the v0.26.0 upgrade's D-1, the coordinator's
+ * review). An explicit list, not a pattern: PoB's own prints are never echoed outside POB_DEBUG, whatever their shape.
+ * tests/unit/pobLuaBridge.test.ts fails when pob-api/ writes a tag this list lacks.
+ */
+export const BRIDGE_STDERR_TAGS: readonly string[] = ["Handlers", "Overlay", "ParseFixes", "Patches", "Server"];
+
+/** Whether an engine stderr line is one of the bridge's own, `[<Tag>] …` with a tag of BRIDGE_STDERR_TAGS. */
+export function isBridgeStderrLine(line: string): boolean {
+  return BRIDGE_STDERR_TAGS.some((tag) => line.startsWith(`[${tag}] `));
+}
+
 const QUIT_GRACE_MS = 2000;
 /**
  * D-47 request timeouts. The long actions: `trade_generate_query` (60 s), `node_power` (120 s, amended by D-417:
@@ -523,12 +537,19 @@ export class PoBLuaApiClient {
     for (const line of lines) this.pushStderr(conn, line);
   }
 
+  /**
+   * One engine stderr line: kept in the ring of the last STDERR_RING_LINES, which the start and exit errors quote. The
+   * bridge's own tagged lines (BRIDGE_STDERR_TAGS: a patch or parse fix not applied, the overlay's skips) are echoed to
+   * the server's stderr always; every other line, PoB's own, only under POB_DEBUG=true (the v0.26.0 upgrade's D-1). A PoB
+   * release that prints on every calculation (v0.26.0's `minionTypes:` line, PG-123) then costs a ring slot per line,
+   * not a console call.
+   */
   private pushStderr(conn: Conn, rawLine: string): void {
     const line = rawLine.replace(/\r$/, "");
     if (line.trim() === "") return;
     conn.stderrRing.push(line);
     if (conn.stderrRing.length > STDERR_RING_LINES) conn.stderrRing.shift();
-    console.error("[PoB API stderr]", line);
+    if (this.env.POB_DEBUG === "true" || isBridgeStderrLine(line)) console.error("[PoB API stderr]", line);
   }
 
   private onLine(conn: Conn, line: string): void {
@@ -727,10 +748,7 @@ export class PoBLuaApiClient {
     return this.request("new_build", params);
   }
 
-  /**
-   * `load_build_xml` (C-2): the loaded build's name and `droppedSupports`, the gems PoB dropped from the build's
-   * granted socket groups (D-398, `DroppedSupportGroup`; `[]` for none). Only the session loads (D-59).
-   */
+  /** `load_build_xml` (C-2): the loaded build's name. Only the session loads (D-59). */
   async loadBuildXml(xml: string, name = "API Build"): Promise<ActionReply<"load_build_xml">> {
     return this.request("load_build_xml", { xml, name });
   }

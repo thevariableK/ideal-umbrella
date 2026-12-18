@@ -57,7 +57,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   beforeAll(async () => {
     L = await readerLayout();
     byName = L.run();
-    const r = await L.call({ run_folder: byName, build_name: 'imported-character' });
+    const r = await L.read({ run_folder: byName, build_name: 'imported-character' });
     if (r.isError) throw new Error(textOf(r));
     reply = textOf(r);
     plan = L.json(byName, 'plan.json');
@@ -70,7 +70,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
 
   it('by name and by code it gives the same plan but source', async () => {
     const byCode = L.run();
-    const r = await L.call({ run_folder: byCode, import_code: code });
+    const r = await L.read({ run_folder: byCode, import_code: code });
     expect(r.isError).toBeFalsy();
     const other = L.json(byCode, 'plan.json');
     expect(other.stages[0].source).toEqual({ kind: 'import-code', sha1: sha1(xml), loadout: 'Endgame' });
@@ -152,9 +152,9 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect(stage.skills.groups[4].gems.map((g: Json) => g.name)).toEqual(['Herald of Ice', 'Elemental Armament II']);
   });
 
-  it("PG-111: a text on a base the pin defines twice with no Implicits: line is named; one with its line isn't", () => {
+  it("PG-111: a text on a base the pin defines twice with neither a Base Type Id: nor an Implicits: line is named; one with its line isn't", () => {
     expect(read.doubleDefined).toEqual([
-      { slot: 'Ring 1', base: 'Two-Stone Ring', reason: 'the pin defines this base more than once and keeps the last; the text has no Implicits: line (PG-111)' },
+      { slot: 'Ring 1', base: 'Two-Stone Ring', reason: 'the pin defines this base more than once; the text has neither a Base Type Id: nor an Implicits: line, so PoB picks the one with the fewest implicit lines (PG-111)' },
     ]);
     expect(slot('Weapon 2 Swap')?.text).toContain('Implicits: 1\nGrants Skill: Level 20 Purity of Ice');
   });
@@ -164,14 +164,15 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
       ['Spear Throw', 'Frost Nexus'],
       ['Virtuous Barrier'],
       ['Purity of Ice', 'Clarity II'],
-      ['Twister', 'Salvo', 'Projectile Acceleration III'],
+      ['Twister', 'Salvo', 'Ballistics'],
       ['Herald of Ice', 'Elemental Armament II'],
       ['Trinity', 'Fire Mastery'],
       ['Blasphemy', 'Despair', 'Heightened Curse'],
-      ['Whirling Slash', 'Bloodlust', 'Rage III', 'Rapid Attacks III', 'Blazing Critical', "Rigwald's Ferocity", 'Magnified Area II'],
+      ['Whirling Slash', 'Bloodlust', 'Rage III', 'Frantic Rapid Attacks', 'Blazing Critical', "Rigwald's Ferocity", 'Magnified Area II'],
       ['Wind Dancer', 'Magnified Area II'],
       ['Combat Frenzy', 'Charge Profusion II'],
-      ['Parry', 'Heft'],
+      // U-5 (the v0.26.0 upgrade, D-3): PoB v0.26.0 holds four gems named Parry, so the plan names the buckler's by its id.
+      ['Metadata/Items/Gems/SkillGemParry', 'Heft'],
     ]);
     expect(read.groups).toEqual([1, 3, 4, 7, 8, 9, 10, 11, 12, 13, 16].map((file, i) => ({ plan: i + 1, file })));
     // The supported copy over the unsupported one; a granted group with supports added in desktop PoB when no copy has
@@ -256,21 +257,23 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect(s.skills.main).toEqual({ group: 4, activeSkill: 1 });
     expect(s.skills.groups[3].role).toBe('single_target');
     expect(s.skills.groups[7].role).toBe('utility');
-    // Virtuous Barrier, the Blasphemy group and Combat Frenzy reserve Spirit and are in neither list: switched.
+    // Virtuous Barrier, the Blasphemy group and Combat Frenzy reserve Spirit and are in neither list: switched. U-5 (the
+    // v0.26.0 upgrade): so is the sceptre's Purity of Ice with Clarity II (group 3), as PoB v0.26.0 no longer makes the
+    // Purities' reservation free (their levels' reservationMultiplier -100 is gone), so Clarity II's 20 Spirit is reserved.
     const switched = s.skills.groups.flatMap((g: Json, i: number) => (g.switch ? [{ group: i + 1, enabled: g.enabled, switch: g.switch }] : []));
-    expect(switched).toEqual([2, 7, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
+    expect(switched).toEqual([2, 3, 7, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
     // Wind Dancer moves to the set the file doesn't measure (set 1 is measured: useSecondWeaponSet false).
     expect(s.skills.groups[8].weaponSet).toBe(2);
     for (const n of [4, 5]) expect(s.skills.groups[n].enabled).toBe(true);
     const read2 = L.json(byName, 'read.json');
-    expect(read2.answers).toEqual({ main_group: 4, buffs_on: [5, 6], buffs_swap: [9] });
+    expect(read2.answers).toEqual({ tree: 'keep', main_group: 4, buffs_on: [5, 6], buffs_swap: [9] });
     expect(read2.unconfirmed).toEqual([]);
     expect(read2.questions.map((q: Json) => q.field)).toEqual(['loadout', 'stand_in.Gloves', 'gem']);
   });
 
   it("switch_off: a switched buff's off list as the user confirmed it; a buff list given again without one clears it", async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     const r = await L.call({ run_folder: rel, buffs_on: [5, 6], buffs_swap: [9], switch_off: { 7: [5], 10: [5, 6] } });
     expect(r.isError).toBeFalsy();
     const p = L.json(rel, 'plan.json');
@@ -279,15 +282,16 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
       plan.stages[0].skills.groups.flatMap((g: Json, i: number) => (g.switch ? [{ group: i + 1, enabled: g.enabled, switch: g.switch }] : []));
     expect(switched(p)).toEqual([
       { group: 2, enabled: false, switch: { when: 'as needed', off: [] } },
+      { group: 3, enabled: false, switch: { when: 'as needed', off: [] } },
       { group: 7, enabled: false, switch: { when: 'as needed', off: [5] } },
       { group: 10, enabled: false, switch: { when: 'as needed', off: [5, 6] } },
     ]);
     // A later answer that leaves the buff list alone keeps the off lists.
     expect((await L.call({ run_folder: rel, main_group: 4 })).isError).toBeFalsy();
-    expect(switched(L.json(rel, 'plan.json'))[1].switch.off).toEqual([5]);
+    expect(switched(L.json(rel, 'plan.json')).find((g: Json) => g.group === 7).switch.off).toEqual([5]);
     // A new buff list asks the measure's question again: the earlier off lists go.
     expect((await L.call({ run_folder: rel, buffs_on: [5, 6, 7], buffs_swap: [9] })).isError).toBeFalsy();
-    expect(switched(L.json(rel, 'plan.json'))).toEqual([2, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
+    expect(switched(L.json(rel, 'plan.json'))).toEqual([2, 3, 10].map((group) => ({ group, enabled: false, switch: { when: 'as needed', off: [] } })));
     expect(L.json(rel, 'read.json').answers.switch_off).toBeUndefined();
   });
 
@@ -295,20 +299,20 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   // among them (planFromBuildHandlers.ts's GROUP_ANSWERS).
   it('switch_off: a changed loadout clears it with the other group answers', async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     expect((await L.call({ run_folder: rel, buffs_on: [5, 6], buffs_swap: [9], switch_off: { 7: [5] } })).isError).toBeFalsy();
     expect(L.json(rel, 'read.json').answers.switch_off).toEqual({ 7: [5] });
     expect((await L.call({ run_folder: rel, loadout: 'Leveling' })).isError).toBeFalsy();
     const answers = L.json(rel, 'read.json').answers;
     expect(answers.switch_off).toBeUndefined();
-    expect(answers).toEqual({ loadout: 'Leveling' });
+    expect(answers).toEqual({ tree: 'keep', loadout: 'Leveling' });
     expect(L.json(rel, 'plan.json').stages[0].skills.groups.some((g: Json) => g.switch !== undefined)).toBe(false);
   });
 
   it('a tree jewel on a base the pin lacks: left with a stand_in question, and stood in by its "Jewel <node>" key', async () => {
     const rel = L.run();
     const unknownJewel = xml.replace('Phoenix Wound\nRuby\n', 'Phoenix Wound\nRunemastered Ruby\n');
-    expect((await L.call({ run_folder: rel, import_code: encodePobCode(unknownJewel) })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, import_code: encodePobCode(unknownJewel) })).isError).toBeFalsy();
     const read1 = L.json(rel, 'read.json');
     expect(read1.left.find((l: Json) => l.slot === 'Jewel 54127')).toMatchObject({ reason: "base Runemastered Ruby isn't in the pin (PG-110)" });
     expect(read1.questions.find((q: Json) => q.field === 'stand_in.Jewel 54127')).toMatchObject({ fileValue: 'Runemastered Ruby' });
@@ -321,6 +325,27 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     ]);
   });
 
+  // U-6 (the v0.26.0 upgrade, T-05, D-4): a group written removed="true" is one PoB sets aside, out of its group list
+  // (`pob:Classes/SkillsTab.lua#"self.skillSets[skillSetId].removedSocketGroupList[key] = socketGroup"`): the reader
+  // skips it, the file's other groups keep their numbers, and `left` names it.
+  it('a group PoB sets aside (removed="true") is no group of the plan\'s, named in left', async () => {
+    const rel = L.run();
+    const removed =
+      '<Skill removed="true" removedSource="Item:99:Leather Buckler" removedSlot="Weapon 2" removedSkillId="ParryPlayer" enabled="true" label="">' +
+      '<Gem level="1" count="1" gemId="Metadata/Items/Gem/SupportGemHeft" variantId="HeftSupport" skillId="SupportHeftPlayer" nameSpec="Heft" corrupted="false" corruptLevel="0" enabled="true" quality="0"/></Skill>';
+    const withRemoved = xml.replace('<SkillSet id="1" title="Endgame">', `<SkillSet id="1" title="Endgame">${removed}`);
+    expect(withRemoved).not.toBe(xml);
+    const r = await L.read({ run_folder: rel, import_code: encodePobCode(withRemoved) });
+    expect(r.isError).toBeFalsy();
+    expect(L.json(rel, 'plan.json').stages[0].skills).toEqual(stage.skills);
+    const entry = L.json(rel, 'read.json').left.find((l: Json) => l.setAside !== undefined);
+    expect(entry).toEqual({
+      setAside: 'ParryPlayer (from Item:99:Leather Buckler in Weapon 2), supports kept: Heft',
+      reason: 'a group PoB sets aside (removed="true"), no group of the build\'s: PoB keeps its supports for when the build holds its grant again',
+    });
+    expect(textOf(r)).toContain('- the set-aside group ParryPlayer (from Item:99:Leather Buckler in Weapon 2), supports kept: Heft: a group PoB sets aside');
+  });
+
   it("an older tree's jewel socket the newest tree lacks: the jewel named in left, with its text, never dropped silently", async () => {
     const rel = L.run();
     const older = xml
@@ -331,11 +356,11 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect((await L.call({ run_folder: rel, tree: 'newest' })).isError).toBeFalsy();
     const read1 = L.json(rel, 'read.json');
     expect(read1.left.filter((l: Json) => l.node === 5101 || l.slot === 'Jewel 5101')).toEqual([
-      { node: 5101, name: 'Minion Revive Speed and Energy Shield Recharge', reason: "the pin's tree 0_5 has no node 5101" },
+      { node: 5101, name: 'Minion Revive Speed and Energy Shield Recharge', reason: "the pin's tree 1_0 has no node 5101" },
       {
         slot: 'Jewel 5101',
         text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage',
-        reason: "its socket, node 5101, isn't in the pin's tree 0_5",
+        reason: "its socket, node 5101, isn't in the pin's tree 1_0",
       },
     ]);
     expect(L.json(rel, 'plan.json').stages[0].items.treeJewels).toEqual([]);
@@ -348,7 +373,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
       '<ExportedBuffs name="PartyMemberStats">Life: 2400</ExportedBuffs>',
     );
     expect(exportedOnly).not.toContain('ImportedBuffs');
-    expect((await L.call({ run_folder: rel, import_code: encodePobCode(exportedOnly) })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, import_code: encodePobCode(exportedOnly) })).isError).toBeFalsy();
     expect(L.json(rel, 'read.json').partyFilled).toBe(false);
   });
 
@@ -366,7 +391,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
 
   it('loadout: the second loadout read by its title, its plan numbered afresh', async () => {
     const rel = L.run();
-    expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     const r = await L.call({ run_folder: rel, loadout: 'Leveling' });
     expect(r.isError).toBeFalsy();
     const s = L.json(rel, 'plan.json').stages[0];
@@ -381,7 +406,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   it("the campaign case (choice A): the importer fixture read at level 50 gives a level-50 read stage", async () => {
     const rel = L.run();
     const at50 = xml.replace('level="90" className="Mercenary"', 'level="50" className="Mercenary"');
-    expect((await L.call({ run_folder: rel, import_code: encodePobCode(at50) })).isError).toBeFalsy();
+    expect((await L.read({ run_folder: rel, import_code: encodePobCode(at50) })).isError).toBeFalsy();
     expect(L.json(rel, 'plan.json').stages[0]).toMatchObject({ level: 50, loadoutName: 'Endgame (L50) {f}', progress: 'endgame' });
   });
 });
@@ -392,7 +417,7 @@ exportDescribe('AC-W149 (WU-160): the reader on the poe.ninja fixture', () => {
   beforeAll(async () => {
     L = await readerLayout();
     rel = L.run();
-    const r = await L.call({ run_folder: rel, build_name: 'imported-ninja' });
+    const r = await L.read({ run_folder: rel, build_name: 'imported-ninja' });
     if (r.isError) throw new Error(textOf(r));
   });
   afterAll(async () => {
@@ -438,5 +463,97 @@ exportDescribe('AC-W149 (WU-160): rolls from <ModRange> are numbered as PoB\'s l
       '{range:0.2}+(10-20) to maximum Life',
       '{range:1}Recover (40-60) Life when Used',
     ]);
+  });
+
+  it("PoB v0.25.0's Base Type Id: line is a spec line, never a numbered mod; an older PoB's suffixed name finds its base (PG-111)", () => {
+    // PoB writes the id for a base name it holds more than once (Classes/Item.lua, BuildRaw).
+    const lines = ['Rarity: RARE', 'Gale Loop', 'Two-Stone Ring', 'Base Type Id: Metadata/Items/Rings/FourRing13c', 'Implicits: 1', '+(12-16)% to Cold and Lightning Resistances', '+(10-20) to maximum Life'];
+    const item = readItem(lines, data);
+    expect(item).toMatchObject({ baseLine: 'Two-Stone Ring', hasImplicitsLine: true, hasBaseTypeId: true });
+    expect(item.base?.name).toBe('Two-Stone Ring');
+    // id 1 the implicit, id 2 the life line: the Base Type Id: line takes none.
+    expect(withModRanges(lines, [{ id: 1, range: 0.5 }, { id: 2, range: 0.1 }], item)).toEqual([
+      ...lines.slice(0, 5),
+      '{range:0.5}+(12-16)% to Cold and Lightning Resistances',
+      '{range:0.1}+(10-20) to maximum Life',
+    ]);
+    expect(readItem(['Rarity: RARE', 'Gale Loop', 'Two-Stone Ring'], data).hasBaseTypeId).toBe(false);
+    // v0.24.0 named some same-named bases with a suffix; PoB v0.25.0 drops it to find the base, and so does the reader.
+    expect(readItem(['Rarity: RARE', 'Old Rod', 'Shrine Sceptre (Purity of Fire)'], data).base?.name).toBe('Shrine Sceptre');
+  });
+});
+
+// U-8 (the v0.25.0 upgrade, G-14: "keep 0_5, refuse 1_0 choices"): a file that holds a choice the server doesn't make is
+// read without error, the choice named in `left` with its node, never dropped silently or changed.
+exportDescribe("U-8 (G-14): a file's choices the server doesn't make are named in left", () => {
+  let L: ReaderLayout;
+  const UNSUPPORTED = "the server doesn't support that choice yet (an amendment will design it)";
+  /** The importer fixture with its Endgame spec's start tag and overrides changed. */
+  function variantOf(name: string, edit: (spec: string) => string): void {
+    const at = xml.indexOf('<Spec title="Endgame"');
+    const end = xml.indexOf('</Spec>', at);
+    fs.writeFileSync(path.join(L.builds, `${name}.xml`), xml.slice(0, at) + edit(xml.slice(at, end)) + xml.slice(end));
+  }
+  beforeAll(async () => {
+    L = await readerLayout();
+  });
+  afterAll(async () => {
+    await L?.close();
+  });
+
+  it("an attribute node on PoB v0.25.0's Damage option (an <other> child, 0_5) is left out and named with its option", async () => {
+    variantOf('u8-damage', (spec) =>
+      spec.replace('strNodes="7741,42500,59881"', 'strNodes="42500,59881"').replace(/(<AttributeOverride [^>]*?)\/>/, '$1>\n<other id="7741" dn="Damage"/>\n</AttributeOverride>'),
+    );
+    const rel = L.run();
+    const r = await L.read({ run_folder: rel, build_name: 'u8-damage' });
+    expect(r.isError).toBeFalsy();
+    const plan = L.json(rel, 'plan.json');
+    const read = L.json(rel, 'read.json');
+    const tree = plan.stages[0].tree;
+    expect(tree.nodes).not.toContain(7741);
+    expect(tree.attributeChoices.map((c: Json) => c.node)).not.toContain(7741);
+    expect(tree.attributeChoices).toContainEqual({ node: 42500, attribute: 'strength' });
+    const entry = read.left.find((l: Json) => l.node === 7741);
+    expect(entry).toMatchObject({ node: 7741, option: 'Damage', reason: `an attribute node set to PoB v0.25.0's Damage option: ${UNSUPPORTED}` });
+    expect(textOf(r)).toContain(`- node 7741 (${entry.name}): an attribute node set to PoB v0.25.0's Damage option`);
+    expect(validatePlan(plan, ref).ok).toBe(true);
+  });
+
+  it('a 1_0 file\'s multiple-choice variant node (Implanted Gems, its <VariantOverride>) is left out of the plan and named with its option', async () => {
+    variantOf('u8-variant', (spec) =>
+      spec
+        .replace('treeVersion="0_5"', 'treeVersion="1_0"')
+        .replace(/nodes="([^"]*)"/, 'nodes="$1,60287"')
+        .replace('<Overrides>', '<Overrides>\n<VariantOverride nodeId="60287" effectId="63259"/>'),
+    );
+    const rel = L.run();
+    const r = await L.read({ run_folder: rel, build_name: 'u8-variant' });
+    expect(r.isError).toBeFalsy();
+    const plan = L.json(rel, 'plan.json');
+    const read = L.json(rel, 'read.json');
+    expect(plan.versions.treeVersion).toBe('1_0');
+    expect(plan.stages[0].tree.ascendancyNodes).not.toContain(60287);
+    expect(read.left.find((l: Json) => l.node === 60287)).toEqual({
+      node: 60287,
+      name: 'Implanted Gems',
+      effectId: 63259,
+      option: 'Motoric Implants',
+      reason: `a multiple-choice node on its option Motoric Implants (effect 63259): ${UNSUPPORTED}`,
+    });
+    expect(textOf(r)).toContain('- node 60287 (Implanted Gems): a multiple-choice node on its option Motoric Implants (effect 63259)');
+  });
+
+  it('a 1_0 variant node allocated with no choice is left out too, named as having none', async () => {
+    variantOf('u8-unchosen', (spec) => spec.replace('treeVersion="0_5"', 'treeVersion="1_0"').replace(/nodes="([^"]*)"/, 'nodes="$1,60287"'));
+    const rel = L.run();
+    const r = await L.read({ run_folder: rel, build_name: 'u8-unchosen' });
+    expect(r.isError).toBeFalsy();
+    expect(L.json(rel, 'plan.json').stages[0].tree.ascendancyNodes).not.toContain(60287);
+    expect(L.json(rel, 'read.json').left.find((l: Json) => l.node === 60287)).toEqual({
+      node: 60287,
+      name: 'Implanted Gems',
+      reason: `a multiple-choice node with no option chosen: ${UNSUPPORTED}`,
+    });
   });
 });

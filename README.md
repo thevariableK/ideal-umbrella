@@ -9,7 +9,7 @@ Building's trade dialog does.
 
 - **The engine is PoB2 itself.** A headless `luajit` process runs an unmodified
   [PathOfBuilding-PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) checkout,
-  pinned to release `v0.23.1` (`pob-pin.json`), through the small Lua bridge in `pob-api/`. Stats,
+  pinned to release `v0.26.0` (`pob-pin.json`), through the small Lua bridge in `pob-api/`. Stats,
   warnings and trade scores are the numbers PoB2 computes.
 - **Advice is PoB's.** `validate_build`, `analyze_defenses` and `get_build_issues` report PoB's own
   warning lines and comparisons of engine outputs (missing resistances, max hit taken against the
@@ -122,7 +122,7 @@ wins over `.env`, so a refreshed cookie there would be ignored.
 | `POB_FORK_PATH` | `<repo>/vendor/PathOfBuilding-PoE2/src` | Another PoB2 `src/` checkout. It must still match the pin. |
 | `POB_ALLOW_UNPINNED` | unset | `true` turns the pin check's refusal into a warning. For PoB2 development only. |
 | `POB_CMD`, `POB_ARGS` | `luajit`, the bridge's `bootstrap.lua` | The engine command and its argument. |
-| `POB_DEBUG` | unset | `true` logs the engine's stdout to stderr. |
+| `POB_DEBUG` | unset | `true` logs all of the engine's stdout and stderr to the server's stderr. Unset, only the bridge's own warnings (`[Patches]`, `[ParseFixes]`, `[Overlay]`, `[Handlers]`, `[Server]`, such as a patch not applied) are logged; PoB's own stderr lines are kept only as the last lines an engine error quotes. |
 | `POE_TRADE_BASE`, `POE_TRADE_REALM` | `https://www.pathofexile.com/api/trade2`, `poe2` | The trade API base URL and realm. |
 
 ### League

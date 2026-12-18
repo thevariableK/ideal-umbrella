@@ -1294,6 +1294,10 @@ export async function checkRun(runFolder, opts = {}) {
   const fail = (rule, message) => violations.push({ rule, message });
   // D-435: the result's warnings, a stale server build among them; `display final` prints them. The violations stay.
   violations.warnings = staleBuildWarnings();
+  // D-530: a build's warning (the PoB data export missing) joins the list once, however many builds state it.
+  const warn = (w) => {
+    if (!violations.warnings.includes(w)) violations.warnings.push(w);
+  };
   const { abs, exists, isDir, listDir, readText, readJson } = folderIO(runFolder, fail);
 
   if (!fs.existsSync(runFolder) || !fs.statSync(runFolder).isDirectory()) {
@@ -1691,7 +1695,7 @@ export async function checkRun(runFolder, opts = {}) {
   // D-516: a writer run's guide is checked on its own files here; D-522: and against its source (`checkWriterSource`).
   if (piece === 'writer') {
     checkWriterFiles({ log, readText, exists, fail });
-    await checkWriterSource({ runFolder, log, readText, fail });
+    await checkWriterSource({ runFolder, log, readText, fail, warn });
   }
   // D-516 (Appendix A.6): a completed compile or pricing run holds what its read and its measure or price wrote.
   if (['compile', 'pricing'].includes(piece) && log.status === 'completed') {
@@ -1721,6 +1725,7 @@ export async function checkRun(runFolder, opts = {}) {
     await checkBuild({
       runFolder, build, log, schema, stages: opts.writer ? [...mine, ...opts.writer.stages] : mine, gates, gateReports, accepted: v4 ? accepted.filter((a) => a.concept === build.id) : accepted,
       ledgerModule, runName, runDate, offline, mode, ID, plan: buildPlans.get(build), sources, legacy, legacyGate, piece, ...writer,
+      warn,
       fail: build.folder === '.' || opts.writer ? fail : (rule, message) => fail(rule, `${build.folder}: ${message}`),
     });
   }
@@ -1763,7 +1768,7 @@ export async function checkRun(runFolder, opts = {}) {
  * log records for its card. A schema-2 or schema-3 run's one build is the root's, held to the whole log.
  */
 async function checkBuild(c) {
-  const { runFolder, build, log, schema, stages, gates, gateReports, accepted, ledgerModule, runName, runDate, offline, mode, ID, plan, sources, fail, legacy, legacyGate, piece = null, io = null, loadAudit = null } = c;
+  const { runFolder, build, log, schema, stages, gates, gateReports, accepted, ledgerModule, runName, runDate, offline, mode, ID, plan, sources, fail, warn, legacy, legacyGate, piece = null, io = null, loadAudit = null } = c;
   const v4 = schema === 4;
   const folder = build.folder;
   // D-522: a writer run's check reads its guide, audit and notes over the source build's folder (`overlayIO`).
@@ -2229,7 +2234,7 @@ async function checkBuild(c) {
     checkCorruption({ plan, planStages, gate: isObj(d1rep) ? d1rep : null, guide: guideText, offline, fail, a14: a14Build, owned });
     // D-530: with no PoB data export, the stated line that the rule's base and unique checks were skipped.
     const itemData = a14Build ? itemDataWarning() : null;
-    if (itemData !== null) violations.warnings.push(itemData);
+    if (itemData !== null) warn(itemData);
     checkFlasks(planStages, fail, owned);
   }
   // Amendment 14 (§25: a build held to 14 by its last D1 gate): the design field's summary (D-478), rares titled by their
@@ -2476,7 +2481,7 @@ export function ownedCorruption(src) {
  * rules set aside; and in the guide of a better round's build (a /ideal-umbrella:compile source) each owned rare a spec, never the
  * character's own rolls (`owned-guide`, §16): no rolled line of it printed but at its spec's minimum.
  */
-async function checkWriterSource({ runFolder, log, readText, fail }) {
+async function checkWriterSource({ runFolder, log, readText, fail, warn }) {
   if (!isObj(log.source) || log.source.kind !== 'run-folder') return;
   const problems = writerSourceProblems(runFolder, log.source);
   for (const p of problems) {
@@ -2488,9 +2493,12 @@ async function checkWriterSource({ runFolder, log, readText, fail }) {
   // An owned unique's corruption the corruption rule doesn't allow (D-471, D-484), as init refuses it.
   for (const why of ownedCorruption(src)) fail('owned-guide', `run-log.json source: ${guideCantCarryWhy(log.source, why)}`);
   const w1 = list(log.stages).filter((s) => s.stage === 'W1');
-  for (const v of await checkRun(src.dir, { writer: { folder: runFolder, build: src.build.id, stages: w1 } })) {
+  const srcViolations = await checkRun(src.dir, { writer: { folder: runFolder, build: src.build.id, stages: w1 } });
+  for (const v of srcViolations) {
     if (RULE_PIECES[v.rule]?.includes('writer')) fail(v.rule, v.message);
   }
+  // D-530: the source check's warnings are the writer run's too.
+  for (const w of srcViolations.warnings ?? []) warn(w);
   const guide = readText('guide.md');
   if (guide === null || src.piece !== 'compile') return;
   let plan = null;
@@ -7234,7 +7242,7 @@ export function pobItemData() {
   let exp;
   try {
     exp = openExport();
-    for (const [name, b] of exp.keptBases()) {
+    for (const [name, b] of exp.defaultBases()) {
       const tags = isObj(b.tags) ? b.tags : {};
       pobItems.bases.set(name, { type: typeof b.type === 'string' ? b.type : null, hands: tags.twohand === true ? 2 : tags.onehand === true ? 1 : null });
     }

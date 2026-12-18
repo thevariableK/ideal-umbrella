@@ -72,19 +72,26 @@ if type(_G.utf8) ~= 'table' then
 end
 
 -- ---------------------------------------------------------------------------------------------------------------
--- PoB's loader, watched: HeadlessWrapper defines the global LoadModule, and Modules/Data.lua loads each base file
--- into data.itemBases with it. Watching the assignments records every base definition in PoB's own load order, the
--- ones a later file overwrites included (PG-111), and the skill files each skill comes from.
+-- PoB's loader, watched: HeadlessWrapper's _SimpleGraphic.def.lua defines the global LoadModule. A Data/Bases/ or
+-- Data/Skills/ module returns a function that fills the table it is called with (`LoadModule("Data/Bases/" .. type)
+-- (data.itemBases)` in Modules/Data.lua; PoB 0.24's convention, kept in 0.25). The watcher wraps that function so it
+-- fills a proxy of the table: watching the assignments records every base definition in PoB's own load order, each
+-- under its key (since PoB 0.25 GGG's base-type id, `Metadata/Items/...`), and the skill files each skill comes from. A
+-- module that returns anything else (Data/Skills/SkillAssets, a table) is passed through.
 
-local baseDefs = {}   -- { name, file, def } in load order
+local baseDefs = {}   -- { name = <PoB's key: the base-type id>, file, def } in load order
 local skillFile = {}  -- skill id -> its Data/Skills file
 do
   local function watched(orig)
     return function(fileName, ...)
       local baseFile = type(fileName) == 'string' and fileName:match('^Data/Bases/([%w_]+)')
       local skillsFile = type(fileName) == 'string' and fileName:match('^Data/Skills/([%w_]+)')
-      local target = ...
-      if (baseFile or skillsFile) and type(target) == 'table' then
+      -- Any other module is PoB's call as it is, every value it returns kept (Modules/ModParser returns two).
+      if not (baseFile or skillsFile) then return orig(fileName, ...) end
+      local loaded = orig(fileName, ...)
+      if type(loaded) ~= 'function' then return loaded end
+      return function(target, ...)
+        if type(target) ~= 'table' then return loaded(target, ...) end
         local proxy = setmetatable({}, {
           __index = target,
           __newindex = function(_, k, v)
@@ -96,9 +103,8 @@ do
             target[k] = v
           end,
         })
-        return orig(fileName, proxy, select(2, ...))
+        return loaded(proxy, ...)
       end
-      return orig(fileName, ...)
     end
   end
   setmetatable(_G, {
@@ -243,10 +249,14 @@ local function count_keys(t)
   return n
 end
 
--- SkillType numbers as names.
+-- SkillType numbers as names, one name per number on every run: the bridge's own inversion (pob-api/API/Util.lua's
+-- skill_type_names, the v0.26.0 upgrade's U-2), which names a number two names share by its 1.0 name. Read from the
+-- repository, as the utf8 fallback is; scripts/pob-export.json lists the file among the export's sources.
 local skillTypeName = {}
 if type(_G.SkillType) == 'table' then
-  for name, num in pairs(SkillType) do skillTypeName[num] = name end
+  local okUtil, Util = pcall(dofile, REPO .. '/pob-api/API/Util.lua')
+  if not okUtil then fail('pob-api/API/Util.lua: ' .. tostring(Util)) end
+  skillTypeName = Util.skill_type_names(SkillType)
 end
 local function skill_type_names(set)
   if type(set) ~= 'table' then return nil end
@@ -279,7 +289,9 @@ local function section(name, fn)
 end
 
 -- meta: PoB's version, treeVersionList, the latest tree, and PoB's output keys (the keys of a blank build's main
--- output, with every name Modules/Calc*.lua assigns as `output.<Name> =` or `output["<Name>"] =`).
+-- output, with every name Modules/Calc*.lua assigns as `output.<Name> =` or `output["<Name>"] =`, and each damaging
+-- ailment's `<Ailment>DPS`, which PoB 0.25 writes only as `output[ailment .. "DPS"] =`).
+local DAMAGING_AILMENTS = { 'Bleed', 'Poison', 'Ignite' }
 local function output_keys()
   local keys = {}
   local b = _G.build
@@ -293,6 +305,9 @@ local function output_keys()
     if text then
       for name in text:gmatch('[^%w_%.]output%.([%a_][%w_]*)%s*=[^=]') do keys[name] = true end
       for name in text:gmatch('[^%w_%.]output%[%s*"([%a_][%w_]*)"%s*%]%s*=[^=]') do keys[name] = true end
+      if text:find('[^%w_%.]output%[%s*ailment%s*%.%.%s*"DPS"%s*%]%s*=[^=]') then
+        for _, ailment in ipairs(DAMAGING_AILMENTS) do keys[ailment .. 'DPS'] = true end
+      end
     end
   end
   return sorted_keys(keys)
@@ -320,6 +335,10 @@ local function option_entry(opt)
     local t = type(v)
     if k == 'stats' then o.stats = string_list(v)
     elseif k == 'id' and t == 'number' then o.id = v
+    -- U-8 (the v0.25.0 upgrade): a 1_0 multiple-choice variant node's option is named by its effectId (PoB's
+    -- SwitchVariantNode, the saved VariantOverride); an attribute option PoB v0.25.0 adds lists the nodes unlocking it.
+    elseif k == 'effectId' and t == 'number' then o.effectId = v
+    elseif k == 'unlockedBy' and t == 'table' then o.unlockedBy = plain(v)
     elseif t == 'string' and k ~= 'dn' and k ~= 'modKey' then o[k] = v
     elseif t == 'boolean' then o[k] = v
     end
@@ -418,12 +437,27 @@ for _, v in ipairs(treeVersionList) do section('tree-' .. v, tree_section(v)) en
 -- them: `traptool` (the 13 trap bases). The repository's readers took them from PoB's source before the export, and
 -- the user chose to keep them (M-31's acceptance, 2026-12-14): they are loaded here through the same watched loader,
 -- after PoB's own load, and each definition is marked `loadedByPoB = false`. A file PoB starts to load is skipped
--- (its definitions are already PoB's); a file a release removes is skipped too.
+-- (its definitions are already PoB's), as PoB v0.26.0 does `traptool`; a file a release removes is skipped too.
 local UNLOADED_BASE_FILES = { 'traptool' }
 
--- bases: every definition PoB loads, under PoB's own key (the name) for the one data.itemBases keeps, and
--- `<name>#<n>` for an earlier one a later definition overwrote; byName lists a name's keys in load order, PoB's kept
--- one last. Then the definitions of UNLOADED_BASE_FILES, `loadedByPoB = false`.
+-- PoB's order of the bases sharing a name (`pob:Modules/Data.lua#"data.itemBasesByName = { }"`): visible first, then by
+-- required level, then by id; the first is the name's default (`pob:Modules/Data.lua#data.getItemBase`).
+local function base_order(a, b)
+  if not a.hidden ~= not b.hidden then return not a.hidden end
+  local la, lb = (a.req and a.req.level) or 1, (b.req and b.req.level) or 1
+  if la ~= lb then return la < lb end
+  return a.id < b.id
+end
+
+-- bases: every definition PoB loads, under PoB's own key, GGG's base-type id (PoB 0.25 keys data.itemBases by it),
+-- each with its display `name`, its `id`, `implicitLines` (PoB's split of `implicit`), its `file`, `loadedByPoB`, and
+-- `default` when it is its name's default; byName lists each display name's ids in PoB's order, its default first
+-- (`data.itemBasesByName`). Then the definitions of UNLOADED_BASE_FILES, `loadedByPoB = false`, each given an id and
+-- implicitLines as PoB gives its own, and ordered within its name as PoB orders a name's bases. PoB v0.26.0 also lists
+-- each old name of a base it renamed (data.renamedBases, `pob:Modules/Data.lua#"data.renamedBases = LoadModule"`) as
+-- an alias of the new name's list, kept out of its base lists (`pob:Modules/Data.lua#"-- Old names resolve to the renamed base"`):
+-- byName leaves those aliases out, and `renamed` maps each old name to its new one, so a reader resolves an old name
+-- as PoB's ParseRaw does, never takes it for a base of its own (the v0.26.0 upgrade's U-4).
 section('bases', function()
   if #baseDefs == 0 then error('no base definitions were seen loading (Data/Bases/ through LoadModule)') end
   local pobDefs = #baseDefs
@@ -431,7 +465,7 @@ section('bases', function()
   for _, d in ipairs(baseDefs) do loadedFiles[d.file] = true end
   for _, file in ipairs(UNLOADED_BASE_FILES) do
     if not loadedFiles[file] then
-      local ok = pcall(LoadModule, 'Data/Bases/' .. file, {})
+      local ok = pcall(function() LoadModule('Data/Bases/' .. file)({}) end)
       if not ok then
         -- A release without the file: nothing to add. Definitions recorded before the error are dropped.
         for i = #baseDefs, pobDefs + 1, -1 do
@@ -440,28 +474,61 @@ section('bases', function()
       end
     end
   end
-  local byName, perName = {}, {}
-  for _, d in ipairs(baseDefs) do perName[d.name] = (perName[d.name] or 0) + 1 end
-  local seen = {}
+  if type(data.itemBasesByName) ~= 'table' then error('PoB has no data.itemBasesByName (its by-name index of the bases)') end
   local byKey, count = {}, 0
   for i, d in ipairs(baseDefs) do
-    seen[d.name] = (seen[d.name] or 0) + 1
-    local kept = seen[d.name] == perName[d.name]
-    local key = kept and d.name or (d.name .. '#' .. seen[d.name])
+    local id = d.name
+    if type(id) ~= 'string' then error('a base was defined under a ' .. type(id) .. ' key, not an id') end
+    if byKey[id] then error('the base id "' .. id .. '" is defined twice (' .. byKey[id].file .. ', ' .. d.file .. ')') end
+    if type(d.def) ~= 'table' or type(d.def.name) ~= 'string' then error('the base "' .. id .. '" has no name') end
+    local loaded = i <= pobDefs
+    if loaded and data.itemBases[id] ~= d.def then error('data.itemBases does not hold the base "' .. id .. '" its load defined') end
     local entry = plain(d.def)
-    entry.name = d.name
+    entry.id = id
+    entry.implicitLines = array()
+    for line in (d.def.implicit or ''):gmatch('[^\n]+') do entry.implicitLines[#entry.implicitLines + 1] = line end
     entry.file = d.file
-    entry.kept = kept
-    entry.loadedByPoB = i <= pobDefs
-    byKey[key] = entry
-    byName[d.name] = byName[d.name] or {}
-    table.insert(byName[d.name], key)
+    entry.loadedByPoB = loaded
+    entry.default = false
+    byKey[id] = entry
     count = count + 1
   end
-  for name, base in pairs(data.itemBases) do
-    if not byName[name] then error('data.itemBases has "' .. tostring(name) .. '", which no watched load defined') end
+  local renamed = {}
+  for old, newName in pairs(type(data.renamedBases) == 'table' and data.renamedBases or {}) do
+    if type(old) ~= 'string' or type(newName) ~= 'string' then error('data.renamedBases maps a ' .. type(old) .. ' to a ' .. type(newName)) end
+    if data.itemBasesByName[old] ~= data.itemBasesByName[newName] or data.itemBasesByName[newName] == nil then
+      error('data.renamedBases["' .. old .. '"]: PoB does not list it as an alias of "' .. newName .. '"')
+    end
+    renamed[old] = newName
   end
-  return { byKey = byKey, byName = byName }, count
+  local byName = {}
+  for name, list in pairs(data.itemBasesByName) do
+    if not renamed[name] then
+      local ids = array()
+      for _, base in ipairs(list) do
+        if not (base.id and byKey[base.id]) then error('data.itemBasesByName["' .. tostring(name) .. '"] lists a base no watched load defined') end
+        ids[#ids + 1] = base.id
+      end
+      byName[name] = ids
+    end
+  end
+  for id in pairs(data.itemBases) do
+    if not byKey[id] then error('data.itemBases has "' .. tostring(id) .. '", which no watched load defined') end
+  end
+  local extras = {}
+  for i = pobDefs + 1, #baseDefs do
+    local entry = byKey[baseDefs[i].name]
+    extras[entry.name] = extras[entry.name] or {}
+    table.insert(extras[entry.name], entry)
+  end
+  for name, list in pairs(extras) do
+    table.sort(list, base_order)
+    local ids = byName[name] or array()
+    for _, entry in ipairs(list) do ids[#ids + 1] = entry.id end
+    byName[name] = ids
+  end
+  for _, ids in pairs(byName) do byKey[ids[1]].default = true end
+  return { byKey = byKey, byName = byName, renamed = renamed }, count
 end)
 
 -- gems: Data/Gems.lua as PoB loads it, each entry's own fields.
@@ -601,10 +668,11 @@ section('uniques', function()
 end)
 
 -- socketables: Data/ModRunes.lua as PoB loads it: name -> slot key -> every field PoB's rune entry carries, the mod
--- lines (the entry's array part) as `lines`. `order` lists each [name, slot key] in the file's order, which the loaded
--- table loses: the overlay's statOrder of a rune line is the first one the file gives it (overlay.mjs). The file's
--- entries are found by their lines (`\t["<name>"] = {`, `\t\t["<slot>"] = {`); an entry the scan misses goes after
--- them, sorted.
+-- lines (the entry's array part) as `lines`, and its Bonded lines (PoB 0.24 keeps them apart, `bonded = { <line>...,
+-- statOrder = {...} }`) as `bonded = { lines, statOrder }`, without the `Bonded: ` prefix PoB shows them with. `order` lists
+-- each [name, slot key] in the file's order, which the loaded table loses: the overlay's statOrder of a rune line is the
+-- first one the file gives it (overlay.mjs). The file's entries are found by their lines (`\t["<name>"] = {`,
+-- `\t\t["<slot>"] = {`); an entry the scan misses goes after them, sorted.
 local function lua_unescape(s)
   return (s:gsub('\\(.)', '%1'))
 end
@@ -619,6 +687,8 @@ section('socketables', function()
         for k, v in pairs(mod) do
           if type(k) == 'number' then
             if type(v) == 'string' then m.lines[k] = v end
+          elseif k == 'bonded' and type(v) == 'table' then
+            m.bonded = { lines = string_list(v), statOrder = plain(v.statOrder) }
           elseif type(v) ~= 'function' then
             m[k] = plain(v)
           end
@@ -698,9 +768,7 @@ end)
 
 -- misc: Data/Misc.lua's tables (the monster tables among them) and data.costs, as PoB loads them.
 section('misc', function()
-  local misc = {}
-  LoadModule('Data/Misc', misc)
-  local tables = plain(misc)
+  local tables = plain(LoadModule('Data/Misc'))
   tables.costs = plain(LoadModule('Data/Costs'))
   return { tables = tables }, count_keys(tables)
 end)

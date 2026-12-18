@@ -10,6 +10,13 @@
  *   four passives are tagged to set 2. With set 2 active PoB gives Boneshatter neither an area radius nor a speed, so a
  *   measured set-2 pool move's clear entry is an empty table, which dkjson writes as `[]`; before the fix the reply
  *   failed its contract there (`result.poolSwaps.1.swaps.<k>.clear: Expected object, received array`).
+ *   U-11 (PoB v0.24.0): PoB calculates on the main group's weapon set and, after a calculation, moves a group on both
+ *   sets to the one set its skill can be used on (`SkillsTab:ReconcileSocketGroupWeaponSets`). So PoB's own swap to set 2
+ *   moves Boneshatter's group to set 1 and measures set 1 again: its speed with "set 2 active" is set 1's (about
+ *   0.8775 at the pin: since PoB v0.26.0 the Slim Mace attacks 1.45 times a second and Boneshatter adds 0.45 s to its
+ *   attack time, 1 / (1 / 1.45 + 0.45), where v0.25.0 gave 60% of 1.55, 0.93), PoB's answer that Boneshatter can't be used unarmed, not a set-2 figure. Set 2 made the calculation's
+ *   (`BuildOps.with_weapon_set`, as node power's set-2 pool and the compile's set-2 measure make it) gives Boneshatter
+ *   neither a speed nor a radius, as before.
  * - B2: `lookup_game_data {mode: "mechanic"}` with no `kind` returns its hits, Data/Misc.lua's constant among them,
  *   for "Deflected" and "can_evade_spells".
  * - B4: `lua_get_stats {category: "defense"}` prints Appendix A's fields wherever PoB sets them, each equal to PoB's
@@ -18,7 +25,7 @@
  *   skill, `Data/Skills/act_str.lua`).
  * - B5: `check_model_coverage` reports none of Hyrri's Ire's, Obsessive Rituals' and Ceremonial Ablution's lines
  *   `possibly unread`: PoB reads their mods through mod tags, the doubled line's own Multiplier tag
- *   (`pob:Modules/ModParser.lua#"elseif modForm == "DOUBLED""`[:6802-6817]) and Sorcery Ward's Condition tags (`pob:Data/Skills/other.lua#"mod("ElementalAegisValue""`[:16818-16819]).
+ *   (`pob:Modules/ModParser.lua#"elseif modForm == "DOUBLED""`[:6984-6999]) and Sorcery Ward's Condition tags (`pob:Data/Skills/other.lua#"mod("ElementalAegisValue""`[:17086-17087]).
  * Every expected value comes from PoB itself (TestOps queries of the loaded data and output: `build.weapon_set_outputs`,
  * `tree.alloc_modes`, `data.constant_text`, `build.main_output_fields`, `data.parsed_mod_tags`, `data.skill_condition_tags`)
  * or the game data.
@@ -55,7 +62,7 @@ const STARKONJA = [
 /** Hyrri's Ire, current variant, mid rolls (`Data/Uniques/body.lua`). */
 const HYRRI_DOUBLED = 'Evasion Rating is doubled if you have not been Hit Recently';
 const HYRRI = [
-  'Rarity: UNIQUE', "Hyrri's Ire", 'Armoured Vest', 'Implicits: 1', '35% increased Elemental Ailment Threshold',
+  'Rarity: UNIQUE', "Hyrri's Ire", 'Adorned Coat', 'Implicits: 1', '35% increased Elemental Ailment Threshold',
   '120% increased Evasion Rating', 'Gain 15% of Damage as Extra Cold Damage', '+35 to Dexterity',
   '25% increased Freeze Duration on Enemies', HYRRI_DOUBLED,
 ].join('\n');
@@ -107,21 +114,23 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
     }, ENGINE_TIMEOUT);
 
     it(
-      'the fixture: PoB gives Boneshatter a speed with set 1 and, with set 2 active (nothing equipped), neither a speed nor an area radius; four passives are tagged to set 2',
+      'the fixture: PoB gives Boneshatter a speed with set 1 and, with set 2 made the calculation\'s (nothing equipped), neither a speed nor an area radius; PoB\'s own swap moves its group to set 1 (U-11); four passives are tagged to set 2',
       async () => {
-        const sets = await query<{ one: Json; two: Json }>('build', 'weapon_set_outputs', {
-          loadout: UNARMED,
-          fields: ['Speed', 'AreaOfEffectRadiusMetres'],
-          rebuildAfter: true,
-        });
+        const fields = ['Speed', 'AreaOfEffectRadiusMetres'];
+        const forced = await query<{ one: Json; two: Json }>('build', 'weapon_set_outputs', { loadout: UNARMED, fields, force: true, rebuildAfter: true });
+        const swapped = await query<{ one: Json; two: Json; sets: Json }>('build', 'weapon_set_outputs', { loadout: UNARMED, fields, rebuildAfter: true });
         const modes = await query<Record<string, number>>('tree', 'alloc_modes');
         const figures = (o: Json) => ({ speed: o.Speed, radius: o.AreaOfEffectRadiusMetres });
-        const pob = { one: figures(sets.one), two: figures(sets.two), set2: Object.values(modes).filter((m) => m === 2).length };
+        const pob = { one: figures(forced.one), two: figures(forced.two), set2: Object.values(modes).filter((m) => m === 2).length };
         expect(typeof pob.one.speed).toBe('number');
         expect(pob.one.speed).toBeGreaterThan(0);
         expect(pob.two.speed).toBeUndefined();
         expect(pob.two.radius).toBeUndefined();
         expect(pob.set2).toBe(4);
+        // PoB's own swap: the main group (on both sets) is moved to set 1, so "set 2 active" measures set 1's Boneshatter.
+        expect(swapped.sets.two).toBe(1);
+        expect(figures(swapped.two)).toEqual(pob.one);
+        expect(pob.one.speed).toBeCloseTo(1 / (1 / 1.45 + 0.45), 10);
       },
       ENGINE_TIMEOUT,
     );
@@ -192,14 +201,14 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
       expect(evade).toContain(`[constant] character: can_evade_spells = ${constants.evade}`);
 
       // Its default cut lists the first 20 hits, constants ranked last, so its counts name the constant; with every
-      // hit listed, the constant's line is there.
+      // hit listed, the constant's line is there. At PoB v0.26.0 (U-16) "Deflected" has more hits than max_results' cap of
+      // 30 (1.0's new lines on Deflection), so the constant, ranked last, is listed by its kind.
       const deflected = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected' });
       expect(deflected).toMatch(/^\d+ hits: .*, 1 constant\.$/m);
       const total = Number(/^(\d+) hits: /m.exec(deflected)![1]);
-      expect(total).toBeLessThanOrEqual(30);
-      const all = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected', max_results: 30 });
+      expect(total).toBeGreaterThan(30);
+      const all = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected', kind: 'constant' });
       expect(all).toContain(`[constant] game: BasePercentDamageDeflected = ${constants.deflected}`);
-      expect(all).toContain(`Found ${total} hits`);
     },
     ENGINE_TIMEOUT,
   );

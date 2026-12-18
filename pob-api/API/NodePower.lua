@@ -6,22 +6,25 @@
 --               rebuild?, free[]?, targets?, paceExchange?, poolGroups?, exclude[]?}
 --   node_power {upgrades {fields[]}, maxDistance?}         (get_passive_upgrades' candidates)
 --
--- The pass is CalcsTab:PowerBuilder's (vendor `pob:Classes/CalcsTab.lua#"function CalcsTabClass:PowerBuilder("`[:521-680]), run once for every stat asked for:
+-- The pass is CalcsTab:PowerBuilder's (vendor `pob:Classes/CalcsTab.lua#"function CalcsTabClass:PowerBuilder("`[:570-729]), run once for every stat asked for:
 -- every Normal, Notable and Keystone node of the main tree whose modKey isn't empty, that no item grants and that no
 -- locked ascendancy node hides, within `maxDistance` of the tree (node.pathDist, as PowerBuilder adjusts it for an
 -- intuitive leap). PoB's own misc calculator (build.calcsTab:GetMiscCalculator()) measures each one: an unallocated
--- node alone (cached by modKey) and with its whole path (node.path) when it is more than 1 point away (R-61: not in
+-- node alone (cached by PoB's key, power_key) and with its whole path (node.path) when it is more than 1 point away (R-61: not in
 -- the compact mode, `limit` 0, which lists no node; the swaps and the rebuild read each node alone); an allocated
--- node removed alone (cached by modKey .. "_remove") and with every node that depends on it (node.depends) when it
+-- node removed alone (cached by that key .. "_remove") and with every node that depends on it (node.depends) when it
 -- has dependants. Each output is read for every stat by CalcsTab:CalculatePowerStat, so a second stat costs almost
 -- nothing, and its figures equal PowerBuilder's for that stat alone. PowerBuilder passes useFullDPS only for Full
--- DPS; the pass passes it when Full DPS is one of the stats, which changes no other stat's figure. The tree tab's
+-- DPS; the pass passes it when Full DPS is one of the stats, which changes no other stat's figure. U-12: since PoB
+-- v0.25.0 PowerBuilder also asks its calculator for the Full DPS roll-up alone (fullDPSOnly) when ranking by Full DPS,
+-- and to skip the EHP estimates for a stat that doesn't read them (skipEHP); the pass reads EHP, the maximum hits and
+-- movement speed from every output beside its stats, so it asks for neither. The tree tab's
 -- power report (Classes/TreeTab.lua, BuildPowerReportList) divides an unallocated node's path figure by its
 -- distance, and an allocated node's by its dependants' count; the lists here do the same. A calculation PoB fails
 -- is caught and reported against its node, never as a failed call.
 --
 -- Stats are the entries of data.powerStatList that have a `stat` and aren't ignoreForNodes, minion versions included
--- (`pob:Modules/Data.lua#"data.powerStatList ="`[:127-232]), named by PoB's id or label, case ignored. The combined "Offence/Defence" has no stat:
+-- (`pob:Modules/Data.lua#"data.powerStatList ="`[:134-239]), named by PoB's id or label, case ignored. The combined "Offence/Defence" has no stat:
 -- it gives a node's own offence and defence only, with no path figure and no loss, so it is refused, as is an
 -- unknown name, each with the list. Beside them, `MainDamage` (D-437): the main group's damage figure, read from each
 -- output by the compile record's Count rule (src/plan/record.ts COUNT_RULE): TotalDPS × Count, TotalDot × Count only
@@ -54,8 +57,9 @@
 -- default 2%), and the clear entry's radius and uses per second (default 0 each), read as
 -- src/plan/record.ts reads them (the minion's when the clear skill summons one), measured with `clearGroup`
 -- (default the main group) as the main group. `clearGroup` is the plan's group number, as the compile record numbers
--- it (D-435): Compile.lua's group_indices, the groups without a `source` in order, then PoB's own, mapped to PoB's
--- index at call time; the reply's clear entry carries that number.
+-- it (D-435): Compile.lua's group_indices, the plan's groups in order (Compile.plan_group: those without a `source`, and
+-- a granted group holding a support or a label, U-9), then PoB's own, mapped to PoB's index at call time; the reply's
+-- clear entry carries that number.
 --
 -- Protected, never removed with any branch containing them: `keep`; a node with a "Grants Skill:" line; a jewel
 -- socket that holds a jewel in the loadout (the plan's treeJewels name it, so a tree without it can't compile); a
@@ -66,10 +70,12 @@
 --
 -- The pool moves (C-55a, D-426): beside the main swap, a second search for each weapon-set pool that has nodes (the
 -- allocated main-tree nodes tagged 1, or 2), measured with that weapon set active, since a tagged node's lines apply
--- only on its own set (Condition:WeaponSet<n>, `pob:Modules/CalcSetup.lua#"for i, mod in ipairs(modList)"`[:263-278]). For the loadout's own set the pass's
--- calculator serves; for the other, the item set's useSecondWeaponSet is switched for the search alone and PoB's misc
+-- only on its own set (Condition:WeaponSet<n>, `pob:Modules/CalcSetup.lua#"for i, mod in ipairs(modList)"`[:340-355]). For the loadout's own set the pass's
+-- calculator serves; for the other, the item set's weapon set (`weaponSet` since PoB v0.25.0) is switched for the search alone and PoB's misc
 -- calculator is built again (Modules/Calcs.lua getMiscCalculator, which reads the flag on every calculation), the
--- global skill cache wiped before and after. A pool's branch is one of its nodes with every node its removal cuts off
+-- global skill cache wiped before and after. U-11: PoB v0.24.0 calculates on the main group's set, so that set is also
+-- given to every calculation as its override.weaponSet (BuildOps.with_weapon_set); the loadout's own set is the main
+-- group's, and a main group on one set holds that set alone (D-437). A pool's branch is one of its nodes with every node its removal cuts off
 -- (under PoB's weapon-set rule a tagged node only holds up nodes of its own set), unprotected by the rules above but
 -- the weapon-set one, ranked by loss per point on that set; for its weakest branches in turn (5 legal tries, at most
 -- 20), remove the branch and add, greedily, nodes tagged to the same pool whose new paths fit the freed points: a
@@ -120,7 +126,7 @@
 --   config.
 -- - Always on, the attribute guard: a move is legal only when its result meets PoB's own ReqStr, ReqDex and ReqInt
 --   (Str ≥ ReqStr and so on, as V1's `attributes` reads them, PoB's satisfaction flags already applied,
---   `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:1832-1910]).
+--   `pob:Modules/CalcPerform.lua#"local ignoreAttrReq ="`[:2133-2211]).
 -- D-490 (amendment 14 §16):
 -- - `exclude` [ids]: no swap, rebuild, repair (toughness or attribute), pool move or free refill adds an excluded node or
 --   paths through one; an excluded node the loadout has allocated refuses the call, naming it.
@@ -130,7 +136,7 @@
 --   A node the loadout already holds keeps its choice.
 -- - Always on, the attribute repair: after a refill (a swap's, the rebuild's or a free's) and the toughness repair, when
 --   the result's Str, Dex or Int is under its requirement (requirements come only from items and gems,
---   `pob:Modules/CalcSetup.lua#"t_insert(env.requirementsTableItems"`[:1165], so the tree doesn't move them): (1) the move's added attribute nodes are re-pointed, each
+--   `pob:Modules/CalcSetup.lua#"t_insert(env.requirementsTableItems"`[:1541], so the tree doesn't move them): (1) the move's added attribute nodes are re-pointed, each
 --   to the attribute with the largest shortfall left (what each attribute would be without them, 5 a node), else the
 --   class's main attribute: no points, one measure; (2) on a main-tree move, while a shortfall is left (at most
 --   MAX_ATTRIBUTE_STEPS steps): the refilled tree's branch with the least first-stat loss per point (as the toughness
@@ -142,7 +148,7 @@
 --   gets no toughness repair. A shortfall left reads the attribute guard's reason with ", after repair".
 -- - A figure within TARGET_TOLERANCE (0.5) of its target meets it; the figures in a reason have at most 2 decimals.
 -- D-463: a socketed Split Personality opens the start its variant names (PoB's alternateClassStart,
--- `pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412]) only while its socket is reached without that start: start_counts counts the
+-- `pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1623-1632]) only while its socket is reached without that start: start_counts counts the
 -- trees leaving it, and unreached seeds it, under that rule, so a move that frees the class-side path to the socket
 -- loses the start; a tree PoB's own looser rule connects is checked against it.
 --
@@ -150,7 +156,8 @@
 
 local BuildOps = require('API.BuildOps')
 local Compile = require('API.Compile')
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 local M = {}
 
@@ -274,6 +281,8 @@ local function resolve_stat(name)
         .. 'path figure and no loss for an allocated node; name a stat instead. The stats are: %s'):format(name, stat_list_text()))
     end
   end
+  local old, renamed = Util.renamed_stat(name, true)
+  if old then fail(Util.renamed_stat_message(old, renamed)) end
   fail(('unknown power stat "%s"; the stats are: %s'):format(name, stat_list_text()))
 end
 
@@ -574,6 +583,22 @@ local function extract(ctx, out, calcBase)
   return v
 end
 
+-- A node's measure's cache key, PoB's own (U-12): a copy of `pob:Classes/CalcsTab.lua#powerCacheKey`[:559-567], registered as the
+-- mirror `power-cache-key` in scripts/pob-mirrors.json. PoB v0.25.0 keys its power pass by the node's modKey, type,
+-- attribute flag, ascendancy and weapon-set tag (allocMode) and each radius jewel of the main calculation whose radius
+-- holds the node, so two nodes with the same lines that measure differently (a radius jewel reaches one; small, notable
+-- and ascendancy passives scale apart; a weapon-set tag adds a condition) are measured apart. It was the modKey alone
+-- before, in PoB and here (PG-112, closed by v0.25.0).
+local function power_key(node)
+  local key = node.modKey .. '|' .. tostring(node.type) .. (node.isAttribute and '|attribute' or '')
+    .. (node.ascendancyName and '|' .. node.ascendancyName or '') .. '|' .. (node.allocMode or 0)
+  local env = build.calcsTab and build.calcsTab.mainEnv
+  for index, rad in ipairs(env and env.radiusJewelList or {}) do
+    if rad.nodes and rad.nodes[node.id] then key = key .. '|' .. index end
+  end
+  return key
+end
+
 -- The node's power distance, as PowerBuilder computes it, or nil when PowerBuilder leaves the node out.
 local function power_distance(spec, node, granted)
   if node.modKey == nil or node.modKey == '' or granted[node.id] then return nil end
@@ -625,9 +650,11 @@ local function run_pass(ctx)
   local measure = ctx.measure
   -- PowerBuilder's own order: the nodes bucketed by distance as it buckets them (each bucket a table filled in
   -- pairs(spec.nodes) order, so pairs over it runs in PowerBuilder's order), the buckets nearest first. Its single-node
-  -- outputs are cached by modKey, so a node sharing its modKey with another (a weapon-set twin of an untagged node)
-  -- gets the output of whichever PoB measured first; measuring every node PowerBuilder measures, in its order, gives
-  -- the same figures. Only the main tree's Normal, Notable and Keystone nodes are reported.
+  -- outputs are cached by PoB's key (power_key), so nodes sharing a key get the output of whichever PoB measured
+  -- first; measuring every node PowerBuilder measures, in its order, gives the same figures. Only the main tree's
+  -- Normal, Notable and Keystone nodes are reported. PoB v0.25.0 measures an unallocated node's whole path only for a
+  -- reported node with a positive score alone, and later (CalcsTab:PathPowerBuilder); the pass measures every reported
+  -- node's path more than 1 point away, as before, so a node PoB gives no path figure still has one here.
   local distanceMap = {}
   for nodeId, node in pairs(spec.nodes) do
     local dist = power_distance(spec, node, ctx.granted)
@@ -648,7 +675,7 @@ local function run_pass(ctx)
       if not node.alloc then
         if ctx.mode == 'power' or report then
           local e = { id = id, node = node, dist = dist }
-          if ctx.mode == 'power' then e.single = measure(node.modKey, { addNodes = { [node] = true } }) end
+          if ctx.mode == 'power' then e.single = measure(power_key(node), { addNodes = { [node] = true } }) end
           if report and node.path then
             -- R-61 (D-467): the compact mode (limit 0) lists no node, so a node's path isn't measured; the swaps and the
             -- rebuild rank by each node alone.
@@ -659,14 +686,14 @@ local function run_pass(ctx)
               for _, p in pairs(node.path) do set[p] = true end
               e.path = measure(nil, { addNodes = set })
             else
-              e.path = e.single or measure(node.modKey, { addNodes = { [node] = true } })
+              e.path = e.single or measure(power_key(node), { addNodes = { [node] = true } })
             end
             unalloc[#unalloc + 1] = e
           end
         end
       elseif ctx.mode == 'power' then
         local e = { id = id, node = node }
-        e.single = measure(node.modKey .. '_remove', { removeNodes = { [node] = true } })
+        e.single = measure(power_key(node) .. '_remove', { removeNodes = { [node] = true } })
         if report then
           local deps = node.depends or {}
           if #deps > 1 then
@@ -709,8 +736,8 @@ end
 -- untagged branch; removing such a branch disconnects that node. This walks the tree itself.
 
 -- D-463: the starts the socketed jewels of `alloc` (an id set over `spec`'s nodes) outside `removed` name: Split
--- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2075-2077]), the class start PoB paths through
--- (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes"`[:1403-1412]). A start that is the class's own adds nothing, so it is left out. Each entry is
+-- Personality's alternateClassStart (`pob:Classes/Item.lua#"for _, className in ipairs("`[:2860-2862]), the class start PoB paths through
+-- (`pob:Classes/PassiveSpec.lua#"local alternateClassStartNodes = { }"`[:1623-1632]). A start that is the class's own adds nothing, so it is left out. Each entry is
 -- {socket, start}.
 local function jewel_starts(spec, alloc, removed)
   local out = {}
@@ -730,12 +757,14 @@ local function jewel_starts(spec, alloc, removed)
   return out
 end
 
--- The nodes each start reaches, by weapon-set mode (0, 1, 2), through the allocated main-tree nodes of `alloc` outside
--- `removed`: from the class start, the ascendancy's and any allocated alternate start, and `extra` (start ids).
+-- The nodes each start reaches, by weapon-set mode (0, 1, 2, and PoB v0.25.0's 3, which a user's file may tag: the
+-- server supports two weapon sets, so set 3 has no pool move but its nodes are walked by the same rule), through the
+-- allocated main-tree nodes of `alloc` outside `removed`: from the class start, the ascendancy's and any allocated
+-- alternate start, and `extra` (start ids).
 local function reach_from(spec, alloc, removed, extra)
   local nodes = spec.nodes
   local reach = {}
-  for mode = 0, 2 do
+  for mode = 0, 3 do
     local seen, queue, qi = {}, {}, 1
     local function seed(id)
       if not seen[id] then seen[id] = true; queue[#queue + 1] = id end
@@ -954,7 +983,7 @@ end
 M.num2 = num2
 
 -- C-55a: whether PoB can tag a node to a weapon set (PassiveSpec:AllocNode gives a keystone, a jewel socket or an
--- ascendancy node allocMode 0, `pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:931-936]).
+-- ascendancy node allocMode 0, `pob:Classes/PassiveSpec.lua#"node.allocMode = (node.ascendancyName"`[:1113-1118]).
 local function taggable(node)
   return is_main(node) and node.type ~= 'Keystone' and node.type ~= 'Socket' and not node.containJewelSocket
 end
@@ -1684,10 +1713,10 @@ local function measure_call(params, ctx)
     if not node or node.modKey == nil or node.modKey == '' or ctx.granted[id] then return 0 end
     local v
     if node.alloc then
-      v = ctx.measure(node.modKey .. '_remove', { removeNodes = { [node] = true } })
+      v = ctx.measure(power_key(node) .. '_remove', { removeNodes = { [node] = true } })
       return v.err and 0 or -v.delta[1]
     end
-    v = ctx.measure(node.modKey, { addNodes = { [node] = true } })
+    v = ctx.measure(power_key(node), { addNodes = { [node] = true } })
     return v.err and 0 or v.delta[1]
   end
   result.heldBranches = held
@@ -1711,10 +1740,10 @@ local function measure_call(params, ctx)
       local e = byId[id]
       local v, sign
       if node.alloc then
-        v = (e and e.single) or ctx.measure(node.modKey .. '_remove', { removeNodes = { [node] = true } })
+        v = (e and e.single) or ctx.measure(power_key(node) .. '_remove', { removeNodes = { [node] = true } })
         sign = -1
       else
-        v = (e and e.single) or ctx.measure(node.modKey, { addNodes = { [node] = true } })
+        v = (e and e.single) or ctx.measure(power_key(node), { addNodes = { [node] = true } })
         sign = 1
       end
       if v and not v.err then
@@ -2266,18 +2295,21 @@ local function measure_call(params, ctx)
     return entry
   end
 
-  -- C-55a (D-426): the weapon-set pools, the allocated main-tree nodes tagged 1 or 2 (see the header).
+  -- C-55a (D-426): the weapon-set pools, the allocated main-tree nodes tagged 1 or 2 (see the header). A node a user's
+  -- file tags to PoB v0.25.0's third set is in no pool (the server supports two weapon sets) and stays protected.
   local pools = { {}, {} }
   for id, node in pairs(spec.allocNodes) do
     local m = node.allocMode or 0
-    if m ~= 0 and is_main(node) then pools[m][id] = true end
+    if pools[m] and is_main(node) then pools[m][id] = true end
   end
   local itemSet = build.itemsTab.activeItemSet
-  local active = itemSet and itemSet.useSecondWeaponSet and 2 or 1
-  -- D-437: the weapon sets that hold the main group: the set of the weapon slot its socket group is in, else both.
+  -- U-11: the loadout's own set is the one PoB calculates on, its main group's (a main group on both sets follows the
+  -- item set's weapon set).
+  local active = BuildOps.main_weapon_set()
+  -- D-437: the weapon sets that hold the main group: U-11, its own set (PoB v0.24.0's set1/set2), nil for both.
   local mainGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
-  local mainSlot = mainGroup and mainGroup.slot and build.itemsTab.slots[mainGroup.slot]
-  local mainSet = mainSlot and tonumber(mainSlot.weaponSet) or nil
+  local mainSet = mainGroup and BuildOps.group_weapon_set(mainGroup)
+  if mainSet == 'both' then mainSet = nil end
   local fullDps = full_dps_stat()
 
   -- D-467: a pool group's figure on the boss config: the misc calculator's output with the group the main one.
@@ -2392,7 +2424,7 @@ local function measure_call(params, ctx)
     c.estimate = function(id)
       local node = spec.nodes[id]
       if not node or node.modKey == nil or node.modKey == '' or ctx.granted[id] then return 0 end
-      local key = node.alloc and (node.modKey .. '_remove') or node.modKey
+      local key = node.alloc and (power_key(node) .. '_remove') or power_key(node)
       local v = c.measure(key, node.alloc and { removeNodes = { [node] = true } } or { addNodes = { [node] = true } })
       if v.err then return 0 end
       return node.alloc and -v.delta[1] or v.delta[1]
@@ -2435,20 +2467,21 @@ local function measure_call(params, ctx)
     return rows
   end
   -- `fn(c)` with pool m's set active (switched for the call alone, the global skill cache wiped before and after) and
-  -- `c` its context.
+  -- `c` its context. U-11: PoB v0.24.0 calculates on the main group's set, so the other set is made every
+  -- calculation's (BuildOps.with_weapon_set: the flag and override.weaponSet, the misc calculator's included), whatever
+  -- the main group's set; the flag and the groups' sets are put back.
   local function in_pool(m, fn)
-    local prior = itemSet and itemSet.useSecondWeaponSet
     local switched = m ~= active and itemSet ~= nil
-    local ok, res = pcall(function()
-      if switched then
-        itemSet.useSecondWeaponSet = m == 2
-        if wipeGlobalCache then wipeGlobalCache() end
-      end
+    local function run()
+      if switched and wipeGlobalCache then wipeGlobalCache() end
       return fn(pool_context(m))
-    end)
+    end
+    local ok, res
     if switched then
-      itemSet.useSecondWeaponSet = prior
+      ok, res = pcall(BuildOps.with_weapon_set, m, run)
       if wipeGlobalCache then wipeGlobalCache() end
+    else
+      ok, res = pcall(run)
     end
     if not ok then error(res, 0) end
     return res
@@ -2728,10 +2761,11 @@ function M.node_power(params)
     ctx.figure = figure_params()
 
     -- D-435 (C-55): `clearGroup` is the plan's group number, as the compile record numbers it, mapped to PoB's index
-    -- here, after the loadout's skill set is selected and calculated: Compile.lua's group_indices numbers the groups
-    -- without a `source` first, in order, then PoB's own (a skill an item or the tree grants), which PoB may list
-    -- before them. A build not compiled from a plan is numbered the same way: its own groups in order, PoB's granted
-    -- ones after them. Without `clearGroup`, the main group.
+    -- here, after the loadout's skill set is selected and calculated: Compile.lua's group_indices numbers the plan's
+    -- groups first, in order (Compile.plan_group: those without a `source`, and a granted group holding a support or a
+    -- label, which PoB v0.24.0 keeps, U-9), then PoB's own (a bare group of a skill an item or the tree grants, or of
+    -- a weapon's default attack, U-10), which PoB may list before them. A build not compiled from a plan is numbered the same way: its own groups in order,
+    -- PoB's bare granted ones after them. Without `clearGroup`, the main group.
     local groups = build.skillsTab.socketGroupList or {}
     local _, number = Compile.group_indices()
     if params.clearGroup == nil then

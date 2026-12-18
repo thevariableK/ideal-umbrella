@@ -181,6 +181,125 @@ const D507_EDITS: Record<string, [string, string][]> = {
   ],
 };
 
+/**
+ * The PoB v0.25.0 upgrade (2026-12-14): the lines its game facts changed in the moved references, each `[its text now,
+ * its text before]`, put back like D-507's. U-11 (G-6, G-7, G-8): Wither is damage over time taken. U-9 (G-9): PoB rates
+ * nine meta gems' triggers by their Energy, PG-9 the rest.
+ */
+const PIN_V0250_EDITS: Record<string, [string, string][]> = {
+  'lookups.md': [
+    [
+      "- `energy not modelled`: an Energy meta gem whose Energy PoB doesn't model (since v0.25.0 it rates nine meta gems'\n  triggers by Energy, PG-9): PoB calculates the skills socketed in it as self-cast.",
+      "- `energy not modelled`: an Energy meta gem. PoB doesn't model Energy; any trigger rate it shows isn't based on Energy.",
+    ],
+  ],
+  'patterns.md': [
+    [
+      "- **PoB:** not modelled for most links: since v0.25.0 PoB rates nine meta gems' triggers by their Energy, the other\n  energy-based meta gems have no trigger rate (PG-9), so their rate is a hand calculation; each skill's own hit is\n  usually modelled.",
+      "- **PoB:** not modelled for most links: energy-based meta gems have no trigger rate (PG-9), so the rate is a\n  hand calculation; each skill's own hit is usually modelled.",
+    ],
+    [
+      "- **PoB:** not modelled: the loop (a trigger's output feeding its own condition; PG-9 for the meta gems whose Energy\n  PoB doesn't rate); Verglas needs a custom modifier (PG-22).",
+      '- **PoB:** not modelled: the trigger (PG-9); Verglas needs a custom modifier (PG-22).',
+    ],
+    [
+      '- **PoB:** modelled only for the nine meta gems whose Energy PoB rates since v0.25.0, else not (PG-9); hand\n  calculation, the resource by config.',
+      '- **PoB:** not modelled: meta-gem Energy (PG-9); hand calculation, the resource by config.',
+    ],
+    [
+      '- **PoB:** not modelled: Glory (PG-7), meta-gem energy outside the nine gems PoB rates since v0.25.0 (PG-9); hand\n  calculation.',
+      '- **PoB:** not modelled: Glory (PG-7), meta-gem energy (PG-9); hand calculation.',
+    ],
+    [
+      "each a config stand-in for earned state.\n  Wither is increased damage over time taken (since PoB v0.25.0; it was chaos damage taken), so it raises damage over\n  time and ailments, never a hit.",
+      'each a config stand-in for earned state.',
+    ],
+    // U-14: two study examples name 0_5 notables the 1_0 tree dropped (Dance with Death, Inner Turmoil).
+    [
+      "  Strike, Elemental Surge; the tree notable Dance with Death (25% more skill speed, empty off hand; on the 0_5 tree\n  only, gone from 1_0) to early maps",
+      "  Strike, Elemental Surge; Dance with Death (25% more skill speed, empty off hand) to early maps",
+    ],
+    [
+      "- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge] (Acolyte of\n  Chayula's notable on the 0_5 tree; the 1_0 tree has no Volatility node).",
+      "- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge].",
+    ],
+    [
+      "- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions] (Inner Turmoil on the 0_5 tree only:\n  the 1_0 tree has no Volatility node; the Catharsis support is in the pin).",
+      "- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions].",
+    ],
+  ],
+};
+
+/**
+ * The PoB v0.26.0 upgrade (2026-12-15): the lines its game facts changed in the moved references, each `[its text now,
+ * its text before]`. They are put back first, on the text as it is (before WU-174's anchors are, so no cite is
+ * restated here, but for the two anchors U-16 moved, without their rendered lines), and give the text the v0.25.0
+ * upgrade's edits find. U-3 (T-02): gems PoB renamed for 1.0, by game id (`pob-api/API/Util.lua`'s RENAMED_GEMS); D-9
+ * (confirmed by the user): the gems it removed or renamed and reworked. U-16 (T-19, T-20): the game facts and anchors
+ * it corrected after U-3, listed first.
+ */
+const PIN_V0260_EDITS: Record<string, [string, string][]> = {
+  'lookups.md': [
+    // U-16 (T-20): 1.0's boots Life tiers.
+    [
+      '`    T1 (item level 60): 140–159` and\n    `    T3 (item level 46): 100–119`, so at item level 82 its best tier allowed is T1 and its floor T3, lowest roll 100.',
+      '`    T1 (item level 60): 120–149` and\n    `    T3 (item level 46): 85–99`, so at item level 82 its best tier allowed is T1 and its floor T3, lowest roll 85.',
+    ],
+    ['Snipe is usable by Projected Mirage', 'Snipe is usable by Mirage Archer'],
+  ],
+  'patterns.md': [
+    // U-16 (T-19, T-20), after U-3, so put back first: legacy gems, Muster's undead count (PG-3), Pyromancer's and
+    // Flurry's reducers, 1.0's Nebuloch, and two cites re-anchored, restated without their rendered lines.
+    ['Pinpoint Critical (legacy) traded crit bonus', 'Pinpoint Critical trades crit bonus'],
+    [
+      "Swift Affliction, Brutality (before 1.0) and Herald of Blood on Corrupted Blood, said to\n  take its host cry's level",
+      "Swift Affliction, Brutality and Herald of Blood on Corrupted Blood, said to take its host\n  cry's level",
+    ],
+    [
+      'Urgent Totems\n  III (legacy) at every tier [mob-arc-totems] §3; [mob-ballista] §3; the totem gems grant their own resistances\n  (pin).',
+      'Urgent Totems III\n  at every tier [mob-arc-totems] §3; [mob-ballista] §3; the totem gems grant their own resistances (pin).',
+    ],
+    ['`pob:Modules/ModParser.lua#"reduced movement speed penalty from using skills"`', '`pob:Modules/ModParser.lua#"["(%d+)%% reduced movement speed penalty from"`'],
+    [
+      "a reducer helps only skills usable while moving, and Pyromancer's and Flurry's only fire or cold\n  skills (",
+      "a reducer helps only skills usable while moving; PoB doesn't read Pyromancer's and Flurry's fire- and\n  cold-skill lines as reducers (",
+    ],
+    ['modelled for Muster, counting undead types since 1.0, each spectre one (PG-3);', "modelled for Muster, by PoB's own count, which runs one or two types high (PG-3, PG-53);"],
+    [
+      "  [comparison]. Varashta: a new skeleton type with each Spirit gain [varashta]. Gemlings: Demolitionist's grenade\n  types [mob-grenades]; Spell Totem's",
+      "  [comparison]. Supporting Fire: a zoo of the cheapest types for Muster [supporting-fire]. Varashta: a new\n  skeleton type with each Spirit gain [varashta]. Gemlings: Demolitionist's grenade types [mob-grenades]; Spell\n  Totem's",
+    ],
+    ['count undead reviving types by hand (PG-3).', 'count the reviving types by hand (PG-53).'],
+    [
+      '(Nebuloch: "Damaging Attacks which do not already consume\n  Endurance Charges consume an Endurance Charges if able to Critically Hit"), `mechanic "always Critical"`; then the\n  crit clusters (`tree "Critical Damage Bonus"`) and Supercritical (more damage with crits, 20% less crit chance, pin).',
+      '(Nebuloch: "Attacks consume an Endurance Charge to Critically\n  Hit"), `mechanic "always Critical"`; then the crit clusters (`tree "Critical Damage Bonus"`) and Supercritical\n  (more damage with crits, 20% less crit chance, pin).',
+    ],
+    ['`pob:Data/ModCache.lua#"able to Critically Hit"]"`', '`pob:Data/ModCache.lua#"c["Attacks consume an Endurance Charge to Critically Hit""`'],
+    [
+      'A Nebuloch dropped since 1.0 gains chaos\n  instead; any wielder takes 100 chaos damage per second per Endurance Charge (pin).',
+      "Nebuloch's wielder takes 100 chaos damage per\n  second per Endurance Charge (pin).",
+    ],
+    ['Projected Mirage re-firing Cluster', 'Mirage Archer re-firing Cluster'],
+    ['Malignant Growth and Branching', 'Accelerated Growth II and Branching'],
+    ['modelled: Ballistics;', 'modelled: Projectile Acceleration III;'],
+    ['projectile speed (Ballistics)', 'projectile speed (Projectile Acceleration III)'],
+    ['block to damage, Subjugation;', 'block to damage, Refraction III;'],
+    ['about 6 Projected Mirage archers fire Snipe', 'about 6 Mirage Archers fire Snipe'],
+    ['coverage gives Projected Mirage a false', 'coverage gives Mirage Archer a false'],
+    ['Flash Grenade, Surprise Attack and Blinding Potency)', 'Flash Grenade, Blind I and II)'],
+    ['  stun (Compound Fracture aggravates bleeding', '  stun (Rupture aggravates bleeding'],
+    // D-9 (confirmed by the user): Galvanic Shards renamed Shockburst Shards, reworked; Catharsis, gone with no successor.
+    [
+      '  (Galvanic Shards, now Shockburst Shards; Herald of Thunder), a boss ammo on set 2 (Stormblast Bolts), Emergency\n  Reload between clips [mob-witchhunter] §2, §3; [glacial-bolt] §1.',
+      '  (Galvanic Shards, Herald of Thunder), a boss ammo on set 2 (Stormblast Bolts), Emergency Reload between clips\n  [mob-witchhunter] §2, §3; [glacial-bolt] §1.',
+    ],
+    [
+      'the 1_0 tree has no Volatility node; Catharsis left the pin at v0.26.0).',
+      'the 1_0 tree has no Volatility node; the Catharsis support is in the pin).',
+    ],
+  ],
+};
+
 describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
   const GK = path.join(REPO, 'skills', 'game-knowledge');
   const BG = path.join(REPO, 'skills', 'build-guide');
@@ -194,12 +313,16 @@ describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
     }
   });
 
-  it("the references differ from their a8d735c text only in paths (and in amendment 16's league lines, D-507)", () => {
+  it("the references differ from their a8d735c text only in paths (and in amendment 16's league lines, D-507, and the v0.25.0 and v0.26.0 upgrades' game facts)", () => {
     for (const [name, sha] of Object.entries(A8D735C_WITHOUT_PATHS)) {
       let text = fs.readFileSync(path.join(GK, 'references', name), 'utf8');
+      for (const [now, before] of PIN_V0260_EDITS[name] ?? []) {
+        expect({ name, edited: text.includes(now) }).toEqual({ name, edited: true });
+        text = text.replace(now, before);
+      }
       // WU-174 (D-532) rewrote patterns.md's PoB cites to anchors: put them back.
       if (name === 'patterns.md') text = beforeAnchors('skills/game-knowledge/references/patterns.md', text);
-      for (const [now, before] of D507_EDITS[name] ?? []) {
+      for (const [now, before] of [...(D507_EDITS[name] ?? []), ...(PIN_V0250_EDITS[name] ?? [])]) {
         expect({ name, edited: text.includes(now) }).toEqual({ name, edited: true });
         text = text.replace(now, before);
       }
