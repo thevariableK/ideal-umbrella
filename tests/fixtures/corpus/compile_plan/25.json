@@ -2234,6 +2234,22 @@
                   "fact": "support-sockets.tree-granted",
                   "confidence": "L"
                 }
+              },
+              {
+                "code": "granted-level",
+                "message": "Navira, the Last Mirage (skill group 1 gem 1) is written at level 20, but PoB gives the granted skill level 18: the passive Barya of Navira grants it at level 20, and PoB caps a passive's granted skill by the character's level. At another level the copy isn't PoB's granted group but a group of its own, which PoB measures at level 20 (a note, not a finding; D-539)",
+                "data": {
+                  "gem": "Navira, the Last Mirage",
+                  "group": 1,
+                  "index": 1,
+                  "planLevel": 20,
+                  "level": 18,
+                  "by": "tree",
+                  "grantLevel": 20,
+                  "from": "Barya of Navira",
+                  "separate": true,
+                  "path": "skills.groups[0].gems[0].level"
+                }
               }
             ]
           },

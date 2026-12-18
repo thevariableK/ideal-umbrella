@@ -3519,7 +3519,10 @@
               ]
             },
             {
-              "line": "This item gains bonuses from Socketed Items as though it was a Shield"
+              "line": "This item gains bonuses from Socketed Items as though it was a Shield",
+              "variants": [
+                "Shield"
+              ]
             }
           ],
           "name": "Darkness Enthroned",
@@ -3646,16 +3649,28 @@
               "line": "20% of Flask Recovery applied Instantly"
             },
             {
-              "line": "Legacy of Amethyst"
+              "line": "Legacy of Amethyst",
+              "variants": [
+                "Legacy of Amethyst"
+              ]
             },
             {
-              "line": "Legacy of Basalt"
+              "line": "Legacy of Basalt",
+              "variants": [
+                "Legacy of Basalt"
+              ]
             },
             {
-              "line": "Legacy of Bismuth"
+              "line": "Legacy of Bismuth",
+              "variants": [
+                "Legacy of Bismuth"
+              ]
             },
             {
-              "line": "Legacy of Diamond"
+              "line": "Legacy of Diamond",
+              "variants": [
+                "Legacy of Diamond"
+              ]
             },
             {
               "line": "Legacy of Gold",
@@ -4048,7 +4063,10 @@
               ]
             },
             {
-              "line": "This item gains bonuses from Socketed Soul Cores as though it was also a Helmet"
+              "line": "This item gains bonuses from Socketed Soul Cores as though it was also a Helmet",
+              "variants": [
+                "Helmet"
+              ]
             },
             {
               "line": "This item gains bonuses from Socketed Soul Cores as though it was also a Shield",
@@ -4096,7 +4114,10 @@
               ]
             },
             {
-              "line": "(80-120)% increased Armour, Evasion and Energy Shield"
+              "line": "(80-120)% increased Armour, Evasion and Energy Shield",
+              "variants": [
+                "Armour/Evasion/Energy Shield"
+              ]
             },
             {
               "line": "+(10-20)% to all Elemental Resistances"
@@ -4826,7 +4847,10 @@
               ]
             },
             {
-              "line": "Gain (0-25)% of Damage as Extra Chaos Damage"
+              "line": "Gain (0-25)% of Damage as Extra Chaos Damage",
+              "variants": [
+                "Mings Heart 1 Big Range"
+              ]
             },
             {
               "line": "100% of Elemental Damage Converted to Chaos Damage",
@@ -4955,7 +4979,10 @@
               ]
             },
             {
-              "line": "Ignites you inflict spread to other Enemies that"
+              "line": "Ignites you inflict spread to other Enemies that",
+              "variants": [
+                "Cracklecreep 1"
+              ]
             },
             {
               "line": "You take Fire Damage instead of Physical Damage from Bleeding",
@@ -5366,7 +5393,10 @@
               ]
             },
             {
-              "line": "You and Allies in your Presence have (11-16)% increased Cast Speed"
+              "line": "You and Allies in your Presence have (11-16)% increased Cast Speed",
+              "variants": [
+                "Kulemak 13"
+              ]
             },
             {
               "line": "You and Allies in your Presence have (0-25)% increased Cast Speed",
@@ -5408,10 +5438,16 @@
           "level": 65,
           "lines": [
             {
-              "line": "(300-400)% increased Armour, Evasion and Energy Shield"
+              "line": "(300-400)% increased Armour, Evasion and Energy Shield",
+              "variants": [
+                "Current"
+              ]
             },
             {
-              "line": "+(10-14) to Spirit per Socket filled"
+              "line": "+(10-14) to Spirit per Socket filled",
+              "variants": [
+                "Spirit"
+              ]
             },
             {
               "line": "+(5-7) to all Attributes per Socket filled",
@@ -5432,10 +5468,16 @@
               ]
             },
             {
-              "line": "+(45-60) to maximum Life per Socket filled"
+              "line": "+(45-60) to maximum Life per Socket filled",
+              "variants": [
+                "Life"
+              ]
             },
             {
-              "line": "+(50-60) to maximum Mana per Socket filled"
+              "line": "+(50-60) to maximum Mana per Socket filled",
+              "variants": [
+                "Mana"
+              ]
             },
             {
               "line": "Hits against you have (15-20)% reduced Critical Damage Bonus per Socket filled",
@@ -5673,7 +5715,10 @@
           "level": 28,
           "lines": [
             {
-              "line": "Grants Skill: Level (1-20) Rite of Restoration"
+              "line": "Grants Skill: Level (1-20) Rite of Restoration",
+              "variants": [
+                "Current"
+              ]
             },
             {
               "line": "(100-150)% increased Armour and Energy Shield"
@@ -5697,19 +5742,34 @@
               ]
             },
             {
-              "line": "Cannot use Life Flasks"
+              "line": "Cannot use Life Flasks",
+              "variants": [
+                "Current"
+              ]
             },
             {
-              "line": "Non-Unique Life Flasks apply their Effects constantly"
+              "line": "Non-Unique Life Flasks apply their Effects constantly",
+              "variants": [
+                "Current"
+              ]
             },
             {
-              "line": "Recovery from Life Flasks cannot be Instant"
+              "line": "Recovery from Life Flasks cannot be Instant",
+              "variants": [
+                "Current"
+              ]
             },
             {
-              "line": "Recovery from your Life Flasks cannot be applied to anything other than you"
+              "line": "Recovery from your Life Flasks cannot be applied to anything other than you",
+              "variants": [
+                "Current"
+              ]
             },
             {
-              "line": "(60-70)% less Life Flask Recovery"
+              "line": "(60-70)% less Life Flask Recovery",
+              "variants": [
+                "Current"
+              ]
             }
           ],
           "name": "Reverie",
@@ -7008,7 +7068,11 @@
               ]
             },
             {
-              "line": "+(20-25)% to Critical Damage Bonus"
+              "line": "+(20-25)% to Critical Damage Bonus",
+              "variants": [
+                "0.5.0",
+                "Current"
+              ]
             },
             {
               "line": "Bow Attacks fire 3 additional Arrows",
@@ -7025,7 +7089,10 @@
               "line": "Gain (12-18) Mana per enemy killed"
             },
             {
-              "line": "Bow Attacks have +(250-330)% Surpassing chance to fire an additional Projectile"
+              "line": "Bow Attacks have +(250-330)% Surpassing chance to fire an additional Projectile",
+              "variants": [
+                "Current"
+              ]
             }
           ],
           "name": "Death's Harp",
@@ -7421,7 +7488,10 @@
               ]
             },
             {
-              "line": "Possessed by Spirit Of The Cat for (10-20) seconds on use"
+              "line": "Possessed by Spirit Of The Cat for (10-20) seconds on use",
+              "variants": [
+                "Cat"
+              ]
             },
             {
               "line": "Possessed by Spirit Of The Owl for (10-20) seconds on use",
@@ -8957,7 +9027,10 @@
               ]
             },
             {
-              "line": "+(60-100) to maximum Mana"
+              "line": "+(60-100) to maximum Mana",
+              "variants": [
+                "Current"
+              ]
             },
             {
               "line": "(10-20)% increased Rarity of Items found",
@@ -8966,7 +9039,10 @@
               ]
             },
             {
-              "line": "(10-20)% increased Rarity of Items found"
+              "line": "(10-20)% increased Rarity of Items found",
+              "variants": [
+                "Current"
+              ]
             },
             {
               "line": "Gain (25-30)% of maximum Life as Extra maximum Energy Shield",
@@ -8975,7 +9051,10 @@
               ]
             },
             {
-              "line": "Gain (10-15)% of maximum Life as Extra maximum Energy Shield"
+              "line": "Gain (10-15)% of maximum Life as Extra maximum Energy Shield",
+              "variants": [
+                "Current"
+              ]
             },
             {
               "line": "(20-25)% of Damage taken bypasses Energy Shield",
@@ -8984,7 +9063,10 @@
               ]
             },
             {
-              "line": "10% of Damage taken bypasses Energy Shield"
+              "line": "10% of Damage taken bypasses Energy Shield",
+              "variants": [
+                "Current"
+              ]
             }
           ],
           "name": "Atziri's Disdain",
@@ -10001,7 +10083,10 @@
               ]
             },
             {
-              "line": "Skill Gems have no Attribute Requirements"
+              "line": "Skill Gems have no Attribute Requirements",
+              "variants": [
+                "Skill Gems"
+              ]
             }
           ],
           "name": "The Vertex",
@@ -10139,10 +10224,18 @@
           "level": 0,
           "lines": [
             {
-              "line": "Small Passive Skills in Radius also grant +(2-3)% to Chaos Resistance"
+              "line": "Small Passive Skills in Radius also grant +(2-3)% to Chaos Resistance",
+              "variants": [
+                "#28",
+                "Chaos Resistance"
+              ]
             },
             {
-              "line": "Small Passive Skills in Radius also grant +(2-4)% to Cold Resistance"
+              "line": "Small Passive Skills in Radius also grant +(2-4)% to Cold Resistance",
+              "variants": [
+                "#28",
+                "Cold Resistance"
+              ]
             },
             {
               "line": "Notable Passive Skills in Radius also grant Gain (2-4)% of Damage as Extra Chaos Damage",
@@ -10319,7 +10412,10 @@
               ]
             },
             {
-              "line": "Only affects Passives in Medium Ring"
+              "line": "Only affects Passives in Medium Ring",
+              "variants": [
+                "Medium Ring"
+              ]
             },
             {
               "line": "Only affects Passives in Medium-Large Ring",
@@ -10361,7 +10457,10 @@
           "level": 0,
           "lines": [
             {
-              "line": "(10-20)% less Armour, Evasion and Energy Shield"
+              "line": "(10-20)% less Armour, Evasion and Energy Shield",
+              "variants": [
+                "(10-20)% less Armour, Evasion and Energy Shield"
+              ]
             },
             {
               "line": "(10-20)% less Damage",
@@ -10502,7 +10601,10 @@
               ]
             },
             {
-              "line": "Mind Over Matter"
+              "line": "Mind Over Matter",
+              "variants": [
+                "Mind Over Matter"
+              ]
             },
             {
               "line": "Necromantic Talisman",
@@ -10604,106 +10706,242 @@
           "level": 0,
           "lines": [
             {
-              "line": "Passives in radius of Ancestral Bond can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Ancestral Bond can be Allocated without being connected to your tree",
+              "variants": [
+                "Ancestral Bond",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Avatar of Fire can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Avatar of Fire can be Allocated without being connected to your tree",
+              "variants": [
+                "Avatar of Fire",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Blackflame Covenant can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Blackflame Covenant can be Allocated without being connected to your tree",
+              "variants": [
+                "Blackflame Covenant",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Blood Magic can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Blood Magic can be Allocated without being connected to your tree",
+              "variants": [
+                "Blood Magic",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Bulwark can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Bulwark can be Allocated without being connected to your tree",
+              "variants": [
+                "Bulwark",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Chaos Inoculation can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Chaos Inoculation can be Allocated without being connected to your tree",
+              "variants": [
+                "Chaos Inoculation",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Conduit can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Conduit can be Allocated without being connected to your tree",
+              "variants": [
+                "Conduit",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Crimson Assault can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Crimson Assault can be Allocated without being connected to your tree",
+              "variants": [
+                "Crimson Assault",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Dance with Death can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Dance with Death can be Allocated without being connected to your tree",
+              "variants": [
+                "Dance with Death",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Eldritch Battery can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Eldritch Battery can be Allocated without being connected to your tree",
+              "variants": [
+                "Eldritch Battery",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Elemental Equilibrium can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Elemental Equilibrium can be Allocated without being connected to your tree",
+              "variants": [
+                "Elemental Equilibrium",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Eternal Youth can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Eternal Youth can be Allocated without being connected to your tree",
+              "variants": [
+                "Eternal Youth",
+                "Everything (QoL Test Variant)"
+              ]
             },
             {
-              "line": "Passives in radius of Giant's Blood can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Giant's Blood can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Giant's Blood"
+              ]
             },
             {
-              "line": "Passives in radius of Glancing Blows can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Glancing Blows can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Glancing Blows"
+              ]
             },
             {
-              "line": "Passives in radius of Heartstopper can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Heartstopper can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Heartstopper"
+              ]
             },
             {
-              "line": "Passives in radius of Hollow Palm Technique can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Hollow Palm Technique can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Hollow Palm Technique"
+              ]
             },
             {
-              "line": "Passives in radius of Iron Reflexes can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Iron Reflexes can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Iron Reflexes"
+              ]
             },
             {
-              "line": "Passives in radius of Lord of the Wilds can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Lord of the Wilds can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Lord of the Wilds"
+              ]
             },
             {
-              "line": "Passives in radius of Mind Over Matter can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Mind Over Matter can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Mind Over Matter"
+              ]
             },
             {
-              "line": "Passives in radius of Necromantic Talisman can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Necromantic Talisman can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Necromantic Talisman"
+              ]
             },
             {
-              "line": "Passives in radius of Oasis can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Oasis can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Oasis"
+              ]
             },
             {
-              "line": "Passives in radius of Pain Attunement can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Pain Attunement can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Pain Attunement"
+              ]
             },
             {
-              "line": "Passives in radius of Primal Hunger can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Primal Hunger can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Primal Hunger"
+              ]
             },
             {
-              "line": "Passives in radius of Resolute Technique can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Resolute Technique can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Resolute Technique"
+              ]
             },
             {
-              "line": "Passives in radius of Resonance can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Resonance can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Resonance"
+              ]
             },
             {
-              "line": "Passives in radius of Ritual Cadence can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Ritual Cadence can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Ritual Cadence"
+              ]
             },
             {
-              "line": "Passives in radius of Scarred Faith can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Scarred Faith can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Scarred Faith"
+              ]
             },
             {
-              "line": "Passives in radius of Trarthan Ingenuity can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Trarthan Ingenuity can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Trarthan Ingenuity"
+              ]
             },
             {
-              "line": "Passives in radius of Trusted Kinship can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Trusted Kinship can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Trusted Kinship"
+              ]
             },
             {
-              "line": "Passives in radius of Unwavering Stance can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Unwavering Stance can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Unwavering Stance"
+              ]
             },
             {
-              "line": "Passives in radius of Vaal Pact can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Vaal Pact can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Vaal Pact"
+              ]
             },
             {
-              "line": "Passives in radius of Whispers of Doom can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Whispers of Doom can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Whispers of Doom"
+              ]
             },
             {
-              "line": "Passives in radius of Wildsurge Incantation can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Wildsurge Incantation can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Wildsurge Incantation"
+              ]
             },
             {
-              "line": "Passives in radius of Zealot's Oath can be Allocated without being connected to your tree"
+              "line": "Passives in radius of Zealot's Oath can be Allocated without being connected to your tree",
+              "variants": [
+                "Everything (QoL Test Variant)",
+                "Zealot's Oath"
+              ]
             }
           ],
           "name": "From Nothing",
@@ -10751,10 +10989,16 @@
           "level": 0,
           "lines": [
             {
-              "line": "(5-10)% chance to Aggravate Bleeding on targets you Hit with Attacks"
+              "line": "(5-10)% chance to Aggravate Bleeding on targets you Hit with Attacks",
+              "variants": [
+                "Prefix Aggravate Bleed On Attack Hit Chance"
+              ]
             },
             {
-              "line": "(5-8)% increased Attack Speed while a Rare or Unique Enemy is in your Presence"
+              "line": "(5-8)% increased Attack Speed while a Rare or Unique Enemy is in your Presence",
+              "variants": [
+                "Prefix Attack Speed Percent If Rare Or Unique Enemy Nearby"
+              ]
             },
             {
               "line": "(40-60)% increased Armour from Equipped Body Armour",
@@ -10979,10 +11223,16 @@
               ]
             },
             {
-              "line": "(4-8)% increased Critical Hit Chance"
+              "line": "(4-8)% increased Critical Hit Chance",
+              "variants": [
+                "Suffix Crit Chance For Jewel"
+              ]
             },
             {
-              "line": "(6-12)% increased Critical Damage Bonus"
+              "line": "(6-12)% increased Critical Damage Bonus",
+              "variants": [
+                "Suffix Crit Multiplier For Jewel"
+              ]
             },
             {
               "line": "(2-3)% of Damage is taken from Mana before Life",
@@ -11198,7 +11448,10 @@
               ]
             },
             {
-              "line": "Remembrancing (100-8000) songworthy deeds by the line of Olroth"
+              "line": "Remembrancing (100-8000) songworthy deeds by the line of Olroth",
+              "variants": [
+                "Olroth"
+              ]
             },
             {
               "line": "Passives in radius are Conquered by the Kalguur"
@@ -13894,7 +14147,10 @@
               ]
             },
             {
-              "line": "+(1-3) to Level of all Worldcutter Skills"
+              "line": "+(1-3) to Level of all Worldcutter Skills",
+              "variants": [
+                "Worldcutter"
+              ]
             }
           ],
           "name": "Prism of Belief",
@@ -13924,7 +14180,10 @@
               ]
             },
             {
-              "line": "Can Allocate Passive Skills from the Warrior's starting point"
+              "line": "Can Allocate Passive Skills from the Warrior's starting point",
+              "variants": [
+                "Warrior"
+              ]
             },
             {
               "line": "Can Allocate Passive Skills from the Mercenary's starting point",
@@ -13984,7 +14243,10 @@
               ]
             },
             {
-              "line": "Glorifying the defilement of (100-8000) souls in tribute to Ulaman"
+              "line": "Glorifying the defilement of (100-8000) souls in tribute to Ulaman",
+              "variants": [
+                "Ulaman"
+              ]
             },
             {
               "line": "Passives in radius are Conquered by the Abyssals"
@@ -14014,7 +14276,10 @@
               ]
             },
             {
-              "line": "Allocates 4 Sinister Jewel sockets"
+              "line": "Allocates 4 Sinister Jewel sockets",
+              "variants": [
+                "4 Sinister Sockets"
+              ]
             }
           ],
           "name": "Voices",
@@ -14934,16 +15199,28 @@
               "line": "Inflict Abyssal Wasting on Hit"
             },
             {
-              "line": "Targets affected by Abyssal Wasting in your Presence have double Power"
+              "line": "Targets affected by Abyssal Wasting in your Presence have double Power",
+              "variants": [
+                "Amanamu Abyssal Wasting Doubled Power"
+              ]
             },
             {
-              "line": "Targets affected by Abyssal Wasting you inflict are Hindered"
+              "line": "Targets affected by Abyssal Wasting you inflict are Hindered",
+              "variants": [
+                "Amanamu Abyssal Wasting Hinders"
+              ]
             },
             {
-              "line": "(60-100)% increased Magnitude of Abyssal Wasting you inflict"
+              "line": "(60-100)% increased Magnitude of Abyssal Wasting you inflict",
+              "variants": [
+                "Amanamu Abyssal Wasting Increased Effect"
+              ]
             },
             {
-              "line": "Abyssal Wasting you inflict has Infinite Duration"
+              "line": "Abyssal Wasting you inflict has Infinite Duration",
+              "variants": [
+                "Amanamu Abyssal Wasting Infinite Duration"
+              ]
             },
             {
               "line": "(10-20)% chance to gain Onslaught for 3 seconds when you kill an",
@@ -16145,7 +16422,10 @@
               ]
             },
             {
-              "line": "Grants Skill: Level (1-20) Purity of Lightning"
+              "line": "Grants Skill: Level (1-20) Purity of Lightning",
+              "variants": [
+                "Lightning"
+              ]
             },
             {
               "line": "Allies in your Presence deal (15-23) to (28-35) added Attack Fire Damage",
@@ -16160,7 +16440,10 @@
               ]
             },
             {
-              "line": "Allies in your Presence deal 1 to (56-70) added Attack Lightning Damage"
+              "line": "Allies in your Presence deal 1 to (56-70) added Attack Lightning Damage",
+              "variants": [
+                "Lightning"
+              ]
             },
             {
               "line": "50% of your Base Life Regeneration is granted to Allies in your Presence"
@@ -16988,7 +17271,10 @@
               "line": "(100-300)% increased Evasion Rating"
             },
             {
-              "line": "+1 to Level of all Fire Skills"
+              "line": "+1 to Level of all Fire Skills",
+              "variants": [
+                "Level: 2 Cold, 1 Fire, 3 Lightning"
+              ]
             },
             {
               "line": "+1 to Level of all Fire Skills",
@@ -17021,7 +17307,10 @@
               ]
             },
             {
-              "line": "+1 to Level of all Cold Skills"
+              "line": "+1 to Level of all Cold Skills",
+              "variants": [
+                "Level: 2 Cold, 1 Fire, 3 Lightning"
+              ]
             },
             {
               "line": "+2 to Level of all Cold Skills",
@@ -17054,7 +17343,10 @@
               ]
             },
             {
-              "line": "+2 to Level of all Lightning Skills"
+              "line": "+2 to Level of all Lightning Skills",
+              "variants": [
+                "Level: 2 Cold, 1 Fire, 3 Lightning"
+              ]
             },
             {
               "line": "+1 to Level of all Lightning Skills",
@@ -17087,7 +17379,10 @@
               ]
             },
             {
-              "line": "+1% to Maximum Fire Resistance"
+              "line": "+1% to Maximum Fire Resistance",
+              "variants": [
+                "Max Res: 1 Fire, 2 Cold, 3 Lightning"
+              ]
             },
             {
               "line": "+1% to Maximum Fire Resistance",
@@ -17120,7 +17415,10 @@
               ]
             },
             {
-              "line": "+2% to Maximum Cold Resistance"
+              "line": "+2% to Maximum Cold Resistance",
+              "variants": [
+                "Max Res: 1 Fire, 2 Cold, 3 Lightning"
+              ]
             },
             {
               "line": "+3% to Maximum Cold Resistance",
@@ -17153,7 +17451,10 @@
               ]
             },
             {
-              "line": "+3% to Maximum Lightning Resistance"
+              "line": "+3% to Maximum Lightning Resistance",
+              "variants": [
+                "Max Res: 1 Fire, 2 Cold, 3 Lightning"
+              ]
             },
             {
               "line": "+2% to Maximum Lightning Resistance",
@@ -18038,7 +18339,10 @@
               "line": "(60-80)% increased Desecrated Modifier magnitudes"
             },
             {
-              "line": "(100-160)% increased Chaos Damage"
+              "line": "(100-160)% increased Chaos Damage",
+              "variants": [
+                "Chaos Damage and Curse"
+              ]
             },
             {
               "line": "(100-160)% increased Chaos Damage",
@@ -18047,16 +18351,28 @@
               ]
             },
             {
-              "line": "(100-160)% increased Spell Physical Damage"
+              "line": "(100-160)% increased Spell Physical Damage",
+              "variants": [
+                "Spell Physical Damage and Bleed Chance"
+              ]
             },
             {
-              "line": "+(40-60) to Spirit"
+              "line": "+(40-60) to Spirit",
+              "variants": [
+                "Spirit and Spirit Reservation Efficiency"
+              ]
             },
             {
-              "line": "(10-20)% increased Duration of Elemental Ailments on Enemies"
+              "line": "(10-20)% increased Duration of Elemental Ailments on Enemies",
+              "variants": [
+                "Elemental Damage and Ailment Duration"
+              ]
             },
             {
-              "line": "(100-160)% increased Elemental Damage"
+              "line": "(100-160)% increased Elemental Damage",
+              "variants": [
+                "Elemental Damage and Ailment Duration"
+              ]
             },
             {
               "line": "Enemies you kill have a (5-10)% chance to explode, dealing a quarter of their maximum Life as Chaos damage",
@@ -18065,10 +18381,16 @@
               ]
             },
             {
-              "line": "Enemies you Curse have -(8-5)% to Chaos Resistance"
+              "line": "Enemies you Curse have -(8-5)% to Chaos Resistance",
+              "variants": [
+                "Chaos Damage and Curse"
+              ]
             },
             {
-              "line": "(6-10)% increased Spirit Reservation Efficiency"
+              "line": "(6-10)% increased Spirit Reservation Efficiency",
+              "variants": [
+                "Spirit and Spirit Reservation Efficiency"
+              ]
             },
             {
               "line": "(28-56)% increased Magnitude of Unholy Might buffs you grant",
@@ -18083,7 +18405,10 @@
               ]
             },
             {
-              "line": "(40-50)% increased Pin Buildup"
+              "line": "(40-50)% increased Pin Buildup",
+              "variants": [
+                "Spell Physical Damage and Bleed Chance"
+              ]
             }
           ],
           "name": "The Unborn Lich",
@@ -18668,7 +18993,10 @@
               ]
             },
             {
-              "line": "+4 to Level of Temporal Chains Skills"
+              "line": "+4 to Level of Temporal Chains Skills",
+              "variants": [
+                "Temporal Chains"
+              ]
             },
             {
               "line": "+4 to Level of Vulnerability Skills",
