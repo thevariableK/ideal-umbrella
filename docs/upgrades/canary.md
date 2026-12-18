@@ -8,10 +8,15 @@ releases only (D-508).
 ## What it runs
 
 ```
-node scripts/pob-canary.mjs [<ref>] [--repo <https://github.com/...>] [--tests <test file>]...
+node scripts/pob-canary.mjs [<ref>] [--repo <https://github.com/...>] [--tests <contract test file>]... [--lock <path>]
 ```
 
-`<ref>` is a branch or a tag of the pin's repository, `beta` by default. Six checks run, each a section of the report:
+`<ref>` is a branch or a tag of the pin's repository, `beta` by default.
+- `--tests` narrows the contract run to some of `tests/integration/contract*.test.ts`. No other test is taken, since
+  another test may write the pin's export folder from the clone.
+- `--lock` names another lock file, for the tests only.
+
+Six checks run, each a section of the report:
 
 | Check | What it compares | A finding |
 |---|---|---|
@@ -34,7 +39,9 @@ folder inside the checkout.
 
 It never writes `vendor/`, `pob-pin.json` or any file in the checkout. Every child runs from a temporary folder, with
 `spawnServer`'s safe environment: the trade cookie removed, trade and poe.ninja off, temporary builds, state and guides
-folders. The one exception is the probe, which PoB's module loading needs to run in the tree's `src/`. Its Jest run
+folders (`TEMP` and `TMP` too, on Windows), the clone's git included. The one exception to the temporary cwd is the
+probe, which PoB's module loading needs to run in the tree's `src/`. The folder is always absolute: a relative
+`XDG_STATE_HOME` is resolved where the canary starts. Its Jest run
 reads and writes the clone's export through `POB_EXPORT_DIR`, never `vendor/.pob-export`. It takes the gate lock, so it
 refuses while a gate, an upgrade or the corpus runs, and fetches only from GitHub, read-only, with no cookie.
 
@@ -42,8 +49,11 @@ refuses while a gate, an upgrade or the corpus runs, and fetches only from GitHu
 
 `canary/report.json` (Appendix A.9): `{ ref, repo, commit, version, ranAt, pin, elapsedMs, checks }`, each check
 `{ status, items, summary, elapsedMs, error? }`, `status` one of `ok`, `findings`, `failed` and `skipped`. Each item
-carries `firstSeen`, the run that first reported it, carried from the last report. `canary/report.md` is the same for a
-reader: the checks' table, then every finding, newest first.
+carries `firstSeen`, the run that first reported it on that ref, kept in `canary/first-seen.json` across runs. A run whose
+checks failed, or a one-off run on another ref, loses no date. A finding's identity leaves out the text that moves with our
+own files: a test failure's message, and a mirror's cited lines. `canary/report.md` is the same for a reader: the
+checks' table, then every finding, newest first. Each run overwrites both report files, a one-off run on another ref
+included. The weekly run puts `beta`'s back.
 
 The findings are a pre-triaged work list, not code on `main`. Code lands when a change ships in a release, or on the
 user's say-so. A coordinator session reads `report.md` when it is newer than the last upgrade record, and the release

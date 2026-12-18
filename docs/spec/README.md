@@ -2205,9 +2205,11 @@ ignored-attribute list.
 **C-75 The canary** (new; approved 2026-12-12; built at WU-195, 2026-12-18; M-35; D-544; a17 §21, Appendix A.9).
 `scripts/pob-canary.mjs <ref>`; `<stateDir>/canary/` (the clone, its export, `report.json` `{ref, commit, ranAt, pin,
 checks}` and `report.md`); never `vendor/`, `pob-pin.json` or the checkout. As built: `[<ref>] [--repo <url>] [--tests
-<file>]...`, `beta` and the pin's repository by default, a GitHub https URL or a file:// fixture only; the checks
+<contract test file>]... [--lock <path>]`, `beta` and the pin's repository by default, a GitHub https URL or a file:// fixture
+only, `--tests` taking `tests/integration/contract*.test.ts` only and `--lock` for the tests; the checks
 `clone`, `export`, `probe`, `fingerprints`, `compat` and `contract`, each `{status, items, summary, elapsedMs}`,
-every item with its `firstSeen`, carried from the last report; `report.json` adds `repo`, `version` and `elapsedMs`;
+every item with its `firstSeen`, kept by ref in `first-seen.json` across runs (a finding's identity without its message or
+cited lines); `report.json` adds `repo`, `version` and `elapsedMs`;
 `report.md` lists the findings newest first; exit 0, 1 (a check failed) or 2 (refused). The contract run's export is
 named by `POB_EXPORT_DIR`, a development variable the entry (C-7), the test setup and the test helpers honour.
 `scripts/pob-canary-task.cmd` is the scheduled task's action (HG-43).

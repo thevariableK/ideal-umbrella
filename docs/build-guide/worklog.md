@@ -8770,5 +8770,21 @@ Built on `m35-canary`, in the worktree `E:\Code\ideal-umbrella-wt\m35`, off `mai
   is the same as the pin's, since `beta` hasn't moved since the release. Every check was ok, with no finding, in 126 s
   (the contract tests 84 s, 137 passed). The report is in the user's state folder; WU-196's first scheduled run follows
   once the user creates the task (HG-43).
+- **The review** (a read-only agent, 0.12M tokens, while the gate ran; the coordinator stopped that gate to fix what it
+  found):
+  - A relative `XDG_STATE_HOME` left the canary's folder relative. The children run from temporary cwds, so the
+    export landed elsewhere. Worse, the contract run's `POB_EXPORT_DIR` was relative, which Jest's setup read as
+    unset, so it would have rewritten `vendor/.pob-export` from `beta`. Fixed: the folder is resolved, and Jest's
+    setup refuses a relative `POB_EXPORT_DIR`.
+  - `--tests` took any test file. One that writes the pin's export folder (pin-compat's re-saves) would have written
+    it from the clone. Fixed: contract files only.
+  - `firstSeen` came only from the last report. A failed run, or a one-off run on another ref, lost every date.
+    Fixed: `first-seen.json`, by ref, keeps them. A finding's identity also leaves out a test failure's message and
+    a mirror's cited lines, which move with our files.
+  - The integration test took the machine's real lock. Fixed: `--lock`, a temporary file.
+  - The clone's git ran in the checkout with this process's environment. Fixed: `cloneRef` takes an env and a cwd,
+    and the canary passes its safe ones.
+  - `TMPDIR` does nothing on Windows. Fixed: `TEMP` and `TMP` are set too. A temporary folder that can't be
+    removed is logged, never a failed check.
 - **Next:** WU-196 (the user's task, then its first report read and recorded in `docs/upgrades/canary.md`), then
   WU-197.

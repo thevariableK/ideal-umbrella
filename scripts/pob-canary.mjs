@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // scripts/pob-canary.mjs: the canary on PoB's `beta` (amendment 17 §21, D-544, C-75, Appendix A.9).
 //
-//   node scripts/pob-canary.mjs [<ref>] [--repo <url>] [--tests <test file>]...
+//   node scripts/pob-canary.mjs [<ref>] [--repo <url>] [--tests <contract test file>]... [--lock <path>]
 //
 // It runs the upgrade's checks against a PoB tree that isn't released yet, so a release's work is listed before the
 // release lands. <ref> is a branch or a tag of the pin's repository (pob-pin.json's `repo`), `beta` by default, which
@@ -18,6 +18,8 @@
 //   probe-pin.json, probe.json   the internals probe on each tree (scripts/pob-internals.lua)
 //   export-diff.txt, compat.json, compat.txt, contract.json, contract.log   each check's own output
 //   report.json, report.md       the report (Appendix A.9)
+//   first-seen.json      when each finding was first reported, by ref: { <ref>: { <item key>: <ranAt> } }, kept across
+//                        runs, so a run whose checks failed, or a one-off run on another ref, loses no date
 //
 // The checks, in order, each a section of the report (`checks.<name>`: status `ok`, `findings`, `failed` or
 // `skipped`, its items, its summary and its elapsed time):
@@ -33,16 +35,19 @@
 //   contract     the contract tests (D-534, tests/integration/contract*.test.ts, or the --tests files) on the clone: Jest
 //                with POB_FORK_PATH at the clone, POB_ALLOW_UNPINNED=true and POB_EXPORT_DIR at the clone's export, so
 //                its setup reads and writes that export, never vendor/.pob-export. On Windows a failure the Windows
-//                baseline lists isn't a finding (D-528).
-// Each finding carries `firstSeen`, the run that first reported it (carried from the last report.json), and report.md
-// lists the findings newest first, so a weekly reader sees this week's first.
+//                baseline lists isn't a finding (D-528). --tests takes contract files only: another test may write
+//                the pin's export folder, which only POB_EXPORT_DIR's readers leave alone.
+// Each finding carries `firstSeen`, the run that first reported it on this ref (first-seen.json), and report.md lists
+// the findings newest first, so a weekly reader sees this week's first. A finding's identity is its check and its
+// fields, but for the text that moves with our own files (a test failure's message, a mirror's cited lines).
 //
 // Safety (D-544): every child runs from a temporary cwd, but the probe, which PoB's module loading needs at the tree's
 // src/; with spawnServer's safe env (tests/helpers/spawnServer.ts): the trade cookie removed, trade and poe.ninja off,
 // trade requests pointed at a dead address, and temporary POB_DIRECTORY, XDG_STATE_HOME, POB_GUIDES_DIRECTORY and
 // TMPDIR. It never writes vendor/, pob-pin.json or any file in the checkout. It fetches only from GitHub (--repo takes
 // an https://github.com/ URL, or a file:// URL for the tests' fixture ref), read-only, with no cookie. It takes the gate
-// lock (scripts/gate-lock.mjs, D-528), so it never runs beside a gate, an upgrade or the corpus.
+// lock (scripts/gate-lock.mjs, D-528), so it never runs beside a gate, an upgrade or the corpus; --lock names another
+// lock file, for the tests only. The clone's git, too, gets the safe environment and a temporary cwd.
 //
 // Its findings are a pre-triaged work list, not code on `main`: code lands when a change ships in a release, or on the
 // user's say-so. A coordinator session reads report.md when it is newer than the last upgrade record (CLAUDE.md).
@@ -123,7 +128,8 @@ export function childEnv(base, temp, extra = {}) {
 /** The canary's folder: <stateDir>/canary, the server's state folder as src/index.ts resolves it. */
 export function canaryDir(env = process.env, home = os.homedir()) {
   const stateHome = env.XDG_STATE_HOME ? env.XDG_STATE_HOME : path.join(home, '.local', 'state');
-  return path.join(stateHome, 'ideal-umbrella', 'canary');
+  // Absolute, always: a child runs from a temporary cwd, where a relative folder would name another place.
+  return path.resolve(stateHome, 'ideal-umbrella', 'canary');
 }
 
 /** Whether `p` is `root` or inside it (case-insensitively on Windows). */
@@ -143,10 +149,14 @@ export function allowedRepo(url) {
 
 class Usage extends Error {}
 
-/** The command line: { ref, repo, tests }. Throws Usage. */
+/** A contract test file (D-534), the only tests the canary runs on another tree. */
+const CONTRACT_TEST = /^tests\/integration\/contract(\.[\w.-]+)?\.test\.ts$/;
+
+/** The command line: { ref, repo, tests, lock }. Throws Usage. */
 export function parseArgs(argv, { pinRepo = null } = {}) {
   let ref = null;
   let repo = pinRepo;
+  let lock = null;
   const tests = [];
   const rest = [...argv];
   while (rest.length > 0) {
@@ -157,6 +167,10 @@ export function parseArgs(argv, { pinRepo = null } = {}) {
     } else if (a === '--tests') {
       if (rest.length === 0) throw new Usage('--tests needs a test file');
       tests.push(rest.shift());
+    } else if (a === '--lock') {
+      if (rest.length === 0) throw new Usage('--lock needs a path');
+      lock = rest.shift();
+      if (!path.isAbsolute(lock)) throw new Usage(`--lock takes an absolute path, not "${lock}"`);
     } else if (a.startsWith('-')) throw new Usage(`unknown option ${a}`);
     else if (ref === null) ref = a;
     else throw new Usage(`one ref only, not "${a}"`);
@@ -166,9 +180,9 @@ export function parseArgs(argv, { pinRepo = null } = {}) {
   if (!repo) throw new Usage('no repository: pob-pin.json names none, and --repo was not given');
   if (!allowedRepo(repo)) throw new Usage(`"${repo}" isn't a GitHub repository (https://github.com/<owner>/<name>): the canary fetches only from GitHub`);
   for (const t of tests) {
-    if (path.isAbsolute(t) || t.split(/[\\/]/).includes('..') || !/\.test\.ts$/.test(t)) throw new Usage(`"${t}" isn't a test file of the repository (tests/.../<name>.test.ts)`);
+    if (!CONTRACT_TEST.test(t)) throw new Usage(`"${t}" isn't a contract test file (tests/integration/contract*.test.ts)`);
   }
-  return { ref, repo, tests };
+  return { ref, repo, tests, lock };
 }
 
 // ------------------------------------------------------------------------------------------------------------
@@ -181,26 +195,34 @@ function canonical(v) {
   return JSON.stringify(v);
 }
 
-/** An item's identity across runs: its check and its fields, without `firstSeen`. */
+/** The fields left out of an item's identity: its date, and text that moves with our own files, not PoB's. */
+export const UNKEYED = ['firstSeen', 'message', 'cited'];
+
+/** An item's identity across runs: its check and its fields, without UNKEYED's. */
 export function itemKey(check, item) {
-  const { firstSeen, ...rest } = item;
+  const rest = Object.fromEntries(Object.entries(item).filter(([k]) => !UNKEYED.includes(k)));
   return crypto.createHash('sha1').update(`${check}\n${canonical(rest)}`).digest('hex');
 }
 
 /**
- * Each check's items with `firstSeen`: the previous report's, for an item it also had, else this run's `ranAt`.
- * Returns the checks, new objects.
+ * Each check's items with `firstSeen`: the date `seen` (first-seen.json's entry for the ref, { <item key>: <date> })
+ * holds for it, else this run's `ranAt`. Returns { checks, seen }: the checks, new objects, and `seen` with this run's
+ * items added. A key is never dropped, so a finding a failed run didn't report keeps its date.
  */
-export function carryFirstSeen(checks, previous, ranAt) {
-  const seen = new Map();
-  for (const [name, c] of Object.entries(previous?.checks ?? {})) {
-    for (const item of c.items ?? []) if (item.firstSeen) seen.set(itemKey(name, item), item.firstSeen);
-  }
+export function carryFirstSeen(checks, seen, ranAt) {
+  const next = { ...(seen ?? {}) };
   const out = {};
   for (const [name, c] of Object.entries(checks)) {
-    out[name] = { ...c, items: (c.items ?? []).map((item) => ({ ...item, firstSeen: seen.get(itemKey(name, item)) ?? ranAt })) };
+    out[name] = {
+      ...c,
+      items: (c.items ?? []).map((item) => {
+        const key = itemKey(name, item);
+        next[key] ??= ranAt;
+        return { ...item, firstSeen: next[key] };
+      }),
+    };
   }
-  return out;
+  return { checks: out, seen: next };
 }
 
 /** An item as one line: its kind and fields. */
@@ -286,8 +308,18 @@ function tempFolders(label) {
     fs.mkdirSync(p);
     return p;
   };
-  const env = { POB_DIRECTORY: sub('builds'), XDG_STATE_HOME: sub('state'), POB_GUIDES_DIRECTORY: sub('guides'), TMPDIR: sub('tmp') };
-  return { cwd: sub('cwd'), env, remove: () => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) };
+  const tmp = sub('tmp');
+  // Node's os.tmpdir() reads TMPDIR on Linux and TEMP, then TMP, on Windows.
+  const env = { POB_DIRECTORY: sub('builds'), XDG_STATE_HOME: sub('state'), POB_GUIDES_DIRECTORY: sub('guides'), TMPDIR: tmp, TEMP: tmp, TMP: tmp };
+  const remove = () => {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (error) {
+      // A file a child still holds (Windows): left in the system's temp folder, never a failed check.
+      log(`could not remove ${dir}: ${error.message}`);
+    }
+  };
+  return { cwd: sub('cwd'), env, remove };
 }
 
 /** Run a command; { status, stdout, stderr }. Throws when it can't start. */
@@ -361,11 +393,13 @@ export async function canary({ ref, repo, tests, dir, base = process.env, now = 
   const started = performance.now();
   const pin = readJson(path.join(REPO, 'pob-pin.json'));
   const ranAt = now().toISOString();
-  let previous = null;
+  if (!path.isAbsolute(dir)) throw new Error(`the canary's folder must be an absolute path, not ${dir}`);
+  const ledgerFile = path.join(dir, 'first-seen.json');
+  let ledger = {};
   try {
-    previous = readJson(path.join(dir, 'report.json'));
+    ledger = readJson(ledgerFile);
   } catch {
-    previous = null;
+    ledger = {};
   }
   fs.mkdirSync(dir, { recursive: true });
   const ctx = { pob: path.join(dir, 'pob'), exports: {}, commit: null, version: null };
@@ -375,10 +409,17 @@ export async function canary({ ref, repo, tests, dir, base = process.env, now = 
     // The ref's clone, afresh; its version and the files the engine's pin check hashes beside the manifest.
     async clone() {
       // Every comparison is against vendor/: it must be the pin (the canary never fetches it, D-544).
-      const head = spawnSync('git', ['-C', VENDOR, 'rev-parse', 'HEAD'], { encoding: 'utf8', env: childEnv(base, {}), windowsHide: true }).stdout?.trim();
-      if (head !== pin.commit) throw new Error(`vendor/PathOfBuilding-PoE2 is at ${head || 'no commit'}, not the pin's ${pin.commit}: run the pin's fetch (pnpm run pob:fetch) first`);
-      fs.rmSync(ctx.pob, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-      ctx.commit = cloneRef({ repo, ref, dir: ctx.pob });
+      const t = tempFolders('clone');
+      try {
+        const env = childEnv(base, t.env);
+        const head = spawnSync('git', ['-C', VENDOR, 'rev-parse', 'HEAD'], { cwd: t.cwd, encoding: 'utf8', env, windowsHide: true }).stdout?.trim();
+        if (head !== pin.commit) throw new Error(`vendor/PathOfBuilding-PoE2 is at ${head || 'no commit'}, not the pin's ${pin.commit}: run the pin's fetch (pnpm run pob:fetch) first`);
+        fs.rmSync(ctx.pob, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+        log(`$ git clone --branch ${ref} ${repo.startsWith('file://') ? '(a file:// fixture)' : repo} (cwd ${t.cwd})`);
+        ctx.commit = cloneRef({ repo, ref, dir: ctx.pob, env, cwd: t.cwd });
+      } finally {
+        t.remove();
+      }
       ctx.version = manifestVersion(path.join(ctx.pob, 'manifest.xml'));
       const items = [];
       const files = [
@@ -514,6 +555,8 @@ export async function canary({ ref, repo, tests, dir, base = process.env, now = 
     }
   }
 
+  const carried = carryFirstSeen(checks, ledger[ref], ranAt);
+  fs.writeFileSync(ledgerFile, `${JSON.stringify({ ...ledger, [ref]: carried.seen }, null, 1)}\n`);
   const report = {
     ref,
     repo: repo.startsWith('file://') ? 'a local fixture (file://)' : repo,
@@ -522,7 +565,7 @@ export async function canary({ ref, repo, tests, dir, base = process.env, now = 
     ranAt,
     pin: { tag: pin.tag, commit: pin.commit, version: pin.version },
     elapsedMs: Math.round(performance.now() - started),
-    checks: carryFirstSeen(checks, previous, ranAt),
+    checks: carried.checks,
   };
   fs.writeFileSync(path.join(dir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, 'report.md'), reportMarkdown(report));
@@ -552,18 +595,18 @@ export async function main(argv, { env = process.env } = {}) {
     if (isInside(dir, REPO)) throw new Usage(`the canary's folder ${dir} is inside the checkout ${REPO}: point XDG_STATE_HOME outside it`);
   } catch (e) {
     if (!(e instanceof Usage)) throw e;
-    process.stderr.write(`pob-canary: refused: ${e.message}\nusage: node scripts/pob-canary.mjs [<ref>] [--repo <https://github.com/...>] [--tests <test file>]...\n`);
+    process.stderr.write(`pob-canary: refused: ${e.message}\nusage: node scripts/pob-canary.mjs [<ref>] [--repo <https://github.com/...>] [--tests <contract test file>]... [--lock <path>]\n`);
     return 2;
   }
   // The gate lock (D-528): never beside a gate, an upgrade or the corpus. Its children inherit it.
-  const lock = acquire(defaultLockPath({ env }), { env });
+  const lock = acquire(opts.lock ?? defaultLockPath({ env }), { env });
   if (lock.status === 'held') {
     process.stderr.write(`pob-canary: refused: ${lock.message}\n`);
     return 2;
   }
   const base = { ...env, [LOCK_ENV]: String(lock.status === 'reentrant' ? lock.holder.pid : process.pid) };
   try {
-    const report = await canary({ ...opts, dir, base });
+    const report = await canary({ ref: opts.ref, repo: opts.repo, tests: opts.tests, dir, base });
     process.stdout.write(summary(report, dir));
     return Object.values(report.checks).some((c) => c.status === 'failed' || c.status === 'skipped') ? 1 : 0;
   } finally {

@@ -53,7 +53,7 @@ describe('AC-W198: the canary\'s checks and its command line (D-544)', () => {
   });
 
   it('takes `beta` of the pin\'s repository by default, and the contract tests (D-534) as its Jest run', () => {
-    expect(call('parseArgs', [], { pinRepo: pin.repo })).toEqual({ ref: 'beta', repo: pin.repo, tests: [] });
+    expect(call('parseArgs', [], { pinRepo: pin.repo })).toEqual({ ref: 'beta', repo: pin.repo, tests: [], lock: null });
     const contract = fs
       .readdirSync(path.join(REPO, 'tests', 'integration'))
       .filter((f) => /^contract(\..+)?\.test\.ts$/.test(f))
@@ -63,11 +63,13 @@ describe('AC-W198: the canary\'s checks and its command line (D-544)', () => {
     expect(call('contractTests')).toEqual(contract);
   });
 
-  it('fetches only from GitHub (or a file:// fixture), takes a branch or tag name only, and a test file of the repository only', () => {
-    expect(call('parseArgs', ['v0.27.0', '--repo', 'file:///tmp/fixture', '--tests', 'tests/integration/contract.test.ts'], { pinRepo: pin.repo })).toEqual({
+  it('fetches only from GitHub (or a file:// fixture), takes a branch or tag name only, and contract test files only', () => {
+    const lock = path.join(TMP, 'a.lock');
+    expect(call('parseArgs', ['v0.27.0', '--repo', 'file:///tmp/fixture', '--tests', 'tests/integration/contract.test.ts', '--lock', lock], { pinRepo: pin.repo })).toEqual({
       ref: 'v0.27.0',
       repo: 'file:///tmp/fixture',
       tests: ['tests/integration/contract.test.ts'],
+      lock,
     });
     for (const argv of [
       ['--repo', 'https://example.com/PathOfBuilding-PoE2.git'],
@@ -78,6 +80,11 @@ describe('AC-W198: the canary\'s checks and its command line (D-544)', () => {
       ['--tests', '/abs/contract.test.ts'],
       ['--tests', '../other/contract.test.ts'],
       ['--tests', 'tests/integration/contract.ts'],
+      // Another test may write the pin's export folder from the clone (pin-compat's re-saves), which POB_EXPORT_DIR
+      // doesn't redirect: contract files only.
+      ['--tests', 'tests/integration/pinCompat.test.ts'],
+      ['--tests', 'tests/unit/pobCanary.test.ts'],
+      ['--lock', 'relative.lock'],
     ]) {
       expect({ argv, r: call('parseArgs', argv, { pinRepo: pin.repo }) }).toEqual({ argv, r: { error: expect.any(String) } });
     }
@@ -86,11 +93,13 @@ describe('AC-W198: the canary\'s checks and its command line (D-544)', () => {
 });
 
 describe('AC-W198: its folder and its children\'s environment (D-544)', () => {
-  it('writes under the server\'s state folder, <stateDir>/canary, as src/index.ts resolves it', () => {
+  it('writes under the server\'s state folder, <stateDir>/canary, as src/index.ts resolves it, always absolute', () => {
     const home = path.join(TMP, 'home');
     for (const env of [{ XDG_STATE_HOME: path.join(TMP, 'state') }, {}]) {
       expect(call('canaryDir', env, home)).toBe(path.join(entryDefaults(env, home).stateDir, 'canary'));
     }
+    // A relative XDG_STATE_HOME is resolved where the canary starts (evalModule's cwd), never left for a child's cwd.
+    expect(call('canaryDir', { XDG_STATE_HOME: 'rel-state' }, home)).toBe(path.join(evalModule('process.stdout.write(JSON.stringify(process.cwd()));'), 'rel-state', 'ideal-umbrella', 'canary'));
   });
 
   it('refuses a folder inside the checkout, before writing anything', () => {
@@ -127,10 +136,11 @@ describe('AC-W198: its folder and its children\'s environment (D-544)', () => {
     // Every spawn goes through run(), and every run() is given an env built by childEnv().
     const runs = text.split('\n').filter((l) => /\brun\(/.test(l) && !/function run\(/.test(l));
     expect(runs.length).toBeGreaterThanOrEqual(4);
-    // run()'s two, and the clone check's read of vendor/'s HEAD, which is given childEnv too.
+    // run()'s two, and the clone check's read of vendor/'s HEAD; it and the clone's git get the clone check's env and cwd.
     expect(text.match(/spawnSync\(/g)?.length).toBe(3);
-    expect(text).toContain("spawnSync('git', ['-C', VENDOR, 'rev-parse', 'HEAD'], { encoding: 'utf8', env: childEnv(base, {}), windowsHide: true })");
-    expect(text.match(/= childEnv\(base, /g)?.length).toBe(runs.length);
+    expect(text).toContain("spawnSync('git', ['-C', VENDOR, 'rev-parse', 'HEAD'], { cwd: t.cwd, encoding: 'utf8', env, windowsHide: true })");
+    expect(text).toContain('cloneRef({ repo, ref, dir: ctx.pob, env, cwd: t.cwd })');
+    expect(text.match(/= childEnv\(base, /g)?.length).toBe(runs.length + 1);
   });
 });
 
@@ -144,19 +154,28 @@ describe('AC-W198: the pin\'s sha1s, the report and its firstSeen (Appendix A.9)
     expect(call('manifestVersion', path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'manifest.xml'))).toBe(pin.version);
   });
 
-  it('keeps a finding\'s firstSeen from the last report, dates a new one this run, and lists report.md newest first', () => {
+  it('keeps a finding\'s firstSeen across runs, a failed one included, dates a new one this run, and lists report.md newest first', () => {
     const old = '2026-12-01T09:00:00.000Z';
+    const failedRun = '2026-12-04T09:00:00.000Z';
     const now = '2026-12-08T09:00:00.000Z';
     const a = { kind: 'symbol', symbol: 'calcs.perform', change: 'body' };
     const b = { kind: 'compat', fixture: 'grenadator', field: 'groups' };
-    const previous = { checks: { probe: { items: [{ ...a, firstSeen: old }] }, compat: { items: [{ kind: 'compat', fixture: 'gone', field: 'x', firstSeen: old }] } } };
+    const first = call('carryFirstSeen', { probe: { status: 'findings', items: [a] } }, {}, old);
+    expect(first.checks.probe.items).toEqual([{ ...a, firstSeen: old }]);
+    // A run whose checks failed reports nothing, and forgets nothing.
+    const failed = call('carryFirstSeen', { clone: { status: 'failed', items: [] }, probe: { status: 'skipped', items: [] } }, first.seen, failedRun);
+    expect(failed.seen).toEqual(first.seen);
     const checks = { clone: { status: 'ok', items: [] }, probe: { status: 'findings', items: [a] }, compat: { status: 'findings', items: [b] } };
-    const carried = call('carryFirstSeen', checks, previous, now);
+    const carried = call('carryFirstSeen', checks, failed.seen, now).checks;
     expect(carried.probe.items).toEqual([{ ...a, firstSeen: old }]);
     expect(carried.compat.items).toEqual([{ ...b, firstSeen: now }]);
     // The identity is the check and the fields: the same fields under another check are another finding.
     expect(call('itemKey', 'probe', a)).toBe(call('itemKey', 'probe', { ...a, firstSeen: old }));
     expect(call('itemKey', 'probe', a)).not.toBe(call('itemKey', 'fingerprints', a));
+    // Text that moves with our own files is no part of it: a test failure's message, a mirror's cited lines.
+    const t = { kind: 'contractTest', suite: 'tests/integration/contract.test.ts', test: 'x' };
+    expect(call('itemKey', 'contract', { ...t, message: 'at contract.test.ts:10' })).toBe(call('itemKey', 'contract', { ...t, message: 'at contract.test.ts:12' }));
+    expect(call('itemKey', 'fingerprints', { kind: 'reread', file: 'pob-api/API/Trade.lua', cited: '640' })).toBe(call('itemKey', 'fingerprints', { kind: 'reread', file: 'pob-api/API/Trade.lua', cited: '652' }));
     const report = { ref: 'beta', commit: 'f'.repeat(40), version: '0.27.0', ranAt: now, pin: { tag: pin.tag, commit: pin.commit, version: pin.version }, checks: { ...carried, contract: { status: 'failed', items: [], error: 'Jest exited 1 with no results' } } };
     const md: string = call('reportMarkdown', report);
     expect(md).toContain("# The canary on PoB's `beta`");

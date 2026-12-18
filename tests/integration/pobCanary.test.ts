@@ -11,8 +11,9 @@
  *
  * Before and after: `git status` of the checkout, vendor/'s HEAD and status, and vendor/.pob-export's files (the
  * re-saves left out: the compatibility tests beside this one write them there) are the same. The canary's folder is
- * <XDG_STATE_HOME>/ideal-umbrella/canary under a temporary XDG_STATE_HOME. Engine-required. The safe environment and
- * the gate lock's refusal are tests/unit/pobCanary.test.ts's.
+ * <XDG_STATE_HOME>/ideal-umbrella/canary under a temporary XDG_STATE_HOME, and its lock a temporary file (--lock), so
+ * a gate elsewhere on the machine neither refuses this test nor is refused by it. Engine-required. The safe environment
+ * and the gate lock's refusal are tests/unit/pobCanary.test.ts's.
  */
 import { it, expect, afterAll } from '@jest/globals';
 import { spawnSync } from 'child_process';
@@ -84,7 +85,7 @@ engineDescribe('AC-W198: the canary on a fixture ref (D-544, C-75)', () => {
     fs.mkdirSync(cwd);
     const r = spawnSync(
       process.execPath,
-      [path.join(REPO, 'scripts', 'pob-canary.mjs'), 'beta', '--repo', pathToFileURL(fixture).href, '--tests', 'tests/integration/contract.testops.test.ts'],
+      [path.join(REPO, 'scripts', 'pob-canary.mjs'), 'beta', '--repo', pathToFileURL(fixture).href, '--tests', 'tests/integration/contract.testops.test.ts', '--lock', path.join(TMP, 'gate.lock')],
       { cwd, env: { ...process.env, XDG_STATE_HOME: stateHome }, encoding: 'utf8', timeout: 1_500_000, maxBuffer: 64 * 1024 * 1024 },
     );
     const dir = path.join(stateHome, 'ideal-umbrella', 'canary');
@@ -109,6 +110,10 @@ engineDescribe('AC-W198: the canary on a fixture ref (D-544, C-75)', () => {
     expect(md).toContain("# The canary on PoB's `beta`");
     expect(md).toContain('1 finding, 1 new in this run');
     expect(md).toContain('**clone** headlessFile: file src/HeadlessWrapper.lua');
+    // The finding's date is kept for the ref in first-seen.json, beside the report.
+    const ledger = JSON.parse(fs.readFileSync(path.join(dir, 'first-seen.json'), 'utf8'));
+    expect(Object.values(ledger.beta)).toEqual([report.ranAt]);
+    expect(fs.existsSync(path.join(TMP, 'gate.lock'))).toBe(false);
 
     expect(state()).toEqual(before);
   }, 1_600_000);

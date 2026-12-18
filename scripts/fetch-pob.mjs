@@ -31,16 +31,18 @@ const LUA_UTF8 = 'runtime/lua-utf8.dll';
 /** PoB's files as on Linux, whatever the platform's or the user's line endings: we hash and parse them. */
 const RAW = ['-c', 'core.autocrlf=false', '-c', 'core.eol=lf', '-c', 'advice.detachedHead=false'];
 
-function git(args) {
+/** git, from the repository root with this process's environment unless `opts` names another cwd and env. */
+function git(args, opts = {}) {
   return spawnSync('git', args, {
-    cwd: ROOT,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    cwd: opts.cwd ?? ROOT,
+    env: { ...(opts.env ?? process.env), GIT_TERMINAL_PROMPT: '0' },
     encoding: 'utf8',
+    windowsHide: true,
   });
 }
 
-function gitOk(args) {
-  const r = git(args);
+function gitOk(args, opts = {}) {
+  const r = git(args, opts);
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${r.stderr.trim()}`);
   return r.stdout.trim();
@@ -55,19 +57,21 @@ export function sparsePatterns(windows = WINDOWS) {
 /**
  * The sparse, blob-less, depth-1 clone of `ref` (a tag or a branch) of `repo` into `dir` (absent), checked out at
  * `commit`, or at the ref's own commit when `commit` is null; with `verify`, the ref must point at `commit`. Returns the
- * commit checked out.
+ * commit checked out. `env` and `cwd` are git's (the canary passes its safe environment and a temporary folder); by
+ * default this process's and the repository root.
  */
-export function cloneRef({ repo, ref, dir, commit = null, verify = true }) {
-  gitOk([...RAW, 'clone', '--quiet', '--filter=blob:none', '--no-checkout', '--depth', '1', '--branch', ref, repo, dir]);
-  gitOk(['-C', dir, 'config', 'core.autocrlf', 'false']);
-  gitOk(['-C', dir, 'config', 'core.eol', 'lf']);
+export function cloneRef({ repo, ref, dir, commit = null, verify = true, env = undefined, cwd = undefined }) {
+  const o = { env, cwd };
+  gitOk([...RAW, 'clone', '--quiet', '--filter=blob:none', '--no-checkout', '--depth', '1', '--branch', ref, repo, dir], o);
+  gitOk(['-C', dir, 'config', 'core.autocrlf', 'false'], o);
+  gitOk(['-C', dir, 'config', 'core.eol', 'lf'], o);
   // A partial clone fetches any other commit on demand, so the checkout alone would succeed on a commit that isn't the tag's.
-  const head = gitOk(['-C', dir, 'rev-parse', 'HEAD']);
+  const head = gitOk(['-C', dir, 'rev-parse', 'HEAD'], o);
   if (commit && verify && head !== commit) throw new Error(`${ref} is at ${head}, not ${commit}`);
   const at = commit ?? head;
-  gitOk(['-C', dir, 'sparse-checkout', 'set', '--no-cone', ...sparsePatterns()]);
-  gitOk([...RAW, '-C', dir, 'checkout', '--quiet', at]); // fails loudly if the tag was moved
-  if (gitOk(['-C', dir, 'rev-parse', 'HEAD']) !== at) throw new Error(`${dir} is not at ${at}`);
+  gitOk(['-C', dir, 'sparse-checkout', 'set', '--no-cone', ...sparsePatterns()], o);
+  gitOk([...RAW, '-C', dir, 'checkout', '--quiet', at], o); // fails loudly if the tag was moved
+  if (gitOk(['-C', dir, 'rev-parse', 'HEAD'], o) !== at) throw new Error(`${dir} is not at ${at}`);
   if (!fs.existsSync(path.join(dir, 'src', 'HeadlessWrapper.lua'))) throw new Error(`${dir} has no src/HeadlessWrapper.lua`);
   return at;
 }
