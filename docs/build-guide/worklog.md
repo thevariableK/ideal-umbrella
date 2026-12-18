@@ -8643,3 +8643,45 @@ amendment 17 (approved; as built through 16)". Next: M-31, WU-169 first. The pin
 - **The probe.** `scripts/pob-internals.symbols.json`'s globals gain `__mainObject__` and
   `__mainObject__.main.modes.BUILD`.
 - **The docs.** `CLAUDE.md`'s pin fields and step 1, the spine's C-6 row, and §1.5's leftovers.
+
+## 2026-12-17: M-34, the 1.0 content (WU-192, WU-193, WU-194)
+
+Done in the worktree `E:\Code\ideal-umbrella-wt\m34`, branch `m34`, off `main` at `3033e166`. Three agents ran in
+parallel, each on its own files; a fourth wrote the spine.
+
+- **WU-192** (`421e2f17`, 849 s plus 106 s, 0.29M tokens): the rule-changer index's review sample
+  (`docs/upgrades/m34-rules-review.md`).
+  - 36 of the entries the ports rewrote, checked against 1.0's game text: 31 right and 5 wrong, all fixed.
+  - Two wider checks fixed 8 more: 5 rule-node model flags, 2 ignite-spread directions, and Snakebite.
+  - Guatelitzi's Ablation was added; the other four candidates are not rule changers.
+  - C-53: `guard`, `parry` and `darkness` added, with 11 entries tagged.
+  - 9 requests to poe2db.
+- **WU-193** (`28c4562a`): PoB's gaps on v0.26.0 (1,791 s, 0.28M tokens; `m34-gaps-review.md`) and the pattern
+  library (1,847 s, 0.27M tokens; `m34-patterns-review.md`).
+  - PG-1, PG-2, PG-28, PG-51 and PG-70 closed as fixed by PoB; 18 entries re-worded; PG-134 and PG-135 added.
+  - `pob-upstream.md` re-read on the new pin.
+  - `patterns.md` and `lookups.md` corrected to 1.0's data, with the two tests pinning their text updated. The patch
+    was reviewed by the coordinator before it was applied.
+  - The idols' rune slots corrected in `data/league/rune-slots.json`.
+  - 3 requests to poe2db.
+- **The questions** (`docs/upgrades/m34-questions.md`), asked 2026-12-17 in three rounds; every answer was the
+  recommended one:
+  - C-53, all three families;
+  - HG-12, retire both coverage flags;
+  - G, gems in, uniques out;
+  - J and L, and S-5's A2, A4 and A5, to a later amendment;
+  - the three game facts, follow PoB, with Traveller's Wisdom as PoB's data gap, PG-135;
+  - nine smaller items, accepted;
+  - the meta gems' Energy texts, reworded later;
+  - the `?q=` links, left open.
+- **WU-194:** the spine's M-34 rows built, the answers folded into D-107, D-401, D-539 and HG-12, and the status line
+  "(approved; as built through 16 and amendment 17's M-31, M-32, M-33 declined and M-34)".
+- **Follow-ups granted, outside M-34** (which changes no tool):
+  - the two coverage flags retired;
+  - the coverage tool's effect-of-prefixes line;
+  - `compile_check`'s note on a granted copy's level;
+  - Grip of Kulemak in the rule index;
+  - the four unregistered mirrors;
+  - the uniques' model flags re-measured;
+  - the meta gems' Energy texts reworded.
+- **Next:** the gate on `m34`, the merge onto `main` (HG-8), then the follow-ups and M-35.

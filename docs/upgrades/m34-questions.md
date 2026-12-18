@@ -71,6 +71,30 @@ built in a follow-up unit after M-34. M-34 itself changes no tool (D-543).
 9. **An enemy's negative base resistance:** still accepted for the four resistances, as PoB accepts it; the question is
    closed.
 
+## The rest of D-539's carried questions (asked at WU-194, 2026-12-17)
+
+**S-5's other questions** (`docs/stabilization/spikes/S-5-pin-v0.25.0-surveys.md`, "Open questions for the user"), each placed:
+- **Answered by the ports' questions:** A1 and A3 (v0.25.0: "Keep 0_5, refuse 1_0 choices"); B1 (v0.24.0: one "Default"
+  block); B4 (v0.25.0: `monsterPower` 20, `doomBlastSource` dropped); B5, C1 and C7 (v0.24.0: "Retire as recommended");
+  C2 and C3 (above: follow PoB); C4 and C6 (v0.25.0: two sets, set 3 refused, `use_second_weapon_set` kept); C5 (v0.24.0:
+  capped like that).
+- **Settled by what was built:** B2 (the overlay sidecar's fields, D-523 as amended at the landing); B3 (the failed-load
+  reset, v0.24.0's T-06); B7 (`_SimpleGraphic.def.lua` pinned, K-27's fix, `3033e166`).
+- **J's:** B6 and B8 go with J to a later amendment.
+- **A2, A4 and A5** (plan_from_build's "newest" on a 0_5 build; the static tree tools' own graph or the engine's; the
+  tree versions the TS side serves): "To a later amendment (Recommended)". They are open design scope with J and L,
+  and D-531's policy stands meanwhile.
+
+**The 1.0 sidecar's poe2db pages:** settled by procedure, not asked. The 1.0 digest
+(`data/league/conquerors-of-wraeclast.md`) is committed, and its pages are fetched again at the digest's pace when
+needed (D-400, D-497: no approval needed).
+
+**From the landing's lists:**
+- **Meta gems' Energy in the build-guide texts:** "Reword now, design later (Recommended)". A follow-up unit rewords
+  the texts: PoB rates Energy for 9 meta gems, and the boss measure doesn't use it yet. Using it is a later amendment.
+- **Whether pathofexile.com still takes the server's `?q=` trade links:** "Leave it open (Recommended)". No request
+  is made; it stays open until the user next uses the trade tools.
+
 ## Follow-ups after M-34 (granted here, built outside M-34, which changes no tool)
 
 - **PG-1 and PG-2:** the two coverage flags retired (HG-12, above).
@@ -80,3 +104,4 @@ built in a follow-up unit after M-34. M-34 itself changes no tool (D-543).
 - **Grip of Kulemak missing from the rule index:** a bug in `rules-index.mjs`'s uniques pass (`m34-gaps-review.md`).
 - **The four mirrors outside D-533's registry,** found by WU-185's replay.
 - **The uniques' model flags re-measured** (item 2).
+- **The build-guide texts on meta gems' Energy reworded** (above).
