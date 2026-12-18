@@ -15,6 +15,9 @@
  * step 1, D-508): the same sparse clone of <tag>, which must point at <commit> (so a tag moved in between
  * fails loudly), into <dest>, which must not exist yet. It never touches vendor/ or pob-pin.json. A relative
  * <dest> is relative to the repository root.
+ *
+ * `cloneRef` is the same sparse clone of any ref of any repository, exported for the canary (scripts/pob-canary.mjs,
+ * D-544), which clones PoB's `beta` outside the checkout; importing this module runs nothing.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -43,20 +46,35 @@ function gitOk(args) {
   return r.stdout.trim();
 }
 
-/** The sparse clone of `tag` into `dir` (absent), checked out at `commit`. */
-function cloneTag(tag, commit, dir, tagIsCommit) {
-  gitOk([...RAW, 'clone', '--quiet', '--filter=blob:none', '--no-checkout', '--depth', '1', '--branch', tag, PIN.repo, dir]);
+/** The sparse checkout's patterns: what the engine loads, without PoB's images and its Export tool. */
+export function sparsePatterns(windows = WINDOWS) {
+  // Windows uses the lua-utf8 module PoB ships; Linux gets it from luarocks (mise.toml).
+  return ['/manifest.xml', '/runtime/lua/', ...(windows ? [`/${LUA_UTF8}`] : []), '/src/', '!/src/Export/', '!*.png', '!*.zst', '!*.jpg'];
+}
+
+/**
+ * The sparse, blob-less, depth-1 clone of `ref` (a tag or a branch) of `repo` into `dir` (absent), checked out at
+ * `commit`, or at the ref's own commit when `commit` is null; with `verify`, the ref must point at `commit`. Returns the
+ * commit checked out.
+ */
+export function cloneRef({ repo, ref, dir, commit = null, verify = true }) {
+  gitOk([...RAW, 'clone', '--quiet', '--filter=blob:none', '--no-checkout', '--depth', '1', '--branch', ref, repo, dir]);
   gitOk(['-C', dir, 'config', 'core.autocrlf', 'false']);
   gitOk(['-C', dir, 'config', 'core.eol', 'lf']);
   // A partial clone fetches any other commit on demand, so the checkout alone would succeed on a commit that isn't the tag's.
   const head = gitOk(['-C', dir, 'rev-parse', 'HEAD']);
-  if (tagIsCommit && head !== commit) throw new Error(`${tag} is at ${head}, not ${commit}`);
-  // Windows uses the lua-utf8 module PoB ships; Linux gets it from luarocks (mise.toml).
-  const patterns = ['/manifest.xml', '/runtime/lua/', ...(WINDOWS ? [`/${LUA_UTF8}`] : []), '/src/', '!/src/Export/', '!*.png', '!*.zst', '!*.jpg'];
-  gitOk(['-C', dir, 'sparse-checkout', 'set', '--no-cone', ...patterns]);
-  gitOk([...RAW, '-C', dir, 'checkout', '--quiet', commit]); // fails loudly if the tag was moved
-  if (gitOk(['-C', dir, 'rev-parse', 'HEAD']) !== commit) throw new Error(`${dir} is not at ${commit}`);
+  if (commit && verify && head !== commit) throw new Error(`${ref} is at ${head}, not ${commit}`);
+  const at = commit ?? head;
+  gitOk(['-C', dir, 'sparse-checkout', 'set', '--no-cone', ...sparsePatterns()]);
+  gitOk([...RAW, '-C', dir, 'checkout', '--quiet', at]); // fails loudly if the tag was moved
+  if (gitOk(['-C', dir, 'rev-parse', 'HEAD']) !== at) throw new Error(`${dir} is not at ${at}`);
   if (!fs.existsSync(path.join(dir, 'src', 'HeadlessWrapper.lua'))) throw new Error(`${dir} has no src/HeadlessWrapper.lua`);
+  return at;
+}
+
+/** The sparse clone of `tag` into `dir` (absent), checked out at `commit`. */
+function cloneTag(tag, commit, dir, tagIsCommit) {
+  cloneRef({ repo: PIN.repo, ref: tag, dir, commit, verify: tagIsCommit });
 }
 
 /**
@@ -131,9 +149,11 @@ function main(args) {
   return pinnedAndClean(dest) ? 0 : 1;
 }
 
-try {
-  process.exitCode = main(process.argv.slice(2));
-} catch (error) {
-  console.error(`fetch-pob: ${error.message}`);
-  process.exitCode = 1;
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (error) {
+    console.error(`fetch-pob: ${error.message}`);
+    process.exitCode = 1;
+  }
 }

@@ -19,7 +19,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer, type EngineSession, type ServerDeps } from '../../src/server/createServer';
 import type { EngineAccess } from '../../src/utils/contextBuilder';
-import { entryDefaults, packageVersion } from '../../src/index';
+import { entryDefaults, entryPobData, packageVersion } from '../../src/index';
 
 export interface TestServer {
   client: Client;
@@ -41,6 +41,8 @@ export async function startTestServer(overrides: Partial<ServerDeps> = {}): Prom
     spawn,
     credentials: () => ({ sessionId: null, source: null }),
     tradePace: null,
+    // D-544: the export POB_EXPORT_DIR names (the canary's run), else the server's default, the package's.
+    ...((pobData) => (pobData ? { pobData } : {}))(entryPobData(env)),
     ...overrides,
     env,
   };

@@ -121,6 +121,7 @@ wins over `.env`, so a refreshed cookie there would be ignored.
 | `POB_TIMEOUT_MS` | `30000` | Timeout for one engine request, counted from when it is sent. Trade query generation gets 60 s. |
 | `POB_FORK_PATH` | `<repo>/vendor/PathOfBuilding-PoE2/src` | Another PoB2 `src/` checkout. It must still match the pin. |
 | `POB_ALLOW_UNPINNED` | unset | `true` turns the pin check's refusal into a warning. For PoB2 development only. |
+| `POB_EXPORT_DIR` | `<repo>/vendor/.pob-export` | Another folder for the PoB data export, an absolute path. The canary (`scripts/pob-canary.mjs`) sets it, so its test run on PoB's `beta` uses that tree's export. For PoB2 development only. |
 | `POB_CMD`, `POB_ARGS` | `luajit`, the bridge's `bootstrap.lua` | The engine command and its argument. |
 | `POB_DEBUG` | unset | `true` logs all of the engine's stdout and stderr to the server's stderr. Unset, only the bridge's own warnings (`[Patches]`, `[ParseFixes]`, `[Overlay]`, `[Handlers]`, `[Server]`, such as a patch not applied) are logged; PoB's own stderr lines are kept only as the last lines an engine error quotes. |
 | `POE_TRADE_BASE`, `POE_TRADE_REALM` | `https://www.pathofexile.com/api/trade2`, `poe2` | The trade API base URL and realm. |

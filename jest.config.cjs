@@ -1,3 +1,5 @@
+const path = require('path');
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'ts-jest',
@@ -16,7 +18,8 @@ module.exports = {
     '^.+\\.tsx?$': [
       'ts-jest',
       {
-        tsconfig: 'tsconfig.test.json',
+        // From the config's folder, not the cwd: the canary (D-544) runs Jest from a temporary one, as the corpus does.
+        tsconfig: path.join(__dirname, 'tsconfig.test.json'),
       },
     ],
   },

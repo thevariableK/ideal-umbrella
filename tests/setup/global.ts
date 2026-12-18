@@ -174,6 +174,8 @@ export default async function globalSetup(): Promise<void> {
     return;
   }
   process.env.POB_TEST_ENGINE = await probeEngine();
-  process.env.POB_TEST_EXPORT = ensureExport();
+  // D-544: the canary's Jest run on another PoB tree writes that tree's export to its own folder (POB_EXPORT_DIR).
+  const exportDir = process.env.POB_EXPORT_DIR;
+  process.env.POB_TEST_EXPORT = ensureExport(exportDir && path.isAbsolute(exportDir) ? ['--out', exportDir] : []);
   if (process.env.POB_TEST_EXPORT !== 'ok') process.env.POB_EXPORT_CHECK = 'off';
 }

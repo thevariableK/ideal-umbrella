@@ -311,7 +311,7 @@ function tempFolders(label) {
 }
 
 /** LUA_PATH and LUA_CPATH for a PoB tree's runtime, the bridge's list (src/pobLuaBridge.ts, childEnv). */
-function luaEnv(tree) {
+export function luaEnv(tree) {
   const api = path.join(REPO, 'pob-api');
   const runtime = path.join(tree, 'runtime');
   const runtimeLua = path.join(runtime, 'lua');
@@ -1026,7 +1026,7 @@ function exportOf({ src = null, out = null } = {}) {
 }
 
 /** An export's folder: <exportRoot>/<its current.json's key>, or null. */
-function exportDirOf(exportRoot) {
+export function exportDirOf(exportRoot) {
   try {
     return path.join(exportRoot, readJson(path.join(exportRoot, 'current.json')).key);
   } catch {
@@ -1035,7 +1035,7 @@ function exportDirOf(exportRoot) {
 }
 
 /** An export's tree versions, its meta's treeVersionList (D-530), or []. */
-function treeList(exportRoot) {
+export function treeList(exportRoot) {
   try {
     const list = readJson(path.join(exportDirOf(exportRoot), 'meta.json')).treeVersionList;
     return Array.isArray(list) ? list : [];
@@ -1069,6 +1069,72 @@ function fileBytes(p) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Step 3, the fingerprints (D-509, D-533, D-535), as a function of two PoB trees (each a checkout holding src/), shared
+ * with the canary (scripts/pob-canary.mjs, D-544): every bridge patch's fingerprints, the mirrors' registry
+ * (scripts/pob-mirrors.json) and pin-compat.lua's own reads on `newTree`, and the PoB files MIRRORS names that differ
+ * between the trees. Returns { section, judgment }.
+ */
+export function fingerprintFindings({ oldTree, newTree }) {
+  const judgment = [];
+  const result = checkPatches({ repo: REPO, src: path.join(newTree, 'src') });
+  let changed = 0;
+  for (const entry of result.entries) {
+    for (const fp of entry.fingerprints) {
+      if (fp.ok) continue;
+      changed += 1;
+      const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
+      judgment.push({ kind: 'fingerprint', pg: entry.pg, file: fp.file, ...anchor, problem: fp.problem });
+    }
+  }
+  // D-533: the registry's mirrors, upvalue reads and override; each changed one is re-checked against PoB's diff.
+  const registry = checkMirrors({ repo: REPO, src: path.join(newTree, 'src') });
+  let mirrorChanged = 0;
+  for (const entry of registry.entries) {
+    for (const fp of entry.fingerprints) {
+      if (fp.ok) continue;
+      mirrorChanged += 1;
+      const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
+      judgment.push({ kind: 'mirrorFingerprint', id: entry.id, entry: entry.kind, ours: entry.ours.map((o) => o.file).join(', '), file: fp.file, ...anchor, problem: fp.problem });
+    }
+  }
+  const mirrored = [];
+  for (const m of MIRRORS) {
+    const differ = m.mirrors.filter((f) => {
+      const a = fileBytes(path.join(oldTree, 'src', f));
+      const b = fileBytes(path.join(newTree, 'src', f));
+      return a === null || b === null || !a.equals(b);
+    });
+    if (differ.length === 0) continue;
+    mirrored.push(m.file);
+    const item = { kind: 'reread', file: m.file };
+    if (m.check) {
+      item.check = m.check;
+      item.run = 'cd vendor/PathOfBuilding-PoE2/src && luajit ../../../scripts/check-construct.lua';
+    } else {
+      const text = fs.readFileSync(path.join(REPO, m.file), 'utf8').split('\n');
+      // A line citing a changed file, by its name and a line number or by an anchor on it (D-532).
+      const cited = text.flatMap((l, i) => (differ.some((f) => l.includes(`${path.basename(f)}:`) || l.includes(`pob:${f}#`)) ? [i + 1] : []));
+      item.lines = m.lines;
+      item.cited = cited.join(', ');
+    }
+    item.mirrors = differ;
+    judgment.push(item);
+  }
+  // D-535: scripts/pin-compat.lua's own PoB reads, in the same form; a changed one means re-check the state dump.
+  const compatReads = checkCompatReads({ root: REPO, src: path.join(newTree, 'src') });
+  let compatChanged = 0;
+  for (const entry of compatReads.entries) {
+    for (const fp of entry.fingerprints) {
+      if (fp.ok) continue;
+      compatChanged += 1;
+      const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
+      judgment.push({ kind: 'compatFingerprint', id: entry.pg, ours: 'scripts/pin-compat.lua', file: fp.file, ...anchor, problem: fp.problem });
+    }
+  }
+  return { section: { patches: result.entries.length, fingerprints: result.entries.reduce((n, e) => n + e.fingerprints.length, 0), changed, registry: registry.entries.length, registryFingerprints: registry.entries.reduce((n, e) => n + e.fingerprints.length, 0), registryChanged: mirrorChanged, compatReads: compatReads.entries.reduce((n, e) => n + e.fingerprints.length, 0), compatChanged, reread: mirrored }, judgment };
 }
 
 /** One gate command (a GATE_TASK line) with Jest's JSON results written to `outputFile`. */
@@ -1241,62 +1307,9 @@ export async function pinUpgrade(tag) {
 
     // 3. Every bridge patch's fingerprints on the new tree; the mirrored PoB files.
     async fingerprints() {
-      const result = checkPatches({ repo: REPO, src: path.join(ctx.pob, 'src') });
-      let changed = 0;
-      for (const entry of result.entries) {
-        for (const fp of entry.fingerprints) {
-          if (fp.ok) continue;
-          changed += 1;
-          const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
-          report.judgment.push({ kind: 'fingerprint', pg: entry.pg, file: fp.file, ...anchor, problem: fp.problem });
-        }
-      }
-      // D-533: the registry's mirrors, upvalue reads and override; each changed one is re-checked against PoB's diff.
-      const registry = checkMirrors({ repo: REPO, src: path.join(ctx.pob, 'src') });
-      let mirrorChanged = 0;
-      for (const entry of registry.entries) {
-        for (const fp of entry.fingerprints) {
-          if (fp.ok) continue;
-          mirrorChanged += 1;
-          const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
-          report.judgment.push({ kind: 'mirrorFingerprint', id: entry.id, entry: entry.kind, ours: entry.ours.map((o) => o.file).join(', '), file: fp.file, ...anchor, problem: fp.problem });
-        }
-      }
-      const mirrored = [];
-      for (const m of MIRRORS) {
-        const differ = m.mirrors.filter((f) => {
-          const a = fileBytes(path.join(ctx.vendor, 'src', f));
-          const b = fileBytes(path.join(ctx.pob, 'src', f));
-          return a === null || b === null || !a.equals(b);
-        });
-        if (differ.length === 0) continue;
-        mirrored.push(m.file);
-        const item = { kind: 'reread', file: m.file };
-        if (m.check) {
-          item.check = m.check;
-          item.run = 'cd vendor/PathOfBuilding-PoE2/src && luajit ../../../scripts/check-construct.lua';
-        } else {
-          const text = fs.readFileSync(path.join(REPO, m.file), 'utf8').split('\n');
-          // A line citing a changed file, by its name and a line number or by an anchor on it (D-532).
-          const cited = text.flatMap((l, i) => (differ.some((f) => l.includes(`${path.basename(f)}:`) || l.includes(`pob:${f}#`)) ? [i + 1] : []));
-          item.lines = m.lines;
-          item.cited = cited.join(', ');
-        }
-        item.mirrors = differ;
-        report.judgment.push(item);
-      }
-      // D-535: scripts/pin-compat.lua's own PoB reads, in the same form; a changed one means re-check the state dump.
-      const compatReads = checkCompatReads({ root: REPO, src: path.join(ctx.pob, 'src') });
-      let compatChanged = 0;
-      for (const entry of compatReads.entries) {
-        for (const fp of entry.fingerprints) {
-          if (fp.ok) continue;
-          compatChanged += 1;
-          const anchor = fp.func ? { func: fp.func } : fp.line ? { line: fp.line } : { from: fp.from, to: fp.to };
-          report.judgment.push({ kind: 'compatFingerprint', id: entry.pg, ours: 'scripts/pin-compat.lua', file: fp.file, ...anchor, problem: fp.problem });
-        }
-      }
-      return { patches: result.entries.length, fingerprints: result.entries.reduce((n, e) => n + e.fingerprints.length, 0), changed, registry: registry.entries.length, registryFingerprints: registry.entries.reduce((n, e) => n + e.fingerprints.length, 0), registryChanged: mirrorChanged, compatReads: compatReads.entries.reduce((n, e) => n + e.fingerprints.length, 0), compatChanged, reread: mirrored };
+      const { section, judgment } = fingerprintFindings({ oldTree: ctx.vendor, newTree: ctx.pob });
+      report.judgment.push(...judgment);
+      return section;
     },
 
     // D-535, D-537: the compatibility check, the pin against the new tree, by fixture and loadout; the pin's re-saves.

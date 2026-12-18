@@ -6,7 +6,8 @@
  * - `ok` → a plain `describe`;
  * - `POB_SKIP_ENGINE=1` → `describe.skip` (the export needs LuaJIT and the pinned checkout, as the engine does);
  * - otherwise → one failing test whose message is the cause.
- * `exportDir()` is the export they read: `<repo>/vendor/.pob-export/<key>/`, named by `current.json`.
+ * `exportDir()` is the export they read: `<repo>/vendor/.pob-export/<key>/`, named by `current.json`, or under
+ * `POB_EXPORT_DIR` when it names a folder (the canary's run on another PoB tree, D-544).
  *
  * D-530 (WU-172): it is also the one way a test reads PoB's data: `exportSection(name)` for a section as it is,
  * `exportPobData()` for the server's own reader of it (`src/services/pobData.ts`), `exportTree(version)` and
@@ -20,7 +21,8 @@ import type { DescribeApi } from './engine';
 import { PobData, type ExportTree } from '../../src/services/pobData';
 
 export const REPO = path.resolve(__dirname, '..', '..');
-export const EXPORT_ROOT = path.join(REPO, 'vendor', '.pob-export');
+export const EXPORT_ROOT =
+  process.env.POB_EXPORT_DIR && path.isAbsolute(process.env.POB_EXPORT_DIR) ? process.env.POB_EXPORT_DIR : path.join(REPO, 'vendor', '.pob-export');
 
 type Env = Readonly<Record<string, string | undefined>>;
 

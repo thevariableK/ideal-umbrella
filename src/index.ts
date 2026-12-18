@@ -14,6 +14,7 @@ import path from "path";
 import { createServer, type ServerDeps } from "./server/createServer.js";
 import { readPin } from "./engine/pinCheck.js";
 import { PobExport } from "./engine/pobExport.js";
+import { PobData, currentExportDir } from "./services/pobData.js";
 import { createCredentialGetter } from "./trade/credentials.js";
 import { TRADE_SEARCH_PACE, type SearchPace } from "./trade/rateLimiter.js";
 import { defaultGuidesDirectory } from "./utils/guidesPath.js";
@@ -77,7 +78,24 @@ export function entryTradePace(env: Readonly<Record<string, string | undefined>>
  */
 export function entryPobExport(env: Readonly<Record<string, string | undefined>>, root: string = packageRoot()): PobExport | undefined {
   if (env.POB_EXPORT_CHECK === "off") return undefined;
-  return new PobExport({ root, commit: readPin(root).commit, env, spawn, nodePath: process.execPath });
+  const exportDir = entryExportDir(env);
+  return new PobExport({ root, commit: readPin(root).commit, env, spawn, nodePath: process.execPath, ...(exportDir ? { exportDir } : {}) });
+}
+
+/**
+ * The export's folder when `POB_EXPORT_DIR` names one (an absolute path), else undefined: the package's
+ * `vendor/.pob-export`. The canary (D-544, C-75) sets it, so its Jest run on a PoB tree other than the pin's reads and
+ * writes that tree's export, never the pin's.
+ */
+export function entryExportDir(env: Readonly<Record<string, string | undefined>>): string | undefined {
+  const dir = env.POB_EXPORT_DIR;
+  return dir && path.isAbsolute(dir) ? dir : undefined;
+}
+
+/** The export's reader for `POB_EXPORT_DIR` (D-544), or undefined: the server's default reader, the package's export. */
+export function entryPobData(env: Readonly<Record<string, string | undefined>>): PobData | undefined {
+  const dir = entryExportDir(env);
+  return dir ? new PobData(() => currentExportDir(dir)) : undefined;
 }
 
 /** The package.json version (reported as the MCP server version, C-1). */
@@ -95,6 +113,7 @@ async function main(): Promise<void> {
     env.POB_DIRECTORY ? undefined : windowsDocuments(env),
   );
 
+  const pobData = entryPobData(env);
   const deps: ServerDeps = {
     version: packageVersion(),
     env,
@@ -105,6 +124,7 @@ async function main(): Promise<void> {
     spawn,
     tradePace: entryTradePace(env),
     pobExport: entryPobExport(env),
+    ...(pobData ? { pobData } : {}),
     // C-9: the trade session cookie, re-read from the env and <packageRoot>/.env on every
     // authenticated trade request (never cached, never logged).
     credentials: createCredentialGetter({ env, dotenvPath: path.join(packageRoot(), ".env") }),

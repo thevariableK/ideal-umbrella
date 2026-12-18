@@ -504,4 +504,20 @@ describe('the check after the handshake (AC-W167)', () => {
     expect(entryPobExport({ POB_EXPORT_CHECK: 'off' })).toBeUndefined();
     expect(entryPobExport({})).toBeInstanceOf(PobExport);
   });
+
+  it('POB_EXPORT_DIR (D-544, the canary) points the server\'s export and its reader at another folder; unset or relative, the package\'s', async () => {
+    const { entryExportDir, entryPobData, entryPobExport } = await import('../../src/index');
+    expect(entryExportDir({})).toBeUndefined();
+    expect(entryExportDir({ POB_EXPORT_DIR: 'relative/export' })).toBeUndefined();
+    expect(entryPobData({})).toBeUndefined();
+    const root = fs.mkdtempSync(path.join(TMP, 'export-dir-'));
+    fs.mkdirSync(path.join(root, 'k1'));
+    fs.writeFileSync(path.join(root, 'current.json'), JSON.stringify({ key: 'k1' }));
+    fs.writeFileSync(path.join(root, 'k1', 'meta.json'), JSON.stringify({ treeVersionList: ['0_1'] }));
+    expect(entryExportDir({ POB_EXPORT_DIR: root })).toBe(root);
+    expect(entryPobData({ POB_EXPORT_DIR: root })?.dir()).toBe(path.join(root, 'k1'));
+    const gate = entryPobExport({ POB_EXPORT_DIR: root }) as unknown as { opts: { exportDir?: string } };
+    expect(gate.opts.exportDir).toBe(root);
+    expect((entryPobExport({}) as unknown as { opts: { exportDir?: string } }).opts.exportDir).toBeUndefined();
+  });
 });
