@@ -80,7 +80,7 @@ Ask these after 1–19 (D-458); the defence and sizing studies showed why ([defe
 ## How to read an entry
 
 - **Shapes only.** Re-check every use against current game data with a lookup: names, numbers and wording
-  change between patches. Each source's patch is in Sources; the pin is 0.5.4.
+  change between patches. Each source's patch is in Sources; the pin is 1.0.0 (PoB v0.26.0).
 - **The studies show what players do, not game truth.** Creators err: a claim marked unverified here needs a
   lookup, or "unconfirmed (<what>; if it fails: <the fallback>)" on the card, and an interaction no game text
   documents is never used.
@@ -154,8 +154,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Levers:** minion levels (they set minion flat damage), increased minion damage, more multipliers (Muster,
   Feeding Frenzy II), enemy-side debuffs, then more minions through Spirit [mob-thyworm] §4; the same four as
   [comparison] §7.2 (4).
-- **Levels:** up to +4 on a sceptre, +3 on an amulet, +2 on a helmet; a focus gets +1–2 only from the "of
-  Amanamu" suffix (pin: `Data/ModItem.lua`, `Data/ModVeiled.lua`); Navira's guide reaches +12 [comparison] §2.
+- **Levels:** up to +4 on a sceptre, +3 on an amulet, +2 on a helmet; a focus gets +1–2 only from Amanamu's
+  prefix and suffix (pin: `Data/ModItem.lua`, `Data/ModVeiled.lua`); Navira's guide reaches +12 [comparison] §2.
 - **Spirit:** a sceptre's base 100 and up to 65% increased; up to +50 on an amulet and +61 on body armour (pin:
   `Data/Bases/sceptre.lua`, `Data/ModItem.lua`). Both Infernalist guides add Enfolding Dawn (+100 Spirit) and Bones of
   Ullr (20–30% reservation efficiency for undead minions) (pin), and Beidat's Will [mob-mattjestic] §3; [mob-thyworm]
@@ -176,24 +176,24 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   first, in three guides [mob-mattjestic] §7; [mob-thyworm] §7; [mob-beastmaster] §7 (An ally takes the hit first);
   when the damage or a buff lives on the minions, cap their resistances first [chayula-minions] §2 (6), §6.
 - **Campaign:** both Infernalists pair a fire minion with Flame Wall: Raging Spirits, which your fire casts summon
-  [mob-mattjestic] §2, §5, or the Skeletal Sniper's Gas Arrow, ignited by the wall [mob-thyworm] §2, §5.
+  [mob-mattjestic] §2, §5, or the Skeletal Sniper's Gas Arrow, ignited by the wall before 1.0 [mob-thyworm] §2, §5.
 
 ### Companions (tamed beasts)
 
 - **Kit:** (thin: one study) a Spirit Walker with The Natural Order tames a unique beast, Mighty Silverfist from
-  Act 3 (25% base crit, pin), beside a rare tame kept for its modifier and the Bear Spirit, outside the companion
+  Act 3 (15% base crit, pin), beside a rare tame kept for its modifier and the Bear Spirit, outside the companion
   limit [mob-beastmaster] §2, §3.
 - **Rare tame's modifier:** Haste Aura first (20% attack and cast speed, 10% movement speed to allies within 5
   metres), then a shock trail or a defensive aura (A tamed rare beast) [mob-beastmaster] §5, §8.
 - **Spirit:** a tame reserves 13.8–56.1% of maximum Spirit (32.7% at the median), not a flat amount (the user,
   [amendment-8] §4; pin: `pob:Modules/CalcDefence.lua#activeSkill.skillData.spiritReservationPercent`[:205]); two tames take 78–90%, and reservation efficiency cuts
   the percentage (Idol of Ralakesh, Idolatry); Sylvan's Effigy allows several types (pin) [mob-beastmaster] §3, §7.
-- **Levers:** companion damage and attack speed, minion levels, and a high-physical main hand for The Catha's
+- **Levers:** companion damage and attack speed, minion levels, and a high-physical main hand for The Mórrigan's
   Balance (companions gain 60% of its damage, pin) [mob-beastmaster] §4.
 
 ### Spells
 
-- **Kit:** a staff or wand for spell levels: up to +5–6 on a staff, +4 on a wand, +3 on an amulet, +2 on a focus
+- **Kit:** a staff or wand for spell levels: up to +4–5 on a staff, +3–4 on a wand, +3 on an amulet, +1 on a focus
   (pin: `Data/ModItem.lua`); a +4/+5 staff and Magnified Area are the cheap path [enervating] header.
 - **Levers:** spell levels first [enervating] chain 1; [mob-ed-lich] §4 (wand, focus, amulet); copies and repeats
   (Spell Cascade, mimics, Now and Again) [enervating] chain 5; spell crit [widowhail] §2 (5); maximum mana for
@@ -238,7 +238,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Weapon sets:** lock the one weapon to both sets (A weapon set per skill) [mob-witchhunter] §3; [mob-bear] §3;
   [mob-shield-wall] §2; Rigwald's Ferocity picks the damage set: 30% more damage, 10% reduced attack speed in set
   II, the reverse in set I (pin) [mob-poison] §3; [fubgun] §2.
-- **Crit cap:** Garukhan's Resolve caps the skill's crit chance at 50%, bifurcated, and can't support Cooldown,
+- **Crit cap:** Garukhan's Resolve caps the skill's crit chance at 50%, bifurcated, needs 12 Combo, and can't support Cooldown,
   Triggered or Persistent skills (pin) [mob-wolfman] §3; [mob-invoker] §4.
 
 ### Bows
@@ -311,9 +311,9 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   [mob-spear-amazon] §4; crit, flat physical and cold [mob-glacial-lance] §4; projectile count and repeats
   [twister] chain 4, 6.
 - **Levels:** up to +4 projectile and +4 melee levels on a spear (pin: `Data/ModItem.lua`).
-- **Amazon:** Predatory Instinct first (50% more against an Open Weakness, revealed on rares and uniques), Critical
-  Strike, Elemental Surge; the tree notable Dance with Death (25% more skill speed, empty off hand; on the 0_5 tree
-  only, gone from 1_0) to early maps
+- **Amazon:** Predatory Instinct first (25% more against an Open Weakness, revealed on rares and uniques), Critical
+  Strike, Elemental Surge; the tree notable Dance with Death (25% more skill speed, empty off hand; gone in
+  1.0) to early maps
   [mob-spear-amazon] §3; [mob-glacial-lance] §3.
 
 ### Damage over time
@@ -417,7 +417,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   Trampletoe's overkill splash chains the kills, the player sprints; sparse content waits per pack
   [mob-autobomber] §2.
 - **Levers:** Apocalypse's level from every element's level lines, cast from set 2; Rising Tempest's 12% per element
-  used recently; sprint speed for clear [mob-autobomber] §3, §4.
+  used in 8 seconds; sprint speed for clear [mob-autobomber] §3, §4.
 
 ## 1. Loops and relays
 
@@ -468,7 +468,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   check event → action → payload closes.
 - **PoB:** not modelled for reloads (PG-12): hand calculation, surge hit × bolts per second. Volcanic Steps:
   Count = movement speed ÷ 12 (PG-13).
-- **Examples:** Crossbow Titan: Double Barrel III reloads on heavy stun, refilling Double Vision's surges
+- **Examples:** Crossbow Titan: Double Barrel III (Auto Reload since 1.0) reloads on heavy stun, refilling Double Vision's surges
   [crossbow]. Ancestral Cry Titan: Volcanic Steps every 12 units travelled [ancestral-cry].
 - **Cautions:** input demand is a con. Melting Maelstrom's stacking windows are the creator's observation,
   not item text [maelstrom].
@@ -548,7 +548,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **PoB:** config stand-in for the state where an option exists (Heavy Stunned, PG-32); who spends it first is
   not modelled. The payoff may be its own stat set.
 - **Examples:** Wing Blast: Brink on Wind Blast; grenades failed because Brink supports Melee only
-  [wing-blast]. Crossbow Titan: Pin II keeps the surges from taking the heavy stuns [crossbow].
+  [wing-blast]. Crossbow Titan: Pin (II before 1.0) keeps the surges from taking the heavy stuns [crossbow].
 - **Cautions:** run the payoff-thief audit.
 
 ### Staged handover
@@ -672,7 +672,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** read the enabler's other lines against the payoffs' costs.
 - **PoB:** modelled for low life from reservation [stormcaller]; the spirit line is not established, so not
   modelled until coverage shows otherwise.
-- **Examples:** Gathering Storm: Beidat's Will reserves 25% of life and grants spirit per 25 life, paying
+- **Examples:** Gathering Storm: Beidat's Will reserves 33% of life and grants spirit per 25 life, paying
   for Direstrike II [gathering-storm].
 - **Cautions:** "funds itself" is the study's inference.
 
@@ -690,7 +690,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** make one charge type cheaply and convert it to the type the payoff reads.
 - **Search:** the payoff's type; `mechanic "instead of Endurance Charges" (passive)`, "random type" (gem).
 - **PoB:** config stand-in for the counts; the rate is a hand calculation.
-- **Examples:** Resonance with Armour Break III; Charge Profusion II [nerd-interactions].
+- **Examples:** Resonance with Armour Break (III before 1.0); Charge Profusion II [nerd-interactions].
 - **Cautions:** Resonance changes every generator's type.
 
 ## 4. Stat bridges
@@ -704,8 +704,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **PoB:** modelled: Ballistics; scope bridges not established.
 - **Examples:** Widowhail and Twister: projectile speed becomes damage [widowhail] [twister]. Empyrean:
   Trenchtimbre makes minion attack speed yours [empyrean].
-- **Cautions:** Twister's speed source, Primal Bounty, is not modelled (PG-16), and The Mhacha's Gift lags the
-  game (PG-44).
+- **Cautions:** Twister's speed source, Primal Bounty, and The Mhacha's Gift are not modelled (PG-16).
 
 ### Pivot and broadcast bridges
 
@@ -762,7 +761,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Examples:** Widowhail: Spark's damage ← projectile speed (Ballistics) ← the quiver's
   lines ← Widowhail's "increased bonuses gained from Equipped Quiver" (280%) ← the tree's 32% on top, for 300%
   and a 4× quiver [widowhail]. Mana Flare Shaman: a hit worth 25% of current mana ← maximum mana ← six Mind
-  Runes ← Runeseeker's Call's "200% increased effect of Socketed Runes", with Wisdom of the Maji turning on the
+  Runes ← Runeseeker's Call's "200% increased effect of Socketed Runes" (100% since 1.0), with Wisdom of the Maji turning on the
   runes' Bonded lines: 1,620 flat mana and 90% increased from the wand alone [mana-flare].
 - **Cautions:** a link is worth nothing until the one below it is built up (a 300% Widowhail over a weak
   quiver), so a ranking of single upgrades by DPS never climbs: assemble the chain on paper first, as with A
@@ -836,8 +835,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 
 - **Shape:** copies or helpers fire the damage source again; instances up at once = duration ÷ cooldown,
   or the limit.
-- **Search:** meta gems accepting the skill (the gem lookup's `Usable by:`, D-299: Snipe lists Mirage
-  Archer); `mechanic "Repeat" (gem)`, "fired at".
+- **Search:** meta gems accepting the skill (the gem lookup's `Usable by:`, D-299: Snipe lists Projected
+  Mirage); `mechanic "Repeat" (gem)`, "fired at".
 - **PoB:** Count: mirages (PG-4), Spell Cascade (PG-6), mimics (PG-14), Now and Again (PG-15), aftershocks
   (PG-24); Tornado Shot's copies are zero (PG-21).
 - **Examples:** Mirage Sniper: about 6 Projected Mirage archers fire Snipe [mirage-sniper]. Enervating Nova: Spell
@@ -854,7 +853,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   D-299), each with its price.
 - **PoB:** Count for the proxies up at once (Proxy multiplier); the presses saved are not modelled.
 - **Examples:** Lazy Exile's Mortar Cannon ballistas fire a socketed Cluster Grenade at 50% less damage and attack
-  speed, for 100% increased grenade cooldown recovery (pin: `Data/Skills/act_str.lua`) [mob-ballista].
+  speed, for 200% increased cooldown recovery, the grenade's cooldown added to the cannon's (pin: `Data/Skills/act_str.lua`) [mob-ballista].
 - **Cautions:** weigh the price against the presses saved. Mortar Cannon takes no meta, triggered, persistent or
   usage-conditioned skill (pin). Copies that add damage are Proxy multiplier.
 
@@ -893,7 +892,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   rate.
 - **Search:** the noun in the engine's trigger; `mechanic "always Critical" (gem)`; rate-for-size supports.
 - **PoB:** Count = crystals shattered per second, a hand calculation (PG-17).
-- **Examples:** Eventide Petals: always-crit bells and Pinpoint Critical [eventide].
+- **Examples:** Eventide Petals: always-crit bells and Pinpoint Critical (legacy) [eventide].
 - **Cautions:** the Count holds only if PoB rates the crystal at one use per second [eventide].
 
 ### Burst-window stacking
@@ -909,8 +908,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** a ramp gains per hit and may cap stacks per second, so a few big hits gain little.
 - **Search:** the ramp's text; stacks per second at the real hit rate.
 - **PoB:** hand calculation: rate caps aren't in the data (PG-45).
-- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge] (Acolyte of
-  Chayula's notable on the 0_5 tree; the 1_0 tree has no Volatility node).
+- **Examples:** Shield Charge: Inner Turmoil's one stack per 0.1 s gave 5–6 stacks [shield-charge] (a 0.5
+  notable, gone in 1.0).
 - **Cautions:** reject ramps that want many small hits for a big-hit build.
 
 ### Speed as a damage dial
@@ -940,9 +939,9 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   `pob:Data/Skills/act_int.lua#skills.ArcPlayer.statSets.1.constantStats>"{ "movement_speed_+%_final_while_performing_action""`[:94]); the penalty's reducers keep the pace of a build that walks as it casts or fires. A
   card says whether its clear skill is used standing or walking (D-491).
 - **Search:** `mechanic "reduced Movement Speed Penalty from using Skills while moving" (passive)`: notables
-  (`TreeData/0_5/tree.lua`) Unhindered 6% (`pob:TreeData/0_5/tree.lua#nodes.32543.stats.2`[:85073]), Afterimage (`pob:TreeData/0_5/tree.lua#nodes.4716.stats.2`[:34082]), Ether Flow (`pob:TreeData/0_5/tree.lua#nodes.16256.stats.3`[:55163]), Freedom of Movement
-  (`pob:TreeData/0_5/tree.lua#nodes.51606.stats.3`[:122252]), Run and Gun (`pob:TreeData/0_5/tree.lua#nodes.53566.stats.1`[:126063]) and Spray and Pray (`pob:TreeData/0_5/tree.lua#nodes.23736.stats.3`[:68702]), 5% each; the Pathfinder's Running Assault, 30% less
-  (`pob:TreeData/0_5/tree.lua#nodes.61991.stats.2`[:142693]); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/0_5/tree.lua#nodes.30996.stats.4`[:82242]);
+  (`TreeData/1_0/tree.lua`) Unhindered 6% (`pob:TreeData/1_0/tree.lua#nodes.32543.stats.2`[:85095]), Afterimage (`pob:TreeData/1_0/tree.lua#nodes.4716.stats.2`[:34887]), Ether Flow (`pob:TreeData/1_0/tree.lua#nodes.16256.stats.3`[:55664]), Freedom of Movement
+  (`pob:TreeData/1_0/tree.lua#nodes.51606.stats.3`[:121300]), Run and Gun (`pob:TreeData/1_0/tree.lua#nodes.53566.stats.1`[:125142]) and Spray and Pray (`pob:TreeData/1_0/tree.lua#nodes.23736.stats.3`[:69141]), 5% each; the Pathfinder's Running Assault, 40% less
+  (`pob:TreeData/1_0/tree.lua#nodes.61991.stats.2`[:140925]); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/1_0/tree.lua#nodes.30996.stats.1`[:82353]);
   Mobility, 25% less (`pob:Data/Skills/sup_dex.lua#"{ "support_mobility_movement_speed_penalty_+%_final_while_performing_action""`[:3128]); the boots' Abyss suffix "of Ulaman", 6–10%
   (`pob:Data/ModVeiled.lua#AbyssModBootsUlamanSuffixReducedMovementPenaltyWhileSkilling`[:169]). Deliberation is 30% more penalty for 20% more damage (`pob:Data/Skills/sup_dex.lua#"{ "support_deliberation_movement_speed_penalty_+%_final_while_performing_action""`[:1966-1967]).
 - **PoB:** modelled: `MovementSpeedWhileUsingSkillPercent` for a skill usable while moving
@@ -985,8 +984,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   generic line again.
 - **Search:** the skill's other damage types; `tree "ailments"`; and lines that change how ailments work, in skills as
   well as modifiers, in the game's words ("Blood Loss"): another type feeds an ailment ("Contributes to … Magnitude":
-  Blistering Bond, fire to bleeding, `pob:Data/Uniques/ring.lua#"{variant:2}{tags:fire}Fire"`[:87]; Blood Barbs, elemental to bleeding,
-  `pob:TreeData/0_5/tree.lua#nodes.26282.stats.1`[:73363]; Plaguefinger, every hit to poison, `pob:Data/Uniques/gloves.lua#"All Damage from Hits"`[:377]; for the
+  Blistering Bond, fire to bleeding, `pob:Data/Uniques/ring.lua#"{variant:2}{tags:fire}Fire"`[:87]; Wildwood Persistence, elemental to bleeding,
+  `pob:TreeData/1_0/tree.lua#nodes.62804.stats.1`[:142389]; Plaguefinger, every hit to poison, `pob:Data/Uniques/gloves.lua#"All Damage from Hits"`[:377]; for the
   non-damaging ailments, Vestige of Darkness, physical to chill and freeze, `pob:Data/Uniques/helmet.lua#"Physical damage from"`[:463]); a type
   feeds a different ailment (fire to shock and the like, `pob:Modules/ModParser.lua#"["fire damage from hits contributes"`[:3119-3128]); an ailment ties into
   stun (Compound Fracture aggravates bleeding on heavily stunned enemies, `pob:Data/Skills/sup_str.lua#skills.SupportRupturePlayer.description`[:6769]; Bloodhound's Mark, a
@@ -1011,16 +1010,15 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   +level sources.
 - **Search:** support-granted skills with a level table on a one-level support; rank hosts by +level
   sources.
-- **PoB:** not modelled (PG-2): set the support's level by hand (untested).
-- **Examples:** Infernal Cry: Twisted Pact at 39 in game, about 3 in PoB [infernal-cry].
+- **PoB:** modelled: the granted skill takes the supported skill's level (PG-2, closed).
+- **Examples:** Infernal Cry: Twisted Pact at 39 in game, about 3 in PoB v0.23.1 [infernal-cry].
 - **Cautions:** the game rule is unverified; lineage supports need level 65.
 
 ### Quality as a stat line
 
 - **Shape:** quality grants a second effect (Gemling, or a gem's own line), so quality scales.
 - **Search:** each gem's quality lines, Gemling lines labelled (gem lookup, D-299; PG-46).
-- **PoB:** modelled where mapped (47 of 244 Gemling stats aren't, PG-31); Gem Studded ties give one colour
-  (PG-1).
+- **PoB:** modelled where mapped (47 of 244 Gemling stats aren't, PG-31).
 - **Examples:** Stormcaller: +1 arrow per 10% quality [stormcaller]. HotG: Glory retention [hotg].
 - **Cautions:** the user expects a Gemling nerf in 1.0 [worklog]; a quality threshold is a stage.
 
@@ -1049,18 +1047,18 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **PoB:** modelled: level bonuses match tags.
 - **Examples:** Walking Calamity: only "+level of fire skills" applied [walking-calamity]. Fangs: the Area
   tag let area supports hit the stab [fangs].
-- **Cautions:** check which part each support touches (checklist 5); Excise adds the Cooldown type Garukhan's
+- **Cautions:** check which part each support touches (checklist 5); Excise (legacy) added the Cooldown type Garukhan's
   Resolve can't support [mob-invoker].
 
 ### Filler to satisfy a count
 
 - **Shape:** cheap gems or minions raise a counter (support colours, socketed gems, minion types).
 - **Search:** `mechanic "different type" (gem)`, "for each"; count what the plan holds.
-- **PoB:** modelled, but Gem Studded ties wrongly (PG-1) and Muster counts by granted effect (PG-3).
+- **PoB:** modelled, but Muster counts by granted effect (PG-3).
 - **Examples:** Stormcaller: unused supports for 17/17/17 [stormcaller]. Supporting Fire: a Muster zoo
   [supporting-fire]. Three Gemlings: supports picked to tie Gem Studded's colours [mob-arc-totems];
   [mob-ballista]; [mob-grenades].
-- **Cautions:** in PoB a 17/17/17 balance gets Red only. When the count multiplies damage, see A count as a
+- **Cautions:** when the count multiplies damage, see A count as a
   multiplier.
 
 ### A count as a multiplier
@@ -1089,7 +1087,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   reservation: "Reserves".
 - **PoB:** config stand-in; modelled where PoB derives it (low life from reservation, Surrounded at one
   enemy).
-- **Examples:** Gathering Storm: Coward's Legacy and Beidat's Will hold life at 75% [gathering-storm]. HotG:
+- **Examples:** Gathering Storm: Coward's Legacy and Beidat's Will hold life below 75% [gathering-storm]. HotG:
   Constricting Command makes one enemy surround you [hotg].
 - **Cautions:** permanence needs reservation of at least 1 minus the threshold; Crushing Blows are unparsed
   (PG-32).
@@ -1127,7 +1125,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   since it also counts Path of Exile 1's (PG-89).
 - **Examples:** Twister: The Taming feeds Harness the Elements and Trinity [twister]. Yoke of Suffering: enemies take
   (15–20)% increased damage per elemental ailment type among yours (pin). Autobomber: Rising Tempest's 12% per element
-  used recently [mob-autobomber].
+  used in 8 seconds [mob-autobomber].
 - **Cautions:** Trinity wants the three elements kept balanced [twister]; each ailment counts only at its uptime.
 
 ### Drawback cancellation and offload
@@ -1135,7 +1133,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** a node removes a penalty, or a "cannot X" support sits where another skill supplies X.
 - **Search:** nodes reducing each drawback (passive); supports saying "cannot", then a free slot for X.
 - **PoB:** modelled for Gem Studded's movement line; the offload not established.
-- **Examples:** Shockchain: Gem Studded's movement penalty cut [shockchain]. Twister: Blindside's lost Blind
+- **Examples:** Shockchain: Gem Studded's movement penalty cut [shockchain]. Twister: Blindside's (legacy) lost Blind
   comes from the companion [twister].
 - **Cautions:** check the bonus doesn't need what it stops.
 
@@ -1145,8 +1143,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** self-event payoffs ("per … exploded"); `mechanic "Take no Damage from" (passive)`; `mechanic
   "detonate" (gem)`.
 - **PoB:** custom modifier at the expected size; the volatility nodes don't parse.
-- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions] (Inner Turmoil on the 0_5 tree only:
-  the 1_0 tree has no Volatility node; Catharsis left the pin at v0.26.0).
+- **Examples:** volatility with Inner Turmoil and Catharsis [nerd-interactions] (neither is in
+  1.0).
 - **Cautions:** the base chaos payoff isn't in the pin.
 
 ## 8. Item and slot tricks
@@ -1164,7 +1162,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** an item multiplies its sockets, and an ascendancy turns on hidden lines there.
 - **Search:** `mechanic "effect of Socketed" (unique)`; the runes' Bonded lines.
 - **PoB:** modelled.
-- **Examples:** Mana Flare: Runeseeker's Call triples runes; Wisdom of the Maji enables Bonded lines
+- **Examples:** Mana Flare: Runeseeker's Call triples runes (doubles since 1.0); Wisdom of the Maji enables Bonded lines
   [mana-flare].
 - **Cautions:** the creator reports one rune line not tripled.
 
@@ -1173,7 +1171,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Shape:** an item mod copying a support gem frees its slot.
 - **Search:** each planned support's effect (unique, mod).
 - **PoB:** not modelled until coverage shows otherwise (not established).
-- **Examples:** Empyrean: bleed-chance armour replaced Bleed I [empyrean].
+- **Examples:** Empyrean: bleed-chance armour replaced Bleed I (legacy) [empyrean].
 - **Cautions:** the armour's name is unchecked.
 
 ### Skill granted by an item base
@@ -1285,7 +1283,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   are measured from its species (D-402).
 - **Examples:** Navira's Fracturing: a beast with Frozen Ground Trail lays the Chilled Ground the command
   consumes, in the guide's text only [comparison]. Infernal Cry Gemling: a Plague Harvester with a physical
-  damage aura and "all damage shocks", kept alive by Brutus' Brain [infernal-cry]. Beast Master: a rare tame
+  damage aura and "all damage shocks", kept alive by Brutus' Brain (legacy) [infernal-cry]. Beast Master: a rare tame
   kept for Haste Aura beside Mighty Silverfist [mob-beastmaster].
 - **Cautions:** the Spirit cost grows with the Spirit a build stacks (the Companions kit); Haste is "usually the mod
   that most players prioritize" (the user, [amendment-8] §4), and that is Haste Aura, which speeds its allies, where
@@ -1454,7 +1452,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   by the build's blind effect [sizing]), in EHP only.
 - **Examples:** 11 of 30 published league starters blind the enemy; turned off, their EHP falls ×0.78–0.90 and the
   max hit doesn't move [defence-layers]. Twister blinds what it hits; Pocket Sand strengthens blind [vid-deflection].
-- **Cautions:** it needs a producer that hits the attackers. Blindside stops the supported skill from blinding. Its
+- **Cautions:** it needs a producer that hits the attackers. Its
   effect on bosses isn't established, and the gate's chances at the Arbiter count no blind.
 
 ### Shift physical hits into a resisted type
@@ -1480,8 +1478,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   Mana-first nodes, body runes and Cloak of Defiance [vid-secret-defence]; Mind over Matter [enervating] chain 7,
   [oracle] chain 9.
 - **Cautions:** Mind over Matter has 50% less mana recovery, and under Blood Magic (no mana) it does nothing
-  (Woolie's Wolfman: ×1.00). PoB doesn't parse Pyromantic Pact (PG-84), so node power offers the Infernalist Mind over
-  Matter at +88.6% EHP a point for a mana pool it doesn't have [defence-layers]. Mana spent on skills isn't in the
+  (Woolie's Wolfman: ×1.00). On 0.5 PoB didn't parse Pyromantic Pact (PG-84), so node power offered the Infernalist Mind over
+  Matter at +88.6% EHP a point for a mana pool it didn't have [defence-layers]. Mana spent on skills isn't in the
   pool when the hit lands.
 
 ### An ally takes the hit first
@@ -1535,7 +1533,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   (`pob:Modules/ConfigOptions.lua#"elseif val == "Pinnacle" then"`[:2103-2108]); penetration reads nothing on the map figure (PG-90); a curse's
   monster-level cap is unread (PG-86).
 - **Examples:** Spud's Warcryer stacks Xoph's Blood (−25% fire resistance in presence), Exposing Cry, Potent Exposure
-  and Elemental Weakness where ours ran Fire Penetration II [spud] §4.1. On 13 builds that follow resistance, 40% on
+  and Elemental Weakness where ours ran Fire Penetration II (legacy) [spud] §4.1. On 13 builds that follow resistance, 40% on
   the main element cost a median 18%, 8% with penetration [sizing].
 - **Cautions:** below gem level 18 a curse can't reach monsters in areas 79 and 82 (PG-86). On a build that inverts
   resistance: curses and exposure cost damage (−15% and −18% [sizing]), since an inverted resistance below zero is a
@@ -1563,7 +1561,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 Paths are from this file; each title is the source's patch.
 
 [worklog]: docs/build-guide/worklog.md "work-log"
-[pob-gaps]: docs/build-guide/pob-gaps.md "pin v0.23.1"
+[pob-gaps]: docs/build-guide/pob-gaps.md "pin v0.26.0"
 [maelstrom]: docs/build-guide/studies/2026-10-09-GsLBMXy3tDk-melting-maelstrom-shaman.md "0.5.5"
 [mirage-sniper]: docs/build-guide/studies/2026-10-10-FUeS6JNqHrw-mirage-sniper.md "0.5"
 [eraser]: docs/build-guide/studies/2026-10-10-4BVTG_E7N-w-the-eraser.md "0.5.5"

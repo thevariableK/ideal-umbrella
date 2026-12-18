@@ -1,11 +1,15 @@
 # PoB2 upstream
 
-What PathOfBuilding-PoE2's GitHub tracker says about the PoB our pin runs, as of 2026-11-06: 135 open issues, 78 open
-pull requests, and 98 pull requests merged to `dev` since our pin. The pin, v0.23.1 (2026-07-28), is still PoB2's
-latest release, so nothing merged since then has shipped. `pob-gaps.md` is our own list of what the pin gets wrong; this
-file says which of those entries upstream already knows about, and what else upstream has open. Since the snapshot the pin has
-moved to v0.24.0 (the v0.24.0 upgrade, 2026-12); §1's rows say which of our gaps that release retired (PG-54, PG-55, PG-74,
-PG-99, PG-106), and the rest of the file is as of the snapshot.
+What PathOfBuilding-PoE2's GitHub tracker said about the PoB our pin ran, as of 2026-11-06: 135 open issues, 78 open
+pull requests, and 98 pull requests merged to `dev` since the pin of the day, v0.23.1 (2026-07-28), then still PoB2's
+latest release. `pob-gaps.md` is our own list of what the pin gets wrong; this file says which of those entries
+upstream already knows about, and what else upstream has open.
+
+**The pin now** is v0.26.0 (`3d6df1a`, tagged 2026-12-14, for game 1.0), through v0.24.0 and v0.25.0 (the upgrades of
+2026-12). M-34 (WU-193, 2026-12-17) re-checked §1 against v0.26.0's code, with no network request: each row's
+"On v0.26.0" says whether the fix is in the pin's code (shipped), still absent (the issue or PR's upstream state not
+re-read), or moot. A pull request merged to `dev` before the snapshot shipped in v0.24.0, the next release. §2 to §5 are
+as of the snapshot, with M-34's notes where it read the code.
 
 **Who reads it.** Whoever files an upstream report (check §1 first), whoever adds an entry to `pob-gaps.md` (§2 lists
 candidates), and whoever weighs a pin upgrade (§5). The build-guide pipeline doesn't read it.
@@ -28,49 +32,50 @@ gh pr list -R $R --state all --limit 5000 --json number,title,body,state,created
 
 ## 1. Our gaps upstream
 
-Every `pob-gaps.md` entry not listed here (about 75 of them) has no issue or PR upstream. Our own entries (kind
-"ours") and the closed PG-72 weren't searched.
+Every `pob-gaps.md` entry not listed here (about 75 of them) had no issue or PR upstream at the snapshot. Our own
+entries (kind "ours") and the closed PG-72 weren't searched, nor the entries added since (PG-115 to PG-135).
 
 | Gap | Upstream | State |
 | --- | --- | --- |
-| A skill granted by a support takes the support's level (PG-2) | PR #2521: the granted skill takes the active skill's level | Merged 2026-09-29, on dev. Issue #2584 (open, 2026-11-05) says Despair's triggered skills now count its +1 corruption, so the area is still moving. |
-| Glory gates aren't modelled (PG-7) | PR #1436 shows Glory costs and a banner's Glory gain; it doesn't limit how often a skill is used | Open, related only |
-| Lucky rolls averaged as uniform (PG-8) | Issue #2433: buffs mode applies lucky hits where the hideout figure doesn't (Lightning Rod, The Spring Hare) | Open, related only |
-| Energy-based meta gems (PG-9) | Issues #181 (the general request), #505, #2166 (Cast on Critical rated at the socketed spell's cast speed) | Open since 2025-01. A contributor reported Cast on Critical working on a branch (#181, 2026-11-04). |
-| Verglas's extra cold per crystal life (PG-22) | Issue #2389, PR #2390 | Open |
-| Aftershock chance read nowhere (PG-24) | PRs #2579, #2535, #1438 | Open; no issue |
-| Gemling quality effects (PG-31) | PR #2333 (in our pin) added them and says "still a bunch need supporting" | No issue for the rest |
-| "Your Hits are Crushing Blows" (PG-32) | PR #2554, Heavy Stun uptime and Crushing Blows (closes feature request #834) | Open |
-| Spirit of the Wolf on Rite of Passage (PG-34) | PR #2443 hooks the charm's variant lines | Open; probably covers it, unchecked |
-| Way of the Stonefist (PG-36) | PR #2350 | Open |
-| Cadiro's Gambit (PG-39) | Issue #2415, PR #2416 (#2422 closed) | Open. Issue #2156 (a unique added from PoB's list drops its first line when that line is unsupported and the item has no implicit) names Opportunity, also in PG-39. |
+| A skill granted by a support takes the support's level (PG-2) | PR #2521: the granted skill takes the active skill's level | Merged 2026-09-29, on dev. Issue #2584 (open, 2026-11-05) says Despair's triggered skills now count its +1 corruption, so the area is still moving. On v0.26.0 (M-34): shipped (v0.24.0); the granted skill takes the supported skill's level less its corruption, #2584's point. PG-2 closed. |
+| Glory gates aren't modelled (PG-7) | PR #1436 shows Glory costs and a banner's Glory gain; it doesn't limit how often a skill is used | Open, related only. On v0.26.0 (M-34): still absent; no file in `Modules/` mentions Glory. |
+| Lucky rolls averaged as uniform (PG-8) | Issue #2433: buffs mode applies lucky hits where the hideout figure doesn't (Lightning Rod, The Spring Hare) | Open, related only. On v0.26.0 (M-34): still a gap (`damageTypeHitAvgLucky` unchanged). |
+| Energy-based meta gems (PG-9) | Issues #181 (the general request), #505, #2166 (Cast on Critical rated at the socketed spell's cast speed) | Open since 2025-01. A contributor reported Cast on Critical working on a branch (#181, 2026-11-04). On v0.26.0 (M-34): partly shipped in v0.25.0 (Energy for nine meta gems, `metaGemConfigs`); the seven in PG-9 still absent. |
+| Verglas's extra cold per crystal life (PG-22) | Issue #2389, PR #2390 | Open. On v0.26.0 (M-34): not shipped; the stat still has no map. |
+| Aftershock chance read nowhere (PG-24) | PRs #2579, #2535, #1438 | Open; no issue. On v0.26.0 (M-34): not shipped; `AftershockChance` still read nowhere. |
+| Gemling quality effects (PG-31) | PR #2333 (in our pin) added them and says "still a bunch need supporting" | No issue for the rest. On v0.26.0 (M-34): 93 of 332 `altQualityStats` still have no map. |
+| "Your Hits are Crushing Blows" (PG-32) | PR #2554, Heavy Stun uptime and Crushing Blows (closes feature request #834) | Open. On v0.26.0 (M-34): not shipped; the line is still unparsed. |
+| Spirit of the Wolf on Rite of Passage (PG-34) | PR #2443 hooks the charm's variant lines | Open; probably covers it, unchecked. On v0.26.0 (M-34): not shipped; the line is still unparsed. |
+| Way of the Stonefist (PG-36) | PR #2350 | Open. On v0.26.0 (M-34): not shipped; the line is still unparsed. |
+| Cadiro's Gambit (PG-39) | Issue #2415, PR #2416 (#2422 closed) | Open. Issue #2156 (a unique added from PoB's list drops its first line when that line is unsupported and the item has no implicit) names Opportunity, also in PG-39. On v0.26.0 (M-34): not shipped; Cadiro's and Opportunity's lines are still unparsed. |
 | Granted skills' supports: dropped on load (PG-54); an item's granted skill takes every support in its slot (PG-74) | PR #2498 makes item and tree granted skills supportable groups, with a weapon set each | Merged 2026-09-10, on dev. Checked on dev for PG-74: a granted group takes its own supports. PG-54's load path not traced. Regression issue #2529 open (§5). In v0.24.0: PG-54 and PG-74 retired with the pin upgrade (U-9). |
 | "Runic Ward:" isn't read; every save adds a socket and a rune (PG-55) | PR #2146 | Merged 2026-08-31; checked on dev (`Classes/Item.lua` reads the line). PR #2367 (open) fixes a duplicated `Sockets:` line on rebuild. In v0.24.0: PG-55 retired with the pin upgrade (U-18); probed, the gloves read back the same over three saves and their Ward counts. |
-| A companion's rare monster modifiers (PG-56; PG-73's tablet modifier rests on it) | PR #2147 imports them from the character API's `tamedBeastProperties`; PR #2165 builds on it | Open |
-| Herald of Blood's explosion (PG-65) | Issue #2573: the explosion ignores attack area modifiers | Open. Checked on our pin, 2026-11-06: PoB computes the explosion as the gem's second stat set, without the attack and area flags, and without the Blood Loss share; PG-65 corrected. Unchanged on dev. |
-| Supports counted across both weapon sets (PG-71) | Not filed. Checked on dev: the same "doesn't associate weapon skill supports" comment and loop. | Issues #2167, #510, #1079 ask for weapon-set handling generally. |
-| Tempest Bell (part of PG-76) | Issue #2123 | Open |
-| Copies and hits counted once (PG-77) | Issues #1850 (Ember Fusillade counts one projectile; PRs #1876, #2534 closed), #1035 (Rapid Assault's spears explode as one) | Open |
-| Buffs with no stat map (PG-78) | Issues #2552 (Mana Tempest adds nothing), #714 (the Empowered option does nothing for Infernal Cry) | Open |
-| Ailments added by another skill (PG-80) | Issue #2075 (Plague Bearer); PR #2541 adds a "sustained ignite" option for Flameblast with Oil Grenade, near but not the Oil Grenade line | Open |
-| Pyromantic Pact (PG-84) | PR #2580; the older PR #742 | Open |
-| A gain keyed to one type read after conversions (PG-87) | Issue #2004: gains and skill conversion in the wrong order; #1078 (closed 2025) | Open, related |
-| Crafted jewel "increased Effect of Prefixes/Suffixes" (PG-99) | PR #2453, mod magnitude | Merged 2026-08-29; checked on dev (`Classes/Item.lua` reads the lines). In v0.24.0: PG-99 retired with the pin upgrade (U-15); the boost applies to lines marked `{prefix}`/`{suffix}` in a crafted or advanced-copy text. |
-| Timeless jewel seeds (PG-102) | Issue #1472. A maintainer: native support isn't coming soon; may bring back PoB1's manual node replacement. | Open |
-| Prism of Belief's generated list (PG-105) | Issue #2549: Living Bomb missing from the list (the other direction) | Open, related |
-| A support in a granted skill counts its group against the skill slots (PG-106) | PR #2411 | Merged 2026-08-26; checked on dev (`Classes/SkillsTab.lua` skips supports). Issues #2400, #2412 still open. In v0.24.0: PG-106 retired with the pin upgrade (U-9b). |
-| An imported character has every skill turned on (PG-107) | Issue #2401, an exact match | Open. Checked on dev: a re-import keeps your on/off choices; a first import still turns all on. |
-| A saved item's rolls move to other lines when it holds a rune (PG-109) | Issue #2275: a reopened build resets rolls with a decimal step to the middle of their range | Open; no PR. Checked on dev: the load still skips the rune lines. |
-| An item on a base the pin lacks is dropped without a word (PG-110) | Issue #2582; PR #2583 adds the missing quarterstaff bases | Open. In v0.25.0: PR #2583's quarterstaffs are in the pin (its state not re-checked); an unknown base is still dropped silently. |
-| A base name defined more than once keeps its last definition (PG-111) | Noted in issue #2582 | In v0.25.0: PG-111 closed with the pin upgrade (U-2); the bases are keyed by base-type id, every definition kept, an item resolved by its `Base Type Id:` line or its implicits. |
-| Node power gives a node the score of another with the same lines (PG-112, ours) | PR #2559 fixes the same cache in PoB | In v0.25.0: PoB keys its power pass by `powerCacheKey` (PR #2559's fix; the PR's state not re-checked); PG-112 closed with the pin upgrade (U-12), node power keying its measures the same way. |
-| An imported character's main skill is the group with the most gems (PG-113) | Issue #2536; PR #1401 guesses by DPS | Open |
-| An item's quality doesn't reach the skill it grants (PG-114) | Issue #2575; PR #2577 | Open |
+| A companion's rare monster modifiers (PG-56; PG-73's tablet modifier rests on it) | PR #2147 imports them from the character API's `tamedBeastProperties`; PR #2165 builds on it | Open. On v0.26.0 (M-34): not shipped; nothing reads `tamedBeastProperties`. |
+| Herald of Blood's explosion (PG-65) | Issue #2573: the explosion ignores attack area modifiers | Open. Checked on our pin, 2026-11-06: PoB computes the explosion as the gem's second stat set, without the attack and area flags, and without the Blood Loss share; PG-65 corrected. Unchanged on dev. On v0.26.0 (M-34): the explosion's flags are fixed (`nonWeaponAttack`, `area`), in v0.25.0's tree too; the Blood Loss share and Herald of Plague's spread still absent. |
+| Supports counted across both weapon sets (PG-71) | Not filed. Checked on dev: the same "doesn't associate weapon skill supports" comment and loop. | Issues #2167, #510, #1079 ask for weapon-set handling generally. On v0.26.0 (M-34): unchanged, the same comment and loop. |
+| Tempest Bell (part of PG-76) | Issue #2123 | Open. On v0.26.0 (M-34): not re-read by name. |
+| Copies and hits counted once (PG-77) | Issues #1850 (Ember Fusillade counts one projectile; PRs #1876, #2534 closed), #1035 (Rapid Assault's spears explode as one) | Open. On v0.26.0 (M-34): hit DPS still counts one totem; not re-read for Ember Fusillade. |
+| Buffs with no stat map (PG-78) | Issues #2552 (Mana Tempest adds nothing), #714 (the Empowered option does nothing for Infernal Cry) | Open. On v0.26.0 (M-34): #2552 addressed: Mana Tempest's gain is mapped (v0.25.0 at the latest); the rest still has no map. |
+| Ailments added by another skill (PG-80) | Issue #2075 (Plague Bearer); PR #2541 adds a "sustained ignite" option for Flameblast with Oil Grenade, near but not the Oil Grenade line | Open. On v0.26.0 (M-34): Oil Grenade's and Plague Bearer's stats still have no map. |
+| Pyromantic Pact (PG-84) | PR #2580; the older PR #742 | Open. On v0.26.0 (M-34): moot in its 0.5 form on the 1_0 tree: 1.0 made Pyromantic Pact a granted skill, whose stats have no map; 0_5's lines still unparsed. |
+| A gain keyed to one type read after conversions (PG-87) | Issue #2004: gains and skill conversion in the wrong order; #1078 (closed 2025) | Open, related. On v0.26.0 (M-34): unchanged. |
+| Crafted jewel "increased Effect of Prefixes/Suffixes" (PG-99) | PR #2453, mod magnitude | Merged 2026-08-29; checked on dev (`Classes/Item.lua` reads the lines). In v0.24.0: PG-99 retired with the pin upgrade (U-15); the boost applies to lines marked `{prefix}`/`{suffix}` in a crafted or advanced-copy text. On v0.26.0 (M-34): holds. |
+| Timeless jewel seeds (PG-102) | Issue #1472. A maintainer: native support isn't coming soon; may bring back PoB1's manual node replacement. | Open. On v0.26.0 (M-34): unchanged; `data.readLUT` still set nowhere. |
+| Prism of Belief's generated list (PG-105) | Issue #2549: Living Bomb missing from the list (the other direction) | Open, related. On v0.26.0 (M-34): unchanged. |
+| A support in a granted skill counts its group against the skill slots (PG-106) | PR #2411 | Merged 2026-08-26; checked on dev (`Classes/SkillsTab.lua` skips supports). Issues #2400, #2412 still open. In v0.24.0: PG-106 retired with the pin upgrade (U-9b). On v0.26.0 (M-34): holds. |
+| An imported character has every skill turned on (PG-107) | Issue #2401, an exact match | Open. Checked on dev: a re-import keeps your on/off choices; a first import still turns all on. On v0.26.0 (M-34): unchanged importer. |
+| A saved item's rolls move to other lines when it holds a rune (PG-109) | Issue #2275: a reopened build resets rolls with a decimal step to the middle of their range | Open; no PR. Checked on dev: the load still skips the rune lines. On v0.26.0 (M-34): the load now counts the rune lines (PG-109's re-read); the stat-order cause stands; its retirement test passes. |
+| An item on a base the pin lacks is dropped without a word (PG-110) | Issue #2582; PR #2583 adds the missing quarterstaff bases | Open. In v0.25.0: PR #2583's quarterstaffs are in the pin (its state not re-checked); an unknown base is still dropped silently. On v0.26.0 (M-34): still dropped silently; v0.26.0 aliases 1.0's renamed bases (`Data/RenamedBases_1_0.lua`). |
+| A base name defined more than once keeps its last definition (PG-111) | Noted in issue #2582 | In v0.25.0: PG-111 closed with the pin upgrade (U-2); the bases are keyed by base-type id, every definition kept, an item resolved by its `Base Type Id:` line or its implicits. On v0.26.0 (M-34): holds. |
+| Node power gives a node the score of another with the same lines (PG-112, ours) | PR #2559 fixes the same cache in PoB | In v0.25.0: PoB keys its power pass by `powerCacheKey` (PR #2559's fix; the PR's state not re-checked); PG-112 closed with the pin upgrade (U-12), node power keying its measures the same way. On v0.26.0 (M-34): holds. |
+| An imported character's main skill is the group with the most gems (PG-113) | Issue #2536; PR #1401 guesses by DPS | Open. On v0.26.0 (M-34): not shipped; the importer is unchanged. |
+| An item's quality doesn't reach the skill it grants (PG-114) | Issue #2575; PR #2577 | Open. On v0.26.0 (M-34): not shipped; its retirement test passes. |
 
 ## 2. Open issues that touch our numbers, not in `pob-gaps.md`
 
 Candidates for `pob-gaps.md`. A line that says "checked on our pin" was checked against the pin's code on 2026-11-06;
-the rest weren't. The first two matter most, because we load and import builds all the time.
+the rest weren't. The first two matter most, because we load and import builds all the time. M-34 spot-checked four on
+v0.26.0's code and data, marked "On v0.26.0"; the others weren't re-read.
 
 **Items and import**
 
@@ -82,11 +87,14 @@ the rest weren't. The first two matter most, because we load and import builds a
   base names defined more than once.
 - #2156: adding a unique from PoB's list drops its first line when that line is unsupported and the item has no implicit
   (Opportunity, Lavianga's Spirits).
-- #2344: Sylvan's Effigy loses "You can have any number of Companions of different types" on paste.
+- #2344: Sylvan's Effigy loses "You can have any number of Companions of different types" on paste. On v0.26.0 (M-34):
+  the line is still unparsed.
 - #2406: Twisted Empyrean on a Runemastered base reads the plain base's damage; probably fixed on dev by #2511 and
-  #2544 (Runeforged and Runemastered unique variants), unchecked.
+  #2544 (Runeforged and Runemastered unique variants), unchecked. On v0.26.0 (M-34): PoB offers a unique's Runeforged and
+  Runemastered bases as variants (`itemLib.addRuneforgingBaseVariants`), so probably fixed; not probed.
 - #2562: no Raven-Touched helmet anoints.
-- #493: Queen of the Forest's movement speed penalty ignores other sources (PR #1921 closed).
+- #493: Queen of the Forest's movement speed penalty ignores other sources (PR #1921 closed). On v0.26.0 (M-34): its
+  movement lines are still unparsed.
 - #2131: desecrated, mutated and fractured tags drop when a roll slider moves.
 - #2568: an error choosing a 4th suffix on a Trarthan Cannon with Serle's Triumph's "+1 Suffix allowed".
 - #2536: the import's main-skill guess picks the biggest group, a PoE1 rule; PR #1401 open. Checked on our pin,
@@ -96,7 +104,8 @@ the rest weren't. The first two matter most, because we load and import builds a
 
 - #2569: conditional or attack-only MORE accuracy, critical damage bonus and reload speed are ignored (Unerring Power
   with The Empty Roar). PR #2571 open.
-- #2560: Drillneck's "for each time they have Pierced" lines parse partly and are dropped.
+- #2560: Drillneck's "for each time they have Pierced" lines parse partly and are dropped. On v0.26.0 (M-34): those
+  lines now parse (a per-pierce multiplier); its "Return if they Pierced at least" line is still unparsed.
 - #2532: a banner's aura effect multiplies with global aura effect instead of adding (Dread Banner ×2.88 against ×2.46
   in game).
 - #2530: Supercharged Slam's fixed attack time follows the weapon's attack speed.
@@ -160,6 +169,9 @@ the rest weren't. The first two matter most, because we load and import builds a
 
 ## 4. Open PRs with no open issue that change numbers
 
+As of the snapshot; M-34 didn't re-read them (no network request). #1541's Volatility is moot on the 1_0 tree, which
+1.0 removed it from (PG-45, PG-129).
+
 - **A dev regression:** #2538 restores Fist of War, Ancestral Empowerment and Ancestral Call, which #2494 (merged on dev)
   stopped applying to damage. Our pin is unaffected.
 - **Node power:** #2559 (above), #2557 (speed), #2555 (max hit by damage type as a power stat).
@@ -174,7 +186,10 @@ the rest weren't. The first two matter most, because we load and import builds a
 
 ## 5. On dev since our pin
 
-What a pin upgrade would bring today; the procedure in `CLAUDE.md` ("Upgrading the PoB2 pin") still applies.
+What a pin upgrade would have brought on 2026-11-06. Every item below was merged before the snapshot, so it shipped with
+v0.24.0 and is in the pin now (M-34, by merge date; the ones `pob-gaps.md` names were read in v0.26.0's code: PG-2,
+PG-54, PG-55, PG-74, PG-99, PG-106). #2505's 0.5.5 data is moot: the pin carries game 1.0's. The procedure in
+`CLAUDE.md` ("Upgrading the PoB2 pin") applies to the next one.
 
 - **Game data:** #2505 exports 0.5.5 data and the trade data; our pin carries 0.5.4.
 - **Our gaps:** PG-106 (#2411), PG-55 (#2146), PG-99 (#2453), PG-54 and PG-74 (#2498), PG-2 (#2521); see §1.

@@ -209,12 +209,13 @@ describe('AC-W74 (WU-90, D-403, D-409): the pattern library\'s new entries', () 
     const inFamily = entries.filter((e) => e.family === filler!.family).map((e) => e.title);
     expect(inFamily.indexOf('A count as a multiplier')).toBe(inFamily.indexOf('Filler to satisfy a count') + 1);
     // Filler keeps its support-colour and socket counters: every field as it was; Cautions only gains the pointer, and
-    // Examples the Mobalytics review's Gemlings (D-410).
+    // Examples the Mobalytics review's Gemlings (D-410). M-34 (WU-193) dropped the colour tie from PoB and Cautions:
+    // PoB v0.26.0 sets every tied colour (PG-1, closed).
     expect(field(filler!.body, 'Shape')).toBe('cheap gems or minions raise a counter (support colours, socketed gems, minion types).');
     expect(field(filler!.body, 'Search')).toBe('`mechanic "different type" (gem)`, "for each"; count what the plan holds.');
-    expect(field(filler!.body, 'PoB')).toBe('modelled, but Gem Studded ties wrongly (PG-1) and Muster counts by granted effect (PG-3).');
+    expect(field(filler!.body, 'PoB')).toBe('modelled, but Muster counts by granted effect (PG-3).');
     expect(field(filler!.body, 'Examples')).toBe("Stormcaller: unused supports for 17/17/17 [stormcaller]. Supporting Fire: a Muster zoo [supporting-fire]. Three Gemlings: supports picked to tie Gem Studded's colours [mob-arc-totems]; [mob-ballista]; [mob-grenades].");
-    expect(field(filler!.body, 'Cautions').startsWith('in PoB a 17/17/17 balance gets Red only.')).toBe(true);
+    expect(field(filler!.body, 'Cautions').startsWith('when the count multiplies damage, see A count as a')).toBe(true);
     expect(folded(filler!.body)).toContain('A count as a multiplier');
     const body = folded(count!.body);
     expect(body).toContain('Filler to satisfy a count');
@@ -473,8 +474,9 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
   it("searches what §11's Search names, in skills as well as modifiers, in the game's words", () => {
     const ours = field(entry(TITLE)!.body, 'Search');
     const theirs = specField('Search', 'PoB');
-    // PoB v0.26.0 renamed the Rupture support Compound Fracture (the upgrade's U-3); the spec keeps its name then.
-    const RENAMED: Record<string, string> = { Rupture: 'Compound Fracture' };
+    // PoB v0.26.0 renamed the Rupture support Compound Fracture (the upgrade's U-3); the spec keeps its name then. On the
+    // 1_0 tree Blood Barbs grants Exsanguinate, and the Ritualist's Wildwood Persistence holds its line (M-34, WU-193).
+    const RENAMED: Record<string, string> = { Rupture: 'Compound Fracture', 'Blood Barbs': 'Wildwood Persistence' };
     for (const part of ["the skill's other damage types", '`tree "ailments"`', 'Blistering Bond', 'Blood Barbs', 'Plaguefinger', 'Vestige of Darkness', 'fire to shock and the like', 'Rupture', "Bloodhound's Mark", '"Blood Loss"', 'as well as modifier']) {
       expect({ part, inSpec: theirs.includes(part) || theirs.includes(part.replace('modifier', 'modifier lines')), inLibrary: ours.includes(RENAMED[part] ?? part) }).toEqual({ part, inSpec: true, inLibrary: true });
     }
@@ -490,7 +492,7 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
     };
     const K = {
       ring: 'Data/Uniques/ring.lua#"{variant:2}{tags:fire}Fire"',
-      barbs: 'TreeData/0_5/tree.lua#nodes.26282.stats.1',
+      barbs: 'TreeData/1_0/tree.lua#nodes.62804.stats.1',
       gloves: 'Data/Uniques/gloves.lua#"All Damage from Hits"',
       helmet: 'Data/Uniques/helmet.lua#"Physical damage from"',
       parser: 'Modules/ModParser.lua#"["fire damage from hits contributes"',
@@ -522,7 +524,7 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
     const got = Object.fromEntries(cites.map((c) => [c, checks[c](at(c))]));
     expect(got).toEqual({
       [K.ring]: [true, 'Blistering Bond'],
-      [K.barbs]: [true, 'Blood Barbs'],
+      [K.barbs]: [true, 'Wildwood Persistence'],
       [K.gloves]: [true, 'Plaguefinger'],
       [K.helmet]: [true, 'Vestige of Darkness'],
       [K.parser]: [true, true],
@@ -698,9 +700,11 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
 // ---------------------------------------------------------------------------------------------------
 describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pin lines that hold what it says", () => {
   const TITLE = 'Moving while using skills';
-  const TREE = 'TreeData/0_5/tree.lua';
+  // The 1_0 tree since M-34 (WU-193): Running Assault's figure moved (30% to 40%), and 1_0 writes Gem Studded's lines as
+  // one stat.
+  const TREE = 'TreeData/1_0/tree.lua';
   /** A cite of a tree line in parentheses (an anchor into the tree, with its rendered line), its anchor captured. */
-  const TREE_CITE = String.raw`\(\`pob:TreeData/0_5/tree\.lua#([^\`]+)\`(?:\[:\d+\])?\)`;
+  const TREE_CITE = String.raw`\(\`pob:TreeData/1_0/tree\.lua#([^\`]+)\`(?:\[:\d+\])?\)`;
   /** The `name` of the tree node or skill a pin line sits in: the nearest `name="…"` or `name = "…"` above it. */
   const nameAbove = (rel: string, line: number) => {
     const ls = pobLines(rel);
@@ -710,7 +714,7 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
     }
     return '';
   };
-  /** The tree node block a line of `TreeData/0_5/tree.lua` sits in. */
+  /** The tree node block a line of `TreeData/1_0/tree.lua` sits in. */
   const nodeAt = (line: number) => {
     const ls = pobLines(TREE);
     let a = line - 1;
@@ -753,12 +757,12 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
       expect({ title, notable: /isNotable=true/.test(nodeAt(line)), ascendancy: /ascendancyName=/.test(nodeAt(line)) }).toEqual({ title, notable: true, ascendancy: false });
     }
     const asc = (line: number) => /ascendancyName="([^"]+)"/.exec(nodeAt(line))?.[1];
-    expect(search).toContain("the Pathfinder's Running Assault, 30% less (`pob:TreeData/0_5/tree.lua#nodes.61991.stats.2`");
-    expect(search).toContain("the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/0_5/tree.lua#nodes.30996.stats.4`");
+    expect(search).toContain("the Pathfinder's Running Assault, 40% less (`pob:TreeData/1_0/tree.lua#nodes.61991.stats.2`");
+    expect(search).toContain("the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/1_0/tree.lua#nodes.30996.stats.1`");
     const running = citedIn(search, TREE, 'nodes.61991.stats.2');
-    const gem = citedIn(search, TREE, 'nodes.30996.stats.4');
+    const gem = citedIn(search, TREE, 'nodes.30996.stats.1');
     expect({ running: asc(running.line), gem: asc(gem.line) }).toEqual({ running: 'Pathfinder', gem: 'Gemling Legionnaire' });
-    expect(gem.text).toBe('\t\t\t\t[4]="Green: 40% less Movement Speed Penalty from using Skills while Moving"');
+    expect(gem.text).toBe('\t\t\t\t[1]="For each colour of Socketed Support Gem that is most numerous, gain:\\nRed: Hits against you have no Critical Damage Bonus\\nBlue: Skills have 30% less cost\\nGreen: 40% less Movement Speed Penalty from using Skills while Moving"');
   });
 
   it('cites the gems, the boots suffix, the skills\' 30% and the parser lines where the pin holds them', () => {
@@ -811,7 +815,7 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
   });
 
   exportIt("the fire- and cold-skill movement lines are Pyromancer's and Flurry's (the pinned tree, from the PoB data export, D-530)", () => {
-    const nodes = Object.values(exportTree('0_5').nodes);
+    const nodes = Object.values(exportTree('1_0').nodes);
     for (const [name, kind] of [['Pyromancer', 'Fire'], ['Flurry', 'Cold']]) {
       const holders = nodes.filter((n) => n.stats.includes(`5% reduced Movement Speed Penalty from using ${kind} Skills while moving`)).map((n) => n.name);
       expect({ kind, holders }).toEqual({ kind, holders: [name] });

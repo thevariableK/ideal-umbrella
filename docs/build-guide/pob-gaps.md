@@ -1,18 +1,22 @@
 # PoB gaps and bugs
 
 This is a running list of what our pinned Path of Building gets wrong or doesn't model. The pin is
-PathOfBuilding-PoE2 v0.26.0 (newest passive tree 1_0; our fixtures stay on 0_5), under `vendor/PathOfBuilding-PoE2/src/`.
-Entries before the v0.24.0 upgrade were found on v0.23.1, for game 0.5.4; the v0.24.0 upgrade re-checked the ones its
-changes reached, closed those v0.24.0 fixed (PG-54, PG-55, PG-74, PG-99, PG-106) and added PG-117 and PG-118. The
-v0.25.0 upgrade did the same: it closed PG-111 (fixed by v0.25.0) and PG-112 (ours, fixed with it) and added PG-119
-to PG-122. The v0.26.0 upgrade, for game 1.0, did the same: it closed PG-53 (retired by 1.0's Muster rework, which
-v0.26.0 models) and added PG-123 to PG-133.
+PathOfBuilding-PoE2 v0.26.0 (`3d6df1a`, for game 1.0; newest passive tree 1_0, our fixtures stay on 0_5), under
+`vendor/PathOfBuilding-PoE2/src/`. Entries before the v0.24.0 upgrade were found on v0.23.1, for game 0.5.4; the
+v0.24.0 upgrade re-checked the ones its changes reached, closed those v0.24.0 fixed (PG-54, PG-55, PG-74, PG-99,
+PG-106) and added PG-117 and PG-118. The v0.25.0 upgrade did the same: it closed PG-111 (fixed by v0.25.0) and PG-112
+(ours, fixed with it) and added PG-119 to PG-122. The v0.26.0 upgrade, for game 1.0, did the same: it closed PG-53
+(retired by 1.0's Muster rework, which v0.26.0 models) and added PG-123 to PG-133. M-34 (WU-193, 2026-12-17) re-read
+every entry that states a PoB behaviour on v0.26.0, by PoB's code and data and the retirement tests
+(`docs/upgrades/m34-gaps-review.md` lists each verdict): it closed PG-1, PG-2, PG-28, PG-51 and PG-70 (fixed by PoB),
+re-worded the entries the 1.0 data changed, and added PG-134 and PG-135.
 
 **Who reads it.** The verification phase uses it when it labels how far PoB follows each link of a candidate
 build. The coverage checker could also flag entries from it (idea I14). It is also a starting point for
 upstream bug reports: `pob-upstream.md` says which entries upstream already has as an issue, a PR or a fix on `dev`.
 
-**How to add an entry.** Add one entry per gap as it's found, cite `file:line`, and say which build showed it.
+**How to add an entry.** Add one entry per gap as it's found, cite PoB by anchor, never by line alone (D-532;
+`scripts/pob-anchors.mjs` states the form and the rules), and say which build showed it.
 Started 2026-10-10 from the reference-build studies (`reference-builds.md`, `worklog.md`).
 
 **Kinds:**
@@ -43,18 +47,22 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
 
 ## Bugs and half-modelled mechanics
 
-- **PG-1, Gem Studded gives one colour on a tie.** bug, confirmed.
-  - **Where:** `pob:Modules/CalcSetup.lua#"-- Gem Studded, Gemling"`[:2746-2753]. It's an if/elseif: red wins any tie it's in, and green beats
-    blue. A 17/17/17 balance gets only Red.
-  - **Seen in:** perra's Gemling builds; the Arc Totems, Ballista and Grenades Gemlings (the Mobalytics review).
-  - **Workaround:** a custom mod for the missing colour's bonus.
-- **PG-2, a skill granted by a support takes the support gem's level.** bug (suspected), confirmed in code.
-  - **Where:** `pob:Modules/CalcSetup.lua#"-- Create active skills"`[:2350-2376] builds the granted effect with `level = gemInstance.level`,
-    the support gem's level. +level mods are matched against the support's tags.
-  - **Effect:** in Infernal Cry Gemling, Paquate's Pact's Twisted Pact computes at about level 3. The creator
-    shows level 39, which is about 400× more base damage.
-  - **Not verified:** the game rule itself. The creator says the granted skill takes the host's level.
-  - **Workaround:** set the support gem's level by hand (untested).
+- **PG-1, Gem Studded gives one colour on a tie.** closed: fixed by PoB v0.26.0 (M-34, WU-193, read in code).
+  - **Was:** through v0.25.0 the "most numerous colour" was an if/elseif: red won any tie it was in, and green beat
+    blue, so a 17/17/17 balance got only Red. Seen in perra's Gemling builds and the Arc Totems, Ballista and Grenades
+    Gemlings (the Mobalytics review).
+  - **Why it's closed:** v0.26.0 takes the largest count and sets each colour that equals it
+    (`pob:Modules/CalcSetup.lua#"local mostNumerousSupportCount = m_max("`[:2747]), so a tie gives every tied colour;
+    v0.25.0's tree still had the if/elseif. `check_model_coverage`'s `support colour tie` flag (AC-K56, C-38) reports a
+    PoB behaviour that is gone, and goes with this entry: a code change, listed in the M-34 review.
+- **PG-2, a skill granted by a support takes the support gem's level.** closed: fixed by PoB v0.24.0 (PR #2521, merged
+  to dev on 2026-09-29, after v0.23.1; M-34, WU-193, read in v0.25.0's and v0.26.0's code).
+  - **Was:** v0.23.1 built the granted effect with the support gem's level. In Infernal Cry Gemling, Paquate's Pact's
+    Twisted Pact computed at about level 3, where the creator showed level 39 (about 400× more base damage).
+  - **Why it's closed:** "Active skills granted by support gems inherit the level of the skill that support applied
+    to" (`pob:Modules/CalcActiveSkill.lua#"local supportGrantedInheritedLevel"`[:457]): the granted skill takes the supported
+    skill's level, less that skill's corruption level since v0.26.0 (issue #2584's point). `check_model_coverage`'s
+    `level from support` flag (AC-K54, C-38) goes with this entry: a code change, listed in the M-34 review.
 - **PG-3, Muster counts minion types by granted effect.** bug (possible), confirmed in code; re-read on v0.26.0.
   - **Where:** `pob:Modules/CalcPerform.lua#"local minionTypeId = activeSkill.activeEffect.grantedEffect.id"`[:1608-1616] counts persistent minion skills by `grantedEffect.id`,
     and since v0.26.0 the undead ones apart (`PersistentUndeadMinionTypes`), the count Muster now reads.
@@ -63,16 +71,23 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     It instead now grants Supported Undead Minions deal 7% more Damage for each different type of Undead Reviving
     Minion you have summoned."), so Supporting Fire, which isn't undead, no longer counts for Muster.
   - **Seen in:** Supporting Fire Tactician, Varashta.
-- **PG-4, Mirage Archer never produces mirages.** half, confirmed earlier.
+- **PG-4, Mirage Archer never produces mirages.** half, confirmed earlier; re-read on v0.26.0 (M-34), still a gap.
   - **Where:** `skill_can_own_mirage_archers` appears only at `pob:Data/SkillStatMap.lua#"["skill_can_own_mirage_archers"]"`[:417], and no gem has it.
-  - **Effect:** PoB shows one player Snipe at the support's 30% less damage, instead of about 6 mirages.
+    Since 1.0 the support is a meta gem, Projected Mirage (`pob:Data/Skills/act_dex.lua#"skills["MetaMirageArcherPlayer"] = {"`[:4911]:
+    "While active, dodge rolling will Trigger a Mirage that uses Socketed Projectile Attacks"), with a hidden spawn
+    skill (`pob:Data/Skills/act_dex.lua#"skills["MirageArcherSpawnPlayer"] = {"`[:5145]); it isn't one of the meta gems
+    `metaGemConfigs` rates (PG-9), and nothing in `Modules/` reads a mirage.
+  - **Effect:** on 0.5, PoB showed one player Snipe at the support's 30% less damage, instead of about 6 mirages; on
+    1.0 the socketed attacks compute as the player's, with no mirage.
   - **Seen in:** Mirage Sniper; the Run n Gun Witchhunter and the Grenades Gemling (the Mobalytics review).
   - **Workaround:** Count = mirages up at once.
-- **PG-5, Kaom's Madness.** half, reported.
+- **PG-5, Kaom's Madness.** half, confirmed in code (M-34: `base_number_of_additional_fissures` has no map; its
+  penalties do).
   - **Effect:** the +3 fissures aren't mapped, but the penalties apply.
   - **Seen in:** Glacial Bolt; the Shield Wall Smith, on Ahn's Citadel (PG-60).
   - **Workaround:** Count.
-- **PG-6, Spell Cascade.** half, reported.
+- **PG-6, Spell Cascade.** half, confirmed in code (M-34: `support_spell_cascade_number_of_cascades_per_side` has no
+  map; the 30% less does).
   - **Effect:** its 30% less damage applies, but the extra cascades don't.
   - **Seen in:** Enervating Nova.
   - **Workaround:** Count 1–3, by how many novas hit one target.
@@ -89,17 +104,21 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     67%.
   - **Effect:** about 7% low at 48% lucky.
   - **Seen in:** Enervating Nova.
-- **PG-51, PoB's own copy of a tree-granted summon is level 1, with no supports.** bug (possible), confirmed in
-  code (`studies/2026-10-16-minion-skill-spike.md`, A4).
-  - **Where:** allocating a node whose line grants a summon ("Grants Skill: Navira, the Last Mirage", node 32705,
-    parsed at `level=1`, `pob:Data/ModCache.lua#"c["Grants Skill: Navira,"`[:8370]) makes PoB add a group for it at the end of the socket
-    groups as they stand at that calculation (before the plan's groups when the compile calculates before building
+- **PG-51, PoB's own copy of a tree-granted summon is level 1, with no supports.** closed: fixed by PoB v0.24.0
+  (M-34, WU-193, read in code; first found on v0.23.1, `studies/2026-10-16-minion-skill-spike.md`, A4).
+  - **Why it's closed:** since v0.24.0 a passive's granted skill takes the highest level the character's level allows,
+    up to the gem's natural maximum (`pob:Modules/CalcSetup.lua#"grantedSkill.level = getGrantedSkillLevel(gemData, gemData.naturalMaxLevel, build.characterLevel)"`[:1950];
+    the v0.24.0 triage's T-08 read the same call), not the line's `level=1`, the rule the user accepted for an item's
+    granted skill (D-539: "Yes, capped like that"); and its group keeps its supports (PG-54's retirement).
+  - **Was, on v0.23.1:** allocating a node whose line grants a summon ("Grants Skill: Navira, the Last Mirage", node 32705,
+    parsed at `level=1`, `pob:Data/ModCache.lua#"c["Grants Skill: Navira,"`[:8370]) made PoB add a group for it at the end of the socket
+    groups as they stood at that calculation (before the plan's groups when the compile calculates before building
     them; D-382 finds the plan's groups wherever it lands), at the mod's level, and empty its gem list to the active
-    gem on every calculation (`pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1946-1985], the wipe at `pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:2049-2050]).
-  - **Effect:** Navira's Fracturing measures 9.6 DPS from PoB's copy, against 1,027 from a socketed level-20
-    group with four supports. Which level the game uses needs a source.
-  - **Seen in:** Varashta; the baseline guide's PoB models a socketed group.
-  - **Workaround:** model the summon as a socketed level-20 group, with supports by D-359's estimate.
+    gem on every calculation (the block is now `pob:Modules/CalcSetup.lua#"for _, grantedSkill in"`[:1946-1985], and where it wiped the list it now
+    sets only the granted gem, `pob:Modules/CalcSetup.lua#"activeGemInstance.triggerChance"`[:2049-2050]).
+  - **Effect, then:** Navira's Fracturing measured 9.6 DPS from PoB's copy, against 1,027 from a socketed level-20
+    group with four supports. Seen in Varashta; the baseline guide's PoB modelled a socketed group, with supports by
+    D-359's estimate.
 - **PG-54, loading a PoB drops the supports in a granted skill's group.** closed: retired by PoB v0.24.0 (the
   v0.24.0 upgrade, U-9, 2026-12-13; the user's answer to the triage's §3 item 4). The load side of PG-51.
   - **Was:** v0.23.1 rebuilt every granted group, a passive's (`Tree:<node>`) or an item's skill, from its grant on every
@@ -213,19 +232,26 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     - The Mhacha's Gift is unparsed (`pob:Data/ModCache.lua#"c["Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain"`[:7284]; re-read
       on v0.26.0: 1_0's node expends up to 3 Feathers, 0_5's 2, both unparsed).
   - **Seen in:** Twister Spirit Walker.
-- **PG-17, Midnight Zenith's petals and crystals.** gap, reported.
+- **PG-17, Midnight Zenith's petals and crystals.** gap, confirmed in code (M-34: the stats of Eventide's granted skill,
+  `MidnightStarPlayer`, for petals and crystals have no map).
   - **Effect:** nothing models petal gain or crystal creation, and the shatter bonus has no number.
   - **Seen in:** Eventide Petals.
   - **Workaround:** Count = crystals shattered per second.
-- **PG-18, Accelerated Growth's Overgrown explosion.** gap, reported.
+- **PG-18, Accelerated Growth's Overgrown explosion.** gap, confirmed in code (M-34: its trigger stats have no map).
   - **Seen in:** Oracle Entangle.
 - **PG-19, Melting Maelstrom's mana nova.** gap, confirmed.
   - **Where:** "Every 3 seconds during Effect, deal 100% of Mana spent…" is unparsed (`pob:Data/ModCache.lua#"c["Every 3 seconds during Effect, deal 100% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres""`[:7488]).
   - **Seen in:** Maelstrom Shaman.
-- **PG-20, Corpsewade's movement trigger.** gap, reported.
-  - **Effect:** PoB treats Decompose as a self-cast.
+- **PG-20, Corpsewade's movement trigger.** gap, re-read on v0.26.0 (M-34, code): narrowed, the rate is still missing.
+  - **Where:** since v0.25.0 at the latest PoB parses the boots' line
+    (`pob:Data/ModCache.lua#"c["Trigger Decompose every 1.2 metres travelled"]"`[:10248]) and swaps in Corpsewade's own
+    Decompose, typed Triggered and InbuiltTrigger
+    (`pob:Data/Skills/act_int.lua#"skills["CorpsewadeCorpseCloudPlayer"] = {"`[:5208]), so it is no longer a self-cast. Its rate stat,
+    `trigger_on_X_units_travelled`, has no map, so nothing gives it a use rate from movement.
+  - **Effect:** on 0.5 PoB treated Decompose as a self-cast; now its rate isn't modelled.
   - **Seen in:** Maelstrom Shaman.
-- **PG-21, copies and spreads.** gap, reported.
+- **PG-21, copies and spreads.** gap, confirmed in code (M-34: Tornado Shot's copy stats and Contagion's spread stats
+  have no map).
   - **Effect:** Tornado Shot's copies count as zero. Contagion's spread isn't modelled.
   - **Seen in:** Stormcaller, The Eraser.
 
@@ -246,21 +272,30 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Workaround:** custom "more" at the expected step.
 - **PG-26, Enervating Nova's edge-distance bonus.** gap, confirmed.
   - **Where:** `new_shock_nova_distance_based_damage_+%_final` is unmapped.
-- **PG-27, Selfless Remnants and The Hollow Mask relay remnants to allies.** gap, confirmed.
-  - **Where:** `remnants_affect_allies_in_presence_instead` is unmapped (`pob:Data/Skills/sup_str.lua#""remnants_affect_allies_in_presence_instead""`[:6962]). The
-    Hollow Mask line is unparsed (`pob:Data/ModCache.lua#"c["Remnants you create affect Allies in your Presence as well as you when collected""`[:9722]).
+- **PG-27, Selfless Remnants and The Hollow Mask relay remnants to allies.** gap, narrowed by PoB v0.25.0 at the latest
+  (M-34, read in code): the support is modelled, The Hollow Mask isn't.
+  - **Where:** Selfless Remnants' `remnants_affect_allies_in_presence_instead` (`pob:Data/Skills/sup_str.lua#""remnants_affect_allies_in_presence_instead""`[:6962]) now maps to
+    `RemnantsAffectAllies` (`pob:Data/SkillStatMap.lua#"flag("RemnantsAffectAllies")"`[:3302]), which PoB's remnant
+    effects read (`pob:Modules/CalcPerform.lua#"local affectsAllies = skillModList:Flag(skillCfg, "RemnantsAffectAllies")"`[:102]). The
+    Hollow Mask line, "as well as you", is still unparsed (`pob:Data/ModCache.lua#"c["Remnants you create affect Allies in your Presence as well as you when collected""`[:9722]).
   - **Workaround:** the custom mod "Allies in your Presence Gain N% of Damage as Extra Chaos Damage"
     (`pob:Data/ModCache.lua#"c["Allies in your Presence Gain 15%"`[:6418]), with Count = the number of minions.
-- **PG-28, Scouring Flame's support stat.** gap, reported.
-  - **Effect:** the ignite is about 2.25× low.
-  - **Seen in:** The Eraser.
-- **PG-29, Stormcaller's arrow count and Barrage's charge retention.** gap, reported.
+- **PG-28, Scouring Flame's support stat.** closed: fixed by PoB v0.25.0 at the latest (M-34, read in v0.25.0's and
+  v0.26.0's code).
+  - **Was:** the support's ignite stat had no map, so the ignite read about 2.25× low (The Eraser).
+  - **Why it's closed:** `support_scouring_flame_ignite_effect_+%_final` maps to `AilmentMagnitude` MORE for ignites in
+    the skill's own map (`pob:Data/Skills/other.lua#skills.SupportScouringFlamePlayer.statSets.1.statMap`[:15807]); only an
+    art-variation stat has none.
+- **PG-29, Stormcaller's arrow count and Barrage's charge retention.** gap, partly confirmed (M-34: Barrage's
+  `charge_skip_consume_chance_%` has no map; Stormcaller's arrow stat wasn't found by name).
   - **Effect:** neither multiplies DPS.
 - **PG-30, Arctic Armour's armour per stage.** gap, confirmed.
   - **Where:** `arctic_armour_armour_granted_+%_per_stage` is unmapped (`pob:Data/Skills/act_int.lua#"{ "arctic_armour_armour_granted_+%_per_stage""`[:300]).
   - **Effect:** armour is under-reported, and so is anything scaled from it (Refraction III's exposure).
 - **PG-31, Gemling quality effects.** gap, confirmed earlier.
-  - **Where:** 47 of the 244 `altQualityStats` are unmapped, including Hammer of the Gods' Glory stat.
+  - **Where:** 47 of the 244 `altQualityStats` were unmapped on v0.23.1, including Hammer of the Gods' Glory stat
+    (`chance_to_not_consume_glory_%`). Recounted in M-34: 93 of 332 on v0.26.0 (54 of 268 on v0.25.0), the Glory stat
+    still among them.
 
 ## Gaps: conditions, states and item lines
 
@@ -286,16 +321,18 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
 
   All gaps, confirmed.
 
-  Reported by the Mobalytics review's coverage checks (2026-10-18), not re-checked: The Natural Order's four lines
-  (the Beast Master); Trampletoe's overkill splash, partly parsed and so dropped (the Autobomber); Mind Phylacteries
-  (the Glacial Lance Ritualist).
+  Reported by the Mobalytics review's coverage checks (2026-10-18), confirmed in `Data/ModCache.lua` in M-34 on
+  v0.26.0: The Natural Order's four lines, unparsed (the Beast Master); Trampletoe's overkill splash, partly parsed and
+  so dropped (the Autobomber); Mind Phylacteries, unparsed on both trees (20% on 1_0, 25% on 0_5; the Glacial Lance
+  Ritualist).
 - **PG-38, Empowering Remnants.** gap, confirmed (`pob:Data/ModCache.lua#"c["15% chance for Remnants"`[:2531]): parsed with text left over, so it isn't
   applied (`pob:Classes/Item.lua#"if not modLine.extra and"`[:2945]).
-- **PG-39, more unparsed item lines.** gap, reported in the first study:
-  - Cadiro's Gambit;
-  - Opportunity;
-  - Everlasting Glory;
-  - Fury of the King's Glory line.
+- **PG-39, more unparsed item lines.** gap, reported in the first study; confirmed in `Data/ModCache.lua` in M-34 on
+  v0.26.0:
+  - Cadiro's Gambit's arrow line, unparsed;
+  - Opportunity's lines, unparsed;
+  - Everlasting Glory's "Skills have a 15% chance to not consume Glory", parsed to nothing with text left over;
+  - Fury of the King's Glory line ("Skills which require Glory generate…"), unparsed.
 - **PG-40, a minion's command is never checked against the passive that grants it.** gap (optimistic),
   confirmed (`studies/2026-10-16-minion-skill-spike.md`, A4).
   - **Where:** a passive's "Grants Skill: <command>" line parses to nothing (`pob:Data/ModCache.lua#"c["Grants Skill: Kelari's Deception""`[:8221] Kelari's
@@ -356,7 +393,7 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Where:** a companion is only a monster id in the build's beast library: `<BeastCompanion id="…">`, read and
     written by `pob:Modules/Build.lua#"elseif child.elem == "BeastCompanion""`[:1162-1164] and `pob:Modules/Build.lua#"for _, id in ipairs(self.beastList"`[:1202-1203]. A Companion skill takes its minion list from that
     library (`pob:Modules/CalcActiveSkill.lua#"elseif activeGrantedEffect.minionList and activeGrantedEffect.name:match("`[:958-959]), and the minion's figures come from its monster's entry in
-    `Data/Spectres.lua` (619 monsters; the first at `pob:Data/Spectres.lua#"minions["Metadata/Monsters/LeagueAbyss/Lightless/Cocoon3Spectre""`[:11-56]): life, resistances, `companionReservation`, its skills
+    `Data/Spectres.lua` (611 monsters on v0.26.0, 619 on v0.23.1; the first at `pob:Data/Spectres.lua#"minions["Metadata/Monsters/LeagueAbyss/Lightless/Cocoon3Spectre""`[:11-56]): life, resistances, `companionReservation`, its skills
     and its own base `modList`, with no field for a rare modifier. Nothing in the pin's `Data/` lists rare monster
     modifiers. The character import matches a "Companion:" gem to a monster by name and reservation only
     (`pob:Classes/ImportTab.lua#"if typeLine:sub(1, 10"`[:1249-1267]).
@@ -395,35 +432,50 @@ the line unmapped or "possibly unmodelled" and no one has read the code; three e
   - **Effect:** the explosion, how most of the review's attack builds clear, adds nothing to PoB's figures.
   - **Seen in:** the Shaman Bear, the Wolfman Oracle, the Glacial Lance Ritualist.
   - **Workaround:** hand calc.
-- **PG-58, Lunar Blessing's damage gained as cold and its per-Rage duration.** gap, reported (coverage).
+- **PG-58, Lunar Blessing's damage gained as cold and its per-Rage duration.** gap, confirmed in code (M-34: the stats
+  have no map).
   - **Effect:** the wolf build's biggest damage buff, 59% of damage as extra cold, may be missing from PoB's figure.
   - **Seen in:** the Wolfman Oracle.
   - **Workaround:** a custom mod for the gain (untested).
-- **PG-59, Bhatair's Vengeance's buff.** gap, reported (coverage).
+- **PG-59, Bhatair's Vengeance's buff.** gap, confirmed in code (M-34: the buff's stats have no map).
   - **Seen in:** the Shaman Bear.
   - **Workaround:** a custom mod, 1% extra cold per 2 Rage (the study's stand-in, untested).
-- **PG-60, Shield Wall's detonation.** half, reported (coverage).
+- **PG-60, Shield Wall's detonation.** half, confirmed in code (M-34: the detonation's and the limit's stats have no
+  map).
   - **Effect:** Shield Wall's 100% more when your skill shatters it, the 80% less when enemies break it within 0.5 s,
     and the wall limit are possibly unmodelled. Ahn's Citadel's fissure and Kaom's Madness's 3 extra fissures are
     too, while Kaom's penalties parse, so PoB charges the cost without the gain (PG-5).
   - **Seen in:** the Shield Wall Smith.
-- **PG-61, Contagion's ramp,** 100% more per spread, up to 300%. gap, reported (coverage). PG-21 is the spread.
+- **PG-61, Contagion's ramp,** 100% more per spread, up to 300%. gap, confirmed in code (M-34: the ramp's stat has no
+  map). PG-21 is the spread.
   - **Seen in:** the ED Contagion Lich.
-- **PG-62, Eldritch Empowerment.** half, reported (coverage).
-  - **Effect:** the 30% more parses; the sacrifice line parses only in part and the recharge line not at all, so
-    PoB shows the damage without the energy shield drain.
+- **PG-62, Eldritch Empowerment.** half, re-read on v0.26.0 (M-34, code): still half.
+  - **Effect:** the 30% more parses (on 1_0 to an Eldritch Empowerment flag, gated by the config "Are you
+    Sacrificing?", `pob:Modules/ConfigOptions.lua#"{ var = "eldritchEmpowermentSacrifice""`[:234]); the sacrifice line
+    parses only in part and the recharge line not at all, so PoB shows the damage without the energy shield drain.
   - **Seen in:** the ED Contagion Lich.
-- **PG-63, plant Overgrowth.** gap, confirmed in code.
-  - **Where:** "overgr" appears in no file under `Modules/`, in `Data/SkillStatMap.lua` or in any skill's own
-    `statMap`, only in gem descriptions. Sigil of Power's per-stage damage parses; its stage gain doesn't (coverage).
-  - **Effect:** Thrashing Vines' 50% more damage and area and Entangle's extra vines on Overgrown plants are missing.
+- **PG-63, plant Overgrowth.** gap, confirmed in code; re-read on v0.26.0 (M-34): 1.0 keys the plant bonuses to Wet,
+  and they are still unmapped.
+  - **Where:** on 0.5, "overgr" appeared in no file under `Modules/`, in `Data/SkillStatMap.lua` or in any skill's
+    own `statMap`, only in gem descriptions. On v0.26.0 Thrashing Vines' `plant_skill_damage_+%_final_when_wet`
+    (`pob:Data/Skills/act_str.lua#skills.ThrashingVinesPlayer.statSets.1>"{ "plant_skill_damage_+%_final_when_wet", 50 }"`[:19202]; Vine Arrow has it too) and Entangle's
+    `entangle_vines_additional_number_of_vines_allowed_when_wet`
+    (`pob:Data/Skills/act_str.lua#"{ "entangle_vines_additional_number_of_vines_allowed_when_wet""`[:4766]) have no map. Sigil of
+    Power's per-stage damage parses; its stage gain doesn't (coverage).
+  - **Effect:** Thrashing Vines' 50% more damage and area and Entangle's extra vines on Wet (on 0.5, Overgrown)
+    plants are missing.
   - **Seen in:** the Plant Oracle.
   - **Workaround:** a custom mod for the more damage; config or a custom mod for Sigil of Power's stages.
-- **PG-64, Toxic Growth's stored poison and Gas Arrow's cloud.** gap, reported (coverage).
+- **PG-64, Toxic Growth's stored poison and Gas Arrow's cloud.** gap, confirmed in code (M-34: their stats have no
+  map).
   - **Effect:** the poison the pustules store, and the cloud's limit and radius growth, are possibly unmodelled.
   - **Seen in:** the Poison Pathfinder.
 - **PG-65, Herald of Plague's spread and Herald of Blood's explosion.** gap and bug, confirmed in code (2026-11-06,
-  corrected: it said "possibly unmodelled").
+  corrected: it said "possibly unmodelled"); the bug half fixed by PoB v0.25.0 at the latest (M-34, read in v0.25.0's
+  and v0.26.0's code), the gaps stand.
+  - **Fixed:** the explosion's `baseFlags` are now `nonWeaponAttack` and `area`
+    (`pob:Data/Skills/act_str.lua#skills.HeraldOfBloodPlayer.statSets.2.baseFlags`[:7632-7635]), so the Attack and Area mod flags
+    reach it. What follows is the entry as found on v0.23.1, its flags part now history.
   - **Where:** Herald of Plague's spread becomes `PoisonProlifRange` (`pob:Data/Skills/act_dex.lua#"mod("PoisonProlifRange""`[:3447]), which no file
     under `Modules/` or `Classes/` reads; its Hinder chance has no map. Herald of Blood's explosion is computed: it is
     the gem's second stat set, "Explosion", with its own base physical damage and a 1.5 m radius
@@ -437,29 +489,41 @@ the line unmapped or "possibly unmodelled" and no one has read the code; three e
     the build stacks, is missing (PG-50). Herald of Plague's spread adds nothing.
   - **Seen in:** the Poison Pathfinder; issue #2573 for the explosion's area and damage.
   - **Workaround:** hand calc.
-  - **Upstream:** issue #2573 (open), the attack and area modifiers only; no pull request. The explosion's flags are
-    unchanged on `dev` (checked 2026-11-06).
-- **PG-66, Storm Lance's detonation.** gap, reported (coverage).
+  - **Upstream:** issue #2573, the attack and area modifiers only; the explosion's flags were unchanged on `dev` on
+    2026-11-06 and are fixed in v0.25.0's tree (the tracker not re-read: M-34 made no network request).
+- **PG-66, Storm Lance's detonation.** gap, confirmed in code (M-34: the detonation's and the limit's stats have no
+  map).
   - **Effect:** the 16-bolt detonation and both spear skills' limit of 3 are "possibly unmodelled; check config".
   - **Seen in:** the Lightning Spear Amazon.
-- **PG-67, Elemental Surge and Predatory Instinct's reveal.** gap, reported (coverage).
-  - **Effect:** Elemental Surge's trigger is unparsed; Predatory Instinct's 50% more parses, but the reveal of an
-    Open Weakness that it needs doesn't.
+- **PG-67, Elemental Surge and Predatory Instinct's reveal.** gap, reported (coverage); re-read on the 1_0 tree
+  (M-34, `Data/ModCache.lua`): still a gap.
+  - **Effect:** Elemental Surge's trigger is unparsed: on 1_0 its three lines, "When you Consume a Charge, Trigger
+    Elemental Surge to gain 1 Fire Surge" and its Cold and Lightning twins (0_5: three Lightning Surges). Predatory
+    Instinct's more damage parses (25% on 1_0, 50% on 0_5), but the reveal of an Open Weakness that it needs doesn't
+    (`pob:Data/ModCache.lua#"c["Reveal Weaknesses against Rare and Unique enemies"]"`[:9773]).
   - **Seen in:** the Lightning Spear Amazon, the Glacial Lance Ritualist.
-- **PG-68, totem count.** gap, reported (coverage).
-  - **Effect:** Spell Totem's and Mortar Cannon's totem stats are unmapped; whether PoB's DPS counts more than one
-    totem is not established.
+- **PG-68, totem count.** gap, confirmed in code (M-34).
+  - **Effect:** Spell Totem's and Mortar Cannon's totem stats are unmapped. PoB's hit DPS counts one totem: only
+    ailment stacks are multiplied by the active totem count (`DotCanStackAsTotems`), so a build with several totems
+    up reads one totem's hits.
   - **Seen in:** the Arc Totems Gemling, the Ballista.
   - **Workaround:** Count = totems up at once.
-- **PG-69, minion lines.** gap, reported (coverage).
+- **PG-69, minion lines.** gap, confirmed in code (M-34: Raging Spirits' `skill_raging_spirits_max_per_action`,
+  Sacrificial Lamb's and Wildshards II's stats have no map).
   - **Effect:** Raging Spirits' summons per cast and its two-per-cast cap, Minion Splash and Sacrificial Lamb (no
     stat map) aren't modelled; Wildshards II's extra projectiles are possibly unmodelled.
   - **Seen in:** both Minion Infernalists.
-- **PG-70, "active in both weapon sets" is never read.** gap, confirmed in code.
-  - **Where:** `display_skill_reserves_in_all_weapon_sets` sits on four skills, Blink, Convalescence, Sacrifice and
+- **PG-70, "active in both weapon sets" is never read.** closed: fixed by PoB v0.25.0 at the latest (M-34, read in
+  v0.25.0's and v0.26.0's code).
+  - **Why it's closed:** the stat now maps to `reservesInAllWeaponSets`
+    (`pob:Data/SkillStatMap.lua#"skill("reservesInAllWeaponSets", true)"`[:205]): such a skill reserves in whichever set is
+    active (`pob:Modules/CalcDefence.lua#"local activeInWeaponSet = activeSkill.actor == actor or activeSkill.skillData.reservesInAllWeaponSets"`[:197]),
+    and its group is put on both sets (`pob:Classes/SkillsTab.lua#"socketGroup.forcedBoth = true"`[:1504]); any other skill
+    reserves only in its own set's calculation.
+  - **Was, on v0.23.1:** `display_skill_reserves_in_all_weapon_sets` sits on four skills, Blink, Convalescence, Sacrifice and
     Eternal Rage (`pob:Data/Skills/act_int.lua#skills.BlinkReservationPlayer.statSets.1.stats>""display_skill_reserves_in_all_weapon_sets""`[:1257], `pob:Data/Skills/act_int.lua#skills.ConvalescencePlayer.statSets.1.stats>""display_skill_reserves_in_all_weapon_sets""`[:4147], `pob:Data/Skills/act_int.lua#skills.SacrificePlayer.statSets.1.stats>""display_skill_reserves_in_all_weapon_sets""`[:17846]; `pob:Data/Skills/act_str.lua#""display_skill_reserves_in_all_weapon_sets""`[:4902]), and no file
-    under `Modules/` or `Classes/`, nor `Data/SkillStatMap.lua`, reads it.
-  - **Effect:** PoB can't tell a buff active in both sets from one on set 2 alone. The Wolfman guide says Savage Fury
+    under `Modules/` or `Classes/`, nor `Data/SkillStatMap.lua`, read it.
+  - **Effect, then:** PoB couldn't tell a buff active in both sets from one on set 2 alone. The Wolfman guide says Savage Fury
     on set 2 alone reserves no Spirit; PoB presumably counts it (an inference).
   - **Seen in:** the Wolfman Oracle.
 
@@ -470,42 +534,52 @@ league starters against a Pinnacle boss and estimated what PoB misses. Amendment
 these by hand. "Reported (study)" means a study agent found it while measuring and no one has read the code for it;
 the meta gems' trigger rates are PG-9's, the dropped supports in a granted skill's group PG-54's, and Verglas PG-22's.
 
-- **PG-75, rates PoB takes from attack or cast speed.** gap, reported (study).
+- **PG-75, rates PoB takes from attack or cast speed.** gap, reported (study); its cited code re-read unchanged on
+  v0.26.0 (M-34).
   - **Effect:** Falling Thunder is rated at attack speed, not once per charge cycle; Perfect Strike by its release
     alone; Flicker Strike's chain ignores Excise's cooldown. A cooldown skill's `Speed` is its cooldown cap and its
     `Time` is `1 / Speed`, so neither is a use's time (`pob:Modules/CalcOffence.lua#"if globalOutput.Cooldown"`[:3174-3178], `pob:Modules/CalcOffence.lua#"skillModList:ReplaceMod("Multiplier:BoltsReloadedPastEightSeconds""`[:3215-3222]).
   - **Seen in:** the Hollowed One Amazon, Ronarray's Hollow Palm Monk, Alkaizer's melee Gemling, Facebreaker's
     Flicker Strike.
   - **Workaround:** the boss estimate's rotation share and burst-over-its-cycle corrections.
-- **PG-76, procs per step, per metre or per hit.** gap, reported (study).
+- **PG-76, procs per step, per metre or per hit.** gap, reported (study); re-read on v0.26.0 (M-34): the step and
+  per-metre stats still have no map (PG-13, PG-20).
   - **Effect:** steps per metre walked (Ancestral Cry, Volcanic Steps, Stomping Ground), Forge Hammer's fissure procs
     (up to 5 a second), Walking Calamity's meteors (every 0.15 s) and bells struck by other skills (Tempest Bell,
     Hollow Focus) are rated at a hand-cast speed or not at all.
   - **Seen in:** Woolie's Firebringer, Balrog's Bear Smith, Ronarray's Rampage Bear, the Martial Artists.
   - **Workaround:** the boss estimate's procs correction.
-- **PG-77, copies and hits PoB counts once.** gap, reported (study).
+- **PG-77, copies and hits PoB counts once.** gap, reported (study); re-read on v0.26.0 (M-34): hit DPS still counts
+  one totem (PG-68).
   - **Effect:** PoB rates one of several totems, one grenade per throw, none of Cluster Grenade's mini grenades, one
     pillar per cast, one lodged spear and one projectile of a volley that all land on a boss.
   - **Seen in:** the Arc and Grim Pillars totem builds, both grenade builds, the LazyExile Amazon, Falling Thunder.
   - **Workaround:** a group's `count` for copies acting at once; the boss estimate's landing correction for hits.
-- **PG-78, buffs with no stat map.** gap, reported (study).
-  - **Effect:** Elemental Armament III, Mana Tempest's gain as lightning, Rend's gain as lightning (disabling Rend
+- **PG-78, buffs with no stat map.** gap, reported (study); re-read on v0.26.0 (M-34, code): narrowed. Mana Tempest's
+  gain as lightning is mapped since v0.25.0 at the latest
+  (`pob:Data/SkillStatMap.lua#"["non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff"]"`[:1280]); the
+  rest still has no map. Elemental Armament III is now Elemental Confluence
+  (`pob:Data/Skills/sup_str.lua#"skills["SupportElementalArmamentPlayerThree"] = {"`[:3198]).
+  - **Effect (as found):** Elemental Armament III, Mana Tempest's gain as lightning, Rend's gain as lightning (disabling Rend
     changes nothing, a toggle probe), Walking Calamity's gain as fire, Ice-Tipped Arrows' physical-to-cold
     conversion and Verglas's gain per Frost Wall crystal's life (PG-22) add nothing; the Unbound and Empowered config
     options have no effect.
   - **Seen in:** Woolie's Wolfman, the totem builds, Alkaizer's Martial Artist, the Twister builds.
   - **Workaround:** the boss estimate's buff correction, from the buff's text.
-- **PG-79, Bonestorm's spike count.** gap, reported (study).
+- **PG-79, Bonestorm's spike count.** gap, confirmed in code (M-34: no config option sets the stage).
   - **Effect:** no config option sets `Multiplier:BonestormStage`, so its stage multiplier reads 0 and PoB rates one
     spike per 0.3 s minimum channel.
   - **Seen in:** DEADRABB1T's Plants Lich.
-- **PG-80, ailments added or stored by another skill.** gap, reported (study).
+- **PG-80, ailments added or stored by another skill.** gap, confirmed in code (M-34: Oil Grenade's and Plague
+  Bearer's stats have no map).
   - **Effect:** Oil Grenade's "adds 150% of this Attack's Fire Damage … to the Ignite" and Plague Bearer's stored
     poison add nothing; Decompose's share of a consumed corpse's life uses PoB's default monster, not the build's own
     corpses.
   - **Seen in:** Fubgun's Flameblast Oil Grenade, Skadoosh's Decompose Pathfinder.
-- **PG-81, monster skills carry no cooldowns.** gap, reported (study).
-  - **Effect:** a companion's slam or special has no rate in PoB's data, so how often it fires is a judgment.
+- **PG-81, monster skills carry no cooldowns.** gap, reported (study); narrowed on v0.26.0 (M-34, data): 68 of the 260
+  monster skills in `Data/Skills/spectre.lua` carry a cooldown, but Mighty Silverfist's (`EAAQuadrillaBoss…`,
+  `pob:Data/Spectres.lua#"name = "Mighty Silverfist""`) have no entry in `Data/Skills/` at all.
+  - **Effect:** a companion's slam or special may have no rate in PoB's data, so how often it fires is a judgment.
   - **Seen in:** CaptainLance9's Beast Master.
 - **PG-82, figures our tools don't expose.** ours, reported (study).
   - **Effect:** `lua_get_stats` gives no ignite stack potential, maximum power or frenzy charges, ailment chance or
@@ -527,7 +601,8 @@ against the pin on 2026-10-28. "Reported (coverage)" means
 code or showed the figure. PG-85 (plain block against spells) was dropped, since the user trusts PoB's block reading
 (2026-10-26), and its number is skipped.
 
-- **PG-83, Virtuous Barrier's motes aren't lost to hits.** gap, confirmed in code.
+- **PG-83, Virtuous Barrier's motes aren't lost to hits.** gap, confirmed in code; re-read on v0.26.0 (M-34): still no
+  config option for lost motes.
   - **Where:** PoB counts the buff's motes of each attribute from a base of 3, plus 1 for each socketed skill gem
     that requires the attribute (2 when it requires no other) (`pob:Modules/CalcSetup.lua#virtuousMoteSkillCount`[:1901], `pob:Modules/CalcSetup.lua#"if gemInstance.gemData and not virtuousMoteSkillCounted[gemInstance"`[:2359-2373]), into the
     multipliers its life, defence and regeneration lines read (`pob:Modules/CalcSetup.lua#"env.virtuousMoteSkillCount ="`[:2687-2690]). The skill loses a random mote whenever
@@ -535,7 +610,12 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
   - **Effect:** the buff reads at full motes.
   - **Seen in:** five Gemlings in the defence study, ×1.01–1.68 EHP (the animeprincess Twister ×1.68).
   - **Workaround:** treat the figure as an upper bound.
-- **PG-84, Pyromantic Pact's mana replacement is unparsed.** gap, reported (coverage).
+- **PG-84, Pyromantic Pact's mana replacement is unparsed.** gap, reported (coverage); changed by 1.0 (M-34, read on
+  the 1_0 tree): still a gap, in another form.
+  - **On 1_0:** the notable gives "Gain 5% of Damage as Extra Fire Damage" and "Grants Skill: Pyromantic Pact"
+    (`pob:TreeData/1_0/tree.lua#nodes.34419.stats`[:89279-89282]), a skill (`pob:Data/Skills/other.lua#"skills["PyromanticPactPlayer"] = {"`[:32678])
+    whose extra mana cost of maximum mana and extra fire damage per 100 current mana have no map. The mana-replacement
+    lines below are 0_5's, still unparsed (no ModParser pattern).
   - **Effect:** the Infernalist notable's line replacing maximum mana with Infernal Flame, and its line that burns the
     character when the flame fills, read as nothing, so PoB keeps a mana pool the character doesn't have. Node power
     then offers Mind over Matter at +88.6% EHP a point, a false lead.
@@ -563,7 +643,9 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
 - **PG-88, a same-type conversion counts in the over-100% scaling.** bug (possible), reported (video frame). Rare.
   - **Where:** the sum that scales a damage type's conversions down when they pass 100% runs over every type, the
     type itself included, so a conversion to its own type counts in it (`pob:Modules/CalcOffence.lua#processDamageConversion>"for _, toType in"`[:79-106]).
-- **PG-89, Yoke of Suffering counts Path of Exile 1 ailments.** bug, reported (code read in the video study).
+- **PG-89, Yoke of Suffering counts Path of Exile 1 ailments.** bug, reported (code read in the video study); confirmed
+  in code on v0.26.0 (M-34: the parser still lists eight conditions, Frozen, Chilled, Ignited, Shocked, Scorched,
+  Brittle, Sapped and Electrocuted).
   - **Where:** the amulet's "increased Damage for each Elemental Ailment type among your Ailments" line
     (`pob:Data/Uniques/amulet.lua#"{variant:2}Enemies take"`[:308]) parses to one bonus per enemy condition, eight of them
     (`pob:Modules/ModParser.lua#"["enemies take (%d+)%% increased damage for each elemental"`[:3891-3900]), Path of Exile 1's Scorched, Brittle and Sapped among them, against the four
@@ -582,14 +664,17 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
     and 0.60; at half strength, by the defence study's estimate, about 0.42, 0.49 and 0.52, so no verdict flips.
   - **Seen in:** the three Enfeeble casters: the Arc Gemling, the Grim Pillars Oracle, Ignatius's Stormweaver.
   - **Fixed:** since amendment 12 the verdict reads the max hits of the Pinnacle pass, curses at half effect (D-449).
-- **PG-92, stun chance constants may be stale.** data, reported (video study).
+- **PG-92, stun chance constants may be stale.** data, reported (video study); the cited constants re-read unchanged on
+  v0.26.0 (M-34).
   - **Where:** PoB's chance to be stunned is 2 × the hit ÷ the stun threshold, dropped to 0 under 20%
     (`pob:Modules/Data.lua#"MinStunChanceNeeded ="`[:294-295], `pob:Modules/CalcDefence.lua#"local baseStunChance"`[:2809-2810]), while the player constants in the pin's game
     data, 44 and 15 (`pob:Data/Misc.lua#"["LightStunMinimumChancePlayer""`[:48-49]), suggest another scale and floor.
   - **Effect:** low priority: neither gate figure reads stun.
-- **PG-93, Immaculate Adherence's Divinity lines are unparsed.** gap, reported (coverage).
+- **PG-93, Immaculate Adherence's Divinity lines are unparsed.** gap, reported (coverage); confirmed in
+  `Data/ModCache.lua` on v0.26.0 (M-34).
   - **Effect:** the amulet's Divinity lines read as nothing; its damage-from-mana-first line is read.
-- **PG-94, common defence lines PoB doesn't parse.** gap, reported (coverage across the 30 builds).
+- **PG-94, common defence lines PoB doesn't parse.** gap, reported (coverage across the 30 builds); Nascent Hope's,
+  Lavianga's and Olroth's lines confirmed unparsed in `Data/ModCache.lua` (M-34, v0.26.0).
   - **Effect:** each build has 2 to 23 defence lines PoB doesn't fully parse (median 9.5). The commonest, by the
     builds that carry them: Nascent Hope's recharge on use (13), Ghost Dance's two lines (12), Lavianga's Spirits'
     constant effect (12), reduced slowing potency (10), Olroth's Resolve's guard (4) and Blade Catcher's armour
@@ -668,8 +753,10 @@ out (§14). The kinds and statuses are §17's; every `file:line` below was check
   - **Where:** PoB parses a timeless jewel's seed and conqueror (`pob:Modules/ModParser.lua#"["remembrancing (%d+"`[:6333-6338]) and marks the
     passives in its radius conquered, but what the seed does to them is unfinished ("FIXME - continue implementing"),
     the notables' lookup commented out (`pob:Classes/PassiveSpec.lua#"-- If node is conquered"`[:1768-1811], "todo: update once we get seed data").
-    The lookup it would call, `data.readLUT`, is defined nowhere, and the pin ships no seed tables
-    (`Data/TimelessJewelData/` holds the legion passives, their trade ids and a node index only).
+    The lookup it would call, `data.readLUT`, is set nowhere: `Modules/DataLegionLookUpTableHelper.lua` defines a
+    local `readLUT` and returns it, but nothing loads that module (re-read on v0.26.0, M-34; the tree tab's timeless
+    search calls `data.readLUT` too, `pob:Classes/TreeTab.lua#"local jewelDataTbl = data.readLUT("`[:2259]). The pin ships no seed
+    tables (`Data/TimelessJewelData/` holds the legion passives, their trade ids and a node index only).
   - **Effect:** Heroic Tragedy and Undying Hate (`pob:Data/Uniques/jewel.lua#"Heroic Tragedy"`[:96], `pob:Data/Uniques/jewel.lua#"Undying Hate"`[:111]) leave every notable in their
     radius as the tree's own; only a keystone becomes the conqueror's (`pob:Classes/PassiveSpec.lua#"elseif node.type == "Keystone""`[:1893-1900]), and
     Undying Hate's small passives give Tribute (`pob:Classes/PassiveSpec.lua#"local legionNode = legionNodes[110"`[:1936-1946]). What a seed is bought for doesn't show.
@@ -747,7 +834,11 @@ Legionnaire), read in the session; nothing copied. The user sees the first two o
     Dance 24) against 215 Spirit, and PoB warns that unreserved Spirit is negative. Each figure equals the gem's own
     cost, and no passive, jewel or item line on the character names Spirit or reservation beyond its sceptre.
   - **Workaround:** turn the buffs that are off in the game off in PoB.
-- **PG-108, an imported character holds each granted skill twice.** bug, confirmed in code.
+- **PG-108, an imported character holds each granted skill twice.** bug, confirmed in code on v0.23.1; narrowed since
+  v0.24.0 (M-34, read in code, not probed): the importer is unchanged, but a calculation now makes one plain copy at
+  the grant's level the granted skill's group (`pob:Modules/CalcSetup.lua#"-- Keep the user's group, including its settings"`,
+  PG-54), and a spear's Spear Throw is a weapon's default attack that the import maps. A copy at another level, and a
+  second plain copy, still stand beside PoB's group.
   - **Where:** the game's skill list carries skills its items and passives grant, with any supports in them, and the
     importer adds each as a plain group (`pob:Classes/ImportTab.lua#"for _, skillData in pairs("`[:1296-1312]); PoB then adds its own group for each
     granted skill from the item or node.
@@ -821,6 +912,9 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     Runeforged or Runemastered base adds.
   - **Upstream:** issue #2582; PR #2583's quarterstaffs are in v0.25.0 (the issue's and the PR's state not re-checked
     at the v0.25.0 upgrade). Neither warns about an unknown base, which v0.25.0 still drops silently.
+  - **Re-read on v0.26.0 (M-34, code):** still a gap. v0.26.0 adds 1.0's rename map, `Data/RenamedBases_1_0.lua`, and
+    aliases each old base name to its new base (`pob:Modules/Data.lua#"for oldName, newName in pairs(data.renamedBases) do"`[:1292]), so a
+    file or a character on a base 1.0 renamed loads; a base the data lacks under any name is still dropped silently.
 - **PG-111, a base name the data defines more than once keeps only its last definition.** closed: fixed by PoB
   v0.25.0 (the v0.25.0 upgrade, U-2, 2026-12-14; the user's answer to the triage's §3 G-10).
   - **Was:** v0.24.0 keyed `data.itemBases` by a base's display name, so of the 19 names `Data/Bases/*.lua` defined
@@ -908,7 +1002,8 @@ its check didn't hold at M-29 (D-512). On v0.24.0 it still doesn't: the fixture 
 (PoB's capped level 3, then 5) and a quality modifier (`tests/integration/pg114.test.ts`, U-12).
 
 - **PG-116, a skill's area figure moves with the engine's memory layout.** bug, confirmed by probe; its cause isn't
-  located in code.
+  located in code. Still present on v0.26.0: the v0.26.0 upgrade's corpus diff (U-19) differed only in fifteen-stage's
+  radius, this entry.
   - **Where:** not found. The fifteen-stage fixture plan (`tests/fixtures/plans/fifteen-stage/plan.json`) compiled
     measure-only reads Earthquake Aftershock's `AreaOfEffectRadiusMetres` as 1.8 at one bridge commit and 2.4 to 2.7
     at the next, in 12 record fields, repeatably. The later code with one logging line added, its new code path never
@@ -1295,24 +1390,71 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
     figure with no golden effect. A stat-map entry, as above, would correct it.
   - **Upstream:** not checked (agents send no requests).
 
+## Found in M-34's re-check (2026-12-17)
+
+WU-193 (amendment 17 §20, AC-W196) re-read every entry on v0.26.0 and the landing's open items; two of those items are
+PoB's. Both were read in code and data, not probed, and neither was checked upstream (no network request).
+
+- **PG-134, a calculation for another skill empties a disabled main group's skill list.** bug, confirmed in code; seen
+  on v0.24.0 (the v0.24.0 upgrade's U-10), unchanged on v0.26.0.
+  - **Where:** PoB keeps a group's active skills for display in `displaySkillList`, which every MAIN-mode calculation
+    on the group's weapon set rewrites (`pob:Modules/CalcSetup.lua#"group.displaySkillList = socketGroupSkillList"`[:2563]). A calculation
+    builds a group's skills only when it is that calculation's main group or enabled. After the main calculation, PoB
+    builds each other skill's cost in a MAIN-mode calculation of its own (`pob:Modules/Calcs.lua#"calcs.buildActiveSkill(env, mode, skill, uuid)"`[:531]),
+    whose main group is that skill's group (`pob:Modules/Calcs.lua#"local skillOverride = socketGroup and getSocketGroupOverride("`[:481]). So when the main group is
+    disabled and another skill on its set is built afterwards (a weapon's default attack is enough), the last
+    calculation leaves the main group's list empty, though the main calculation holds its skills.
+  - **Effect:** a reader of `displaySkillList` finds no active skill in the main group: PoB's own main-skill dropdown
+    (`pob:Modules/Build.lua#"local displaySkillList = mainSocketGroup["displaySkillList"..suffix]"`) and, before U-10, our compile's
+    minion selection ("socket group 2 has no active skill", `tests/integration/compileMinion.test.ts`'s disabled
+    Pounce). The figures are unaffected.
+  - **Workaround:** in the bridge since U-10: `pob-api/API/BuildOps.lua`'s `main_group_skills` reads the main
+    calculation's skills of the main group and falls back to the list.
+- **PG-135, the 1_0 tree's attribute passives lack the options Traveller's Wisdom unlocks.** data, confirmed in data;
+  since v0.25.0 (the v0.25.0 upgrade's U-8 found it).
+  - **Where:** Traveller's Wisdom (node 46454, a Pathfinder notable) says on both trees "Attribute Passive Skills can
+    instead grant 5% increased Damage", "… 5% increased Armour, Evasion and Energy Shield" and "… 5% increased Cost
+    Efficiency" (`pob:TreeData/1_0/tree.lua#nodes.46454.stats`[:112085-112087]). On 0_4 and 0_5 each attribute passive holds those
+    three options beside Strength, Dexterity and Intelligence, each `unlockedBy` 46454
+    (`pob:TreeData/0_5/tree.lua#nodes.722.options.4.unlockedBy`[:26466-26468]; 879 in 0_5's data), which PoB offers once the notable is
+    allocated (`pob:Classes/PassiveSpec.lua#PassiveSpecClass:IsUnlockedAttributeForNodeId`). The 1_0 tree's 305 attribute passives hold only the
+    three attributes (`pob:TreeData/1_0/tree.lua#nodes.722.options`[:27506-27531]) and no `unlockedBy`, so on 1_0 the notable unlocks
+    nothing.
+  - **Effect:** on the 1_0 tree a Pathfinder can't take Damage, Defences or Cost Efficiency on an attribute passive;
+    PoB reads the notable as giving nothing. On 0_5, where our fixtures and plans stay, PoB offers them, and the bridge
+    refuses them by name on every tree until an amendment designs the choice (`pob-api/API/BuildOps.lua`'s
+    `attribute_option_refusal`, the v0.25.0 upgrade's U-8), so the gap changes nothing we write today; it matters once fixtures move to 1_0 or the choice is designed.
+  - **Not verified:** whether the game's 1.0 attribute passives still offer the options. The notable's 1.0 text says
+    they do, so this reads as a gap in PoB's 1_0 export, not a rule change.
+  - **Workaround:** none on 1_0; a custom modifier for the chosen bonuses.
+
 ## Data: missing, out of range, or stale
 
 - **PG-41, rolls above PoB's data range.** data, reported. Each has to be typed in:
   - Widowhail 280% against PoB's (150-250)% (`pob:Data/Uniques/bow.lua#"(150-250)% increased"`[:125]);
   - Chober Chaber +4 against +(2-3) (`pob:Data/Uniques/mace.lua#"{variant:3}+(2-3) to"`[:185]), likely a corruption;
   - Fireflower +6 against +(1-4), and Sunsplinter +4 against +(1-3).
+
+  Re-read on v0.26.0 (M-34, data): the ranges are unchanged; Sunsplinter's is now a choice of variants at fixed
+  levels 1, 2 and 3.
 - **PG-42, mutated (Vaal) uniques aren't in the unique data.** data, reported. They import as mutated lines
   (`pob:Classes/Item.lua#possibleLineFlags`[:799]). Seen in the Mana Flare Shaman's Rathpith Globe.
-- **PG-43, uniques missing from the data.** data, reported:
-  - Loreweave;
-  - the Runemastered Olrovasara (`pob:Data/Uniques/mace.lua#"Olrovasara"`[:81] has two variants);
-  - Tasalio's per-stack lines.
-- **PG-44, values that lag the live game.** data, reported:
-  - The Mhacha's Gift: 3 feathers in game, 2 in PoB;
-  - Midnight Zenith's level requirement: 18 on screen, 55 in data;
-  - Dialla's Desire quality: 10% on screen in 0.4, 5% in PoB (possibly a patch change).
+- **PG-43, uniques missing from the data.** data, reported; re-read on v0.26.0 (M-34, data): mostly changed.
+  - Loreweave: now generated by PoB (`pob:Data/Uniques/Special/Generated.lua#"local name = modName:match("^UniqueLoreweave(.+)$")"`[:260]),
+    in v0.25.0's tree too.
+  - The Runemastered Olrovasara (`pob:Data/Uniques/mace.lua#"Olrovasara"`[:81] has two variants): PoB now offers a
+    unique's Runeforged and Runemastered bases as variants (`pob:Modules/ItemTools.lua#itemLib.addRuneforgingBaseVariants`[:191],
+    the bases from `Data/VerisiumCrafts.lua`, "Runemastered Torment Club" among them).
+  - Tasalio's per-stack lines: 1.0 made Tasalio a support gem, Tasalio's Rhythm, which has no per-stack stat; nothing
+    is missing for 1.0.
+- **PG-44, values that lag the live game.** data, reported; re-read on v0.26.0 (M-34, data):
+  - The Mhacha's Gift: 3 feathers in game, 2 in PoB on 0.5; the 1_0 tree has 3, the game's, and 0_5 keeps 2 (PG-16);
+  - Midnight Zenith's level requirement: 18 on screen, 55 in data on 0.5; v0.26.0's grant, level 11, requires 41
+    (level 20: 90), not re-checked against the 1.0 game;
+  - Dialla's Desire quality: 10% on screen in 0.4, 5% in PoB (possibly a patch change); still 5%.
 - **PG-45, rate caps aren't in the data.** data, reported. Inner Turmoil's Volatility cap (one stack per
-  0.1 s) has no number.
+  0.1 s) has no number. Re-read on v0.26.0 (M-34, tree data): 1.0 removed Volatility and the notable with it (absent
+  from the 1_0 tree; PG-129 is Volatility's gem); 0_5 keeps it unchanged, and PoB models no Volatility on either.
 
 ## Ours: our bridge and lookup
 
@@ -1327,5 +1469,6 @@ Found by the upgrade's triage (T-01) and its units, on the pin v0.26.0.
 
 ## Earlier, from the design brief (2026-10-07)
 
-- **PG-50, Blood Hunt's explosion** isn't modelled, and Blood Loss mods are dropped by the parser. Reported;
+- **PG-50, Blood Hunt's explosion** isn't modelled, and Blood Loss mods are dropped by the parser. Confirmed in M-34
+  on v0.26.0 (Blood Hunt's stats have no map; the Blood Loss lines are unparsed or partly parsed);
   this motivated the build-guide workflow's "don't trust engine rankings alone" rule.

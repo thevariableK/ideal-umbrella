@@ -27,7 +27,8 @@ of unique mods, 30% of keystones and 32% of ascendancy notables, so hand calcula
       from PoB's `levels[n]`, as its gem tooltip shows them, a run of levels with the same values as one row: the
       cost (a per-minute cost per second), `Spirit <n>`, `Cooldown <s> s (<n> uses)`, and a support's `Additional
       Spirit <n>`, `Cost multiplier <p>%` and `Reservation multiplier <p>%`. Examples: Herald of Ash's `1–20: Spirit
-      30`; Flameblast's `1: Cost 5.62 Mana per second; Cooldown 10 s (1 use)`.
+      30`; Flameblast's `1: Cost 5.62 Mana per second`;
+      Frost Wall's `1: Cost 7 Mana; Cooldown 3 s (1 use)`.
     - **A minion skill** (D-379), by its exact name, after the gems of that name: `## <name>`, then
       `Kind: minion skill`, one `Cast by: <minion> (summoned by <gem>)` line per summon, `Commanded: yes` for a
       command, one `Granted by: <passive> (<ascendancy>, node <id>)` line per passive that grants it, its

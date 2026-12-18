@@ -236,10 +236,13 @@ const PIN_V0250_EDITS: Record<string, [string, string][]> = {
  * restated here, but for the two anchors U-16 moved, without their rendered lines), and give the text the v0.25.0
  * upgrade's edits find. U-3 (T-02): gems PoB renamed for 1.0, by game id (`pob-api/API/Util.lua`'s RENAMED_GEMS); D-9
  * (confirmed by the user): the gems it removed or renamed and reworked. U-16 (T-19, T-20): the game facts and anchors
- * it corrected after U-3, listed first.
+ * it corrected after U-3, listed first. M-34 (WU-193, D-543): the references review's corrections to the 1.0 data
+ * (`docs/upgrades/m34-patterns-review.md`), put back before all of them.
  */
 const PIN_V0260_EDITS: Record<string, [string, string][]> = {
   'lookups.md': [
+    // M-34 (WU-193): Flameblast lost its cooldown at 1.0, so Frost Wall shows the cooldown row.
+      ["second`;\n      Frost Wall's `1: Cost 7 Mana; Cooldown 3", "second; Cooldown 10"],
     // U-16 (T-20): 1.0's boots Life tiers.
     [
       '`    T1 (item level 60): 140–159` and\n    `    T3 (item level 46): 100–119`, so at item level 82 its best tier allowed is T1 and its floor T3, lowest roll 100.',
@@ -248,6 +251,44 @@ const PIN_V0260_EDITS: Record<string, [string, string][]> = {
     ['Snipe is usable by Projected Mirage', 'Snipe is usable by Mirage Archer'],
   ],
   'patterns.md': [
+    // M-34 (WU-193): the review's corrections, put back first.
+      ["1.0.0 (PoB v0.26.0).", "0.5.4."],
+      ["Amanamu's\n  prefix and", "the \"of\n  Amanamu\""],
+      ["before 1.0 [mob-thyworm]", "[mob-thyworm]"],
+      ["3 (15% base", "3 (25% base"],
+      ["for The Mórrigan's\n ", "for The Catha's\n "],
+      ["+4–5 on a staff, +3–4 on a wand, +3 on an amulet, +1", "+5–6 on a staff, +4 on a wand, +3 on an amulet, +2"],
+      ["needs 12 Combo, and", "and"],
+      ["(25% more against an Open Weakness, revealed on rares and uniques), Critical\n  Strike, Elemental Surge; the tree notable Dance with Death (25% more skill speed, empty off hand; gone in\n  1.0)", "(50% more against an Open Weakness, revealed on rares and uniques), Critical\n  Strike, Elemental Surge; the tree notable Dance with Death (25% more skill speed, empty off hand; on the 0_5 tree\n  only, gone from 1_0)"],
+      ["in 8 seconds;", "recently;"],
+      ["(Auto Reload since 1.0) reloads", "reloads"],
+      ["(II before 1.0)", "II"],
+      ["reserves 33% of", "reserves 25% of"],
+      ["(III before 1.0);", "III;"],
+      ["and The Mhacha's Gift are not modelled (PG-16).", "is not modelled (PG-16), and The Mhacha's Gift lags the\n  game (PG-44)."],
+      ["Runes\" (100% since 1.0),", "Runes\","],
+      ["lists Projected\n  Mirage); `mechanic", "lists Mirage\n  Archer); `mechanic"],
+      ["200% increased cooldown recovery, the grenade's cooldown added to the cannon's", "100% increased grenade cooldown recovery"],
+      ["Critical (legacy) [eventide].\n-", "Critical [eventide].\n-"],
+      ["(a 0.5\n  notable, gone in 1.0).", "(Acolyte of\n  Chayula's notable on the 0_5 tree; the 1_0 tree has no Volatility node)."],
+      ["(`TreeData/1_0/tree.lua`) Unhindered 6% (`pob:TreeData/1_0/tree.lua#nodes.32543.stats.2`[:85095]), Afterimage (`pob:TreeData/1_0/tree.lua#nodes.4716.stats.2`[:34887]), Ether Flow (`pob:TreeData/1_0/tree.lua#nodes.16256.stats.3`[:55664]), Freedom of Movement\n  (`pob:TreeData/1_0/tree.lua#nodes.51606.stats.3`[:121300]), Run and Gun (`pob:TreeData/1_0/tree.lua#nodes.53566.stats.1`[:125142]) and Spray and Pray (`pob:TreeData/1_0/tree.lua#nodes.23736.stats.3`[:69141]), 5% each; the Pathfinder's Running Assault, 40% less\n  (`pob:TreeData/1_0/tree.lua#nodes.61991.stats.2`[:140925]); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/1_0/tree.lua#nodes.30996.stats.1`[:82353]);", "(`TreeData/0_5/tree.lua`) Unhindered 6% (`pob:TreeData/0_5/tree.lua#nodes.32543.stats.2`[:85073]), Afterimage (`pob:TreeData/0_5/tree.lua#nodes.4716.stats.2`[:34082]), Ether Flow (`pob:TreeData/0_5/tree.lua#nodes.16256.stats.3`[:55163]), Freedom of Movement\n  (`pob:TreeData/0_5/tree.lua#nodes.51606.stats.3`[:122252]), Run and Gun (`pob:TreeData/0_5/tree.lua#nodes.53566.stats.1`[:126063]) and Spray and Pray (`pob:TreeData/0_5/tree.lua#nodes.23736.stats.3`[:68702]), 5% each; the Pathfinder's Running Assault, 30% less\n  (`pob:TreeData/0_5/tree.lua#nodes.61991.stats.2`[:142693]); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (`pob:TreeData/0_5/tree.lua#nodes.30996.stats.4`[:82242]);"],
+      ["Wildwood Persistence, elemental to bleeding,\n  `pob:TreeData/1_0/tree.lua#nodes.62804.stats.1`[:142389];", "Blood Barbs, elemental to bleeding,\n  `pob:TreeData/0_5/tree.lua#nodes.26282.stats.1`[:73363];"],
+      ["modelled: the granted skill takes the supported skill's level (PG-2, closed).\n- **Examples:** Infernal Cry: Twisted Pact at 39 in game, about 3 in PoB v0.23.1", "not modelled (PG-2): set the support's level by hand (untested).\n- **Examples:** Infernal Cry: Twisted Pact at 39 in game, about 3 in PoB"],
+      ["aren't, PG-31).\n-", "aren't, PG-31); Gem Studded ties give one colour\n  (PG-1).\n-"],
+      ["Excise (legacy) added the", "Excise adds the"],
+      ["but Muster counts", "but Gem Studded ties wrongly (PG-1) and Muster counts"],
+      ["**Cautions:** when the", "**Cautions:** in PoB a 17/17/17 balance gets Red only. When the"],
+      ["life below 75%", "life at 75%"],
+      ["used in 8 seconds [mob-autobomber].", "used recently [mob-autobomber]."],
+      ["Blindside's (legacy) lost Blind", "Blindside's lost Blind"],
+      ["(neither is in\n  1.0).", "(Inner Turmoil on the 0_5 tree only:\n  the 1_0 tree has no Volatility node; Catharsis left the pin at v0.26.0)."],
+      ["runes (doubles since 1.0);", "runes;"],
+      ["I (legacy) [empyrean].\n-", "I [empyrean].\n-"],
+      ["Brain (legacy) [infernal-cry]. Beast", "Brain [infernal-cry]. Beast"],
+      ["the attackers. Its\n ", "the attackers. Blindside stops the supported skill from blinding. Its\n "],
+      ["On 0.5 PoB didn't parse Pyromantic Pact (PG-84), so node power offered the Infernalist Mind over\n  Matter at +88.6% EHP a point for a mana pool it didn't", "PoB doesn't parse Pyromantic Pact (PG-84), so node power offers the Infernalist Mind over\n  Matter at +88.6% EHP a point for a mana pool it doesn't"],
+      ["II (legacy) [spud] §4.1.", "II [spud] §4.1."],
+      ["\"pin v0.26.0\"\n[maelstrom]:", "\"pin v0.23.1\"\n[maelstrom]:"],
     // U-16 (T-19, T-20), after U-3, so put back first: legacy gems, Muster's undead count (PG-3), Pyromancer's and
     // Flurry's reducers, 1.0's Nebuloch, and two cites re-anchored, restated without their rendered lines.
     ['Pinpoint Critical (legacy) traded crit bonus', 'Pinpoint Critical trades crit bonus'],
